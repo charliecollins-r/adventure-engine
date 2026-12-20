@@ -159,6 +159,25 @@ async function gallery(page) {
   check(/no game uses it yet/.test(ex), 'an example tile\'s modal says no game uses it yet');
   await page.click('[data-open-close]');
   await page.waitForTimeout(200);
+  // the puzzle patterns are shown really working: footage filmed in a game on the tile, and the diagram that says how
+  // it works a switch away in the modal
+  const pats = index.tiles.filter((t) => t.family === 'patterns');
+  const filmed = pats.filter((t) => t.kind === 'clip' || t.kind === 'still');
+  check(filmed.length >= 20 && filmed.every((t) => t.demo === 'pattern' && t.data), 'twenty or more puzzle patterns are filmed in our games, each keeping its diagram', `${filmed.length} of ${pats.length}`);
+  await page.click(`[data-clip-tile="${filmed[0].key}"]`);
+  await page.waitForSelector('[data-tile-open] [data-open-show]');
+  const sw = await page.evaluate(() => ({ video: !!document.querySelector('[data-tile-open] video, [data-tile-open] [data-clip-still]'), game: document.querySelector('[data-open-show-game]')?.getAttribute('aria-pressed') }));
+  check(sw.video && sw.game === 'true', 'an opened pattern shows its footage first, with "In the game" pressed', JSON.stringify(sw));
+  await page.click('[data-open-show-how]');
+  await page.waitForSelector('[data-tile-open] [data-open-diagram] [data-demo="pattern"]');
+  await page.waitForTimeout(600);
+  check(!(await page.$('[data-tile-open] [data-open-diagram] [data-demo-thumb]')) && !(await page.$('[data-tile-open] video')), '"How it works" swaps the footage for the whole diagram');
+  await shot(page, '05_build_see_pattern_how');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(200);
+  check(await page.$eval('[data-tile-open]', (e) => !e.querySelector('[data-open-diagram]')), 'the next tile opens on its own footage or picture again');
+  await page.click('[data-open-close]');
+  await page.waitForTimeout(200);
 }
 
 async function desktop(browser) {
@@ -257,6 +276,17 @@ async function desktop(browser) {
     check(after.length === 3 && after[0] === before[1], 'the next arrow turns the row one card on', `${before} → ${after}`);
     await page.click('[data-carousel-prev]');
     await page.waitForTimeout(1500);
+    // fast clicks are never dropped (owner, Dec 19 2026): four quick clicks are four turns, queued while one slides
+    const start = await inView();
+    for (let i = 0; i < 4; i++) { await page.click('[data-carousel-next]'); await page.waitForTimeout(70); }
+    await page.waitForTimeout(2600);
+    const fast = await inView();
+    const order = await page.$$eval('[data-carousel-slot] [data-adventure-card]', (els) => els.map((e) => e.getAttribute('data-adventure-card')));
+    const want = order[(order.indexOf(start[0]) + 4) % order.length];
+    check(fast[0] === want, 'four quick clicks on the next arrow turn the row four cards on', `${start} → ${fast} (want ${want} first)`);
+    for (let i = 0; i < 4; i++) { await page.click('[data-carousel-prev]'); await page.waitForTimeout(70); }
+    await page.waitForTimeout(2600);
+    check((await inView())[0] === start[0], 'four quick clicks back return to where it was', `${await inView()}`);
   }
   await page.click('[data-workshop-browse]');
   await page.waitForTimeout(300);

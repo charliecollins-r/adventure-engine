@@ -35,7 +35,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
 SLIT_DAY, SLIT_NIGHT = (835, 288), (839, 288)
 for who, name, face, (x, y) in (("dunleavy", "Dunleavy", "face_dunleavy", SLIT_DAY), ("kroll", "Kroll", "face_kroll_night", SLIT_NIGHT), ("kroll_day", "Kroll", "face_kroll", SLIT_DAY)):
     add(obj(f"{who}_face", name, f"{name}, at the door window.", x, y, 10, 123, [], visible=False, color=PERSON,
-            sprite=sp(face, 5, 47, 8, 2, pass_through=True)))
+            sprite=face_sp(face, 8, pass_through=True, **mouth(face, name))))
 
 # Dunleavy waiting to be paid (owner, Dec 5 2026: the stamps were "a pixel thing", and the window looked like Shoes):
 # his own face at the window instead of Shoes's, exactly while he's due (PAY_DUE), his uniform through the open slot,
@@ -60,7 +60,7 @@ add(obj("dunleavy_waiting", "Dunleavy", "Dunleavy, at the door window, waiting t
     *same_as(I("hand", copy.deepcopy(YARD_KNOCK["then"])), "move"),
     *[I("use_item", M("Shoes's radio goes back to Shoes, and it's Dunleavy at the glass this morning. Shoes comes by tomorrow."), item=x)
       for x in ("broken_radio", "cleaned_radio", "fixed_radio")],
-], color=PERSON, sprite=sp("face_dunleavy", 5, 47, 8, 2, hit_min=90), walk_to=AT_DOOR, visible_when=PAY_DUE))
+], color=PERSON, sprite=face_sp("face_dunleavy", 8, hit_min=90, **mouth("face_dunleavy", "Dunleavy")), walk_to=AT_DOOR, visible_when=PAY_DUE))
 add(obj("dunleavy_waiting_body", "Dunleavy", "Dunleavy, through the food slot.", 832, 466.7, 36, 70, [
     I("look", M("Dunleavy's shirt buttons, through the food slot. He's in no hurry to move along.")),
     *copy.deepcopy(PAYS),
@@ -123,7 +123,8 @@ add(obj("spoon_on_table", "Spoon", "A steel spoon left on the table.", 240, 554.
         sprite=sp("spoon_on_table", 128, 68, scale=0.5, pass_through=True)))
 add(obj("dunleavy_smoke", "Dunleavy", "Dunleavy, outside the gate.", 108, 701.3, 125, 533, answers_as("yard_gate"), color=PERSON,
         # unpaid he's on duty, radio in hand; paid, he smokes slow (the loop's cigarette and puff)
-        sprite=sp("dunleavy_smoke", 64, 201, 20, 2, frame_when=[{"when": [NF("bribed")], "frame": 16}])))
+        sprite=sp("dunleavy_smoke", 64, 201, 20, 2, frame_when=[{"when": [NF("bribed")], "frame": 16}],
+                  **mouth("dunleavy_smoke", "Dunleavy"))))
 add(obj("camera_head", "Camera", "A security camera on a pole.", 609, 218.7, 85, 100, [], color=PERSON,
         sprite=sp("yard_camera", 46, 42, 14, 0, pass_through=True, sync_cycle="camera_sweep")))
 add(obj("shower_fan_blades", "Fan", "An extractor fan behind bars.", 104, 152, 38, 87, [], color=PERSON,
@@ -137,7 +138,7 @@ add(obj("shower_drips", "Drips", "Water dripping.", 477, 570.7, 18, 437, [], col
 for oid, name, sheet, x, y, w, h, cols, fps, extra in [
         ("cell_dust", "Dust", "cell_dust", 380, 410.7, 44, 60, 16, 3, {}),
         ("cell_moth", "Moth", "cell_moth", 482, 96.0, 50, 34, 12, 6, {}),
-        ("door_gap_light", "Light Under the Door", "door_gap", 832, 674.7, 46, 32, 24, 3, {}),
+        ("door_gap_light", "Light Under the Door", "door_gap", 830, 674.7, 46, 33, 24, 3, {}),
         ("chase_steam", "Steam", "chase_steam", 648, 602.7, 104, 130, 12, 4, {}),
         ("chase_steam_dark", "Steam", "chase_steam", 648, 602.7, 104, 130, 12, 4, {"filter": "brightness(0.35) saturate(0.7)"}),
         ("chase_drip", "Drip", "chase_drip", 513, 581.3, 9, 146, 16, 8, {}),
@@ -152,11 +153,11 @@ for oid, name, sheet, x, y, w, h, cols, fps, extra in [
 KNOCKABLE = [ANY(ALL(MORNING, NOT_OUT), ALL(EVENING, F("chow_privilege"), NF("chow_left", "0"), NF("ate_chow")))]
 add(obj("torch_spot", "Torchlight", "", *TORCH_IN[0], 72, 37, [], visible=False, layer="front",
         sprite=sp("torch_spot", 36, 14, pass_through=True, filter="none")))
-o = add(obj("door_waiting", "Light Under the Door", "", 832, 674.7, 92, 85, [], color=PERSON,
-            sprite=sp("door_waiting", 46, 32, 8, 2, pass_through=True), visible_when=KNOCKABLE))
+o = add(obj("door_waiting", "Light Under the Door", "", 830, 674.7, 92, 88, [], color=PERSON,
+            sprite=sp("door_waiting", 46, 33, 8, 2, pass_through=True), visible_when=KNOCKABLE))
 o["layer"] = "floor"
 add(obj("chow_shoes", "Shoes", "Shoes, behind the counter.", 600, 357.3, 108, 123, answers_as("serving_line"), color=PERSON,
-        sprite=sp("chow_shoes", 56, 46, 13, 1.5)))
+        sprite=sp("chow_shoes", 56, 46, 13, 1.5, **mouth("chow_shoes", "Shoes"))))
 # The sneeze guard's top rail (game rows 112-117) in front of Shoes, cut from the painting: with the pans hiding him
 # below row 134 he reads as standing behind the counter, not cut into it (owner, Dec 5 2026). The baseline keeps Gus,
 # whose feet are always on the floor below it, in front.
@@ -208,13 +209,13 @@ add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
 add(obj("shower_dunleavy", "Dunleavy", "Dunleavy, outside the bars.", 830, 712, 84, 333, answers_as("shower_bars", [
     I("look", M("Dunleavy, staring at his phone like it owes him money. Which, the way I hear it, it might."), [F("knows_debt"), NF("bribed")]),
     I("look", M("Dunleavy, looking rested. Paid men sleep."), [F("bribed")]),
-]), color=PERSON, sprite=sp("shower_dunleavy", 56, 125, 20, 2)))
+]), color=PERSON, sprite=sp("shower_dunleavy", 56, 125, 20, 2, **mouth("shower_dunleavy", "Dunleavy"))))
 add(obj("shower_kroll", "Kroll", "Kroll, outside the bars.", 892, 704, 64, 355, answers_as("shower_bars", [
     I("look", M("Kroll, tapping his baton on his palm, staring at me like I owe him money."), [F("knows_debt")]),
     # his own answers first (the panel's round 11: the bars' answers were Dunleavy's and the bars')
     *[I("use_item", M("Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying."), item=x) for x in ("stamp_book", "ruiz_marker")],
     I("use_item", M("Wave a spork at Sergeant Kroll? I'd like to keep my teeth."), item="spork"),
-]), color=PERSON, sprite=sp("shower_kroll", 34, 133, 20, 2)))
+]), color=PERSON, sprite=sp("shower_kroll", 34, 133, 20, 2, **mouth("shower_kroll", "Kroll"))))
 
 # contact shadows: the people stand on the ground like Gus does (his is 52 wide at 0.55)
 # (not Dunleavy: he stands outside the gate, feet hidden by its bottom rail, and a shadow on the cage floor floated in front of it)

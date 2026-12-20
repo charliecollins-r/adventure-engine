@@ -29,3 +29,29 @@ describe('tether.anchor', () => {
     expect(tetherAttach(tether, undefined, 0, 0, 150, 100)).toEqual([0.5, 0.18]);
   });
 });
+
+// tether.via: fixed points the line passes through; a point with `when` is used only while its conditions hold
+// (getCharacterPlacement drops it otherwise, so the player draws plain points only).
+describe('tether.via', () => {
+  const room = (via: unknown[]) => ({
+    schema_version: '1.0', metadata: { id: 'via', title: 'Via' }, setting: { initial_view: 'room' },
+    flags: { up: 'false' }, items: [], objects: [],
+    character: { frame_width: 50, frame_height: 100, sprite_sets: { idle: { file: 'i.png', columns: 1, rows: 1 } } },
+    views: [{ id: 'room', background_key: 'r', background_file: 'r.png', objects: [],
+      character: { x: 400, y: 600, tether: { from: [0, 500], via, rest: true } } }],
+  }) as unknown as import('./types').Adventure;
+
+  it('keeps plain points and drops a conditional point until its conditions hold', async () => {
+    const { AdventureEngine } = await import('./AdventureEngine');
+    const e = new AdventureEngine(room([[100, 650], { at: [300, 300], when: [{ type: 'flag_is', flag: 'up' }] }]));
+    expect(e.getCharacterPlacement()!.tether).toMatchObject({ via: [[100, 650]], rest: true });
+    e.runEffects([{ type: 'set_flag', flag: 'up', value: 'true' }]);
+    expect(e.getCharacterPlacement()!.tether!.via).toEqual([[100, 650], [300, 300]]);
+  });
+
+  it('leaves a tether of plain points as declared', async () => {
+    const { AdventureEngine } = await import('./AdventureEngine');
+    const e = new AdventureEngine(room([[100, 650]]));
+    expect(e.getCharacterPlacement()!.tether!.via).toEqual([[100, 650]]);
+  });
+});

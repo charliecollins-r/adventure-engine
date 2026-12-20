@@ -51,6 +51,18 @@ describe('stateHash', () => {
     expect(stateHash(snap({ noise: 40 }))).toBe(base);
   });
 
+  it('ignores the timing inside a checkpoint\'s saved snapshot, never its state', () => {
+    // the Marguerite's hold: arriving sets a checkpoint mid-walk-in, at a clock a few ms apart on each screen
+    const cp = (over: Partial<EngineSnapshot>) => ({ id: 'hold', label: 'The hold', noUndo: false, snap: snap(over) });
+    const base = stateHash(snap({ checkpoint: cp({}) } as Partial<EngineSnapshot>));
+    const timing = cp({ clock: 263.98, characterPos: { x: 131.6, y: 402.2 }, posHistory: [{ x: 1, y: 2 }],
+      journal: [{ id: 56, text: 'I lift the lid.', view: 'boiler', clock: 265.55 }], journalSeq: 60, hintsNudged: ['h'] });
+    expect(stateHash(snap({ checkpoint: timing } as Partial<EngineSnapshot>))).toBe(base);
+    expect(stateHash(snap({ checkpoint: cp({ flags: { lamp: 'off', door: 'shut' } }) } as Partial<EngineSnapshot>))).not.toBe(base);
+    expect(stateHash(snap({ checkpoint: { ...cp({}), id: 'dusk' } } as Partial<EngineSnapshot>))).not.toBe(base);
+    expect(stateHash(snap({ checkpoint: null } as Partial<EngineSnapshot>))).not.toBe(base);
+  });
+
   it('differs on a real state change', () => {
     const base = stateHash(snap());
     const changes: Partial<EngineSnapshot>[] = [

@@ -1,7 +1,8 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
-import { capLines, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, type FigureBox } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
+import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -14,13 +15,15 @@ import { useItemCursor } from '../itemCursor';
 import { IntroSequence } from './IntroSequence';
 import { CharacterSprite } from './CharacterSprite';
 import { IntroCinematic } from './IntroCinematic';
+import { introSkipLands } from '../engine/introTimeline';
 import { toggleFullscreen } from '../fullscreen';
 import { InventoryPanel } from './InventoryPanel';
 import { NoiseIndicator } from './NoiseIndicator';
+import MeterGauge from './MeterGauge';
 import { Journal } from './Journal';
 import { CloseupOverlay } from './CloseupOverlay';
 import { currentMusic } from '../engine/music';
-import { PortraitFrame } from './PortraitFrame';
+import { PortraitFrame, portraitImages, preloadPortraits } from './PortraitFrame';
 import { PIXEL_ART_CSS, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
 import { KeypadWidget, keypadKeys, keypadLength, type PadPress } from './KeypadWidget';
@@ -29,6 +32,9 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
+import { captionDue, captionReadingMs, watchCaption } from '../captionTime';
+import { advanceWalk, walkFrame } from '../engine/walkStep';
+import { isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep } from '../verbInput';
 import { PasswordReveal, PasswordScreen, codeLength, wrongCodeLine, type ReachedCode } from './PasswordScreen';
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
@@ -45,7 +51,9 @@ import { adventureHash, stateHash } from '../coop/stateHash';
 import { dialogueKey, snapshotFits, validateCmd } from '../coop/validate';
 import { CoopChip, RemoteCursors, SuggestionMarks, suggestionText, type RemoteCursor, type ShownSuggestion } from '../coop/CoopLayer';
 import { CoopWaiting } from '../coop/CoopWaiting';
-import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
+import { TestStartsPanel } from './TestStartsPanel';
+import { loadTestStarts, fullSnap, type TestStart } from '../testStarts';
+import { heroMouthMoves, npcMouthNames, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
 
 interface AdventurePlayerProps {
   adventure: Adventure;
@@ -187,9 +195,16 @@ const styles: Record<string, CSSProperties> = {
     fontFamily: 'monospace', fontSize: '13px', padding: '5px 10px', borderRadius: '4px', cursor: 'pointer', backdropFilter: 'blur(2px)',
   },
   fsMenu: {
-    position: 'absolute', top: 44, right: 64, zIndex: 80, minWidth: 190, padding: '12px', borderRadius: '6px',
-    background: 'rgba(10,9,7,0.92)', border: '1px solid rgba(120,100,60,0.5)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)',
+    position: 'absolute', top: 44, right: 64, zIndex: 80, minWidth: 210, padding: '12px', borderRadius: '6px',
+    background: 'rgba(10,9,7,0.94)', border: '1px solid rgba(120,100,60,0.5)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)',
+    maxHeight: 'calc(100% - 56px)', overflowY: 'auto', boxSizing: 'border-box',   // a long menu on a short window scrolls inside itself
   },
+  // the ☰ menu's buttons: light text at 14 px (the old 12 px brown on black read at about 2.9:1)
+  fsMenuButton: {
+    padding: '6px 14px', fontSize: '14px', fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
+    color: '#eadfbd', backgroundColor: 'rgba(255,255,255,0.03)', border: '1px solid rgba(170,145,90,0.6)', borderRadius: '4px', cursor: 'pointer',
+  },
+  fsMenuNote: { fontSize: '13px', lineHeight: 1.45, fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif', color: '#d8cba4' },
   fsTray: {
     position: 'absolute', left: 12, bottom: 50, zIndex: 70, maxWidth: 'min(720px, 70%)', borderRadius: '6px',
     background: 'rgba(10,9,7,0.9)', border: '1px solid rgba(120,100,60,0.45)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)', overflow: 'hidden',
@@ -433,6 +448,28 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     return () => { tag.remove(); delete document.body.dataset.pixelArt; };
   }, [adventure.setting.pixel_art]);
   const [hudMenuOpen, setHudMenuOpen] = useState(false);
+  const hudMenuOpenRef = useRef(false);
+  hudMenuOpenRef.current = hudMenuOpen;   // a game of one: the clock (patrols, meters, clock events) waits while the ☰ menu is open
+  const [controlsOpen, setControlsOpen] = useState(false);
+  useEffect(() => { if (!hudMenuOpen) setControlsOpen(false); }, [hudMenuOpen]);
+  // Esc closes the ☰ menu (before anything else reads the key)
+  useEffect(() => {
+    if (!hudMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      setHudMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [hudMenuOpen]);
+  /** A click (or right-click) anywhere but the open ☰ menu and its button closes the menu and does nothing else:
+   *  it never reaches the room, the items or a HUD button under it. */
+  const closeMenuOnOutside = (e: React.MouseEvent) => {
+    if (!hudMenuOpen || (e.target as HTMLElement).closest?.('[data-hud-menu-panel],[data-hud-menu]')) return;
+    e.preventDefault(); e.stopPropagation();
+    setHudMenuOpen(false);
+  };
   // Passwords (setting.passwords): the codes revealed and waiting to be shown, the password screen, and the line that
   // says which code a game started from
   const hasPasswords = passwordList(adventure).length > 0;
@@ -462,6 +499,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, []);
   // after every render, and on a slow tick for what changes size without one (fonts loading, the window resizing)
   useLayoutEffect(measureNameUnderLine);
+  // every speaker's face fetched while the opening plays, so a first line never shows an empty frame
+  useEffect(() => { preloadPortraits(adventure.metadata.id, portraitImages(adventure)); }, [adventure]);
   useEffect(() => { const t = window.setInterval(measureNameUnderLine, 300); return () => window.clearInterval(t); }, [measureNameUnderLine]);
   useEffect(() => { if (!codeToast) return; const t = window.setTimeout(() => setCodeToast(null), 4500); return () => window.clearTimeout(t); }, [codeToast]);
   /** Every code this player has reached in this adventure: this game's and earlier games' (browser storage). */
@@ -592,7 +631,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const nudgeMode = adventure.setting.verb_nudge !== false
     && (adventure.setting.tutorial?.style === 'nudge' || !(adventure.setting.tutorial?.steps?.length));
   const [verbCycles, setVerbCycles] = useState(0);
-  // The verbs the player has acted with (clicked something with), for the nudge: it stays until all four have been used
+  // The verbs the player has acted with (clicked something with), for the nudge: it goes once he has used two
+  // different verbs or changed verb three times (verbInput.ts verbsLearnt), not only after all four
   const [usedVerbs, setUsedVerbs] = useState<string[]>([]);
   const markVerbUsed = useCallback((v: string) => {
     if (['look', 'move', 'hand', 'talk'].includes(v)) setUsedVerbs((u) => (u.includes(v) ? u : [...u, v]));
@@ -671,6 +711,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const cursorSet = useCursors(); // the worn cursor set (cursorChoice.ts): cosmetic only
   const [cursorsOpen, setCursorsOpen] = useState(false);
   const closeCursors = useCallback(() => setCursorsOpen(false), []);
+  // ☰ → Test: go to a room… (a temporary testing aid: testStarts.ts, TEST_STARTS_ON; tools/test-starts.mjs)
+  const [testStarts, setTestStarts] = useState<TestStart[] | null>(null);
+  const [testStartsOpen, setTestStartsOpen] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void loadTestStarts(adventure).then((s) => { if (live) setTestStarts(s); });
+    return () => { live = false; };
+  }, [adventure]);
   (window as unknown as Record<string, unknown>).__engine = engine;
   (window as unknown as Record<string, unknown>).__bump = bump;
   (window as unknown as Record<string, unknown>).__setHighlights = (ids: string[]) => { setWalkthroughHighlights(ids); };
@@ -813,12 +861,24 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const onWakeFaded = useCallback(() => setWakeFaded(true), []);
   (window as unknown as Record<string, unknown>).__wakeBlack = wakeBlack;
 
-  // Full screen: lines are subtitles. Nothing to click away; each fades once there has been time to read it.
+  // Full screen: lines are subtitles. Nothing to click away. A voiced line stays as long as its voice (and a short
+  // beat after: a grunt doesn't hold its box, a slow read never loses its words); an unvoiced one, or one whose clip
+  // never sounds (muted, blocked), for its reading time (captionTime.ts).
   const lineKey = fullscreen && !wakeQuiet ? engine.getMessages().join('\n') : '';
   useEffect(() => {
     if (!lineKey) return;
-    const t = window.setTimeout(() => { if (engine.getMessages().join('\n') === lineKey) { engine.dismissMessages(); bump(); } }, Math.max(4500, lineKey.length * 70));
-    return () => clearTimeout(t);
+    const watch = watchCaption(performance.now(), lineKey.length);
+    const t = window.setInterval(() => {
+      const a = voiceRef.current;
+      // these lines' own clip (playPendingSounds marks it), really sounding here, and still being said as the game
+      // counts it (co-op: the host's word that the voice has ended ends the line here too, so the caption leaves
+      // with the host's, whatever this screen's clip, started a moment later, is doing)
+      const sounding = !!a && a.dataset.lineKey === lineKey && !a.paused && !a.ended && a.currentTime > 0 && engine.isTalking();
+      if (!captionDue(watch, performance.now(), sounding)) return;
+      window.clearInterval(t);
+      if (engine.getMessages().join('\n') === lineKey) { engine.dismissMessages(); bump(); }
+    }, 100);
+    return () => window.clearInterval(t);
   }, [lineKey, engine, bump]);
   const cutscene = engine.getCutscene();
   /** A full-screen cinematic is up (the intro or a cutscene): the rooms' sound and the clock wait. */
@@ -881,15 +941,46 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const [audioRun, setAudioRun] = useState(0);   // bumped by Restart: the music starts again even on the same track
   // re-read on every render, which every engine state change causes: setting.music_when turns the track on and off
   const musicFile = currentMusic(engine);
+  // The opening's music, handed over as it ends (IntroCinematic onMusicHandoff): the room's music takes it from
+  // there, a crossfade over HANDOFF_MS (or the same piece carries on), never a cut and a silence. Unclaimed (no music
+  // in the first room, or its audio held), it fades out on its own.
+  const introMusic = useRef<HTMLAudioElement | null>(null);
+  const HANDOFF_MS = 4000;
+  const handOffMusic = useCallback((audio: HTMLAudioElement, file: string) => {
+    audio.dataset.file = file;
+    introMusic.current = audio;
+    setAudioRun((n) => n + 1);   // the music effect runs now and claims it
+    window.setTimeout(() => {
+      if (introMusic.current === audio) { introMusic.current = null; fadeAudio(audio, 0, HANDOFF_MS, true); }
+    }, 1500);
+  }, []);
+  useEffect(() => () => { introMusic.current?.pause(); introMusic.current = null; }, []);
   useEffect(() => {
     const cur = musicRef.current;
-    if (cur && cur.dataset.file === (musicFile ?? '') && !roomAudioHeld) return;
-    if (cur) { fadeAudio(cur, 0, 1500, true); musicRef.current = null; }
+    const handed = introMusic.current;
+    if (!handed && cur && cur.dataset.file === (musicFile ?? '') && !roomAudioHeld) return;
+    const keep = !!handed && !!cur && cur.dataset.file === (musicFile ?? '') && !roomAudioHeld;
+    if (cur && !keep) { fadeAudio(cur, 0, handed ? HANDOFF_MS : 1500, true); musicRef.current = null; }
     if (!musicFile || roomAudioHeld) return;
+    const target = adventure.setting.music_volume ?? 0.3;
+    if (handed) {
+      introMusic.current = null;
+      if (handed.dataset.file === musicFile) {   // the same piece: it carries on, easing to the room's level
+        handed.loop = true; handed.muted = muted;
+        fadeAudio(handed, target, HANDOFF_MS);
+        musicRef.current = handed;
+        return;
+      }
+      fadeAudio(handed, 0, HANDOFF_MS, true);
+      if (cur && cur.dataset.file === musicFile && musicRef.current === cur) {   // the room's piece already started under it
+        fadeAudio(cur, target, HANDOFF_MS);
+        return;
+      }
+    }
     const a = new Audio(resolveAsset(adventure.metadata.id, musicFile));
     a.dataset.file = musicFile; a.loop = true; a.volume = 0; a.muted = muted;
     playOrWait(a, () => musicRef.current === a);
-    fadeAudio(a, adventure.setting.music_volume ?? 0.3, Math.max(fadeInMs.current, 2000));
+    fadeAudio(a, target, handed ? HANDOFF_MS : Math.max(fadeInMs.current, 2000));
     musicRef.current = a;
   }, [musicFile, roomAudioHeld, muted, adventure, audioRun, playOrWait]);
   // Unmount: stop the music and forget it. Forgetting matters: React's StrictMode mounts, unmounts and remounts once,
@@ -972,7 +1063,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const locked = now.filter((t) => !before.includes(t) && lockTexts.current!.has(t));   // only lines that just appeared
     if (locked.length === 0) return;
     setInputLocked(true);
-    releaseLock(Math.max(4500, locked.join(' ').length * 70));   // the subtitle's own reading time (see lineKey)
+    releaseLock(captionReadingMs(locked.join(' ').length));   // the subtitle's own reading time (see lineKey)
   }, [lockedLineKey, engine, adventure, releaseLock]);
 
   const stopVoice = useCallback(() => {
@@ -989,7 +1080,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   /** Voices delivered over a radio (message style "radio") or a suit mic ("comms") go through a filter; a voice in
    *  the head ("telepathic") is doubled with a slowly drifting copy and given a long, soft echo. */
   const voiceCtx = useRef<AudioContext | null>(null);
-  const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms' | 'telepathic', signal = 0.3, mouth = false) => {
+  const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms' | 'telepathic', signal = 0.3, mouth = false, who: string[] | null = null) => {
     try {
       const ctx = voiceCtx.current ?? (voiceCtx.current = trackAudioContext(new AudioContext()));
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
@@ -1013,7 +1104,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         const wet = ctx.createGain(); wet.gain.value = 0.24; src.connect(conv).connect(wetLp).connect(wet).connect(out);
         return;
       }
-      if (mouth) talkStop.current = startMouth(audio, tapLevel(ctx, src));   // he says it over his suit mic
+      if (mouth || who) talkStop.current = startMouth(audio, tapLevel(ctx, src), mouth ? null : who);   // said over a suit mic
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = radio ? 450 : 170;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = radio ? 3300 : 7000;
       const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = radio ? 1800 : 2600; pk.Q.value = 0.8; pk.gain.value = radio ? 6 : 3;
@@ -1033,7 +1124,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   /** His spoken lines (said out loud, not thought) move his mouth: sprite set `talk`, or a sprite's `mouth`. The
    *  voice's loudness, read every animation frame, sets how open it is. Without Web Audio it simply flaps. */
   const talkStop = useRef<(() => void) | null>(null);
-  const trackMouth = useCallback((audio: HTMLAudioElement) => {
+  const trackMouth = useCallback((audio: HTMLAudioElement, who: string[] | null = null) => {
     let read: () => number;
     try {
       const ctx = voiceCtx.current ?? (voiceCtx.current = trackAudioContext(new AudioContext()));
@@ -1042,15 +1133,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       src.connect(ctx.destination);
       read = tapLevel(ctx, src);
     } catch { read = flapLevel(); }
-    talkStop.current = startMouth(audio, read);
+    talkStop.current = startMouth(audio, read, who);
   }, []);
   useEffect(() => () => { talkStop.current?.(); }, []);
   /** voice clip -> does his mouth move on it? (heroMouthMoves: his own lines only, said out loud or lip_sync
    *  "always"; never a line someone else says.) A clip used by several lines moves it only if every one is his. */
   const spokenVoices = useRef<Map<string, boolean> | null>(null);
+  /** voice clip -> the names of the other person whose sprite's mouth moves on it (npcMouthNames: their sprite's
+   *  `speaker`), or null. A clip used by several lines moves it only if every one is that same person's. */
+  const npcVoices = useRef<Map<string, string[] | null>>(new Map());
   const isSpokenVoice = useCallback((file: string) => {
     if (!spokenVoices.current) {
       const map = new Map<string, boolean>();
+      const npcs = new Map<string, string[] | null>();
+      const speakers = adventure.setting?.speakers as SpeakerNames | undefined;
       const walk = (x: unknown) => {
         if (Array.isArray(x)) { x.forEach(walk); return; }
         if (x && typeof x === 'object') {
@@ -1059,6 +1155,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             if (typeof voice !== 'string' || typeof text !== 'string') return;
             const moves = heroMouthMoves({ ...(o as MouthLine), text }, adventure.character);
             map.set(voice, (map.get(voice) ?? true) && moves);
+            const who = npcMouthNames({ ...(o as MouthLine), text }, adventure.character, speakers);
+            const had = npcs.get(voice);
+            npcs.set(voice, had === undefined ? who : had && who && had.join('|') === who.join('|') ? had : null);
           };
           if (o.type === 'show_dialogue') note(o.voice, o.prompt);   // a prompt said aloud: as a message with its speaker
           else if (o.type === 'random_message' && Array.isArray(o.voices) && Array.isArray(o.messages))
@@ -1069,6 +1168,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       };
       walk(adventure);
       spokenVoices.current = map;
+      npcVoices.current = npcs;
     }
     const known = spokenVoices.current.get(file);
     if (known !== undefined) return known;
@@ -1095,12 +1195,16 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const audio = new Audio(resolveAsset(adventureId, file));
       audio.volume = isVoice ? 0.9 : 0.5;
       const spoken = isVoice && lineStyle?.style !== 'radio' && lineStyle?.style !== 'telepathic' && isSpokenVoice(file);
-      if (lineStyle) routeVoice(audio, lineStyle.style, lineStyle.static, spoken);
+      // someone else's line said out loud: their sprite's mouth moves (sprite.speaker), never his
+      const other = isVoice && !spoken && lineStyle?.style !== 'radio' && lineStyle?.style !== 'telepathic' ? npcVoices.current.get(file) ?? null : null;
+      if (lineStyle) routeVoice(audio, lineStyle.style, lineStyle.static, spoken, other);
       else if (spoken) trackMouth(audio);   // said out loud (not a thought): his mouth moves
+      else if (other) trackMouth(audio, other);
       if (isVoice) {
         stopVoice();
         voiceRef.current = audio;
         audio.dataset.voiceFile = file;
+        audio.dataset.startedAt = String(performance.now());
         lastSayAt.current = performance.now();
         // timed lines (a delay_then, an event, a patrol warning) wait until this clip has finished
         engineRef.current.voiceStarted(file);
@@ -1154,7 +1258,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [screenCue]);
   const playPendingSounds = useCallback(() => {
     const sounds = engine.getPendingSounds();
-    for (const s of sounds) playSound(s);
+    for (const s of sounds) {
+      const a = playSound(s);
+      // a line's own voice: its caption stays as long as it sounds (the lineKey effect; captionTime.ts)
+      if (a && voiceRef.current === a) a.dataset.lineKey = engine.getMessages().join('\n');
+    }
     engine.clearPendingSounds();
     const cue = engine.takeScreenCue();
     if (cue) {
@@ -1266,13 +1374,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const step = (now: number) => {
       // Co-op: the host's game keeps the clock for everyone (its steps reach the others as `tick`s, in order with
       // its commands), so a guest's game never moves its own clock, and the host's runs on while its window is hidden,
-      // its journal or code screen open: those are one player's, not the game's
+      // its journal, ☰ menu or code screen open: those are one player's, not the game's
       const sess = coopRef.current;
       const shared = !!sess && sess.isStarted;
       if (shared && sess!.role === 'guest') { last = now; schedule(); return; }
       const dt = Math.min(shared ? 1 : 0.25, Math.max(0, (now - last) / 1000));
       last = now;
-      const paused = (!shared && (document.hidden || journalOpenRef.current || codeScreenOpenRef.current)) || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
+      const paused = (!shared && (document.hidden || journalOpenRef.current || codeScreenOpenRef.current || hudMenuOpenRef.current)) || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
       // setting.clock.hold_for_voice: the clock waits while he is saying something (or a line the player must hear holds the picture)
       if (adventure.setting.clock?.hold_for_voice) {
         const a = voiceRef.current;
@@ -1358,7 +1466,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   useEffect(() => {
     const currentView = engine.currentViewId;
     if (prevViewRef.current !== currentView) {
-      stopVoice();
+      // the last room's line stops; a line said by the very action that changed the room (a door's first-time line,
+      // "said on the way") started a moment ago, in the same click, and keeps playing in the new room
+      const said = voiceRef.current;
+      if (!said || performance.now() - Number(said.dataset.startedAt ?? 0) > 250) stopVoice();
       // set_view's own `sound`, else the new view's enter_sound, else setting.sounds.room_transition (null/"" = silent)
       const asked = engine.takeTransitionSound();
       const enter = engine.getCurrentView().enter_sound;
@@ -1407,9 +1518,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   });
 
   const prevItemCount = useRef(-1);
+  const prevBegun = useRef(false);
   useEffect(() => {
     const count = engine.getInventory().length;
-    if (prevItemCount.current >= 0 && count > prevItemCount.current) {
+    // what the game starts with (the first phase's on_enter as the opening hands over) is kit, not a pickup: no chime,
+    // no strip, no tutorial step (Follow the Water's lighter chimed over the first frame, round 11)
+    const begun = engine.isGameBegun();
+    const starting = begun && !prevBegun.current;
+    prevBegun.current = begun;
+    if (!starting && prevItemCount.current >= 0 && count > prevItemCount.current) {
       tutorialEvent('item_taken');
       setInventoryOpen(true);
       const pickupSound = adventure.setting.sounds?.item_pickup;
@@ -1441,7 +1558,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     },
     [engine, bump, playPendingSounds, playSound, adventure, tutorialEvent],
   );
-  const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing } }) => void>(() => {});
+  const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing }; route_facing?: Facing }) => void>(() => {});
   const walkInRef = useRef<(r: { path: Pt[]; end: Pt & { facing?: Facing } }) => void>(() => {});
   /** After anything the player does (a click, a choice, a code, a combination, a HUD action): a traverse (a rope, a
    *  ladder) animates him along its route, and a `set_view` with `walk_in` walks him in from the door. Taken at once,
@@ -1485,6 +1602,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     speed?: number;
     /** Where his feet end up (a traverse drawn by the hands ends with him standing elsewhere). */
     endAt?: Pt & { facing?: Facing };
+    /** A traverse's `route_facing`: the way he faces the whole route (backing down a bank), not the way it runs. */
+    routeFacing?: Facing;
     /** Co-op: the walk's end (his position and the click it was for) under the engine's timing gate, so it lands at
      *  the host's moment on every screen; `done` once it has. */
     gate?: { trigger: () => void; now: () => void; cancel: () => void } | null;
@@ -1569,9 +1688,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
 
   const finishWalk = useCallback((job: WalkJob) => {
     if (job.endAt) {
-      // the engine put him at the end when the traverse began; a turn since (its `then`, his talk_facing for a line
-      // said on the way) is his facing now, so it isn't stamped back to the facing the route started with
-      engine.setCharacterPosition({ x: job.endAt.x, y: job.endAt.y, facing: engine.getCharacterPlacement()?.facing ?? job.endAt.facing });
+      // the engine put him at the end, facing and all, when the traverse began, and a turn or a move since (its
+      // `then`, his talk_facing for a line said on the way) is the engine's too: the drawing only lets him go. It
+      // never writes the engine here: this is the animation's own clock, and in co-op a state change at one
+      // screen's moment (not the host's) left the games apart, for good once the game was over
       walkRef.current = null; setPose(null); bump();
       return;
     }
@@ -1611,7 +1731,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     engine.setCharacterPosition(walkEndFacing(job));
     setPose(null);
     if (job.pending) runRef.current(job.pending.objectId, job.pending.verb, job.pending.itemId);
-    else bump();
+    // an arrival can run events (a floor zone's flag changed: the crocodile's bank), so draw what they started
+    else onEngineChangeRef.current();
   };
 
   const tick = useCallback((now: number) => {
@@ -1623,12 +1744,19 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       setPose(null);
       return;
     }
-    const dt = Math.min(0.05, Math.max(0, (now - job.last) / 1000));
-    job.last = now;
+    // By elapsed time (engine/walkStep.ts): the same ground per second at any frame rate. A long frame goes in
+    // sub-steps along the path, each at its own spot's speed (depth), and a stall counts for a quarter second at most.
+    const speedAt = (travelled: number) => {
+      if (job.speed != null) return job.speed;
+      const at = pointAlong(job.path, travelled).pt;
+      return (adventure.character?.walk_speed ?? 150) * depthScaleAt(job.area, at.y, at.x) * (job.area.speed ?? 1);
+    };
     const here = pointAlong(job.path, job.travelled).pt;
-    const speed = job.speed ?? (adventure.character?.walk_speed ?? 150) * depthScaleAt(job.area, here.y, here.x) * (job.area.speed ?? 1);
-    job.travelled += speed * dt;
-    job.walkTime += dt;
+    const step = advanceWalk(job, (now - job.last) / 1000, speedAt, pathLength(job.path));
+    job.last = now;
+    job.travelled = step.travelled;
+    job.walkTime = step.walkTime;
+    const speed = step.speed;
     const steps = job.locked ? null : stepConfig(job.area, job.walkSet);
     const ws = adventure.character?.sprite_sets[job.walkSet];
     const motion = job.area.motion ?? adventure.character?.walk_motion ?? 'paced';
@@ -1637,10 +1765,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     let frame: number | undefined;
     if (synced) {
       // The walk-cycle frame and the footsteps share one clock with the movement.
-      const cols = ws!.columns, phase = job.walkTime * ws!.frame_rate!, frameNo = Math.floor(phase);
-      if (frameNo !== job.lastFrame) {
+      const cols = ws!.columns, phase = job.walkTime * ws!.frame_rate!;
+      // a step sounds as the cycle enters a plant frame; a long frame that skipped one still sounds it, once
+      const { frameNo, changed, step: plant } = walkFrame(job.walkTime, ws!.frame_rate!, cols, job.lastFrame);
+      if (changed) {
         job.lastFrame = frameNo; job.shown = job.travelled;
-        if (steps && frameNo % Math.max(1, Math.round(cols / 2)) === 0) playStep(steps);
+        if (steps && plant) playStep(steps);
       }
       frame = frameNo % cols;
       if (motion === 'stepped') {
@@ -1660,7 +1790,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     if (pointAlong(job.path, job.travelled).done) { finishWalk(job); return; }
     const { pt, leg } = pointAlong(job.path, shownAt);
     const a = job.path[Math.max(0, leg - 1)], b = job.path[Math.max(1, leg)] ?? a;
-    const facing = resolveFacing(facingFromDelta(b.x - a.x, b.y - a.y), directionsOf(job.walkSet), b.x - a.x);
+    const facing = job.routeFacing ?? resolveFacing(facingFromDelta(b.x - a.x, b.y - a.y), directionsOf(job.walkSet), b.x - a.x);
     setPose({ x: pt.x, y: pt.y, facing, sprite_set: job.walkSet, frame });
     rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1776,10 +1906,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const job: WalkJob = {
       path: route.path, travelled: 0, last: performance.now(), viewId: engine.getCurrentView().id, area, walkSet,
       pending: null, stepAt: 0, walkTime: 0, lastFrame: -1, shown: 0, locked: true, endAt: route.end,
-      speed: route.seconds ? len / route.seconds : undefined,
+      speed: route.seconds ? len / route.seconds : undefined, routeFacing: route.route_facing,
     };
     walkRef.current = job;
-    setPose({ x: route.path[0].x, y: route.path[0].y, facing: placed?.facing, sprite_set: walkSet, frame: 0 });
+    setPose({ x: route.path[0].x, y: route.path[0].y, facing: route.route_facing ?? placed?.facing, sprite_set: walkSet, frame: 0 });
     rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
   };
 
@@ -1816,17 +1946,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, walkableNow, stopWalk, adventure]);
 
-  /** Is this point (960x720) on the player character's figure? Roughly the middle of his frame, feet to head. */
+  /** Is this point (960x720) on the player character's figure? His current set's `hitbox` (a prone swimmer is a long
+   *  low box), else roughly the middle of his frame, feet to head (engine/hitbox.ts). */
   const onCharacter = useCallback((pt: { x: number; y: number }) => {
     const pl = engine.getCharacterPlacement();
-    const ch = adventure.character;
-    if (!pl || !ch) return false;
-    const set = ch.sprite_sets?.[pl.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
+    if (!pl) return false;
     const area = engine.getWalkArea();
-    const d = area ? depthScaleAt(area, pl.y, pl.x) : 1;
-    const scale = (set?.scale ?? ch.scale ?? 1) * (pl.scale ?? 1) * d;
-    const w = (set?.frame_width ?? ch.frame_width) * scale, h = ((set?.frame_height ?? ch.frame_height) * scale) / 0.75;
-    return Math.abs(pt.x - pl.x) < w * 0.32 && pt.y <= pl.y + 4 && pt.y >= pl.y - h * 0.95;
+    return inBox(heroBodyBox(adventure.character, pl, area ? depthScaleAt(area, pl.y, pl.x) : 1), pt);
   }, [engine, adventure]);
 
   /** What a click on a thing means now: a `fallbacks.self` line if it lands on him, its action key, and whether it
@@ -1901,7 +2027,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         return;
       }
       // Move on anything that isn't an exit (a rug, a floor grating, the ceiling pipes): walk to the spot.
-      if (verb === 'move' && !engine.isExit(objectId)) {
+      if (verb === 'move' && !engine.isExit(objectId) && !engine.movesAlong(objectId)) {
         if (clickPointRef.current) startWalk(clickPointRef.current, null);
         bump();
         return;
@@ -1989,16 +2115,58 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
 
   const VERB_ORDER = simpleVerbs ? ['auto', 'look', 'move', 'hand', 'talk'] : ['look', 'move', 'hand', 'talk'];
 
-  const handleCycleVerb = useCallback(() => {
-    setActiveVerb((prev) => {
-      const idx = VERB_ORDER.indexOf(prev);
-      return VERB_ORDER[(idx + 1) % VERB_ORDER.length];
-    });
-    setSelectedItem(null);
+  const selectedItemRef = useRef<string | null>(null);
+  selectedItemRef.current = selectedItem;
+  /** The verb changed by the player's own hand (right-click, wheel, a number key, the chip): counted for the nudge. */
+  const verbChanged = useCallback(() => {
     setVerbCycles((n) => n + 1);
     // (the verb icon used to flash beside the pointer here; the owner found it noisy: the cursor itself shows the verb)
     tutorialEvent('verb_changed');
   }, [tutorialEvent]);
+  /** Right-click (and the wheel, the verb chip): the next verb, or with `dir` -1 the one before. With an item in hand
+   *  it only puts the item away: the verb stays where it was. */
+  const handleCycleVerb = useCallback((dir: number = 1) => {
+    if (selectedItemRef.current) { setSelectedItem(null); return; }
+    setActiveVerb((prev) => stepVerb(VERB_ORDER, prev, dir < 0 ? -1 : 1));
+    verbChanged();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verbChanged, simpleVerbs]);
+  /** May a key or the wheel change the verb now? Not while a conversation, puzzle, cinematic, the journal, the menu,
+   *  a code, save or cursor screen has the keys, nor once the game is over. */
+  const cursorsOpenRef = useRef(false);
+  cursorsOpenRef.current = cursorsOpen;
+  const activeVerbRef = useRef(activeVerb);
+  activeVerbRef.current = activeVerb;
+  const verbInputOk = useCallback(() => !overlayKeysRef.current && !cursorsOpenRef.current && !engineRef.current.isGameOver(), []);
+  // Keys 1-4 pick a verb outright, in the cycle's order (look, move, hand, talk; with simple_verbs 1 is the smart
+  // verb). Never while typing (a code, a save's name, chat) or while something else has the keys.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target as HTMLElement | null) || !verbInputOk()) return;
+      const verb = verbForKey(VERB_ORDER, e.key, e.code);
+      if (!verb) return;
+      e.preventDefault();
+      setSelectedItem(null);
+      if (activeVerbRef.current !== verb) { setActiveVerb(verb); verbChanged(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verbInputOk, verbChanged, simpleVerbs]);
+  // The mouse wheel over the picture steps the verb both ways (full-screen play: the framed layout's page scrolls).
+  const wheelState = useRef(newWheelState());
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey || !verbInputOk()) return;   // ctrl+wheel is the browser's zoom
+      const t = e.target as HTMLElement | null;
+      if (!t?.closest?.('[data-game-view]')) return;
+      const step = wheelVerbStep(wheelState.current, e.deltaY, e.deltaMode, performance.now());
+      if (step) handleCycleVerb(step);
+    };
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => window.removeEventListener('wheel', onWheel);
+  }, [fullscreen, verbInputOk, handleCycleVerb]);
 
   /** One item used on another in the items panel: they combine (or say why not). */
   const combineNow = useCallback((a: string, b: string) => {
@@ -2133,6 +2301,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     setCodeToast(`Game restored · ${entry.room}`);
     bump();
   }, [restartFrom, adventure, bump]);
+  /** ☰ → Test: go to a room… (testing aid): a new game put in the state the route had there, then its `then` effects
+   *  (the win card's game_over). Nothing of the game being played carries over. */
+  const startTest = useCallback((t: TestStart) => {
+    restartFrom(null);
+    engineRef.current.dispose();
+    engineRef.current = restoredEngine(adventure, fullSnap(adventure, t.snap));
+    armTimingRef.current(engineRef.current);
+    quietCodes.current = new Set(loadReachedCodes(adventure.metadata.id));
+    if (t.then?.length) engineRef.current.runEffects(t.then);
+    setTutIndex(null);
+    playPendingSounds();
+    setCodeToast(`Test start · ${t.label}`);
+    bump();
+  }, [restartFrom, adventure, bump, playPendingSounds]);
 
   const handleNavigateBack = useCallback(() => {
     // Leaving a view the way you came sounds like entering it did (a silent close-up stays silent).
@@ -2192,6 +2374,17 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     },
     [engine, bump, playPendingSounds, stopVoice],
   );
+
+  // show_dialogue.return: a conversation comes back once its answer's words are said (the game at rest: no line, voice,
+  // pose or chain), so the player picks the next question or leaves. Each screen brings it back as its own game gets to
+  // rest; in co-op an answer that arrives first brings it back on the host too (validateCmd)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const e = engineRef.current;
+      if (e.hasDialogueReturn() && e.isAtRest() && !walkRef.current && e.reopenDialogue()) bump();
+    }, 150);
+    return () => window.clearInterval(id);
+  }, [bump]);
 
   // tools/playthrough/play.cjs plays a route as the player does: each step through the player's own click handlers, so
   // walking, stand spots, look and talk ranges, traverses and the next-line rule run as they do for a real click.
@@ -2279,6 +2472,26 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     takeMoves();
     bump();
   }, [engine, bump, playPendingSounds]);
+  // an action's key (setting.actions[].key): runs it only while its button is on screen, so the same rules decide
+  // (its `when`, no cinematic, no end card); onActionUI goes through co-op like a click
+  const actionUIRef = useRef<(id: string) => void>(() => {});
+  useEffect(() => {
+    const keyed = (adventure.setting.actions ?? []).filter((a) => typeof a.key === 'string' && a.key.length === 1);
+    if (!keyed.length) return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || /INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable) return;
+      for (const a of keyed) {
+        if (a.key!.toLowerCase() !== e.key.toLowerCase()) continue;
+        if (!document.querySelector(`[data-action="${CSS.escape(a.id)}"]`)) continue;
+        e.preventDefault();
+        actionUIRef.current(a.id);
+        return;
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [adventure]);
   /** Death screen: back to the start of the zone (set_checkpoint). */
   const handleCheckpoint = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -2302,7 +2515,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     setStandingUp(false);
   }, []);
   /** The intro cinematic ended: into the prologue's first view (or the wake-up, without a prologue). */
-  const handleIntroComplete = useCallback(() => {
+  const handleIntroComplete = useCallback((skipped = false) => {
     setShowIntro(false);
     if (!prologueActive || !prologue) {
       engine.beginGame();   // the game proper starts as the cinematic ends (held back at mount, see introHolds)
@@ -2314,7 +2527,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     setPrologueEntered(true);
     prevViewRef.current = engine.currentViewId;
     // a cold open whose last shot cuts straight into play needs no fade; otherwise fade up from its black
-    if (!adventure.setting.intro_scenes?.length || adventure.setting.intro_scenes.slice(-1)[0]?.transition !== 'cut') setPrologueFade(true);
+    // (a skipped cinematic has faded to black whatever its last transition, so the prologue fades up too)
+    if (skipped || !adventure.setting.intro_scenes?.length || adventure.setting.intro_scenes.slice(-1)[0]?.transition !== 'cut') setPrologueFade(true);
     else { setSeamlessCut(true); window.setTimeout(() => setSeamlessCut(false), 400); }
     playPendingSounds();
     bump();
@@ -2363,6 +2577,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     startWake();
     bump();
   }, [engine, prologueActive, adventure, stopVoice, startWake, playPendingSounds, bump]);
+  /** "skip intro" (or Escape) on the opening cinematic: into a playable prologue as if the cinematic had ended (the
+   *  prologue keeps its own skip button), else straight to the start (introSkipLands). */
+  const skipIntro = useCallback(() => {
+    if (introSkipLands(!!(prologueActive && prologue)) === 'prologue') handleIntroComplete(true);
+    else skipPrologue();
+  }, [prologueActive, prologue, handleIntroComplete, skipPrologue]);
   /** A cutscene ended (or was skipped): its `then` effects, and the wake-up if it asked for one. */
   const handleCutsceneEnd = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
@@ -2427,13 +2647,17 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // gave the item, unvoiced in a voiced game; its 9 s start then
   useEffect(() => {
     if (itemTip !== 'pending' || !itemTipOn || inventory.length === 0 || itemTipBlocked) return;
+    // shown after 2 s at rest; or, if the game never comes to rest (a patrol, a cycle), after 30 s of nobody talking:
+    // that clock pauses while a line is said, so an opening monologue (Follow the Water's) never gets the tip in the middle
     let calm = 0;
-    const since = Date.now();
+    let quiet = 0;
     const t = window.setInterval(() => {
       const e = engineRef.current;
       const uiBusy = (window as unknown as { __uiBusy?: () => boolean }).__uiBusy?.() ?? false;
-      calm = e.isAtRest() && !talkingNow() && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
-      if (calm >= 4 || Date.now() - since > 30000) setItemTip('shown');
+      const talking = talkingNow() || e.isTalking();
+      calm = e.isAtRest() && !talking && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
+      if (!talking) quiet += 250;
+      if (calm >= 8 || quiet > 30000) setItemTip('shown');
     }, 250);
     return () => window.clearInterval(t);
   }, [itemTip, itemTipOn, inventory.length, itemTipBlocked, talkingNow]);
@@ -2547,14 +2771,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const heroBox = (): FigureBox | null => {
     const walking = pose?.x !== undefined && pose?.y !== undefined && !engine.isHiding() && !engine.getHeroPosesShown().length;
     const feet = walking ? { x: pose!.x! / 960, y: pose!.y! / 720 } : heroOnScreen();
-    const ch = adventure.character;
-    if (!feet || !ch) return null;
+    if (!feet) return null;
     const pl = engine.getCharacterPlacement();
-    const set = ch.sprite_sets?.[pl?.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
     const area = engine.getWalkArea();
-    const k = (set?.scale ?? ch.scale ?? 1) * (pl?.scale ?? 1) * (area ? depthScaleAt(area, feet.y * 720, feet.x * 960) : 1);
-    const w = ((set?.frame_width ?? ch.frame_width) * k) / 960, h = ((set?.frame_height ?? ch.frame_height) * k) / 0.75 / 720;
-    return { x0: feet.x - w / 2, x1: feet.x + w / 2, y0: feet.y - h, y1: feet.y };
+    const at = { x: feet.x * 960, y: feet.y * 720 };
+    const b = heroFigureBox(adventure.character, pl ?? { x: at.x, y: at.y, sprite_set: 'idle' } as CharacterPlacement,
+      area ? depthScaleAt(area, at.y, at.x) : 1, at);
+    return b ? { x0: b.x / 960, x1: (b.x + b.w) / 960, y0: b.y / 720, y1: (b.y + b.h) / 720 } : null;
   };
   /** The end card is up: the HUD (items, room name, hint button) steps aside for it. */
   const endCardUp = !!endSig && endShown === endSig;
@@ -2613,7 +2836,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [widgetUp, messages.length]);
   overlayOpenRef.current = !!(closeupImage || dialogue || activeWidget || cinematicUp);
   // a conversation, puzzle, cinematic, the journal or the menu keeps its own keys (a close-up doesn't: talk first)
-  overlayKeysRef.current = !!(dialogue || activeWidget || cinematicUp || journalOpen || hudMenuOpen || codeScreenOpen);
+  overlayKeysRef.current = !!(dialogue || activeWidget || cinematicUp || journalOpen || hudMenuOpen || codeScreenOpen || testStartsOpen);
   const ambientText = engine.getCurrentView().ambient_text ?? adventure.setting.ambient_text;
 
   // A click on a close-up while something is being said skips the line; once all is said it closes the close-up
@@ -2924,6 +3147,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const onWidgetCloseUI = coopOn ? () => send({ k: 'wclose' }) : handleWidgetClose;
   const onRhythmFinishUI = coopOn ? (solved: boolean) => send({ k: 'rhythm', solved }) : handleRhythmFinish;
   const onActionUI = coopOn ? (id: string) => send({ k: 'action', id }) : handleAction;
+  actionUIRef.current = onActionUI;
   const onBackUI = coopOn ? () => send({ k: 'back' }) : handleNavigateBack;
   const onDismissUI = coopOn ? () => send({ k: 'skip' }) : handleDismiss;
   const onCloseupDismissUI = coopOn ? () => send({ k: 'closeup' }) : handleCloseupDismiss;
@@ -2943,6 +3167,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       skip: () => send({ k: 'skip' }),
       walk: (x: number, y: number) => send({ k: 'walk', x, y }),
       key: (i: number) => send({ k: 'wkey', i }),
+      rhythm: (solved: boolean) => send({ k: 'rhythm', solved }),
       pass: (slot: number) => coopRef.current?.passTo(slot),
       ask: () => coopRef.current?.askToDrive(),
       mode: (m: Mode) => coopRef.current?.setMode(m),
@@ -3012,8 +3237,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       scenes={adventure.setting.intro_scenes}
       adventureId={adventure.metadata.id}
       title={adventure.setting.intro_title === false ? undefined : adventure.metadata.title}
-      onComplete={coopOn ? () => { if (coopRef.current?.role === 'host') send({ k: 'introdone' }); } : handleIntroComplete}
-      onSkip={coopOn ? undefined : skipPrologue}
+      onComplete={coopOn ? () => { if (coopRef.current?.role === 'host') send({ k: 'introdone' }); } : () => handleIntroComplete()}
+      onSkip={coopOn ? undefined : skipIntro}
+      onMusicHandoff={handOffMusic}
       locked={coopOn}
       engine={engine}
       pixelArt={adventure.setting.pixel_art}
@@ -3045,7 +3271,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       <IntroSequence
         pages={adventure.setting.intro_text}
         title={adventure.metadata.title}
-        onComplete={handleIntroComplete}
+        onComplete={() => handleIntroComplete()}
         onAdvance={coopOn ? () => send({ k: 'intronext' }) : undefined}
         advanceSignal={coopOn ? introPage : undefined}
         backdrop={introBackdrop ? resolveAsset(adventure.metadata.id, introBackdrop) : undefined}
@@ -3088,6 +3314,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           onSave={(slot) => { const ok = saveTo(slot); if (ok) { setSaveScreen(null); setCodeToast(`Game saved · slot ${slot}`); } return ok; }}
           onRestore={(e) => { setSaveScreen(null); restoreSave(e); coopResync(); }} />
       )}
+      {testStartsOpen && testStarts && (
+        <TestStartsPanel adventure={adventure.metadata.title} starts={testStarts} onClose={() => setTestStartsOpen(false)}
+          onPick={(t) => { setTestStartsOpen(false); startTest(t); }} />
+      )}
       {codeScreenOpenRaw && (
         <PasswordScreen adventure={adventure.metadata.title} reached={reachedCodes()} onClose={() => setCodeScreenOpen(false)} length={codeLength(passwordList(adventure))}
           onTry={(code) => {
@@ -3123,6 +3353,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           adventureId={adventure.metadata.id}
           pixelArt={!!adventure.setting.pixel_art}
           suggested={coopOn ? marked('choose') : undefined}
+          leave={dialogue.leave}
+          escape={dialogue.escape}
         />
       )}
 
@@ -3154,6 +3386,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         <RhythmWidget
           key={`${activeWidget.id}:${engine.getRhythmSetup()!.beatMs}`}
           setup={engine.getRhythmSetup()!}
+          referenceSrc={engine.getRhythmSetup()!.reference ? resolveAsset(adventure.metadata.id, engine.getRhythmSetup()!.reference!) : undefined}
           scale={fullscreen ? stageScale : 1}
           playSound={(k) => playSound(adventure.setting.sounds?.[k] ?? k)}
           onFinish={onRhythmFinishUI}
@@ -3198,6 +3431,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const statusLine = engine.getStatusLine();
   // Full screen: small HUD text (item names, the clock) scales with the picture, 13px at 1080p, never under 12px
   const hudPx = Math.max(12, Math.round(6.5 * stageScale));
+  const actionK = stageScale * 960 < 900 ? 0.78 : 1;   // the prominent action button's size on a narrow stage
   const titleLeft = (
         <div style={styles.titleLeft}>
           {!fullscreen && <div style={styles.title}>{adventure.metadata.title}</div>}
@@ -3211,46 +3445,40 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {adventure.setting.clock?.show && !prologueActive && (
             <span style={{ ...styles.score, ...(fullscreen ? { ...styles.fsStatus, fontSize: `${hudPx}px`, padding: '2px 8px' } : {}) }} data-clock title="Time played">Time {formatClock(engine.getClock())}</span>
           )}
-          {engine.getMeters().map((m) => (
-            <span key={m.id} data-meter={m.id} data-value={m.value} title={`${m.label}: ${m.value} of ${m.max}`}
-              style={{ ...styles.score, display: 'inline-flex', alignItems: 'center', gap: '3px', color: m.value <= Math.ceil(m.max / 3) ? '#e06040' : '#8a7a5a' }}>
-              {m.label}
-              {m.style === 'bar'
-                ? <span style={{ display: 'inline-block', width: 60, height: 7, border: '1px solid #5a4a30', marginLeft: 4 }}><span style={{ display: 'block', height: '100%', width: `${(100 * m.value) / Math.max(1, m.max)}%`, background: m.color ?? '#c0a030' }} /></span>
-                : Array.from({ length: m.max }, (_, i) => (
-                  <span key={i} style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 4, marginLeft: i ? 0 : 4, background: i < m.value ? (m.color ?? '#9ad0e0') : 'transparent', border: `1px solid ${m.color ?? '#5a7a8a'}` }} />
-                ))}
-            </span>
-          ))}
+          {!fullscreen && <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen={false} />}
         </div>
   );
+  // The ☰ menu's buttons (full screen): the HUD's readable face at 14 px, well over 4.5:1 on the panel; the framed
+  // (dev) layout keeps its small bar buttons.
+  const menuButton: React.CSSProperties = fullscreen ? styles.fsMenuButton : styles.chromeButton;
+  const menuBorder = fullscreen ? 'rgba(170,145,90,0.6)' : '#2a2018';
   const titleRight = (
         // framed: wrap onto more rows inside the 960 px bar; one row of dev skips used to overflow it,
         // and clicking a button past the edge scrolled the whole page (picture and all) sideways
         <div style={fullscreen ? { display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch' } : { display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '6px 8px', alignItems: 'center', flex: '1 1 0', minWidth: 0, marginLeft: '12px' }}>
           {!fullscreen && !engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
             <button key={a.id} data-action={a.id} title={a.title ?? a.label}
-              style={{ ...styles.chromeButton, color: '#9ad0e0', borderColor: '#2a4a5a', whiteSpace: 'nowrap' }}
+              style={{ ...menuButton, color: '#9ad0e0', borderColor: '#2a4a5a', whiteSpace: 'nowrap' }}
               onClick={() => onActionUI(a.id)}>
               {a.label}
             </button>
           ))}
           {/* saved games (setting.saves, default on): Sierra's Save / Restore */}
           {savesOn(adventure) && !coopGuest && !cinematicUp && !prologueActive && !engine.isGameOver() && (
-            <button data-save-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+            <button data-save-open style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setSaveScreen('save'); }}>
               Save game
             </button>
           )}
           {savesOn(adventure) && !coopGuest && !cinematicUp && !prologueActive && listSaves(adventure.metadata.id).length > 0 && (
-            <button data-restore-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+            <button data-restore-open style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setSaveScreen('restore'); }}>
               Restore game
             </button>
           )}
           {/* co-op (docs/STEAM.md → Part 3): host this game for friends (the desktop app with Steam) */}
           {startCoop && !coop && !cinematicUp && !prologueActive && !engine.isGameOver() && (
-            <button data-coop-start style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+            <button data-coop-start style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => {
                 setHudMenuOpen(false);
                 setCoopStatus({ text: 'Opening a game for friends…', ok: true });
@@ -3262,26 +3490,27 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           )}
           {/* Cursors (CursorPanel.tsx): the player's cursor set, cosmetic only, in any game (co-op too) */}
           {!cinematicUp && (
-            <button data-cursors-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+            <button data-cursors-open style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setCursorsOpen(true); }}>
               Cursors
             </button>
           )}
           {/* passwords (setting.passwords): the password screen, players' too */}
           {hasPasswords && !coopOn && !cinematicUp && !prologueActive && (
-            <button data-code-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+            <button data-code-open style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setCodeScreenOpen(true); }}>
               Enter a code
             </button>
           )}
-          {/* testing shortcuts only under ?dev: players never see them */}
-          {dev.isDev && adventure.setting.dev_skip && !engine.isGameOver() && !cinematicUp && !prologueActive && ([] as DevSkip[]).concat(adventure.setting.dev_skip).map((skip, i) => (
+          {/* testing shortcuts under ?dev; one marked `menu: true` shows without it too (a temporary testing aid; packages leave dev_skip out) */}
+          {adventure.setting.dev_skip && !coopOn && !engine.isGameOver() && !cinematicUp && !prologueActive && ([] as DevSkip[]).concat(adventure.setting.dev_skip).map((skip, i) => (dev.isDev || skip.menu) && (
             <button
               key={i}
               data-dev-skip={i}
               title="Testing aid: runs setting.dev_skip"
-              style={{ ...styles.chromeButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
+              style={fullscreen && !dev.isDev ? { ...menuButton, width: '100%', color: '#e09030', borderColor: '#5a3a18' } : { ...menuButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
               onClick={() => {
+                setHudMenuOpen(false);
                 stopWalk();
                 undoRef.current = engine.snapshot();
                 engine.runEffects(skip.effects);
@@ -3293,58 +3522,67 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               {skip.label}
             </button>
           ))}
+          {/* testing aid (testStarts.ts): every room, and the endings, in one click; not in co-op or a cinematic */}
+          {testStarts && !coopOn && !cinematicUp && !prologueActive && (
+            <button data-test-starts-open title="Testing aid: start in any room (test-starts.json)"
+              style={fullscreen ? { ...menuButton, width: '100%', color: '#e09030', borderColor: '#5a3a18' } : { ...menuButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
+              onClick={() => { setHudMenuOpen(false); setTestStartsOpen(true); }}>
+              Test: go to a room…
+            </button>
+          )}
           {dev.isDev && (
             <button
               style={{
-                ...styles.chromeButton,
-                color: devPanelOpen ? '#44cc66' : '#6a5a3a',
-                borderColor: devPanelOpen ? '#2a6a30' : '#2a2018',
+                ...menuButton,
+                color: devPanelOpen ? '#44cc66' : menuButton.color,
+                borderColor: devPanelOpen ? '#2a6a30' : menuBorder,
               }}
               onClick={() => setDevPanelOpen((d) => !d)}
               onMouseEnter={(e) => { (e.target as HTMLElement).style.borderColor = '#2a6a30'; }}
-              onMouseLeave={(e) => { if (!devPanelOpen) (e.target as HTMLElement).style.borderColor = '#2a2018'; }}
+              onMouseLeave={(e) => { if (!devPanelOpen) (e.target as HTMLElement).style.borderColor = menuBorder; }}
             >
               {devPanelOpen ? 'DEV ON' : 'DEV'}
             </button>
           )}
-          <button
+          {/* the hotspot debug overlay is a builder's tool: only with ?dev or ?debug in the address */}
+          {(dev.isDev || dev.debug) && <button
             style={{
-              ...styles.chromeButton,
-              color: debugMode ? '#e0c040' : '#6a5a3a',
-              borderColor: debugMode ? '#6a5a30' : '#2a2018',
+              ...menuButton,
+              color: debugMode ? '#e0c040' : menuButton.color,
+              borderColor: debugMode ? '#6a5a30' : menuBorder,
             }}
             onClick={() => setDebugMode((d) => !d)}
             onMouseEnter={(e) => {
               (e.target as HTMLElement).style.borderColor = '#6a5a30';
             }}
             onMouseLeave={(e) => {
-              if (!debugMode) (e.target as HTMLElement).style.borderColor = '#2a2018';
+              if (!debugMode) (e.target as HTMLElement).style.borderColor = menuBorder;
             }}
           >
             {debugMode ? 'Debug ON' : 'Debug'}
-          </button>
+          </button>}
           {(adventure.setting.ambient_audio || adventure.views.some(v => v.ambient_audio)) && (
             <button
-              style={styles.chromeButton}
+              style={menuButton}
               onClick={() => setMuted((m) => !m)}
               onMouseEnter={(e) => {
                 (e.target as HTMLElement).style.borderColor = '#6a5a30';
               }}
               onMouseLeave={(e) => {
-                (e.target as HTMLElement).style.borderColor = '#2a2018';
+                (e.target as HTMLElement).style.borderColor = menuBorder;
               }}
             >
               {muted ? 'Unmute' : 'Mute'}
             </button>
           )}
           <button
-            style={styles.chromeButton}
+            style={menuButton}
             onClick={onExit}
             onMouseEnter={(e) => {
               (e.target as HTMLElement).style.borderColor = '#6a5a30';
             }}
             onMouseLeave={(e) => {
-              (e.target as HTMLElement).style.borderColor = '#2a2018';
+              (e.target as HTMLElement).style.borderColor = menuBorder;
             }}
           >
             {exitLabel ?? 'Menu'}
@@ -3400,7 +3638,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           // (while the prologue's Skip intro button shows, the label sits under it and the item tray moves down to 22%)
           labelTop={fullscreen ? (prologueActive && !cinematic ? 84 : Math.ceil(44 / stageScale) + 2) : 6}
           labelRight={fullscreen ? 16 : 8}
-          hideVerbLabel={inputLocked || engine.isGameOver()}
+          // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in
+          hideVerbLabel={inputLocked || engine.isGameOver() || !!enterCam || !!(fxCam && fxCam.z > 1)}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
           reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}
@@ -3433,7 +3672,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         )}
 
         {nudgeMode && (
-          <VerbNudge cycles={verbCycles} visible={nudgeReady && (simpleVerbs ? verbCycles < 3 : usedVerbs.length < 4) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
+          <VerbNudge cycles={verbCycles} onCycle={handleCycleVerb} visible={nudgeReady && !verbsLearnt(usedVerbs.length, verbCycles) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
             && !engine.isGameOver() && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
         )}
         {verbFlash && !simpleVerbs && cursorSet.icons[activeVerb] && createPortal(
@@ -3489,8 +3728,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           </div>
         </div>
 
-        {/* The wake-up's black hold: clicks do nothing yet (a click there used to queue a room description ahead of the opening) */}
-        {wakeBlack && (
+        {/* The wake-up's black hold: clicks do nothing yet (a click there used to queue a room description ahead of the opening).
+            Not over the opening cinematic, which takes its own clicks (next line, its skip button) */}
+        {wakeBlack && !cinematic && (
           <div data-wake-hold aria-hidden style={{ ...styles.inputLock, cursor: 'default' }}
             onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
@@ -3573,7 +3813,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const patrols = avoid ? engine.getPatrolSightings().map((p) => ({ x: p.x, y: p.y })) : [];
     // the box style's speaker name adds most of a line on top
     const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
-    return bandAvoids(avoid, bandTopFraction(shownLines.length + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
+    // the lines as wrapped in the panel (fsLines: 60% of the picture, less its padding), not one per message
+    const wrapped = wrappedLineCount(shownLines, 960 * stageScale * 0.6 - 1.6 * fsLine, fsLine);
+    return bandAvoids(avoid, bandTopFraction(wrapped + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
   })();
   const linesUp = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
   // a speaker's portrait beside the line keeps off the hero: the side away from him, up with the line when he is low
@@ -3631,13 +3873,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
 
   if (fullscreen) {
     return (
-      <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}>
+      <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}
+        onClickCapture={closeMenuOnOutside} onContextMenuCapture={closeMenuOnOutside}>
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
         {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black (pixel-art games keep plain black bars: a blur around hard pixels reads as a smeared frame) */}
         {!cinematicUp && !adventure.setting.pixel_art && engine.getCurrentView().background_file && (
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(adventure.metadata.id, engine.getCurrentView().background_file!)})` }} />
         )}
-        <div style={adventure.setting.pixel_art ? { ...styles.fsStage, width: 960 * stageScale } : styles.fsStage} onClickCapture={(e) => { if (hudMenuOpen && !(e.target as HTMLElement).closest('[data-hud-menu-panel],[data-hud-menu]')) setHudMenuOpen(false); }}>
+        <div style={adventure.setting.pixel_art ? { ...styles.fsStage, width: 960 * stageScale } : styles.fsStage}>
           <div data-viewport style={adventure.setting.pixel_art
             // pixel art: CSS zoom lays the picture out at its final size, so the browser draws every game pixel hard;
             // a transform scale is drawn small and then stretched (smoothly) by the GPU on many machines
@@ -3650,22 +3893,45 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             {/* in a close-up the back button sits top left: the time and meters go just below it, not over it */}
             <div style={{ ...styles.fsTopLeft, marginTop: engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0 }}>{titleLeft}</div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', alignSelf: 'flex-start' }}>
-              {!engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
+              {!engine.isGameOver() && !cinematicUp && engine.getActions().filter((a) => !a.prominent).map((a) => (
                 <button key={a.id} data-action={a.id} title={a.title ?? a.label} style={{ ...styles.fsButton, color: '#9ad0e0', borderColor: 'rgba(90,140,160,0.5)' }} onClick={() => onActionUI(a.id)}>{a.label}</button>
               ))}
               <button data-hud-menu aria-label="Menu" aria-expanded={hudMenuOpen} style={styles.fsButton} onClick={() => setHudMenuOpen((o) => !o)}>☰</button>
             </div>
           </div>
+          {/* the meters: a panel of their own under the top row that never fades with the HUD (owner, Dec 19 2026: hidden to the eye) */}
+          {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && engine.getMeters().length > 0 && (
+            <div style={{ position: 'absolute', left: 12, top: Math.round(14 + hudPx * 2.6) + (engine.getCurrentView().back_label ? Math.round(40 * stageScale) : 0), zIndex: 71 }}>
+              <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen />
+            </div>
+          )}
+          {/* the game's main action (setting.actions prominent): a big button bottom left that never fades with the HUD
+              (owner, Dec 19 2026: the Marguerite's boots were tucked up in the top corner) */}
+          {!wakeBlack && !cinematicUp && !prologueActive && !endCardUp && !engine.isGameOver() && engine.getActions().some((a) => a.prominent) && (
+            <div data-prominent-actions style={{ position: 'absolute', left: 12, bottom: 14, zIndex: 71, display: 'flex', gap: 10 }}>
+              {/* a narrow stage (a phone) gets a smaller button, so it stays clear of the subtitle box's left edge */}
+              {engine.getActions().filter((a) => a.prominent).map((a) => (
+                <button key={a.id} data-action={a.id} title={a.title ?? a.label}
+                  style={{ ...styles.fsButton, fontSize: Math.round(hudPx * actionK * 1.3), padding: `${Math.round(hudPx * actionK * 0.55)}px ${Math.round(hudPx * actionK * 1.1)}px`,
+                    color: '#d8f0f8', background: 'rgba(14,40,52,0.88)', border: '2px solid rgba(120,190,215,0.85)', borderRadius: 8,
+                    boxShadow: '0 4px 16px rgba(0,0,0,0.55)', opacity: 1, display: 'flex', alignItems: 'center', gap: Math.round(hudPx * 0.5) }}
+                  onClick={(e) => { e.stopPropagation(); onActionUI(a.id); }} onMouseDown={(e) => e.stopPropagation()}>
+                  <span>{a.label}</span>
+                  {a.key && <kbd aria-hidden style={{ fontSize: Math.round(hudPx * actionK * 0.85), padding: '1px 6px', borderRadius: 4, border: '1px solid rgba(160,210,230,0.6)', color: '#9ad0e0', fontFamily: 'inherit' }}>{a.key.toUpperCase()}</kbd>}
+                </button>
+              ))}
+            </div>
+          )}
           {hudMenuOpen && (
-            <div data-hud-menu-panel style={styles.fsMenu} onClick={(e) => e.stopPropagation()}>
+            <div data-hud-menu-panel role="menu" aria-label="Game menu" style={styles.fsMenu} onClick={(e) => e.stopPropagation()}>
               <div style={{ ...styles.title, marginBottom: 4 }}>{adventure.metadata.title}</div>
               {(adventure.setting.max_score || engine.getScore() > 0) && (
-                <div style={{ ...styles.score, marginBottom: 6 }} data-score>Score: {engine.getScore()}{adventure.setting.max_score ? ` of ${adventure.setting.max_score}` : ''}</div>
+                <div style={{ ...styles.score, fontSize: '13px', color: '#c8b88a', marginLeft: 0, marginBottom: 6 }} data-score>Score: {engine.getScore()}{adventure.setting.max_score ? ` of ${adventure.setting.max_score}` : ''}</div>
               )}
-              <button data-fullscreen-toggle style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => toggleFullscreen()}>
+              <button data-fullscreen-toggle style={{ ...menuButton, marginTop: 8, width: '100%' }} onClick={() => toggleFullscreen()}>
                 {isFullscreen ? 'Exit full screen (F)' : 'Full screen (F)'}
               </button>
-              <button data-tips-toggle style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => {
+              <button data-tips-toggle style={{ ...menuButton, marginTop: 8, width: '100%' }} onClick={() => {
                 const off = !tipsOff;
                 setTipsOff(off);
                 try { if (off) localStorage.setItem(tipsOffKey, '1'); else localStorage.removeItem(tipsOffKey); } catch { /* no storage: this game only */ }
@@ -3675,26 +3941,40 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 {tipsOff ? 'Tips: off' : 'Tips: on'}
               </button>
               {revealOn && (
-                <button data-reveal-open style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setRevealFlash(Date.now()); }}>
+                <button data-reveal-open style={{ ...menuButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setRevealFlash(Date.now()); }}>
                   Show what I can click (Tab)
                 </button>
               )}
               {journalOn && (
-                <button data-journal-open style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setJournalOpen(true); }}>
+                <button data-journal-open style={{ ...menuButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setJournalOpen(true); }}>
                   Journal (J)
                 </button>
+              )}
+              <button data-controls-toggle aria-expanded={controlsOpen} style={{ ...menuButton, marginTop: 8, width: '100%' }} onClick={() => setControlsOpen((o) => !o)}>
+                Controls
+              </button>
+              {controlsOpen && (
+                <div data-controls-list style={{ ...styles.fsMenuNote, marginTop: 8, maxWidth: 260, display: 'grid', gap: 4 }}>
+                  <div><b>Click</b>: do it with the verb your cursor shows</div>
+                  <div><b>Right-click</b>, the <b>wheel</b>, <b>{simpleVerbs ? '1-5' : '1-4'}</b> or a click on the verb chip: change verb ({simpleVerbs ? 'Auto, ' : ''}Look, Move, Hand, Talk)</div>
+                  <div><b>Right-click</b> with an item in hand: put it away</div>
+                  <div><b>Click</b>, <b>Esc</b>, <b>Space</b> or <b>Enter</b>: skip the line being said</div>
+                  {revealOn && <div>Hold <b>Tab</b>: show what you can click</div>}
+                  <div><b>I</b>: items{journalOn ? <> · <b>J</b>: journal</> : null} · <b>F</b>: full screen</div>
+                  <div><b>Esc</b>: close this menu</div>
+                </div>
               )}
               {hasPasswords && (() => {
                 const got = reachedCodes();
                 return (
                   <div data-codes-list style={{ marginTop: 10, display: 'grid', gap: 4 }}>
-                    <div style={{ fontSize: 10, letterSpacing: 2, textTransform: 'uppercase', color: '#9a8c6c' }}>Codes</div>
+                    <div style={{ fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: '#b8aa86' }}>Codes</div>
                     {got.length ? got.map((c) => (
                       <div key={c.id} data-code-reached-item={c.id} style={{ display: 'grid', gap: 1, padding: '4px 6px', border: '1px solid rgba(154,140,108,0.35)', borderRadius: 3 }}>
                         <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 13, letterSpacing: 2, color: '#f0d27a' }}>{c.code}</span>
                         <span style={{ fontSize: 11, color: '#c8b88a' }}>{c.title}</span>
                       </div>
-                    )) : <div style={{ fontSize: 11, color: '#9a8c6c', maxWidth: 200 }}>None yet: the game shows you a code at each milestone.</div>}
+                    )) : <div style={{ fontSize: 12, color: '#b8aa86', maxWidth: 200 }}>None yet: the game shows you a code at each milestone.</div>}
                   </div>
                 );
               })()}

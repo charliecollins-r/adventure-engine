@@ -41,12 +41,12 @@ export interface Metadata {
   highlight?: string;
   /** How big it is, shown under "At a glance" on its Community card, e.g. "One room" or "Act 1 of 5 · 200 screens". */
   size?: string;
-  /** The prompt the adventure was made from, shown on its Community card with a "Try this prompt" button that copies
+  /** The prompt the adventure's foundation started from, shown on its Community card with a "Try this prompt" button that copies
    *  the agent brief with this idea filled in. */
   made_prompt?: string;
   /** How hard it is, 1 (a child can do it) to 10 (Sierra at its cruellest), shown as stars out of 10 on its menu card. */
   difficulty_rating?: number;
-  /** How long a first play takes, as shown on its menu card, e.g. "5–15 min" or "about 2 hours" (else "about <estimated_minutes> min"). */
+  /** How long a first play takes, as shown on its menu card, with a plain hyphen, e.g. "15-25 min" or "1-2 hours" (else "about <estimated_minutes> min"). */
   play_time?: string;
   /** A looping ambience (path in the adventure folder) for the title screen. It starts with the first click or key if the
    *  browser blocks autoplay, and stops when the game starts. */
@@ -185,6 +185,8 @@ export interface Setting {
   music?: string;
   /** Music volume, 0..1. Default 0.3. */
   music_volume?: number;
+  /** The way out of a returning conversation (show_dialogue.return) when it names none. Default "Goodbye.". */
+  dialogue_leave_label?: string;
   /** `music` plays only while these conditions hold: it fades in (2 s) when they first hold and fades out when they
    *  stop. Absent = always. A view's own `music` still overrides it. */
   music_when?: Condition[];
@@ -339,11 +341,18 @@ export interface PlayerAction {
   /** Shown only while these hold. */
   when?: Condition[];
   effects: Effect[];
+  /** The game's main action (a diver's boots, a lantern): a large button in the bottom-left corner of the picture
+   *  that never fades with the HUD, instead of a small one in the top row. */
+  prominent?: boolean;
+  /** A key that runs it (one letter or digit, e.g. "B"), shown on the button. Not J, I, F or T (the journal, items,
+   *  full screen and chat). */
+  key?: string;
 }
 
 /** A counter shown on the HUD (breath, a lung-sac, a countdown). See ADVENTURE_SCHEMA → Meters. */
 /** A testing shortcut: a button that runs `effects` (e.g. hands over a section's items and moves you there). Remove before release. */
-export interface DevSkip { label: string; effects: Effect[] }
+/** A testing shortcut (setting.dev_skip). `menu: true` also shows it in the ☰ menu without ?dev (a temporary testing aid; packages never carry dev_skip). */
+export interface DevSkip { label: string; effects: Effect[]; menu?: boolean }
 
 /** A password (setting.passwords): a code that starts a fresh game in a later state. See ADVENTURE_SCHEMA → Passwords. */
 export interface Password {
@@ -378,7 +387,17 @@ export interface Meter {
   cost_per_move?: number;
   /** HUD look: "pips" (one dot per point, default) or "bar". */
   style?: 'pips' | 'bar';
+  /** With pips: how many points each pip holds (default 1). A pip fills partway as its points go, so a 20-point
+   *  meter with `pip_value: 4` is five squares a quarter at a time: a long range the eye still reads at a glance. */
+  pip_value?: number;
   color?: string;
+  /** The hover popover on the HUD gauge: what the meter tracks and how to keep it up, in a sentence or two
+   *  ("Every walk to another place costs a drop. Drink boiled water, or the vine at the fig."). Without it the
+   *  popover says only the value and, for a meter with cost_per_move, that travel uses it up. */
+  tip?: string;
+  /** The HUD gauge glows red and pulses while these hold, as it does when the value is low (a leak draining it,
+   *  a fire spreading): the player sees at once that something is using it up. Default never. */
+  alert_when?: Condition[];
   /** A message and/or sound when the value drops to `at` or below. */
   warnings?: { at: number; message?: string; sound?: string }[];
   /** Runs once when the value reaches 0 while active (again only after it has been refilled). */
@@ -444,6 +463,9 @@ export interface RhythmConfig {
   slow_factor?: number;
   /** While these hold, the next beat is shown during your answer (a friend humming it). */
   hint_when?: Condition[];
+  /** A picture shown above the beats while `when` holds (the player has the clue with them): the code card held up
+   *  as they tap, like the keypad's `reference`. Adventure-relative path. */
+  reference?: { image: string; when?: Condition[] };
   /** setting.sounds keys or files for her long and short beats. */
   long_sound?: string;
   short_sound?: string;
@@ -487,6 +509,9 @@ export interface IntroLine {
   static?: number;
   /** Seconds of silence before this line. Default 0.4. */
   pause?: number;
+  /** How loud the voice plays, 0 to 1 (default 1): a narrator who sits too far forward over the opening's music
+   *  comes down without re-mastering the clip the rest of the game shares. */
+  volume?: number;
   /** The player says it out loud: sprites with a `mouth` move it while the voice plays. Default: true when the text
    *  holds a quotation mark. */
   spoken?: boolean;
@@ -589,15 +614,32 @@ export interface IntroSound {
   loop?: boolean;
 }
 
+/** An intro `particles` effect written as a room emitter: `kind` (and every view.particles field: region, count, angle,
+ *  speed, size, color, opacity, period, sway, gravity, layer, shape, grow, seed) instead of `motion`, drawn by the room's
+ *  own particle system and drawer, so a smoke column in the opening is the same round puffs, growing as they rise, as in
+ *  the room it cuts to. "back" particles draw behind the scene's sprites, "front" in front. A scene has no state, so
+ *  `when` and `anchor` (with its `threshold`) are not read: the validator calls them unknown keys here. */
+export interface IntroEmitter extends ParticleEmitter {
+  type: 'particles';
+  /** Seconds into the scene (or after its cue) before the first particle. */
+  delay?: number;
+  cue?: IntroCue;
+}
+
 /** Procedural effects drawn over an intro scene. Areas are [x, y, width, height] in 960x720 coordinates. */
-export type IntroEffect = { cue?: IntroCue } & (
-  | { type: 'particles'; motion: 'rise' | 'fall' | 'drift' | 'twinkle'; area: [number, number, number, number];
+export type IntroEffect = IntroEmitter | { cue?: IntroCue } & (
+  | { type: 'particles'; kind?: undefined; motion: 'rise' | 'fall' | 'drift' | 'twinkle'; area: [number, number, number, number];
       count: number; size?: number; color: [number, number, number]; alpha?: number; speed?: number; delay?: number;
       /** Seconds the whole effect fades in over once its delay comes (default 0: at full strength at once). */
       fade_in?: number;
       /** Seconds over which the particles are born one by one, each from the emitter (a rise from the area's bottom, a
        *  fall from its top) instead of already spread over the area: smoke building after a crash. Default 0. */
-      grow?: number }
+      grow?: number;
+      /** Seconds into the scene (or after its cue) when the effect is gone: spray that stops when the ship has sunk.
+       *  Default: it runs to the scene's end. */
+      until?: number;
+      /** Seconds before `until` over which the whole effect fades out (default 0: it stops at once). */
+      fade_out?: number }
   /** Stars that wink out one by one over `seconds`, in a front that crosses the area from `from` ("right" default,
    *  "left", "top"): something vast passing between you and them. */
   | { type: 'stars_out'; area: [number, number, number, number]; count: number; seconds: number; from?: 'right' | 'left' | 'top';
@@ -653,6 +695,8 @@ export interface IntroScene {
   /** One-shot sound when the scene starts, and a sound looped while it lasts (a loop carries on into the next scene if it uses the same file). */
   sound?: string;
   loop?: string;
+  /** The `loop` sound's volume 0..1, default 0.7 (as a looped `sounds` entry's `volume`). Ducked under voices. */
+  loop_volume?: number;
   /** More sounds, each on a cue (see IntroSound). */
   sounds?: IntroSound[];
   /** Music: a file switches track (crossfaded; the same file keeps playing across scenes), null fades it out, omitted keeps whatever is playing. */
@@ -939,6 +983,11 @@ export interface DialogueChoice {
   label: string;
   when?: Condition[];
   then: Effect[];
+  /** In a returning conversation (show_dialogue.return): this answer closes it instead of bringing it back ("I'm going down."). */
+  ends?: boolean;
+  /** In a returning conversation: this choice is its way out ("Goodbye for now.", with a parting line): it ends it, Esc
+   *  picks it, and no generic "Goodbye." is added while it shows. */
+  leave?: boolean;
 }
 
 export interface Effect {
@@ -957,6 +1006,12 @@ export interface Effect {
    *  `hide_at_end` is set, else none). */
   fade_out?: number;
 
+  /** show_dialogue: a conversation, not a one-off question. After an answer's words are said the menu comes back (in the
+   *  same room, while a choice still shows), until the player leaves with its way out (`leave_label`, shown last; Esc
+   *  too) or picks a choice with `ends`. An answer that leaves the room, opens something else or ends the game closes it. */
+  return?: boolean;
+  /** show_dialogue with `return`: the way out's label (default setting.dialogue_leave_label, else "Goodbye."). */
+  leave_label?: string;
   text?: string;
   flag?: string;
   value?: string;
@@ -1021,6 +1076,15 @@ export interface Effect {
    *  rest of `path` is not used), at the walk speed unless `seconds` is given: a scripted walk to a door that looks
    *  right from any spot. Already there (under 4 units): no walk frames, he turns to `facing` and `then` comes at once. */
   from_here?: boolean;
+  /** traverse: instead of `path`, he goes straight up or down from where he stands to the floor in force now (the
+   *  floor point on the vertical line through him; the nearest floor point if that line misses it), at `seconds` or the
+   *  walk speed; on the floor already, no move and `then` comes at once. A diver settling when her boots go back on,
+   *  anywhere in the room (the Marguerite). */
+  to_floor?: boolean;
+  /** traverse: the way he faces for the whole route, whatever way it runs (backing down a bank facing it, on a rope:
+   *  "left" while the route goes down to the right). Default: each leg faces the way it runs. His facing at the end is
+   *  still `facing` (or `at.facing`). */
+  route_facing?: Facing;
   /** traverse: hide the hero when the route ends (he has gone out through a door); the next set_view to another room
    *  (even with walk_in false) or walk brings him back, and a room change before the route ends cancels the hide.
    *  move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */
@@ -1172,8 +1236,19 @@ export interface Tether {
    *  shape a wearable's `anchor` reads, e.g. "air_hose"); on a frame of a set that has the point the line clips on
    *  there (so it stays on a helmet through a fall), elsewhere at `attach`. */
   anchor?: string;
-  /** How loosely it curves, in 960x720 pixels (the middle hangs this far below the lower end). Default 30. */
+  /** Drawn only on frames of a set that gives the `anchor` point, hidden otherwise: a hand line from a tree to her fists
+   *  while she lowers herself down a bank on it (the sets she walks in have no such point). Default false. */
+  only_with_anchor?: boolean;
+  /** How loosely it curves, in 960x720 pixels (the middle hangs this far below the lower end). Default 30. With `via`
+   *  or `rest` it is the first stretch's sag (from `from` to the next point); the stretches after it run straight. */
   sag?: number;
+  /** Fixed points the line passes through after `from`, in order (960x720): laid along a floor round a crate, up a
+   *  ladder. A point `{at, when}` is used only while its conditions hold (the hose up the ladder while she is on the
+   *  ledge). Presentation only. */
+  via?: Array<[number, number] | { at: [number, number]; when?: Condition[] }>;
+  /** true: the line's last stretch lies on the ground: it comes down to his feet line, under where it clips on, and
+   *  rises to him from there (a diver's hose dragged along the floor), instead of hanging in a curve to him. */
+  rest?: boolean;
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
   color?: [number, number, number];
   /** Line width in 960x720 pixels. Default 2. */
@@ -1225,6 +1300,11 @@ export interface ObjectSprite {
   talk?: { file: string; rows: number };
   /** Mouth patches over the current frame while a spoken line plays (wins over `talk`; far smaller files). */
   talk_overlay?: TalkOverlay;
+  /** Who this sprite is, for lip movement: the speaker names (as `message.speaker`, `show_dialogue.speaker`, a
+   *  portrait's `name` or a `setting.speakers` id; any name a `setting.speakers` entry shows counts as that entry)
+   *  whose voiced lines move its `talk_overlay`, `talk` or `mouth`. Without it those follow the hero's own lines
+   *  (a sprite that shows him). See ADVENTURE_SCHEMA → "Lip movement for other people". */
+  speaker?: string | string[];
   /** Seconds to fade in when the object appears (show_object): a door easing open, a lid lifting. Default 0 (pops in). */
   fade_in?: number;
   /** Seconds to fade out when the object is hidden (hide_object) while the player is in the room: a figure that
@@ -1305,7 +1385,9 @@ export interface ParticleEmitter {
   count?: number;
   /** shooting_star, sparks, flash: seconds between one and the next, [min, max]. */
   every?: [number, number];
-  /** shooting_star, sparks, flash: seconds after the view appears (or `when` turns true) for the first one. Default: one `every` gap. */
+  /** shooting_star, sparks, flash: seconds after the view appears (or `when` turns true) for the first one. Default: one `every` gap.
+   *  drift: set, it starts empty and its particles are born one by one from `first` seconds on, over one lifetime
+   *  (smoke building up as the fire catches); unset, it is already full. */
   first?: number;
   /** Direction of travel in degrees (0 = right, 90 = down, 180 = left, -90 = up). */
   angle?: number;
@@ -1335,6 +1417,13 @@ export interface ParticleEmitter {
   /** "back" (default): over the painting, behind sprites and the hero; "front": in front of everything, like
    *  view.foreground (dust near the camera). */
   layer?: 'back' | 'front';
+  /** drift: "puff" draws each particle as a round puff, solid in the middle and thinning to its edge (smoke, steam,
+   *  spray), on the game grid in a pixel-art game; default "dot" (dust, motes, embers). */
+  shape?: 'dot' | 'puff';
+  /** drift: how big a particle grows by the end of its life, as a multiple of its starting size (smoke spreading as
+   *  it rises: 2.6 takes a 10-unit puff to 26). A growing drift is born at its source (the region's edge it travels
+   *  away from), so its size follows the distance travelled: small at the fire, big up top. Default 1 (no growth). */
+  grow?: number;
   /** Only while these hold. Default: always. */
   when?: Condition[];
   /** A number that fixes this emitter's randomness (default: from the view id and the emitter's place in the list). */
@@ -1395,6 +1484,45 @@ export interface AdventureObject {
    *  hiding ends at once, as without it; clicks during it change where he walks; reduced motion skips it. See
    *  ADVENTURE_SCHEMA → Getting into and out of a hiding pose. */
   exit_steps?: ExitStep[];
+  /** A sprite object walks, hops or flies in to its spot each time the player comes into its room (a creature
+   *  arriving). Presentation only: nothing in the game's state changes. See ADVENTURE_SCHEMA → Coming and going. */
+  enter?: ObjectEnter;
+  /** A sprite object runs, hops or flies off when the player reaches for it (by default a Hand), and stays gone until
+   *  the player next comes into its room. Presentation only: no flag, no hidden state, nothing for the soft-lock
+   *  search. See ADVENTURE_SCHEMA → Coming and going. */
+  leave?: ObjectLeave;
+}
+
+/** object.enter: the way a sprite object comes in to its spot as the player enters its room. */
+export interface ObjectEnter {
+  /** Where it comes from, in order (960x720, its sprite's bottom-centre feet); its spot (its position now) is the end.
+   *  Points may lie a little off the canvas (it comes in from off screen). */
+  path: [number, number][];
+  /** Seconds for the whole run, or `speed` in units a second (default character.walk_speed, else 150). */
+  seconds?: number;
+  speed?: number;
+  /** "left" or "right": the way it faces on the way in (default its sprite's own `flip`). */
+  facing?: 'left' | 'right';
+  /** Another sprite block drawn on the way in (a flying or running sheet); default its own sprite. */
+  sprite?: ObjectSprite;
+  /** Only while these hold as the player comes in. Default: every time. */
+  when?: Condition[];
+}
+
+/** object.leave: the way a sprite object goes off when the player reaches for it. */
+export interface ObjectLeave {
+  /** Where it goes, in order (960x720 feet), from its spot. The last point may lie off the canvas (it runs off). */
+  path: [number, number][];
+  seconds?: number;
+  speed?: number;
+  facing?: 'left' | 'right';
+  /** Another sprite block drawn on the way out (a flying or running sheet); default its own sprite. */
+  sprite?: ObjectSprite;
+  /** Seconds it fades over at the end of the run (default 0). */
+  fade_out?: number;
+  /** The verbs whose answer sends it off: "look", "hand", "talk", "move", "use_item". Default ["hand"]. It goes after
+   *  the interaction's own effects, only when an interaction of this object answered the click. */
+  verbs?: string[];
 }
 
 /** object.exit_steps: one pose on the way out of a hiding pose (sitting up, standing). */
@@ -1674,6 +1802,23 @@ export interface SpriteSet {
    *  nearest size is drawn. In a pixel-art game he is only ever drawn at one of them, never in between, so every
    *  pixel stays a whole game pixel (ADVENTURE_SCHEMA → Size and perspective). */
   sizes?: SpriteSize[];
+  /** The hero's click box while this set is drawn, in this set's frame pixels: one box for every row, or one per
+   *  drawn row's direction (`{ "right": {...}, "down": {...} }`). A prone swim or a crouch drawn high or low in a
+   *  wide frame says where the body really is, so a click on him (`fallbacks.self`), a clickable hero and the
+   *  portrait's keep-off box all use it, and a click beside the body reaches what is behind him. Mirrored with the
+   *  frame. Unset: the whole-frame figure as before. */
+  hitbox?: HitBox | Partial<Record<'down' | 'left' | 'right' | 'up', HitBox>>;
+  /** His shadow while this set is drawn (the character's `shadow` shape), or false for none (open water). Wins over
+   *  the placement's and the character's shadow; its `offset_x` is mirrored with the frame. */
+  shadow?: CharacterShadow | false;
+}
+
+/** A click box in a sprite set's frame pixels: top-left `x`, `y` (default 0) and its size. */
+export interface HitBox {
+  x?: number;
+  y?: number;
+  width: number;
+  height: number;
 }
 
 export interface CharacterShadow {

@@ -1,0 +1,15 @@
+Pixel art character sprite sheet for a 1990 VGA point-and-click adventure game, drawn with exactly the same large, hard square pixels, palette and outlines as the attached pictures: visible blocky pixels, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: exactly the same woman as in the FIRST attached picture (a model sheet), drawn identically and at the same size as the figures in the SECOND attached picture (a pose sheet of her): Nell, short wavy dark brown hair pinned back, a faded khaki-tan shirt with rolled sleeves, a red neckerchief, a brown belt, loose dark olive-green trousers and brown lace-up boots. Full body in every frame, every frame seen exactly from the side, facing RIGHT. She is getting across a steep muddy gully with a rope tied at the top: she goes down one bank backwards, steps across a stream, and climbs up the other bank. Draw NO rope at all: her hands are closed fists gripping an invisible rope (the game draws the rope). No ground, no slope, no mud and no water are drawn either: only her, posed as if on them.
+
+Layout: two horizontal rows of 4 frames, evenly spaced, each figure in its own space with wide clear blue space between them, all drawn at exactly the same scale:
+Row 1, frame 1: standing straight and still, arms relaxed at her sides (a size reference).
+Row 1, frame 2: going DOWN a steep bank backwards, facing the bank: crouched low with her knees bent, her body leaning back away from the bank, both arms reaching forward and slightly down, both fists closed at knee height in front of her, one fist a little ahead of the other.
+Row 1, frame 3: the same as frame 2 a moment later, hand over hand: the OTHER fist is now ahead, her rear boot a step lower.
+Row 1, frame 4: stepping across a stream on stones: one boot forward on a stone, the other lifted behind, both arms held out wide to the sides for balance, looking down at her feet.
+Row 2, frame 1: climbing UP a steep bank, facing it: bent forward from the hips into the climb, one knee raised high in front of her with that boot up on the slope, both arms reaching forward and up, fists closed at head height.
+Row 2, frame 2: the same climb a moment later, hand over hand: the OTHER knee raised high and the other fist reaching highest.
+Row 2, frame 3: hauling herself over the top edge: down on one knee, the other boot planted flat in front of her, leaning forward, both fists low in front of her knee.
+Row 2, frame 4: standing again at the top, catching her breath, wiping her brow with the back of one forearm.
+
+She is lit like the attached pictures: warm golden sunlight from the upper left, teal and blue-violet shadows. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on her, no shadow on the ground, no floor, no scenery, no props. No text, no letters, numbers or labels.

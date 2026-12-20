@@ -1,7 +1,24 @@
 [
   {
+    "name": "wake-at-table",
+    "wait": 600,
+    "expect": {
+      "visible": [
+        "doze_woken"
+      ],
+      "hidden": [
+        "chair"
+      ]
+    }
+  },
+  {
     "name": "room-start",
-    "wait": 1500
+    "wait": 7500,
+    "expect": {
+      "visible": [
+        "chair"
+      ]
+    }
   },
   {
     "name": "scissors-on-table",
@@ -1283,7 +1300,7 @@
         "verb": "move"
       }
     ],
-    "wait": 1500
+    "wait": 2600
   },
   {
     "name": "lamp-room-arrive",
@@ -3139,8 +3156,7 @@
         "item": "dry_matches"
       }
     ],
-    "wait": 4000,
-    "capture": "on_expect",
+    "wait": 2600,
     "expect": {
       "visible": [
         "lamp_fire",
@@ -3362,7 +3378,8 @@
     "kind": "win",
     "until_end_card": true,
     "expect": {
-      "game_over": "win"
+      "game_over": "win",
+      "reason": "Her crew never knew how near they'd come."
     }
   },
   {
@@ -4216,6 +4233,492 @@
       "visible": [
         "g_schooner_light_2"
       ]
+    }
+  },
+  {
+    "name": "schooner-4",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "schooner_1",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_2",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_3",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_4",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "window",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "schooner_light_3"
+      ],
+      "line": "She's in the broken water now"
+    }
+  },
+  {
+    "name": "gallery-schooner-4",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_1",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_2",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_3",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_4",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_out",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "gallery"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "g_sea",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "g_schooner_light_3"
+      ],
+      "line": "She's in the broken water, and her bell"
+    }
+  },
+  {
+    "name": "win-white-water",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_1",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_2",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_3",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "schooner_4",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_trimmed",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "trim",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_fitted",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "fit",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_filled",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "fill",
+        "points": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lamp",
+        "verb": "use_item",
+        "item": "dry_matches"
+      }
+    ],
+    "kind": "win",
+    "until_end_card": true,
+    "expect": {
+      "game_over": "win",
+      "reason": "She'd been in the white water when the light found her."
     }
   }
 ]

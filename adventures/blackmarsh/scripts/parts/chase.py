@@ -16,6 +16,7 @@ WIN_LINE = ("I walked out of the Hole at Blackmarsh Supermax through a 1911 stea
             " for an hour and a half, and for once in thirty-one years, Preacher won something. So did I.")
 # VOICES (exact line text -> clip) is loaded at the top: spoken choices need it
 WIN_HEAD, WIN_TAIL = WIN_LINE.split(" Preacher won")   # the spoken line names him Preacher; the card, as the player knew him
+WIN_NARRATOR = "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short."
 WIN_ABEL = WIN_HEAD + " Abel Tate won" + WIN_TAIL   # the same line for a player who learned his name (its own take, r_win_abel)
 def win_card(king=False):
     """The ending's card is about people, not points (the panel's round 8): Preacher is Abel Tate to a player who
@@ -31,7 +32,12 @@ def win_card(king=False):
              ([F("thanks_passed")], "In the chow hall, Tank never heard from Abel. He didn't need to.", None),
              ([F("radio_returned")], "On D-tier, a tinny saxophone played Shoes through the night shift.", None),
              ([NF("radio_returned")], "Somewhere on D-tier, Shoes pushed his cart through the night shift in silence. I still owe that man a band.", None)]
-    return {**WIN("Free", WIN_HEAD, epilogue=[{"when": when, "text": text, **vo(said or text)} for when, text, said in parts],
+    # the platform narrator closes the card, as he opened the game (owner, Dec 19 2026), said last; a caption until
+    # his take (win_narr) is recorded
+    narr = {"text": WIN_NARRATOR, "narrator": True,
+            **({"voice": VOICES[WIN_NARRATOR]} if WIN_NARRATOR in VOICES else
+               {"voice": "audio/voice/win_narr.mp3"} if have("audio/voice/win_narr.mp3") else {})}
+    return {**WIN("Free", WIN_HEAD, epilogue=[{"when": when, "text": text, **vo(said or text)} for when, text, said in parts] + [narr],
                voice_parts=True, **({"image": "backgrounds/ending_marsh_card_king.webp"} if king and have("backgrounds/ending_marsh_card_king.webp") else
           {"image": "backgrounds/ending_marsh_card.webp"} if have("backgrounds/ending_marsh_card.webp") else
           {"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {}))}
@@ -117,6 +123,12 @@ add(obj("chase_dark", "Darkness", "Pitch black.", 0, 0, 960, 720, [
     I("use_item", light_up(), item="penlight"),
 ], color="rgba(0,0,0,0.85)", label="Darkness (use the penlight)"))
 
+# Kroll's torch coming down the hole after the saw's racket (Echo Chamber): the night round's own pool of light
+# (sprites/torch_spot.png), out of the hole's mouth and along the floor to Gus at the gate. Never shown otherwise.
+CHASE_TORCH = [(300, 662), (470, 652)]
+add(obj("chase_torch", "Torchlight", "", 160, 640, 72, 37, [], visible=False, layer="front",
+        sprite=sp("torch_spot", 36, 14, pass_through=True, filter="none")))
+
 add(obj("chase_hole", "Way Back", "The hole back into my cell.", 60, 430, 85, 155, [
     I("look", M("The square of my cell, behind me, striped by the floodlight. I'm not going back. Probably.")),
     I("move", [M("I wriggle back through the wall into D-14. The dummy doesn't look up."), VIEW("cell_night")]),
@@ -155,7 +167,11 @@ add(obj("left_gate", "Iron Gate", "A rusted gate across the left passage.", 225,
       [ST("left_gate", "locked"), F("chase_cover")], item="wrapped_blade"),
     I("use_item", [M("The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.", sfx="saw_rasp"),
                    SF("padlock_warned")], [ST("left_gate", "locked"), NF("padlock_warned")], item="wrapped_blade"),
-    I("use_item", DIE("Echo Chamber", "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it."),
+    # shown (round 21): two strokes ringing off the brick, then Kroll's keys and his torch coming down the hole after him
+    I("use_item", CAUGHT(DIE("Echo Chamber", "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it."),
+                         STEP_(1.0, sound="saw_rasp"), STEP_(1.1, sound="saw_rasp"),
+                         STEP_(2.6, SHOW("chase_torch"), MOVE_OBJ("chase_torch", CHASE_TORCH, 2.2), sound="kroll_round"),
+                         STEP_(1.2, CUE("red_pulse"))),
       [ST("left_gate", "locked")], item="wrapped_blade"),
     I("use_item", M("Bare, the blade bites my palm. The strip of sheet is still round the other one."), [ST("left_gate", "locked")], item="hacksaw_blade"),
 ], state="locked", color=NAV, label="Left: gate", walk_to=SAW_SPOT))
@@ -198,7 +214,11 @@ add(obj("right_passage", "Right Passage", "A hot, hissing tunnel lit orange.", 5
     I("look", M("Heat. Hiss. An orange glow and a pressure gauge with its needle well into the red. Birdie's map has a little fire drawn here, and an X through it.")),
     I("hand", M("The pipe at the entrance is hot enough to fry an egg. Two eggs.")),
     I("move", [M("Two steps in and the heat slaps my face. A valve somewhere ahead coughs like it's clearing its throat. I back out. NO, underlined twice."), SF("steam_warned")], [NF("steam_warned")]),
-    I("move", DIE("Steam Bath", "You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river.")),
+    # shown (round 21): the hiss, the valve's roar and the shake, a white flash of steam, then the card
+    I("move", CAUGHT(DIE("Steam Bath", "You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river."),
+                     STEP_(0.9, sound="steam_hiss"),
+                     STEP_(1.0, CUE("shake"), sound="valve_roar"),
+                     STEP_(1.4, CUE("flash", color=[255, 244, 230], seconds=1.4)), facing="right")),
     I("talk", M("The tunnel hisses back. I don't speak boiler, but I know a threat when I hear one.", sfx="steam_hiss")),
     I("use_item", M("Birdie's map has a fire drawn here, and NO, underlined twice. I believe the map."), item="tunnel_map"),
 ], color="rgba(230,120,40,0.35)", label="Right: glow"))
@@ -214,7 +234,7 @@ add(obj("chase_pipes", "Pipes", "Sweating iron pipes.", 440, 0, 120, 180, [
 V["chase_dark"] = view("chase_dark", "The Pipe Chase", None, (230, 666), ["chase_glow", "chase_steam_dark", "chase_hole", "chase_dark"], facing="right",
     hints=[H("It's pitch black. Click the penlight in your items, then click anywhere in the dark.",
              nudge="It's dark. You brought something for that.")])
-V["chase"] = view("chase", "The Pipe Chase", None, (230, 666), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "left_gate", "gate_open", "right_passage", "right_valve", "pressure_gauge"], facing="right",
+V["chase"] = view("chase", "The Pipe Chase", None, (230, 666), ["chase_steam", "chase_drip", "chase_hole", "chase_pipes", "valve_wheel", "left_gate", "gate_open", "right_passage", "right_valve", "pressure_gauge", "chase_torch"], facing="right",
     # Preacher's flushing, felt (the panel's round 11): the first time the tunnel is lit, he's tiring (a first-time
     # line: the proof folds its flag)
     on_enter=[IF([NF("heard_flushing")], [SF("heard_flushing"), M("Up the crawlspace, faint: flush... flush. Slower than before. He's tiring.")])],

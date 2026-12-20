@@ -57,6 +57,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -94,6 +99,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -232,6 +247,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "crowbar_taken",
         "value": "true"
       },
@@ -249,6 +269,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -302,6 +327,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "morse_tried",
         "value": "true"
       },
@@ -317,12 +352,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_said",
         "value": "true"
       },
       {
@@ -577,6 +622,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -596,6 +651,10 @@
       {
         "type": "add_item",
         "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "leak"
       },
       {
         "type": "set_view",
@@ -624,6 +683,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -643,6 +712,10 @@
       {
         "type": "add_item",
         "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "leak"
       },
       {
         "type": "set_view",
@@ -671,6 +744,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -690,6 +773,10 @@
       {
         "type": "add_item",
         "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "leak"
       },
       {
         "type": "set_view",
@@ -722,6 +809,16 @@
         "type": "set_flag",
         "flag": "leak_seen",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -785,6 +882,16 @@
         "type": "set_flag",
         "flag": "leak_seen",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -864,6 +971,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -911,13 +1028,23 @@
       {
         "type": "set_view",
         "view": "promenade"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "wait": 1500,
     "expect": {
       "visible": [
         "net_cleared"
-      ]
+      ],
+      "sprite_set": "float"
     }
   },
   {
@@ -947,6 +1074,16 @@
         "type": "set_flag",
         "flag": "leak_seen",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -987,6 +1124,10 @@
       {
         "type": "set_view",
         "view": "promenade"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "steps": [
@@ -1001,7 +1142,8 @@
     "expect": {
       "visible": [
         "net_cleared"
-      ]
+      ],
+      "sprite_set": "float"
     }
   },
   {
@@ -1041,6 +1183,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -1137,6 +1289,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -1249,6 +1411,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -1347,6 +1519,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -1389,6 +1566,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -1580,6 +1767,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "crowbar_taken",
         "value": "true"
       },
@@ -1597,6 +1789,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -1650,6 +1847,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
       },
@@ -1660,12 +1867,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_said",
         "value": "true"
       },
       {
@@ -1910,17 +2127,12 @@
     "effects": [
       {
         "type": "advance_phase",
-        "phase": "dusk"
+        "phase": "afternoon"
       },
       {
         "type": "set_flag",
         "flag": "afloat",
         "value": "false"
-      },
-      {
-        "type": "set_flag",
-        "flag": "breathed",
-        "value": "true"
       },
       {
         "type": "set_flag",
@@ -1930,11 +2142,6 @@
       {
         "type": "set_flag",
         "flag": "crowbar_taken",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "cylinder_sealed",
         "value": "true"
       },
       {
@@ -1949,12 +2156,12 @@
       },
       {
         "type": "set_flag",
-        "flag": "has_photo",
-        "value": "true"
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
-        "flag": "hatch_greased",
+        "flag": "has_photo",
         "value": "true"
       },
       {
@@ -1999,6 +2206,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
       },
@@ -2034,33 +2251,8 @@
       },
       {
         "type": "set_flag",
-        "flag": "saw_hatch",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "sealed_said",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "spanner_taken",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "tin_open",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
         "flag": "tools",
         "value": "true"
-      },
-      {
-        "type": "set_state",
-        "object": "boiler_hatch",
-        "state": "open"
       },
       {
         "type": "set_state",
@@ -2069,23 +2261,8 @@
       },
       {
         "type": "set_state",
-        "object": "grating",
-        "state": "off"
-      },
-      {
-        "type": "set_state",
         "object": "safe",
         "state": "open"
-      },
-      {
-        "type": "set_state",
-        "object": "store",
-        "state": "open"
-      },
-      {
-        "type": "set_state",
-        "object": "tin_obj",
-        "state": "empty"
       },
       {
         "type": "show_object",
@@ -2096,10 +2273,6 @@
         "object": "card_gone"
       },
       {
-        "type": "show_object",
-        "object": "charge"
-      },
-      {
         "type": "hide_object",
         "object": "grouper"
       },
@@ -2108,32 +2281,12 @@
         "object": "grouper_roost"
       },
       {
-        "type": "show_object",
-        "object": "hatch_open"
-      },
-      {
         "type": "hide_object",
         "object": "pomme_doll"
       },
       {
         "type": "show_object",
         "object": "safe_open"
-      },
-      {
-        "type": "show_object",
-        "object": "store_open"
-      },
-      {
-        "type": "show_object",
-        "object": "sully_charge"
-      },
-      {
-        "type": "show_object",
-        "object": "tin_lid"
-      },
-      {
-        "type": "show_object",
-        "object": "tin_obj"
       },
       {
         "type": "add_score",
@@ -2181,31 +2334,6 @@
         "points": 1
       },
       {
-        "type": "add_score",
-        "id": "store",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "hatch",
-        "points": 3
-      },
-      {
-        "type": "add_score",
-        "id": "grating",
-        "points": 2
-      },
-      {
-        "type": "add_score",
-        "id": "tin",
-        "points": 3
-      },
-      {
-        "type": "add_score",
-        "id": "sealed",
-        "points": 3
-      },
-      {
         "type": "add_item",
         "item": "hammer"
       },
@@ -2216,6 +2344,14 @@
       {
         "type": "add_item",
         "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
       },
       {
         "type": "add_item",
@@ -2231,15 +2367,11 @@
       },
       {
         "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "add_item",
         "item": "crowbar"
-      },
-      {
-        "type": "add_item",
-        "item": "spanner"
-      },
-      {
-        "type": "add_item",
-        "item": "sealed_cylinder"
       },
       {
         "type": "set_view",
@@ -2285,6 +2417,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "crowbar_taken",
         "value": "true"
       },
@@ -2302,6 +2439,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -2355,6 +2497,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
       },
@@ -2365,12 +2517,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_said",
         "value": "true"
       },
       {
@@ -2615,7 +2777,7 @@
     "wait": 600
   },
   {
-    "name": "stern-charge-lifted",
+    "name": "stern-morse-card",
     "effects": [
       {
         "type": "advance_phase",
@@ -2638,7 +2800,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "charge_lifted",
+        "flag": "climbed_once",
         "value": "true"
       },
       {
@@ -2660,6 +2822,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -2713,6 +2880,404 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "show_object",
+        "object": "charge"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_charge"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "stern"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stern_hull",
+        "verb": "use_item",
+        "item": "morse_card"
+      }
+    ],
+    "wait_for": "widget",
+    "wait_for_ms": 15000,
+    "wait": 600
+  },
+  {
+    "name": "stern-charge-lifted",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "charge_lifted",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "morse_tried",
         "value": "true"
       },
@@ -2728,12 +3293,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_said",
         "value": "true"
       },
       {
@@ -2969,6 +3544,904 @@
     "wait": 3000
   },
   {
+    "name": "stern-climax-film",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "morse_tried",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "show_object",
+        "object": "charge"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_charge"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "stern",
+        "at": {
+          "x": 480,
+          "y": 576,
+          "facing": "up"
+        },
+        "walk_in": false
+      },
+      {
+        "type": "set_flag",
+        "flag": "charge_lifted",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "stop",
+        "points": 5
+      },
+      {
+        "type": "conditional_effect",
+        "when": [
+          {
+            "type": "view_is",
+            "view": "stern"
+          },
+          {
+            "type": "flag_not",
+            "flag": "afloat",
+            "value": "true"
+          }
+        ],
+        "then": [
+          {
+            "type": "set_character",
+            "facing": "right"
+          }
+        ]
+      },
+      {
+        "type": "sequence",
+        "beats": [
+          {
+            "effects": [
+              {
+                "type": "message",
+                "text": "STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.",
+                "voice": "audio/voice/ida_2bf7ffe0.mp3"
+              }
+            ]
+          },
+          {
+            "at_voice": 3.87,
+            "effects": [
+              {
+                "type": "hide_object",
+                "object": "sully_charge"
+              },
+              {
+                "type": "show_object",
+                "object": "sully_turn"
+              }
+            ]
+          },
+          {
+            "wait": 0.8,
+            "after_voice": true,
+            "effects": [
+              {
+                "type": "message",
+                "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
+                "voice": "audio/voice/ida_bacad57d.mp3"
+              }
+            ]
+          },
+          {
+            "at_voice": 2.75,
+            "effects": [
+              {
+                "type": "hide_object",
+                "object": "sully_turn"
+              },
+              {
+                "type": "show_object",
+                "object": "sully_tap"
+              }
+            ]
+          },
+          {
+            "wait": 0.8,
+            "after_voice": true,
+            "effects": [
+              {
+                "type": "hide_object",
+                "object": "sully_tap"
+              },
+              {
+                "type": "show_object",
+                "object": "sully_charge"
+              },
+              {
+                "type": "conditional_effect",
+                "when": [
+                  {
+                    "type": "view_is",
+                    "view": "stern"
+                  },
+                  {
+                    "type": "flag_not",
+                    "flag": "afloat",
+                    "value": "true"
+                  }
+                ],
+                "then": [
+                  {
+                    "type": "set_character",
+                    "facing": "right"
+                  },
+                  {
+                    "type": "play_pose",
+                    "steps": [
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.15
+                      },
+                      {
+                        "sprite_set": "strike_up",
+                        "seconds": 0.25
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.3,
+                        "sound": "audio/tap_long.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.3,
+                        "sound": "audio/tap_long.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_up",
+                        "seconds": 0.3
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.3,
+                        "sound": "audio/tap_long.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_up",
+                        "seconds": 0.3
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.3,
+                        "sound": "audio/tap_long.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_up",
+                        "seconds": 0.3
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.3,
+                        "sound": "audio/tap_long.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.3,
+                        "sound": "audio/tap_long.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_up",
+                        "seconds": 0.3
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_up",
+                        "seconds": 0.3
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.3,
+                        "sound": "audio/tap_long.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_up",
+                        "seconds": 0.3
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.3,
+                        "sound": "audio/tap_long.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_up",
+                        "seconds": 0.3
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.3,
+                        "sound": "audio/tap_long.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.1
+                      },
+                      {
+                        "sprite_set": "strike_hit",
+                        "seconds": 0.1,
+                        "sound": "audio/tap_short.mp3"
+                      },
+                      {
+                        "sprite_set": "strike_mid",
+                        "seconds": 0.2
+                      }
+                    ],
+                    "then": [
+                      {
+                        "type": "set_character",
+                        "facing": "right"
+                      },
+                      {
+                        "type": "sequence",
+                        "beats": [
+                          {
+                            "wait": 2.5,
+                            "effects": [
+                              {
+                                "type": "message",
+                                "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                "voice": "audio/voice/ida_36a1737b.mp3"
+                              }
+                            ]
+                          },
+                          {
+                            "at_voice": 2.78,
+                            "effects": [
+                              {
+                                "type": "hide_object",
+                                "object": "sully_charge"
+                              },
+                              {
+                                "type": "show_object",
+                                "object": "sully_point"
+                              },
+                              {
+                                "type": "move_object",
+                                "object": "charge",
+                                "path": [
+                                  [
+                                    700,
+                                    470
+                                  ],
+                                  [
+                                    520,
+                                    440
+                                  ],
+                                  [
+                                    372,
+                                    380
+                                  ],
+                                  [
+                                    372,
+                                    -60
+                                  ]
+                                ],
+                                "seconds": 3.2,
+                                "hide_at_end": true,
+                                "fade_out": 0.4
+                              }
+                            ]
+                          },
+                          {
+                            "wait": 1.0,
+                            "after_voice": true,
+                            "effects": [
+                              {
+                                "type": "message",
+                                "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
+                                "speaker": "teo",
+                                "style": "radio",
+                                "voice": "audio/voice/teo_3fc7aeb1.mp3"
+                              }
+                            ]
+                          },
+                          {
+                            "wait": 0.6,
+                            "after_voice": true,
+                            "effects": [
+                              {
+                                "type": "message",
+                                "text": "His name. Teo, I'm coming up. The shot line.",
+                                "voice": "audio/voice/ida_830cb4ae.mp3"
+                              }
+                            ]
+                          }
+                        ],
+                        "in_view": false
+                      }
+                    ]
+                  },
+                  {
+                    "type": "message",
+                    "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                    "voice": "audio/voice/ida_73dded5e.mp3"
+                  }
+                ],
+                "else": [
+                  {
+                    "type": "play_sound",
+                    "sound": "audio/tap_name.mp3"
+                  },
+                  {
+                    "type": "sequence",
+                    "beats": [
+                      {
+                        "effects": [
+                          {
+                            "type": "message",
+                            "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                            "voice": "audio/voice/ida_73dded5e.mp3"
+                          }
+                        ]
+                      },
+                      {
+                        "wait": 2.0,
+                        "after_voice": true,
+                        "effects": [
+                          {
+                            "type": "message",
+                            "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                            "voice": "audio/voice/ida_36a1737b.mp3"
+                          }
+                        ]
+                      },
+                      {
+                        "at_voice": 2.78,
+                        "effects": [
+                          {
+                            "type": "hide_object",
+                            "object": "sully_charge"
+                          },
+                          {
+                            "type": "show_object",
+                            "object": "sully_point"
+                          },
+                          {
+                            "type": "move_object",
+                            "object": "charge",
+                            "path": [
+                              [
+                                700,
+                                470
+                              ],
+                              [
+                                520,
+                                440
+                              ],
+                              [
+                                372,
+                                380
+                              ],
+                              [
+                                372,
+                                -60
+                              ]
+                            ],
+                            "seconds": 3.2,
+                            "hide_at_end": true,
+                            "fade_out": 0.4
+                          }
+                        ]
+                      },
+                      {
+                        "wait": 1.0,
+                        "after_voice": true,
+                        "effects": [
+                          {
+                            "type": "message",
+                            "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
+                            "speaker": "teo",
+                            "style": "radio",
+                            "voice": "audio/voice/teo_3fc7aeb1.mp3"
+                          }
+                        ]
+                      },
+                      {
+                        "wait": 0.6,
+                        "after_voice": true,
+                        "effects": [
+                          {
+                            "type": "message",
+                            "text": "His name. Teo, I'm coming up. The shot line.",
+                            "voice": "audio/voice/ida_830cb4ae.mp3"
+                          }
+                        ]
+                      }
+                    ],
+                    "in_view": false
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "in_view": false
+      }
+    ],
+    "film": {
+      "every": 1.0,
+      "max": 60
+    },
+    "wait": 500
+  },
+  {
     "name": "staircase-afloat",
     "effects": [
       {
@@ -3000,6 +4473,16 @@
         "type": "set_flag",
         "flag": "leak_seen",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3055,9 +4538,21 @@
       {
         "type": "set_view",
         "view": "staircase"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "staircase-deck-plan",
@@ -3094,6 +4589,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -3146,6 +4651,10 @@
       {
         "type": "set_view",
         "view": "staircase"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "steps": [
@@ -3155,7 +4664,10 @@
         "verb": "look"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "ballroom-grouper",
@@ -3189,6 +4701,16 @@
         "type": "set_flag",
         "flag": "leak_seen",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3244,13 +4766,18 @@
       {
         "type": "set_view",
         "view": "ballroom"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "wait": 1500,
     "expect": {
       "visible": [
         "grouper"
-      ]
+      ],
+      "sprite_set": "float"
     }
   },
   {
@@ -3277,6 +4804,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -3299,6 +4831,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3400,6 +4942,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -3422,6 +4969,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3490,13 +5047,18 @@
       {
         "type": "set_view",
         "view": "cabin14"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "wait": 1500,
     "expect": {
       "visible": [
         "pomme_doll"
-      ]
+      ],
+      "sprite_set": "float"
     }
   },
   {
@@ -3523,6 +5085,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -3545,6 +5112,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3613,6 +5190,10 @@
       {
         "type": "set_view",
         "view": "cabin14"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "steps": [
@@ -3622,7 +5203,10 @@
         "verb": "look"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "cabin14-empty",
@@ -3648,6 +5232,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -3670,6 +5259,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3751,13 +5350,18 @@
       {
         "type": "set_view",
         "view": "cabin14"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "wait": 1500,
     "expect": {
       "hidden": [
         "pomme_doll"
-      ]
+      ],
+      "sprite_set": "float"
     }
   },
   {
@@ -3784,6 +5388,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -3806,6 +5415,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3887,12 +5506,19 @@
       {
         "type": "set_view",
         "view": "dining"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
-    "name": "galley-hatch",
+    "name": "dining-teacup",
     "effects": [
       {
         "type": "advance_phase",
@@ -3912,6 +5538,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3937,6 +5568,176 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "pomme"
+      },
+      {
+        "type": "set_view",
+        "view": "dining"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tenant_teacup",
+        "verb": "hand"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "sprite_set": "float"
+    }
+  },
+  {
+    "name": "galley-hatch",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "noon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -4018,9 +5819,16 @@
       {
         "type": "set_view",
         "view": "galley"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "music",
@@ -4051,6 +5859,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -4093,6 +5906,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -4215,9 +6038,16 @@
       {
         "type": "set_view",
         "view": "music"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "music-tag",
@@ -4248,6 +6078,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -4290,6 +6125,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -4412,6 +6257,10 @@
       {
         "type": "set_view",
         "view": "music"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "steps": [
@@ -4421,7 +6270,10 @@
         "verb": "look"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "purser",
@@ -4452,6 +6304,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -4494,6 +6351,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -4616,9 +6483,16 @@
       {
         "type": "set_view",
         "view": "purser"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "purser-ledger",
@@ -4649,6 +6523,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -4691,6 +6570,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -4813,6 +6702,10 @@
       {
         "type": "set_view",
         "view": "purser"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "steps": [
@@ -4822,7 +6715,10 @@
         "verb": "look"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "purser-safe-lock",
@@ -4850,6 +6746,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -4895,6 +6796,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -5026,6 +6937,10 @@
       {
         "type": "set_view",
         "view": "purser"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "steps": [
@@ -5036,7 +6951,10 @@
       }
     ],
     "wait_for": "widget",
-    "wait": 600
+    "wait": 600,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "purser-safe-open",
@@ -5064,6 +6982,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -5109,6 +7032,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -5263,13 +7196,18 @@
       {
         "type": "set_view",
         "view": "purser"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "wait": 1500,
     "expect": {
       "visible": [
         "safe_open"
-      ]
+      ],
+      "sprite_set": "float"
     }
   },
   {
@@ -5293,6 +7231,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -5338,6 +7281,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -5447,9 +7400,16 @@
       {
         "type": "set_view",
         "view": "wireless"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "wireless-card-gone",
@@ -5477,6 +7437,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -5522,6 +7487,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -5639,13 +7614,18 @@
       {
         "type": "set_view",
         "view": "wireless"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "wait": 1500,
     "expect": {
       "visible": [
         "card_gone"
-      ]
+      ],
+      "sprite_set": "float"
     }
   },
   {
@@ -5677,6 +7657,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -5719,6 +7704,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -5836,9 +7831,16 @@
       {
         "type": "set_view",
         "view": "bridge"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "bridge-door-plate",
@@ -5869,6 +7871,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -5911,6 +7918,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -6028,6 +8045,10 @@
       {
         "type": "set_view",
         "view": "bridge"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "steps": [
@@ -6037,7 +8058,10 @@
         "verb": "look"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "bridge-log",
@@ -6068,6 +8092,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -6110,6 +8139,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -6227,6 +8266,10 @@
       {
         "type": "set_view",
         "view": "bridge"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "steps": [
@@ -6236,7 +8279,10 @@
         "verb": "look"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "sprite_set": "float"
+    }
   },
   {
     "name": "hold",
@@ -6264,6 +8310,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -6309,6 +8360,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -6496,6 +8557,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -6538,6 +8604,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -6742,6 +8818,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -6784,6 +8865,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -6990,6 +9081,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -7032,6 +9128,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -7251,6 +9357,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -7293,6 +9404,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -7531,6 +9652,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -7578,6 +9704,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -7817,6 +9953,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -7864,6 +10005,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8105,6 +10256,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -8152,6 +10308,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8363,7 +10529,7 @@
       {
         "type": "set_flag",
         "flag": "afloat",
-        "value": "true"
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8373,6 +10539,11 @@
       {
         "type": "set_flag",
         "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "climbed_once",
         "value": "true"
       },
       {
@@ -8389,6 +10560,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8442,12 +10618,27 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "on_ledge",
         "value": "true"
       },
       {
@@ -8635,10 +10826,20 @@
       },
       {
         "type": "set_view",
-        "view": "boiler"
+        "view": "boiler",
+        "at": {
+          "x": 530,
+          "y": 326,
+          "facing": "right"
+        }
       }
     ],
     "steps": [
+      {
+        "do": "interact",
+        "obj": "boiler_ladder",
+        "verb": "move"
+      },
       {
         "do": "interact",
         "obj": "grating",
@@ -8654,16 +10855,16 @@
     }
   },
   {
-    "name": "boiler-tin",
+    "name": "stokehold",
     "effects": [
       {
         "type": "advance_phase",
-        "phase": "afternoon"
+        "phase": "dusk"
       },
       {
         "type": "set_flag",
         "flag": "afloat",
-        "value": "true"
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8677,7 +10878,17 @@
       },
       {
         "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
         "value": "true"
       },
       {
@@ -8689,6 +10900,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8742,12 +10958,1145 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "show_object",
+        "object": "charge"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_charge"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "stokehold"
+      }
+    ],
+    "wait": 1500
+  },
+  {
+    "name": "stokehold-badge",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "show_object",
+        "object": "charge"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_charge"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "stokehold"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "cap_badge_obj",
+        "verb": "hand"
+      }
+    ],
+    "wait": 3000,
+    "expect": {
+      "hidden": [
+        "cap_badge_obj"
+      ]
+    }
+  },
+  {
+    "name": "boiler-puffer",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "show_object",
+        "object": "charge"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_charge"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "boiler"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tenant_puffer",
+        "verb": "hand"
+      }
+    ],
+    "wait": 2500
+  },
+  {
+    "name": "boiler-tin",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "on_ledge",
         "value": "true"
       },
       {
@@ -8949,7 +12298,12 @@
       },
       {
         "type": "set_view",
-        "view": "boiler"
+        "view": "boiler",
+        "at": {
+          "x": 530,
+          "y": 326,
+          "facing": "right"
+        }
       }
     ],
     "wait": 2500,
@@ -8991,6 +12345,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -9036,6 +12395,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -9236,6 +12605,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -9255,6 +12634,10 @@
       {
         "type": "add_item",
         "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "leak"
       },
       {
         "type": "set_view",
@@ -9302,6 +12685,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "riddle",
         "value": "true"
       },
@@ -9321,6 +12714,10 @@
       {
         "type": "add_item",
         "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "leak"
       },
       {
         "type": "set_view",
@@ -9378,6 +12775,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -9415,6 +12822,10 @@
       {
         "type": "set_view",
         "view": "promenade"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "steps": [
@@ -9473,6 +12884,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -9525,6 +12946,10 @@
       {
         "type": "set_view",
         "view": "staircase"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "steps": [
@@ -9583,6 +13008,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -9635,6 +13070,10 @@
       {
         "type": "set_view",
         "view": "ballroom"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "float"
       }
     ],
     "steps": [
@@ -9687,6 +13126,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "has_photo",
         "value": "true"
       },
@@ -9729,6 +13173,16 @@
         "type": "set_flag",
         "flag": "met_grouper",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -9961,7 +13415,7 @@
     }
   },
   {
-    "name": "death-second-sinking",
+    "name": "death-moray",
     "kind": "death",
     "effects": [
       {
@@ -9985,6 +13439,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "crowbar_taken",
         "value": "true"
       },
@@ -10002,6 +13461,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -10055,6 +13519,387 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "saw_hatch",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "sealed_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "spanner_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tin_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "boiler_hatch",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "grating",
+        "state": "off"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "store",
+        "state": "open"
+      },
+      {
+        "type": "set_state",
+        "object": "tin_obj",
+        "state": "empty"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "show_object",
+        "object": "charge"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "show_object",
+        "object": "hatch_open"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "show_object",
+        "object": "store_open"
+      },
+      {
+        "type": "show_object",
+        "object": "sully_charge"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_lid"
+      },
+      {
+        "type": "show_object",
+        "object": "tin_obj"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "crowbar",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "store",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "hatch",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "grating",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "tin",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "sealed",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "crowbar"
+      },
+      {
+        "type": "add_item",
+        "item": "spanner"
+      },
+      {
+        "type": "add_item",
+        "item": "sealed_cylinder"
+      },
+      {
+        "type": "set_view",
+        "view": "stern"
+      }
+    ],
+    "steps": [
+      {
+        "do": "walk",
+        "to": [
+          800,
+          650
+        ]
+      },
+      {
+        "do": "walk",
+        "to": [
+          800,
+          650
+        ]
+      }
+    ],
+    "clicks": true,
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "moray"
+    }
+  },
+  {
+    "name": "death-scorpionfish",
+    "kind": "death",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "afternoon"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "need_lamp",
         "value": "true"
       },
@@ -10071,6 +13916,304 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_1888",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "read_7",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "riddle",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tools",
+        "value": "true"
+      },
+      {
+        "type": "set_state",
+        "object": "ghost_net",
+        "state": "cut"
+      },
+      {
+        "type": "set_state",
+        "object": "safe",
+        "state": "open"
+      },
+      {
+        "type": "show_object",
+        "object": "basket"
+      },
+      {
+        "type": "show_object",
+        "object": "card_gone"
+      },
+      {
+        "type": "hide_object",
+        "object": "grouper"
+      },
+      {
+        "type": "show_object",
+        "object": "grouper_roost"
+      },
+      {
+        "type": "hide_object",
+        "object": "pomme_doll"
+      },
+      {
+        "type": "show_object",
+        "object": "safe_open"
+      },
+      {
+        "type": "add_score",
+        "id": "leak_fixed",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "net",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "inside",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "funnel",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "pomme_found",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "pomme",
+        "points": 3
+      },
+      {
+        "type": "add_score",
+        "id": "lamp",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "safe",
+        "points": 3
+      },
+      {
+        "type": "add_item",
+        "item": "hammer"
+      },
+      {
+        "type": "add_item",
+        "item": "knife"
+      },
+      {
+        "type": "add_item",
+        "item": "photograph"
+      },
+      {
+        "type": "add_item",
+        "item": "lard"
+      },
+      {
+        "type": "add_item",
+        "item": "store_key"
+      },
+      {
+        "type": "add_item",
+        "item": "lamp"
+      },
+      {
+        "type": "add_item",
+        "item": "morse_card"
+      },
+      {
+        "type": "add_item",
+        "item": "ledger_page"
+      },
+      {
+        "type": "add_item",
+        "item": "oilskin"
+      },
+      {
+        "type": "set_view",
+        "view": "hold"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "hold_crates",
+        "verb": "hand"
+      },
+      {
+        "do": "interact",
+        "obj": "hold_crates",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait_for": "game_over",
+    "wait": 1500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "scorpionfish"
+    }
+  },
+  {
+    "name": "death-second-sinking",
+    "kind": "death",
+    "effects": [
+      {
+        "type": "advance_phase",
+        "phase": "dusk"
+      },
+      {
+        "type": "set_flag",
+        "flag": "afloat",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "breathed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "card_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crowbar_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cylinder_sealed",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "floated_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "funnel_rung",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "has_photo",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hatch_greased",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "inside_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_said",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_on",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lard_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "leak_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "met_grouper",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "need_lamp",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "oilskin_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "page_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_said",
         "value": "true"
       },
       {
@@ -10351,6 +14494,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "climbed_once",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "crowbar_taken",
         "value": "true"
       },
@@ -10368,6 +14516,11 @@
         "type": "set_flag",
         "flag": "funnel_rung",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "grouper_stirs",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -10421,6 +14574,16 @@
       },
       {
         "type": "set_flag",
+        "flag": "moray_door",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "moray_warned",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "morse_tried",
         "value": "true"
       },
@@ -10436,12 +14599,22 @@
       },
       {
         "type": "set_flag",
+        "flag": "on_ledge",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "page_taken",
         "value": "true"
       },
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_said",
         "value": "true"
       },
       {

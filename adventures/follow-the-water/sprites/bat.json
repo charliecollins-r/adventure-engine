@@ -1,0 +1,13 @@
+{
+  "file": "sprites/bat.png",
+  "frame_width": 80,
+  "frame_height": 40,
+  "columns": 31,
+  "rows": 1,
+  "frame_rate": 10,
+  "scale": 2.0,
+  "anchor": [
+    480.0,
+    320.0
+  ]
+}

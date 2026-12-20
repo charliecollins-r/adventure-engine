@@ -84,3 +84,27 @@ test('--milestones passes --then to every segment, the start included', () => {
   const plain = run(sc, '--milestones', '--order', 'start,0');
   assert.equal(plain.out.match(/^\| 1 +\| .+? +\| [\d,]+ +\| \d+ +\| \w+ +\| (\S+) +\|/m)?.[1], '2', plain.out);
 });
+
+test('a warning choice folds when the choice it warns about stages the death in a pose (the card in its then)', () => {
+  // Blackmarsh's Kroll: "Tell him what you think" only warns the first time; once warned, "All of it." plays Gus's
+  // idle steps (Kroll at the window, a shake) and the card in the pose's then. The staging must not stop the fold.
+  const staged = (reason) => [{ type: 'play_pose', steps: [{ sprite_set: 'idle', seconds: 1.2, effects: [{ type: 'visual_cue', cue: 'shake' }] }], then: [lose(reason)] }];
+  const sc = adventure({
+    views: [{ id: 'cell', objects: ['door', 'grille'] }],
+    objects: [
+      obj('door', [{ verb: 'talk', then: [{ type: 'show_dialogue', prompt: 'Kroll waits.', choices: [
+        { label: 'Tell him what you think.', when: [flagNot('jab_warned')], then: [msg('"Nothing, Sergeant."'), setFlag('jab_warned')] },
+        { label: 'Tell him what you think. All of it.', when: [flagIs('jab_warned')], then: staged('Extended Stay') },
+        { label: 'Never mind.', then: [] },
+      ] }] }]),
+      obj('grille', [{ verb: 'hand', then: [win] }]),
+    ],
+  });
+  sc.character = { name: 'Gus', sprite_sets: { idle: { image: 'idle.png', frame_width: 10, frame_height: 10 } } };
+  const [a, , none] = three(sc, '--goal', 'win', '--all-deaths');
+  assert.ok(a.canWin && a.exhaustive, a.out);
+  assert.ok(a.folded.includes('jab_warned'), a.out);
+  assert.ok(!none.folded.length, none.out);
+  same(a, none);
+  assert.equal(a.deaths, 1, 'the staged death stays reachable and reported');
+});

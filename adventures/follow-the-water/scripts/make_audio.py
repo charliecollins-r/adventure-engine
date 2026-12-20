@@ -5,9 +5,10 @@ from anywhere:
     python3 adventures/follow-the-water/scripts/make_audio.py
 
 Writes audio/*.mp3 mastered to the loudness table (tools/advkit/audio.py TARGETS): effects about -18..-21 LUFS,
-footsteps -24, room beds -30 (under the music), music -22, and a wordless murmur at -16 in audio/voice/standin/ for each
+room beds -30 (under the music), music -22, and a wordless murmur at -16 in audio/voice/standin/ for each
 of lines.py's payoff lines that has no recording yet. build_adventure.py wires each file in as soon as it exists; real
-recordings replace them (voices by exact text, audio/voice/voices.json). Needs NumPy and ffmpeg.
+recordings replace them (voices by exact text, audio/voice/voices.json). The footsteps are make_steps.py's.
+Needs NumPy and ffmpeg.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,7 +30,7 @@ from advkit.voice import reading_seconds
 from lines import STANDIN, STANDIN_DIR
 
 A = os.path.join(SCN, 'audio')
-for sub in ('', 'steps', os.path.relpath(os.path.join(SCN, STANDIN_DIR), A)):
+for sub in ('', os.path.relpath(os.path.join(SCN, STANDIN_DIR), A)):
     os.makedirs(os.path.join(A, sub), exist_ok=True)
 SR = sfx.SR
 R = np.random.default_rng(7)
@@ -126,16 +127,6 @@ def smoke_hiss(secs=2.0):
     return sfx.norm(sfx.noise(secs, 2000, 9000) * np.clip(tt / 0.2, 0, 1) * np.exp(-tt / 1.2) + 0.3 * crackle(secs, 6, 3))
 
 
-def leaf_step(variant):
-    """A step on leaf litter and soft earth: a dull thud with a dry rustle."""
-    r = np.random.default_rng(100 + variant)
-    secs = 0.35
-    tt = sfx.t(secs)
-    thud = np.sin(2 * np.pi * np.cumsum(90 + 40 * np.exp(-tt / 0.02)) / SR) * env(secs, 0.003, 0.04)
-    rustle = sfx.noise(secs, 1500 + 400 * r.random(), 7000) * env(secs, 0.01, 0.07 + 0.03 * r.random())
-    return sfx.norm(0.7 * thud + 0.6 * rustle)
-
-
 def birds(secs, seed=0, rate=0.35):
     """Far birdsong: little whistled phrases at random."""
     r = np.random.default_rng(seed)
@@ -187,10 +178,9 @@ sfx.save(sfx.chime(), os.path.join(A, 'item_pickup.mp3'), lufs=-18)
 sfx.save(sfx.chime((987.8, 1318.5, 1568.0), gap=0.07), os.path.join(A, 'combine.mp3'), lufs=-18)
 sfx.save(sfx.brass([587.3, 740.0, 880.0]), os.path.join(A, 'score.mp3'), lufs=-18)
 sfx.save(sfx.brass([392.0, 493.9, 587.3, 784.0, 987.8], step=0.16, hold=1.2), os.path.join(A, 'win.mp3'), lufs=-18)
-sfx.save(sfx.brass([440.0, 392.0, 349.2, 293.7], step=0.22, hold=0.9, vib=0.02), os.path.join(A, 'death.mp3'), lufs=-18)
+sfx.save(sfx.death_sting([440.0, 392.0, 349.2, 293.7]), os.path.join(A, 'death.mp3'), lufs=-18)
 
-for i in range(1, 7):
-    sfx.save_short(leaf_step(i), os.path.join(A, 'steps', f'leaf_step_{i}.mp3'), lufs=-24)
+# the footsteps (the leaf litter and each floor's own) are make_steps.py's
 
 # room beds (40 s loops): insects and birds everywhere, water where there is water
 L = 40
@@ -247,7 +237,8 @@ theme = {
         {'voice': 'brush', 'volume': 0.2, 'repeat': 8, 'notes': 'x:1 x:1 x:1 x:1 x:1 x:1 x:1 x:1'},
     ],
 }
-s1 = chiptune.write(theme, os.path.join(A, 'music_jungle.mp3'))
+# the recorded jungle theme (audio/music/area_jungle.mp3, Dec 19 2026) replaces this one; it is written only without it
+s1 = 0.0 if os.path.exists(os.path.join(A, 'music', 'area_jungle.mp3')) else chiptune.write(theme, os.path.join(A, 'music_jungle.mp3'))
 cave_song = {
     'tempo': 60, 'loop': True, 'loudness': -24,
     'tracks': [
@@ -335,5 +326,149 @@ sfx.save(sfx.bed(L7, [sfx.wind(L7, 120, 700) * 0.5, birds(L7, 8, 0.18) * 0.35, i
          os.path.join(A, 'ambient_ruin.mp3'), lufs=-30, loop=True)
 sfx.save(stone_tumble(), os.path.join(A, 'stone_tumble.mp3'), lufs=-18)
 
-print(f"wrote audio/: effects, chimes, leaf steps, 9 beds, the stone tumble, music_jungle ({s1:.1f} s), music_cave ({s2:.1f} s), "
+# ── round 11 (Dec 20 2026): the gully crossing's beats (owner: "needs to be dramatically improved"), each where it
+# happens: her boots in the mud going down, the liana creaking under her weight, a wade over the stones, the mud and
+# roots giving as she hauls over the far lip. Their own generator, at the end, so nothing above changes.
+R11 = np.random.default_rng(1120)
+
+
+def squelch(secs=0.55):
+    """A boot pulling out of wet mud: a low sucking pop with a wet, falling body."""
+    tt = sfx.t(secs)
+    f = 180 * np.exp(-tt / 0.12) + 60
+    body = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(secs, 0.01, 0.12)
+    wet = sfx.noise(secs, 200, 1800) * env(secs, 0.02, 0.09)
+    pop = sfx.noise(secs, 600, 3000) * env(secs, 0.001, 0.012)
+    return sfx.norm(body + 0.6 * wet + 0.5 * pop)
+
+
+def creak(secs=1.0, groans=2):
+    """A green liana taking weight: slow rubbing groans, rough and woody."""
+    out = np.zeros(int(secs * SR))
+    for i in range(groans):
+        d = secs / groans
+        tt = sfx.t(d)
+        f = 140 + 90 * tt / d + 15 * R11.random()
+        tone = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.4 + np.sin(2 * np.pi * np.cumsum(f * 2.02) / SR)
+        rasp = sfx.noise(d, 300, 2500) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * tt))
+        e = np.sin(np.pi * tt / d) ** 2
+        seg = (tone * 0.5 + rasp * 0.5) * e
+        j = int(i * d * SR)
+        out[j:j + len(seg)] += seg[:len(out) - j]
+    return sfx.norm(out)
+
+
+def wade(secs=1.4, steps=3):
+    """Boots through a shallow stream: a slosh per step and the water running past."""
+    out = 0.35 * sfx.running_water(secs) * env(secs, 0.1, 1.2)
+    for i in range(steps):
+        x = sfx.noise(0.35, 350, 4500) * env(0.35, 0.01, 0.08)
+        j = int((0.1 + i * secs / steps) * SR)
+        out[j:j + len(x)] += x[:len(out) - j]
+    return sfx.norm(out)
+
+
+def scramble(secs=0.9):
+    """Roots and clods giving under her as she hauls over the lip: a scrape, a crumble and a thump."""
+    tt = sfx.t(secs)
+    scrape = sfx.noise(secs, 500, 3500) * np.clip(tt / 0.05, 0, 1) * np.exp(-tt / 0.3)
+    crumbs = np.zeros_like(tt)
+    for _ in range(9):
+        j = int(R11.random() * 0.6 * SR)
+        k = sfx.noise(0.05, 1200, 6000) * env(0.05, 0.001, 0.01)
+        crumbs[j:j + len(k)] += k * R11.random()
+    thump = np.sin(2 * np.pi * 70 * tt) * env(secs, 0.002, 0.08)
+    i = int(0.5 * SR)
+    thump = np.concatenate([np.zeros(i), thump[:len(tt) - i]])
+    return sfx.norm(0.5 * scrape + crumbs + 0.8 * thump)
+
+
+def howler_roar(secs=1.6):
+    """The ridge's howlers close by (their roar frame plays it): two deep barking swells, rough and throaty."""
+    out = np.zeros(int(secs * SR))
+    for t0, d in ((0.0, 0.8), (0.7, 0.9)):
+        k = sfx.t(d)
+        f = 95 + 35 * np.sin(np.pi * k / d)
+        s = sfx.band(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) + 0.6 * sfx.noise(d, 90, 1800), 90, 1600)
+        s *= np.sin(np.pi * k / d) ** 1.5 * (0.8 + 0.2 * np.sin(2 * np.pi * 9 * k))
+        i = int(t0 * SR)
+        out[i:i + len(s)] += s[:len(out) - i]
+    return sfx.norm(out)
+
+
+for name, x, lufs in [('gully_squelch', squelch(), -20), ('gully_creak', creak(), -22), ('gully_wade', wade(), -21),
+                      ('gully_scramble', scramble(), -20), ('howler_roar', howler_roar(), -21)]:
+    sfx.save(x, os.path.join(A, f'{name}.mp3'), lufs=lufs)
+
+
+def egret_croak(secs=0.7):
+    """An egret's answer to a clap across the river: one harsh, rasping croak, a rusty gate."""
+    r = np.random.default_rng(31)
+    k = sfx.t(secs)
+    f = 310 - 90 * k / secs
+    buzz = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (0.6 + 0.4 * (r.random(len(k)) > 0.5))
+    return sfx.norm(sfx.band(buzz + 0.5 * sfx.noise(secs, 300, 3000), 250, 2600) * np.sin(np.pi * k / secs) ** 0.7)
+
+
+def frog_peep(secs=0.35):
+    """The reservoir's frog: one short rising peep, then a lower one."""
+    out = np.zeros(int(secs * SR))
+    for t0, f0, d in ((0.0, 2300, 0.09), (0.17, 1900, 0.11)):
+        k = sfx.t(d)
+        s = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.25 * k / d)) / SR) * np.sin(np.pi * k / d)
+        i = int(t0 * SR)
+        out[i:i + len(s)] += s[:len(out) - i]
+    return sfx.norm(out)
+
+
+for name, x in [('egret_croak', egret_croak()), ('frog_peep', frog_peep())]:   # a Hand on the river's egrets, the frog
+    sfx.save_short(x, os.path.join(A, f'{name}.mp3'), lufs=-22)
+
+
+# round 13: a Hand on the four stateless creatures (the bat, the ants, the chicle sulphur, the anole) is heard as well
+# as read, since none of them leaves (the showcase checklist: a Hand on an animated sprite does something you hear)
+def bat_squeak(secs=0.3):
+    """The cave bat: two pin-thin squeaks, very high, falling."""
+    out = np.zeros(int(secs * SR))
+    for t0, f0, d in ((0.0, 7200, 0.05), (0.12, 6600, 0.06)):
+        k = sfx.t(d)
+        s = np.sin(2 * np.pi * np.cumsum(f0 * (1 - 0.3 * k / d)) / SR) * np.sin(np.pi * k / d)
+        i = int(t0 * SR)
+        out[i:i + len(s)] += s[:len(out) - i]
+    return sfx.norm(out)
+
+
+def leaf_ticks(secs=0.6, seed=41):
+    """The leafcutters: a dry ticking of leaf scraps, many tiny clicks close together."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int(secs * SR))
+    for t0 in np.sort(r.random(18)) * (secs - 0.02):
+        i = int(t0 * SR)
+        n = int(0.006 * SR)
+        out[i:i + n] += sfx.band(r.standard_normal(n), 2500, 7000) * np.hanning(n) * (0.5 + 0.5 * r.random())
+    return sfx.norm(out)
+
+
+def wing_whir(secs=0.4):
+    """The sulphur's wings shut: a soft papery whir, three beats."""
+    k = sfx.t(secs)
+    return sfx.norm(sfx.noise(secs, 400, 2400) * np.abs(np.sin(2 * np.pi * 7.5 * k)) * np.sin(np.pi * k / secs))
+
+
+def claw_scratch(secs=0.35, seed=43):
+    """The anole's claws on the altar stone: a quick dry scratch."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int(secs * SR))
+    for t0 in (0.0, 0.07, 0.13, 0.2):
+        i = int(t0 * SR)
+        n = int(0.03 * SR)
+        out[i:i + n] += sfx.band(r.standard_normal(n), 1800, 6000) * np.hanning(n)
+    return sfx.norm(out)
+
+
+for name, x in [('bat_squeak', bat_squeak()), ('leaf_ticks', leaf_ticks()), ('wing_whir', wing_whir()),
+                ('claw_scratch', claw_scratch())]:
+    sfx.save_short(x, os.path.join(A, f'{name}.mp3'), lufs=-22)
+
+print(f"wrote audio/: effects, chimes, 9 beds, the stone tumble, music_jungle ({s1:.1f} s), music_cave ({s2:.1f} s), "
       f"music_finale ({s3:.1f} s), {len(STANDIN)} stand-in murmurs")

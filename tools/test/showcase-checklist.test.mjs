@@ -136,24 +136,27 @@ test('the music plays from the first beat: a music_when that holds it back at th
   assert.equal(status(s, /first beat/), undefined);                                // ungated: nothing to judge
 });
 
-test('the opening: a narrated animated intro (15-20 s, scenes that blend, 3-5 narrator lines), printed but never a warning', () => {
+test('the opening: a narrated animated intro (20-30 s, scenes that blend, 3-6 narrator lines), a warning unless opening_legacy', () => {
   const s = room();
   let r = status(s, /narrated animated opening/);
   assert.equal(r.status, 'fail');
-  assert.equal(r.warn, false);                                                       // a FAIL row, never a --strict warning
+  assert.equal(r.warn, true);                                                        // a --strict warning since round 11
+  s.metadata.lint = { ...(s.metadata.lint || {}), opening_legacy: 'built before the rule' };
+  assert.equal(status(s, /narrated animated opening/).warn, false);                  // printed, not a warning
+  delete s.metadata.lint.opening_legacy;
   assert.match(r.detail, /no setting\.intro_scenes/);
   const plane = { file: 'sprites/plane.png', frame_width: 32, frame_height: 16, columns: 2, frame_rate: 6, scale: 2,
     at: [1000, 160], move: { to: [520, 330], seconds: 4 } };
   s.setting.intro_scenes = [
     { background: 'backgrounds/strip.webp', lines: [{ text: 'Flores, 1953. The mail goes out on Tuesdays.', pause: 1 }],
-      hold: 5, transition: 'dissolve' },
+      hold: 9, transition: 'dissolve' },
     { background: 'backgrounds/sky.webp', sprites: [plane], sounds: [{ file: 'audio/sfx/engine.mp3' }],
       lines: [{ text: 'Two hundred miles of trees, and no road.', pause: 1 }, { text: '"Come on, girl."' }], hold: 7, transition: 'dissolve' },
     { background: 'backgrounds/crash_site.webp', sound: 'audio/sfx/crash.mp3', effects: [{ type: 'shake', amount: 6, until: 0.8 }],
       lines: [{ text: 'She walked away from it.' }], hold: 4, transition: 'cut' }];
   r = status(s, /narrated animated opening/);
   assert.equal(r.status, 'pass', r.detail);
-  assert.match(r.detail, /3 scenes, about 18\.2 s, 3 narrator lines, plus the 5 s title card/);   // 5 + 8.4 (the lines outlast hold 7) + 4.8, no black between
+  assert.match(r.detail, /3 scenes, about 23\.1 s, 3 narrator lines, plus the 5 s title card/);   // 9 + 8.4 (the lines outlast hold 7) + 4.8, no black between, two 0.45 s steps between scenes
   s.setting.intro_scenes[0].transition = 'fade';                                     // through black: not a blend
   assert.match(status(s, /narrated animated opening/).detail, /scene 1 fades through black/);
   s.setting.intro_scenes[0].transition = 'dissolve';
@@ -162,11 +165,11 @@ test('the opening: a narrated animated intro (15-20 s, scenes that blend, 3-5 na
   s.setting.intro_scenes[1].effects = [{ type: 'particles', motion: 'fall', area: [0, 0, 960, 720], count: 40, color: [200, 200, 200] }];
   assert.equal(status(s, /narrated animated opening/).status, 'pass');               // particles move too
   s.setting.intro_scenes[2].hold = 20;                                               // too long
-  assert.match(status(s, /narrated animated opening/).detail, /about 33\.4 s long/);
+  assert.match(status(s, /narrated animated opening/).detail, /about 38\.3 s long/);
   s.setting.intro_scenes[2].hold = 4;
   const all = s.setting.intro_scenes;
-  s.setting.intro_scenes = all.slice(1);                                             // no back-story scene: too short
-  assert.match(status(s, /narrated animated opening/).detail, /about 13\.2 s long \(make it 15-20 s/);
+  s.setting.intro_scenes = all.slice(1);                                             // no back-story scene: too short (the first scene fades in over 3.5 s)
+  assert.match(status(s, /narrated animated opening/).detail, /about 16\.2 s long \(make it 20-30 s/);
   s.setting.intro_scenes = all;
   s.setting.intro_scenes[2].lines = [{ text: 'RADIO CHECK', style: 'radio' }];       // radio is a character, not the narrator
   assert.match(status(s, /narrated animated opening/).detail, /2 narrator line\(s\)/);
@@ -181,4 +184,44 @@ test('the opening: a playable prologue with an animated cutscene counts (The Har
   s.setting.cutscenes = { taken: [{ sound: 'a.mp3', sprites: [{ file: 'ship.png', frame_width: 9, frame_height: 9, columns: 1,
     frame_rate: 0, scale: 1, at: [1700, 250], move: { to: [430, 250], seconds: 9 } }] }] };
   assert.equal(status(s, /narrated animated opening/).status, 'pass');
+});
+
+// The opening's length (round 6, the Marguerite: the estimate said 20.6 s where the browser measured 32.1 s, since it
+// timed voiced lines by their text and left fade_in out)
+import { introSeconds, mp3Seconds, SCENE_STEP_S } from '../lint/showcase-checklist.mjs';
+
+/** A silent CBR MP3: `frames` MPEG-1 layer III frames at 128 kbps, 44.1 kHz (1152 samples, 417 bytes each). */
+function mp3(frames) {
+  const frame = Buffer.alloc(417);
+  frame[0] = 0xff; frame[1] = 0xfb; frame[2] = 0x90; frame[3] = 0x64;
+  return Buffer.concat(Array.from({ length: frames }, () => frame));
+}
+
+test('mp3Seconds walks the frames, past an ID3 tag', () => {
+  const secs = mp3Seconds(mp3(100));
+  assert.ok(Math.abs(secs - 100 * 1152 / 44100) < 1e-9);
+  const tag = Buffer.concat([Buffer.from('ID3'), Buffer.from([4, 0, 0, 0, 0, 0, 20]), Buffer.alloc(20)]);
+  assert.ok(Math.abs(mp3Seconds(Buffer.concat([tag, mp3(10)])) - 10 * 1152 / 44100) < 1e-9);
+  assert.equal(mp3Seconds(Buffer.from('not an mp3 at all')), null);
+});
+
+test('introSeconds times a voiced line by its clip and counts a fade_in longer than the first pause', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'intro-'));
+  mkdirSync(join(dir, 'audio', 'voice'), { recursive: true });
+  const A = 230, B = 191;                     // frames: about 6 s and about 5 s
+  const a = A * 1152 / 44100, b = B * 1152 / 44100;
+  writeFileSync(join(dir, 'audio', 'voice', 'a.mp3'), mp3(A));
+  writeFileSync(join(dir, 'audio', 'voice', 'b.mp3'), mp3(B));
+  writeFileSync(join(dir, 'audio', 'voice', 'voices.json'), JSON.stringify({ 'Five seconds by voices.json.': 'audio/voice/b.mp3' }));
+  const scenes = [
+    { fade_in: 2, tail: 0.2, transition: 'dissolve', lines: [{ text: 'Short.', voice: 'audio/voice/a.mp3', pause: 0.8 }] },
+    { tail: 0.3, transition: 'cut', lines: [{ text: 'Five seconds by voices.json.', pause: 0.6 }] },
+  ];
+  // by text: 3 s each (the old estimate); fade_in 2 over the 0.8 pause
+  assert.equal(introSeconds(scenes), Math.round((2 + 3 + 0.2 + SCENE_STEP_S + 0.6 + 3 + 0.3) * 10) / 10);
+  // by the clips: about 6 s from the line's own voice, about 5 s from voices.json
+  assert.equal(introSeconds(scenes, { dir }), Math.round((2 + a + 0.2 + SCENE_STEP_S + 0.6 + b + 0.3) * 10) / 10);
+  // a fade_in under the pause adds nothing
+  scenes[0].fade_in = 0.5;
+  assert.equal(introSeconds(scenes, { dir }), Math.round((0.8 + a + 0.2 + SCENE_STEP_S + 0.6 + b + 0.3) * 10) / 10);
 });

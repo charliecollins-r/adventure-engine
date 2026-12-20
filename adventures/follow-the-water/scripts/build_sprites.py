@@ -11,12 +11,13 @@ pictures.
 
     sprites/raw/nell_model.png       front, side and back, standing (scripts/prompts/nell_model.txt): the idle frames
                                      and the identity reference for every other sheet of her
-    sprites/raw/nell_side_walk.png   near-leg stride, pass, the same stride with the near arm forward, pass
-                                     (prompts/nell_side_walk.txt; refs nell_model.png and ref_pose_guide.png, which
-                                     scripts/pose_guide.py draws). Frames 3 and 4 become the far-leg frames here, by
-                                     trading the legs' colours (walk_legs.swap_legs: the method from Halfmoon Ledge's
-                                     walk fix, made general)
-    sprites/raw/nell_front_back.png  four toward us, three away (prompts/nell_front_back.txt)
+    sprites/raw/nell_side_walk.png   near-leg stride, pass, the same stride, pass (prompts/nell_side_walk.txt; refs
+                                     nell_model.png and ref_pose_guide.png, which scripts/pose_guide.py draws; Gemini
+                                     drew the far arm forward on both strides). Frames 3 and 4 become the far-leg
+                                     frames here (walk_legs: swap_legs with the hip split from the front, swap_arms,
+                                     far_pass; the cycle is the Marguerite's, see "the cycle" below)
+    sprites/raw/nell_front_back.png  four toward us (standing, right foot, left foot, right foot), three away (standing,
+                                     left foot, standing) (prompts/nell_front_back.txt)
     sprites/raw/nell_poses.png       kneel-reach, machete up, machete down, reach high, rope grip, mirror aimed,
                                      drinking, sitting, torch held (prompts/nell_poses.txt)
     sprites/raw/tito.png             Don Tito sitting (still, still, talking, pointing) + his portrait (prompts/tito.txt)
@@ -26,6 +27,15 @@ pictures.
     items/raw/items.png              twelve objects in three rows of four (prompts/items.txt)
     sprites/raw/nell_collapse.png    a faint in four: swaying, on her knees, toppling, lying (prompts/nell_collapse.txt;
                                      refs nell_model.png and nell_poses.png)
+    sprites/raw/nell_sick.png        sickening: hand to mouth, clutching her throat, doubled over, on her knees, curled
+                                     (prompts/nell_sick.txt): the poison and raw-water deaths
+    sprites/raw/nell_slip.png        boots going out from under her, falling back, tumbling upside down
+                                     (prompts/nell_slip.txt): the falls lip, the gully slide and the ruin stair
+    sprites/raw/nell_flounder.png    floundering waist-deep, arms up (prompts/nell_flounder.txt): sunk in code into the
+                                     river and the mud
+    sprites/raw/snake_strike.png     the barba amarilla coiled, striking, drawing back, rearing, sliding off
+                                     (prompts/snake_strike.txt)
+    sprites/raw/vulture.png          a black vulture gliding and perching (prompts/vulture.txt): the second dry-out
 
 The sheets from gemini-2.5-flash-image came back on a steel-blue gradient instead of #0000FF: they are keyed by
 their distance from the background as it is near each pixel (a coarse median of the sheet), `key_gradient`.
@@ -34,18 +44,28 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_idle.png   2 columns (still, a breath) x 3 rows (down, right, up)
     sprites/nell_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
     sprites/nell_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
-    sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose and the rope traverse)
+    sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose)
     sprites/nell_shadow.png   her shadow, a soft oval for the intro's last scene
+    sprites/nell_<death>.png   one set per death, each played where she stands before its card (play_pose sprite_set
+                               steps, loop false): poisoned, sicken, slip, tumbling, slide, landed, swept, mired,
+                               bitten (the snake drawn in the frames), dead_air (the flame shrinks to a bead), dry_out
+                               (a vulture glides in and perches)
     sprites/nell_sit.png, nell_getup.png  sitting by the wreck, then getting up (the poses sheet's sit + the faint's first
                                 two frames backwards; hero sprite sets for the opening)
     sprites/nell_collapse.png   the faint, four frames facing right (a hero sprite set: play_pose `sprite_set` where
                                 she stands)
-    sprites/fire.png        a small camp fire, four frames, drawn here pixel by pixel; fire_big.png the signal fire
+    sprites/fire.png        a small camp fire, six frames, drawn here one cell per game pixel; fire_big.png the signal fire
     sprites/morpho.png, sulphur.png, frog.png   butterflies resting on flowers and a blinking tree frog, drawn here
-    sprites/croc.png, croc_lunge.png, croc_splash.png   the reservoir crocodile at rest (eyes, snout, back, its body
-                                               under the water), lunging with a bow wave, and its splash, drawn here
+    sprites/bird.png                           an egret's two flap frames, flushed out of the trees in the opening's crash shot
+    sprites/croc.png                           the reservoir crocodile at rest: eyes and snout above the water, drawn here
+    sprites/nell_croc_attack.png               the crocodile bursting out beside her, a hero sprite set (Gemini's
+                                               sprites/raw/croc_attack.png composed with her own frames)
     sprites/snake.png, snake_slide.png         the fer-de-lance under the driftwood, coiled and sliding off, drawn here
     sprites/stone_block.png                    a carved block tumbling down the ruin's stair (four quarter turns), drawn here
+    sprites/machete_tin.png                    the machete lying across the crash room's open tin, a glint down its blade, drawn here
+    sprites/pit_tinder.png                     the termite crumbs and splinters laid in the fire ring (not lit), drawn here
+    sprites/food_*.png, poison_*.png           the jungle's food (figs, yellow plums, ramón, cacao pods, anona) and two
+                                               look-alikes (jumbie beads, white mushrooms), drawn here
     sprites/tito.png (sitting, now and then a look), portraits/tito.png
     sprites/capuchin.png (with the mirror), capuchin_eat.png
     sprites/launch.png, launch_look.png, launch_wave.png
@@ -136,7 +156,7 @@ def breath(cell):
 # are two colour families, olive where lit and a dark teal-green in shade: the front leg's olive and the back leg's
 # teal trade by brightness rank, and the boots trade by the gap between the feet (Dec 18 2026: the copy here used to
 # count the teal shade and a hanging hand as boot leather, so the far-leg stride had green boots and an olive hand).
-from walk_legs import swap_legs, lum
+from walk_legs import swap_legs, swap_arms, far_pass, mirror_legs, lum, lift, bob, swing_hand
 
 
 def trousers(rgb, a):
@@ -172,9 +192,47 @@ k_sw = k_md * float(np.median([h(p) for p in sw])) / h(md[1])     # walking as t
 k_fb = k_md * float(np.median([h(p) for p in fb])) / h(md[0])
 idle_front, idle_side, idle_back = [read(md_rgb, p, k) for p, k in zip(md, (k_md, k_md, k_md))]
 A, B, C, D = [read(sw_rgb, p, k_sw) for p in sw]
-walk_r = [A, B, swap_legs(C, 'contact', **LEGS), swap_legs(D, 'pass', smooth=3, **LEGS)]
-walk_d = [read(fb_rgb, fb[i], k_fb) for i in (0, 1, 2, 3)]
-walk_u = [read(fb_rgb, fb[i], k_fb) for i in (4, 5, 6, 5)]
+# The cycle, Ida's (the Marguerite) on every row (Dec 20 2026, the owner: "her legs are still not correct ... I think you
+# did Marguerite correctly"): stride, pass, stride, pass, each leg leading in turn, the footsteps on 0 and 2.
+#   right: A near leg in front (far arm forward); B the pass on the near leg as drawn; C the far leg in front: the legs'
+#          colours traded with the split run from the FRONT of the hip (`wedge`, as Ida's), so the near leg, now
+#          behind, overlaps the far thigh as it does in life (from the middle of the hip the far thigh took half her
+#          hips and read as the lit leg turned dark), and the arms' skin traded so the NEAR arm swings forward
+#          opposite the leading leg (Gemini drew both strides with the far arm forward: traded legs alone ambled);
+#          D the pass on the FAR leg: the standing shin's front and boot shaded, the lifted boot lit (`far_pass`; the
+#          old trade by colour left lit and shaded patches on the shins and the far boot lifted on both passes)
+#   down:  her right foot forward, the stance, her left foot forward, the stance (the sheet's 2nd, 1st, 3rd, 1st: the
+#          old order (stand, right, left, right) stepped the right foot twice and planted the first step on the stance)
+#   up:    her left foot forward, the stance, the same step with the right foot (`mirror_legs`: the sheet draws one
+#          step away from us), the stance (the old order stepped the left foot on both)
+SKIN = lambda rgb: (rgb[..., 0] - rgb[..., 1] > 48) & (rgb[..., 1] >= rgb[..., 2] - 12)    # not the khaki sleeves
+walk_r = [A, B, swap_arms(swap_legs(C, 'contact', wedge=0.1, **LEGS), SKIN), far_pass(D, A, trousers)]
+walk_d = [read(fb_rgb, fb[i], k_fb) for i in (1, 0, 2, 0)]
+walk_u = [read(fb_rgb, fb[5], k_fb), read(fb_rgb, fb[4], k_fb), mirror_legs(read(fb_rgb, fb[5], k_fb)),
+          read(fb_rgb, fb[6], k_fb)]
+
+
+def gait(row, toward):
+    """Round 12 (Polish Lead): the front and back rows walked stiff, the stance drawn taller than the strides and both
+    boots planted on it. Made in code from the drawn frames, whole pixels only (walk_legs): on each stride the arm
+    opposite the leading leg swings (its hand a row toward us, the other a row away); on each pass the swing leg's boot
+    lifts two rows off the ground; and the hips ride a row higher on the passes than on the strides. `toward`: the
+    row faces us (her right is screen left; away from us it is screen right)."""
+    s0, p1, s2, p3 = row
+    # each stride's arm pair: screen right, then screen left (the down row's first stride leads with her right foot,
+    # screen left, so her left arm, screen right, swings toward us; the up row's with her left, screen left, so her
+    # right arm, screen right, swings away)
+    first, second = 'right', 'left'
+    s0 = swing_hand(swing_hand(s0, first, 1 if toward else -1), second, -1 if toward else 1)
+    s2 = swing_hand(swing_hand(s2, second, 1 if toward else -1), first, -1 if toward else 1)
+    p1, p3 = S.crop_to_content(lift(p1, 'right', 2)), S.crop_to_content(lift(p3, 'left', 2))   # the planted boot is the foot line
+    tall = max(p1.shape[0], p3.shape[0])
+    p1, p3 = bob(p1, tall - p1.shape[0]), bob(p3, tall - p3.shape[0])
+    s0, s2 = bob(s0, tall - 1 - s0.shape[0]), bob(s2, tall - 1 - s2.shape[0])
+    return [s0, p1, s2, p3]
+
+
+walk_d, walk_u = gait(walk_d, True), gait(walk_u, False)
 
 
 def mouth_at(cell):
@@ -185,9 +243,15 @@ def mouth_at(cell):
     H = cell.shape[0]
     rows = [y for y in range(int(H * 0.25)) if skin[y].sum() >= 3]
     face_top, face_bot = rows[0], rows[-1]
-    y = face_top + int(round((face_bot - face_top) * 0.78))
-    xs = np.nonzero(skin[y])[0]
-    return int(round(xs.mean())), y
+    # the face's skin runs on down her neck, so a fixed fraction lands on the chin (Dec 19 2026: the owner saw her
+    # mouth open in her neck). The lips are the darkest reddish run across the face's middle, below the eyes.
+    x = int(round(np.nonzero(skin[face_top + (face_bot - face_top) // 2])[0].mean()))
+    def lip_dark(y):
+        px = rgb[y, x - 1:x + 2]
+        return px.sum() if a[y, x - 1:x + 2].all() and (px[:, 0] > px[:, 1]).all() else 10 ** 9
+    span = face_bot - face_top   # the skin rows run from the brow down the neck: the lips sit in the middle of that
+    y = min(range(face_top + int(span * 0.45), face_top + int(span * 0.75) + 1), key=lip_dark)
+    return x, y
 
 
 all_cells, W, H = S.cells([idle_front, breath(idle_front), idle_side, breath(idle_side), idle_back, breath(idle_back),
@@ -213,29 +277,84 @@ from advkit import walk as walkkit
 stride_px = round(walkkit.footfall(walkkit.measure(walk[0]), plants=(0, 2), scale=1.0), 1)
 
 # poses: read at the step that makes her head the width it is on the model sheet's side frame
+def with_banana(cell):
+    """The reach_high pose with a banana in the raised fist: a small curved fruit drawn upward out of the hand (the
+    sheet's own hand, read at the game's step; 9 rows of headroom added above it)."""
+    out = np.pad(cell, ((9, 0), (0, 4), (0, 0)))
+    al = out[..., 3] > 0
+    top = int(np.nonzero(al.any(1))[0][0])
+    hx = int(round(np.nonzero(al[top])[0].mean()))
+    lit, mid, dark, stem = (238, 210, 72), (206, 168, 46), (150, 112, 30), (72, 54, 26)
+    # bottom-up: the fruit leans away from her, curving back at the tip (x offset, colour per row)
+    for i, (dx, cols) in enumerate([(-1, (dark, mid, mid)), (-1, (mid, lit, lit)), (0, (mid, lit, lit)),
+                                    (0, (mid, lit, lit)), (1, (mid, lit)), (1, (dark, mid)), (1, (stem,))]):
+        y = top - 1 - i
+        for j, c in enumerate(cols):
+            out[y, hx + dx + j] = (*c, 255)
+    return out
+
+
 ps_rgb, ps = figures('sprites/raw/nell_poses.png', row_height=330)
 assert len(ps) == 9, len(ps)
 POSE_NAMES = ['kneel', 'chop_up', 'chop_down', 'reach_high', 'rope', 'mirror', 'drink', 'sit', 'torch']
 # one step for the whole sheet (Gemini drew the nine at one scale): her standing height in the three upright poses
 k_ps = float(np.median([h(ps[i]) for i in (5, 6, 8)])) / HERO_H
-USED_POSES = {'kneel', 'chop_up', 'chop_down', 'rope', 'mirror', 'torch', 'drink'}
+USED_POSES = {'kneel', 'chop_up', 'chop_down', 'mirror', 'torch', 'drink'}   # the gully: build_gully.py's sets
 POSES = {}
 POSE_CELLS = {}
 for name, piece in zip(POSE_NAMES, ps):
     cell = read(ps_rgb, piece, k_ps)
     POSE_CELLS[name] = cell
-    if name == 'rope':                       # the rope's loose tail behind her: the gully's line is drawn by the engine
-        al = cell[..., 3] > 0
-        xs = np.nonzero(al[: int(cell.shape[0] * 0.3)].any(0))[0]
-        cell[:, : max(0, xs[0] - 3)] = 0
-        cell = S.crop_to_content(cell)
     (cr,), PW, PH = S.cells([cell], anchor='feet', pad=1)
     if name in USED_POSES:                    # the sheet has nine; the game plays these (build_adventure.py POSED)
         if name != 'drink':                   # she drinks from the vine facing left only
             save([cr], f'nell_{name}_r', frame_rate=0)
         if name in ('chop_up', 'chop_down', 'drink'):
             save([S.mirror(cr)], f'nell_{name}_l', frame_rate=0)
+    if name == 'reach_high':                  # the capuchin trade (round 10): a banana held up to him, then empty-handed
+        for c, nm in ((cell, 'reach_high'), (with_banana(cell), 'offer')):
+            (cc,), _, _ = S.cells([c], anchor='feet', pad=1)
+            save([S.mirror(cc)], f'nell_{nm}_l', frame_rate=0)
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
+
+
+def wave_arm(cell, d):
+    """The reach_high cell with its raised forearm swung `d` whole pixels at the hand (round 13, the Director: the
+    old shear leaned only the rows above her hair, a pixel or two). The arm is the rightmost run in each row that
+    stands apart from the head; every row of it from the hand down to the shoulder (the last row it stands apart)
+    shifts round(d * share), the share 1 at the hand and 0 at the shoulder, so it swings from the shoulder in whole
+    pixels, nothing resampled. Rows where it meets the body don't move."""
+    al = cell[..., 3] > 0
+    arm = []                                       # (y, x0, x1): the arm's own run in each row, top down
+    for y, r in enumerate(al):
+        xs = np.nonzero(r)[0]
+        if not len(xs):
+            if arm:
+                break
+            continue
+        gaps = np.nonzero(np.diff(xs) > 1)[0]
+        if not len(gaps) and xs[-1] - xs[0] > 10:
+            break                                  # the arm has joined the shoulder (a run wider than an arm)
+        x0 = xs[gaps[-1] + 1] if len(gaps) else xs[0]
+        arm.append((y, x0, xs[-1] + 1))
+    pad = abs(d) + 1
+    out = np.pad(cell, ((0, 0), (pad, pad), (0, 0)))
+    top, bot = arm[0][0], arm[-1][0]
+    for y, x0, x1 in arm:
+        k = round(d * (bot - y) / max(1, bot - top))
+        run = out[y, x0 + pad:x1 + pad].copy()
+        out[y, x0 + pad:x1 + pad] = 0
+        out[y, x0 + pad + k:x1 + pad + k] = run
+    return out
+
+
+# the finale's wave (round 12, Film Director; round 13: a real wave): a hero set played where she stands as the
+# boatman calls, her arm up (reach_high) swinging four pixels either side at the hand, at 6 fps, twice over and
+# back to the middle, feet on one point, facing the river (right)
+wave, WW, WH = S.cells([wave_arm(POSE_CELLS['reach_high'], d) for d in (-4, 0, 4)], anchor='feet', pad=1)
+WAVE_ORDER = [1, 2, 1, 0, 1, 2, 1, 0, 1]           # middle, right, middle, left ... twice, ending in the middle
+save([[wave[i] for i in WAVE_ORDER]], 'nell_wave', frame_rate=6, loop=False, directions=['right'])
+POSES['wave'] = {'frame_width': WW, 'frame_height': WH}
 
 
 # ── the faint: a hero sprite set played where she stands (play_pose sprite_set; the collapses and the deaths that drop
@@ -445,6 +564,7 @@ for p in cp:
 cc, CW, CH = S.cells(cap, anchor='feet', pad=1)
 save([cc[0], cc[0], cc[0], cc[0], cc[0], cc[5]], 'capuchin', frame_rate=2)       # with the mirror, now and then a look
 save([cc[3], cc[3], cc[4], cc[3]], 'capuchin_eat', frame_rate=2)
+save([cc[1], cc[2]], 'capuchin_beg', frame_rate=6)   # the snatch (round 10): empty hands reaching for the banana
 
 # ── the launch ──────────────────────────────────────────────────────────────────────────────────────────────────
 ln_rgb, ln = figures('sprites/raw/launch.png', 6000, gradient=True, group=6)
@@ -454,6 +574,13 @@ lc = [read(ln_rgb, p, (p[0][1].stop - p[0][1].start) / LAUNCH_W) for p in ln]
 lcc, LW, LH = S.cells(lc, anchor='feet', pad=1)
 save([lcc[0]], 'launch', frame_rate=0)
 save([lcc[1]], 'launch_look', frame_rate=0)
+# their mouths move on their own lines (object sprite.speaker + talk_overlay): mouth points measured on the sheets at
+# 8x (the row just under the moustache; Tito's 4th column turns his head); the boatman's face is about 6 px wide
+from advkit.sprites import drawn_mouth_overlay
+drawn_mouth_overlay('sprites/tito.png', 57, 61, 4, [(28, 17), (28, 17), (28, 17), (23, 17)],
+                    width=3, shapes=3, out='sprites/tito_mouth.png')
+drawn_mouth_overlay('sprites/launch_look.png', 100, 45, 1, [(55, 19)], width=2, shapes=2,
+                    out='sprites/launch_look_mouth.png')
 save([lcc[2]], 'launch_wave', frame_rate=0)
 
 # ── the Cub in flight, for the intro: propeller blurred, then stopped with smoke at the tail ─────────────────────────
@@ -464,13 +591,20 @@ assert len(pl) == 2, len(pl)
 (sl1, own1), p2 = pl
 own1 = own1.copy()
 own1[:, 600 - sl1[1].start:] = False
-PLANE_W = 40                                    # game pixels from tail to spinner: a plane passing low over the valley
+PLANE_W = 80                                    # sheet pixels from tail to spinner, twice the game's grid (owner, Dec 19 2026:
+                                                # a little higher density); the intro draws it at half scale
 pc = [read(pl_rgb, p, (p[0][1].stop - p[0][1].start) / PLANE_W) for p in ((sl1, own1), p2)]
 pcc, PW, PH = S.cells(pc, anchor='feet', pad=1)
 save(pcc, 'plane', frame_rate=0)
 
 # ── icons ───────────────────────────────────────────────────────────────────────────────────────────────────────
 it_rgb, its = figures('items/raw/items.png', 1500, row_height=280, gradient=True, group=10)
+# Reading order by each object's centre, three rows of four (owner, Dec 19 2026: the mirror icon was the torch). Rows by
+# top edge // 280 put the tall ones (the steaming tube, the burning torch) a row early and shifted eight names.
+_cy = lambda p: (p[0][0].start + p[0][0].stop) / 2
+_cx = lambda p: (p[0][1].start + p[0][1].stop) / 2
+_by_y = sorted(its, key=_cy)
+its = [q for r in range(0, len(_by_y), 4) for q in sorted(_by_y[r:r + 4], key=_cx)]
 NAMES = ['lighter', 'machete', 'tinder', 'bamboo_tube', 'tube_creek', 'tube_boiled', 'bananas', 'mirror',
          'liana', 'ocote', 'torch', 'green_leaves']
 assert len(its) == len(NAMES), len(its)
@@ -499,15 +633,10 @@ def small(name, cells_wide):
 
 save([small('mirror', 9)], 'prop_mirror', frame_rate=0)
 
-# ── fire, drawn here pixel by pixel on the game grid ─────────────────────────────────────────────────────────────
+# ── fire, drawn here one cell per game pixel (round 12: the old 9x8 drawing was scaled up 2x and 3x, a blob at three
+# times the game's pixel size beside the rooms' own pixels) ────────────────────────────────────────────────────────
 FIRE_PIX = {'y': (255, 236, 120), 'o': (255, 160, 40), 'r': (214, 70, 30), 'd': (120, 40, 26), 'w': (255, 252, 214),
-            'l': (88, 58, 36), 'L': (56, 36, 24)}
-FIRE = [
-    ['....o....', '...oyo...', '..oyyo...', '..oywyo..', '.royyyor.', '.roywyor.', 'LllrrrllL', '.LLlllLL.'],
-    ['...o.....', '...oo.o..', '..oyyoo..', '.roywyo..', '.royyyor.', 'rroyyyorr', 'LllrrrllL', '.LLlllLL.'],
-    ['.....o...', '..o.oyo..', '..oyyyo..', '..oywyor.', '.royywor.', '.royyyor.', 'LllrrrllL', '.LLlllLL.'],
-    ['....o....', '...oyo.o.', '..oyyyoo.', '.royywyo.', '.roywyyor', '.rooyyor.', 'LllrrrllL', '.LLlllLL.'],
-]
+            'l': (88, 58, 36), 'L': (56, 36, 24), 'e': (255, 120, 40), 'E': (170, 52, 28)}
 
 
 def pix(rows, pal, k=1):
@@ -519,8 +648,233 @@ def pix(rows, pal, k=1):
     return np.repeat(np.repeat(a, k, 0), k, 1) if k > 1 else a
 
 
-save([pix(f, FIRE_PIX, 2) for f in FIRE], 'fire', frame_rate=8)
-save([pix(f, FIRE_PIX, 3) for f in FIRE], 'fire_big', frame_rate=8)
+def fire_frames(w, h, tongues, log_rows, frames=6, sparks=3, seed=1):
+    """A fire `w` x `h` game pixels (k=1), `frames` frames that loop seamlessly (each frame is a phase of one turn).
+    `tongues` are flame tongues (centre x, half width at the foot, height in pixels, phase): each licks up and down,
+    its tip sways more than its foot, and on part of the cycle a tip splits off and rises a pixel or two. The heat
+    of a cell (how central and how low in its tongue) picks white-yellow core, yellow, orange or red tips. A few
+    one-pixel sparks rise and go out. Under the flames, `log_rows` (L/l bark, '*' an ember) are the crossed logs,
+    their embers brightening and fading through the cycle."""
+    rng = np.random.default_rng(seed)
+    base = h - len(log_rows)
+    top = max(t[2] for t in tongues)
+    spk = [(rng.uniform(0.25, 0.75) * w, rng.uniform(0, 1), rng.uniform(0.7, 1.0)) for _ in range(sparks)]
+    embers = [(x, y, rng.uniform(0, 2 * np.pi)) for y, r in enumerate(log_rows) for x, ch in enumerate(r) if ch == '*']
+    off = (w - max(len(r) for r in log_rows)) // 2
+    out = []
+    for t in range(frames):
+        ph = 2 * np.pi * t / frames
+        heat = np.zeros((h, w))
+        for i, (cx, hw, ht, p0) in enumerate(tongues):
+            hh = ht * (0.78 + 0.22 * np.sin(ph * (1 + i % 2) + p0))
+            sway = 2.0 * np.sin(ph + p0 * 1.7)
+            for y in range(base):
+                f = (base - 1 - y) / max(hh, 1)            # 0 at the flame's foot, 1 at its tip
+                if f >= 1:
+                    continue
+                c, half = cx + sway * f * f, hw * (1 - f) ** 0.85 + 0.4
+                d = np.abs(np.arange(w) + 0.5 - c) / half
+                v = np.where(d < 1, np.clip(1 - d, 0, 1) ** 0.8 * (0.45 + 0.65 * (1 - f) ** 1.5), 0)
+                heat[y] = np.maximum(heat[y], v)
+            k = (np.sin(ph * 2 + p0) + 1) / 2
+            if k > 0.55 and hh > 4:                           # the tip splitting off
+                ty, tx = int(round(base - 2 - hh - 2 * (k - 0.55) / 0.45)), int(round(cx + sway * 1.3))
+                if 0 <= ty < h and 0 <= tx < w:
+                    heat[ty, tx] = max(heat[ty, tx], 0.3)
+        a = np.zeros((h, w, 4), np.uint8)
+        for lo, ch in ((0.16, 'r'), (0.4, 'o'), (0.68, 'y'), (0.9, 'w')):
+            a[heat > lo] = (*FIRE_PIX[ch], 255)
+        for sx, s0, sp in spk:
+            u = (s0 + t / frames * sp) % 1
+            yy, xx = int(round(base - 1 - top * (0.5 + 0.9 * u))), int(round(sx + np.sin(ph + s0 * 6) * 1.5))
+            if u <= 0.8 and 0 <= yy < h and 0 <= xx < w and a[yy, xx, 3] == 0:
+                a[yy, xx] = (*FIRE_PIX['y' if u < 0.4 else 'o' if u < 0.65 else 'r'], 255)
+        for y, r in enumerate(log_rows):
+            for x, ch in enumerate(r):
+                if ch in 'lL':
+                    a[base + y, off + x] = (*FIRE_PIX[ch], 255)
+        for x, y, p in embers:
+            v = np.sin(ph + p)
+            a[base + y, off + x] = (*FIRE_PIX['e' if v > 0.3 else 'E' if v > -0.5 else 'l'], 255)
+        out.append(a)
+    return out
+
+
+# the crash fire, 16x16 (three tongues on two crossed sticks), and the signal fire on the driftwood, 30x34 (five
+# tongues, four sparks, the driftwood's embers)
+save(fire_frames(16, 16, [(5.5, 2, 8, 0.0), (8.5, 2.8, 12, 1.3), (11.5, 2, 9, 2.6)],
+                 ['.LLl*lLLl*lL..', 'LLll*LLLll*lLL', '.LLLllLLLlLL..'], sparks=2, seed=5), 'fire', frame_rate=8)
+save(fire_frames(30, 34, [(9, 3.2, 16, 0.0), (15, 4.8, 27, 1.3), (21, 3.4, 19, 2.6), (12, 2.2, 21, 4.0),
+                          (18.5, 2.4, 23, 5.1)],
+                 ['....LLll*lLLLlll*lLL....', '..LLl*lllLLLLlll*lllLL..', 'LLlll*llLLl*LLllll*lllLL',
+                  '.LLLlllLLL..LLLlll*LLL..'], sparks=4), 'fire_big', frame_rate=8)
+# the ring laid but not lit (owner, Dec 19 2026: "distinct from empty and distinct from being on fire"): a heap of pale
+# termite-nest crumbs with spruce splinters off the wing spar leaned over it, on the fire's footprint, so it sits where
+# the fire will (crash_fire's anchor); no flame, no glow
+TINDER_PIX = {'s': (222, 200, 150), 'S': (168, 140, 98), 'c': (164, 126, 86), 'C': (118, 86, 58), 'k': (70, 50, 34)}
+TINDER = ['......s.....S.....', '.....sS....sS.....', '....s.S...sS..s...', '....sS..SsS..sS...',
+          '...ccCsSCcSsCc....', '..cCcCcCSCcCcCc...', '.cCkcCcCcCkcCcCc..', 'kcCcCkcCcCcCkcCcck',
+          '.kkCkkCkkCkkCkkk..']   # one cell per game pixel (round 12: it was a 9x5 drawing scaled up 2x)
+save([pix(TINDER, TINDER_PIX)], 'pit_tinder')
+
+
+# the lane south (owner, Dec 19 2026: going to the swath must read as a direction): a strip of torn earth the Cub's
+# tail dragged through the ferns at the bottom of the crash room, its edges flattened fronds, a few pale spruce
+# splinters; one cell per game pixel, the floor's own browns, faded into the painted floor along its top rows
+def trodden_path(w=74, h=46, top=40, seed=7):
+    rng = np.random.default_rng(seed)
+    earth = [(54, 42, 28), (48, 37, 24), (62, 48, 32), (40, 30, 20)]
+    litter, splinter = (92, 84, 48), (196, 170, 120)
+    fern = [(34, 58, 24), (46, 74, 30), (66, 98, 38)]
+    a = np.zeros((h, w, 4), np.uint8)
+    for y in range(h):
+        half = (top + (w - top) * y / (h - 1)) / 2
+        wob = int(round(np.sin(y * 0.45) * 1.5))
+        cx = w / 2 + wob
+        for x in range(w):
+            d = abs(x + 0.5 - cx)
+            if d > half + 3:
+                continue
+            if d > half - 1:                              # a frond pressed flat along the edge
+                if rng.random() < 0.7:
+                    a[y, x] = (*fern[rng.integers(3)], 255)
+                continue
+            if y < 5 and rng.random() < (5 - y) / 6:      # dither into the painted floor
+                continue
+            c = earth[rng.integers(4)] if rng.random() < 0.35 else earth[0]
+            if rng.random() < 0.04:
+                c = litter
+            a[y, x] = (*c, 255)
+    for _ in range(9):                                      # splinters off the spar, lying along the drag
+        y, x = int(rng.integers(6, h - 3)), int(w / 2 + rng.integers(-14, 14))
+        for k in range(int(rng.integers(2, 5))):
+            if 0 <= y + k // 2 < h and a[y + k // 2, x + k, 3]:
+                a[y + k // 2, x + k] = (*splinter, 255)
+    for _ in range(14):                                     # broken frond tips lying across the edges
+        y = int(rng.integers(4, h)); side = rng.choice([-1, 1])
+        half = (top + (w - top) * y / (h - 1)) / 2
+        x0 = int(w / 2 + side * (half - 1))
+        for k in range(int(rng.integers(3, 7))):
+            x = x0 - side * k
+            if 0 <= x < w:
+                a[y, x] = (*fern[1 + (k % 2)], 255)
+    return a
+
+
+save([trodden_path()], 'crash_path')
+
+
+# the lane blocked (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down coming in, lying
+# in the lane's gap in a tangle of wait-a-bit vine, until she cuts it open. Since Dec 20 2026 (owner: "that needs to
+# be moved down, not just on the top of it … looks jank") it lies IN the gap at the foot of the frame, not on the
+# ground above it: a heap as wide as the lane (crash_path's 40 game pixels at its head, 74 at the frame's foot), its
+# lowest rows solid so it runs off the bottom edge, the broken limbs' butts pushed into the ferns either side (rooted
+# in the room, never floating), a dark contact band along its top edge where it meets the trodden earth, leaf
+# clusters in the room's greens with a few gone yellow, a vine looping through.
+def lane_brush(w=84, h=38, seed=11):
+    rng = np.random.default_rng(seed)
+    # kept as dark as the room's shaded floor (the validator's lighting check), the lit leaves no brighter than its ferns
+    bark, bark_d, wood, wood_d = (62, 44, 28), (38, 28, 20), (168, 148, 104), (124, 104, 72)
+    leaf = [(16, 28, 14), (24, 40, 16), (34, 56, 22), (48, 74, 28), (66, 92, 36)]
+    dead = [(104, 88, 40), (84, 68, 32)]
+    a = np.zeros((h, w, 4), np.uint8)
+
+    def put(x, y, c):
+        if 0 <= x < w and 0 <= y < h:
+            a[y, x] = (*c, 255)
+
+    def half(y):                                     # the lane's half-width at this row (crash_path's taper)
+        return (44 + (w - 44) * y / (h - 1)) / 2
+    # the mass of leaves: lumps heaped across the gap, lit from the upper left, dark underneath; below them, solid to
+    # the frame's foot
+    blobs = [(18, 12, 12, 8), (34, 8, 14, 8), (50, 9, 14, 8), (66, 13, 12, 8), (42, 18, 22, 10), (16, 28, 16, 12),
+             (68, 28, 16, 12), (42, 32, 30, 10)]
+    for y in range(h):
+        for x in range(w):
+            if abs(x + 0.5 - w / 2) > half(y) + 2:
+                continue
+            best = None
+            for cx, cy, rx, ry in blobs:
+                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                if d <= 1 and (best is None or d < best[0]):
+                    best = (d, (x - cx) / rx, (y - cy) / ry)
+            if best is None:
+                if y < h - 8:
+                    continue
+                best = (0.5, 0.0, 0.6)                   # the foot of the heap, in shade
+            d, dx, dy = best
+            if d > 0.8 and y < h - 8 and rng.random() < 0.45:     # a ragged edge of single leaves (never at the foot)
+                continue
+            shade = dx * 0.35 + dy * 0.75 + rng.normal(0, 0.35) + (y / h) * 0.5
+            i = 4 if shade < -0.75 else 3 if shade < -0.25 else 2 if shade < 0.25 else 1 if shade < 0.7 else 0
+            c = leaf[i]
+            if rng.random() < 0.02:
+                c = dead[rng.integers(2)]
+            put(x, y, c)
+    # where it meets the trodden earth: the row under each column's first leaf darkened (no floating edge)
+    for x in range(w):
+        ys = np.nonzero(a[:, x, 3])[0]
+        if len(ys):
+            put(x, ys[0] + 1, leaf[0])
+            put(x, ys[0] + 2, leaf[0])
+    # broken limbs through it: butts pushed into the ferns at either side, pale splintered ends sticking out of the top
+    for x0, y0, x1, y1 in ((0, 34, 36, 12), (83, 30, 52, 8), (4, 18, 24, 10), (80, 16, 64, 24), (20, 37, 44, 26)):
+        n = max(abs(x1 - x0), abs(y1 - y0))
+        for i in range(n + 1):
+            t = i / n
+            x, y = int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t))
+            put(x, y - 1, bark); put(x, y, bark); put(x, y + 1, bark_d)
+        put(x1, y1 - 1, wood); put(x1, y1, wood); put(x1, y1 + 1, wood_d)
+        sx = 1 if x1 > x0 else -1
+        put(x1 + sx, y1, wood); put(x1 + 2 * sx, y1 - 1, wood)
+    # the vine looping over the top, with its hooked thorns
+    for x in range(8, w - 8):
+        y = int(round(6 + np.sin(x * 0.18) * 3 + (abs(x - w / 2) / w) * 10))
+        put(x, y, (24, 36, 18))
+        if x % 6 == 0:
+            put(x, y - 1, (150, 138, 90))
+    return a
+
+
+save([lane_brush()], 'lane_brush')
+
+
+# the swath's find: a canvas mail sack thrown out of the Cub when she hit the first trees, lying on its side with the
+# neck tied and padlocked (the opening's mail cart; "The mail went out on Friday. All of it." on the win card)
+def mail_sack(w=26, h=12):
+    canvas = [(196, 180, 128), (168, 150, 102), (134, 118, 78), (100, 86, 56)]
+    stencil, rope, brass = (64, 58, 82), (206, 186, 136), (222, 182, 72)
+    a = np.zeros((h + 2, w + 2, 4), np.uint8)
+    cx, cy, rx, ry = 10.5, 6.5, 10.5, 5.2
+    for y in range(h):
+        for x in range(w):
+            if x <= 21:
+                dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+                if dx * dx + dy * dy > 1:
+                    continue
+                s = dx * 0.6 + dy * 0.9                       # lit from the upper left
+                c = canvas[0 if s < -0.4 else 1 if s < 0.2 else 2 if s < 0.7 else 3]
+                if y == 5 and 4 <= x <= 15 and x % 2 == 0:
+                    c = stencil                               # the stencilled band
+                a[y + 1, x + 1] = (*c, 255)
+            elif 5 <= y <= 8 and x <= 23:                     # the gathered neck
+                a[y + 1, x + 1] = (*canvas[2 if y > 6 else 1], 255)
+    for y in (4, 9):                                          # the rope tie round the neck
+        a[y + 1, 23] = (*rope, 255)
+    a[6:8, 23] = (*rope, 255)
+    a[9:11, 25:27] = (*brass, 255)                            # the padlock hanging off the tie
+    a[8, 25] = (*brass, 255)
+    al = a[..., 3] > 0                                        # one game pixel of outline
+    ring = ndimage.binary_dilation(al) & ~al
+    a[ring] = (*OUTLINE, 255)
+    return a
+
+
+SACK = mail_sack()
+save([SACK], 'mail_sack')
+_sq = np.zeros((30, 30, 4), np.uint8)
+S.paste(_sq, SACK, (30 - SACK.shape[1]) // 2, (30 - SACK.shape[0]) // 2)
+Image.fromarray(np.repeat(np.repeat(_sq, 6, 0), 6, 1), 'RGBA').save('items/mail_sack.png')
 
 # ── the jungle's small life, drawn here pixel by pixel: two butterflies resting on flowers, a tree frog that blinks ──
 WINGS = [  # open, half raised, closed (the underside), half
@@ -537,6 +891,14 @@ FROG = [['.kR...Rk.', 'kRRkkkRRk', 'kGGGGGGGk', 'kgGGyGGgk', 'okgGGGgko', 'oo.kk
 FROG_PIX = {'k': OUTLINE, 'R': (226, 44, 30), 'G': (92, 192, 64), 'g': (44, 122, 44), 'y': (232, 212, 92),
             'o': (236, 132, 40)}
 save([pix(FROG[0], FROG_PIX)] * 7 + [pix(FROG[1], FROG_PIX)], 'frog', frame_rate=3)
+
+# birds flushed out of the trees in the opening's crash shot (round 11: sixteen dark 6-unit squares read as dead pixels):
+# a white egret in two flap frames, wings up and down, 7x4 game pixels, flown on intro `move` paths (white reads over
+# the canopy; a green parrot vanished into it)
+BIRD = [['k.....k', 'GG...GG', '.GGYGG.', '..kGk..'],
+        ['.......', '..kYk..', 'GGGGGGG', 'k.....k']]
+BIRD_PIX = {'k': OUTLINE, 'G': (240, 240, 232), 'Y': (232, 170, 60)}
+save([pix(f, BIRD_PIX) for f in BIRD], 'bird', frame_rate=8)
 
 # ── the fer-de-lance (barba amarilla) under the river driftwood, drawn here pixel by pixel: coiled with its tongue
 # flicking, and stretched out sliding off to the river (move_object) when Nell raps the heap with the machete ─────────
@@ -563,13 +925,9 @@ SLITHER = [['..........kkkk..........kkkk......', '.kk.....kkbdTbkk......kkTbdbk
             '.kkkk........kkkkkk........kkk...']]
 save([pix(f, SNAKE_PIX) for f in SLITHER], 'snake_slide', frame_rate=8)
 
-# ── the crocodile in the old reservoir, drawn here pixel by pixel (a Morelet's crocodile, real in these lowlands; aguada
-# view). Round 7's panel (Dec 19 2026): the first one, eyes and snout alone, read as a stick. Now twice as tall: at rest
-# the eyes, the snout's knobs and the ridge of its back above the water with its dark body under the surface (blinking
-# now and then); lunging, its head and back up out of the water with a white bow wave in front and a wake (two frames,
-# the spray shifting). Drawn head to the LEFT (toward the path), so the generator runs it with facing "right" (as drawn)
-# when it comes for Nell and "left" (mirrored) when it turns away. A splash in three frames (spray, spray high, the
-# ring left on the water) for the warning and the death, played once (`loop: false`).
+# ── the crocodile in the old reservoir at rest, drawn here pixel by pixel (a Morelet's crocodile, real in these
+# lowlands; aguada view): its eyes and the snout's knobs above the water, blinking now and then. The rings it leaves
+# (SPLASH's last frame) end its attack below.
 CROC_PIX = {'k': OUTLINE, 'g': (52, 66, 34), 'G': (84, 100, 52), 'h': (118, 130, 70), 'L': (176, 168, 104),
             'y': (236, 214, 72), 't': (230, 226, 200), 'w': (236, 244, 236), 'W': (186, 214, 196),
             'r': (150, 184, 156), 's': (16, 36, 24)}
@@ -585,37 +943,13 @@ CROC_REST = ['...........kkk..kkk..............................',
              '...ss........ss...............ss...........ssss...',
              '..............................................ss..']
 CROC_BLINK = [CROC_REST[0], CROC_REST[1].replace('y', 'g'), *CROC_REST[2:]]
-CROC_LUNGE = ['..........kkk..kkk................................',
-              '.....kkkkkhyGkkhyGk...............................',
-              '....khhGGGGGGGGGGGGk....k..k..k..k..k..k..........',
-              '.w.kGGGGGGGGGGgggggkkkkkhkkhkkhkkhkkhkkhkkk.......',
-              'w..ktttktktLLLLkggggggggggggggggggggggggggkk......',
-              '.w.kkkkkkkkkkkkkgggggggggggggggggggggggggggkkkk...',
-              'ww.kLLLLLLLLLLLLkkgggggggggggggggggggggggggggggkk.',
-              'wWwwkkkkkkkkkkkkkwwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.',
-              '.wwwwwwWwwwwWwwwwwwWwwwwwwWwwwwwwWwwwwwwWwwwwwww..',
-              'ww.wWwwrwWwwrrwwrrrrssssssssssssssssssrrrrrrrwwrr.',
-              'w....rr.w.rr..rr..........................rr...ww.']
-CROC_LUNGE2 = [*CROC_LUNGE[:3],
-               'w..kGGGGGGGGGGgggggkkkkkhkkhkkhkkhkkhkkhkkk.......',
-               '.w.ktttktktLLLLkggggggggggggggggggggggggggkk......',
-               'ww.kkkkkkkkkkkkkgggggggggggggggggggggggggggkkkk...',
-               'w..kLLLLLLLLLLLLkkgggggggggggggggggggggggggggggkk.',
-               'Wwwwkkkkkkkkkkkkkwwkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk.',
-               'wwwWwwwwwWwwwwwWwwwwwWwwwwwwWwwwwwwWwwwwwwWwwwww..',
-               '.wwWwwrrwWwwrrwwrrrrssssssssssssssssssrrrrrrrrwwr.',
-               '..w..rr..w.rr..rr........................rr..ww...']
-# twelve feet of crocodile beside a woman of five and a half: the back and tail drawn above are stretched by repeating
-# a run of the scutes (columns 22-39, six scutes) once, so it is about as long as she is tall in game pixels
-CROC_W = 68
+# owner, Dec 19 2026: at rest it is mostly hidden, eyes and the snout's knobs above the water and a ripple, so the
+# burst beside her (nell_croc_attack below) is a surprise; the lunge and splash sheets went with the old warning
+def croc_head(rows):
+    return [r[:22] for r in rows[:6]]
 
 
-def croc_long(rows):
-    return [(r[:40] + r[22:40] + r[40:]).ljust(CROC_W, '.')[:CROC_W] for r in (x.ljust(50, '.') for x in rows)]
-
-
-save([pix(croc_long(f), CROC_PIX) for f in [CROC_REST] * 11 + [CROC_BLINK]], 'croc', frame_rate=3)
-save([pix(croc_long(f), CROC_PIX) for f in (CROC_LUNGE, CROC_LUNGE2)], 'croc_lunge', frame_rate=8)
+save([pix(croc_head(f), CROC_PIX) for f in [CROC_REST] * 11 + [CROC_BLINK]], 'croc', frame_rate=3)
 SPLASH = [['....................',
            '....................',
            '....................',
@@ -646,7 +980,90 @@ SPLASH = [['....................',
            '.r....rrrrrrrr....r.',
            '..rrr..........rrr..',
            '.....rrrrrrrrrr.....']]
-save([pix(f, CROC_PIX) for f in SPLASH], 'croc_splash', frame_rate=6, loop=False)
+
+# ── the machete lying across the open survival tin in the crash room (owner, Dec 19 2026: the first thing a player
+# needs, in plain sight and drawn to be picked up): a broad bush blade in Collins grey with a light edge, a dark wooden
+# grip with a brass rivet, one game pixel of outline round it, lying a little uphill; a glint runs down the blade once
+# every two seconds (frames 9-11), so it reads as something to take ─────────────────────────────────────────────────
+MACHETE_PIX = {'k': OUTLINE, 'l': (226, 228, 230), 'b': (160, 162, 166), 'd': (104, 106, 112), 'g': (52, 50, 48),
+               'H': (92, 50, 32), 'h': (140, 88, 56), 'r': (230, 224, 106), 'w': (255, 255, 250)}
+MACHETE = ['......................................kkkkkk..',
+           '..........................kkkkkkkkkkkklllllk..',
+           '.................kkkkkkkkklllllllllllbbbbbbdk.',
+           '.............kkkkllllllllbbbbbbbbbbbbbbbbbbbdk.',
+           'kkkkkkkkkkkkkgbbbbbbbbbbbbbbbbbbbbbbbbbbbbbdk..',
+           'khHhHHrHHhHhkgbbbbbbbbbbbbbbbbbbbbbbbbbbbdddk..',
+           'kHHHHHHHHHHHkgddddddddddddddddddddddddddkkkk...',
+           '.kkkkkkkkkkk.kkkkkkkkkkkkkkkkkkkkkkkkkkk.......']
+def machete_glint(x, big):
+    rows = [list(r) for r in MACHETE]
+    for dx, dy in ([(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)] if big else [(0, 0)]):
+        if 0 <= dy + 3 < len(rows) and rows[dy + 3][x + dx] != '.':
+            rows[dy + 3][x + dx] = 'w'
+    return [''.join(r) for r in rows]
+save([pix(MACHETE, MACHETE_PIX)] * 9 + [pix(machete_glint(x, big), MACHETE_PIX)
+                                        for x, big in ((18, False), (27, True), (36, False))],
+     'machete_tin', frame_rate=6)
+
+# ── the jungle's food and its two look-alikes (owner, Dec 19 2026: food on most screens, a few poisonous ones), drawn
+# here as small piles on the ground: each fruit an ellipse lit from the upper left with a dark rim, one game pixel of
+# outline round the pile; colours kept to the rooms' shade so nothing glows ──────────────────────────────────────────
+def pile(w, h, parts):
+    """parts: (kind, cx, cy, rx, ry, (light, base, dark)) drawn back to front; kind 'e' ellipse, 'r' a ribbed pod,
+    's' a scaly fruit, 'c' a mushroom cap (top half), 'stem' a stem rectangle, 'dot' one pixel."""
+    a = np.zeros((h + 2, w + 2, 4), np.uint8)
+    for kind, cx, cy, rx, ry, (li, ba, da) in parts:
+        cx, cy = cx + 1, cy + 1
+        for y in range(h + 2):
+            for x in range(w + 2):
+                if kind == 'dot':
+                    if (x, y) == (cx, cy): a[y, x] = (*ba, 255)
+                    continue
+                if kind == 'stem':
+                    if abs(x - cx) <= rx and cy - ry <= y <= cy: a[y, x] = (*(li if x < cx else ba), 255)
+                    continue
+                dx, dy = (x - cx) / rx, (y - cy) / ry
+                d = dx * dx + dy * dy
+                if d > 1 or (kind == 'c' and y > cy):
+                    continue
+                c = ba
+                if d > 0.7 or dx + dy > 0.9: c = da
+                elif dx + dy < -0.7: c = li
+                if kind == 'r' and (x - cx) % 3 == 0 and d <= 0.7: c = da
+                if kind == 's' and (x + y) % 3 == 0 and d <= 0.7: c = da
+                if kind == 'c' and y == cy: c = da
+                a[y, x] = (*c, 255)
+    filled = a[..., 3] > 0
+    edge = np.zeros_like(filled)
+    edge[1:] |= filled[:-1]; edge[:-1] |= filled[1:]; edge[:, 1:] |= filled[:, :-1]; edge[:, :-1] |= filled[:, 1:]
+    a[edge & ~filled] = (*OUTLINE, 255)
+    return a
+
+FIG_C = ((150, 96, 124), (112, 62, 92), (70, 36, 58))
+YEL_C = ((232, 206, 92), (198, 160, 48), (138, 104, 28))
+RAMON_C = ((226, 150, 70), (184, 108, 40), (122, 66, 26))
+CACAO_C = ((228, 190, 70), (204, 144, 40), (140, 88, 26))
+ANONA_C = ((150, 176, 92), (106, 136, 62), (66, 92, 40))
+POD_C = ((150, 118, 76), (112, 84, 52), (72, 52, 32))
+RED_C = ((214, 40, 32), (178, 28, 24), (110, 16, 16))
+CAP_C = ((246, 244, 232), (220, 216, 200), (160, 154, 140))
+STEM_C = ((226, 222, 206), (196, 190, 172), (150, 144, 128))
+BLACK = ((20, 16, 20),) * 3
+save([pile(15, 7, [('e', 3, 4, 3, 3, FIG_C), ('e', 11, 4, 3, 3, FIG_C), ('e', 7, 3, 3.4, 3.4, FIG_C),
+                   ('e', 5, 6, 2.5, 2, FIG_C), ('e', 10, 6, 2.5, 2, FIG_C)])], 'food_figs')
+save([pile(13, 6, [('e', 3, 3, 2.6, 2.6, YEL_C), ('e', 9, 3, 2.6, 2.6, YEL_C), ('e', 6, 4, 2.8, 2.6, YEL_C),
+                   ('e', 11, 5, 2, 1.8, YEL_C)])], 'food_plums')
+save([pile(14, 6, [('e', 2, 4, 2.2, 2, RAMON_C), ('e', 6, 3, 2.4, 2.4, RAMON_C), ('e', 10, 4, 2.4, 2.2, RAMON_C),
+                   ('e', 8, 5, 2, 1.6, RAMON_C), ('e', 12, 5, 1.8, 1.5, RAMON_C)])], 'food_ramon')
+save([pile(18, 7, [('r', 5, 3, 5.4, 3.2, CACAO_C), ('r', 12, 4, 5.4, 3.2, CACAO_C)])], 'food_cacao')
+save([pile(10, 9, [('stem', 5, 1, 0.5, 1, ANONA_C), ('s', 5, 5, 4.4, 4, ANONA_C)])], 'food_anona')
+beads = [('e', 7, 4, 7, 3.2, POD_C), ('e', 7, 3.6, 5.2, 1.8, ((84, 62, 40),) * 3)]
+for i, (bx, by) in enumerate(((3, 3), (6, 4), (9, 3), (12, 4), (5, 2), (10, 2))):
+    beads += [('e', bx, by, 1.2, 1.1, RED_C), ('dot', bx + (1 if i % 2 else 0), by, 1, 1, BLACK)]
+save([pile(15, 7, beads)], 'poison_beads')
+save([pile(15, 9, [('stem', 4, 8, 1, 4, STEM_C), ('stem', 10, 8, 1, 3, STEM_C), ('c', 4, 4, 4, 3.4, CAP_C),
+                   ('c', 10, 5, 3.6, 3, CAP_C), ('stem', 13, 8, 0.5, 2, STEM_C), ('c', 13, 6, 2, 2, CAP_C)])],
+     'poison_mushrooms')
 
 # ── a carved block off the ruin's stair, tumbling (round 7, Dec 19 2026: the stair's warning was told, not shown): one
 # stone with moss on a corner, turned a quarter at a time, four frames; move_object bounces it down past Nell ──────────
@@ -664,6 +1081,588 @@ BLOCK = ['..kkkkkkkk..',
          '.kgggggggggk',
          '..kkkkkkkk..']
 save([np.rot90(pix(BLOCK, BLOCK_PIX), -i).copy() for i in range(4)], 'stone_block', frame_rate=10)
+
+# ── the crocodile's attack (owner, Dec 19 2026: "as soon as they get anywhere close to it, have a crocodile actually
+# pop out as a sprite. And death."): a hero sprite set (`croc_attack`) played where she stands on the reservoir's bank
+# (play_pose sprite_set), so it lands beside her wherever she stops. The croc is Gemini's (sprites/raw/croc_attack.png,
+# prompts/croc_attack.txt, one call): a bow wave, the burst with its jaws open, the snap, the crash back in a fountain
+# of spray, the spray falling. Drawn facing right, mirrored here so it comes from the water at her right and lunges
+# left at her; read at a step that makes the burst about 80 game pixels tall (she is 87), its waterline set 14 pixels
+# above her feet (the pond's edge behind her on the bank). Frames: she stands as the wave comes (twice, nearer), the
+# burst, the snap with her toppling into its jaws (the faint's third frame), the crash and the spray with her gone,
+# then the rings on the water, held under the card.
+CA_RAW = 'sprites/raw/croc_attack.png'
+ca_rgb, ca_mask = S.keyed(CA_RAW)
+ca_mask[405:411] = False                     # the two waterlines Gemini drew right across the sheet
+ca_mask[706:] = False
+CA_CUT = (405, 706)                          # each row's waterline: the figures end on it
+ca = S.components(ca_mask, 800, None, 6)
+assert len(ca) == 5, len(ca)
+# in reading order by each figure's waterline (row), then left to right: the low bow wave starts lower than the burst
+ca = sorted(ca, key=lambda p: (p[0][0].stop > 450, p[0][1].start))
+CA_STEP = (CA_CUT[0] - ca[1][0][0].start) / 80          # the burst, 80 game pixels tall
+
+
+def read_open(rgb, piece, step, cut):
+    """read() for spray: no holes filled (the gaps between drops stay open), cut at the row's waterline."""
+    sl, own = piece
+    own = own.copy()
+    own[max(0, cut - sl[0].start):] = False
+    crop = S.rgba(rgb, sl, own)
+    g = P.grid_of(rgb.astype(np.uint8), step)
+    return fringe(S.crop_to_content(P.cells(crop, g, off=(sl[0].start, sl[1].start))))
+
+
+ca_cells = [S.mirror(read_open(ca_rgb, p, CA_STEP, CA_CUT[1] if p[0][0].stop > 450 else CA_CUT[0])) for p in ca]
+WATERLINE = 14
+nell_side = idle[1][0]
+nfx, nfy = S.feet_xy(nell_side)
+topple = fall[2]
+tfx, tfy = ground_x(topple, 0.55)
+# (cell, left edge x from her feet, bottom y above her feet): the croc's pieces sit on the waterline
+CA_FRAMES = [
+    [(nell_side, -nfx, 0), (ca_cells[0], 44, WATERLINE)],
+    [(nell_side, -nfx, 0), (ca_cells[0], 24, WATERLINE)],
+    [(nell_side, -nfx, 0), (ca_cells[0], 8, WATERLINE)],
+    [(nell_side, -nfx, 0), (ca_cells[1], 0, WATERLINE)],
+    [(topple, -tfx, 0), (ca_cells[2], -26, WATERLINE)],
+    [(ca_cells[3], -24, WATERLINE)],
+    [(ca_cells[4], -14, WATERLINE)],
+]
+RINGS = pix(SPLASH[2], CROC_PIX)
+CA_FRAMES.append([(RINGS, -RINGS.shape[1] // 2 + 4, WATERLINE - 4)])
+
+
+def foot_row(c):
+    """The row below the lowest opaque pixel: where a piece stands."""
+    return int(np.nonzero((c[..., 3] > 0).any(1))[0][-1]) + 1
+
+
+reach = max(max(abs(x), abs(x + c.shape[1])) for f in CA_FRAMES for c, x, _ in f)
+top = max(foot_row(c) + y for f in CA_FRAMES for c, _, y in f)
+CAW, CAH = 2 * int(np.ceil(reach)) + 2, int(top) + 1
+attack = []
+for f in CA_FRAMES:
+    cell = np.zeros((CAH, CAW, 4), np.uint8)
+    for c, x, y in f:
+        S.paste(cell, c, int(round(CAW / 2 + x)), CAH - y - foot_row(c))
+    attack.append(cell)
+order = [0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7]
+save([[attack[i] for i in order]], 'nell_croc_attack', frame_rate=8, loop=False, directions=['right'])
+POSES['croc_attack'] = {'frame_width': CAW, 'frame_height': CAH, 'frames': len(order), 'snap_frame': 9}
+
+# ── every death its own moment (owner, Dec 19 2026: "those little one-off animations are what give these games their
+# charm"): hero sprite sets played where she stands (play_pose sprite_set), each frame with her spot at its bottom
+# centre, the hazard composed beside her where it acts on her. Five Gemini sheets (prompts/nell_sick.txt,
+# nell_slip.txt, nell_flounder.txt, snake_strike.txt, vulture.txt), read on their own grids at her size; the water
+# and mud she goes into, the blue bead of a dying flame and the dropped torch are drawn here.
+def stage(frames, name, fps, sizes_from=None):
+    """frames: [[(cell, x_left, y_bottom), ...], ...] (x from her spot, y above it, game pixels); one sheet."""
+    reach = max(max(abs(x), abs(x + c.shape[1])) for f in frames for c, x, _ in f)
+    top = max(foot_row(c) + y for f in frames for c, _, y in f)
+    w, hgt = 2 * int(np.ceil(reach)) + 2, int(top) + 1
+    out = []
+    for f in frames:
+        cell = np.zeros((hgt, w, 4), np.uint8)
+        for c, x, y in f:
+            S.paste(cell, c, int(round(w / 2 + x)), hgt - int(round(y)) - foot_row(c))
+        out.append(cell)
+    save([out], name, frame_rate=fps, loop=False, directions=['right'])
+    POSES[name.replace('nell_', '')] = {'frame_width': w, 'frame_height': hgt, 'frames': len(out)}
+    return out
+
+
+def on_feet(c):
+    return (c, -S.feet_xy(c)[0], 0)
+
+
+def on_ground(c, frac):
+    return (c, -ground_x(c, frac)[0], 0)
+
+
+def centre_x(c):
+    """x of the middle of the figure's central column band: a raised arm doesn't pull it sideways."""
+    al = c[..., 3] > 0
+    xs = np.nonzero(al.any(0))[0]
+    return (xs[0] + xs[-1]) / 2
+
+
+def head_top(piece):
+    """The top of her head in a raw figure: the first row of the figure's middle fifth of columns (arms are at the sides)."""
+    sl, own = piece
+    cols = own.any(0).nonzero()[0]
+    mid = own[:, int(cols[0] + 0.4 * (cols[-1] - cols[0])):int(cols[0] + 0.6 * (cols[-1] - cols[0])) + 1]
+    return sl[0].start + int(mid.any(1).nonzero()[0][0])
+
+
+def recolour(c, pal):
+    """Each opaque pixel to the palette colour nearest its brightness (dark → light)."""
+    out = c.copy()
+    al = out[..., 3] > 0
+    lum_ = out[..., :3].astype(int).sum(2)
+    idx = np.clip((lum_ - lum_[al].min()) * len(pal) // max(1, np.ptp(lum_[al]) + 1), 0, len(pal) - 1)
+    for i, col in enumerate(pal):
+        out[al & (idx == i), :3] = col
+    return out
+
+
+# the sick sheet: eating, hands at her throat, doubled over, on her knees, curled on her side, recoiling from a bite
+sk_rgb, sk = figures('sprites/raw/nell_sick.png')
+assert len(sk) == 6, len(sk)
+k_sk = h(sk[0]) / (HERO_H - 2)
+sick = [read(sk_rgb, p, k_sk) for p in sk]
+EAT, THROAT, DOUBLED, KNEES, CURLED, RECOIL = sick
+SICK_TAIL = [[on_feet(DOUBLED)], [on_feet(DOUBLED)], [on_ground(KNEES, 0.6)], [on_ground(KNEES, 0.6)],
+             [on_ground(CURLED, 0.5)]]
+stage([[on_feet(EAT)], [on_feet(EAT)], [on_feet(EAT)], [on_feet(THROAT)], [on_feet(THROAT)], *SICK_TAIL],
+      'nell_poisoned', 3)
+stage([[on_feet(THROAT)], [on_feet(THROAT)], *SICK_TAIL], 'nell_sicken', 3)
+
+# the slip: boots skidding, falling back, upside down, dropping feet first with her arms up (read at her height from
+# the top of her head to her boots in the last, standing straight)
+sl_rgb, sl_p = figures('sprites/raw/nell_slip.png')
+assert len(sl_p) == 4, len(sl_p)
+k_sl = (sl_p[3][0][0].stop - head_top(sl_p[3])) / (HERO_H - 2)
+SKID, BACK, UPSIDE, DROP = [read(sl_rgb, p, k_sl) for p in sl_p]
+stage([[on_feet(SKID)], [on_feet(SKID)], [(BACK, -centre_x(BACK), 6)]], 'nell_slip', 6)
+stage([[(UPSIDE, -centre_x(UPSIDE), 0)], [(DROP, -centre_x(DROP), 0)], [(BACK, -centre_x(BACK), 0)]],
+      'nell_tumbling', 6)
+stage([[(BACK, -centre_x(BACK), 0)]], 'nell_slide', 0)
+LYING = fall[3]
+stage([[on_ground(LYING, 0.42)]], 'nell_landed', 0)
+
+# caught and pulled under (the brown river, the gully's mud): her front-on struggle cut at a waterline that rises up
+# her, a ragged band of foam or mud along it, then only a hand, then the rings
+fl_rgb, fl = figures('sprites/raw/nell_flounder.png')
+assert len(fl) == 3, len(fl)
+k_fl = h(fl[0]) / (HERO_H - 2)
+BALANCE, ARMS_UP, ONE_ARM = [read(fl_rgb, p, k_fl) for p in fl]
+FOAM = [(214, 204, 170), (176, 160, 118), (132, 112, 76)]
+MUD = [(124, 92, 58), (96, 70, 42), (70, 50, 30)]
+
+
+def under(c, frac, band, rng):
+    """The part of figure c above a waterline `frac` of its height up (how deep she is in), a ragged band along it."""
+    al = c[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    cut = ys[-1] + 1 - int(round(frac * (ys[-1] + 1 - ys[0])))
+    top = c[:cut].copy()
+    xs = np.nonzero(al[max(ys[0], cut - 3):cut].any(0))[0]
+    x0, x1 = (xs[0] - 4, xs[-1] + 5) if len(xs) else (c.shape[1] // 2 - 4, c.shape[1] // 2 + 4)
+    out = np.zeros((cut + 3, c.shape[1] + 8, 4), np.uint8)
+    out[:cut, 4:4 + c.shape[1]] = top
+    for x in range(x0 + 4, x1 + 4):
+        for y in range(cut - int(rng.integers(0, 2)), cut + 2 + int(rng.integers(0, 2))):
+            if 0 <= x < out.shape[1] and 0 <= y < out.shape[0]:
+                out[y, x] = (*band[int(rng.integers(0, 3))], 255)
+    return S.crop_to_content(out)
+
+
+def rings(band, w=24):
+    a = np.zeros((4, w, 4), np.uint8)
+    for x in range(w):
+        if (x % 5) != 2:
+            a[1 + (x // 6) % 2, x] = (*band[(x // 3) % 2], 255)
+    return a
+
+
+def pulled_under(band, name, seed):
+    rng = np.random.default_rng(seed)
+    fr = [under(BALANCE, 0.25, band, rng), under(ARMS_UP, 0.45, band, rng), under(ARMS_UP, 0.6, band, rng),
+          under(ONE_ARM, 0.72, band, rng), under(ONE_ARM, 0.88, band, rng)]
+    frames = [[(f, -f.shape[1] / 2, -2)] for f in fr] + [[(rings(band), -12, -1)]] * 2
+    return stage(frames, name, 3)
+
+
+pulled_under(FOAM, 'nell_swept', 3)
+pulled_under(MUD, 'nell_mired', 5)
+
+# the barba amarilla's strike, beside her at the driftwood: it rears, strikes at her, she recoils clutching her arm
+# and goes down; the snake slides off behind her. Gemini drew it facing right: mirrored, so it strikes left at her
+# from her right (the set is mirrored again when she faces left)
+sn_rgb, sn_mask = S.keyed('sprites/raw/snake_strike.png')
+sn = sorted(S.components(sn_mask, 3000, None, 6), key=lambda p: (p[0][0].start > 360, p[0][1].start))
+assert len(sn) == 5, len(sn)
+k_sn = h(sn[0]) / 22                                   # coiled and reared: 22 game pixels, about her knee
+COIL, STRIKE, DRAWBACK, REAR, SLIDE = [S.mirror(read(sn_rgb, p, k_sn)) for p in sn]
+SNX = 14                                                # the coil's near edge, from her spot
+nell_r = idle[1][0]
+SNY = 8                                                 # the snake lies a little up the gravel behind her spot
+BITE = [
+    [on_feet(nell_r), (COIL, SNX, SNY)],
+    [on_feet(nell_r), (COIL, SNX, SNY)],
+    [on_feet(nell_r), (STRIKE, SNX + COIL.shape[1] - STRIKE.shape[1] + 2, SNY)],
+    [on_feet(RECOIL), (DRAWBACK, SNX + 6, SNY)],
+    [on_feet(RECOIL), (DRAWBACK, SNX + 6, SNY)],
+    [on_feet(DOUBLED), (SLIDE, SNX + 4, SNY)],
+    [on_ground(KNEES, 0.6), (SLIDE, SNX + 24, SNY)],
+    [on_ground(KNEES, 0.6)],
+    [on_ground(CURLED, 0.5)],
+]
+stage(BITE, 'nell_bitten', 4)
+POSES['bitten']['snake'] = [SNX + COIL.shape[1] / 2, SNY]     # the coil's middle and its ground, from her spot
+
+# bad air: the torch's flame shrinks to a blue bead, she sways and goes down, the torch on the ground beside her
+def FLAME(c):
+    """The torch's flame: bright orange and yellow at the top of the frame, right of her hand (not her face or arm)."""
+    m = (c[..., 3] > 0) & (c[..., 0] > 190) & (c[..., 1] > 90) & (c[..., 2] < 140)
+    m[int(c.shape[0] * 0.4):] = False
+    m[:, :int(c.shape[1] * 0.7)] = False
+    return m
+
+
+tp = torch_pose.copy()
+fl_m = FLAME(tp)
+_lab, _n = ndimage.label(ndimage.binary_dilation(fl_m, iterations=1))
+fl_m &= _lab == 1 + int(np.argmax(ndimage.sum(fl_m, _lab, range(1, _n + 1))))   # the flame itself, not the lit stick
+fy = np.nonzero(fl_m.any(1))[0]
+blue = tp.copy()
+fx = np.nonzero(fl_m.any(0))[0]
+x0, x1, base = fx[0] - 2, fx[-1] + 3, fy[-1]
+blue[:base - 1, x0:x1] = 0                          # the flame and its sparks gone, down to the top of the stick
+bx = int(round((fx[0] + fx[-1]) / 2))
+blue[base - 3:base, bx - 1:bx + 2] = (110, 160, 255, 255)    # a blue bead where the flame stood
+blue[base - 1, bx - 1:bx + 2, :3] = (60, 96, 220)
+DROPPED = pix(['......BB', 'cccccCbB', 'kcccccc.'], {'c': (120, 82, 46), 'C': (86, 58, 32), 'k': (60, 40, 24),
+                                                    'B': (110, 160, 255), 'b': (60, 96, 220)})
+torch_frames = [[on_feet(tp)], [on_feet(tp)], [on_feet(blue)], [on_feet(blue)]]
+fall_frames = [[on_ground(fall[0], 0.5), (DROPPED, 12, 0)], [on_ground(fall[1], 0.62), (DROPPED, 12, 0)],
+               [on_ground(fall[2], 0.55), (DROPPED, 14, 0)], [on_ground(fall[3], 0.42), (DROPPED, 16, 0)]]
+stage(torch_frames + fall_frames, 'nell_dead_air', 3)
+
+# the second dry-out: she goes down, and a black vulture glides in and lands by her head, patient
+vu_rgb, vu = figures('sprites/raw/vulture.png', 3000)
+assert len(vu) == 4, len(vu)
+k_vu = h(vu[3]) / 30                                    # standing: 30 game pixels
+GLIDE, FLAP, LAND, PERCH = [read(vu_rgb, p, k_vu) for p in vu]
+DRY = [[on_ground(fall[i], f)] for i, f in enumerate((0.5, 0.62, 0.55, 0.42))]
+lie = on_ground(fall[3], 0.42)
+DRY += [[lie], [lie, (GLIDE, 64, 70)], [lie, (GLIDE, 52, 52)], [lie, (FLAP, 44, 30)], [lie, (FLAP, 40, 14)],
+        [lie, (LAND, 38, 3)], [lie, (PERCH, 36, 0)], [lie, (PERCH, 36, 0)]]
+stage(DRY, 'nell_dry_out', 3)
+
+# ── the forest's creatures with a job (round 12, the World Builder: "one creature with a job in each quiet room"):
+# one Gemini sheet (prompts/creatures.txt, $0.067, first try), fourteen figures in two rows, every one facing RIGHT
+# (the engine's own way: move_object's "left" mirrors it), each read on the sheet's own grid at its size in the game
+# (game pixels tall, a set read at one step so its frames match): a toucan on the canopy branch, a kingfisher at the
+# falls, egrets on the river, a hummingbird at the crash's heliconia, a vulture on the swath's snapped tops, howlers on
+# the ridge, an agouti in the chicle grove, coatis in the ruin, peccaries at the spring pool
+cr_rgb, cr = figures('sprites/raw/creatures.png', 800)
+assert len(cr) == 15, len(cr)
+_cy = lambda p: (p[0][0].start + p[0][0].stop) / 2
+_top = sorted((p for p in cr if _cy(p) < 330), key=lambda p: p[0][1].start)
+_bot = sorted((p for p in cr if _cy(p) >= 330), key=lambda p: p[0][1].start)
+CR = dict(zip(['toucan', 'toucan_hop', 'kingfisher', 'kingfisher_dive', 'egret', 'hummingbird', 'vulture_perch'], _top))
+CR.update(zip(['howler', 'howler_roar', 'agouti', 'coati_b', 'agouti_run', 'coati_c', 'coati_a', 'peccary'], _bot))
+assert len(CR) == 15
+
+
+def creature(names, tall, of=None):
+    """Read `names` at one step: `of` (default the first) comes out `tall` game pixels high."""
+    step = h(CR[of or names[0]]) / tall
+    return [read(cr_rgb, CR[n], step) for n in names]
+
+
+def feet_pad(cells, w=None, hgt=None):
+    """Cells on one canvas, bottom-centre aligned (their feet on the frame's foot, centred)."""
+    w = w or max(c.shape[1] for c in cells)
+    hgt = hgt or max(c.shape[0] for c in cells)
+    out = []
+    for c in cells:
+        a = np.zeros((hgt, w, 4), np.uint8)
+        S.paste(a, c, (w - c.shape[1]) // 2, hgt - c.shape[0])
+        out.append(a)
+    return out
+
+
+def bob(cell, up=1):
+    """The same cell lifted `up` pixels (a hover, a trot's bounce): one row of air below it. The cell needs `up` empty
+    rows on top (headroom()): round 13's Polish Lead found the toucan's and the peccary's lifted frames cut at the top."""
+    assert not cell[:up, :, 3].any(), 'bob() would cut the top off: give the cell headroom() first'
+    a = np.zeros_like(cell)
+    a[:-up] = cell[up:]
+    return a
+
+
+def headroom(cells, n=1):
+    """Cells with `n` empty rows on top, so a bob() keeps every pixel (the feet stay on the frame's foot)."""
+    return [np.pad(c, ((n, 0), (0, 0), (0, 0))) for c in cells]
+
+
+def nudge(cell, box, dx=0, dy=0, keep=False):
+    """An idle frame from the resting one (round 13, the World Builder: "the creatures are statues"): the pixels in
+    `box` (x0, y0, x1, y1) moved dx, dy whole pixels, pasted over what's around them, nothing resampled. A head
+    dipped a row to root or nibble, a tail tip flicked, a head turned. keep=True leaves the old pixels under the moved
+    ones (a wing lifted a row stretches rather than leaving a gap at its foot)."""
+    x0, y0, x1, y1 = box
+    a = cell.copy()
+    part = cell[y0:y1, x0:x1].copy()
+    if not keep:
+        a[y0:y1, x0:x1] = 0
+    S.paste(a, part, x0 + dx, y0 + dy)
+    return a
+
+
+WING_BLUR = (198, 226, 208)                      # the wings a pale smear above the back (round 14)
+
+
+def wing_blur(bird):
+    """The hovering bird with its wings a blur (round 14, the Polish Lead: "a speck over dark earth"): the cell one row
+    taller, a pale pixel above the back's top in the middle third of the bird, so the hover flickers like wings.
+    Returns (still, blurred), both on the taller cell, so the two frames stand on the same feet."""
+    still = np.pad(bird, ((1, 0), (0, 0), (0, 0)))
+    blur = still.copy()
+    al = still[..., 3] > 0
+    w = bird.shape[1]
+    for x in range(w // 3, w - w // 3):
+        ys = np.nonzero(al[:, x])[0]
+        if len(ys) and ys[0] > 0:
+            blur[ys[0] - 1, x] = (*WING_BLUR, 255)
+    return still, blur
+
+
+def hummer_loop(bird, w=45, h=22, a=(11, 13), b=(21, 5)):
+    """The crash room's hummingbird (round 13, the Director: "a hummingbird on the ferns, nowhere near a flower"):
+    one loop on a canvas laid over the right-hand pair of red heliconias at the foot of the crash room (its top-left
+    at painting pixel (52, 204), build_adventure.py places it there): hovering over the small flower's bracts facing
+    right (a), darting up to hover over the tall flower's top bracts facing left (b), and back. Round 14 (the Polish
+    Lead: "a speck over dark earth"): both hovers sit IN FRONT of the red bracts (the red is the read: painting pixels
+    (63, 218) and (73, 210)), and the wings blur on every other frame (wing_blur). A hover is the bird bobbing a pixel;
+    the dart arcs between the bracts. Stateless: no move_object, so it adds nothing to the proof."""
+    still, blur = wing_blur(bird)
+    fstill, fblur = S.mirror(still), S.mirror(blur)
+
+    def at(cell, x, y):
+        c = np.zeros((h, w, 4), np.uint8)
+        S.paste(c, cell, x, y)
+        return c
+
+    hover = lambda s, bl, x, y: [at(bl if i % 2 else s, x, y - (i % 2)) for i in range(14)]
+    dart = [(14, 10), (17, 6), (19, 4)]
+    return (hover(still, blur, *a) + [at(blur, x, y) for x, y in dart] + hover(fstill, fblur, *b)
+            + [at(fblur, x, y) for x, y in dart[::-1]])
+
+
+# the resting sheets are idle sheets (round 13): frame 0 the rest, the others a head or a tail moved a pixel
+# (nudge()); build_adventure.py plays them as a slow sprite.sequence, mostly the rest frame, so each one breathes
+TOUCAN, TOUCAN_HOP = headroom(feet_pad(creature(['toucan', 'toucan_hop'], 26)), 2)
+save([TOUCAN] * 9 + [bob(TOUCAN)], 'toucan', frame_rate=4)                 # it shifts its weight now and then
+save([TOUCAN_HOP, bob(TOUCAN_HOP, 2)], 'toucan_fly', frame_rate=6)
+HOWL, ROAR = feet_pad(creature(['howler', 'howler_roar'], 20))
+save([HOWL, ROAR], 'howler', frame_rate=4)                                  # sprite.sequence picks when it roars
+AGOUTI, AGOUTI_RUN = headroom(feet_pad(creature(['agouti', 'agouti_run'], 11)))
+save([AGOUTI, nudge(AGOUTI, (13, 1, 19, 8), dy=1)], 'agouti', frame_rate=4)  # it nibbles: the head down a row
+save([AGOUTI_RUN, bob(AGOUTI_RUN)], 'agouti_run', frame_rate=10)
+COATI = feet_pad(creature(['coati_a', 'coati_b', 'coati_c'], 20))
+save([COATI[0], nudge(COATI[0], (13, 9, 19, 15), dy=1), nudge(COATI[0], (0, 0, 4, 6), dx=1)], 'coati',
+     frame_rate=4)                                                           # the snout down to root; the tail tip
+save([COATI[1], COATI[0], COATI[2], COATI[0]], 'coati_walk', frame_rate=6)
+# round 15 (the Designer: "piglets or big rats"): read at a coarser step, 20 game pixels tall (was 12), so each stands
+# about 30% of Nell's height at its depth, as a collared peccary stands to a grown woman; still whole pixels, no picture
+PECCARY_TALL = 20
+PECCARY, = headroom(creature(['peccary'], PECCARY_TALL))
+_pw = PECCARY.shape[1]
+save([PECCARY, nudge(PECCARY, (_pw * 13 // 18, 1, _pw * 17 // 18 + 1, PECCARY_TALL * 3 // 4), dy=1)], 'peccary',
+     frame_rate=4)                                                           # rooting: the snout (its front) down a row
+save([PECCARY, bob(PECCARY)], 'peccary_trot', frame_rate=8)
+EGRET, = headroom(creature(['egret'], 22))
+save([EGRET] * 7 + [bob(EGRET)], 'egret', frame_rate=2)
+HUMMER, = creature(['hummingbird'], 8)
+save(hummer_loop(HUMMER), 'hummingbird', frame_rate=8)                       # feeding at two heliconia bracts
+VULTURE, = creature(['vulture_perch'], 18)
+save([VULTURE, nudge(VULTURE, (6, 0, 12, 3), dx=-1), nudge(VULTURE, (0, 3, 7, 12), dy=-1, keep=True)], 'vulture_perch',
+     frame_rate=4)                                                           # it turns its head; it hunches a wing
+save(feet_pad([read(vu_rgb, vu[0], h(vu[3]) / 14), read(vu_rgb, vu[1], h(vu[3]) / 14)]), 'vulture_fly', frame_rate=4)  # the dry-out's vulture, at the perched one's size
+
+# the egrets lifting off the bar when the fire catches: a white egret in flight, wings up and down, neck folded and
+# legs trailing, drawn here one cell per game pixel (the sheet has none in flight)
+EGRET_FLY = [['......GG........', '.......GGG......', '........GgG.....', '.........GGG....',
+              'kk..GGGGGGGGGYY.', '..kkgGGGGGGg....', '................', '................'],
+             ['................', '................', '................', 'kk..GGGGGGGGGYY.',
+              '..kkgGGGGGGGg...', '........GgG.....', '.......GGG......', '......GG........']]
+
+
+def outlined(rows, pal):
+    a = pix(rows, pal)
+    a = np.pad(a, ((1, 1), (1, 1), (0, 0)))
+    al = a[..., 3] > 0
+    ring = ndimage.binary_dilation(al) & ~al
+    a[ring] = (*OUTLINE, 255)
+    return a
+
+
+save([outlined(f, {'k': OUTLINE, 'G': (240, 240, 232), 'g': (190, 200, 206), 'Y': (232, 190, 60)}) for f in EGRET_FLY],
+     'egret_fly', frame_rate=8)
+
+# the kingfisher at the falls: perched on the lip for four seconds, then straight down the falls head first and out
+# of sight, then back up, the whole loop on one tall sheet (pass_through: a plain hotspot at the perch takes clicks)
+KF, KF_DIVE = creature(['kingfisher', 'kingfisher_dive'], 9)
+KF_RISE = KF_DIVE[::-1].copy()                                               # the dive the other way: shooting back up
+KF_W, KF_H = max(KF.shape[1], KF_DIVE.shape[1]) + 2, 108
+
+
+def kf_at(cell, down):
+    a = np.zeros((KF_H, KF_W, 4), np.uint8)
+    if down is not None:
+        S.paste(a, cell, (KF_W - cell.shape[1]) // 2, min(KF_H - cell.shape[0], KF.shape[0] - cell.shape[0] + down))
+    return a
+
+
+KF_LOOP = ([kf_at(KF, 0)] * 40 + [kf_at(KF_DIVE, d) for d in (2, 14, 34, 62, 96)] + [kf_at(KF, None)] * 12
+           + [kf_at(KF_RISE, d) for d in (54, 18)] + [kf_at(KF, 0)])
+save(KF_LOOP, 'kingfisher_dive', frame_rate=10)
+
+# ── a second living thing in the rooms that had one (round 13, the World Builder: Ground Rule 13's two moving things
+# in every walking room), drawn here one cell per game pixel, each stateless (it answers where it is and never
+# leaves, so it adds nothing to the proof). Round 14 (the Critic, Designer and Polish Lead: "specks nobody will
+# see"): each one now does something that reads at 100%, still in whole game pixels: the bat drops off the arch and
+# flutters a figure-eight in the dark mouth, the ants carry leaf scraps big enough to see along a longer lit stretch
+# of the log, and the anole sits on the altar's rim against the dark trees and pumps a big red dewlap. Each sheet's
+# sidecar carries its `anchor` (bottom-centre, game units), so build_adventure.py places it where it was drawn.
+def anchor_of(x0, y0, w, h):
+    """A canvas whose top-left is painting pixel (x0, y0), w x h: its bottom-centre in 960x720 game units."""
+    return (2 * x0 + w, round((y0 + h) * 720 / 270, 1))
+
+
+BAT_PIX = {'k': (40, 32, 30), 'B': (74, 58, 52), 'b': (132, 100, 76), 'e': (226, 206, 150)}
+BAT = [['...k.k...', '...BBB...', '..BbbbB..', '..BbbbB..', '..BbbbB..', '..BbbbB..', '...BbB...', '...beb...',
+        '...b.b...'],
+       ['...k.k...', '...BBBB..', '..BbbbBBB', '..BbbbBBB', '..BbbbBB.', '..BbbbB..', '...BbB...', '...beb...',
+        '...b.b...'],
+       ['...k.k...', '...BBB...', '..BbbbB..', '..BbbbB..', '..BbbbB..', '..BbbbB..', '...BbB...', '...bbe...',
+        '...b.b...']]
+# in flight, 14 wide (round 15, the Critic and Polish Lead: "a tan boomerang"): a dark brown-black membrane with a
+# scalloped trailing edge, the torch lighting only the wings' leading edges, two ear pixels and a 2x3 body; wings up,
+# spread, down
+BAT_FLY_PIX = {'k': (24, 18, 18), 'B': (70, 52, 44), 'M': (54, 40, 38), 'L': (156, 116, 82)}
+BAT_FLY = [['L............L', 'ML..........LM', '.ML..k..k..LM.', '..MLLkBBkLLM..', '...MMMBBMMM...',
+            '....M.BB.M....', '..............'],
+           ['..............', '.....k..k.....', 'LLLLLkBBkLLLLL', '.MMMMMBBMMMMM.', '..M.MMBBMM.M..',
+            '..............', '..............'],
+           ['.....k..k.....', '....LkBBkL....', '...LMMBBMML...', '..LMM.BB.MML..', '.LMM......MML.',
+            '.M.M......M.M.', '..............']]
+BAT_AT, BAT_W, BAT_H, BAT_ROOST = (200, 80), 80, 40, (34, 0)   # the canvas over the arch; the roost: painting (234, 80)
+
+
+def bat_loop():
+    """The cave bat's loop on one canvas over the arch's mouth: three hanging frames (asleep, a wing let out, its head
+    turned) at the roost, then a flight: it drops off the lip, flaps a figure-eight in the dark mouth below (wings up,
+    spread, down, spread) and hangs itself up again. Frames 0-2 hang, 3 on fly; build_adventure.py's sequence picks
+    when (a pass-through prop: a plain hotspot at the roost takes the clicks)."""
+    hang = [pix(f, BAT_PIX) for f in BAT]
+    fly = [pix(f, BAT_FLY_PIX) for f in BAT_FLY]
+    flap = [fly[0], fly[1], fly[2], fly[1]]
+
+    def at(cell, x, y):
+        c = np.zeros((BAT_H, BAT_W, 4), np.uint8)
+        S.paste(c, cell, x, y)
+        return c
+
+    rx, ry = BAT_ROOST
+    frames = [at(h, rx, ry) for h in hang]
+    path = [(38, 7), (38, 12)]                                      # off the lip, wings opening
+    path += [(round(40 + 28 * np.sin(2 * np.pi * k / 24)), round(22 + 9 * np.sin(4 * np.pi * k / 24)))
+             for k in range(24)]                                    # the figure-eight
+    path += [(39, 13), (38, 6)]                                     # back up to the lip
+    for i, (cx, cy) in enumerate(path):
+        cell = fly[2] if i < 2 else flap[i % 4]
+        frames.append(at(cell, cx - 7, cy - 3))          # 14 wide: the body's two columns on cx - 1, cx
+    return frames
+
+
+BAT_FRAMES = bat_loop()
+save(BAT_FRAMES, 'bat', frame_rate=10, anchor=anchor_of(*BAT_AT, BAT_W, BAT_H))
+print('bat loop at painting pixel', BAT_AT, 'canvas', BAT_W, 'x', BAT_H, len(BAT_FRAMES), 'frames')
+
+
+ANT, ANT_HEAD = (20, 14, 12, 255), (44, 30, 24, 255)
+# a leaf scrap held up like a sail over an ant at (0, 0) (its left pixel): (dx, dy, shade), dy up from the ant; the
+# shades are the swath painting's own leaf greens (leaf_greens(), round 15: the old hot lime was brighter than any
+# green in the room)
+SCRAP = [(1, 4, 'lit'), (2, 4, 'lit'), (0, 3, 'lit'), (1, 3, 'mid'), (2, 3, 'mid'), (3, 3, 'mid'),
+         (0, 2, 'mid'), (1, 2, 'mid'), (2, 2, 'mid'), (1, 1, 'stem')]
+
+
+def leaf_greens(rgb):
+    """The painting's own leaf greens: its green pixels (g well over r and b) by brightness, the lit one at the 97th
+    percentile, the mid at the 80th and the stalk at the 35th (each an actual pixel colour of the room: the sunlit
+    fern tops, so a scrap reads against the log's brown)."""
+    px = rgb.reshape(-1, 3)
+    g = px[(px[:, 1] > px[:, 0] + 20) & (px[:, 1] > px[:, 2] + 20)]
+    order = g[np.argsort(g.sum(1), kind='stable')]
+    pick = lambda q: (*(int(v) for v in order[min(len(order) - 1, int(q * len(order)))]), 255)
+    return {'lit': pick(0.97), 'mid': pick(0.8), 'stem': pick(0.35)}
+
+
+def ant_file(painting, x0, x1, gap=7, smooth=6):
+    """Leafcutter ants walking left along the top edge of a log in `painting` (480x270), from x1 to x0: the edge is
+    the first log-brown pixel down each column, smoothed (the median over `smooth` columns each side, round 15: a
+    splinter at the broken end lifted the first scrap onto the fern behind), the ants walk five rows below it (the
+    scrap's top a row under the edge, so every leaf is against wood), every `gap` pixels, one step a frame. Every ant
+    is a dark three-pixel body (head lighter); every other one carries a scrap of leaf 4 x 3 pixels with a lit top and a stalk in the
+    painting's own greens (SCRAP, leaf_greens()), so the loop is 2 * `gap` frames (each ant keeps its leaf). Returns
+    the frames and the canvas's top-left in painting pixels."""
+    rgb = np.asarray(Image.open(painting).convert('RGB')).astype(int)
+    greens = leaf_greens(rgb)
+    raw = {}
+    for x in range(x0 - smooth, x1 + smooth + 1):
+        col = rgb[145:180, x]                    # below the snapped tops behind it
+        raw[x] = 145 + next(y for y, (r, g, b) in enumerate(col) if r > g + 15 and r > 110)
+    top = {x: int(np.median([raw[i] for i in range(x - smooth, x + smooth + 1)])) for x in range(x0, x1 + 1)}
+    y0 = min(top.values())
+    hgt = max(top.values()) + 6 - y0
+    out = []
+    for f in range(2 * gap):
+        c = np.zeros((hgt, x1 - x0 + 4, 4), np.uint8)
+        for k in range(0, (x1 - x0) // gap + 3):
+            x = x0 + k * gap - f                             # ant k, one pixel left a frame
+            if not x0 <= x < x1:
+                continue
+            y = top[x] + 5 - y0                              # on the log's lit side, the scrap's top a row under the edge
+            c[y, x - x0] = ANT_HEAD                          # walking left: the head first
+            c[y, x - x0 + 1] = c[y, x - x0 + 2] = ANT
+            if k % 2 == 0:
+                for dx, dy, shade in SCRAP:
+                    if 0 <= y - dy:
+                        c[y - dy, x - x0 + dx] = greens[shade]
+        out.append(c)
+    return out, (x0, y0)
+
+
+# round 14: the file runs 2.6 times as far along the log's lit top left of the trunk behind it; round 15 (the Polish
+# Lead: "the first scrap sits on the fern"): painting x 308-352, clear of the broken end's splinters and the trunk's
+# foot, where the fern shows above the edge
+ANTS, ANTS_AT = ant_file('backgrounds/source/swath_low.png', 308, 352)
+save(ANTS, 'ants', frame_rate=5, anchor=anchor_of(*ANTS_AT, ANTS[0].shape[1], ANTS[0].shape[0]))
+print('ants at painting pixel', ANTS_AT, 'canvas', ANTS[0].shape[1], 'x', ANTS[0].shape[0])
+
+# the anole, 16 wide, lime green with a lit back (the old one was mostly its dark outline and read as a crack in the
+# stone), standing on the altar's rim so its body and dewlap are against the dark trees behind
+ANOLE_PIX = {'L': (182, 222, 98), 'G': (124, 182, 56), 'g': (66, 108, 34), 'e': (16, 18, 12), 'r': (232, 62, 40),
+             'o': (250, 160, 64)}
+ANOLE, = headroom([pix(['.............LG..',
+                        '..........LLGGGeG',
+                        'LLGGGGLLLGGGGGGG.',
+                        '...ggGGGGGGgg....',
+                        '....g...g..g.....'], ANOLE_PIX)])
+ANOLE_UP = nudge(ANOLE, (9, 0, 17, 5), dy=-1, keep=True)          # the push-up: chest and head lifted a row
+ANOLE_FAN = ANOLE_UP.copy()
+for x, y, c in ((12, 4, 'r'), (13, 4, 'r'), (14, 4, 'r'), (15, 4, 'r'), (12, 5, 'r'), (13, 5, 'r'), (14, 5, 'o'),
+                (13, 3, 'r'), (14, 3, 'r')):                         # the dewlap fanned out under its chin, red
+    ANOLE_FAN[y, x] = (*ANOLE_PIX[c], 255)
+
+
+def rim_top(painting, x, y_from=128, y_to=152):
+    """The altar rim's top row at column x: the first dark outline pixel down from y_from."""
+    rgb = np.asarray(Image.open(painting).convert('RGB')).astype(int)
+    col = rgb[y_from:y_to, x]
+    return y_from + next(y for y, p in enumerate(col) if p.sum() < 90)
+
+
+ANOLE_X = 292                                                        # its tail at painting x 292, head at 308
+ANOLE_Y = rim_top('backgrounds/source/aguada_hill_low.png', ANOLE_X + 8) - ANOLE.shape[0] + 2   # feet on the rim's 2nd row
+save([ANOLE, ANOLE_UP, ANOLE_FAN], 'anole', frame_rate=4, anchor=anchor_of(ANOLE_X, ANOLE_Y, *ANOLE.shape[1::-1]))
+print('anole at painting pixel', (ANOLE_X, ANOLE_Y), 'canvas', ANOLE.shape[1], 'x', ANOLE.shape[0])
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'poses': POSES,
         'hands': HANDS, 'torch': TORCH,

@@ -15,7 +15,7 @@ _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 
 from advkit.pixgrid import grid_of, sample
 
 CROP = (0, 380, 560, 768)          # where the reference was cut from the raw day painting
-RAW = 'backgrounds/raw/cell_day_raw.webp'
+RAW = 'backgrounds/raw/cell_day_original.webp'   # the painting the pose edits were made on (the room was redrawn on Dec 19 2026, aligned to a fifth of a cell)
 EDIT = 'sprites/raw/gus_lie_bunk_raw.webp'
 CLOSED = 'sprites/raw/gus_lie_bunk_closed_raw.webp'
 OUT = 'sprites/gus_lie_back.png'

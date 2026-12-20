@@ -6,32 +6,29 @@
     "description": "Maine, November 1891. Keeper Amos Pell nods off over a complaint to the Lighthouse Board and wakes to find the light out and a schooner steering for the ledge. At the top of the spiral stair the lamp is burned to a stub; at the foot, the Board's inspector has padlocked the oil. Forty gallons of kerosene, a hot stove and a November gale: a careless keeper won't see morning.",
     "tagline": "The lamp is dark, a gale is rising, and a schooner is making for the ledge.",
     "difficulty": "medium",
-    "estimated_minutes": 15,
+    "estimated_minutes": 20,
     "difficulty_rating": 4,
-    "play_time": "10-20 min",
+    "play_time": "15-25 min",
     "tags": [
       "theme: lighthouse",
       "theme: 1890s Maine",
       "style: pixel art",
       "feature: four rooms",
-      "feature: voiced moments",
+      "feature: fully voiced",
       "feature: fair deaths"
     ],
     "version": "2.1",
     "lint": {
       "locale": "en-US",
-      "voice_pending": {
-        "hero": "only the payoffs are voiced (the opening, the key, the cat, the win); the rest are subtitles by choice: the runbook's optional voice step",
-        "catch-alls": "the catch-alls are subtitles"
-      }
+      "route_voiced": true
     },
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
-    "made_by": "an AI agent",
-    "made_note": "Everything in this game was made by an AI agent. It wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos his voice through ElevenLabs, and made the music and sounds in code. No art, writing or voice in it was made by a person. The first version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026; on December 17 it was redrawn on the 480x270 grid, and the watch room, the lamp room and the gallery were added up the stair.",
+    "made_by": "an AI agent, plus some human love",
+    "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65); the voice of Amos by ElevenLabs through the agent (six payoff lines; the other lines are subtitles); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 308 lines, all of his but three answers to two items tried together, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with the platform's shared death sting.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -46,40 +43,77 @@
       "height": 270
     },
     "subtitle_style": "box",
+    "subtitle_avoid": true,
     "exit_hints": true,
     "fallbacks": {
       "look": [
-        "Granite and damp. The Board's finest.",
-        "Nothing there I haven't looked at a thousand times."
+        {
+          "text": "Granite and damp. The Board's finest.",
+          "voice": "audio/voice/amos_293.mp3"
+        },
+        {
+          "text": "Nothing there I haven't looked at a thousand times.",
+          "voice": "audio/voice/amos_294.mp3"
+        }
       ],
       "hand": [
-        "That can stay where it is.",
-        "Not tonight. I've a lamp to light."
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
       ],
       "talk": [
-        "I've talked to worse on this rock, but not tonight."
+        {
+          "text": "I've talked to worse on this rock, but not tonight.",
+          "voice": "audio/voice/amos_297.mp3"
+        }
       ],
       "move": [
-        "That stays where it is. I'm the one who has to move tonight."
+        {
+          "text": "That stays where it is. I'm the one who has to move tonight.",
+          "voice": "audio/voice/amos_298.mp3"
+        }
       ],
       "use_item": [
-        "The {item} won't help there.",
-        "That's no place for the {item}."
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
       ],
       "combine": [
-        "Those two have nothing to say to each other."
+        {
+          "text": "Those two have nothing to say to each other.",
+          "voice": "audio/voice/amos_299.mp3"
+        }
       ],
       "empty": {
         "look": [
-          "Granite. The Board's finest."
+          {
+            "text": "Granite. The Board's finest.",
+            "voice": "audio/voice/amos_300.mp3"
+          }
         ],
         "hand": [
-          "Nothing there but wall."
+          {
+            "text": "Nothing there but wall.",
+            "voice": "audio/voice/amos_301.mp3"
+          }
         ]
       },
       "self": {
         "look": [
-          "Amos Pell, keeper. Sixty-three, and every year of it in my knees. My brother sailed the Mary Pell; when she was sold, her cat came ashore with me."
+          {
+            "text": "Amos Pell, keeper. Sixty-three, and every year of it in my knees. My brother sailed the Mary Pell; when she was sold, her cat came ashore with me.",
+            "voice": "audio/voice/amos_302.mp3"
+          }
         ]
       }
     },
@@ -95,9 +129,101 @@
     },
     "intro_scenes": [
       {
+        "background": "backgrounds/intro_sea_lit.webp",
+        "loop": "audio/ambient_room.mp3",
+        "music": "audio/music/keeper_song.mp3",
+        "music_volume": 0.3,
+        "fade_in": 2.0,
+        "camera": {
+          "from": {
+            "zoom": 1.22,
+            "x": -150,
+            "y": -60
+          },
+          "to": {
+            "zoom": 1.02,
+            "x": -6,
+            "y": 0
+          },
+          "seconds": 12
+        },
+        "ambient_lighting": {
+          "lights": [
+            {
+              "x": 0.235,
+              "y": 0.16,
+              "radius": 0.09,
+              "color": [
+                255,
+                226,
+                150
+              ],
+              "alpha": 0.35,
+              "pulse_speed": 0.7,
+              "pulse_amount": 0.2
+            }
+          ]
+        },
+        "effects": [
+          {
+            "type": "particles",
+            "motion": "fall",
+            "area": [
+              0,
+              0,
+              960,
+              720
+            ],
+            "count": 70,
+            "size": 2,
+            "color": [
+              170,
+              196,
+              214
+            ],
+            "alpha": 0.4,
+            "speed": 520
+          },
+          {
+            "type": "particles",
+            "motion": "rise",
+            "area": [
+              300,
+              560,
+              200,
+              60
+            ],
+            "count": 12,
+            "size": 4,
+            "color": [
+              214,
+              228,
+              236
+            ],
+            "alpha": 0.4,
+            "speed": 30
+          }
+        ],
+        "lines": [
+          {
+            "text": "The coast of Maine, November 1891.",
+            "voice": "audio/voice/intro_narr_01.mp3",
+            "pause": 1.6
+          },
+          {
+            "text": "For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
+            "voice": "audio/voice/intro_narr_02.mp3",
+            "pause": 0.5
+          }
+        ],
+        "hold": 11.0,
+        "tail": 0.6,
+        "transition": "dissolve",
+        "transition_seconds": 2.2
+      },
+      {
         "background": "backgrounds/intro_sea.webp",
         "loop": "audio/ambient_room.mp3",
-        "fade_in": 1.4,
         "sprites": [
           {
             "file": "sprites/intro_schooner.png",
@@ -109,7 +235,8 @@
             "at": [1010, 562.667],
             "move": {
               "to": [700, 562.667],
-              "seconds": 9.0
+              "seconds": 9.0,
+              "delay": 0.6
             },
             "bob": {
               "amount": 2,
@@ -129,12 +256,12 @@
         "sounds": [
           {
             "file": "audio/intro_foghorn.mp3",
-            "delay": 1.3,
+            "delay": 2.4,
             "volume": 0.8
           },
           {
             "file": "audio/intro_thunder.mp3",
-            "delay": 7.7
+            "delay": 9.1
           }
         ],
         "effects": [
@@ -160,21 +287,23 @@
           {
             "type": "shake",
             "amount": 4,
-            "delay": 7.7,
-            "until": 8.1
+            "delay": 9.1,
+            "until": 9.6
           }
         ],
         "lines": [
           {
-            "text": "The coast of Maine, November 1891.",
-            "pause": 0.6
+            "text": "Tonight he dozed off halfway through a complaint.",
+            "voice": "audio/voice/intro_narr_03.mp3",
+            "pause": 1.4
           },
           {
-            "text": "Halfmoon Ledge Light, dark for the first time in nineteen years.",
-            "pause": 0.3
+            "text": "The lamp did not wait up for him.",
+            "voice": "audio/voice/intro_narr_04.mp3",
+            "pause": 0.9
           }
         ],
-        "hold": 8.0,
+        "hold": 9.5,
         "tail": 0.1,
         "transition": "flash"
       },
@@ -232,7 +361,7 @@
               0
             ],
             "scale": 2.0,
-            "at": [634, 461],
+            "at": [638, 480],
             "filter": "brightness(0.72) saturate(0.9) sepia(0.18)"
           },
           {
@@ -255,17 +384,16 @@
             "at": [194.0, 576.0]
           },
           {
-            "file": "sprites/keeper_idle.png",
-            "frame_width": 64,
-            "frame_height": 118,
-            "columns": 2,
-            "rows": 3,
+            "file": "sprites/keeper_doze.png",
+            "frame_width": 75,
+            "frame_height": 90,
+            "columns": 3,
             "frame_rate": 0,
             "frames": [
               0
             ],
             "scale": 2.0,
-            "at": [300, 630],
+            "at": [361, 576],
             "filter": "brightness(0.72) saturate(0.9) sepia(0.18)"
           }
         ],
@@ -312,9 +440,9 @@
               "at": [740.0, 597.333]
             }
           ],
-          "music": "audio/music_finale.mp3",
+          "music": "audio/music/lamp_lit.mp3",
           "music_loop": false,
-          "music_volume": 0.35,
+          "music_volume": 0.3,
           "sounds": [
             {
               "file": "audio/ship_bell.mp3",
@@ -348,7 +476,10 @@
         }
       ]
     },
-    "item_tip": "My pockets are on the right: click an item, then the thing to use it on.",
+    "item_tip": {
+      "text": "My pockets are on the right: click an item, then the thing to use it on.",
+      "voice": "audio/voice/amos_001.mp3"
+    },
     "sounds": {
       "item_pickup": "audio/item_pickup.mp3",
       "combine": "audio/combine.mp3",
@@ -357,8 +488,8 @@
       "death": "audio/death.mp3"
     },
     "ambient_audio": "audio/ambient_room.mp3",
-    "music": "audio/music_room.mp3",
-    "music_volume": 0.25,
+    "music": "audio/music/keeper_song.mp3",
+    "music_volume": 0.22,
     "music_variants": [
       {
         "when": [
@@ -368,7 +499,17 @@
             "value": "true"
           }
         ],
-        "music": "audio/music_finale.mp3"
+        "music": "audio/music/lamp_lit.mp3"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "schooner_4",
+            "value": "true"
+          }
+        ],
+        "music": "audio/music/gale.mp3"
       }
     ]
   },
@@ -405,7 +546,11 @@
         "cat_leap",
         "kneel_dish",
         "kneel_tap",
+        "kneel_fill",
         "kneel_box",
+        "chair",
+        "doze_asleep",
+        "doze_woken",
         "coat_hook",
         "matches_spot",
         "stove_fire",
@@ -416,9 +561,9 @@
         "schooner_light_3"
       ],
       "character": {
-        "x": 300,
-        "y": 630,
-        "facing": "down",
+        "x": 366,
+        "y": 672,
+        "facing": "right",
         "sprite_set": "idle"
       },
       "walk_area": {
@@ -559,12 +704,48 @@
               "value": "true"
             }
           ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 267,
+            "y": 296.7,
+            "width": 52,
+            "height": 22
+          },
+          "count": 7,
+          "angle": -80,
+          "spread": 40,
+          "speed": 14,
+          "sway": 4,
+          "period": [0.7, 1.3],
+          "size": 1,
+          "opacity": 0.7,
+          "color": [
+            226,
+            240,
+            246
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
+          ]
         }
       ],
       "hints": [
         {
           "text": "Go up the spiral stair and look at the lamp.",
-          "nudge": "The light's out up top. I should see what it needs."
+          "nudge": "The light's out up top. I should see what it needs.",
+          "voice": "audio/voice/amos_002.mp3",
+          "nudge_voice": "audio/voice/amos_003.mp3"
         },
         {
           "text": "Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.",
@@ -580,7 +761,9 @@
               "value": "true"
             }
           ],
-          "nudge": "Commodore doesn't move for words. He moves for supper."
+          "nudge": "Commodore doesn't move for words. He moves for supper.",
+          "voice": "audio/voice/amos_004.mp3",
+          "nudge_voice": "audio/voice/amos_005.mp3"
         },
         {
           "text": "He turns his nose up at cold herring. Warm the kipper on the stove first, then put it in his dish.",
@@ -600,7 +783,9 @@
               "value": "true"
             }
           ],
-          "nudge": "On the Mary Pell the cook warmed his kippers."
+          "nudge": "On the Mary Pell the cook warmed his kippers.",
+          "voice": "audio/voice/amos_006.mp3",
+          "nudge_voice": "audio/voice/amos_007.mp3"
         },
         {
           "text": "He's off the box. Take a wick.",
@@ -620,7 +805,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The wick box is free."
+          "nudge": "The wick box is free.",
+          "voice": "audio/voice/amos_008.mp3",
+          "nudge_voice": "audio/voice/amos_009.mp3"
         },
         {
           "text": "Haskell's notice, under the shelf downstairs, says where he keeps the oil key.",
@@ -641,7 +828,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The oil butt is padlocked. Haskell left word about it somewhere on the wall."
+          "nudge": "The oil butt is padlocked. Haskell left word about it somewhere on the wall.",
+          "voice": "audio/voice/amos_010.mp3",
+          "nudge_voice": "audio/voice/amos_011.mp3"
         },
         {
           "text": "The tall green book at the end of the shelf downstairs is the Instructions. One fold is pasted shut: the wick scissors will open page fourteen.",
@@ -665,7 +854,9 @@
               "item": "wick_scissors"
             }
           ],
-          "nudge": "Haskell's book has never been opened. Something I carry cuts."
+          "nudge": "Haskell's book has never been opened. Something I carry cuts.",
+          "voice": "audio/voice/amos_012.mp3",
+          "nudge_voice": "audio/voice/amos_013.mp3"
         },
         {
           "text": "The green book's fold wants a blade. My wick scissors are on the table downstairs, by the reading lamp.",
@@ -689,7 +880,9 @@
               "item": "wick_scissors"
             }
           ],
-          "nudge": "Haskell's book has never been opened. I put something sharp down at supper."
+          "nudge": "Haskell's book has never been opened. I put something sharp down at supper.",
+          "voice": "audio/voice/amos_014.mp3",
+          "nudge_voice": "audio/voice/amos_015.mp3"
         },
         {
           "text": "Use the brass key on the padlock on the oil butt's tap.",
@@ -699,7 +892,9 @@
               "item": "oil_key"
             }
           ],
-          "nudge": "A brass key, and a padlock on the tap."
+          "nudge": "A brass key, and a padlock on the tap.",
+          "voice": "audio/voice/amos_016.mp3",
+          "nudge_voice": "audio/voice/amos_017.mp3"
         },
         {
           "text": "The empty oil can is in the watch room, halfway up the stair, on the boards by the chimney crate.",
@@ -723,7 +918,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The tap's open. Now I need something to fill. I had the can at noon, on my way down."
+          "nudge": "The tap's open. Now I need something to fill. I had the can at noon, on my way down.",
+          "voice": "audio/voice/amos_018.mp3",
+          "nudge_voice": "audio/voice/amos_019.mp3"
         },
         {
           "text": "Fill the empty can at the oil butt's tap, downstairs.",
@@ -738,7 +935,9 @@
               "item": "oil_can"
             }
           ],
-          "nudge": "An empty can, and an open tap."
+          "nudge": "An empty can, and an open tap.",
+          "voice": "audio/voice/amos_020.mp3",
+          "nudge_voice": "audio/voice/amos_021.mp3"
         },
         {
           "text": "The matches on the stove are dry. Take them.",
@@ -753,7 +952,9 @@
               "item": "dry_matches"
             }
           ],
-          "nudge": "The matchbox on the stove has stopped steaming."
+          "nudge": "The matchbox on the stove has stopped steaming.",
+          "voice": "audio/voice/amos_022.mp3",
+          "nudge_voice": "audio/voice/amos_023.mp3"
         },
         {
           "text": "Set the wet matches on the hot stove to dry.",
@@ -763,7 +964,9 @@
               "item": "wet_matches"
             }
           ],
-          "nudge": "Wet matches want heat, and I know what's hot in here."
+          "nudge": "Wet matches want heat, and I know what's hot in here.",
+          "voice": "audio/voice/amos_024.mp3",
+          "nudge_voice": "audio/voice/amos_025.mp3"
         },
         {
           "text": "The lamp wants trimming first, and my wick scissors are on the table, by the reading lamp.",
@@ -783,7 +986,9 @@
               "item": "wick_scissors"
             }
           ],
-          "nudge": "The stub upstairs wants cutting out."
+          "nudge": "The stub upstairs wants cutting out.",
+          "voice": "audio/voice/amos_026.mp3",
+          "nudge_voice": "audio/voice/amos_027.mp3"
         },
         {
           "text": "Up the stairs with the wick, the full can and the dry matches.",
@@ -826,7 +1031,9 @@
               ]
             }
           ],
-          "nudge": "Wick, oil, match. That's everything. Up I go."
+          "nudge": "Wick, oil, match. That's everything. Up I go.",
+          "voice": "audio/voice/amos_028.mp3",
+          "nudge_voice": "audio/voice/amos_029.mp3"
         }
       ]
     },
@@ -848,10 +1055,12 @@
         "w_schooner_light_1",
         "w_schooner_light_2",
         "w_schooner_light_3",
-        "well_glow"
+        "well_glow",
+        "baro_needle",
+        "crate_moth"
       ],
       "character": {
-        "x": 560,
+        "x": 480,
         "y": 652,
         "facing": "down",
         "sprite_set": "idle"
@@ -960,12 +1169,48 @@
             200,
             140
           ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 267,
+            "y": 315.3,
+            "width": 52,
+            "height": 22
+          },
+          "count": 7,
+          "angle": -80,
+          "spread": 40,
+          "speed": 14,
+          "sway": 4,
+          "period": [0.7, 1.3],
+          "size": 1,
+          "opacity": 0.7,
+          "color": [
+            226,
+            240,
+            246
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
+          ]
         }
       ],
       "hints": [
         {
           "text": "Up the stair to the lamp room, and look at the lamp.",
-          "nudge": "The light's out up top. I should see what it needs."
+          "nudge": "The light's out up top. I should see what it needs.",
+          "voice": "audio/voice/amos_030.mp3",
+          "nudge_voice": "audio/voice/amos_003.mp3"
         },
         {
           "text": "Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.",
@@ -981,7 +1226,9 @@
               "value": "true"
             }
           ],
-          "nudge": "Commodore doesn't move for words. He moves for supper."
+          "nudge": "Commodore doesn't move for words. He moves for supper.",
+          "voice": "audio/voice/amos_004.mp3",
+          "nudge_voice": "audio/voice/amos_005.mp3"
         },
         {
           "text": "He turns his nose up at cold herring. Warm the kipper on the stove first, then put it in his dish.",
@@ -1001,7 +1248,9 @@
               "value": "true"
             }
           ],
-          "nudge": "On the Mary Pell the cook warmed his kippers."
+          "nudge": "On the Mary Pell the cook warmed his kippers.",
+          "voice": "audio/voice/amos_006.mp3",
+          "nudge_voice": "audio/voice/amos_007.mp3"
         },
         {
           "text": "He's off the box. Take a wick.",
@@ -1021,7 +1270,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The wick box is free."
+          "nudge": "The wick box is free.",
+          "voice": "audio/voice/amos_008.mp3",
+          "nudge_voice": "audio/voice/amos_009.mp3"
         },
         {
           "text": "Haskell's notice, under the shelf downstairs, says where he keeps the oil key.",
@@ -1042,7 +1293,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The oil butt is padlocked. Haskell left word about it somewhere on the wall."
+          "nudge": "The oil butt is padlocked. Haskell left word about it somewhere on the wall.",
+          "voice": "audio/voice/amos_010.mp3",
+          "nudge_voice": "audio/voice/amos_011.mp3"
         },
         {
           "text": "The tall green book at the end of the shelf downstairs is the Instructions. One fold is pasted shut: the wick scissors will open page fourteen.",
@@ -1066,7 +1319,9 @@
               "item": "wick_scissors"
             }
           ],
-          "nudge": "Haskell's book has never been opened. Something I carry cuts."
+          "nudge": "Haskell's book has never been opened. Something I carry cuts.",
+          "voice": "audio/voice/amos_012.mp3",
+          "nudge_voice": "audio/voice/amos_013.mp3"
         },
         {
           "text": "The green book's fold wants a blade. My wick scissors are on the table downstairs, by the reading lamp.",
@@ -1090,7 +1345,9 @@
               "item": "wick_scissors"
             }
           ],
-          "nudge": "Haskell's book has never been opened. I put something sharp down at supper."
+          "nudge": "Haskell's book has never been opened. I put something sharp down at supper.",
+          "voice": "audio/voice/amos_014.mp3",
+          "nudge_voice": "audio/voice/amos_015.mp3"
         },
         {
           "text": "Use the brass key on the padlock on the oil butt's tap.",
@@ -1100,7 +1357,9 @@
               "item": "oil_key"
             }
           ],
-          "nudge": "A brass key, and a padlock on the tap."
+          "nudge": "A brass key, and a padlock on the tap.",
+          "voice": "audio/voice/amos_016.mp3",
+          "nudge_voice": "audio/voice/amos_017.mp3"
         },
         {
           "text": "The empty oil can is in the watch room, halfway up the stair, on the boards by the chimney crate.",
@@ -1124,7 +1383,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The tap's open. Now I need something to fill. I had the can at noon, on my way down."
+          "nudge": "The tap's open. Now I need something to fill. I had the can at noon, on my way down.",
+          "voice": "audio/voice/amos_018.mp3",
+          "nudge_voice": "audio/voice/amos_019.mp3"
         },
         {
           "text": "Fill the empty can at the oil butt's tap, downstairs.",
@@ -1139,7 +1400,9 @@
               "item": "oil_can"
             }
           ],
-          "nudge": "An empty can, and an open tap."
+          "nudge": "An empty can, and an open tap.",
+          "voice": "audio/voice/amos_020.mp3",
+          "nudge_voice": "audio/voice/amos_021.mp3"
         },
         {
           "text": "The matches on the stove are dry. Take them.",
@@ -1154,7 +1417,9 @@
               "item": "dry_matches"
             }
           ],
-          "nudge": "The matchbox on the stove has stopped steaming."
+          "nudge": "The matchbox on the stove has stopped steaming.",
+          "voice": "audio/voice/amos_022.mp3",
+          "nudge_voice": "audio/voice/amos_023.mp3"
         },
         {
           "text": "Set the wet matches on the hot stove to dry.",
@@ -1164,7 +1429,9 @@
               "item": "wet_matches"
             }
           ],
-          "nudge": "Wet matches want heat, and I know what's hot in here."
+          "nudge": "Wet matches want heat, and I know what's hot in here.",
+          "voice": "audio/voice/amos_024.mp3",
+          "nudge_voice": "audio/voice/amos_025.mp3"
         },
         {
           "text": "Up the stair with the wick, the full can and the dry matches.",
@@ -1202,7 +1469,9 @@
               ]
             }
           ],
-          "nudge": "Wick, oil, match. That's everything. Up I go."
+          "nudge": "Wick, oil, match. That's everything. Up I go.",
+          "voice": "audio/voice/amos_031.mp3",
+          "nudge_voice": "audio/voice/amos_029.mp3"
         }
       ]
     },
@@ -1263,7 +1532,18 @@
           [56, 650],
           [56, 702],
           [903, 702]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/iron_plate_step_1.mp3",
+            "audio/steps/iron_plate_step_2.mp3",
+            "audio/steps/iron_plate_step_3.mp3",
+            "audio/steps/iron_plate_step_4.mp3",
+            "audio/steps/iron_plate_step_5.mp3",
+            "audio/steps/iron_plate_step_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "ambient_lighting": {
         "flicker": false,
@@ -1342,7 +1622,7 @@
               {
                 "x": 0.5,
                 "y": 0.44,
-                "radius": 0.42,
+                "radius": 0.5,
                 "color": [
                   255,
                   220,
@@ -1350,8 +1630,162 @@
                 ],
                 "pulse_speed": 1.0,
                 "pulse_amount": 0.12,
-                "alpha": 0.34,
+                "alpha": 0.5,
                 "phase": 0
+              },
+              {
+                "x": 0.3,
+                "y": 0.4,
+                "radius": 0.14,
+                "color": [
+                  255,
+                  206,
+                  130
+                ],
+                "pulse_speed": 0.6,
+                "pulse_amount": 0.15,
+                "alpha": 0.24,
+                "phase": 0.4
+              },
+              {
+                "x": 0.7,
+                "y": 0.4,
+                "radius": 0.14,
+                "color": [
+                  255,
+                  206,
+                  130
+                ],
+                "pulse_speed": 0.6,
+                "pulse_amount": 0.15,
+                "alpha": 0.24,
+                "phase": 1.9
+              },
+              {
+                "x": 0.5,
+                "y": 0.86,
+                "radius": 0.3,
+                "color": [
+                  255,
+                  196,
+                  120
+                ],
+                "pulse_speed": 0.5,
+                "pulse_amount": 0.1,
+                "alpha": 0.22,
+                "phase": 0.9
+              },
+              {
+                "x": 0.05,
+                "y": 0.3,
+                "radius": 0.1,
+                "color": [
+                  255,
+                  230,
+                  170
+                ],
+                "pulse_speed": 0.11,
+                "pulse_amount": 1.0,
+                "alpha": 0.16,
+                "phase": 6.283
+              },
+              {
+                "x": 0.17,
+                "y": 0.3,
+                "radius": 0.1,
+                "color": [
+                  255,
+                  230,
+                  170
+                ],
+                "pulse_speed": 0.11,
+                "pulse_amount": 1.0,
+                "alpha": 0.16,
+                "phase": 5.498
+              },
+              {
+                "x": 0.29,
+                "y": 0.3,
+                "radius": 0.1,
+                "color": [
+                  255,
+                  230,
+                  170
+                ],
+                "pulse_speed": 0.11,
+                "pulse_amount": 1.0,
+                "alpha": 0.16,
+                "phase": 4.712
+              },
+              {
+                "x": 0.41,
+                "y": 0.3,
+                "radius": 0.1,
+                "color": [
+                  255,
+                  230,
+                  170
+                ],
+                "pulse_speed": 0.11,
+                "pulse_amount": 1.0,
+                "alpha": 0.16,
+                "phase": 3.927
+              },
+              {
+                "x": 0.59,
+                "y": 0.3,
+                "radius": 0.1,
+                "color": [
+                  255,
+                  230,
+                  170
+                ],
+                "pulse_speed": 0.11,
+                "pulse_amount": 1.0,
+                "alpha": 0.16,
+                "phase": 3.142
+              },
+              {
+                "x": 0.71,
+                "y": 0.3,
+                "radius": 0.1,
+                "color": [
+                  255,
+                  230,
+                  170
+                ],
+                "pulse_speed": 0.11,
+                "pulse_amount": 1.0,
+                "alpha": 0.16,
+                "phase": 2.356
+              },
+              {
+                "x": 0.83,
+                "y": 0.3,
+                "radius": 0.1,
+                "color": [
+                  255,
+                  230,
+                  170
+                ],
+                "pulse_speed": 0.11,
+                "pulse_amount": 1.0,
+                "alpha": 0.16,
+                "phase": 1.571
+              },
+              {
+                "x": 0.95,
+                "y": 0.3,
+                "radius": 0.1,
+                "color": [
+                  255,
+                  230,
+                  170
+                ],
+                "pulse_speed": 0.11,
+                "pulse_amount": 1.0,
+                "alpha": 0.16,
+                "phase": 0.785
               }
             ]
           }
@@ -1415,12 +1849,48 @@
             200,
             220
           ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 79,
+            "y": 296.7,
+            "width": 52,
+            "height": 22
+          },
+          "count": 7,
+          "angle": -80,
+          "spread": 40,
+          "speed": 14,
+          "sway": 4,
+          "period": [0.7, 1.3],
+          "size": 1,
+          "opacity": 0.7,
+          "color": [
+            226,
+            240,
+            246
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
+          ]
         }
       ],
       "hints": [
         {
           "text": "Look at the lamp in the lens: it says what it needs.",
-          "nudge": "The lamp's the reason I'm up here."
+          "nudge": "The lamp's the reason I'm up here.",
+          "voice": "audio/voice/amos_032.mp3",
+          "nudge_voice": "audio/voice/amos_033.mp3"
         },
         {
           "text": "The log on the shelf gives the order: trim, wick, fill, light.",
@@ -1436,7 +1906,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The log says what the Board wants done, every night."
+          "nudge": "The log says what the Board wants done, every night.",
+          "voice": "audio/voice/amos_034.mp3",
+          "nudge_voice": "audio/voice/amos_035.mp3"
         },
         {
           "text": "Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.",
@@ -1452,7 +1924,9 @@
               "value": "true"
             }
           ],
-          "nudge": "Commodore doesn't move for words. He moves for supper."
+          "nudge": "Commodore doesn't move for words. He moves for supper.",
+          "voice": "audio/voice/amos_004.mp3",
+          "nudge_voice": "audio/voice/amos_005.mp3"
         },
         {
           "text": "He turns his nose up at cold herring. Warm the kipper on the stove first, then put it in his dish.",
@@ -1472,7 +1946,9 @@
               "value": "true"
             }
           ],
-          "nudge": "On the Mary Pell the cook warmed his kippers."
+          "nudge": "On the Mary Pell the cook warmed his kippers.",
+          "voice": "audio/voice/amos_006.mp3",
+          "nudge_voice": "audio/voice/amos_007.mp3"
         },
         {
           "text": "He's off the box. Take a wick.",
@@ -1492,7 +1968,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The wick box is free."
+          "nudge": "The wick box is free.",
+          "voice": "audio/voice/amos_008.mp3",
+          "nudge_voice": "audio/voice/amos_009.mp3"
         },
         {
           "text": "Haskell's notice, under the shelf downstairs, says where he keeps the oil key.",
@@ -1513,7 +1991,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The oil butt is padlocked. Haskell left word about it somewhere on the wall."
+          "nudge": "The oil butt is padlocked. Haskell left word about it somewhere on the wall.",
+          "voice": "audio/voice/amos_010.mp3",
+          "nudge_voice": "audio/voice/amos_011.mp3"
         },
         {
           "text": "The tall green book at the end of the shelf downstairs is the Instructions. One fold is pasted shut: the wick scissors will open page fourteen.",
@@ -1537,7 +2017,9 @@
               "item": "wick_scissors"
             }
           ],
-          "nudge": "Haskell's book has never been opened. Something I carry cuts."
+          "nudge": "Haskell's book has never been opened. Something I carry cuts.",
+          "voice": "audio/voice/amos_012.mp3",
+          "nudge_voice": "audio/voice/amos_013.mp3"
         },
         {
           "text": "The green book's fold wants a blade. My wick scissors are on the table downstairs, by the reading lamp.",
@@ -1561,7 +2043,9 @@
               "item": "wick_scissors"
             }
           ],
-          "nudge": "Haskell's book has never been opened. I put something sharp down at supper."
+          "nudge": "Haskell's book has never been opened. I put something sharp down at supper.",
+          "voice": "audio/voice/amos_014.mp3",
+          "nudge_voice": "audio/voice/amos_015.mp3"
         },
         {
           "text": "Use the brass key on the padlock on the oil butt's tap.",
@@ -1571,7 +2055,9 @@
               "item": "oil_key"
             }
           ],
-          "nudge": "A brass key, and a padlock on the tap."
+          "nudge": "A brass key, and a padlock on the tap.",
+          "voice": "audio/voice/amos_016.mp3",
+          "nudge_voice": "audio/voice/amos_017.mp3"
         },
         {
           "text": "The empty oil can is in the watch room, halfway up the stair, on the boards by the chimney crate.",
@@ -1595,7 +2081,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The tap's open. Now I need something to fill. I had the can at noon, on my way down."
+          "nudge": "The tap's open. Now I need something to fill. I had the can at noon, on my way down.",
+          "voice": "audio/voice/amos_018.mp3",
+          "nudge_voice": "audio/voice/amos_019.mp3"
         },
         {
           "text": "Fill the empty can at the oil butt's tap, downstairs.",
@@ -1610,7 +2098,9 @@
               "item": "oil_can"
             }
           ],
-          "nudge": "An empty can, and an open tap."
+          "nudge": "An empty can, and an open tap.",
+          "voice": "audio/voice/amos_020.mp3",
+          "nudge_voice": "audio/voice/amos_021.mp3"
         },
         {
           "text": "The matches on the stove are dry. Take them.",
@@ -1625,7 +2115,9 @@
               "item": "dry_matches"
             }
           ],
-          "nudge": "The matchbox on the stove has stopped steaming."
+          "nudge": "The matchbox on the stove has stopped steaming.",
+          "voice": "audio/voice/amos_022.mp3",
+          "nudge_voice": "audio/voice/amos_023.mp3"
         },
         {
           "text": "Set the wet matches on the hot stove to dry.",
@@ -1635,7 +2127,9 @@
               "item": "wet_matches"
             }
           ],
-          "nudge": "Wet matches want heat, and I know what's hot in here."
+          "nudge": "Wet matches want heat, and I know what's hot in here.",
+          "voice": "audio/voice/amos_024.mp3",
+          "nudge_voice": "audio/voice/amos_025.mp3"
         },
         {
           "text": "My wick scissors are on the table in the keeper's room. Bring them up and trim the burnt stub out.",
@@ -1655,7 +2149,9 @@
               "item": "wick_scissors"
             }
           ],
-          "nudge": "The stub wants cutting out, and I left the scissors at supper."
+          "nudge": "The stub wants cutting out, and I left the scissors at supper.",
+          "voice": "audio/voice/amos_036.mp3",
+          "nudge_voice": "audio/voice/amos_037.mp3"
         },
         {
           "text": "Use the wick scissors on the lamp to trim the stub.",
@@ -1675,7 +2171,9 @@
               "item": "wick_scissors"
             }
           ],
-          "nudge": "The stub won't come out by itself."
+          "nudge": "The stub won't come out by itself.",
+          "voice": "audio/voice/amos_038.mp3",
+          "nudge_voice": "audio/voice/amos_039.mp3"
         },
         {
           "text": "Put the new wick in the lamp.",
@@ -1695,7 +2193,9 @@
               "item": "lamp_wick"
             }
           ],
-          "nudge": "A clean burner, and a wick in my pocket."
+          "nudge": "A clean burner, and a wick in my pocket.",
+          "voice": "audio/voice/amos_040.mp3",
+          "nudge_voice": "audio/voice/amos_041.mp3"
         },
         {
           "text": "Pour the full can into the lamp.",
@@ -1705,7 +2205,9 @@
               "item": "oil_can_full"
             }
           ],
-          "nudge": "The font's dry, and the can's full."
+          "nudge": "The font's dry, and the can's full.",
+          "voice": "audio/voice/amos_042.mp3",
+          "nudge_voice": "audio/voice/amos_043.mp3"
         },
         {
           "text": "Strike a dry match at the lamp.",
@@ -1725,7 +2227,9 @@
               "item": "dry_matches"
             }
           ],
-          "nudge": "Wick in, font full. One strike."
+          "nudge": "Wick in, font full. One strike.",
+          "voice": "audio/voice/amos_044.mp3",
+          "nudge_voice": "audio/voice/amos_045.mp3"
         }
       ]
     },
@@ -1745,6 +2249,7 @@
         "g_schooner_light_1",
         "g_schooner_light_2",
         "g_schooner_light_3",
+        "g_gulls",
         "ledge_spray"
       ],
       "character": {
@@ -1754,6 +2259,7 @@
         "sprite_set": "idle"
       },
       "ambient_audio": "audio/ambient_gallery.mp3",
+      "music": "audio/music/gale.mp3",
       "walk_area": {
         "floor": [
           [384, 576],
@@ -1761,7 +2267,18 @@
           [665, 687],
           [665, 653],
           [603, 576]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/iron_grating_step_1.mp3",
+            "audio/steps/iron_grating_step_2.mp3",
+            "audio/steps/iron_grating_step_3.mp3",
+            "audio/steps/iron_grating_step_4.mp3",
+            "audio/steps/iron_grating_step_5.mp3",
+            "audio/steps/iron_grating_step_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "ambient_lighting": {
         "flicker": false,
@@ -1842,12 +2359,73 @@
             244,
             250
           ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 435,
+            "y": 350.0,
+            "width": 52,
+            "height": 22
+          },
+          "count": 7,
+          "angle": -80,
+          "spread": 40,
+          "speed": 14,
+          "sway": 4,
+          "period": [0.7, 1.3],
+          "size": 1,
+          "opacity": 0.7,
+          "color": [
+            226,
+            240,
+            246
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "sparks",
+          "region": {
+            "x": 820,
+            "y": 470,
+            "width": 120,
+            "height": 60
+          },
+          "count": 18,
+          "every": [6, 9],
+          "first": 2.5,
+          "angle": -75,
+          "spread": 35,
+          "speed": 170,
+          "gravity": 300,
+          "period": [0.9, 1.4],
+          "size": [1.5, 3],
+          "opacity": 0.8,
+          "color": [
+            230,
+            244,
+            250
+          ],
+          "layer": "front"
         }
       ],
       "hints": [
         {
           "text": "Back inside. Waving won't turn her; only the lamp will.",
-          "nudge": "She can't see me. She could see a light."
+          "nudge": "She can't see me. She could see a light.",
+          "voice": "audio/voice/amos_046.mp3",
+          "nudge_voice": "audio/voice/amos_047.mp3"
         },
         {
           "text": "Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.",
@@ -1863,7 +2441,9 @@
               "value": "true"
             }
           ],
-          "nudge": "Commodore doesn't move for words. He moves for supper."
+          "nudge": "Commodore doesn't move for words. He moves for supper.",
+          "voice": "audio/voice/amos_004.mp3",
+          "nudge_voice": "audio/voice/amos_005.mp3"
         },
         {
           "text": "He turns his nose up at cold herring. Warm the kipper on the stove first, then put it in his dish.",
@@ -1883,7 +2463,9 @@
               "value": "true"
             }
           ],
-          "nudge": "On the Mary Pell the cook warmed his kippers."
+          "nudge": "On the Mary Pell the cook warmed his kippers.",
+          "voice": "audio/voice/amos_006.mp3",
+          "nudge_voice": "audio/voice/amos_007.mp3"
         },
         {
           "text": "He's off the box. Take a wick.",
@@ -1903,7 +2485,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The wick box is free."
+          "nudge": "The wick box is free.",
+          "voice": "audio/voice/amos_008.mp3",
+          "nudge_voice": "audio/voice/amos_009.mp3"
         },
         {
           "text": "Haskell's notice, under the shelf downstairs, says where he keeps the oil key.",
@@ -1924,7 +2508,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The oil butt is padlocked. Haskell left word about it somewhere on the wall."
+          "nudge": "The oil butt is padlocked. Haskell left word about it somewhere on the wall.",
+          "voice": "audio/voice/amos_010.mp3",
+          "nudge_voice": "audio/voice/amos_011.mp3"
         },
         {
           "text": "The tall green book at the end of the shelf downstairs is the Instructions. One fold is pasted shut: the wick scissors will open page fourteen.",
@@ -1948,7 +2534,9 @@
               "item": "wick_scissors"
             }
           ],
-          "nudge": "Haskell's book has never been opened. Something I carry cuts."
+          "nudge": "Haskell's book has never been opened. Something I carry cuts.",
+          "voice": "audio/voice/amos_012.mp3",
+          "nudge_voice": "audio/voice/amos_013.mp3"
         },
         {
           "text": "The green book's fold wants a blade. My wick scissors are on the table downstairs, by the reading lamp.",
@@ -1972,7 +2560,9 @@
               "item": "wick_scissors"
             }
           ],
-          "nudge": "Haskell's book has never been opened. I put something sharp down at supper."
+          "nudge": "Haskell's book has never been opened. I put something sharp down at supper.",
+          "voice": "audio/voice/amos_014.mp3",
+          "nudge_voice": "audio/voice/amos_015.mp3"
         },
         {
           "text": "Use the brass key on the padlock on the oil butt's tap.",
@@ -1982,7 +2572,9 @@
               "item": "oil_key"
             }
           ],
-          "nudge": "A brass key, and a padlock on the tap."
+          "nudge": "A brass key, and a padlock on the tap.",
+          "voice": "audio/voice/amos_016.mp3",
+          "nudge_voice": "audio/voice/amos_017.mp3"
         },
         {
           "text": "The empty oil can is in the watch room, halfway up the stair, on the boards by the chimney crate.",
@@ -2006,7 +2598,9 @@
               "value": "true"
             }
           ],
-          "nudge": "The tap's open. Now I need something to fill. I had the can at noon, on my way down."
+          "nudge": "The tap's open. Now I need something to fill. I had the can at noon, on my way down.",
+          "voice": "audio/voice/amos_018.mp3",
+          "nudge_voice": "audio/voice/amos_019.mp3"
         },
         {
           "text": "Fill the empty can at the oil butt's tap, downstairs.",
@@ -2021,7 +2615,9 @@
               "item": "oil_can"
             }
           ],
-          "nudge": "An empty can, and an open tap."
+          "nudge": "An empty can, and an open tap.",
+          "voice": "audio/voice/amos_020.mp3",
+          "nudge_voice": "audio/voice/amos_021.mp3"
         },
         {
           "text": "The matches on the stove are dry. Take them.",
@@ -2036,7 +2632,9 @@
               "item": "dry_matches"
             }
           ],
-          "nudge": "The matchbox on the stove has stopped steaming."
+          "nudge": "The matchbox on the stove has stopped steaming.",
+          "voice": "audio/voice/amos_022.mp3",
+          "nudge_voice": "audio/voice/amos_023.mp3"
         },
         {
           "text": "Set the wet matches on the hot stove to dry.",
@@ -2046,7 +2644,9 @@
               "item": "wet_matches"
             }
           ],
-          "nudge": "Wet matches want heat, and I know what's hot in here."
+          "nudge": "Wet matches want heat, and I know what's hot in here.",
+          "voice": "audio/voice/amos_024.mp3",
+          "nudge_voice": "audio/voice/amos_025.mp3"
         }
       ]
     }
@@ -2064,13 +2664,21 @@
           "then": [
             {
               "type": "message",
-              "text": "Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March."
+              "text": "Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.",
+              "voice": "audio/voice/amos_048.mp3"
             }
           ]
         }
       ],
       "fallback": [
-        "Wet matches won't do a thing to the {object}. They won't do a thing at all."
+        {
+          "text": "Wet matches. They'd smear on the box and I'd be striking till Easter.",
+          "voice": "audio/voice/amos_209.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
       ]
     },
     {
@@ -2085,13 +2693,21 @@
           "then": [
             {
               "type": "message",
-              "text": "Dry, and warm from the stove. Not near the oil, mind."
+              "text": "Dry, and warm from the stove. Not near the oil, mind.",
+              "voice": "audio/voice/amos_049.mp3"
             }
           ]
         }
       ],
       "fallback": [
-        "Not the {object}. One match, one lamp, at the top of the tower."
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
       ]
     },
     {
@@ -2106,13 +2722,21 @@
           "then": [
             {
               "type": "message",
-              "text": "They've trimmed every wick on this rock. Tonight they might cut paper too."
+              "text": "They've trimmed every wick on this rock. Tonight they might cut paper too.",
+              "voice": "audio/voice/amos_050.mp3"
             }
           ]
         }
       ],
       "fallback": [
-        "The {object} needs no trimming tonight."
+        {
+          "text": "I'm desperate, not foolish.",
+          "voice": "audio/voice/amos_155.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
       ]
     },
     {
@@ -2127,13 +2751,21 @@
           "then": [
             {
               "type": "message",
-              "text": "A small brass key, stamped H.L.B. To tell the Board where I found it, I'd have to tell them I never cut their book."
+              "text": "A small brass key, stamped H.L.B. To tell the Board where I found it, I'd have to tell them I never cut their book.",
+              "voice": "audio/voice/amos_051.mp3"
             }
           ]
         }
       ],
       "fallback": [
-        "The key's for Haskell's padlock, not the {object}."
+        {
+          "text": "The padlock's on the tap, down at the front.",
+          "voice": "audio/voice/amos_166.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
       ]
     },
     {
@@ -2148,13 +2780,21 @@
           "then": [
             {
               "type": "message",
-              "text": "Empty. It holds a night's burning, give or take a squall."
+              "text": "Empty. It holds a night's burning, give or take a squall.",
+              "voice": "audio/voice/amos_052.mp3"
             }
           ]
         }
       ],
       "fallback": [
-        "An empty can and the {object}. They've nothing to say to each other."
+        {
+          "text": "Those two have nothing to say to each other.",
+          "voice": "audio/voice/amos_299.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
       ]
     },
     {
@@ -2169,13 +2809,21 @@
           "then": [
             {
               "type": "message",
-              "text": "Full to the brim, and twice the weight it was."
+              "text": "Full to the brim, and twice the weight it was.",
+              "voice": "audio/voice/amos_053.mp3"
             }
           ]
         }
       ],
       "fallback": [
-        "Not a drop on the {object}. That's the lamp's oil."
+        {
+          "text": "Set it down and I'll forget it's there. It comes with me.",
+          "voice": "audio/voice/amos_099.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
       ]
     },
     {
@@ -2190,13 +2838,21 @@
           "then": [
             {
               "type": "message",
-              "text": "My supper, a kippered herring. Commodore has strong views on who should eat it."
+              "text": "My supper, a kippered herring. Commodore has strong views on who should eat it.",
+              "voice": "audio/voice/amos_054.mp3"
             }
           ]
         }
       ],
       "fallback": [
-        "The {object} doesn't eat herring. Commodore does."
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
       ]
     },
     {
@@ -2211,13 +2867,21 @@
           "then": [
             {
               "type": "message",
-              "text": "Flat cotton wick, a hand's width, and warm, because a cat slept on it."
+              "text": "Flat cotton wick, a hand's width, and warm, because a cat slept on it.",
+              "voice": "audio/voice/amos_055.mp3"
             }
           ]
         }
       ],
       "fallback": [
-        "The wick goes in the lamp up top, not the {object}."
+        {
+          "text": "Up there is where it goes, in the burner.",
+          "voice": "audio/voice/amos_190.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
       ]
     }
   ],
@@ -2238,7 +2902,8 @@
       ],
       "result": "oil_can_full",
       "consumes": false,
-      "message": "Soak it now and I'll drip kerosene up every step. It goes in dry."
+      "message": "Soak it now and I'll drip kerosene up every step. It goes in dry.",
+      "voice": "audio/voice/amos_180.mp3"
     },
     {
       "items": [
@@ -2247,7 +2912,8 @@
       ],
       "result": "wick_scissors",
       "consumes": false,
-      "message": "It's new. It wants trimming after it's burned, not before."
+      "message": "The new ones come trimmed from the works. The Board saw to that much.",
+      "voice": "audio/voice/amos_146.mp3"
     },
     {
       "items": [
@@ -2274,7 +2940,8 @@
       ],
       "result": "kipper",
       "consumes": false,
-      "message": "Commodore would eat the wick for the smell alone."
+      "message": "Commodore would only try to eat that too.",
+      "voice": "audio/voice/amos_092.mp3"
     }
   ],
   "objects": [
@@ -2302,6 +2969,28 @@
           "when": [
             {
               "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "She's in the broken water now, white all round her. One more sea.",
+              "voice": "audio/voice/amos_056.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
               "flag": "schooner_3",
               "value": "true"
             }
@@ -2309,7 +2998,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I can count her sails now. She can't see the rock under her, and she can't see me."
+              "text": "I can count her sails now. She can't see the rock under her, and she can't see me.",
+              "voice": "audio/voice/amos_057.mp3"
             }
           ]
         },
@@ -2325,7 +3015,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years."
+              "text": "Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years.",
+              "voice": "audio/voice/amos_058.mp3"
             }
           ]
         },
@@ -2341,7 +3032,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge."
+              "text": "Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.",
+              "voice": "audio/voice/amos_059.mp3"
             }
           ]
         },
@@ -2351,7 +3043,8 @@
           "then": [
             {
               "type": "message",
-              "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge."
+              "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge.",
+              "voice": "audio/voice/amos_060.mp3"
             }
           ]
         },
@@ -2372,7 +3065,8 @@
             },
             {
               "type": "message",
-              "text": "I get the sash up an inch and the gale nearly takes it out of my hands. Spray comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the next sea comes in with it."
+              "text": "I get the sash up an inch and the gale nearly takes it out of my hands. Spray comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the next sea comes in with it.",
+              "voice": "audio/voice/amos_061.mp3"
             }
           ]
         },
@@ -2394,7 +3088,8 @@
                     {
                       "type": "message",
                       "text": "I throw the sash up to hail her. The gale tears it out of my hands, and the next sea comes in through it, green and solid.",
-                      "lock_input": true
+                      "lock_input": true,
+                      "voice": "audio/voice/amos_062.mp3"
                     },
                     {
                       "type": "visual_cue",
@@ -2436,7 +3131,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Nor'easter",
-                          "reason": "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts."
+                          "reason": "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts.",
+                          "voice": "audio/voice/death_noreaster.mp3"
                         }
                       ]
                     }
@@ -2453,7 +3149,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I could shout. She'd hear the sea and nothing else."
+              "text": "I could shout. She'd hear the sea and nothing else.",
+              "voice": "audio/voice/amos_063.mp3"
             }
           ]
         },
@@ -2464,7 +3161,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Hold them out in the rain? They're wet enough already."
+              "text": "Hold them out in the rain? They're wet enough already.",
+              "voice": "audio/voice/amos_064.mp3"
             }
           ]
         },
@@ -2475,7 +3173,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Signal her with a match? She'd need a spyglass and a miracle."
+              "text": "Signal her with a match? She'd need a spyglass and a miracle.",
+              "voice": "audio/voice/amos_065.mp3"
             }
           ]
         },
@@ -2486,7 +3185,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cut the storm out of the window? I wish."
+              "text": "Cut the storm out of the window? I wish.",
+              "voice": "audio/voice/amos_066.mp3"
             }
           ]
         },
@@ -2497,7 +3197,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Catch rainwater for the lamp? Even the Board knows water won't burn."
+              "text": "Catch rainwater for the lamp? Even the Board knows water won't burn.",
+              "voice": "audio/voice/amos_067.mp3"
             }
           ]
         },
@@ -2508,7 +3209,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Pour it out the window and the sea gets a lamp's worth of nothing."
+              "text": "Pour it out the window and the sea gets a lamp's worth of nothing.",
+              "voice": "audio/voice/amos_068.mp3"
             }
           ]
         },
@@ -2519,7 +3221,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wave a herring at a schooner? They have their own."
+              "text": "Wave a herring at a schooner? They have their own.",
+              "voice": "audio/voice/amos_069.mp3"
             }
           ]
         },
@@ -2530,7 +3233,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The wick's for the light up top, not for waving at her."
+              "text": "The wick's for the light up top, not for waving at her.",
+              "voice": "audio/voice/amos_070.mp3"
             }
           ]
         }
@@ -2567,7 +3271,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The stove. Still hot, and it'll stay hot till morning. It's the one thing in here that has never let me down."
+              "text": "The stove. Still hot, and it'll stay hot till morning. It's the one thing in here that has never let me down.",
+              "voice": "audio/voice/amos_071.mp3"
             }
           ]
         },
@@ -2588,7 +3293,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not yet. They're still steaming."
+              "text": "Not yet. They're still steaming.",
+              "voice": "audio/voice/amos_072.mp3"
             }
           ]
         },
@@ -2635,7 +3341,8 @@
             },
             {
               "type": "message",
-              "text": "Dry matches. One strike's all I'll need, and I've got a dozen."
+              "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
+              "voice": "audio/voice/amos_073.mp3"
             }
           ]
         },
@@ -2645,7 +3352,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Hot. I knew it was hot. I touched it anyway."
+              "text": "Hot. I knew it was hot. I touched it anyway.",
+              "voice": "audio/voice/amos_074.mp3"
             }
           ]
         },
@@ -2673,7 +3381,8 @@
             },
             {
               "type": "message",
-              "text": "I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike."
+              "text": "I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike.",
+              "voice": "audio/voice/amos_075.mp3"
             },
             {
               "type": "delay_then",
@@ -2698,7 +3407,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "The matchbox on the stove has stopped steaming."
+                  "text": "The matchbox on the stove has stopped steaming.",
+                  "voice": "audio/voice/amos_023.mp3"
                 }
               ]
             }
@@ -2717,7 +3427,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's warm. Any warmer and it's his breakfast too."
+              "text": "It's warm. Any warmer and it's his breakfast too.",
+              "voice": "audio/voice/amos_076.mp3"
             }
           ]
         },
@@ -2737,7 +3448,8 @@
             },
             {
               "type": "message",
-              "text": "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble."
+              "text": "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble.",
+              "voice": "audio/voice/amos_077.mp3"
             },
             {
               "type": "delay_then",
@@ -2769,7 +3481,8 @@
             },
             {
               "type": "message",
-              "text": "I have the can over the stove top before my arm stops me. Kerosene on hot iron. That's a bonfire with a lighthouse round it."
+              "text": "I have the can over the stove top before my arm stops me. Kerosene on hot iron. That's a bonfire with a lighthouse round it.",
+              "voice": "audio/voice/amos_078.mp3"
             }
           ]
         },
@@ -2792,7 +3505,8 @@
                     {
                       "type": "message",
                       "text": "I tip the can to warm the oil a little. A little runs down the side and finds the iron.",
-                      "lock_input": true
+                      "lock_input": true,
+                      "voice": "audio/voice/amos_079.mp3"
                     }
                   ]
                 },
@@ -2831,7 +3545,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Flash Point",
-                          "reason": "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold."
+                          "reason": "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold.",
+                          "voice": "audio/voice/death_flash_point.mp3"
                         }
                       ]
                     }
@@ -2849,7 +3564,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A wick on a hot stove is a short wick."
+              "text": "A wick on a hot stove is a short wick.",
+              "voice": "audio/voice/amos_080.mp3"
             }
           ]
         },
@@ -2860,7 +3576,8 @@
           "then": [
             {
               "type": "message",
-              "text": "They're dry. Back on the stove they'd only light themselves."
+              "text": "They're dry. Back on the stove they'd only light themselves.",
+              "voice": "audio/voice/amos_081.mp3"
             }
           ]
         },
@@ -2871,7 +3588,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Scissors on a hot stove. I'll want to hold them again."
+              "text": "Scissors on a hot stove. I'll want to hold them again.",
+              "voice": "audio/voice/amos_082.mp3"
             }
           ]
         },
@@ -2882,7 +3600,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Melt the key? Then the oil stays shut for good."
+              "text": "Melt the key? Then the oil stays shut for good.",
+              "voice": "audio/voice/amos_083.mp3"
             }
           ]
         },
@@ -2893,7 +3612,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Warming an empty can only gets me a warm empty can."
+              "text": "Warming an empty can only gets me a warm empty can.",
+              "voice": "audio/voice/amos_084.mp3"
             }
           ]
         }
@@ -2935,7 +3655,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Commodore's dish. Licked clean, then licked again on principle."
+              "text": "Commodore's dish. Licked clean, then licked again on principle.",
+              "voice": "audio/voice/amos_085.mp3"
             }
           ]
         },
@@ -2945,7 +3666,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Commodore, eating my supper with his eyes shut."
+              "text": "Commodore, eating my supper with his eyes shut.",
+              "voice": "audio/voice/amos_086.mp3"
             }
           ]
         },
@@ -2961,7 +3683,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Empty. He'll want something in it before he takes an interest."
+              "text": "Empty. He'll want something in it before he takes an interest.",
+              "voice": "audio/voice/amos_087.mp3"
             }
           ]
         },
@@ -2971,7 +3694,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Leave him be. A cat over his dinner bites."
+              "text": "Leave him be. A cat over his dinner bites.",
+              "voice": "audio/voice/amos_088.mp3"
             }
           ]
         },
@@ -2992,7 +3716,8 @@
             },
             {
               "type": "message",
-              "text": "I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it again. On the Mary Pell the cook warmed his."
+              "text": "I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it again. On the Mary Pell the cook warmed his.",
+              "voice": "audio/voice/amos_089.mp3"
             }
           ]
         },
@@ -3017,13 +3742,20 @@
             },
             {
               "type": "play_pose",
-              "object": "kneel_dish",
-              "seconds": 1.4,
-              "then": [
+              "steps": [
                 {
-                  "type": "show_object",
-                  "object": "kipper_in_dish"
-                },
+                  "object": "kneel_dish",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "kipper_in_dish"
+                    }
+                  ],
+                  "at_frame": 2
+                }
+              ],
+              "then": [
                 {
                   "type": "traverse",
                   "path": [
@@ -3084,7 +3816,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cooking for the cat now? He'd only want it served cold."
+              "text": "Cooking for the cat now? He'd only want it served cold.",
+              "voice": "audio/voice/amos_090.mp3"
             }
           ]
         },
@@ -3095,7 +3828,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Commodore drinks rainwater and grudges. Not kerosene."
+              "text": "Commodore drinks rainwater and grudges. Not kerosene.",
+              "voice": "audio/voice/amos_091.mp3"
             }
           ]
         },
@@ -3106,14 +3840,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Commodore would only try to eat that too."
+              "text": "Commodore would only try to eat that too.",
+              "voice": "audio/voice/amos_092.mp3"
             }
           ]
         }
       ],
       "walk_to": {
         "x": 403,
-        "y": 643,
+        "y": 636,
         "facing": "left"
       },
       "look_range": 150
@@ -3149,7 +3884,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My table. Lamp, letter, ink and supper, and my wick scissors, where I trimmed the reading lamp before I nodded off."
+              "text": "My table. Lamp, letter, ink and supper, and my wick scissors, where I trimmed the reading lamp before I nodded off.",
+              "voice": "audio/voice/amos_093.mp3"
             }
           ]
         },
@@ -3159,7 +3895,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My table. Lamp, letter, ink and supper."
+              "text": "My table. Lamp, letter, ink and supper.",
+              "voice": "audio/voice/amos_094.mp3"
             }
           ]
         },
@@ -3195,7 +3932,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew."
+                          "text": "Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew.",
+                          "voice": "audio/voice/amos_095.mp3"
                         }
                       ]
                     },
@@ -3204,7 +3942,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things."
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
                         }
                       ]
                     }
@@ -3215,7 +3954,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew."
+                  "text": "Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew.",
+                  "voice": "audio/voice/amos_095.mp3"
                 }
               ]
             }
@@ -3227,7 +3967,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's stood in that spot since '74. So has the dent."
+              "text": "It's stood in that spot since '74. So has the dent.",
+              "voice": "audio/voice/amos_097.mp3"
             }
           ]
         },
@@ -3238,7 +3979,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not near my letter. Not yet, anyway."
+              "text": "Not near my letter. Not yet, anyway.",
+              "voice": "audio/voice/amos_098.mp3"
             }
           ]
         },
@@ -3249,7 +3991,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Set it down and I'll forget it's there. It comes with me."
+              "text": "Set it down and I'll forget it's there. It comes with me.",
+              "voice": "audio/voice/amos_099.mp3"
             }
           ]
         },
@@ -3260,7 +4003,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Back on the table, it stays my supper, and he stays on the box."
+              "text": "Back on the table, it stays my supper, and he stays on the box.",
+              "voice": "audio/voice/amos_100.mp3"
             }
           ]
         }
@@ -3296,7 +4040,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My reading lamp. Same kerosene as the big light, a thousandth of the flame. The lamp up top drinks a gallon a night."
+              "text": "My reading lamp. Same kerosene as the big light, a thousandth of the flame. The lamp up top drinks a gallon a night.",
+              "voice": "audio/voice/amos_101.mp3"
             }
           ]
         },
@@ -3306,7 +4051,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's the only light down here. It stays where it is."
+              "text": "It's the only light down here. It stays where it is.",
+              "voice": "audio/voice/amos_102.mp3"
             }
           ]
         },
@@ -3317,7 +4063,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's lit already. The one up top isn't."
+              "text": "It's lit already. The one up top isn't.",
+              "voice": "audio/voice/amos_103.mp3"
             }
           ]
         },
@@ -3339,7 +4086,8 @@
             },
             {
               "type": "message",
-              "text": "I have the cap off before I see the flame under my hand. Filling a lit lamp: that's how keepers' widows get their pensions."
+              "text": "I have the cap off before I see the flame under my hand. Filling a lit lamp: that's how keepers' widows get their pensions.",
+              "voice": "audio/voice/amos_104.mp3"
             }
           ]
         },
@@ -3362,7 +4110,8 @@
                     {
                       "type": "message",
                       "text": "I top up the little lamp while it burns. The kerosene finds the flame first.",
-                      "lock_input": true
+                      "lock_input": true,
+                      "voice": "audio/voice/amos_105.mp3"
                     }
                   ]
                 },
@@ -3401,7 +4150,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Topped Up",
-                          "reason": "Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top."
+                          "reason": "Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top.",
+                          "voice": "audio/voice/death_topped_up.mp3"
                         }
                       ]
                     }
@@ -3419,7 +4169,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The little lamp would dry them by Easter. The stove's ten times hotter."
+              "text": "The little lamp would dry them by Easter. The stove's ten times hotter.",
+              "voice": "audio/voice/amos_106.mp3"
             }
           ]
         },
@@ -3430,7 +4181,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Its wick's trimmed. I trimmed it at supper, before I nodded off."
+              "text": "Its wick's trimmed. I trimmed it at supper, before I nodded off.",
+              "voice": "audio/voice/amos_107.mp3"
             }
           ]
         },
@@ -3441,7 +4193,8 @@
           "then": [
             {
               "type": "message",
-              "text": "An empty can and a full little lamp. I won't rob it; it's all the light I've got."
+              "text": "An empty can and a full little lamp. I won't rob it; it's all the light I've got.",
+              "voice": "audio/voice/amos_108.mp3"
             }
           ]
         },
@@ -3452,7 +4205,8 @@
           "then": [
             {
               "type": "message",
-              "text": "This one's for the big light. Mine's fine."
+              "text": "This one's for the big light. Mine's fine.",
+              "voice": "audio/voice/amos_109.mp3"
             }
           ]
         }
@@ -3494,7 +4248,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My letter to the Board. A new paragraph about Haskell is writing itself, and it's the best thing I've written since March."
+              "text": "My letter to the Board. A new paragraph about Haskell is writing itself, and it's the best thing I've written since March.",
+              "voice": "audio/voice/amos_110.mp3"
             }
           ]
         },
@@ -3530,7 +4285,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "My letter to the Board. 'Sirs. The roof leaks onto my coat. The oil is padlocked. Your Inspector Haskell...' That's where I fell asleep. The ink dried on 'Haskell'."
+                          "text": "My letter to the Board. 'Sirs. The roof leaks onto my coat. The oil is padlocked. Your Inspector Haskell...' That's where I fell asleep. The ink dried on 'Haskell'.",
+                          "voice": "audio/voice/amos_111.mp3"
                         }
                       ]
                     },
@@ -3539,7 +4295,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things."
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
                         }
                       ]
                     }
@@ -3550,7 +4307,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "My letter to the Board. 'Sirs. The roof leaks onto my coat. The oil is padlocked. Your Inspector Haskell...' That's where I fell asleep. The ink dried on 'Haskell'."
+                  "text": "My letter to the Board. 'Sirs. The roof leaks onto my coat. The oil is padlocked. Your Inspector Haskell...' That's where I fell asleep. The ink dried on 'Haskell'.",
+                  "voice": "audio/voice/amos_111.mp3"
                 }
               ]
             }
@@ -3562,7 +4320,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll finish it in the morning. If there's a morning worth reporting."
+              "text": "I'll finish it in the morning. If there's a morning worth reporting.",
+              "voice": "audio/voice/amos_112.mp3"
             }
           ]
         },
@@ -3573,7 +4332,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll put them in the letter. 'Item: one box of matches, drowned by your roof.'"
+              "text": "I'll put them in the letter. 'Item: one box of matches, drowned by your roof.'",
+              "voice": "audio/voice/amos_113.mp3"
             }
           ]
         },
@@ -3584,7 +4344,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Burn the letter? Tempting. Then the Board would never know what I think of Haskell."
+              "text": "Burn the letter? Tempting. Then the Board would never know what I think of Haskell.",
+              "voice": "audio/voice/amos_114.mp3"
             }
           ]
         },
@@ -3595,7 +4356,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The letter's fine. It's Haskell that wants trimming."
+              "text": "The letter's fine. It's Haskell that wants trimming.",
+              "voice": "audio/voice/amos_115.mp3"
             }
           ]
         }
@@ -3638,7 +4400,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My supper. A kippered herring, cold. Commodore has been watching it since six o'clock."
+              "text": "My supper. A kippered herring, cold. Commodore has been watching it since six o'clock.",
+              "voice": "audio/voice/amos_116.mp3"
             }
           ]
         },
@@ -3648,7 +4411,8 @@
           "then": [
             {
               "type": "message",
-              "text": "An empty plate and a smell of herring. Commodore's two favorite things."
+              "text": "An empty plate and a smell of herring. Commodore's two favorite things.",
+              "voice": "audio/voice/amos_117.mp3"
             }
           ]
         },
@@ -3677,7 +4441,8 @@
             },
             {
               "type": "message",
-              "text": "I take the kipper. Supper can wait. The ship can't."
+              "text": "I take the kipper. Supper can wait. The ship can't.",
+              "voice": "audio/voice/amos_118.mp3"
             }
           ]
         },
@@ -3687,7 +4452,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing left on it but the smell."
+              "text": "Nothing left on it but the smell.",
+              "voice": "audio/voice/amos_119.mp3"
             }
           ]
         },
@@ -3698,7 +4464,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'll not fillet a kipper with wick scissors."
+              "text": "I'll not fillet a kipper with wick scissors.",
+              "voice": "audio/voice/amos_120.mp3"
             }
           ]
         },
@@ -3709,7 +4476,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It was there before. He's not fooled by that twice."
+              "text": "It was there before. He's not fooled by that twice.",
+              "voice": "audio/voice/amos_121.mp3"
             }
           ]
         }
@@ -3746,7 +4514,8 @@
           "then": [
             {
               "type": "message",
-              "text": "'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers. No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'"
+              "text": "'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers. No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'",
+              "voice": "audio/voice/amos_122.mp3"
             },
             {
               "type": "set_flag",
@@ -3766,7 +4535,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He nailed it up himself. It's the only nail in this house he's ever driven."
+              "text": "He nailed it up himself. It's the only nail in this house he's ever driven.",
+              "voice": "audio/voice/amos_123.mp3"
             }
           ]
         },
@@ -3803,7 +4573,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "Burning Haskell's notice would be the happiest minute of my year. Later."
+                          "text": "Burning Haskell's notice would be the happiest minute of my year. Later.",
+                          "voice": "audio/voice/amos_124.mp3"
                         }
                       ]
                     },
@@ -3812,7 +4583,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things."
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
                         }
                       ]
                     }
@@ -3823,7 +4595,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Burning Haskell's notice would be the happiest minute of my year. Later."
+                  "text": "Burning Haskell's notice would be the happiest minute of my year. Later.",
+                  "voice": "audio/voice/amos_124.mp3"
                 }
               ]
             }
@@ -3836,7 +4609,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cut his notice down? It would only come back, in triplicate."
+              "text": "Cut his notice down? It would only come back, in triplicate.",
+              "voice": "audio/voice/amos_125.mp3"
             }
           ]
         },
@@ -3847,7 +4621,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'd like to show it to him. He's in Portland, asleep, with a fire going."
+              "text": "I'd like to show it to him. He's in Portland, asleep, with a fire going.",
+              "voice": "audio/voice/amos_126.mp3"
             }
           ]
         }
@@ -3910,7 +4685,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and the Board's green Instructions, never opened."
+                          "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and the Board's green Instructions, never opened.",
+                          "voice": "audio/voice/amos_127.mp3"
                         }
                       ]
                     },
@@ -3919,7 +4695,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things."
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
                         }
                       ]
                     }
@@ -3930,7 +4707,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and the Board's green Instructions, never opened."
+                  "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and the Board's green Instructions, never opened.",
+                  "voice": "audio/voice/amos_127.mp3"
                 }
               ]
             }
@@ -3942,7 +4720,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing up there is going to fill a lamp."
+              "text": "Nothing up there is going to fill a lamp.",
+              "voice": "audio/voice/amos_128.mp3"
             }
           ]
         }
@@ -3984,7 +4763,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Instructions to Light-Keepers, the Board's own book, green as a seasick passenger."
+              "text": "Instructions to Light-Keepers, the Board's own book, green as a seasick passenger.",
+              "voice": "audio/voice/amos_129.mp3"
             }
           ]
         },
@@ -3994,7 +4774,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board never cut the pages, so nobody's read it. One fold near the front has been pasted shut."
+              "text": "Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board never cut the pages, so nobody's read it. One fold near the front has been pasted shut.",
+              "voice": "audio/voice/amos_130.mp3"
             }
           ]
         },
@@ -4004,7 +4785,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's read it, me included. But near the front one fold has been slit and pasted shut again, over something flat and hard. I'd want a blade to open it clean."
+              "text": "I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's read it, me included. But near the front one fold has been slit and pasted shut again, over something flat and hard. I'd want a blade to open it clean.",
+              "voice": "audio/voice/amos_131.mp3"
             }
           ]
         },
@@ -4047,7 +4829,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut again. Fifteen is about fire; that one's on the butt."
+              "text": "I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut again. Fifteen is about fire; that one's on the butt.",
+              "voice": "audio/voice/amos_132.mp3"
             }
           ]
         },
@@ -4058,7 +4841,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Burn the Board's own book? Page fifteen would have something to say about that."
+              "text": "Burn the Board's own book? Page fifteen would have something to say about that.",
+              "voice": "audio/voice/amos_133.mp3"
             }
           ]
         },
@@ -4069,7 +4853,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's been in there long enough."
+              "text": "It's been in there long enough.",
+              "voice": "audio/voice/amos_134.mp3"
             }
           ]
         },
@@ -4080,7 +4865,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The pages would smell of herring till Easter."
+              "text": "The pages would smell of herring till Easter.",
+              "voice": "audio/voice/amos_135.mp3"
             }
           ]
         }
@@ -4116,7 +4902,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My wick scissors, where I put them down at supper. Sharp enough to part a hair, or a page."
+              "text": "My wick scissors, where I put them down at supper. Sharp enough to part a hair, or a page.",
+              "voice": "audio/voice/amos_136.mp3"
             }
           ]
         },
@@ -4139,7 +4926,8 @@
             },
             {
               "type": "message",
-              "text": "The wick scissors. The lamp up top will want them, and so might a book."
+              "text": "The wick scissors. The lamp up top will want them, and so might a book.",
+              "voice": "audio/voice/amos_137.mp3"
             }
           ]
         }
@@ -4191,7 +4979,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The wick box. New wicks in there, a hundred of them. And on top, Commodore."
+              "text": "The wick box. New wicks in there, a hundred of them. And on top, Commodore.",
+              "voice": "audio/voice/amos_138.mp3"
             }
           ]
         },
@@ -4201,7 +4990,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The wick box, free of cats for the first time since September."
+              "text": "The wick box, free of cats for the first time since September.",
+              "voice": "audio/voice/amos_139.mp3"
             }
           ]
         },
@@ -4217,7 +5007,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not while he's on it. He'd take my thumb for the trouble."
+              "text": "Not while he's on it. He'd take my thumb for the trouble.",
+              "voice": "audio/voice/amos_140.mp3"
             }
           ]
         },
@@ -4233,7 +5024,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not with a whole tom on the lid."
+              "text": "Not with a whole tom on the lid.",
+              "voice": "audio/voice/amos_141.mp3"
             }
           ]
         },
@@ -4253,13 +5045,20 @@
           "then": [
             {
               "type": "play_pose",
-              "object": "kneel_box",
-              "seconds": 1.4,
-              "then": [
+              "steps": [
                 {
-                  "type": "add_item",
-                  "item": "lamp_wick"
-                },
+                  "object": "kneel_box",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "lamp_wick"
+                    }
+                  ],
+                  "at_frame": 2
+                }
+              ],
+              "then": [
                 {
                   "type": "add_score",
                   "id": "wick",
@@ -4267,7 +5066,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "A new wick, still warm from the cat. Fair trade for a kipper."
+                  "text": "A new wick, still warm from the cat. Fair trade for a kipper.",
+                  "voice": "audio/voice/amos_142.mp3"
                 }
               ]
             }
@@ -4279,7 +5079,8 @@
           "then": [
             {
               "type": "message",
-              "text": "One wick will do. The Board counts them."
+              "text": "One wick will do. The Board counts them.",
+              "voice": "audio/voice/amos_143.mp3"
             }
           ]
         },
@@ -4290,7 +5091,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The wicks are dry. I'd like them to stay that way."
+              "text": "The wicks are dry. I'd like them to stay that way.",
+              "voice": "audio/voice/amos_144.mp3"
             }
           ]
         },
@@ -4301,7 +5103,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The wicks are for up top. Lit down here they're just a fire."
+              "text": "The wicks are for up top. Lit down here they're just a fire.",
+              "voice": "audio/voice/amos_145.mp3"
             }
           ]
         },
@@ -4312,7 +5115,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The new ones come trimmed from the works. The Board saw to that much."
+              "text": "The new ones come trimmed from the works. The Board saw to that much.",
+              "voice": "audio/voice/amos_146.mp3"
             }
           ]
         },
@@ -4323,7 +5127,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The wick box has no lock. Commodore is the lock."
+              "text": "The wick box has no lock. Commodore is the lock.",
+              "voice": "audio/voice/amos_147.mp3"
             }
           ]
         },
@@ -4334,7 +5139,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Bait the box? He's already on it, and he's not getting up for a smell."
+              "text": "Bait the box? He's already on it, and he's not getting up for a smell.",
+              "voice": "audio/voice/amos_148.mp3"
             }
           ]
         },
@@ -4345,14 +5151,15 @@
           "then": [
             {
               "type": "message",
-              "text": "One's enough. Back in the box it lights nothing."
+              "text": "One's enough. Back in the box it lights nothing.",
+              "voice": "audio/voice/amos_149.mp3"
             }
           ]
         }
       ],
       "walk_to": {
         "x": 516,
-        "y": 641,
+        "y": 636,
         "facing": "right"
       }
     },
@@ -4361,8 +5168,8 @@
       "name": "Commodore",
       "description": "Commodore, the cat.",
       "position": {
-        "x": 634,
-        "y": 461
+        "x": 638,
+        "y": 480
       },
       "size": {
         "width": 86,
@@ -4381,7 +5188,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is. The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me."
+              "text": "Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is. The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me.",
+              "voice": "audio/voice/amos_150.mp3"
             }
           ]
         },
@@ -4421,7 +5229,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "'Commodore. Shift.' One ear moves. The rest of him declines."
+                          "text": "'Commodore. Shift.' One ear moves. The rest of him declines.",
+                          "voice": "audio/voice/amos_151.mp3"
                         }
                       ]
                     },
@@ -4430,7 +5239,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things."
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
                         }
                       ]
                     }
@@ -4441,7 +5251,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "'Commodore. Shift.' One ear moves. The rest of him declines."
+                  "text": "'Commodore. Shift.' One ear moves. The rest of him declines.",
+                  "voice": "audio/voice/amos_151.mp3"
                 }
               ]
             }
@@ -4457,7 +5268,8 @@
             },
             {
               "type": "message",
-              "text": "He growls before my hand gets there. I need both thumbs to light a lamp."
+              "text": "He growls before my hand gets there. I need both thumbs to light a lamp.",
+              "voice": "audio/voice/amos_152.mp3"
             }
           ]
         },
@@ -4471,7 +5283,8 @@
             },
             {
               "type": "message",
-              "text": "I put a hand under him to shift him. He becomes heavier. He can do that."
+              "text": "I put a hand under him to shift him. He becomes heavier. He can do that.",
+              "voice": "audio/voice/amos_153.mp3"
             }
           ]
         },
@@ -4482,7 +5295,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat."
+              "text": "He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.",
+              "voice": "audio/voice/amos_154.mp3"
             }
           ]
         },
@@ -4493,7 +5307,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I'm desperate, not foolish."
+              "text": "I'm desperate, not foolish.",
+              "voice": "audio/voice/amos_155.mp3"
             }
           ]
         },
@@ -4504,7 +5319,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He doesn't dry things. He doesn't do things."
+              "text": "He doesn't dry things. He doesn't do things.",
+              "voice": "audio/voice/amos_156.mp3"
             }
           ]
         },
@@ -4515,7 +5331,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Singe the cat? He'd never let me forget it, and he has a long memory."
+              "text": "Singe the cat? He'd never let me forget it, and he has a long memory.",
+              "voice": "audio/voice/amos_157.mp3"
             }
           ]
         },
@@ -4526,7 +5343,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Commodore has never once been unlocked."
+              "text": "Commodore has never once been unlocked.",
+              "voice": "audio/voice/amos_158.mp3"
             }
           ]
         },
@@ -4537,7 +5355,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He's had my supper. He's not having the lamp oil."
+              "text": "He's had my supper. He's not having the lamp oil.",
+              "voice": "audio/voice/amos_159.mp3"
             }
           ]
         },
@@ -4548,14 +5367,15 @@
           "then": [
             {
               "type": "message",
-              "text": "He's done his part. He kept it warm."
+              "text": "He's done his part. He kept it warm.",
+              "voice": "audio/voice/amos_160.mp3"
             }
           ]
         }
       ],
       "walk_to": {
         "x": 516,
-        "y": 641,
+        "y": 636,
         "facing": "right"
       },
       "sprite": {
@@ -4608,7 +5428,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The oil butt. Forty gallons of kerosene, and Regulation Fifteen stenciled on the staves: no naked flame within six feet. For once Haskell and I agree."
+              "text": "The oil butt. Forty gallons of kerosene, and Regulation Fifteen stenciled on the staves: no naked flame within six feet. For once Haskell and I agree.",
+              "voice": "audio/voice/amos_161.mp3"
             }
           ]
         },
@@ -4618,7 +5439,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Full, by the sound of it. Getting it out is Haskell's department."
+              "text": "Full, by the sound of it. Getting it out is Haskell's department.",
+              "voice": "audio/voice/amos_162.mp3"
             }
           ]
         },
@@ -4628,7 +5450,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Forty gallons of kerosene doesn't shift for anyone, me included."
+              "text": "Forty gallons of kerosene doesn't shift for anyone, me included.",
+              "voice": "audio/voice/amos_163.mp3"
             }
           ]
         },
@@ -4650,7 +5473,8 @@
             },
             {
               "type": "message",
-              "text": "I have the match half out of the box before I remember. Six feet, Amos. It's stenciled right there on the butt. The match is for the lamp, up top."
+              "text": "I have the match half out of the box before I remember. Six feet, Amos. It's stenciled right there on the butt. The match is for the lamp, up top.",
+              "voice": "audio/voice/amos_164.mp3"
             }
           ]
         },
@@ -4697,7 +5521,8 @@
                   "type": "game_over",
                   "result": "lose",
                   "title": "Regulation Fifteen",
-                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right."
+                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
+                  "voice": "audio/voice/death_regulation_fifteen.mp3"
                 }
               ]
             }
@@ -4710,7 +5535,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wet matches next to forty gallons of kerosene. Two good reasons not to."
+              "text": "Wet matches next to forty gallons of kerosene. Two good reasons not to.",
+              "voice": "audio/voice/amos_165.mp3"
             }
           ]
         },
@@ -4721,7 +5547,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The padlock's on the tap, down at the front."
+              "text": "The padlock's on the tap, down at the front.",
+              "voice": "audio/voice/amos_166.mp3"
             }
           ]
         },
@@ -4732,7 +5559,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It fills at the tap, not through the bung."
+              "text": "It fills at the tap, not through the bung.",
+              "voice": "audio/voice/amos_167.mp3"
             }
           ]
         },
@@ -4743,7 +5571,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's full. The butt can keep the rest."
+              "text": "It's full. The butt can keep the rest.",
+              "voice": "audio/voice/amos_168.mp3"
             }
           ]
         },
@@ -4754,7 +5583,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Kipper in kerosene. Commodore would never forgive me."
+              "text": "Kipper in kerosene. Commodore would never forgive me.",
+              "voice": "audio/voice/amos_169.mp3"
             }
           ]
         },
@@ -4765,14 +5595,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Soak it now and I'll leave a trail of kerosene the whole way up."
+              "text": "Soak it now and I'll leave a trail of kerosene the whole way up.",
+              "voice": "audio/voice/amos_170.mp3"
             }
           ]
         }
       ],
       "walk_to": {
         "x": 605,
-        "y": 638,
+        "y": 631,
         "facing": "right"
       }
     },
@@ -4807,7 +5638,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The tap, with Haskell's padlock through the handle. Board property, Board padlock."
+              "text": "The tap, with Haskell's padlock through the handle. Board property, Board padlock.",
+              "voice": "audio/voice/amos_171.mp3"
             }
           ]
         },
@@ -4817,7 +5649,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The tap, unlocked. The padlock hangs open on its hasp."
+              "text": "The tap, unlocked. The padlock hangs open on its hasp.",
+              "voice": "audio/voice/amos_172.mp3"
             }
           ]
         },
@@ -4833,7 +5666,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Padlocked. Haskell's padlock, Haskell's key, Haskell's lighthouse, apparently."
+              "text": "Padlocked. Haskell's padlock, Haskell's key, Haskell's lighthouse, apparently.",
+              "voice": "audio/voice/amos_173.mp3"
             }
           ]
         },
@@ -4843,7 +5677,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Kerosene all over the floor won't light anything. It wants the can under it."
+              "text": "Kerosene all over the floor won't light anything. It wants the can under it.",
+              "voice": "audio/voice/amos_174.mp3"
             }
           ]
         },
@@ -4869,24 +5704,32 @@
             },
             {
               "type": "play_pose",
-              "object": "kneel_tap",
-              "seconds": 1.2,
+              "steps": [
+                {
+                  "object": "kneel_tap",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/padlock.mp3"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "padlock_prop"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "padlock_open_prop"
+                    }
+                  ],
+                  "at_frame": 2
+                }
+              ],
               "then": [
                 {
-                  "type": "play_sound",
-                  "sound": "audio/padlock.mp3"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "padlock_prop"
-                },
-                {
-                  "type": "show_object",
-                  "object": "padlock_open_prop"
-                },
-                {
                   "type": "message",
-                  "text": "The key turns. The padlock drops open. Haskell would be appalled."
+                  "text": "The key turns. The padlock drops open. Haskell would be appalled.",
+                  "voice": "audio/voice/amos_175.mp3"
                 }
               ]
             }
@@ -4905,7 +5748,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Padlocked. The can stays as empty as the lamp."
+              "text": "Padlocked. The can stays as empty as the lamp.",
+              "voice": "audio/voice/amos_176.mp3"
             }
           ]
         },
@@ -4927,7 +5771,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "kneel_tap",
+                  "object": "kneel_fill",
                   "seconds": 2.0,
                   "sound": "audio/pour.mp3"
                 }
@@ -4939,7 +5783,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "A full can. Enough to burn till sunrise."
+                  "text": "A full can. Enough to burn till sunrise.",
+                  "voice": "audio/voice/amos_177.mp3"
                 }
               ]
             }
@@ -4952,7 +5797,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's full. Any more and I'd be carrying it in my boots."
+              "text": "It's full. Any more and I'd be carrying it in my boots.",
+              "voice": "audio/voice/amos_178.mp3"
             }
           ]
         },
@@ -4974,7 +5820,8 @@
             },
             {
               "type": "message",
-              "text": "I have the match half out of the box before I remember. Six feet, Amos. It's stenciled right there on the butt. The match is for the lamp, up top."
+              "text": "I have the match half out of the box before I remember. Six feet, Amos. It's stenciled right there on the butt. The match is for the lamp, up top.",
+              "voice": "audio/voice/amos_164.mp3"
             }
           ]
         },
@@ -5021,7 +5868,8 @@
                   "type": "game_over",
                   "result": "lose",
                   "title": "Regulation Fifteen",
-                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right."
+                  "reason": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right.",
+                  "voice": "audio/voice/death_regulation_fifteen.mp3"
                 }
               ]
             }
@@ -5034,7 +5882,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wet matches next to forty gallons of kerosene. Two good reasons not to."
+              "text": "Wet matches next to forty gallons of kerosene. Two good reasons not to.",
+              "voice": "audio/voice/amos_165.mp3"
             }
           ]
         },
@@ -5045,7 +5894,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Scissors against Haskell's padlock. The padlock wins."
+              "text": "Scissors against Haskell's padlock. The padlock wins.",
+              "voice": "audio/voice/amos_179.mp3"
             }
           ]
         },
@@ -5056,7 +5906,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Kipper in kerosene. Commodore would never forgive me."
+              "text": "Kipper in kerosene. Commodore would never forgive me.",
+              "voice": "audio/voice/amos_169.mp3"
             }
           ]
         },
@@ -5067,14 +5918,15 @@
           "then": [
             {
               "type": "message",
-              "text": "Soak it now and I'll drip kerosene up every step. It goes in dry."
+              "text": "Soak it now and I'll drip kerosene up every step. It goes in dry.",
+              "voice": "audio/voice/amos_180.mp3"
             }
           ]
         }
       ],
       "walk_to": {
         "x": 605,
-        "y": 638,
+        "y": 631,
         "facing": "right"
       },
       "look_range": 150
@@ -5104,7 +5956,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Ninety-one iron steps up to the lamp. I've counted them every night for nineteen years. Some nights they count back."
+              "text": "Ninety-one iron steps up to the lamp. I've counted them every night for nineteen years. Some nights they count back.",
+              "voice": "audio/voice/amos_181.mp3"
             }
           ]
         },
@@ -5141,7 +5994,7 @@
                       "type": "set_view",
                       "view": "watch_room",
                       "at": {
-                        "x": 560,
+                        "x": 480,
                         "y": 652
                       },
                       "walk_in": false
@@ -5167,7 +6020,8 @@
                         },
                         {
                           "type": "message",
-                          "text": "The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon."
+                          "text": "The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.",
+                          "voice": "audio/voice/amos_182.mp3"
                         }
                       ]
                     }
@@ -5183,7 +6037,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cold iron. It'll be colder at the top."
+              "text": "Cold iron. It'll be colder at the top.",
+              "voice": "audio/voice/amos_183.mp3"
             }
           ]
         },
@@ -5194,7 +6049,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not down here. The match is for the lamp."
+              "text": "Not down here. The match is for the lamp.",
+              "voice": "audio/voice/amos_184.mp3"
             }
           ]
         },
@@ -5205,7 +6061,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wet at the bottom, wet at the top. The stairs don't dry anything."
+              "text": "Wet at the bottom, wet at the top. The stairs don't dry anything.",
+              "voice": "audio/voice/amos_185.mp3"
             }
           ]
         },
@@ -5216,7 +6073,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The tower's never had a lock. Nobody's ever wanted in."
+              "text": "The tower's never had a lock. Nobody's ever wanted in.",
+              "voice": "audio/voice/amos_186.mp3"
             }
           ]
         },
@@ -5227,7 +6085,8 @@
           "then": [
             {
               "type": "message",
-              "text": "An empty can up those stairs is just exercise."
+              "text": "An empty can up those stairs is just exercise.",
+              "voice": "audio/voice/amos_187.mp3"
             }
           ]
         },
@@ -5238,7 +6097,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Up there is where it goes. Into the lamp's font."
+              "text": "Up there is where it goes. Into the lamp's font.",
+              "voice": "audio/voice/amos_188.mp3"
             }
           ]
         },
@@ -5249,7 +6109,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He'd follow it up. I'd rather he followed it to his dish."
+              "text": "He'd follow it up. I'd rather he followed it to his dish.",
+              "voice": "audio/voice/amos_189.mp3"
             }
           ]
         },
@@ -5260,7 +6121,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Up there is where it goes, in the burner."
+              "text": "Up there is where it goes, in the burner.",
+              "voice": "audio/voice/amos_190.mp3"
             }
           ]
         }
@@ -5487,8 +6349,8 @@
       "name": "Commodore jumping down",
       "description": "Commodore jumping down.",
       "position": {
-        "x": 634,
-        "y": 461
+        "x": 638,
+        "y": 480
       },
       "size": {
         "width": 10,
@@ -5517,7 +6379,7 @@
       "description": "Amos kneeling.",
       "position": {
         "x": 403,
-        "y": 643
+        "y": 636
       },
       "size": {
         "width": 10,
@@ -5528,10 +6390,10 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/keeper_reach_low_l.png",
+        "file": "sprites/keeper_kneel_dish_l.png",
         "frame_width": 102,
         "frame_height": 105,
-        "columns": 2,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
@@ -5547,7 +6409,7 @@
       "description": "Amos kneeling.",
       "position": {
         "x": 605,
-        "y": 638
+        "y": 631
       },
       "size": {
         "width": 10,
@@ -5558,10 +6420,40 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/keeper_reach_low_r.png",
+        "file": "sprites/keeper_kneel_tap_r.png",
         "frame_width": 102,
         "frame_height": 105,
-        "columns": 2,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "kneel_fill",
+      "name": "Amos kneeling",
+      "description": "Amos kneeling.",
+      "position": {
+        "x": 605,
+        "y": 631
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/keeper_kneel_fill_r.png",
+        "frame_width": 102,
+        "frame_height": 105,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
@@ -5577,7 +6469,7 @@
       "description": "Amos kneeling.",
       "position": {
         "x": 516,
-        "y": 641
+        "y": 636
       },
       "size": {
         "width": 10,
@@ -5588,15 +6480,111 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/keeper_reach_high_r.png",
+        "file": "sprites/keeper_kneel_box_r.png",
         "frame_width": 89,
         "frame_height": 105,
-        "columns": 2,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
         "loop": false,
         "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "chair",
+      "name": "Chair",
+      "description": "Chair.",
+      "position": {
+        "x": 361,
+        "y": 576
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/keeper_doze.png",
+        "frame_width": 75,
+        "frame_height": 90,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          2
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "doze_asleep",
+      "name": "Amos asleep at the table",
+      "description": "Amos asleep at the table.",
+      "position": {
+        "x": 361,
+        "y": 576
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/keeper_doze.png",
+        "frame_width": 75,
+        "frame_height": 90,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          0
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "doze_woken",
+      "name": "Amos waking at the table",
+      "description": "Amos waking at the table.",
+      "position": {
+        "x": 361,
+        "y": 576
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/keeper_doze.png",
+        "frame_width": 75,
+        "frame_height": 90,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          1
+        ]
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5626,7 +6614,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's where the matches got their soaking."
+              "text": "My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's where the matches got their soaking.",
+              "voice": "audio/voice/amos_191.mp3"
             }
           ]
         },
@@ -5636,7 +6625,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing on it. Everything that hangs there ends up wet."
+              "text": "Nothing on it. Everything that hangs there ends up wet.",
+              "voice": "audio/voice/amos_192.mp3"
             }
           ]
         },
@@ -5647,7 +6637,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Back under the leak? That's how they got this way."
+              "text": "Back under the leak? That's how they got this way.",
+              "voice": "audio/voice/amos_193.mp3"
             }
           ]
         }
@@ -5690,7 +6681,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Still steaming. Wet matches only crumble when you strike them."
+              "text": "Still steaming. Wet matches only crumble when you strike them.",
+              "voice": "audio/voice/amos_194.mp3"
             }
           ]
         },
@@ -5700,7 +6692,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Dry. The box is warm, the heads are hard."
+              "text": "Dry. The box is warm, the heads are hard.",
+              "voice": "audio/voice/amos_195.mp3"
             }
           ]
         },
@@ -5716,7 +6709,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not yet. They're still damp, and a damp match just smears."
+              "text": "Not yet. They're still damp, and a damp match just smears.",
+              "voice": "audio/voice/amos_196.mp3"
             }
           ]
         },
@@ -5748,7 +6742,8 @@
             },
             {
               "type": "message",
-              "text": "Dry matches. One strike's all I'll need, and I've got a dozen."
+              "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
+              "voice": "audio/voice/amos_073.mp3"
             }
           ]
         }
@@ -5791,7 +6786,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Lit. The lens takes that little flame and throws it twenty miles. She's seen it."
+              "text": "Lit. The lens takes that little flame and throws it twenty miles. She's seen it.",
+              "voice": "audio/voice/amos_197.mp3"
             }
           ]
         },
@@ -5812,7 +6808,8 @@
           "then": [
             {
               "type": "message",
-              "text": "New wick, trimmed square, the font full to the brim. All it wants now is a dry match."
+              "text": "New wick, trimmed square, the font full to the brim. All it wants now is a dry match.",
+              "voice": "audio/voice/amos_198.mp3"
             }
           ]
         },
@@ -5833,7 +6830,8 @@
           "then": [
             {
               "type": "message",
-              "text": "New wick in the burner. The font is still dry: it wants oil before it'll burn."
+              "text": "New wick in the burner. The font is still dry: it wants oil before it'll burn.",
+              "voice": "audio/voice/amos_199.mp3"
             }
           ]
         },
@@ -5859,7 +6857,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Oil in the font, and a trimmed, empty burner. It wants a new wick."
+              "text": "Oil in the font, and a trimmed, empty burner. It wants a new wick.",
+              "voice": "audio/voice/amos_200.mp3"
             }
           ]
         },
@@ -5880,7 +6879,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The burnt stub's trimmed out. Now a new wick goes in, and oil in the font."
+              "text": "The burnt stub's trimmed out. Now a new wick goes in, and oil in the font.",
+              "voice": "audio/voice/amos_201.mp3"
             }
           ]
         },
@@ -5895,7 +6895,8 @@
             },
             {
               "type": "message",
-              "text": "The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late."
+              "text": "The lamp. Burned down to a black stub, and the font dry as a biscuit. The log will tell me what the Board thinks I do about that.",
+              "voice": "audio/voice/amos_202.mp3"
             }
           ]
         },
@@ -5926,7 +6927,8 @@
             },
             {
               "type": "message",
-              "text": "Snip, snip. The burnt stub comes away black and crumbling. A clean burner now, waiting for a wick."
+              "text": "Snip, snip. The burnt stub comes away black and crumbling. A clean burner now, waiting for a wick.",
+              "voice": "audio/voice/amos_203.mp3"
             }
           ]
         },
@@ -5937,7 +6939,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's trimmed. Any more and I'll be trimming the burner."
+              "text": "It's trimmed. Any more and I'll be trimming the burner.",
+              "voice": "audio/voice/amos_204.mp3"
             }
           ]
         },
@@ -5954,7 +6957,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not over that burnt stub. It wants trimming out first. The scissors, then the wick."
+              "text": "Not over that burnt stub. It wants trimming out first. The scissors, then the wick.",
+              "voice": "audio/voice/amos_205.mp3"
             }
           ]
         },
@@ -5979,7 +6983,8 @@
             },
             {
               "type": "message",
-              "text": "I feed the new wick up through the burner and square it off. Cat-warm, and dry."
+              "text": "I feed the new wick up through the burner and square it off. Cat-warm, and dry.",
+              "voice": "audio/voice/amos_206.mp3"
             }
           ]
         },
@@ -6015,7 +7020,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "The font takes the whole can and asks for nothing more."
+                  "text": "The font takes the whole can and asks for nothing more.",
+                  "voice": "audio/voice/amos_207.mp3"
                 }
               ]
             }
@@ -6028,7 +7034,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Empty. The oil's down in the butt, behind Haskell's padlock."
+              "text": "Empty. The oil's down in the butt, behind Haskell's padlock.",
+              "voice": "audio/voice/amos_208.mp3"
             }
           ]
         },
@@ -6039,7 +7046,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wet matches. They'd smear on the box and I'd be striking till Easter."
+              "text": "Wet matches. They'd smear on the box and I'd be striking till Easter.",
+              "voice": "audio/voice/amos_209.mp3"
             }
           ]
         },
@@ -6056,7 +7064,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Light a burnt stub? It'd smoke the lens black and go out."
+              "text": "Light a burnt stub? It'd smoke the lens black and go out.",
+              "voice": "audio/voice/amos_210.mp3"
             }
           ]
         },
@@ -6073,7 +7082,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A match to a bare burner lights nothing. It wants a wick."
+              "text": "A match to a bare burner lights nothing. It wants a wick.",
+              "voice": "audio/voice/amos_211.mp3"
             }
           ]
         },
@@ -6090,7 +7100,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A dry wick in a dry font burns half a minute and chars. Oil first."
+              "text": "A dry wick in a dry font burns half a minute and chars. Oil first.",
+              "voice": "audio/voice/amos_212.mp3"
             }
           ]
         },
@@ -6249,11 +7260,28 @@
                                   "when": [
                                     {
                                       "type": "flag_is",
-                                      "flag": "schooner_3",
+                                      "flag": "schooner_4",
                                       "value": "true"
                                     }
                                   ],
-                                  "text": "She came near enough that I heard her bell as she went about."
+                                  "text": "She'd been in the white water when the light found her. I'd heard her bell as she went about.",
+                                  "voice": "audio/voice/amos_288.mp3"
+                                },
+                                {
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "schooner_3",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "schooner_4",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "text": "She'd come near enough that I'd heard her bell as she went about.",
+                                  "voice": "audio/voice/amos_289.mp3"
                                 },
                                 {
                                   "when": [
@@ -6263,15 +7291,24 @@
                                       "value": "true"
                                     }
                                   ],
-                                  "text": "She never knew how near she came."
+                                  "text": "Her crew never knew how near they'd come.",
+                                  "voice": "audio/voice/amos_290.mp3"
                                 },
                                 {
-                                  "text": "I wrote my brother that night too, about the Mary Pell's cat and a schooner that turned. That letter I finished."
+                                  "text": "Commodore had been back on the wick box since midnight.",
+                                  "voice": "audio/voice/amos_291.mp3"
                                 },
                                 {
-                                  "text": "Commodore was back on the wick box by midnight."
+                                  "text": "I wrote my brother the next night, about the Mary Pell's cat and a schooner that turned. That one, I left nothing out.",
+                                  "voice": "audio/voice/amos_292.mp3"
+                                },
+                                {
+                                  "text": "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
+                                  "voice": "audio/voice/win_narr.mp3",
+                                  "narrator": true
                                 }
                               ],
+                              "voice_parts": true,
                               "voice": "audio/voice/win.mp3",
                               "sound": "audio/win.mp3"
                             }
@@ -6298,7 +7335,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The flame's doing the work now. I leave it be."
+              "text": "The flame's doing the work now. I leave it be.",
+              "voice": "audio/voice/amos_213.mp3"
             }
           ]
         },
@@ -6308,7 +7346,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cold brass. It's been cold for an hour, which is an hour too long."
+              "text": "Cold brass. It's been cold for an hour, which is an hour too long.",
+              "voice": "audio/voice/amos_214.mp3"
             }
           ]
         },
@@ -6318,7 +7357,8 @@
           "then": [
             {
               "type": "message",
-              "text": "'Come on, old girl.' Nineteen years I've said it. She's never once answered."
+              "text": "'Come on, old girl.' Nineteen years I've said it. She's never once answered.",
+              "voice": "audio/voice/amos_215.mp3"
             }
           ]
         },
@@ -6329,7 +7369,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Burn herring in the Board's lamp and the whole coast would smell it."
+              "text": "Burn herring in the Board's lamp and the whole coast would smell it.",
+              "voice": "audio/voice/amos_216.mp3"
             }
           ]
         }
@@ -6366,7 +7407,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My shelf up here: the log, open at tonight's page, and a rag for the glass."
+              "text": "My shelf up here: the log, open at tonight's page, and a rag for the glass.",
+              "voice": "audio/voice/amos_217.mp3"
             }
           ]
         },
@@ -6376,7 +7418,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The shelf's bolted to the wall. The things on it aren't."
+              "text": "The shelf's bolted to the wall. The things on it aren't.",
+              "voice": "audio/voice/amos_218.mp3"
             }
           ]
         }
@@ -6417,7 +7460,8 @@
             },
             {
               "type": "message",
-              "text": "The station log. Last entry in my own hand: 'Lamp trimmed, filled, lit, 4:40 pm. Wind NE, rising.' Every night the same four duties, in the Board's order: trim the old wick, fit a new, fill the font, light."
+              "text": "The station log. Last entry in my own hand: 'Lamp trimmed, filled, lit, 4:40 pm. Wind NE, rising.' Every night the same four duties, in the Board's order: trim the old wick, fit a new, fill the font, light.",
+              "voice": "audio/voice/amos_219.mp3"
             }
           ]
         },
@@ -6453,7 +7497,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "Nineteen years of the same four words a night. One night in '82 I wrote 'whale', and the Board wrote back to ask what sort."
+                          "text": "Nineteen years of the same four words a night. One night in '82 I wrote 'whale', and the Board wrote back to ask what sort.",
+                          "voice": "audio/voice/amos_220.mp3"
                         }
                       ]
                     },
@@ -6462,7 +7507,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things."
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
                         }
                       ]
                     }
@@ -6473,7 +7519,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Nineteen years of the same four words a night. One night in '82 I wrote 'whale', and the Board wrote back to ask what sort."
+                  "text": "Nineteen years of the same four words a night. One night in '82 I wrote 'whale', and the Board wrote back to ask what sort.",
+                  "voice": "audio/voice/amos_220.mp3"
                 }
               ]
             }
@@ -6486,7 +7533,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not the log. The Board would want to know who burned it, and I'd have to write it in."
+              "text": "Not the log. The Board would want to know who burned it, and I'd have to write it in.",
+              "voice": "audio/voice/amos_221.mp3"
             }
           ]
         },
@@ -6497,7 +7545,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cut a page from the log? The Board numbers them. They'd notice before they noticed the ship."
+              "text": "Cut a page from the log? The Board numbers them. They'd notice before they noticed the ship.",
+              "voice": "audio/voice/amos_222.mp3"
             }
           ]
         }
@@ -6560,7 +7609,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them down. Tonight that was my supper table."
+                          "text": "The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them down. Tonight that was my supper table.",
+                          "voice": "audio/voice/amos_223.mp3"
                         }
                       ]
                     },
@@ -6569,7 +7619,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things."
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
                         }
                       ]
                     }
@@ -6580,7 +7631,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them down. Tonight that was my supper table."
+                  "text": "The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them down. Tonight that was my supper table.",
+                  "voice": "audio/voice/amos_223.mp3"
                 }
               ]
             }
@@ -6592,7 +7644,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Nothing on it but Haskell's good intentions."
+              "text": "Nothing on it but Haskell's good intentions.",
+              "voice": "audio/voice/amos_224.mp3"
             }
           ]
         }
@@ -6635,7 +7688,25 @@
           "then": [
             {
               "type": "message",
-              "text": "The beam's on the water, sweeping. Out past the ledge she's going about, hard to port."
+              "text": "The beam's on the water, sweeping. Out past the ledge she's going about, hard to port.",
+              "voice": "audio/voice/amos_225.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "She's inside the white water, rolling her rail under. One more sea and she's on it.",
+              "voice": "audio/voice/amos_226.mp3"
             }
           ]
         },
@@ -6651,7 +7722,8 @@
           "then": [
             {
               "type": "message",
-              "text": "From up here I can see her whole: both masts, her sails, her lantern swinging. She's on the ledge's doorstep."
+              "text": "From up here I can see her whole: both masts, her sails, her lantern swinging. She's on the ledge's doorstep.",
+              "voice": "audio/voice/amos_227.mp3"
             }
           ]
         },
@@ -6667,7 +7739,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Her hull's plain from up here, rolling hard. She's holding course for a light that isn't lit."
+              "text": "Her hull's plain from up here, rolling hard. She's holding course for a light that isn't lit.",
+              "voice": "audio/voice/amos_228.mp3"
             }
           ]
         },
@@ -6683,7 +7756,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Her lantern's lower on the glass than it was. Nearer."
+              "text": "Her lantern's lower on the glass than it was. Nearer.",
+              "voice": "audio/voice/amos_229.mp3"
             }
           ]
         },
@@ -6693,7 +7767,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Out past the ledge, a schooner's lantern. From up here I can see what she can't: the white water on the ledge, right across her course."
+              "text": "Out past the ledge, a schooner's lantern. From up here I can see what she can't: the white water on the ledge, right across her course.",
+              "voice": "audio/voice/amos_230.mp3"
             }
           ]
         },
@@ -6703,7 +7778,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The glass is shaking in its frame. I'd rather it went on shaking than came in."
+              "text": "The glass is shaking in its frame. I'd rather it went on shaking than came in.",
+              "voice": "audio/voice/amos_231.mp3"
             }
           ]
         },
@@ -6714,7 +7790,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A match at the glass? She'd see a spark, if she were in the room."
+              "text": "A match at the glass? She'd see a spark, if she were in the room.",
+              "voice": "audio/voice/amos_232.mp3"
             }
           ]
         }
@@ -6751,7 +7828,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The gallery door, and the iron walkway round the lantern outside it. In fair weather I stand out there to clean the glass. Tonight the wind's leaning on the door from outside."
+              "text": "The gallery door, and the iron walkway round the lantern outside it. In fair weather I stand out there to clean the glass. Tonight the wind's leaning on the door from outside.",
+              "voice": "audio/voice/amos_233.mp3"
             }
           ]
         },
@@ -6793,7 +7871,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end."
+                  "text": "The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.",
+                  "voice": "audio/voice/amos_234.mp3"
                 }
               ]
             }
@@ -6805,7 +7884,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I put my shoulder to it and it gives a foot against the wind. Going out there means meaning it."
+              "text": "I put my shoulder to it and it gives a foot against the wind. Going out there means meaning it.",
+              "voice": "audio/voice/amos_235.mp3"
             }
           ]
         },
@@ -6815,7 +7895,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I could shout from the gallery. She'd hear the sea. The light's the only voice she'll hear."
+              "text": "I could shout from the gallery. She'd hear the sea. The light's the only voice she'll hear.",
+              "voice": "audio/voice/amos_236.mp3"
             }
           ]
         },
@@ -6826,7 +7907,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The gallery door has no lock. The wind's lock enough tonight."
+              "text": "The gallery door has no lock. The wind's lock enough tonight.",
+              "voice": "audio/voice/amos_237.mp3"
             }
           ]
         }
@@ -6862,7 +7944,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The hatch, and the stair going down to the stove's warm. The light comes up it orange."
+              "text": "The hatch, and the stair going down to the stove's warm. The light comes up it orange.",
+              "voice": "audio/voice/amos_238.mp3"
             }
           ]
         },
@@ -6897,8 +7980,8 @@
                       "type": "set_view",
                       "view": "watch_room",
                       "at": {
-                        "x": 600,
-                        "y": 651
+                        "x": 480,
+                        "y": 652
                       },
                       "walk_in": false
                     },
@@ -6918,7 +8001,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The rail's warm from the stove below. Everything up here is cold but that."
+              "text": "The rail's warm from the stove below. Everything up here is cold but that.",
+              "voice": "audio/voice/amos_239.mp3"
             }
           ]
         },
@@ -6929,7 +8013,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The stove's at the foot of the stair. That's where these want to go."
+              "text": "The stove's at the foot of the stair. That's where these want to go.",
+              "voice": "audio/voice/amos_240.mp3"
             }
           ]
         }
@@ -6964,6 +8049,28 @@
           "when": [
             {
               "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The white water's round her now, from halfway up. I can hear her bell over the gale.",
+              "voice": "audio/voice/amos_241.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
               "flag": "schooner_3",
               "value": "true"
             }
@@ -6971,7 +8078,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Her sails, from halfway up. Fore and main, both drawing, and the ledge right under her bow."
+              "text": "Her sails, from halfway up. Fore and main, both drawing, and the ledge right under her bow.",
+              "voice": "audio/voice/amos_242.mp3"
             }
           ]
         },
@@ -6987,7 +8095,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Her hull now, black on the white water. She's rolling, and holding course for a dark tower."
+              "text": "Her hull now, black on the white water. She's rolling, and holding course for a dark tower.",
+              "voice": "audio/voice/amos_243.mp3"
             }
           ]
         },
@@ -7003,7 +8112,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Her lantern's nearer than it was at the foot of the stair."
+              "text": "Her lantern's nearer than it was at the foot of the stair.",
+              "voice": "audio/voice/amos_244.mp3"
             }
           ]
         },
@@ -7013,7 +8123,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The watch window. A schooner's lantern out past the ledge, and every wave between us white."
+              "text": "The watch window. A schooner's lantern out past the ledge, and every wave between us white.",
+              "voice": "audio/voice/amos_245.mp3"
             }
           ]
         },
@@ -7023,7 +8134,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It doesn't open. It was built for watching, and tonight that's all it's good for."
+              "text": "It doesn't open. It was built for watching, and tonight that's all it's good for.",
+              "voice": "audio/voice/amos_246.mp3"
             }
           ]
         }
@@ -7060,7 +8172,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The watch desk. When fog comes in I stand here and wind the horn and write the hours. Tonight there's no fog, only weather, and the horn's no use to a ship that can't see a light."
+              "text": "The watch desk. When fog comes in I stand here and wind the horn and write the hours. Tonight there's no fog, only weather, and the horn's no use to a ship that can't see a light.",
+              "voice": "audio/voice/amos_247.mp3"
             }
           ]
         },
@@ -7096,7 +8209,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "The fog book. 'June 3rd, fog, eleven hours. Wound the horn two hundred and twelve times.' My shoulder remembers June."
+                          "text": "The fog book. 'June 3rd, fog, eleven hours. Wound the horn two hundred and twelve times.' My shoulder remembers June.",
+                          "voice": "audio/voice/amos_248.mp3"
                         }
                       ]
                     },
@@ -7105,7 +8219,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things."
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
                         }
                       ]
                     }
@@ -7116,7 +8231,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "The fog book. 'June 3rd, fog, eleven hours. Wound the horn two hundred and twelve times.' My shoulder remembers June."
+                  "text": "The fog book. 'June 3rd, fog, eleven hours. Wound the horn two hundred and twelve times.' My shoulder remembers June.",
+                  "voice": "audio/voice/amos_248.mp3"
                 }
               ]
             }
@@ -7128,7 +8244,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's screwed to the floor. Haskell's idea: a keeper might move it somewhere useful."
+              "text": "It's screwed to the floor. Haskell's idea: a keeper might move it somewhere useful.",
+              "voice": "audio/voice/amos_249.mp3"
             }
           ]
         }
@@ -7165,7 +8282,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The glass. Twenty-eight and a half and still falling. It fell all afternoon, and I lit the lamp early for it. Then it burned out early too."
+              "text": "The glass. Twenty-eight and a half and still falling. It fell all afternoon, and I lit the lamp early for it. Then it burned out early too.",
+              "voice": "audio/voice/amos_250.mp3"
             }
           ]
         },
@@ -7201,7 +8319,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "I tap the glass. The needle drops another hair, as if I'd asked it to. Thank you, glass."
+                          "text": "I tap the glass. The needle drops another hair, as if I'd asked it to. Thank you, glass.",
+                          "voice": "audio/voice/amos_251.mp3"
                         }
                       ]
                     },
@@ -7210,7 +8329,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things."
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
                         }
                       ]
                     }
@@ -7221,7 +8341,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "I tap the glass. The needle drops another hair, as if I'd asked it to. Thank you, glass."
+                  "text": "I tap the glass. The needle drops another hair, as if I'd asked it to. Thank you, glass.",
+                  "voice": "audio/voice/amos_251.mp3"
                 }
               ]
             }
@@ -7260,7 +8381,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Spare chimneys for the lamp, packed in straw. The Board sends a dozen a year and the gale breaks eleven."
+              "text": "Spare chimneys for the lamp, packed in straw. The Board sends a dozen a year and the gale breaks eleven. And a moth batting at them, brother to the one in the oil can, after a light that isn't lit.",
+              "voice": "audio/voice/amos_252.mp3"
             }
           ]
         },
@@ -7270,7 +8392,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The lamp's chimney is whole. These stay in their straw."
+              "text": "The lamp's chimney is whole. These stay in their straw.",
+              "voice": "audio/voice/amos_253.mp3"
             }
           ]
         },
@@ -7280,7 +8403,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A crate of glass on an iron floor. I'll leave it where it's never broken anything."
+              "text": "A crate of glass on an iron floor. I'll leave it where it's never broken anything.",
+              "voice": "audio/voice/amos_254.mp3"
             }
           ]
         }
@@ -7317,7 +8441,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The lamp's oil can, where I set it down at noon on my way down to the butt. Empty, and the oil is behind Haskell's padlock."
+              "text": "The lamp's oil can, where I set it down at noon on my way down to the butt. Empty, and the oil is behind Haskell's padlock.",
+              "voice": "audio/voice/amos_255.mp3"
             }
           ]
         },
@@ -7327,8 +8452,19 @@
           "then": [
             {
               "type": "play_pose",
-              "object": "kneel_can",
-              "seconds": 1.1,
+              "steps": [
+                {
+                  "object": "kneel_can",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "oil_can_spot"
+                    }
+                  ],
+                  "at_frame": 2
+                }
+              ],
               "then": [
                 {
                   "type": "add_item",
@@ -7340,12 +8476,9 @@
                   "value": "true"
                 },
                 {
-                  "type": "hide_object",
-                  "object": "oil_can_spot"
-                },
-                {
                   "type": "message",
-                  "text": "The oil can. It rattles: one dead moth, no oil."
+                  "text": "The oil can. It rattles: one dead moth, no oil.",
+                  "voice": "audio/voice/amos_256.mp3"
                 }
               ]
             }
@@ -7354,7 +8487,7 @@
       ],
       "walk_to": {
         "x": 397,
-        "y": 654,
+        "y": 647,
         "facing": "right"
       },
       "sprite": {
@@ -7393,7 +8526,8 @@
           "then": [
             {
               "type": "message",
-              "text": "On up to the lamp room. Forty-three more steps. The last ten are the steep ones."
+              "text": "On up to the lamp room. Forty-three more steps. The last ten are the steep ones.",
+              "voice": "audio/voice/amos_257.mp3"
             }
           ]
         },
@@ -7454,7 +8588,8 @@
                         },
                         {
                           "type": "message",
-                          "text": "The lamp room. Black as a boot, and the gale shaking the glass in its frames."
+                          "text": "The lamp room. Black as a boot, and the gale shaking the glass in its frames.",
+                          "voice": "audio/voice/amos_258.mp3"
                         }
                       ]
                     }
@@ -7470,7 +8605,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The rail's cold this high. Colder at the top."
+              "text": "The rail's cold this high. Colder at the top.",
+              "voice": "audio/voice/amos_259.mp3"
             }
           ]
         }
@@ -7506,7 +8642,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The stairwell, and the stove's light coming up it orange. Down there's the oil, the cat and my supper."
+              "text": "The stairwell, and the stove's light coming up it orange. Down there's the oil, the cat and my supper.",
+              "voice": "audio/voice/amos_260.mp3"
             }
           ]
         },
@@ -7562,7 +8699,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Warm air coming up. The only warm air above the kitchen."
+              "text": "Warm air coming up. The only warm air above the kitchen.",
+              "voice": "audio/voice/amos_261.mp3"
             }
           ]
         }
@@ -7579,7 +8717,7 @@
       "description": "Amos kneeling.",
       "position": {
         "x": 397,
-        "y": 654
+        "y": 647
       },
       "size": {
         "width": 10,
@@ -7590,10 +8728,10 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/keeper_reach_low_r.png",
+        "file": "sprites/keeper_kneel_can_r.png",
         "frame_width": 102,
         "frame_height": 105,
-        "columns": 2,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
@@ -7628,7 +8766,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The door back in. The wind's trying to shut it on me, which is the first sensible idea it's had all night."
+              "text": "The door back in. The wind's trying to shut it on me, which is the first sensible idea it's had all night.",
+              "voice": "audio/voice/amos_262.mp3"
             }
           ]
         },
@@ -7657,7 +8796,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The wind holds it against the stop. It'll let me in. Getting out was the hard part."
+              "text": "The wind holds it against the stop. It'll let me in. Getting out was the hard part.",
+              "voice": "audio/voice/amos_263.mp3"
             }
           ]
         }
@@ -7693,7 +8833,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The lens through the glass, dark. Twenty miles of light in there, and not a candle's worth lit."
+              "text": "The lens through the glass, dark. Twenty miles of light in there, and not a candle's worth lit.",
+              "voice": "audio/voice/amos_264.mp3"
             }
           ]
         },
@@ -7703,7 +8844,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Wet glass, cold as the sea. I cleaned it at noon. The rain's cleaning it now."
+              "text": "Wet glass, cold as the sea. I cleaned it at noon. The rain's cleaning it now.",
+              "voice": "audio/voice/amos_265.mp3"
             }
           ]
         }
@@ -7740,7 +8882,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Halfmoon Ledge. A quarter mile of rock that only shows itself as white water, and only in daylight, or in a light. She's steering straight for the middle of it."
+              "text": "Halfmoon Ledge. A quarter mile of rock that only shows itself as white water, and only in daylight, or in a light. She's steering straight for the middle of it.",
+              "voice": "audio/voice/amos_266.mp3"
             }
           ]
         },
@@ -7750,7 +8893,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I could shout at it. It's heard worse from better keepers."
+              "text": "I could shout at it. It's heard worse from better keepers.",
+              "voice": "audio/voice/amos_267.mp3"
             }
           ]
         }
@@ -7786,6 +8930,28 @@
           "when": [
             {
               "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "She's in the broken water, and her bell's ringing like a church. One more sea.",
+              "voice": "audio/voice/amos_268.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
               "flag": "schooner_3",
               "value": "true"
             }
@@ -7793,7 +8959,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Her sails, plain as washing on a line. She's that near."
+              "text": "Her sails, plain as washing on a line. She's that near.",
+              "voice": "audio/voice/amos_269.mp3"
             }
           ]
         },
@@ -7809,7 +8976,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Her hull, rising and falling, and never a yard off her course."
+              "text": "Her hull, rising and falling, and never a yard off her course.",
+              "voice": "audio/voice/amos_270.mp3"
             }
           ]
         },
@@ -7825,7 +8993,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Her lantern's nearer. Out here I can almost hear her."
+              "text": "Her lantern's nearer. Out here I can almost hear her.",
+              "voice": "audio/voice/amos_271.mp3"
             }
           ]
         },
@@ -7835,7 +9004,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A schooner's lantern, out past the ledge, coming on. From out here I see what she can't: the white water right across her course."
+              "text": "A schooner's lantern, out past the ledge, coming on. From out here I see what she can't: the white water right across her course.",
+              "voice": "audio/voice/amos_272.mp3"
             }
           ]
         },
@@ -7845,7 +9015,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I shout anyway. The wind takes it back down my throat."
+              "text": "I shout anyway. The wind takes it back down my throat.",
+              "voice": "audio/voice/amos_273.mp3"
             }
           ]
         }
@@ -7882,7 +9053,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The gallery rail. Waist-high, iron, wet, and on the far side of it a hundred feet of air and then the ledge."
+              "text": "The gallery rail. Waist-high, iron, wet, and on the far side of it a hundred feet of air and then the ledge.",
+              "voice": "audio/voice/amos_274.mp3"
             }
           ]
         },
@@ -7903,7 +9075,8 @@
             },
             {
               "type": "message",
-              "text": "I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will."
+              "text": "I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.",
+              "voice": "audio/voice/amos_275.mp3"
             }
           ]
         },
@@ -7925,7 +9098,8 @@
                     {
                       "type": "message",
                       "text": "I lean out over the rail to wave her off. The wind takes my cap, then my footing.",
-                      "lock_input": true
+                      "lock_input": true,
+                      "voice": "audio/voice/amos_276.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -7968,7 +9142,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Over the Rail",
-                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out."
+                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out.",
+                          "voice": "audio/voice/death_over_the_rail.mp3"
                         }
                       ]
                     }
@@ -7996,7 +9171,8 @@
             },
             {
               "type": "message",
-              "text": "I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will."
+              "text": "I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.",
+              "voice": "audio/voice/amos_275.mp3"
             }
           ]
         },
@@ -8018,7 +9194,8 @@
                     {
                       "type": "message",
                       "text": "I lean out over the rail to wave her off. The wind takes my cap, then my footing.",
-                      "lock_input": true
+                      "lock_input": true,
+                      "voice": "audio/voice/amos_276.mp3"
                     },
                     {
                       "type": "play_sound",
@@ -8061,7 +9238,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Over the Rail",
-                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out."
+                          "reason": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out.",
+                          "voice": "audio/voice/death_over_the_rail.mp3"
                         }
                       ]
                     }
@@ -8131,7 +9309,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "The storm's coming over in rolls, like a quilt being shaken out. My mother had one that color. She kept it for funerals."
+                          "text": "The storm's coming over in rolls, like a quilt being shaken out. My mother had one that color. She kept it for funerals.",
+                          "voice": "audio/voice/amos_277.mp3"
                         }
                       ]
                     },
@@ -8140,7 +9319,8 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things."
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
                         }
                       ]
                     }
@@ -8151,7 +9331,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "The storm's coming over in rolls, like a quilt being shaken out. My mother had one that color. She kept it for funerals."
+                  "text": "The storm's coming over in rolls, like a quilt being shaken out. My mother had one that color. She kept it for funerals.",
+                  "voice": "audio/voice/amos_277.mp3"
                 }
               ]
             }
@@ -9042,6 +10223,145 @@
       "initially_visible": true
     },
     {
+      "id": "baro_needle",
+      "name": "Barometer needle",
+      "description": "Barometer needle.",
+      "position": {
+        "x": 549.0,
+        "y": 266.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/baro_needle.png",
+        "frame_width": 9,
+        "frame_height": 16,
+        "columns": 18,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "crate_moth",
+      "name": "A moth",
+      "description": "A moth.",
+      "position": {
+        "x": 566.0,
+        "y": 442.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/crate_moth.png",
+        "frame_width": 34,
+        "frame_height": 20,
+        "columns": 14,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "g_gulls",
+      "name": "Gulls",
+      "description": "Two gulls hanging on the gale.",
+      "position": {
+        "x": 580.0,
+        "y": 272.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/g_gulls.png",
+        "frame_width": 44,
+        "frame_height": 20,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": false,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "hit_min": 40
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Even the gulls have given up flying. They're just hanging there, being blown.",
+              "voice": "audio/voice/amos_278.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Go home, the pair of you. Neither of you is any more use out here than I am.",
+              "voice": "audio/voice/amos_279.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 630,
+        "y": 650,
+        "facing": "right"
+      },
+      "look_range": false
+    },
+    {
       "id": "ledge_spray",
       "name": "Surf on the ledge",
       "description": "Surf on the ledge.",
@@ -9347,7 +10667,18 @@
           "right",
           "top",
           "bottom"
-        ]
+        ],
+        "glow": {
+          "color": [
+            255,
+            214,
+            140
+          ],
+          "radius": 13,
+          "period": 2.6,
+          "brightness": 1.0,
+          "low": 0.75
+        }
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -9390,7 +10721,18 @@
           "right",
           "top",
           "bottom"
-        ]
+        ],
+        "glow": {
+          "color": [
+            255,
+            190,
+            100
+          ],
+          "radius": 12,
+          "period": 0.9,
+          "brightness": 1.5,
+          "low": 0.5
+        }
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -9549,7 +10891,8 @@
         },
         {
           "type": "message",
-          "text": "The schooner's lantern is nearer. She hasn't turned."
+          "text": "The schooner's lantern is nearer. She hasn't turned.",
+          "voice": "audio/voice/amos_280.mp3"
         }
       ]
     },
@@ -9578,7 +10921,8 @@
         },
         {
           "type": "message",
-          "text": "Closer. I can see her hull now, and her lantern swinging as she rolls."
+          "text": "Closer. I can see her hull now, and her lantern swinging as she rolls.",
+          "voice": "audio/voice/amos_281.mp3"
         }
       ]
     },
@@ -9621,7 +10965,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Close enough to hail is close enough to hit. And the lamp up top still has no wick. Move, Amos."
+              "text": "Close enough to hail is close enough to hit. And the lamp up top still has no wick. Move, Amos.",
+              "voice": "audio/voice/amos_282.mp3"
             }
           ],
           "else": [
@@ -9641,7 +10986,8 @@
               "then": [
                 {
                   "type": "message",
-                  "text": "I can see her sails now. The lamp's font is still dry, and she's still coming."
+                  "text": "I can see her sails now. The lamp's font is still dry, and she's still coming.",
+                  "voice": "audio/voice/amos_283.mp3"
                 }
               ],
               "else": [
@@ -9656,19 +11002,55 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "Near enough to hit the ledge before I've a dry match to strike."
+                      "text": "Near enough to hit the ledge before I've a dry match to strike.",
+                      "voice": "audio/voice/amos_284.mp3"
                     }
                   ],
                   "else": [
                     {
                       "type": "message",
-                      "text": "She's right on the ledge's edge. Up to the lamp, Amos, and strike."
+                      "text": "She's right on the ledge's edge. Up to the lamp, Amos, and strike.",
+                      "voice": "audio/voice/amos_285.mp3"
                     }
                   ]
                 }
               ]
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "schooner_4",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "time_after",
+            "seconds": 720
+          },
+          {
+            "type": "flag_not",
+            "flag": "lamp_lit",
+            "value": "true"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "schooner_4",
+          "value": "true"
+        },
+        {
+          "type": "play_sound",
+          "sound": "audio/ship_bell.mp3"
+        },
+        {
+          "type": "message",
+          "text": "That's her bell. She's in the broken water now, one more sea from the ledge.",
+          "voice": "audio/voice/amos_286.mp3"
         }
       ]
     }
@@ -9683,6 +11065,34 @@
           "item": "wet_matches"
         },
         {
+          "type": "play_pose",
+          "steps": [
+            {
+              "object": "doze_asleep",
+              "seconds": 2.5
+            },
+            {
+              "object": "doze_woken",
+              "seconds": 2.4
+            }
+          ],
+          "instead_of": [
+            "chair"
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [354, 612],
+                [366, 672]
+              ],
+              "seconds": 0.9,
+              "sprite_set": "walk",
+              "facing": "right"
+            }
+          ]
+        },
+        {
           "type": "sequence",
           "beats": [
             {
@@ -9691,6 +11101,7 @@
                 {
                   "type": "message",
                   "text": "Mm. Dozed off over my letter to the Board.",
+                  "position": "top",
                   "voice": "audio/voice/intro_1.mp3",
                   "lock_input": true
                 }
@@ -9703,6 +11114,7 @@
                 {
                   "type": "message",
                   "text": "And the light's out up top. Wick burned to a stub, the can run dry.",
+                  "position": "top",
                   "voice": "audio/voice/intro_2.mp3",
                   "lock_input": true
                 }
@@ -9715,6 +11127,7 @@
                 {
                   "type": "message",
                   "text": "There's a schooner out past the ledge, steering for a light that isn't there.",
+                  "position": "top",
                   "voice": "audio/voice/intro_3.mp3",
                   "lock_input": true
                 }
@@ -9726,7 +11139,9 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "Up the stairs, and see how bad it is. My matches are soaked through, for a start."
+                  "text": "Up the stairs, and see how bad it is. My matches are soaked through, for a start.",
+                  "position": "top",
+                  "voice": "audio/voice/amos_287.mp3"
                 }
               ]
             }

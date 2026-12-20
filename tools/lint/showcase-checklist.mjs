@@ -1,12 +1,15 @@
 // The Showcase Recipe (agent guide, .claude/skills/adventure-builder/SKILL.md) as a checklist: every item a machine
 // can check is checked (pass or fail), and the ones only eyes can judge are listed as manual, with how to check them.
 // `validate-adventure.mjs --showcase` prints it; each fail is also a warning (except a row with `warn: false`: the
-// opening row, printed as FAIL while the showcases built before the rule get their intros). checklist(adventure, { dir }) -> rows of
+// NPC mouths row, and the opening row of a game with metadata.lint.opening_legacy). checklist(adventure, { dir }) -> rows of
 // { status: 'pass' | 'fail' | 'manual', item, detail }. Tests: node --test tools/test/lint.test.mjs
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { deep, list, condsDeep } from './util.mjs';
 import { SMALL, boxOf } from './look-range.mjs';
+import { check as npcMouthCheck } from './npc-mouth.mjs';
+import { cards as endCards } from './end-cards.mjs';
+import { leavesOn } from './comings.mjs';
 
 const SAYS = new Set(['message', 'random_message']);
 /** Every effect list in the adventure (any array of objects with a `type`), flattened through nested lists. */
@@ -23,59 +26,115 @@ const allEffects = (s) => {
 const sceneMoves = (sc) => (sc.sprites || []).some((sp) => sp && (sp.move || sp.spin))
   || (sc.effects || []).some((e) => e && ['particles', 'stars_out', 'sparks'].includes(e.type));
 const sceneSounds = (sc) => !!(sc.sound || sc.loop || sc.music || (sc.sounds || []).length);
-/** Seconds an intro scene is on screen, as IntroCinematic times it: its lines (each `pause`, 0.8 before the first and
- *  0.4 after, then 0.06 s a character, 3 s at least; a voiced line is timed by its text too, an estimate) and `tail`
- *  (default 1), or `hold` if longer; plus the 0.7 s fade through black into the next scene (none for a `cut` or a
- *  `dissolve`, which overlaps the two scenes). */
-export function introSeconds(scenes) {
+/** An MP3's length in seconds, from its frames (MPEG-1/2/2.5 layer III; an ID3v2 tag skipped), or null if it isn't
+ *  one. Walking the frames reads a VBR clip right too. */
+export function mp3Seconds(buf) {
+  if (!buf || buf.length < 10) return null;
+  let i = 0;
+  if (buf.toString('latin1', 0, 3) === 'ID3') i = 10 + ((buf[6] & 0x7f) << 21 | (buf[7] & 0x7f) << 14 | (buf[8] & 0x7f) << 7 | (buf[9] & 0x7f));
+  const RATES = { 3: [44100, 48000, 32000], 2: [22050, 24000, 16000], 0: [11025, 12000, 8000] };
+  const KBPS1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+  const KBPS2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+  let secs = 0, frames = 0;
+  while (i + 4 <= buf.length) {
+    if (buf[i] !== 0xff || (buf[i + 1] & 0xe0) !== 0xe0) { i++; continue; }
+    const ver = (buf[i + 1] >> 3) & 3, layer = (buf[i + 1] >> 1) & 3;
+    const br = (buf[i + 2] >> 4) & 15, sr = (buf[i + 2] >> 2) & 3, pad = (buf[i + 2] >> 1) & 1;
+    if (ver === 1 || layer !== 1 || br === 0 || br === 15 || sr === 3) { i++; continue; }
+    const rate = RATES[ver][sr], kbps = (ver === 3 ? KBPS1 : KBPS2)[br];
+    const samples = ver === 3 ? 1152 : 576;
+    const len = Math.floor((samples / 8) * kbps * 1000 / rate) + pad;
+    if (len < 4) { i++; continue; }
+    secs += samples / rate; frames++; i += len;
+  }
+  return frames ? secs : null;
+}
+
+/** A line's recorded clip and its length (seconds), or null: its own `voice`, else the take recorded for its exact
+ *  words in `audio/voice/voices.json` (`voices`), read from the adventure folder `dir`. */
+function clipSeconds(line, dir, voices) {
+  const rel = line?.voice || (voices && voices[String(line?.text || '')]);
+  if (!rel || !dir) return null;
+  const file = join(dir, rel);
+  try { return existsSync(file) ? mp3Seconds(readFileSync(file)) : null; } catch { return null; }
+}
+
+/** The step between two scenes the player takes beyond the scene's own timing (the next scene's sounds starting),
+ *  measured in the browser on the Marguerite's opening, Dec 20 2026: about 0.45 s each. */
+export const SCENE_STEP_S = 0.45;
+
+/** Seconds the opening runs, as IntroCinematic times it. Each scene: its lines, then `tail` (default 1), or `hold` if
+ *  longer. A line waits its `pause` (0.8 before the first, 0.4 after), but the first waits for the picture too: a
+ *  scene's `fade_in` (3.5 s on the first scene, unless given) is counted when it is longer than that pause. A voiced
+ *  line lasts its clip (its `voice`, else the take for its exact words in audio/voice/voices.json, when `dir` holds
+ *  the adventure); an unvoiced one 0.06 s a character, 3 s at least. Between scenes: the 0.7 s fade through black
+ *  (none for a `cut` or a `dissolve`, which overlaps the two) and the player's step (SCENE_STEP_S). */
+export function introSeconds(scenes, { dir = null } = {}) {
+  let voices = null;
+  if (dir) { try { voices = JSON.parse(readFileSync(join(dir, 'audio/voice/voices.json'), 'utf8')); } catch { voices = null; } }
   let total = 0;
   (scenes || []).forEach((sc, i) => {
     let lines = 0;
-    (sc.lines || []).forEach((ln, j) => { lines += (ln?.pause ?? (j === 0 ? 0.8 : 0.4)) + Math.max(3, String(ln?.text || '').length * 0.06); });
+    (sc.lines || []).forEach((ln, j) => {
+      let wait = ln?.pause ?? (j === 0 ? 0.8 : 0.4);
+      if (j === 0) wait = Math.max(wait, sc.fade_in ?? (i === 0 ? 3.5 : 0));
+      const clip = clipSeconds(ln, dir, voices);
+      lines += wait + (clip ?? Math.max(3, String(ln?.text || '').length * 0.06));
+    });
     total += Math.max(sc.hold ?? 0, lines + (sc.tail ?? 1));
-    if (i < scenes.length - 1 && !['cut', 'dissolve'].includes(sc.transition ?? 'fade')) total += 0.7;
+    if (i < scenes.length - 1) total += SCENE_STEP_S + (['cut', 'dissolve'].includes(sc.transition ?? 'fade') ? 0 : 0.7);
   });
   return Math.round(total * 10) / 10;
 }
-/** The opening's length (owner, Dec 19 2026: "extend the intro … to like 15 to 20 seconds"); the row allows a second
- *  either side of 15-20 for the estimate. */
-export const OPENING_MIN_S = 14;
-export const OPENING_MAX_S = 21;
-export const OPENING_ROW = 'A narrated animated opening (setting.intro_scenes): 15-20 s, two or three scenes that blend, 3-5 lines of back story for the narrator, ending on the first room';
+/** The opening's length (owner, Dec 19 2026: "extend the intro … to like 15 to 20 seconds", then "a good 20 to 30
+ *  second narrated intro, multi-scene"); the row allows a second either side of 20-30 for the estimate. */
+export const OPENING_MIN_S = 19;
+export const OPENING_MAX_S = 31;
+export const OPENING_ROW = 'A narrated animated opening (setting.intro_scenes): 20-30 s, two or three scenes that blend, 3-6 lines of back story for the narrator, ending on the first room';
 
 /** The narrator's lines in the intro: narration or card lines (not radio, not a character's quoted words). */
 export const narratorLines = (scenes) => (scenes || []).flatMap((sc) => sc?.lines || [])
   .filter((ln) => ln && (ln.style ?? 'narration') !== 'radio' && !/^["“]/.test(String(ln.text || '').trim()));
 
-/** The opening row (owner, Dec 16 2026: every adventure opens with a short animated intro; Dec 19 2026: 15-20 s, a
+/** The opening row (owner, Dec 16 2026: every adventure opens with a short animated intro; Dec 19 2026: 20-30 s, a
  *  few scenes that blend like a film, and the platform narrator reading a few lines of back story). A playable
- *  prologue with its own cutscene (The Harvest's spacewalk and abduction) counts. `warn: false`: printed as a FAIL but
- *  not raised as a warning, so the showcases built before the rule keep their --strict checks green while they get
- *  theirs. */
-export function openingRow(s) {
+ *  prologue with its own cutscene (The Harvest's spacewalk and abduction) counts. A FAIL is a warning, so --strict
+ *  fails a new showcase without a fitting opening (round 11, the AI Agent: a FAIL that never failed anything taught
+ *  nothing). Two ways out, each with its reason in the adventure:
+ *   - `metadata.lint.opening_legacy: "<why>"`: built before the rule (or recorded long before it): printed as a FAIL,
+ *     not a warning;
+ *   - `metadata.lint.opening: {reason, max_seconds, max_lines}`: the owner asked for a longer opening (Follow the
+ *     Water's says Pruitt's rule in two more lines, about 40 s): those bounds replace 31 s and 6 lines. */
+export function openingRow(s, { dir = null } = {}) {
   const st = s.setting || {};
   const scenes = Array.isArray(st.intro_scenes) ? st.intro_scenes : [];
-  const fix = 'build setting.intro_scenes in the generator: 15-20 s, two or three scenes joined by a `dissolve` (or a `cut` on a matching camera), the inciting event moving on screen with stand-in sounds and an impact cue, 3-5 short lines of back story for the platform narrator (captions wired to clip names until recorded), the last scene on the first room\'s painting with `transition: "cut"` (agent guide → The Opening Cinematic)';
+  const lintOpts = s.metadata?.lint || {};
+  const warn = !lintOpts.opening_legacy;
+  const over = lintOpts.opening && typeof lintOpts.opening === 'object' && lintOpts.opening.reason ? lintOpts.opening : null;
+  const maxS = over?.max_seconds ?? OPENING_MAX_S, maxLines = over?.max_lines ?? 6;
+  const fix = 'build setting.intro_scenes in the generator: 20-30 s, two or three scenes joined by a `dissolve` (or a `cut` on a matching camera), the inciting event moving on screen with stand-in sounds and an impact cue, 3-6 short lines of back story for the platform narrator (captions wired to clip names until recorded), the last scene on the first room\'s painting with `transition: "cut"` (agent guide → The Opening Cinematic)';
   if (!scenes.length) {
     const cut = Object.values(st.cutscenes || {}).flat().filter(Boolean);
     if (st.prologue && cut.some(sceneMoves) && cut.some(sceneSounds))
-      return { status: 'pass', item: OPENING_ROW, detail: `a playable prologue (${st.prologue.view}) with an animated cutscene`, warn: false };
-    return { status: 'fail', item: OPENING_ROW, detail: `no setting.intro_scenes: the game fades in from black; ${fix}`, warn: false };
+      return { status: 'pass', item: OPENING_ROW, detail: `a playable prologue (${st.prologue.view}) with an animated cutscene`, warn };
+    return { status: 'fail', item: OPENING_ROW, detail: `no setting.intro_scenes: the game fades in from black; ${fix}`, warn };
   }
-  const secs = introSeconds(scenes);
+  const secs = introSeconds(scenes, { dir });
   const narr = narratorLines(scenes).length;
   const black = scenes.slice(0, -1).map((sc, i) => ((sc.transition ?? 'fade') === 'fade' && !sc.black && !scenes[i + 1]?.black ? i + 1 : 0)).filter(Boolean);
   const miss = [!scenes.some(sceneMoves) && 'nothing moves (give a sprite a move or spin, or add particles)',
     !scenes.some(sceneSounds) && 'no sound (a scene sound, loop, sounds[] or music)',
     scenes.length < 2 && 'one scene (make two or three that blend)',
     black.length && `scene ${black.join(', ')} fades through black into the next (blend them: "transition": "dissolve", or "cut" on a matching camera)`,
-    narr < 3 && `${narr} narrator line(s) (3-5 short lines of back story)`,
-    narr > 5 && `${narr} narrator lines (keep it to 3-5)`,
-    secs > OPENING_MAX_S && `about ${secs} s long (keep it to 15-20 s: fewer or shorter lines, a smaller hold)`,
-    secs < OPENING_MIN_S && `about ${secs} s long (make it 15-20 s: a scene of back story before the inciting event)`].filter(Boolean);
+    narr < 3 && `${narr} narrator line(s) (3-6 short lines of back story)`,
+    narr > maxLines && `${narr} narrator lines (keep it to 3-${maxLines})`,
+    secs > maxS && `about ${secs} s long (keep it to 20-${over ? maxS : 30} s: fewer or shorter lines, a smaller hold)`,
+    secs < OPENING_MIN_S && `about ${secs} s long (make it 20-30 s: a scene of back story before the inciting event)`].filter(Boolean);
   const title = st.intro_title === false ? '' : ', plus the 5 s title card before it (setting.intro_title: false drops it)';
-  return miss.length ? { status: 'fail', item: OPENING_ROW, detail: `${miss.join('; ')}; ${fix}`, warn: false }
-    : { status: 'pass', item: OPENING_ROW, detail: `${scenes.length} scenes, about ${secs} s, ${narr} narrator lines${title}`, warn: false };
+  const legacy = warn ? '' : ` (metadata.lint.opening_legacy: ${lintOpts.opening_legacy}; not a warning)`;
+  const why = over ? ` (metadata.lint.opening: up to ${maxS} s and ${maxLines} lines: ${over.reason})` : '';
+  return miss.length ? { status: 'fail', item: OPENING_ROW, detail: `${miss.join('; ')}; ${fix}${legacy}`, warn }
+    : { status: 'pass', item: OPENING_ROW, detail: `${scenes.length} scenes, about ${secs} s, ${narr} narrator lines${title}${why}`, warn };
 }
 
 export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeVoices = null } = {}) {
@@ -95,7 +154,7 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
   const staged = opening.some((e) => e.type === 'sequence' && (e.beats || []).some((b) => b.after_voice)) || !!st.prologue || opening.some((e) => e.type === 'play_cutscene');
   row(!!st.wake || !!st.prologue, 'The opening drops the player into the room (setting.wake, or a playable setting.prologue)', 'set setting.wake (a short fade_seconds), or a setting.prologue');
   row(staged, 'The opening is the hero speaking, beat by beat (a sequence with after_voice in the first phase\'s on_enter; advkit.voice.talk)', 'play the intro as voiced message beats in one sequence with after_voice');
-  rows.push(openingRow(s));   // the animated intro before it (a FAIL here is printed, not a warning: warn false)
+  rows.push(openingRow(s, { dir }));   // the animated intro before it (a FAIL is a warning unless metadata.lint.opening_legacy)
 
   // 2. Poses: every physical action shows something; a talking hero moves his mouth
   const poses = effects.filter((e) => e.type === 'play_pose' || (e.type === 'start_hiding' && e.object) || e.type === 'traverse' || (e.type === 'set_character' && (e.sprite_set || e.frame != null)));
@@ -114,6 +173,7 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
     // sets as it reacts is the afterwards line ("The cat is gone."), not the reaction
     const hands = (o.interactions || []).filter((it) => it.verb === 'hand' && deep(it.then || []).length);
     const reacts = (it) => { const d = deep(it.then || []);
+      if (leavesOn(o, it.verb)) return true;   // its object `leave` runs it off on screen (comings.mjs)
       return person ? d.some((e) => ['play_sound', 'play_pose', 'traverse', 'show_dialogue', 'set_character', 'move_object'].includes(e.type) || (e.type === 'message' && e.sfx))
         : !d.every((e) => SAYS.has(e.type)); };
     const after = new Set(hands.filter(reacts).flatMap((it) => deep(it.then).filter((e) => e.type === 'set_flag' && e.flag).map((e) => e.flag)));
@@ -142,6 +202,13 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
   const talkFix = !talks && heroTalk && ch.talk_facing !== 'camera' ? ' (metadata.lint.hero_talk waives the talk set only with character.talk_facing "camera")' : '';
   if (!heroMiss.length && talkWaived) rows.push({ status: 'pass', item: HERO_ROW, detail: `no talk set, by decision (metadata.lint.hero_talk): ${heroTalk}; he faces the camera for his lines (talk_facing "camera")` });
   else row(!heroMiss.length, HERO_ROW, `character.sprite_sets lacks ${heroMiss.join(', ')} (advkit.sprites.standin_hero draws a stand-in of all three)${talkFix}`);
+
+  // Everyone else who speaks on screen moves their mouth too (Ground Rule 26). The npc-mouth lint already warns per
+  // speaker, so the row is printed, not a second warning (warn false).
+  const stillMouths = npcMouthCheck(s, { prefix }).map((w) => w.replace(/^npc mouth: (.*?) says .*/, '$1'));
+  rows.push({ status: stillMouths.length ? 'fail' : 'pass', warn: false,
+    item: 'Everyone who speaks on screen has a moving mouth (sprite.speaker with a talk_overlay, talk or mouth)',
+    detail: stillMouths.length ? `still while they speak: ${list(stillMouths, 6)} (advkit.sprites.drawn_mouth_overlay; the npc-mouth warnings)` : '' });
 
   // 3. Puzzles: the clue is shown once it is held, the points add up to about 20
   for (const w of s.puzzle_widgets || []) {
@@ -263,6 +330,12 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
   // what only eyes and ears can judge: the tour's expect checklist (tools/playthrough/tour.cjs)
   manual('Contact: hands on what they grab, seats under bottoms, feet on the floor', 'a tour stop per pose with expect.pose; read each screenshot');
   manual('The win card describes its painting, and the painting shows the moment', 'a tour stop on the win with expect.game_over "win"; read the screenshot');
+  // every end card a player can get, read whole (tools/lint/end-cards.mjs assembles each variant: its reason, then the
+  // epilogue parts whose `when` holds): a card with parts gets a row per variant, the plain cards one row together
+  const ecs = endCards(s, prefix);
+  for (const c of ecs.filter((c) => c.epilogue)) manual(`End card, read whole: ${c.title || c.result}${c.variant ? ` (${c.variant})` : ''}`, c.text);
+  const plain = ecs.filter((c) => !c.epilogue);
+  if (plain.length) manual(`End cards with no epilogue, read whole (${plain.length})`, plain.map((c) => `${c.title || c.result}: ${c.text}`).join(' | '));
   manual('Every line describes what is on screen; painted facts (counts, colours) match the script and the keypad', 'read the tour and the room pictures against the script');
   const pf = md.lint?.picture_facts;
   const nPf = pf && typeof pf === 'object' ? Object.keys(pf).length : 0;

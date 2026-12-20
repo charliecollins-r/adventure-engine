@@ -148,3 +148,161 @@ class MatchSharpness(unittest.TestCase):
         same, amount = edits.match_sharpness(orig, orig, (250, 120, 450, 280))
         self.assertEqual(amount, 0.0)
         self.assertTrue(np.array_equal(same, orig))
+
+
+class PatchFill(unittest.TestCase):
+    def stripes(self):
+        """A pixel-art 'sky': horizontal bands of four palette colours with a dither row, repeating every 8 columns."""
+        pal = np.array([[30, 40, 80], [60, 70, 120], [90, 90, 150], [200, 180, 120]], np.uint8)
+        H, W = 40, 64
+        idx = (np.arange(H)[:, None] // 5 + (np.arange(W)[None, :] % 8 == 0)) % 3
+        return pal[idx], pal
+
+    def test_a_hole_in_a_repeating_texture_comes_back_exactly(self):
+        img, _ = self.stripes()
+        hole = np.zeros(img.shape[:2], bool)
+        hole[12:24, 20:36] = True
+        broken = img.copy()
+        broken[hole] = (250, 220, 150)                     # a beam across it
+        out = edits.patch_fill(broken, hole, np.ones_like(hole))
+        self.assertTrue(np.array_equal(out, img))
+        self.assertTrue(np.array_equal(broken[hole], np.full((hole.sum(), 3), (250, 220, 150))))   # input untouched
+
+    def test_only_colours_from_the_source_are_used(self):
+        img, pal = self.stripes()
+        img[:, 50:] = pal[3]                               # a warm block the source excludes
+        hole = np.zeros(img.shape[:2], bool)
+        hole[10:20, 10:30] = True
+        source = np.ones_like(hole)
+        source[:, 46:] = False
+        out = edits.patch_fill(img, hole, source)
+        filled = {tuple(c) for c in out[hole]}
+        self.assertTrue(filled <= {tuple(c) for c in pal[:3]})
+
+    def test_same_row_keeps_a_horizon_on_its_row(self):
+        H, W = 30, 60
+        img = np.zeros((H, W, 3), np.uint8)
+        img[:15] = (40, 50, 90)
+        img[15:] = (20, 80, 90)
+        hole = np.zeros((H, W), bool)
+        hole[10:20, 25:35] = True
+        out = edits.patch_fill(img, hole, np.ones_like(hole), row_window=6, same_row=lambda y: 8 <= y <= 22)
+        self.assertTrue(np.array_equal(out, img))
+
+    def test_no_source_raises(self):
+        img, _ = self.stripes()
+        hole = np.zeros(img.shape[:2], bool)
+        hole[5:10, 5:10] = True
+        with self.assertRaises(ValueError):
+            edits.patch_fill(img, hole, np.zeros_like(hole))
+
+
+class SeamReport(unittest.TestCase):
+    def sky(self, H=90, W=160, seed=3):
+        """A pixel-art 'sky': ragged cloud blobs of three palette colours over a darkening gradient, one value a pixel."""
+        rng = np.random.default_rng(seed)
+        pal = np.array([[34, 40, 70], [60, 66, 110], [96, 98, 150]], np.float64)
+        noise = cv2.resize(rng.random((H // 6, W // 6)), (W, H), interpolation=cv2.INTER_CUBIC)
+        idx = np.clip((noise * 3).astype(int), 0, 2)
+        img = pal[idx] - np.arange(H)[:, None, None] * 0.15
+        return np.clip(img, 0, 255).astype(np.uint8)
+
+    def box(self):
+        hole = np.zeros((90, 160), bool)
+        hole[20:70, 100:140] = True
+        return hole
+
+    def test_a_clean_picture_reports_nothing(self):
+        img = self.sky()
+        self.assertEqual(edits.seam_report(img, self.box()), [])
+
+    def test_a_lighter_block_is_a_box_with_seams_on_its_straight_rim(self):
+        img = self.sky()
+        hole = self.box()
+        broken = img.copy()
+        broken[hole] = np.clip(img[hole].astype(int) + 30, 0, 255)
+        found = edits.seam_report(broken, hole)
+        kinds = {f["kind"] for f in found}
+        self.assertIn("box", kinds)
+        seams = {(f["axis"], f["at"]) for f in found if f["kind"] == "seam"}
+        self.assertIn(("v", 140), seams)                   # the right edge, as Halfmoon's ship hole had
+        self.assertIn(("h", 20), seams)                    # the flat top
+        self.assertTrue(np.array_equal(broken[~hole], img[~hole]))   # untouched
+
+    def test_a_flat_fill_is_smooth(self):
+        img = self.sky()
+        hole = self.box()
+        flat = img.copy()
+        flat[hole] = np.round(img[hole].reshape(-1, 3).mean(0)).astype(np.uint8)
+        self.assertIn("smooth", {f["kind"] for f in edits.seam_report(flat, hole)})
+
+    def test_a_patch_filled_hole_is_clean(self):
+        img = self.sky()
+        hole = self.box()
+        broken = img.copy()
+        broken[hole] = (250, 220, 150)
+        out = edits.patch_fill(broken, hole, np.ones_like(hole), half=4)
+        self.assertEqual([f for f in edits.seam_report(out, hole) if f["kind"] != "smooth"], [])
+
+    def test_a_real_edge_that_carries_on_is_left_alone_when_ignored(self):
+        img = self.sky()
+        img[:, :60] = (10, 10, 12)                          # a tower
+        hole = np.zeros((90, 160), bool)
+        hole[20:70, 60:90] = True                           # a hole right against it
+        out = img.copy()
+        out[hole] = img[20:70, 90:120].reshape(-1, 3)       # its own sky, shifted
+        tower = np.zeros_like(hole)
+        tower[:, :60] = True
+        self.assertFalse(any(f["kind"] == "seam" and f["axis"] == "v" and f["at"] == 60
+                             for f in edits.seam_report(out, hole, ignore=tower)))
+
+    def plain(self, H=90, W=160):
+        """A plain night sky (Halfmoon's win card round the schooner): one navy, a pixel of dither every few columns."""
+        img = np.zeros((H, W, 3), np.uint8)
+        img[:] = (57, 70, 114)
+        img[::3, ::5] = (55, 69, 112)
+        return img
+
+    def test_a_dark_scrap_left_in_a_plain_fill_is_residue(self):
+        img = self.plain()
+        hole = self.box()
+        broken = img.copy()
+        broken[40:46, 110:126] = (37, 46, 77)               # a dark stroke of the old ship's rigging, 96 px
+        found = [f for f in edits.seam_report(broken, hole) if f["kind"] == "residue"]
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["tone"], "dark")
+        self.assertEqual(found[0]["box"], [110, 40, 126, 46])
+        self.assertEqual(found[0]["px"], 96)
+        self.assertLess(found[0]["step"], -12)
+        self.assertEqual([f for f in edits.seam_report(img, hole) if f["kind"] == "residue"], [])
+
+    def test_a_light_speck_is_residue_and_a_tiny_one_is_not(self):
+        img = self.plain()
+        hole = self.box()
+        broken = img.copy()
+        broken[30:34, 105:110] = (100, 104, 158)            # a lavender cloud rim copied in, 20 px
+        broken[60:62, 130:132] = (100, 104, 158)            # a 4-px fleck: under residue_px
+        found = [f for f in edits.seam_report(broken, hole) if f["kind"] == "residue"]
+        self.assertEqual([(f["tone"], f["box"]) for f in found], [("light", [105, 30, 110, 34])])
+
+    def test_a_scrap_outside_the_hole_or_ignored_is_not_residue(self):
+        img = self.plain()
+        hole = self.box()
+        broken = img.copy()
+        broken[40:46, 30:46] = (37, 46, 77)                 # the picture's own stroke, outside the fill
+        broken[40:46, 110:126] = (37, 46, 77)               # her rigging, drawn over the fill and ignored
+        ign = np.zeros_like(hole)
+        ign[40:46, 110:126] = True
+        self.assertEqual([f for f in edits.seam_report(broken, hole, ignore=ign) if f["kind"] == "residue"], [])
+
+    def test_cloud_texture_carried_into_a_fill_is_not_residue(self):
+        img = self.sky()
+        hole = self.box()
+        broken = img.copy()
+        broken[hole] = (250, 220, 150)
+        out = edits.patch_fill(broken, hole, np.ones_like(hole), half=4)
+        self.assertEqual([f for f in edits.seam_report(out, hole) if f["kind"] == "residue"], [])
+
+    def test_shapes_are_checked(self):
+        with self.assertRaises(ValueError):
+            edits.seam_report(np.zeros((4, 4), np.uint8), np.zeros((4, 4), bool))

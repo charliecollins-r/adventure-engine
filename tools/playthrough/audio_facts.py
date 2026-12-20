@@ -2,9 +2,13 @@
 """Every sound in an adventure, where it plays, its length and measured loudness, plus every voice clip with the line it
 speaks and every line with no clip: what the review panel judges audio from (a persona can't listen).
 
-    python3 tools/playthrough/audio_facts.py <adventure-id> <out.md>
+    python3 tools/playthrough/audio_facts.py <adventure-id | path/to/adventure.json> <out.md>
 
-Needs NumPy and ffmpeg (tools/sfx.py measures the files)."""
+A clip shorter than advkit.audio.SHORT_SECS (1.2 s: a footstep, a click) is also measured looped, as the validator's
+loudness pass does, and the louder reading counts (marked "(looped)"), so no clip reads "too short". Each footstep set
+(the character's and each room's floor) gets its loudness as heard: the set's mean file LUFS plus its playback volume.
+
+Needs NumPy and ffmpeg (tools/sfx.py and tools/advkit/audio.py measure the files)."""
 import math, os, subprocess, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -12,6 +16,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))
 import _scn
 import sfx
+from advkit import audio as akaudio
 
 def collect(scn):
     """Where each sound plays, each voice clip's line and every line with no clip: (where, voices, unvoiced).
@@ -57,15 +62,50 @@ def collect(scn):
                 said = x.get(k[:-len('_voice')]) if k != 'voice' else None
                 voices[v] = (w, said if isinstance(said, str) else x.get('text', '') if isinstance(x.get('text'), str) else '')
 
+    def fallbacks(x, w):
+        # catch-all lines (setting, view and object `fallbacks`, an item's `fallback`): a plain string, a list of
+        # them, a {verb: …} map, or {text, voice} once recorded (FallbackLine)
+        if isinstance(x, str):
+            unvoiced.append((w, x))
+        elif isinstance(x, list):
+            for y in x: fallbacks(y, w)
+        elif isinstance(x, dict) and isinstance(x.get('text'), str):
+            if x.get('voice'): voices.setdefault(x['voice'], (w, x['text']))
+            else: unvoiced.append((w, x['text']))
+        elif isinstance(x, dict):
+            for k, y in x.items(): fallbacks(y, f'{w}.{k}')
+
     st = scn.get('setting', {})
+    fallbacks(st.get('fallbacks'), 'setting.fallbacks')
+    for v in scn.get('views', []): fallbacks(v.get('fallbacks'), f"{v['id']}.fallbacks")
+    for o in scn.get('objects', []): fallbacks(o.get('fallbacks'), f"{o['id']}.fallbacks")
+    for i in scn.get('items', []): fallbacks(i.get('fallback'), f"{i['id']}.fallback")
     sounds = st.get('sounds', {})
     if st.get('music'): note(st['music'], f'default music (volume {st.get("music_volume", 1)})')
+    for k, mv in enumerate(st.get('music_variants') or [], 1):   # another piece while a condition holds
+        if isinstance(mv, dict) and mv.get('music'):
+            note(mv['music'], f'music variant {k} (while its condition holds)')
+    tip = st.get('item_tip')                     # the voiced item tip ({text, voice}) is a line like any other
+    if isinstance(tip, dict) and isinstance(tip.get('text'), str):
+        if tip.get('voice'): voices.setdefault(tip['voice'], ('setting.item_tip', tip['text']))
+        else: unvoiced.append(('setting.item_tip', tip['text']))
+    elif isinstance(tip, str):
+        unvoiced.append(('setting.item_tip', tip))
     note(st.get('ambient_audio'), 'room bed (whole game)')
     for k, v in sounds.items(): note(v, f'sound "{k}"')
     fs = (scn.get('character') or {}).get('footsteps')
     if isinstance(fs, dict):
         for f in fs.get('sounds', []): note(f, f'footstep (volume {fs.get("volume", 1)})')
     for v in scn.get('views', []):
+        # a room's own footsteps (walk_area.footsteps, and each walk_area_variants floor's) replace the character's
+        # there: iron up the tower, wood below (the panel's round 12 was told every floor sounded like wood)
+        floors = [('', v.get('walk_area'))] + [(' (variant floor)', fv.get('walk_area'))
+                                              for fv in v.get('walk_area_variants') or [] if isinstance(fv, dict)]
+        for tag, wa in floors:
+            vfs = wa.get('footsteps') if isinstance(wa, dict) else None
+            if isinstance(vfs, dict):
+                for f in vfs.get('sounds', []):
+                    note(f, f'footstep in {v["id"]}{tag} (volume {vfs.get("volume", 1)})')
         note(v.get('ambient_audio'), f'room bed in {v["id"]}')
         note(v.get('music'), f'music in {v["id"]}')
         walk(v.get('on_enter'), v['id'] + '.on_enter')
@@ -89,6 +129,7 @@ def collect(scn):
     for ph in scn.get('phases', []): walk(ph.get('on_enter'), f"opening (phase {ph['id']})")
     for ev in scn.get('events', []): walk(ev.get('effects') or ev.get('then'), f"event {ev.get('id', '')}")
     for pt in scn.get('patrols', []) or []: walk(pt, f"patrol {pt.get('id', '')}")
+    for m in scn.get('meters', []) or []: walk(m, f"meter {m.get('id', '')}")   # on_empty, on_low: the air running out
     for k in ('cutscenes', 'intro_scenes', 'prologue', 'wake', 'dev_skip', 'passwords'):
         walk(st.get(k), f'setting.{k}')
     # a play_sound may name a setting.sounds key instead of a file: list it under the file
@@ -98,36 +139,93 @@ def collect(scn):
             del where[k]
     return where, voices, unvoiced
 
+def footstep_sets(scn):
+    """Every footstep set that plays: [(label, [files], volume)]: the character's (where no floor has its own), then
+    each room's walk_area and walk_area_variants floors (`footsteps: false` and empty sets left out)."""
+    out = []
+    def add(label, fs):
+        if isinstance(fs, dict) and fs.get('sounds'):
+            out.append((label, _scn.files(fs['sounds']), fs.get('volume', 1)))
+    add('the character (floors without their own)', (scn.get('character') or {}).get('footsteps'))
+    for v in scn.get('views', []):
+        add(v['id'], (v.get('walk_area') or {}).get('footsteps') if isinstance(v.get('walk_area'), dict) else None)
+        for k, fv in enumerate(v.get('walk_area_variants') or [], 1):
+            wa = fv.get('walk_area') if isinstance(fv, dict) else None
+            add(f"{v['id']} (variant floor {k})", wa.get('footsteps') if isinstance(wa, dict) else None)
+    return out
+
+def measure(f):
+    """(seconds, LUFS, looped, peak dBFS) of one file. A clip under akaudio.SHORT_SECS is measured looped as well
+    (R128's 400 ms gating reads a 0.2 s footstep as -inf) and the louder reading counts, as advkit.audio.lufs does
+    for the validator; `looped` says the looped reading was the one used."""
+    x = sfx.load(f)
+    secs = len(x) / sfx.SR
+    lufs, looped = sfx.loudness(f), False
+    if secs < akaudio.SHORT_SECS:
+        lp = akaudio.lufs(f, short=True)
+        if math.isfinite(lp) and not (math.isfinite(lufs) and lufs >= lp):
+            lufs, looped = lp, True
+    # the peak of the file's own channels (a mono fold-down of a stereo song adds up to 3 dB that never plays)
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f, '-ar', str(sfx.SR), '-f', 'f32le', '-'],
+                         capture_output=True, check=True).stdout
+    y = np.frombuffer(raw, '<f4')
+    peak = 20 * math.log10(max(float(abs(y).max()) if len(y) else 0.0, 1e-9))
+    return secs, lufs, looped, peak
+
+def heard(lufs_values, volume):
+    """A set's loudness as heard: the mean of its files' LUFS plus 20 log10 of its playback volume (None if
+    nothing measured or the volume is 0)."""
+    vals = [v for v in lufs_values if v is not None and math.isfinite(v)]
+    if not vals or not volume or volume <= 0:
+        return None
+    return sum(vals) / len(vals) + 20 * math.log10(volume)
+
 def main(argv):
     if len(argv) != 2:
         sys.exit(__doc__)
     S, scn, title = _scn.load(argv[0])
     st = scn.get('setting', {})
     where, voices, unvoiced = collect(scn)
+    measured = {}    # path -> measure() (each file measured once)
 
     def row(path, what):
         f = os.path.join(S, path)
         if not os.path.exists(f): return f'| {path} | MISSING | | | {what} |'
-        x = sfx.load(f)
-        secs = len(x) / sfx.SR
-        lufs = sfx.loudness(f)
-        # the peak of the file's own channels (a mono fold-down of a stereo song adds up to 3 dB that never plays)
-        raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f, '-ar', str(sfx.SR), '-f', 'f32le', '-'],
-                             capture_output=True, check=True).stdout
-        y = np.frombuffer(raw, '<f4')
-        peak = 20 * math.log10(max(float(abs(y).max()) if len(y) else 0.0, 1e-9))
-        l = f'{lufs:.1f}' if math.isfinite(lufs) else 'too short'
+        if path not in measured:
+            measured[path] = measure(f)
+        secs, lufs, looped, peak = measured[path]
+        l = (f'{lufs:.1f}' + (' (looped)' if looped else '')) if math.isfinite(lufs) else 'silent'
         return f'| {path} | {secs:.1f} | {l} | {peak:.1f} | {what} |'
 
     rows = [f'# {title}: audio', '', '## Music, room sound and effects', '',
             '| File | Seconds | LUFS | Peak dBFS | Plays as |', '| --- | --- | --- | --- | --- |']
     for path in sorted(where): rows.append(row(path, ', '.join(sorted(set(where[path]))).replace('|', '/')))
+    sets = footstep_sets(scn)
+    if sets:
+        rows += ['', '## Footsteps as heard', '',
+                 'Each set: its files\' mean LUFS (short clips measured looped) plus 20 log10 of its volume, the figure '
+                 'advkit.audio\'s footsteps target is stated in.', '',
+                 '| Floor | Files | Volume | Mean file LUFS | Heard LUFS |', '| --- | --- | --- | --- | --- |']
+        for label, fs, vol in sets:
+            vals = []
+            for p in fs:
+                f = os.path.join(S, p)
+                if os.path.exists(f):
+                    if p not in measured:
+                        measured[p] = measure(f)
+                    vals.append(measured[p][1])
+            got = [v for v in vals if math.isfinite(v)]
+            mean = f'{sum(got) / len(got):.1f}' if got else '-'
+            h = heard(vals, vol)
+            missing = len(fs) - len(vals)
+            rows.append(f'| {label} | {len(fs)}{f" ({missing} missing)" if missing else ""} | {vol} | {mean} | '
+                        f'{f"{h:.1f}" if h is not None else "-"} |')
     rows += ['', f'## Voiced lines ({len(voices)} clips)', '', '| File | Seconds | LUFS | Peak dBFS | Line (where) |', '| --- | --- | --- | --- | --- |']
     for path in sorted(voices):
         w, text = voices[path]
         rows.append(row(path, f'"{text}" ({w})'.replace('|', '/')))
     uniq_unvoiced = sorted({t for _, t in unvoiced})
-    rows += ['', f'## Lines with no voice clip ({len(uniq_unvoiced)} unique; the fallbacks in setting.fallbacks are also unvoiced)', '']
+    rows += ['', f'## Lines with no voice clip ({len(uniq_unvoiced)} unique, catch-all fallbacks included)', '']
     seen = set()
     for w, t in unvoiced:
         if t in seen: continue
@@ -138,7 +236,8 @@ def main(argv):
     rows += ['', f'Voice clips on disk not used by any line: {", ".join(unused) if unused else "none"}.', '']
     credits = os.path.join(S, 'audio', 'CREDITS.md')
     rows.append('Credits: see audio/CREDITS.md.' if os.path.exists(credits) else 'No audio/CREDITS.md: every recording that is not made by a script needs one.')
-    rows.append('LUFS needs 0.4 s of sound, so very short clips (a footstep) show only their peak. Volumes set in the JSON play on top of these levels.')
+    rows.append(f'LUFS needs 0.4 s of sound, so clips under {akaudio.SHORT_SECS} s (a footstep) are also measured looped and the louder reading counts, '
+                '"(looped)" where that was the looped one, as the validator\'s loudness pass measures them. Volumes set in the JSON play on top of these levels.')
     rows.append('Targets: the loudness table in tools/advkit/audio.py (TARGETS; the agent guide, Sound and Voices), stated as heard '
                 '(file LUFS + 20 log10 of the playback volume). `python3 tools/advkit/audio.py --check adventure.json` measures every sound against it.')
     mv = st.get('music_volume', 0.3)

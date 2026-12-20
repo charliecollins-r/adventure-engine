@@ -2,7 +2,26 @@
  * Pure timing for the intro cinematic (setting.intro_scenes): how long a line lasts, where the camera
  * is, and where each sprite is at a given moment. No DOM, so it is unit-tested.
  */
-import type { IntroCamera, IntroLine, IntroSprite } from './types';
+import type { IntroCamera, IntroLine, IntroScene, IntroSprite } from './types';
+
+/** The intro mixer's default gains (tools/advkit/audio.py INTRO_GAIN mirrors them): one-shots, loops, music. */
+export const SOUND_VOLUME = 0.9;
+export const LOOP_VOLUME = 0.7;
+export const MUSIC_VOLUME = 0.5;
+
+/** The gain a scene's `loop` plays at: its `loop_volume` (clamped to 0..1), else LOOP_VOLUME. */
+export function sceneLoopVolume(scene: Pick<IntroScene, 'loop_volume'>): number {
+  const v = scene.loop_volume;
+  return typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : LOOP_VOLUME;
+}
+
+/**
+ * Where skipping the opening cinematic lands: in a playable prologue (setting.prologue) when there is one, as if the
+ * cinematic had ended (the prologue has its own skip), else at the game's start.
+ */
+export function introSkipLands(hasPrologue: boolean): 'prologue' | 'start' {
+  return hasPrologue ? 'prologue' : 'start';
+}
 
 /** Seconds a line stays up: its voice clip's length, or 0.06 s per character (3 s minimum). */
 export function lineSeconds(line: IntroLine, voiceSeconds?: number | null): number {

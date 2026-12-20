@@ -4,7 +4,7 @@
     python3 adventures/halfmoon-ledge/scripts/make.py art              # every picture the ART scripts make, in order
     python3 adventures/halfmoon-ledge/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py
     python3 adventures/halfmoon-ledge/scripts/make.py adventure         # adventure.json from scripts/build_adventure.py, and the cover
-    python3 adventures/halfmoon-ledge/scripts/make.py check            # the validator (0 errors expected)
+    python3 adventures/halfmoon-ledge/scripts/make.py check            # the validator (0 errors expected), the seam and residue check
     python3 adventures/halfmoon-ledge/scripts/make.py check --strict   # also: scripts/README.md names every script, the
                                                              # committed adventure.json matches the script, RUNBOOK.md
                                                              # matches runbook.json
@@ -74,10 +74,39 @@ def readme_lists_every_script():
         sys.exit(f'scripts/README.md does not mention: {", ".join(missing)} (add a row: what it reads and writes)')
     print(f'scripts/README.md names all {len(names)} scripts')
 
+# The pictures filled in code (a hole where the schooner or the beam was), each with the .npy its art script writes:
+# the filled pixels (one layer per hole) and the pixels the check leaves out (the tower, a beam drawn back, her).
+SEAMS = [('backgrounds/intro_sea.webp', 'backgrounds/source/intro_holes.npy', [0, 1], [2]),
+         ('backgrounds/intro_sea_lit.webp', 'backgrounds/source/intro_holes.npy', [0], [2, 3]),
+         ('backgrounds/ending.webp', 'backgrounds/source/ending_holes.npy', [0], [1])]
+
+def seams():
+    """advkit.edits.seam_report on every picture filled in code, read back as shipped (one value per game pixel):
+    no straight seam on a filled hole's rim, no lighter, darker or smoother box, no scrap left floating inside it
+    (residue: the old sprite matched against and copied on). Exit 1 on a finding."""
+    import numpy as np
+    from advkit import pixgrid as P, edits
+    bad = []
+    for pic, npy, holes, ignore in SEAMS:
+        layers = np.load(os.path.join(SCN, npy))
+        img = P.load(os.path.join(SCN, pic))
+        k = img.shape[1] // layers.shape[2]                        # drawn back k times with hard pixels
+        low = img[k // 2::k, k // 2::k][:layers.shape[1], :layers.shape[2]]
+        ign = np.any(layers[ignore], 0)
+        for h in holes:
+            found = edits.seam_report(low, layers[h], ignore=ign)
+            if found:
+                bad.append(f'{pic} (hole {h}): {found}')
+    if bad:
+        sys.exit('A hole filled in code shows a seam, a box or residue (fix the art script, re-run make.py art):\n  '
+                 + '\n  '.join(bad))
+    print(f'No seams or residue: {len(SEAMS)} pictures filled in code, every hole clean (advkit.edits.seam_report)')
+
 def check(strict=False):
     if strict:
         readme_lists_every_script()
     run(['node', 'tools/validate-adventure.mjs', JSON])
+    seams()
     # every icon, pose, painting and speaker still on a stand-in has a runbook step (tools/advkit/runbook.py): exit 1 if not
     run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), '--coverage', os.path.join(SCRIPTS, 'runbook.json'), JSON, '--strict'])
     if strict:

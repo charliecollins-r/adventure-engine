@@ -2,70 +2,40 @@
   "file": "sprites/ida_lift.png",
   "frame_width": 162,
   "frame_height": 98,
-  "columns": 4,
-  "rows": 3,
+  "columns": 6,
+  "rows": 1,
   "frame_rate": 6,
   "scale": 2.0,
   "directions": [
-    "right",
-    "down",
-    "up"
+    "right"
   ],
   "loop": false,
   "anchors": {
     "hose": [
       [
         [
-          82,
+          77,
+          15
+        ],
+        [
+          79,
           14
         ],
         [
           81,
-          17
-        ],
-        [
-          81,
-          15
-        ],
-        [
-          81,
           13
-        ]
-      ],
-      [
-        [
-          82,
-          14
         ],
         [
-          81,
-          17
+          76,
+          6
         ],
         [
-          81,
-          15
+          76,
+          6
         ],
         [
-          81,
-          13
-        ]
-      ],
-      [
-        [
-          82,
-          14
-        ],
-        [
-          81,
-          17
-        ],
-        [
-          81,
-          15
-        ],
-        [
-          81,
-          13
+          77,
+          6
         ]
       ]
     ]

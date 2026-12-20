@@ -10,7 +10,9 @@ import { Demo, DEMO_CSS } from './BuildDemos';
  * of BuildMatrix's lists has no tile. A tile is small (its picture and its name, the game under it): a clip filmed live
  * in a game, a still, or an animated diagram (BuildDemos.tsx) drawn from the tile's data (on the small tile its thumbnail:
  * one picture, a pattern's glyph or the game's item icons, and a few big words; opened, the whole diagram); a few are marked
- * "Example" (written for the tile, no game uses them yet). A click or Enter opens it in a modal: large, its one line,
+ * "Example" (written for the tile, no game uses them yet). A tile can have both, footage and a diagram (most puzzle
+ * patterns: the moment filmed in a game, and the diagram that says how it works): the tile shows the footage, and opened,
+ * a two-way switch shows "In the game" or "How it works". A click or Enter opens it in a modal: large, its one line,
  * the game and room, the JSON that makes it (read from that adventure.json) and its ADVENTURE_SCHEMA heading in the guide
  * reader (Esc closes and gives focus back to the tile, arrow keys step). The capability map (BuildMatrix.tsx) previews
  * the clips on hover of a chip or a block. Muted, looped, lazy: in the grid a tile plays while hovered or focused (a
@@ -23,6 +25,8 @@ export type Clip = {
   family?: string; kind?: 'clip' | 'still' | 'demo'; demo?: string; doc?: string | null;
   /** the feature's own name under a type's tile, or a pattern's number; `group`: a More tile's old family */
   sub?: string; group?: string; example?: boolean;
+  /** the filmed moment a tile with its own diagram shows (a feature's key, or a pattern's p_<n>) */
+  look?: string;
   snippet?: { text: string; from: string; note?: boolean };
   icons?: { id: string; name: string; src: string }[];
   data?: Record<string, unknown>;
@@ -59,13 +63,25 @@ export function clipFor(clips: Clip[], keys: string[]): Clip | undefined {
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+/** Each clip fades in from black over its first 0.35 s (FADE in tools/make-build-clips.mjs). */
+const CLIP_FADE = 0.4;
+
 /** One clip: its poster, playing while `play` is true (never under reduced motion). */
 export function ClipVideo({ clip, play, style }: { clip: Clip; play: boolean; style?: CSSProperties }) {
   const ref = useRef<HTMLVideoElement>(null);
   const still = reducedMotion();
   useEffect(() => {
     const v = ref.current; if (!v) return;
-    if (play) { v.play().catch(() => { /* autoplay refused: the poster stays */ }); } else v.pause();
+    if (play) {
+      // start past the clip's fade in from black (its loop seam), so the poster gives way to a picture, not to black
+      if (v.currentTime < CLIP_FADE) { try { v.currentTime = CLIP_FADE; } catch { /* not seekable yet: from the start */ } }
+      v.play().catch(() => { /* autoplay refused: the poster stays */ });
+    } else if (v.currentTime > 0) {
+      // at rest the tile shows its poster again, never the frame it stopped on (it may be the fade out to black)
+      v.pause();
+      v.currentTime = 0;
+      v.load();
+    }
   }, [play, clip.key]);
   const box: CSSProperties = { display: 'block', width: '100%', aspectRatio: '16 / 9', objectFit: 'cover', background: '#0a0907', borderRadius: '4px', ...style };
   if (still || !clip.webm) return <img data-clip-poster={clip.key} src={clip.poster} alt={`${clip.title}, in ${clip.showcase}`} style={box} />;
@@ -76,6 +92,9 @@ export function ClipVideo({ clip, play, style }: { clip: Clip; play: boolean; st
     </video>
   );
 }
+
+/** Footage (a clip or a still) and a diagram of its own: the diagram is a switch away when the tile is opened. */
+export const hasDiagram = (t: Clip) => !!t.demo && (t.kind === 'clip' || t.kind === 'still');
 
 /** Whatever shows the tile: its clip, its still, or its diagram. */
 function Media({ t, play, big }: { t: Clip; play: boolean; big?: boolean }) {
@@ -118,6 +137,10 @@ function Opened({ t, list, families, onGo, onClose }: { t: Clip; list: Clip[]; f
   const panelRef = useRef<HTMLDivElement>(null);
   const i = list.findIndex((x) => x.key === t.key);
   const prev = list[(i - 1 + list.length) % list.length], next = list[(i + 1) % list.length];
+  const both = hasDiagram(t);
+  // footage first; "How it works" shows the tile's diagram in its place (each tile opens on its footage)
+  const [how, setHow] = useState(false);
+  useEffect(() => { setHow(false); }, [t.key]);
   useEffect(() => { closeRef.current?.focus(); }, []);
   const onKey = (e: ReactKeyboardEvent) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return; }
@@ -135,7 +158,13 @@ function Opened({ t, list, families, onGo, onClose }: { t: Clip; list: Clip[]; f
     <div data-tile-open={t.key} style={s.backdrop} onKeyDown={onKey} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="bg-open-title" className="ae-glass" style={{ ...s.panel, borderColor: `${c}66` }}>
         <div style={s.openMedia}>
-          <Media t={t} play big />
+          {both && (
+            <div data-open-show role="group" aria-label="Show" style={s.seg}>
+              <button className="bg-seg" data-open-show-game aria-pressed={!how} onClick={() => setHow(false)} style={{ ...s.segBtn, ['--fam' as string]: c }}>▶ In the game</button>
+              <button className="bg-seg" data-open-show-how aria-pressed={how} onClick={() => setHow(true)} style={{ ...s.segBtn, ['--fam' as string]: c }}>✦ How it works</button>
+            </div>
+          )}
+          {both && how ? <div data-open-diagram><Demo tile={t} play big /></div> : <Media t={t} play big />}
           <div style={s.openNav}>
             <button className="ae-round" data-open-prev aria-label={`Previous: ${prev.title}`} onClick={() => onGo(prev)}>‹</button>
             <span style={s.openCount}>{i + 1} of {list.length}</span>
@@ -154,7 +183,9 @@ function Opened({ t, list, families, onGo, onClose }: { t: Clip; list: Clip[]; f
           <div style={s.openWhere}>{t.example ? 'An example, written for this tile: no game uses it yet' : `${t.kind === 'demo' ? 'Drawn from' : t.kind === 'still' ? 'Seen in' : 'Filmed in'} ${t.kind === 'demo' ? t.snippet?.from : `${t.showcase} · ${t.room}`}`}</div>
           {t.snippet && (
             <>
-              <div style={s.snipHead}>{t.example ? 'In adventure.json, it would read' : t.snippet.note ? 'In adventure.json, for example' : 'The JSON that makes it'}</div>
+              <div style={s.snipHead}>{t.example ? 'In adventure.json, it would read' : t.snippet.note ? 'In adventure.json, for example' : 'The JSON that makes it'}
+                {/* footage from one place, JSON from another (a game-wide list, or a sibling moment): say where the JSON is */}
+                {!t.example && !t.snippet.note && t.kind !== 'demo' && t.snippet.from !== `${t.showcase} · ${t.room}` ? `, from ${t.snippet.from}` : ''}</div>
               <pre data-open-snippet style={s.snipFull}>{t.snippet.text}</pre>
             </>
           )}
@@ -230,10 +261,13 @@ const CSS = `
 .bg-fam { cursor: pointer; transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
 .bg-fam:hover, .bg-fam:focus-visible { border-color: var(--fam) !important; color: ${INK} !important; outline: none; }
 .bg-fam[aria-pressed="true"] { background: var(--fam) !important; border-color: var(--fam) !important; color: #1a1208 !important; }
+.bg-seg { cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease; }
+.bg-seg:hover, .bg-seg:focus-visible { color: ${INK} !important; outline: none; box-shadow: inset 0 0 0 1px var(--fam); }
+.bg-seg[aria-pressed="true"] { background: var(--fam) !important; color: #1a1208 !important; }
 [data-gallery-search]:focus { outline: none; border-color: ${GOLD} !important; }
 [data-tile-open] { animation: bg-in 0.18s ease-out; }
 @keyframes bg-in { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .bg-tile, .bg-fam { transition: none; } .bg-tile:hover, .bg-tile:focus-visible { transform: none; } [data-tile-open] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bg-tile, .bg-fam, .bg-seg { transition: none; } .bg-tile:hover, .bg-tile:focus-visible { transform: none; } [data-tile-open] { animation: none; } }
 @media (max-width: 760px) { [data-tile-open] [role="dialog"] { flex-direction: column !important; max-height: calc(100% - 16px) !important; overflow-y: auto !important; } [data-tile-open] [role="dialog"] > div { flex: none !important; width: 100% !important; } }
 `;
 const s: Record<string, CSSProperties> = {
@@ -262,6 +296,8 @@ const s: Record<string, CSSProperties> = {
   backdrop: { position: 'fixed', inset: 0, zIndex: 60, fontFamily: UI, color: INK, display: 'grid', placeItems: 'center', padding: '16px', background: 'rgba(4,3,2,0.78)', boxSizing: 'border-box' },
   panel: { display: 'flex', gap: '20px', width: 'min(1240px, 100%)', maxHeight: 'calc(100vh - 32px)', boxSizing: 'border-box', padding: '18px', borderRadius: '16px', border: '1px solid', background: 'rgba(18,14,9,0.94)', overflow: 'hidden' },
   openMedia: { flex: '1.45 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px', justifyContent: 'center' },
+  seg: { alignSelf: 'center', display: 'inline-flex', padding: '3px', gap: '3px', borderRadius: '999px', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(255,240,210,0.16)' },
+  segBtn: { all: 'unset', boxSizing: 'border-box', fontFamily: UI, fontSize: '13px', fontWeight: 600, color: '#d8caa8', padding: '5px 14px', borderRadius: '999px' },
   openNav: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px' },
   openCount: { fontSize: '12.5px', color: DIM },
   openText: { flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '10px', overflowY: 'auto' },

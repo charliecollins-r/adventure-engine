@@ -68,6 +68,15 @@ def V(name):
     """A recorded line: audio/voice/<name>.mp3."""
     return f"audio/voice/{name}.mp3"
 
+# The platform narrator (the opening cinematic's back story and the win card's last word): a caption wired to its
+# clip until he records it.
+def NARR(clip, text, **kw):
+    """A line the platform narrator reads: its take by exact text, else audio/voice/<clip>.mp3 once installed."""
+    v = VOICES.get(text) or (V(clip) if os.path.exists(os.path.join(VOICE_DIR, f"{clip}.mp3")) else None)
+    return {"text": text, **({"voice": v} if v else {}), **kw}
+
+WIN_NARRATOR = ("win_narr", "And that is how Tilly opened the round door. The cocoa was still warm.")
+
 def SAY(text, voice=None, lock=False):
     """A line Tilly says (advkit LINE: voice= the clip name under audio/voice/; lock=True keeps clicks off the
     picture while it plays). Every line is centred at the bottom (the owner)."""
@@ -156,7 +165,10 @@ WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT,
                # is in the sentence before it
                epilogue=[{"when": [F("raisin_eaten")], "text": "I check the cookies first. Chocolate chips, not raisins. Phew!"},
                          {"when": [NF("raisin_eaten")], "text": "She gets her own chair, right next to mine."},
-                         {"when": [NF("drawing_turned")], "text": NOTE_SAID, "voice": V("win_note")}])
+                         {"when": [NF("drawing_turned")], "text": NOTE_SAID, "voice": V("win_note")},
+                         # the narrator closes the book, as he opened it (owner, Dec 19 2026: every win card), on his
+                         # own line after hers
+                         NARR(*WIN_NARRATOR, narrator=True)])
 WALK_OUT = [
     # her feet pass the rim's bottom (y 462) onto the old stairs: the rim is drawn in front of her from then on
     TRAVERSE([(400, 532), (398, 500), (394, 474), (392, 446)], 1.8, "walk_away",
@@ -862,7 +874,7 @@ metadata = {
     "author": "builder",
     "difficulty": "easy",
     "audience": "young",   # the validator holds it to the kids' rules (no deaths)
-    "estimated_minutes": 10,
+    "estimated_minutes": 15,
     # what makes it distinct (ADVENTURE_SCHEMA → Tags): chips on its card, later its Steam Workshop tags
     "tags": ["theme: for kids", "theme: one-room escape", "feature: color-code lock", "style: painterly",
              "feature: poses", "theme: no deaths", "style: fully voiced"],
@@ -889,7 +901,7 @@ metadata = {
         {"n": "2", "label": "songs made for it"},
         {"n": str(len(GIGGLES)), "label": "secret giggles to find"},
     ],
-    "play_time": "5–15 min",
+    "play_time": "10-20 min",   # a first play; the full-score route replayed with its voices is 11.4 min (Dec 20 2026)
     "difficulty_rating": 2,
     "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The "
                "Secret Round Door\", made for this game. Rain: ElevenLabs Sound Effects, made for this game. Applause: "
@@ -1035,15 +1047,29 @@ character = {
     "footsteps": {"sounds": [f"audio/steps/wood_step_{i}.mp3" for i in range(1, 7)], "volume": 0.35},
 }
 
-# ── the opening cinematic (setting.intro_scenes, about 12 s; owner, Dec 16 2026: every game opens on what happened) ──
-# Gentle, for a young child: no Gemini picture, only the attic painting and the room's own sprites. Shot 1 starts on
-# the round window, rain falling outside, and pans down to the round door as Grandpa's lock clicks shut (a tiny shake,
-# a twinkle on the colour buttons) and his steps creak off down the stairs. Shot 2 continues from that framing (a cut
-# on the same picture): the camera pulls back to the whole attic as Tilly walks over from the window (she was up here
-# all along), at her own pace and step sounds, and stops where play starts her (attic's character spot), facing us. It lands on the
-# attic with transition "cut", so the room and her spoken opening start from the same picture. Sounds: the attic's
-# rain, lock_click and the stair creak (make_sfx.py), the sparkle, her wood steps. The card already named the game,
-# so no title card. Her lines say the premise (the puzzle, the cocoa): the intro only shows the door being locked.
+# ── the opening cinematic (setting.intro_scenes, about 22 s; owner, Dec 16 2026: every game opens on what happened;
+# Dec 19 2026: "a good 20 to 30 second narrated intro, multi-scene", Follow the Water's the model) ─────────────────
+# Gentle, for a young child: no Gemini picture, only the attic painting and the room's own sprites, in three shots, with
+# four short lines of back story for the platform narrator (warm and gentle here; captions wired to
+# audio/voice/intro_narr_0N.mp3 until he records them, docs/voice/narrator_batch.json; NARR is with the helpers).
+#   1. The lead-in: close on the round window, rain running down it, the camera drifting down over the patchwork
+#      chair to Biscuit asleep on her pouf (a soft snore): where, when, and the door Tilly has wondered about all week.
+#      Dissolves into
+#   2. the round door and its colour buttons as Grandpa's lock clicks shut (a tiny shake, a twinkle on the buttons)
+#      and his steps creak off down the stairs. It cuts, on the same framing, to
+#   3. the camera pulling back to the whole attic as Tilly walks over from the window (she was up here all along), at
+#      her own pace and step sounds, and stops where play starts her (attic's character spot), facing us, while the
+#      narrator hands over to her. It lands on the attic with transition "cut", so the room and her spoken opening
+#      start from the same picture. Her own lines say the premise (the puzzle, the cocoa), so the narrator doesn't.
+# Sounds: the attic's rain, Biscuit's snore, lock_click and the stair creak (make_sfx.py), the sparkle, her wood
+# steps. The card already named the game, so no title card.
+INTRO_LINES = [   # (clip, text): the batch file and the intro read the same words
+    ("intro_narr_01", "A rainy evening at Grandpa's house."),
+    ("intro_narr_02", "All week, Tilly has wondered what is behind the little round door in the attic."),
+    ("intro_narr_03", "Click! Grandpa locks the round door and creaks off downstairs."),
+    ("intro_narr_04", "Now it's just Tilly, Biscuit, and the rain."),
+]
+NL = [NARR(c, t) for c, t in INTRO_LINES]
 _ROOM_SPRITES = []      # the attic's sprites as play starts, so the cut to the room changes nothing
 for _oid in ("window_rain", "yoyo_on_horse", "magnet_on_shelf", "key_glint", "biscuit_loaf"):
     _o = next(o for o in objects if o["id"] == _oid)
@@ -1069,26 +1095,41 @@ _STEP = 3 / _WALK["frame_rate"]                          # a footfall every 3 fr
 # The rain bed under the opening: a looped `sounds` entry, so it carries its own volume (a scene's `loop` plays at the
 # intro mixer's 0.7, about -23.5 LUFS as heard: too hot for a bed, whose range is -40 to -28). 0.3 lands it near -31.
 _INTRO_RAIN = {"file": "audio/attic_rain.mp3", "loop": True, "volume": 0.3}
+_WINDOW_SHOT = {"zoom": 2.2, "x": 250, "y": -190}        # the round window, rain on the glass
+_POUF_SHOT = {"zoom": 2.0, "x": 230, "y": 160}           # the patchwork chair and Biscuit asleep on the pouf
 INTRO = [{
     "background": "backgrounds/attic.webp",
     "fade_in": 1.5,
-    "camera": {"from": {"zoom": 2.0, "x": 240, "y": -180}, "to": _DOOR_SHOT, "seconds": 4.5},
+    "camera": {"from": _WINDOW_SHOT, "to": _POUF_SHOT, "seconds": 9.5},
     "ambient_lighting": attic["ambient_lighting"],
     "sprites": _ROOM_SPRITES,
     "effects": [
         {"type": "particles", "motion": "fall", "area": [792, 92, 84, 120], "count": 26, "color": [200, 215, 245],
          "size": 1.4, "alpha": 0.55, "speed": 140},                          # rain past the round window
-        {"type": "shake", "amount": 2, "cue": "line:2", "delay": 0.05, "until": 0.3},   # the lock: a tiny jolt
-        {"type": "particles", "motion": "twinkle", "area": [470, 322, 40, 96], "count": 9, "color": [255, 238, 170],
-         "size": 2.2, "alpha": 0.8, "cue": "line:2", "delay": 0.25},       # the colour buttons twinkle: a puzzle
     ],
     "sounds": [_INTRO_RAIN,
-               {"file": "audio/sfx/lock_click.mp3", "cue": "line:2", "volume": 0.4},   # heard ~-25, mid effect range
-               {"file": "audio/sfx/sparkle.mp3", "cue": "line:2", "delay": 0.35, "volume": 0.7},
-               {"file": "audio/sfx/stair_creak.mp3", "cue": "line:2", "delay": 1.5, "volume": 0.6}],
-    "lines": [{"text": "A rainy evening at Grandpa's house.", "pause": 1.0},
-              {"text": "Click! Grandpa locks the round door and creaks off downstairs.", "pause": 0.6}],
-    "hold": 8, "tail": 0.4, "transition": "cut",
+               {"file": "audio/sfx/cat_snore.mp3", "cue": "line:2", "delay": 1.6, "volume": 0.5}],   # Biscuit, asleep
+    "lines": [{**NL[0], "pause": 1.4}, {**NL[1], "pause": 0.6}],
+    "hold": 10.5, "tail": 0.8, "transition": "dissolve", "transition_seconds": 1.6,
+}, {
+    "background": "backgrounds/attic.webp",
+    "camera": {"from": {**_DOOR_SHOT, "zoom": 1.9}, "to": _DOOR_SHOT, "seconds": 7},
+    "ambient_lighting": attic["ambient_lighting"],
+    "sprites": _ROOM_SPRITES,
+    "effects": [
+        {"type": "particles", "motion": "fall", "area": [792, 92, 84, 120], "count": 26, "color": [200, 215, 245],
+         "size": 1.4, "alpha": 0.55, "speed": 140},
+        {"type": "shake", "amount": 2, "cue": "line:1", "delay": 0.05, "until": 0.3},   # the lock: a tiny jolt
+        {"type": "particles", "motion": "twinkle", "area": [470, 322, 40, 96], "count": 9, "color": [255, 238, 170],
+         "size": 2.2, "alpha": 0.8, "cue": "line:1", "delay": 0.25},       # the colour buttons twinkle: a puzzle
+    ],
+    "sounds": [_INTRO_RAIN,
+               {"file": "audio/sfx/lock_click.mp3", "cue": "line:1", "volume": 0.4},   # heard ~-25, mid effect range
+               {"file": "audio/sfx/sparkle.mp3", "cue": "line:1", "delay": 0.35, "volume": 0.7},
+               {"file": "audio/sfx/stair_creak.mp3", "cue": "line:1", "delay": 1.5, "volume": 0.6},
+               {"file": "audio/sfx/stair_creak.mp3", "cue": "line:1", "delay": 3.4, "volume": 0.35}],   # further down
+    "lines": [{**NL[2], "pause": 1.0}],
+    "hold": 7.0, "tail": 1.2, "transition": "cut",
 }, {
     "background": "backgrounds/attic.webp",
     "camera": {"from": _DOOR_SHOT, "to": {"zoom": 1.0, "x": 0, "y": 0}, "seconds": 2.8},
@@ -1104,7 +1145,8 @@ INTRO = [{
     ],
     "sounds": [_INTRO_RAIN] + [{"file": f"audio/steps/wood_step_{i % 6 + 1}.mp3", "delay": round(0.15 + i * _STEP, 2), "volume": 0.8}
                for i in range(int(_WALK_S / _STEP))],
-    "hold": 3.8, "tail": 0, "transition": "cut",
+    "lines": [{**NL[3], "pause": 0.9}],
+    "hold": 4.4, "tail": 0.5, "transition": "cut",
 }]
 setting["intro_title"] = False      # the card already named the game: the intro opens on the rain
 setting["intro_scenes"] = INTRO

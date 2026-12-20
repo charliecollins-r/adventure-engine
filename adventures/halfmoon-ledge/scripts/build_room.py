@@ -18,10 +18,12 @@ Each is read on its own pixel grid, one value per cell (advkit.pixgrid; never av
   - the oil butt's head gets its Regulation Fifteen stencil (REG over 15, worn cream paint);
   - the lamp room's burner: Gemini lit a little flame on it though the lamp is out; it becomes the charred stub of
     wick the lines describe (the flame's pixels take the glass behind them from the same row);
-  - the win card's schooner is turned to sail away from the tower (her pixels mirrored on her own centre, the hole she
-    leaves filled from the sky and sea beside it), her wake trailing back toward the rocks.
+  - the win card's schooner is turned to sail away from the tower (her pixels mirrored on her own centre; the hole she
+    leaves filled with advkit.edits.patch_fill from the sky and sea at the same height, the beam carried on in its own
+    pixels to her turned sails, her foam mirrored pixel by pixel), checked with advkit.edits.seam_report.
 Writes backgrounds/room.webp, lamp_room.webp, watch_room.webp, gallery.webp, ending.webp and the game pixels the other
-art scripts read: backgrounds/source/{room,lamp,watch_room,gallery,ending}_low.png.
+art scripts read: backgrounds/source/{room,lamp,watch_room,gallery,ending}_low.png, and backgrounds/source/ending_holes.npy
+(the card's filled pixels, for make.py check's seam check).
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -40,7 +42,7 @@ sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import numpy as np
 import cv2
 from scipy import ndimage
-from advkit import pixgrid as P
+from advkit import pixgrid as P, edits
 
 GAME = (480, 270)
 UP = 4
@@ -126,29 +128,70 @@ def ship_mask(img):
     lum = rgb.mean(2)
     m = poly.astype(bool) & ((lum < 60) | (rgb[..., 0] - rgb[..., 2] > 40))
     m = ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=1)) & poly.astype(bool)
-    return m
+    m &= ~((rgb[..., 2] - rgb[..., 0] > 25) & (lum > 45) & (lum < 120))   # the sky between her sails stays sky
+    lab, n = ndimage.label(m, structure=np.ones((3, 3)))                 # only her: the dark cloud strokes the outline
+    return lab == 1 + int(np.argmax(ndimage.sum(m, lab, range(1, n + 1))))   # caught would turn with her (as build_intro.py)
+
+BEAM = ((150, 45, 0.31), (150, 66, 0.521))                               # the raw's beam edges, measured: x, y, slope
 
 def turn_ship(img):
+    """The card's schooner mirrored on her own centre and set DROP rows lower. Where she was and is no longer is
+    filled with advkit.edits.patch_fill (whole pixels from clear sky and sea at the same height, border first) except
+    inside the beam, which runs on to her sails in its own pixels from the same row; her old foam is filled as sea and
+    the mirrored foam laid back in, pixel by pixel (round 11: a ±40-pixel row copy left blocks in the sky, the beam
+    stopped on a vertical line where her jib had been, and the wake mirrored as a block showed its rectangle).
+    Returns the picture and the filled pixels, for advkit.edits.seam_report."""
     m = ship_mask(img)
     ys, xs = np.nonzero(m)
     cx2 = xs.min() + xs.max()
-    hole = ndimage.binary_dilation(m, iterations=1)
+    H, W = m.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    rgb = img.astype(int)
+    lum = rgb.mean(2)
+    warm = rgb[..., 0] - rgb[..., 2] > 20                                # the beam and her gold sails are not sky
     placed = np.zeros_like(m)
     placed[ys + DROP, cx2 - xs] = True
-    out = img.copy()
+    hole = ndimage.binary_dilation(m, iterations=2)
+    # a stray pixel of her old rigging the mask let go (a diagonal step off her largest piece) is hole too, else it
+    # stays in the sky as a dark speck beside her turned topmast (round 12)
+    poly = np.zeros_like(m, np.uint8)
+    cv2.fillPoly(poly, [np.array(SHIP, np.int32)], 1)
+    for _ in range(3):
+        hole |= ndimage.binary_dilation(hole) & (lum < 45) & poly.astype(bool) & (yy < 170)
     a, b, c_, d = WAKE
-    out[b:d, a:c_] = img[b:d, a:c_][:, ::-1]
-    # where she was and is no longer: whole pixels of the sky or sea beside it, from the nearest offset on the same row
-    # that lands outside her (never a blur: the fill stays pixel art)
-    rgb = img.astype(int)
-    warm = rgb[..., 0] - rgb[..., 2] > 20                                # the beam and her gold sails are not sky
-    for y, x in zip(*np.nonzero(hole & ~placed)):
-        for dx in (40, -40, 56, -56, 72, -72, 90, -90, 110, -110):
-            sx = x + dx
-            if 0 <= sx < img.shape[1] and not hole[y, sx] and not placed[y, sx] and not warm[y, sx]:
+    wake = np.zeros_like(m)
+    wake[b:d, a:c_] = True
+    foam = wake & (lum > 140)                                            # her old foam, filled as open sea
+    foam_new = np.zeros_like(m)
+    foam_new[b:d, a:c_] = foam[b:d, a:c_][:, ::-1]                       # and laid back in, mirrored with her
+    filled = (hole | ndimage.binary_dilation(foam, iterations=1)) & ~placed
+    cone = (yy >= BEAM[0][1] + (xx - BEAM[0][0]) * BEAM[0][2]) & (yy <= BEAM[1][1] + (xx - BEAM[1][0]) * BEAM[1][2])
+    out = img.copy()
+    # the beam: each of its hole pixels short of her turned sails takes the beam's own pixel from the same row, the
+    # nearest one left of the hole with the same dither phase, so it runs on to her sails with no seam
+    first = np.where(placed.any(1), np.argmax(placed, 1), -1)            # her first pixel on each row, turned
+    beam_fill = filled & cone & (xx > 200) & (yy < 190) & (xx < first[:, None])   # it stops on her sails
+    for y, x in zip(*np.nonzero(beam_fill)):
+        for sx in range(x - 2, 150, -2):
+            if not hole[y, sx] and warm[y, sx] and cone[y, sx]:
                 out[y, x] = img[y, sx]
                 break
+    rest = filled & ~beam_fill
+    source = np.zeros_like(m)
+    source[:, 200:] = True
+    source &= ~warm & ~hole & ~placed & ~wake & ~cone
+    source &= ~ndimage.binary_dilation(cone, iterations=3)
+    # the lavender cloud rims of the sky left of her: the sky round her is navy with dark strokes, and a lit rim copied
+    # in floats there as a purple speck (round 12)
+    source &= ~((lum > 100) & (yy < 170))
+    # where she is laid back in is filled too, then drawn over: those pixels still hold the old picture (her old
+    # rigging, where the two overlap), and a patch matched against them carries the old ship on into the sky as a
+    # dark scrap (round 12: by the turned main topmast)
+    out = edits.patch_fill(out, rest | placed, source | (wake & ~foam & ~hole & ~placed), half=3, row_window=6,
+                           same_row=lambda y: 176 <= y <= 206)
     out[ys + DROP, cx2 - xs] = img[ys, xs]
+    fy, fx = np.nonzero(foam_new & ~placed)
+    out[fy, fx] = img[fy, a + c_ - 1 - fx]                               # the foam pixel mirrored in the wake box
     # her hull in the water (owner, Dec 17 2026: the raw drew her sitting on it, her waterline on the sea's very edge):
     # she is set DROP rows lower, so the sea shows behind her hull, and below her waterline, a third of the way up her
     # hull, with a row of swell either way, every pixel of her is the sea beside her, whole pixels from the same row
@@ -161,7 +204,16 @@ def turn_ship(img):
             if 0 <= sx < img.shape[1] and not hole[y, sx] and not placed[y, sx] and not warm[y, sx]:
                 out[y, x] = img[y, sx]
                 break
-    return out
+    return out, rest & ~placed, beam_fill | placed
 
-save(turn_ship(end), 'ending')
+ending, ending_filled, ending_kept = turn_ship(end)
+# the sky and sea filled where she was, read against the picture round it (her and the beam carried on in its own
+# pixels left out: her rigging is no sky, and the beam is meant to be smooth)
+ending_ignore = ndimage.binary_dilation(ending_kept, iterations=2)
+_bad = edits.seam_report(ending, ending_filled, ignore=ending_ignore)
+if _bad:
+    sys.exit(f'build_room.py: the win card\'s fill shows a seam, a box or residue: {_bad}')
+save(ending, 'ending')
+# the filled pixels and the ones the check leaves out, for make.py check to run it again on the shipped card
+np.save(os.path.join(SCN, 'backgrounds/source/ending_holes.npy'), np.stack([ending_filled, ending_ignore]))
 print('wrote backgrounds/ending.webp, the schooner turned to sail away')

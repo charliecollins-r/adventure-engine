@@ -136,6 +136,14 @@ class Runbook(unittest.TestCase):
         self.assertEqual([l["clip"] for l in lines], ["hello_there_friend", "hello_there_friend_2"])
 
 
+    def test_end_card_narrator_part_is_the_narrators(self):
+        go = {"type": "game_over", "reason": "She did it.", "voice_parts": True, "celebrate": True,
+              "epilogue": [{"text": "And so it ended."}, {"text": "The narrator bows.", "narrator": True}]}
+        scn = {"objects": [{"interactions": [I("hand", [go])]}]}
+        hero = [l["text"] for l in R.unvoiced_lines(scn, voices={}, speaker="hero")]
+        self.assertEqual(hero, ["She did it.", "And so it ended."])
+        self.assertEqual([l["text"] for l in R.unvoiced_lines(scn, voices={}, speaker="narrator")], ["The narrator bows."])
+
     def test_reworded_lines_join_the_batch(self):
         # voice.py --report folded in: a line whose clip was recorded for other words needs a new take too
         scn = {"objects": [{"interactions": [

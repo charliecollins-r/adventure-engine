@@ -74,7 +74,7 @@ function sameShown(a, b) {
   }
   return bad;
 }
-const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'choose', 'keypad', 'closewidget']);
+const ACTS = new Set(['interact', 'combine', 'examine', 'back', 'choose', 'keypad', 'rhythm', 'closewidget']);
 
 function norm(t) { return String(t ?? '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 function pickChoice(labels, want) {
@@ -143,7 +143,9 @@ function pickChoice(labels, want) {
   }
   console.log(`mode: ${opts.mode}`);
   /** Both (all) games at rest on the same command number and state hash; waits for drift to heal (needsync → sync). */
-  async function agree(label, maxMs = 45000) {
+  // long enough for a voiced four-line answer or a spoken nudge to finish (both run past 45 s)
+  const AGREE_MS = 90000;
+  async function agree(label, maxMs = AGREE_MS) {
     const t0 = Date.now();
     let last = null;
     let stable = null;
@@ -269,6 +271,12 @@ function pickChoice(labels, want) {
           .then(() => true, () => false)));
         if (same.includes(false)) { err = `after key ${j + 1} the keypads differ: ${JSON.stringify(await Promise.all(pages.map(({ p }) => state(p).then((s) => s.pad))))}`; break; }
       }
+    } else if (step.do === 'rhythm') {
+      // a rhythm widget: a route can't clap in time, so it is answered right as one command (the host decides)
+      const opened = await who.p.waitForFunction(() => !!window.__engine.getRhythmSetup(), null, { timeout: step.within ?? 5000, polling: 100 })
+        .then(() => true, () => false);
+      if (!opened) err = 'no rhythm widget opened';
+      else await who.p.evaluate(() => window.__coop.rhythm(true));
     } else if (step.do === 'closewidget') {
       const opened = await who.p.waitForFunction(() => !!window.__engine.getActiveWidget(), null, { timeout: step.within ?? 5000, polling: 100 })
         .then(() => true, () => false);
@@ -286,7 +294,7 @@ function pickChoice(labels, want) {
     // the route's own pause after a step: game time the next step needs (a clock event, a walk to another room)
     if (!err && step.wait) await who.p.waitForTimeout(step.wait);
     let agreed = null;
-    try { agreed = await agree(`step ${n}`, step.maxWait ?? 45000); } catch (e) { err = err || e.message; }
+    try { agreed = await agree(`step ${n}`, step.maxWait ?? AGREE_MS); } catch (e) { err = err || e.message; }
     if (agreed) { const v = await sameScreens(`step ${n}`); if (v) err = err || `the screens show different things: ${v}`; }
     { const hz = await newHeals(`step ${n}`); if (hz) err = err || `drift healed by a state: ${hz}`; }
     const what = step.do === 'interact' ? `${step.verb}${step.item ? ` ${step.item} on` : ''} ${step.obj}`

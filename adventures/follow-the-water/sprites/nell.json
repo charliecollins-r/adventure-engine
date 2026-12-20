@@ -4,7 +4,7 @@
   "stride_px": 23.5,
   "mouth": [
     22,
-    18
+    14
   ],
   "poses": {
     "kneel": {
@@ -24,7 +24,7 @@
       "frame_height": 92
     },
     "rope": {
-      "frame_width": 98,
+      "frame_width": 118,
       "frame_height": 81
     },
     "mirror": {
@@ -43,6 +43,10 @@
       "frame_width": 74,
       "frame_height": 87
     },
+    "wave": {
+      "frame_width": 51,
+      "frame_height": 92
+    },
     "collapse": {
       "frame_width": 106,
       "frame_height": 86
@@ -50,6 +54,71 @@
     "getup": {
       "frame_width": 98,
       "frame_height": 86
+    },
+    "croc_attack": {
+      "frame_width": 310,
+      "frame_height": 94,
+      "frames": 20,
+      "snap_frame": 9
+    },
+    "poisoned": {
+      "frame_width": 52,
+      "frame_height": 86,
+      "frames": 10
+    },
+    "sicken": {
+      "frame_width": 52,
+      "frame_height": 83,
+      "frames": 7
+    },
+    "slip": {
+      "frame_width": 96,
+      "frame_height": 86,
+      "frames": 3
+    },
+    "tumbling": {
+      "frame_width": 64,
+      "frame_height": 96,
+      "frames": 3
+    },
+    "slide": {
+      "frame_width": 64,
+      "frame_height": 63,
+      "frames": 1
+    },
+    "landed": {
+      "frame_width": 106,
+      "frame_height": 19,
+      "frames": 1
+    },
+    "swept": {
+      "frame_width": 68,
+      "frame_height": 66,
+      "frames": 7
+    },
+    "mired": {
+      "frame_width": 68,
+      "frame_height": 66,
+      "frames": 7
+    },
+    "bitten": {
+      "frame_width": 192,
+      "frame_height": 90,
+      "frames": 9,
+      "snake": [
+        26.0,
+        8
+      ]
+    },
+    "dead_air": {
+      "frame_width": 106,
+      "frame_height": 88,
+      "frames": 8
+    },
+    "dry_out": {
+      "frame_width": 218,
+      "frame_height": 104,
+      "frames": 12
     }
   },
   "hands": {
@@ -96,8 +165,8 @@
           46.9
         ],
         [
-          9.6,
-          45.3
+          34.8,
+          43.1
         ],
         [
           17.3,
@@ -106,38 +175,38 @@
       ],
       [
         [
+          9.7,
+          45.1
+        ],
+        [
           9.8,
           44.9
         ],
         [
-          9.7,
-          44.1
-        ],
-        [
           10.7,
-          44.1
+          47.1
         ],
         [
-          11.2,
-          44.4
+          9.8,
+          44.9
         ]
       ],
       [
+        [
+          33.4,
+          46.0
+        ],
         [
           33.2,
           46.0
         ],
         [
           33.4,
-          44.0
+          48.0
         ],
         [
           33.3,
           46.2
-        ],
-        [
-          33.4,
-          44.0
         ]
       ]
     ],

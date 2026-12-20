@@ -69,7 +69,7 @@ sentence, son. Just a different judge."), so Danny's letter pays off something s
 | `cell_night` | The same cell after lights out: Preacher's cover, the dummy, the cut, the way in |
 | `yard` | A rooftop cage, on yard days (day 1 and every other day). The camera sweeps on a `cycles` loop (8 s at the wall, 6 s watching) |
 | `showers` | A shower stall, on shower days: the debt overheard, the soap, the drain hair, the loose mirror |
-| `chow_hall` | Three evenings once the step-down request is approved (the same evening if it was written that morning). The first is not optional: Dunleavy comes for him (`forced_chow()`, the `chow_call` event), the one free seat is across from Tank, and Tank opens with the cornbread question (the right answer: who Ruiz is and what his marker is worth to a guard; the wrong one: a near miss, then the Food Fight death). The other two are a knock: Ruiz (a second way to pay Dunleavy) and kitchen steel the metal detector catches |
+| `chow_hall` | Three evenings once the step-down request is approved (the same evening if it was written that morning). The first is not optional: Dunleavy comes for him (`forced_chow()`, the `chow_call` event) and warns him on the way that Tank gets whatever he wants off a new man's tray, the one free seat is across from Tank, and Tank opens with the cornbread question (the right answer: who Ruiz is and what his marker is worth to a guard; the wrong one: Tank stands, and the Food Fight death, with no near miss since Dec 19 2026 (the owner: not a kids' game)). The other two are a knock: Ruiz (a second way to pay Dunleavy) and kitchen steel the metal detector catches |
 | `chase_dark`, `chase` | The pipe chase behind the cell: pitch black until the penlight; left to the river, right to the boiler; a valve wheel whose roar covers the saw on the padlock |
 
 Time is two flags: `time` (morning, evening, night) and `sched` (yard or showers, alternating from yard on day 1). The
@@ -200,8 +200,8 @@ in his voice and the decoded kites stay as they are.
 ## Proof
 
 - `node tools/validate-adventure.mjs adventures/blackmarsh/adventure.json --showcase`: 0 errors. Its warnings are accepted
-  by class and count in `metadata.lint.accept` (Tank's portrait, and five voiced British spellings waiting for the
-  next voice batch). The CO is a voice past the detector (`metadata.lint.no_portrait`).
+  by class and count in `metadata.lint.accept` (the seated legs under the chow tables, warm in the redrawn hall's cool
+  light, and five voiced British spellings waiting for the next voice batch). The CO is a voice past the detector (`metadata.lint.no_portrait`).
 - The whole game is too big for one soft-lock search, so it is proven in milestones from the `setting.dev_skip`
   shortcuts, in one command: `python3 scripts/make.py prove` (`softlock-search.mjs --milestones`). Each segment runs
   from one shortcut to the state of the next, the last one to the win. The latest table is in `scripts/README.md` →
@@ -214,9 +214,12 @@ in his voice and the decoded kites stay as they are.
 
 ## Status
 
-All the art is in, the marsh ending included. The script has had a three-lens audit (story, every line, text against
+All the art is in. On Dec 19 2026 the agent redrew the marsh ending at the rooms' pixel size and the chow hall,
+the yard, the cell (day and night) and the showers in the house style (Follow the Water's detail, on their old layouts), gave Tank his own sheet (legs that match
+his body, a taller bust, his portrait), sat the shelf's paper on the shelf, and put the first pickups on screen (the
+cup's glint, the white pawn, the blanket's loose thread). The script has had a three-lens audit (story, every line, text against
 logic) and sixteen rounds of the review panel (seven personas since round 12) (results in `reviews/blackmarsh/`, live on the Adventure Progress
-dashboard). Open, all with the owner: the marsh repainted on the rooms' pixel grid, Tank's portrait, a recorded theme and
+dashboard). Open, all with the owner: a recorded theme and
 dawn cue, the hook and mirror poses at Gus's size, the next voice batch, and real recordings for the synthesized effects. `setting.dev_skip` holds the milestones: the proof and the passwords
 start there, so it stays; `pack-adventure.mjs` leaves the buttons out of the package and copies each password's state in.
 

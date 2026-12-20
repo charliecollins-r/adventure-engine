@@ -4,7 +4,7 @@
 
 Point-and-click adventures in the spirit of the early-90s classics, **played alone or together with up to three friends**, a cursor each, online over Steam. It is also **a platform for building them**: a whole adventure is one JSON file plus its pictures and sounds, with no code. Nine adventures ship with it, and every one is co-op out of the box.
 
-**For builders:** **30 puzzle patterns**, **42 effects** and **24 conditions**, all documented, cover walking, dialogue, items and combinations, deaths with undo, timed danger, patrols, hiding, meters, cutscenes, keypads and rhythm puzzles. A validator checks every reference. A soft-lock search plays every reachable state of the game and proves it can always still be finished. The guides are written so an AI agent handed a one-line theme can build a winnable adventure from them. Finished adventures pack into one `.zip` and publish to the Steam Workshop behind those same checks.
+**For builders:** **30 puzzle patterns**, **42 effects** and **24 conditions**, all documented, cover walking, dialogue, items and combinations, deaths with undo, timed danger, patrols, hiding, meters, cutscenes, keypads and rhythm puzzles. A validator checks every reference. A soft-lock search plays every reachable state of the game and proves it can always still be finished. Hand an AI agent the guides and a one-line theme, and it lays the foundation fast: rooms, puzzles, the JSON and a first version that can be won. Making it feel right is still people's work: playing it, judging the art and staging, and fixing what feels off, round after round. Finished adventures pack into one `.zip` and publish to the Steam Workshop behind those same checks.
 
 <p align="center">
   <img src="docs/images/readme-hero.webp" width="860" alt="Five of the adventures side by side: Nell under the wing of her crashed plane in Follow the Water, Ida swimming over the Marguerite's bow, Dot towering over the mouse village in As Big as It Looks, Gus in the Blackmarsh chow hall, the keeper on Halfmoon Ledge's gallery in a gale" />
@@ -45,9 +45,9 @@ The desktop app (`desktop/`, Windows build: `desktop/scripts/package-win.cjs`) p
 
 ## How this was made
 
-This is one person's project, built with AI coding agents. The agents wrote the engine, the tools, these docs and the build scripts, and wrote and built the adventures. The person chose the stories, made and picked the first games' pictures with Google Gemini from the agents' prompts (in the later games the agents made the pictures themselves through the Gemini API), chose the voices (ElevenLabs), supplied some of the music, and played the games through. Each game's card in the app says how it was made.
+This is one person's project, built with AI coding agents. AI got us most of the way there: the agents wrote the engine, the tools, these docs and the build scripts, and built the first version of each adventure. Then came the human part, and it took many rounds: the person chose the stories, made and picked the first games' pictures with Google Gemini from the agents' prompts (in the later games the agents made the pictures themselves through the Gemini API, and the person judged every one), chose the voices (ElevenLabs), supplied some of the music, and played every game through again and again, sending back what felt wrong: a hero standing on the furniture, a joke that landed flat, a scene that cut too soon, a death that came without warning. Each game's card in the app says how it was made.
 
-That is also the test the project sets itself: the docs should be good enough that an agent given a one-line theme can build a finished, winnable adventure from them. Most of the adventures below began that way.
+The docs are written so an agent given a one-line theme can lay a solid foundation on its own: a winnable adventure with its rooms, puzzles and art prompts. That is the start, not the finish. Every adventure below began with an agent, and every one became a game people want to play only after people played it, iterated on it and gave it some love.
 
 ---
 
@@ -88,7 +88,7 @@ The app opens on a title screen over a painted gallery. Click once, then pick **
 <p align="center">
   <img src="docs/images/readme-splash.webp" width="32%" alt="The title screen: Adventure Engine over the painted gallery" />
   <img src="docs/images/readme-doors.webp" width="32%" alt="The main menu: Play an adventure and Build your own" />
-  <img src="docs/images/readme-build.webp" width="32%" alt="The Build page: start from one sentence with an agent, or write it yourself" />
+  <img src="docs/images/readme-build.webp" width="32%" alt="The Build page: start with an agent and a one-line idea, or write it yourself" />
 </p>
 
 <p align="center">
@@ -110,59 +110,59 @@ Nine adventures ship with the engine, each a different kind of game, listed here
 
 <a href="adventures/follow-the-water/"><img src="adventures/follow-the-water/covers/cover.webp" width="200" align="right" alt="Follow the Water cover" /></a>
 
-**Follow the Water** (`follow-the-water`): *Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.* A fourteen-screen pixel-art adventure, 20–30 minutes: a 1953 mail pilot down in the Maya Mountains, an old chicle tapper, a capuchin with her signal mirror, a spring pool, a Maya ruin and its old reservoir in the green, and a river somewhere downhill. Every trick is real jungle practice (termite-nest tinder, a green-bamboo pot, a liana hand line, fatwood torches, white smoke and a signal mirror); thirst and tiredness end in a collapse she wakes from, but the jungle has its own ways to kill her. Its pictures were all generated by an AI agent through the Gemini API; eighteen key lines are voiced.
+**Follow the Water** (`follow-the-water`): *Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.* A fifteen-screen pixel-art adventure, 40–60 minutes: a 1953 mail pilot down in the Maya Mountains, an old chicle tapper, a capuchin with her signal mirror, a spring pool, a Maya ruin and its old reservoir (with a crocodile, and a way across for the patient), and a river somewhere downhill. Every trick is real jungle practice (termite-nest tinder, a green-bamboo pot, a liana hand line, fatwood torches, white smoke and a signal mirror); thirst is a lesson (once she has boiled water and drunk it, it's solved) and tiredness a meter for good, with food she can name in most clearings and a few look-alikes she can't; the jungle has its own ways to kill her. Its pictures were all generated by an AI agent through the Gemini API, and nearly every line is voiced (686 of 774; the newest are captions until their takes).
 
 <br clear="right"/>
 
 <a href="adventures/wreck-of-the-marguerite/"><img src="adventures/wreck-of-the-marguerite/covers/cover.webp" width="200" align="right" alt="The Wreck of the Marguerite cover" /></a>
 
-**The Wreck of the Marguerite** (`wreck-of-the-marguerite`): *Fifteen fathoms down, a drowned liner holds the truth about the night she sank.* An eighteen-room pixel-art adventure, 45–60 minutes: in 1922 a salvage diver's apprentice in a brass helmet goes down to a liner sunk on a reef in 1901, for the daughter of the engineer who was blamed for it, before a rival crew blasts the hull at dusk. She walks the bottom in weighted boots and floats with them off, keeps an eye on her air, hides from the rival diver on the decks, opens the purser's safe and taps S-T-O-P in Morse on the hull. Its pictures were all generated by an AI agent through the Gemini API; its lines are written for voices still to come.
+**The Wreck of the Marguerite** (`wreck-of-the-marguerite`): *Fifteen fathoms down, a drowned liner holds the truth about the night she sank.* A nineteen-room pixel-art adventure, 45–60 minutes: in 1922 a salvage diver's apprentice in a brass helmet goes down to a liner sunk on a reef in 1901, for the daughter of the engineer who was blamed for it, before a rival crew blasts the hull at dusk. She walks the bottom in weighted boots and floats with them off, keeps an eye on her air, hides from the rival diver on the decks, opens the purser's safe and taps S-T-O-P in Morse on the hull. Its pictures were all generated by an AI agent through the Gemini API, and nearly every line is voiced, by a cast a person chose.
 
 <br clear="right"/>
 
 <a href="adventures/blackmarsh/"><img src="adventures/blackmarsh/covers/cover_collage.webp" width="200" align="right" alt="Blackmarsh Supermax cover" /></a>
 
-**Blackmarsh Supermax** (`blackmarsh`): *Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.* A prison break in 1990-style VGA pixel art, 45–90 minutes: a cell, the yard, the showers and the chow hall. Notes passed through the pipes, a guard with debts, a day-and-night loop and a drone drop in the pines; 34 points and eleven ways to die. Built by agents from one prompt; most lines are voiced. A few voices, one painting and the music are still stand-ins.
+**Blackmarsh Supermax** (`blackmarsh`): *Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.* A prison break in 1990-style VGA pixel art, 1.5–2 hours: a cell, the yard, the showers and the chow hall. Notes passed through the pipes, a guard with debts, a day-and-night loop and a drone drop in the pines; 34 points and eleven ways to die. Agents built its foundation from one prompt, and many rounds of play and polish with a person made it the game it is; most lines are voiced. A few voices, one painting and the music are still stand-ins.
 
 <br clear="right"/>
 
 <a href="adventures/as-big-as-it-looks/"><img src="adventures/as-big-as-it-looks/covers/cover.webp" width="200" align="right" alt="As Big as It Looks cover" /></a>
 
-**As Big as It Looks** (`as-big-as-it-looks`): *A postwoman, a shy giant, and a valley where everything is exactly as big as it looks.* A four-screen pixel-art storybook, 20–30 minutes: Dot has one letter, for a shy giant on the farthest hill, and every puzzle is her size. Too small to reach an apple until she steps back and pinches it off the tree between finger and thumb; a giant among the mice, who pulls the acorn out of their chimney; small enough to row a walnut shell; and, from the right spot on the path, just big enough to post a letter in a giant's door. The engine draws each size as fresh pixel art (sprite-set `sizes`) and lets the floor say how big she is where she stands (`walk_area.zones`). An AI agent made all of it, the pictures through the Gemini API; there are no voices yet, only subtitles.
+**As Big as It Looks** (`as-big-as-it-looks`): *A postwoman, a shy giant, and a valley where everything is exactly as big as it looks.* A four-screen pixel-art storybook, 10–20 minutes: Dot has one letter, for a shy giant on the farthest hill, and every puzzle is her size. Too small to reach an apple until she steps back and pinches it off the tree between finger and thumb; a giant among the mice, who pulls the acorn out of their chimney; small enough to row a walnut shell; and, from the right spot on the path, just big enough to post a letter in a giant's door. The engine draws each size as fresh pixel art (sprite-set `sizes`) and lets the floor say how big she is where she stands (`walk_area.zones`). An AI agent made all of it, the pictures through the Gemini API; a narrator reads the opening, the death cards and the last word of the win; everyone else speaks in subtitles.
 
 <br clear="right"/>
 
 <a href="adventures/halfmoon-ledge/"><img src="adventures/halfmoon-ledge/covers/cover.webp" width="200" align="right" alt="The Light at Halfmoon Ledge cover" /></a>
 
-**The Light at Halfmoon Ledge** (`halfmoon-ledge`): *The lamp is dark, a gale is rising, and a schooner is making for the ledge.* A four-screen pixel-art puzzle, 10–20 minutes: an old keeper on the 1890s Maine coast climbs from his room past the watch room to the lamp room and the gallery outside, and has to trim, fit, fill and light the lamp before the schooner hits the ledge. Its pictures were all generated by an AI agent through the Gemini API, with no person in the picture loop; six payoff lines are voiced.
+**The Light at Halfmoon Ledge** (`halfmoon-ledge`): *The lamp is dark, a gale is rising, and a schooner is making for the ledge.* A four-screen pixel-art puzzle, 15–25 minutes: an old keeper on the 1890s Maine coast climbs from his room past the watch room to the lamp room and the gallery outside, and has to trim, fit, fill and light the lamp before the schooner hits the ledge. Its pictures were all generated by an AI agent through the Gemini API, with no person in the picture loop; every line is voiced, and its music is a keeper's sea-song made for it with ElevenLabs Music, from a direction a person chose.
 
 <br clear="right"/>
 
 <a href="adventures/tilly-and-the-attic-door/"><img src="adventures/tilly-and-the-attic-door/covers/cover.webp" width="200" align="right" alt="Tilly and the Attic Door cover" /></a>
 
-**Tilly and the Attic Door** (`tilly-and-the-attic-door`): *Grandpa's cocoa is ready, but the attic door is one of his puzzles.* A one-room escape for young children, 5–15 minutes, with no deaths. A magnet and a yo-yo fish a key out of a crack in the floor; Grandpa's drawing holds the colour code for the round door; six secret giggles hide in the room. An agent built the first playable draft from one sentence; the pictures and the polish took a few rounds with a person. Every line is voiced, Grandpa's too.
+**Tilly and the Attic Door** (`tilly-and-the-attic-door`): *Grandpa's cocoa is ready, but the attic door is one of his puzzles.* A one-room escape for young children, 10–20 minutes, with no deaths. A magnet and a yo-yo fish a key out of a crack in the floor; Grandpa's drawing holds the colour code for the round door; six secret giggles hide in the room. An agent built the first playable draft from one sentence; the pictures, the staging and the polish took many rounds with a person. Nearly every line is voiced, Grandpa's too.
 
 <br clear="right"/>
 
 <a href="adventures/moon-in-the-millpond/"><img src="adventures/moon-in-the-millpond/covers/cover.webp" width="200" align="right" alt="The Moon Fell in the Millpond cover" /></a>
 
-**The Moon Fell in the Millpond** (`moon-in-the-millpond`): *The Moon has fallen into the millpond with the hiccups, and a heron says she's his.* A four-room pixel-art fairy tale, 15–25 minutes: a millpond at midnight, a bee garden and a mill race, a sleeping miller and his nightcap, and a song to hum back to the Moon. An AI agent made the first version in under an hour, timed: the story, puzzles and code, the pictures through the Gemini API, five voiced payoff lines through ElevenLabs, and the music and sounds in code.
+**The Moon Fell in the Millpond** (`moon-in-the-millpond`): *The Moon has fallen into the millpond with the hiccups, and a heron says she's his.* A four-room pixel-art fairy tale, 20–30 minutes: a millpond at midnight, a bee garden and a mill race, a sleeping miller and his nightcap, and a song to hum back to the Moon. An AI agent laid the foundation in under an hour, timed: the story, puzzles and code, the pictures through the Gemini API, five voiced payoff lines through ElevenLabs, and the music and sounds in code. Rounds of play and feedback since then redressed its heroine, added two rooms and real danger, and tuned it until it felt right.
 
 <br clear="right"/>
 
 <a href="adventures/the-harvest/"><img src="adventures/the-harvest/covers/cover_collage.webp" width="200" align="right" alt="The Harvest cover" /></a>
 
-**The Harvest** (`the-harvest`): *A repair pilot is taken off a spacewalk by a living ship and wakes up in its specimen hold.* Painted science-fiction horror, 2–4 hours, and the hardest of the nine: a playable spacewalk, then the ship: the first floor, then the vents in three zones (the Outer Ducts, the Gut, where a colony lives off the ship, and the Purge Core), and a drop pod home. 39 rooms and close-ups, 141 points. Playable from the spacewalk to the end; the first floor is partly voiced, and past it there are subtitles until the maze and the ending get their voices.
+**The Harvest** (`the-harvest`): *A repair pilot is taken off a spacewalk by a living ship and wakes up in its specimen hold.* Painted science-fiction horror, 1–2 hours, and the hardest of the nine: a playable spacewalk, then the ship: the first floor, then the vents in three zones (the Outer Ducts, the Gut, where a colony lives off the ship, and the Purge Core), and a drop pod home. 39 rooms and close-ups, 141 points. Playable from the spacewalk to the end; the first floor is partly voiced, and past it there are subtitles until the maze and the ending get their voices.
 
 <br clear="right"/>
 
 <a href="adventures/wren-and-the-frozen-flame/"><img src="adventures/wren-and-the-frozen-flame/covers/cover.webp" width="200" align="right" alt="Wren and the Frozen Flame cover" /></a>
 
-**Wren and the Frozen Flame** (`wren-and-the-frozen-flame`): *A young dragon's flame has gone out, and nobody can say why.* A cozy three-room puzzle, 15–25 minutes, and the first community adventure: it was built outside the project. A player gave the Build page's agent prompt to an AI agent, barely steered it, and sent back the package. It passed the validator and the soft-lock proof as received; its pictures were later redrawn as pixel art to match the others.
+**Wren and the Frozen Flame** (`wren-and-the-frozen-flame`): *A young dragon's flame has gone out, and nobody can say why.* A cozy three-room puzzle, 15–20 minutes, and the first community adventure: it was built outside the project. A player gave the Build page's agent prompt to an AI agent, barely steered it, and sent back the package: a solid foundation that passed the validator and the soft-lock proof as received. The love came after: its pictures were redrawn as pixel art to match the others, its rooms made richer and warmer, and its card given a cover of its own.
 
 <br clear="right"/>
 
-**How they are reviewed.** Each build is played start to finish by a panel of eleven AI-played personas, who score it out of 10 and list what would raise it. The agents fix what they can between rounds; the owner supplies the pictures and voices only a person can. A game is finished when every persona scores it 9 or more. Every round's scores and findings are saved in [`reviews/`](reviews/), and [`tools/make-readme-panel.py`](tools/make-readme-panel.py) draws this chart from them.
+**How they are reviewed.** Each build is played start to finish by a panel of six AI-played reviewers (critic, player, designer, director, polish lead, builder; until Dec 20 2026 twelve personas, consolidated so each round costs about half as much and checks as much), who score it out of 10 and list what would raise it. The agents fix what they can between rounds; the owner supplies the pictures and voices only a person can. A game is finished when every reviewer scores it 9 or more. Every round's scores and findings are saved in [`reviews/`](reviews/), and [`tools/make-readme-panel.py`](tools/make-readme-panel.py) draws this chart from them.
 
 <p align="center">
   <img src="docs/images/readme-panel.svg" width="860" alt="The review panel round by round for Follow the Water, The Wreck of the Marguerite and Blackmarsh: each average score rising toward the bar of 9 (now 8.64, 8.35 and 8.13), with the spread from the lowest persona to the highest; and the eleven panelists: critic, adventure veteran, casual player, builder, art and sound, AI agent, AI skeptic, game designer, film director, polish lead, streamer" />
@@ -175,7 +175,8 @@ Each adventure folder holds its design doc and the scripts that generate its `ad
 | Input | Does |
 |---|---|
 | Left-click | Act with the current verb: walk, look, take, talk (there are no verb buttons) |
-| Right-click | Cycle the verb: Look, Move, Hand, Talk (the cursor shows which) |
+| Right-click | Cycle the verb: Look, Move, Hand, Talk (the cursor shows which); with an item in hand it only puts the item away |
+| **1**-**4**, the mouse wheel, or a click on the verb chip | Pick a verb another way: 1 Look, 2 Move, 3 Hand, 4 Talk; the wheel steps both ways |
 | An item, then a thing | Use the item on it, or on another item to combine them |
 | The **?** button | A hint: a nudge first, the answer if you ask again |
 | Hold **Tab** or Space | Show everything you can click |
@@ -183,7 +184,7 @@ Each adventure folder holds its design doc and the scripts that generate its `ad
 | **J** | The journal: every line shown, key lines pinned |
 | **F** | Full screen |
 | Click, Esc, Space or Enter | Skip the line being said |
-| ☰ | Score, tips, the journal, **Save game** and **Restore game**, **Enter a code**, the codes you've reached, **Cursors**, and **Menu** |
+| ☰ | Score, tips, the journal, **Controls** (this list), **Save game** and **Restore game**, **Enter a code**, the codes you've reached, **Cursors**, and **Menu**; Esc or a click outside closes it, and the game waits while it is open |
 | After a death | **Undo** the last move, **Restore** a save, restart from the last checkpoint, or start again |
 | **T** (playing together) | Chat with the other players |
 
@@ -195,7 +196,7 @@ Each game shows you a password at its milestones. Type it under **Code** on the 
 
 | Parameter | Does |
 |---|---|
-| `?play=<id>` | Start an adventure straight away (`follow-the-water`, `wreck-of-the-marguerite`, `blackmarsh`, `as-big-as-it-looks`, `halfmoon-ledge`, `tilly-and-the-attic-door`, `moon-in-the-millpond`, `the-harvest`, `wren-and-the-frozen-flame`) |
+| `?play=<id>` | Start an adventure straight away (`follow-the-water`, `wreck-of-the-marguerite`, `halfmoon-ledge`, `blackmarsh`, `tilly-and-the-attic-door`, `as-big-as-it-looks`, `moon-in-the-millpond`, `the-harvest`, `wren-and-the-frozen-flame`) |
 | `?view=<view-id>` | With `?play`, start in that view |
 | `?skipIntro` | Skip the intro cinematic |
 | `?password=<id>` | With `?play`, start from that `setting.passwords` state, as a player who typed its code |
@@ -215,7 +216,7 @@ Each game shows you a password at its milestones. Type it under **Code** on the 
 
 There are two ways in, and both end in the same kind of folder. The in-app **Build your own** page shows both, with a map of every building block, effect and condition, and **See it in action**: a gallery of every puzzle pattern, effect and condition with a clip, still or diagram from the games and the JSON behind it.
 
-**With your AI agent.** Point a coding agent at this repository and the agent guide, [`.claude/skills/adventure-builder/SKILL.md`](.claude/skills/adventure-builder/SKILL.md). It asks about your idea, plans the rooms and puzzles, builds a playable adventure with stand-in art and sound, proves it can be finished, then gives you a runbook: the picture prompts to run in an image tool and the voice lines to record. Every adventure here began this way; Wren and the Frozen Flame was built by a player's own agent from the Build page's prompt.
+**With your AI agent.** Point a coding agent at this repository and the agent guide, [`.claude/skills/adventure-builder/SKILL.md`](.claude/skills/adventure-builder/SKILL.md). It asks about your idea, plans the rooms and puzzles, builds a playable adventure with stand-in art and sound, proves it can be finished, then gives you a runbook: the picture prompts to run in an image tool and the voice lines to record. That is a great way to get the foundation working fast. Then the game needs you: play it, judge the pictures and the staging, say what feels off, and go round again until it feels hand-made. Every adventure here began with an agent and was finished that way; Wren and the Frozen Flame's foundation was built by a player's own agent from the Build page's prompt.
 
 **By hand.** Start from a scaffold and edit the JSON. [ADVENTURE_BUILDER.md](ADVENTURE_BUILDER.md) walks you through it.
 
@@ -389,7 +390,7 @@ reviews/                the review panel's scores, as data
 - [x] One JSON schema for a whole adventure: 42 working effects, 24 working conditions, 30 puzzle patterns
 - [x] Walking, voices, cutscenes, dialogue, keypads, patrols, pursuers, meters, checkpoints, the journal, passwords
 - [x] The validator, the exhaustive soft-lock search, the playthrough harness
-- [x] An agent guide a fresh agent can build a winnable adventure from
+- [x] An agent guide a fresh agent can build a winnable first version from, ready for people to play and polish
 - [x] Packages that play from a single `.zip`
 - [x] Saved games, passwords, and nine adventures on one Play page
 - [x] Online co-op for up to four over Steam (on Valve's test app), driver mode, chat
@@ -412,10 +413,11 @@ Voices and several sound effects were generated with **[ElevenLabs](https://elev
 
 - **The Harvest**: the pilot in "Brian – Deep, Resonant and Comforting", the Mission Control radio voice "Emily E. – Operator", the Keth-Vari in a voice designed for the game, the death cards in "Older Joe", the ten tutorial tips in "Silas – Weathered Villain", and several intro and death sound effects. Some of its early takes (the tutorial tips among them) were made on ElevenLabs' free plan, which requires attribution and allows non-commercial use only; they will be re-recorded on a paid plan before the release. The game shows "Voices and sound effects by ElevenLabs (elevenlabs.io)" on The Harvest's card (`metadata.credits`). File-by-file lists: `adventures/the-harvest/intro/audio/CREDITS.md` and `adventures/the-harvest/audio/CREDITS.md`.
 - **Tilly and the Attic Door**: Tilly's voice "Aspyn" and Grandpa's "Frank Sullivan - Warm & Authentic", recorded on a paid plan.
-- **Follow the Water**: Nell in "Heather Arrington", Don Tito in "Luis - Narrator" and the boatman in "Ernesto", from the ElevenLabs library, on a paid plan.
-- **The Light at Halfmoon Ledge**: the keeper, Amos, in "McGrodes - Gentle", on a paid plan.
+- **Follow the Water**: Nell in "Jessica Anne Bogart", Don Tito in "Paul Urbina", the boatman in "Pedro" and the narrator in "David", from the ElevenLabs library, on a paid plan (the owner's casting, Dec 19 2026).
+- **The Wreck of the Marguerite**: Ida in "Emese", Teo in "Géza", Odile in "Nathalie", Anton in "Cyril", Sully in "Steve" and the narrator in "David", from the ElevenLabs library, on a paid plan (the owner's casting, Dec 19 2026).
+- **The Light at Halfmoon Ledge**: the keeper, Amos, in "Grampa Werthers - Old & Cranky" (every line, the owner's casting, Dec 20 2026) and the narrator in "David", from the ElevenLabs library, on a paid plan. Its music (a sea-song and a gale piece for a small band) was made with ElevenLabs Music on a paid plan, the direction chosen by a person (Dec 20 2026); `adventures/halfmoon-ledge/audio/CREDITS.md` lists every file.
 - **The Moon Fell in the Millpond**: Tamsin in "Emmaline - young British girl", the Moon in "Imogen - Warm & Professional British Storyteller" and Sir Gideon in "Daniel - Steady Broadcaster", on a paid plan.
-- **Blackmarsh Supermax** (`blackmarsh`): Gus in "Jerry B.", Preacher in "Brother Wayne Hudson", and from the ElevenLabs library Dunleavy in "Rory", Kroll in "Admiral Action", Shoes in "Nate", Ruiz in "Virgo - Calm", Tank in "Coby", the CO in "Jim Coppertree" and the death cards' narrator in "Robert - Measured Thriller Narrator", recorded on a paid plan.
+- **Blackmarsh Supermax** (`blackmarsh`): Gus in "Jerry B.", Preacher in "Brother Wayne Hudson", and from the ElevenLabs library Dunleavy in "Rory", Kroll in "Admiral Action", Shoes in "Nate", Ruiz in "Virgo - Calm", Tank in "Coby", the CO in "Jim Coppertree" and the narrator (the opening, the death cards and the win's last word) in "David", recorded on a paid plan.
 
 ### Audio
 

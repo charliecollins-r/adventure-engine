@@ -23,12 +23,29 @@ chest, an open door) no longer reads as a pasted patch.
 recolour_dot(img, centre, hue_range, hue) is the one edit made without a model: a small round painted button or gem
 given another colour (its shading, rim and highlight kept), masked to the dot itself. Use it for a fact the painting
 must match exactly (Tilly's lock panel: one button per colour, as the keypad shows); anything bigger is a re-prompt.
+
+patch_fill(img, target, source) takes something out of a picture in code (a light beam, a sprite drawn into the
+painting) on a pixel-art game's own grid: each hole pixel gets a whole pixel copied from a known patch of the same
+picture (exemplar inpainting, the border first, each patch matched on the pixels already known around it), so the
+clouds, waves and dither carry on with no ghost and no seam. Never rank-fill or blend a hole: the old shape's dither
+survives as a ghost, and a copy shifted by a fixed offset leaves a box (Halfmoon Ledge's opening, round 10).
+
+seam_report(img, hole) checks a hole filled in code (by patch_fill or anything else) the way a reviewer finds one at
+200%: long straight seams (a vertical or horizontal run of the hole's rim, at least `min_run` pixels, where the
+brightness steps across the rim and not, or far less, across the lines a few pixels either side of it), and
+a box (the fill, row by row, lighter or darker than the ring of picture around it, or smoother: less pixel-to-pixel
+contrast). It returns a list of findings, empty when the fill is clean. Check every filled hole's rim, not only its
+inside: Halfmoon Ledge's ship hole was filled from a source that left out the dark cloud bands, so it came back a
+lighter, smoother box with a straight seam on its right edge, and two fix passes that looked only inside it missed it.
+It also looks inside the hole for residue: a dark or light scrap floating in flat paint (Halfmoon's win card kept one
+by the turned schooner's mast after the rim check passed, round 12). Fill with the old sprite out of the picture the
+fill reads: anything left where the sprite was is matched against and copied on.
 """
 import cv2
 import numpy as np
 
 __all__ = ["match_sharpness", "magenta", "keep_outside", "align", "warp", "changed_near", "weight", "blend", "merge", "region_from_mask",
-           "recolour_dot"]
+           "recolour_dot", "patch_fill", "seam_report"]
 
 
 def magenta(img):
@@ -230,3 +247,188 @@ def recolour_dot(img, centre, hue_range, hue, radius=10, sat=1.0, val=1.0, min_s
     out[..., 2] = np.clip(hsv[..., 2] * val, 0, 255)
     new = cv2.cvtColor(out.astype(np.uint8), cv2.COLOR_HSV2RGB_FULL)
     return blend(img, new, w.astype(np.float32)), (round(x, 1), round(y, 1), n)
+
+
+def patch_fill(img, target, source, half=3, row_window=8, same_row=None):
+    """`img` (H, W, 3 uint8, one value per game pixel) with every `target` pixel (bool H x W) filled with a whole pixel
+    copied from the picture itself: the hole pixel on its border with the most known neighbours first, its
+    (2*half+1)-square patch matched (sum of squared differences on the known pixels) against every patch that lies
+    wholly on known pixels inside `source` (bool H x W) within `row_window` rows of it (a sky's light changes with
+    height; `same_row(y)` True holds a row to its own, for a horizon), and the hole pixels of the patch copied from
+    the best. No pixel is averaged or resampled, so every colour is one the picture already has. Returns the new
+    picture; `img` and `target` are left untouched. Deterministic. Raises when no source patch fits."""
+    if img.ndim != 3 or target.shape != img.shape[:2] or source.shape != img.shape[:2]:
+        raise ValueError("img must be H x W x 3 and target, source H x W")
+    target = target.astype(bool).copy()
+    H, W = target.shape
+    p = 2 * half + 1
+    kernel = np.ones((p, p), np.uint8)
+    ok = cv2.erode((source & ~target).astype(np.uint8), kernel, borderType=cv2.BORDER_CONSTANT, borderValue=0)
+    ok[:half] = ok[H - half:] = 0
+    ok[:, :half] = ok[:, W - half:] = 0
+    cy, cx = np.nonzero(ok)
+    if not len(cy):
+        raise ValueError("no source patch lies wholly on known source pixels")
+    f = img.astype(np.float32)
+    offs = np.arange(-half, half + 1)
+    cand = f[cy[:, None, None] + offs[None, :, None], cx[:, None, None] + offs[None, None, :]]   # N x p x p x 3
+    ones = np.ones((p, p), np.float32)
+    while target.any():
+        conf = cv2.filter2D((~target).astype(np.float32), -1, ones, borderType=cv2.BORDER_CONSTANT)
+        border = target & cv2.dilate((~target).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+        if not border.any():                                   # a hole with no known pixel at all around it
+            border = target
+        ys, xs = np.nonzero(border)
+        i = int(np.argmax(conf[ys, xs]))                        # ties: the first in reading order
+        ty = min(max(int(ys[i]), half), H - 1 - half)
+        tx = min(max(int(xs[i]), half), W - 1 - half)
+        sl = (slice(ty - half, ty + half + 1), slice(tx - half, tx + half + 1))
+        known = (~target[sl]).astype(np.float32)[..., None]
+        win = 0 if same_row is not None and same_row(ty) else row_window
+        sel = np.nonzero(np.abs(cy - ty) <= win)[0]
+        if not len(sel):
+            sel = np.nonzero(np.abs(cy - ty) <= max(win, row_window) * 4)[0]
+        if not len(sel):
+            sel = np.arange(len(cy))
+        d = (((cand[sel] - f[sl]) ** 2) * known).sum((1, 2, 3))
+        best = cand[sel[int(np.argmin(d))]]
+        hole = target[sl].copy()
+        f[sl][hole] = best[hole]
+        target[sl] = target[sl] & ~hole
+    return f.astype(np.uint8)
+
+
+def _band_steps(lum, band, axis):
+    """d[y, x] = mean of the `band` pixels from x on minus the mean of the `band` pixels before x (axis 1: across a
+    vertical line between columns x-1 and x); axis 0 the same across a horizontal line between rows. NaN where a band
+    would leave the picture."""
+    a = lum if axis == 1 else lum.T
+    H, W = a.shape
+    c = np.concatenate([np.zeros((H, 1)), np.cumsum(a, 1)], 1)
+    d = np.full((H, W), np.nan)
+    x = np.arange(band, W - band + 1)
+    d[:, x] = ((c[:, x + band] - c[:, x]) - (c[:, x] - c[:, x - band])) / band
+    return d if axis == 1 else d.T
+
+
+def seam_report(img, hole, min_run=10, band=4, step=9.0, box_step=7.0, smooth_ratio=0.6, ring=8, ignore=None,
+                residue_px=10, residue_flat=0.88, residue_step=12.0, residue_rows=6):
+    """Findings for a hole filled in code. `img` is the filled picture (H x W x 3, one value per game pixel), `hole`
+    the filled pixels (bool H x W), `ignore` pixels never read (a tower, a sprite drawn over it). Each finding is a dict:
+
+      {"kind": "seam", "axis": "v"|"h", "at": x or y of the line, "from": .., "to": .. (the run along it),
+       "step": inside minus outside}             a straight run of the hole's rim, `min_run`+ pixels long, where the
+                                                 brightness steps across the rim by `step`+ and by twice what it
+                                                 steps across the lines `2*band` pixels either side of it
+      {"kind": "box", "step": ..}                the fill, row by row, `box_step`+ lighter or darker than the `ring`
+                                                 pixels of picture around it on the same rows
+      {"kind": "smooth", "ratio": ..}            the fill's pixel-to-pixel contrast under `smooth_ratio` of the ring's
+      {"kind": "residue", "tone": "dark"|"light", "box": [x0, y0, x1, y1], "px": n, "step": blob minus round it}
+                                                 a scrap left inside the fill: a connected blob of `residue_px`+ fill
+                                                 pixels darker (lighter) than the ring's 2nd (98th) percentile on its
+                                                 rows (`residue_rows` either way), floating in flat paint: at least
+                                                 `residue_flat` of the pixels just round it within 4 of their median,
+                                                 and the blob `residue_step`+ off that median. Cloud texture carried
+                                                 on into a fill sits among more texture and is left alone; a dark
+                                                 stroke alone in plain sky (Halfmoon's win card, round 12: the fill
+                                                 matched patches against the old ship's rigging) is reported.
+
+    Pure NumPy and deterministic; `img` and `hole` are left untouched."""
+    if img.ndim != 3 or hole.shape != img.shape[:2]:
+        raise ValueError("img must be H x W x 3 and hole H x W")
+    hole = hole.astype(bool)
+    H, W = hole.shape
+    ign = np.zeros_like(hole) if ignore is None else ignore.astype(bool)
+    lum = img.astype(np.float64).mean(2)
+    found = []
+    if not hole.any():
+        return found
+    for axis, name in ((1, "v"), (0, "h")):
+        d = _band_steps(lum, band, axis)
+        hl, dd, ig = (hole.T, d.T, ign.T) if axis == 1 else (hole, d, ign)   # [line, pos]: lines across the rim
+        L, n = hl.shape
+        # the rim: a line between two picture lines where the hole starts (+1: the hole after it) or ends (-1)
+        edge = np.zeros((L, n), np.int8)
+        edge[1:] = hl[1:].astype(np.int8) - hl[:-1].astype(np.int8)
+        for line in range(band, L - band):
+            for sgn in (1, -1):
+                e = edge[line] == sgn
+                pos = 0
+                while pos < n:
+                    if not e[pos]:
+                        pos += 1
+                        continue
+                    end = pos
+                    while end + 1 < n and e[end + 1]:
+                        end += 1
+                    if end - pos + 1 >= min_run:
+                        rows = np.arange(pos, end + 1)
+                        rows = rows[~ig[line, rows] & ~ig[line - 1, rows]]
+                        if len(rows) >= min_run:
+                            # inside minus outside across the rim, and the same across lines 2*band out and 2*band
+                            # in: the picture's own texture steps about as much there; a seam steps only on the rim
+                            at = lambda ln: np.nanmean(dd[ln, rows]) * sgn if 0 <= ln < L else 0.0
+                            rim = at(line)
+                            others = [abs(at(line - 2 * band * sgn)), abs(at(line + 2 * band * sgn))]
+                            others = [o for o in others if not np.isnan(o)] or [0.0]
+                            if not np.isnan(rim) and abs(rim) >= step and abs(rim) >= 2 * max(others):
+                                found.append({"kind": "seam", "axis": name, "at": int(line), "from": int(rows[0]),
+                                              "to": int(rows[-1]), "step": round(float(rim), 1)})
+                    pos = end + 1
+    # the box: the fill against the picture round it, row by row (a sky darkens with height, so rows are compared
+    # with their own rows only)
+    ringm = cv2.dilate(hole.astype(np.uint8), np.ones((2 * ring + 1,) * 2, np.uint8)).astype(bool) & ~hole & ~ign
+    fillm = hole & ~ign
+    diffs, weights = [], []
+    for y in range(H):
+        a, b = fillm[y], ringm[y]
+        if a.sum() >= 4 and b.sum() >= 4:
+            diffs.append(lum[y, a].mean() - lum[y, b].mean())
+            weights.append(a.sum())
+    if diffs:
+        m = float(np.average(diffs, weights=weights))
+        if abs(m) >= box_step:
+            found.append({"kind": "box", "step": round(m, 1)})
+    gx = np.abs(np.diff(lum, axis=1))
+    pair_in = fillm[:, 1:] & fillm[:, :-1]
+    pair_ring = ringm[:, 1:] & ringm[:, :-1]
+    if pair_in.sum() >= 16 and pair_ring.sum() >= 16:
+        ci, cr = gx[pair_in].mean(), gx[pair_ring].mean()
+        if cr > 0 and ci / cr < smooth_ratio:
+            found.append({"kind": "smooth", "ratio": round(float(ci / cr), 2)})
+    found.extend(_residue(lum, fillm, ringm, ign, residue_px, residue_flat, residue_step, residue_rows))
+    return found
+
+
+def _residue(lum, fillm, ringm, ign, min_px, flat_share, min_step, rows):
+    """seam_report's interior pass: blobs inside the fill beyond the ring's 2nd/98th percentile on their rows, kept
+    when the paint just round them (3 pixels out, outside every candidate blob and the ignored pixels) is flat."""
+    H = lum.shape[0]
+    lo = np.full(H, -np.inf)
+    hi = np.full(H, np.inf)
+    for y in np.nonzero(fillm.any(1))[0]:
+        a, b = max(0, y - rows), y + rows + 1
+        v = lum[a:b][ringm[a:b]]
+        if len(v) >= 16:
+            lo[y], hi[y] = np.percentile(v, 2), np.percentile(v, 98)
+    near = np.ones((7, 7), np.uint8)
+    found = []
+    for tone, beyond in (("dark", lum < lo[:, None]), ("light", lum > hi[:, None])):
+        cand = (fillm & beyond).astype(np.uint8)
+        n, lab, stats, _ = cv2.connectedComponentsWithStats(cand, connectivity=8)
+        for i in range(1, n):
+            x0, y0, w, h, px = (int(v) for v in stats[i])
+            if px < min_px:
+                continue
+            blob = lab == i
+            round_it = cv2.dilate(blob.astype(np.uint8), near).astype(bool) & ~cand.astype(bool) & ~ign
+            v = lum[round_it]
+            if len(v) < 8:
+                continue
+            med = float(np.median(v))
+            flat = float((np.abs(v - med) <= 4).mean())
+            stepv = float(np.median(lum[blob])) - med
+            if flat >= flat_share and abs(stepv) >= min_step:
+                found.append({"kind": "residue", "tone": tone, "box": [x0, y0, x0 + w, y0 + h], "px": px,
+                              "step": round(stepv, 1)})
+    return found

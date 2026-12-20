@@ -5,6 +5,7 @@ from .chase import *  # noqa: F401,F403  (everything the parts before this one d
 
 # ── THE CHOW HALL (step-down: three evening meals) ──────────────────────
 KITCHEN_STEEL = ANY(HAS("steel_spoon"), HAS("pie_tin"))
+CO_STEPS_IN = (712, 520)   # Beep Beep: the CO a step in from his post by the arch (art.py chow_guard, feet at 764, 512)
 add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at the door.", 767, 145, 183, 250, [
     I("look", M("A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel.")),
     # one warning, then the death
@@ -12,7 +13,10 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
         # said in the hall first; the steel is found, or the cell comes up, once his line is said (walk_back, shared.py)
         walk_back("Done. Walk me back.", [], [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
             [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
-            [DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.")])],
+            # shown (round 21): the arch goes off (the red pulse, the alarm), and the CO steps in from his post
+            [CAUGHT(DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it."),
+                    STEP_(1.2, CUE("red_pulse"), sound="siren_distant"),
+                    STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 1.2), sound="cuffs"))])],
             [SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR), M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), copy.deepcopy(SOCK_BACK), *BACK_IN])]),
         CH("Not yet.", [M("\"Bell's soon. Eat.\"", speaker="CO")]),
     ])), "talk", "move"),
@@ -85,11 +89,9 @@ def tank_talk():
         CH("\"It's your cornbread, Tank.\"", [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."),
                                              M("\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"", speaker="Tank"),
                                              IF([F("chow_left", "2")], copy.deepcopy(RUIZ_LESSON))]),
-        # the near miss: Tank gets up (tank_stand, below) and stays on his feet, glaring, until Gus leaves the hall
-        CH("\"Get your own.\"", [SF("tank_standing"), M("\"...Kidding. Obviously.\"", speaker="Gus"),
-                                  M("\"Next time, new man.\"", speaker="Tank"),   # his answer waits for both of Gus's lines
-                                  SF("tank_warned")], [NF("tank_warned")]),
-        CH("\"Get your own.\"", [DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.")], [F("tank_warned")]),
+        # no near miss (the owner, Dec 19 2026: "we don't have to be so forgiving"): Dunleavy warned him on the walk
+        # over (TANK_TIP, cell.py), so the wrong answer kills; Tank gets up (tank_stand, below) and the card follows
+        CH("\"Get your own.\"", [SF("tank_standing"), SOUND("tray_clank"), DELAY(1.2, [DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.")])]),
         CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
         # asking before paying: the cornbread is the price of the answer
         CH("\"Who's the man in the corner?\"", [IF([F("chow_left", "2")],
@@ -97,7 +99,7 @@ def tank_talk():
             [M("\"Ruiz. Keeps the book. A page he marks paid, the guard owes whoever brought it.\"", speaker="Tank")])]),
     ])
 
-add(obj("tank", "Tank", "A very large man at the left table.", 130, 510.7, 162, 113, [
+add(obj("tank", "Tank", "A very large man at the left table.", 128, 509.3, 124, 156, [
     I("look", M("Tank: six-foot-six, arms like the pipes in my wall, and a stack of cornbread in front of him donated by everyone with sense.")),
     I("hand", M("I am not touching Tank. Nobody touches Tank.", sfx="tray_clank")),
     I("use_item", M("Tank looks at it, looks at me, goes back to his cornbread.", sfx="tray_clank"), item="fixed_radio"),   # his spoon comes down on the tray: a warning
@@ -106,11 +108,11 @@ add(obj("tank", "Tank", "A very large man at the left table.", 130, 510.7, 162, 
     I("use_item", M("Tank already has a spoon. By the size of him he's had several of everybody's."), item="steel_spoon"),
     I("use_item", M("Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."), item="stamp_book"),
     I("talk", tank_talk()),
-], color=PERSON, sprite=sp("chow_tank", 81, 42, 13, 1.5), visible_when=[NF("tank_standing")], walk_to=AT_TANK))
-# Tank on his feet after the near miss (build_props.py people_v2: the owner's second people sheet), in his seat's place:
-# the same table edge under him, the same answers while he stands; he sits again by the next meal
-add(obj("tank_stand", "Tank", "A very large man, standing.", 130, 510.7, 150, 216, copy.deepcopy(the("tank")["interactions"]),
-        color=PERSON, sprite=sp("chow_tank_stand", 75, 81), visible_when=[F("tank_standing")], walk_to=AT_TANK))
+], color=PERSON, sprite=sp("chow_tank", 60, 58, 13, 1.5, **mouth("chow_tank", "Tank")), visible_when=[NF("tank_standing")], walk_to=AT_TANK))
+# Tank on his feet when told to get his own cornbread (build_props.py tank(): the same sheet as the seated Tank), in
+# his seat's place, the same table edge under him, as the Food Fight card comes up
+add(obj("tank_stand", "Tank", "A very large man, standing.", 127, 509.3, 138, 206, copy.deepcopy(the("tank")["interactions"]),
+        color=PERSON, sprite=sp("chow_tank_stand", 67, 79, **mouth("chow_tank_stand", "Tank")), visible_when=[F("tank_standing")], walk_to=AT_TANK))
 
 def ruiz_takes_radio():
     return [M("I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."),
@@ -143,12 +145,18 @@ add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155,
     I("talk", DLG("\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"", ruiz_choices())),
     I("use_item", ruiz_radio_confirm(), [NF("marker_given")], item="fixed_radio"),
     I("use_item", M("\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"", speaker="Ruiz"), item="stamp_book"),
-], color=PERSON, sprite=sp("chow_ruiz", 64, 58), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
-# Their shins and sandals under the tables (build_props.py seated_legs), so they read as sitting, not as busts on the
-# table top (owner, Dec 5 2026); shown with the man (visible_with), answering like him
-for _who, _x, _y in (("tank", 131, 640), ("ruiz", 891, 634.7)):
-    add(obj(f"{_who}_legs", the(_who)["name"], f"{the(_who)['name']}'s feet under the table.", _x, _y, 74, 67,
-            copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", 37, 25, pass_through=True),
+], color=PERSON, sprite=sp("chow_ruiz", 64, 58, **mouth("chow_ruiz", "Ruiz")), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
+# Their shins and sandals under the tables, so they read as sitting, not as busts on the table top (owner, Dec 5 2026);
+# shown with the man (visible_with), answering like him. Tank's are his own legs, cut from the same figure as his bust
+# (build_props.py tank(), owner, Dec 19 2026: "Tank's legs don't match his body"), sitting and standing; Ruiz's are
+# Gus's shins (build_props.py seated_legs)
+# the legs are in the table's shadow (the redrawn room's navy and teal under the tables, Dec 19 2026), in the busts'
+# own orange (round 21 Polish: at saturate 0.85 they read browner than the man above the table; their jumpsuit is
+# drawn deeper, HSV saturation 0.90 against the busts' 0.71-0.77, and 0.75 brings it level at the shadow's brightness)
+UNDER_TABLE = "brightness(0.55) saturate(0.75)"
+for _who, _x, _y, _w, _h in (("tank", 129, 669.3, 57, 36), ("tank_stand", 129, 669.3, 57, 36), ("ruiz", 891, 634.7, 37, 25)):
+    add(obj(f"{_who}_legs", the(_who)["name"], f"{the(_who)['name']}'s feet under the table.", _x, _y, _w * 2, round(_h * 2 / 0.75),
+            copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", _w, _h, pass_through=True, filter=UNDER_TABLE),
             visible_with=_who, walk_to=AT_RUIZ if _who == "ruiz" else AT_TANK))
 
 add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 97, [
@@ -175,7 +183,7 @@ FIRST_MEAL = [IF([F("chow_left", "2")], [SEQ(
     BEAT_(tank_talk(), wait=max(SEAT_READ, 2.6)))])]   # at least his walk to the table (about 2.2 s)
 
 V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
-    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "ruiz", "tank_legs", "ruiz_legs",
+    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",
      "chow_clock", "metal_detector"], on_enter=FIRST_MEAL,
     hints=[
     H("Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."),
@@ -185,13 +193,13 @@ V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
 ])
 
 if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click; Gus (hiding since the pipe) is the gus_king
-    # sprite, wading where the first painting had him, arms down until the king goes up (build_marsh.py prints the fields)
-    add(obj("gus_king", "Gus", "Me, knee-deep in the marsh.", 721, 577, 102, 240, [], color=PERSON,
+    # sprite, wading off the mud spit's point (build_marsh.py GUS_AT), arms down until the king goes up (build_marsh.py prints the fields)
+    add(obj("gus_king", "Gus", "Me, knee-deep in the marsh.", 796, 610, 102, 240, [], color=PERSON,
             sprite=sp("gus_king", 51, 90, 4, 2.5, loop=False, pass_through=True, frame_when=[{"when": [NF("king_up")], "frame": 0}])))
-    add(obj("marsh_drone", "Drone", "The drone.", 614, 160, 84, 35, [], color=PERSON,
+    add(obj("marsh_drone", "Drone", "The drone.", 690, 160, 84, 35, [], color=PERSON,
             sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
     V["marsh"] = {"id": "marsh", "name": "The Marsh", "background_key": "ending_marsh", "background_file": "backgrounds/ending_marsh.webp",
-                  "character": {"x": 718, "y": 640, "facing": "up", "sprite_set": "idle"}, "objects": ["gus_king", "marsh_drone"], "hints": [],
+                  "character": {"x": 793, "y": 670, "facing": "up", "sprite_set": "idle"}, "objects": ["gus_king", "marsh_drone"], "hints": [],
                   "enter_fade": 2.5, "ambient_text": "", "camera_drift": {"zoom": 1.03, "seconds": 24},
                   "sprite_filter": "brightness(0.72) saturate(0.8) sepia(0.25)"}   # first light: the sprites as dim and warm as the dawn
 views = [V[v] for v in ("cell", "cell_night", "yard", "showers", "chase_dark", "chow_hall", "chase") + (("marsh",) if MARSH else ())]

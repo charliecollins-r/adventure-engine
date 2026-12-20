@@ -6,9 +6,9 @@
     "description": "In the valley of Further you are exactly as big as you look: walk away and you shrink, come close and you grow. Dot, the new postwoman, has one letter on her first morning, for the shy giant at the Very Far House, and the footbridge is out. Four screens where every puzzle is a matter of size, and so is every way to come to grief: rivers, bluffs, bees and sheep are all exactly as big as they look.",
     "tagline": "A postwoman, a shy giant, and a valley where everything is exactly as big as it looks.",
     "difficulty": "medium",
-    "estimated_minutes": 20,
+    "estimated_minutes": 15,
     "difficulty_rating": 5,
-    "play_time": "20-30 min",
+    "play_time": "10-20 min",
     "tags": [
       "theme: perspective",
       "theme: wry fairy tale",
@@ -31,6 +31,7 @@
         "Mr. Little",
         "hero"
       ],
+      "opening_legacy": "recorded at about 35 s before the opening row was strict (Dec 20 2026); cut it with its next round",
       "fine_sprites": {
         "sprites/quill.png": 2,
         "sprites/quill_cough.png": 2,
@@ -55,11 +56,11 @@
       }
     },
     "generated_by": "scripts/build_adventure.py",
-    "made_by": "an AI agent",
-    "made_note": "Everything in this game was made by an AI agent: the story, the puzzles, the engine's new size feature it needed, the prompts for every picture (made through the Gemini API), and the music and sounds in code.",
+    "made_by": "an AI agent, plus some human love",
+    "made_note": "An AI agent laid the foundation: the story, the puzzles, the engine's new size feature it needed, the prompts for every picture (made through the Gemini API), and the music and sounds in code. Then a person played it and sent it back, round after round: a letterbox you couldn't click, sizes that jumped instead of flowing, danger that needed a warning first. The agent fixed each one, until Dot grew and shrank as smoothly as the idea deserved.",
     "made_prompt": "Play with perspective: a zoomed-out world with a tiny little character, and then one room has them really big. Some play on the extremes of that.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py).",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py). The opening, the death cards and the win's last word are read by David, the platform narrator (ElevenLabs); everyone else speaks in subtitles.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -121,9 +122,119 @@
     },
     "intro_scenes": [
       {
-        "background": "backgrounds/lane.webp",
+        "background": "backgrounds/valley.webp",
         "music": "audio/music_lane.mp3",
         "music_volume": 0.35,
+        "loop": "audio/ambient_valley.mp3",
+        "camera": {
+          "from": {
+            "zoom": 1.0
+          },
+          "to": {
+            "zoom": 1.1,
+            "x": 30,
+            "y": -14
+          },
+          "seconds": 15
+        },
+        "sprites": [
+          {
+            "file": "sprites/kite.png",
+            "frame_width": 32,
+            "frame_height": 44,
+            "columns": 6,
+            "rows": 1,
+            "frame_rate": 2.5,
+            "scale": 2.0,
+            "at": [-60, 250],
+            "move": {
+              "to": [1030, 120],
+              "seconds": 4.2
+            },
+            "rotate": 12,
+            "bob": {
+              "amount": 14,
+              "period": 1.3
+            },
+            "cue": "line:3",
+            "delay": 0.6
+          }
+        ],
+        "effects": [
+          {
+            "type": "particles",
+            "motion": "drift",
+            "area": [
+              0,
+              120,
+              960,
+              300
+            ],
+            "count": 10,
+            "color": [
+              250,
+              250,
+              240
+            ],
+            "size": 3,
+            "alpha": 0.7,
+            "speed": 18
+          },
+          {
+            "type": "particles",
+            "motion": "drift",
+            "area": [
+              0,
+              100,
+              960,
+              260
+            ],
+            "count": 14,
+            "color": [
+              250,
+              250,
+              240
+            ],
+            "size": 3,
+            "alpha": 0.8,
+            "speed": 60,
+            "cue": "line:3",
+            "delay": 0.4,
+            "fade_in": 0.6
+          }
+        ],
+        "sounds": [
+          {
+            "file": "audio/whoosh.mp3",
+            "cue": "line:3",
+            "delay": 0.5,
+            "volume": 0.5
+          }
+        ],
+        "lines": [
+          {
+            "text": "The valley of Further, where everybody is exactly as big as they look.",
+            "voice": "audio/voice/intro_narr_01.mp3",
+            "pause": 2.2
+          },
+          {
+            "text": "On the farthest hill lives Mr. Little: a giant, and a very shy one.",
+            "voice": "audio/voice/intro_narr_02.mp3",
+            "pause": 0.4
+          },
+          {
+            "text": "The children wrote to ask him to the fair. Then the wind took their kite.",
+            "voice": "audio/voice/intro_narr_03.mp3",
+            "pause": 0.4
+          }
+        ],
+        "hold": 12,
+        "tail": 0.3,
+        "transition": "dissolve",
+        "transition_seconds": 1.4
+      },
+      {
+        "background": "backgrounds/lane.webp",
         "sprites": [
           {
             "file": "sprites/kite.png",
@@ -1217,15 +1328,16 @@
         ],
         "lines": [
           {
-            "text": "In the valley of Further, everybody is exactly as big as they look.",
-            "pause": 3.0
+            "text": "Walk away in Further and you shrink. Come back, and you grow.",
+            "voice": "audio/voice/intro_narr_04.mp3",
+            "pause": 2.0
           },
           {
-            "text": "Even the new postwoman.",
-            "pause": 0.6
+            "text": "Delivering the letter falls to the new postwoman, on her first day.",
+            "voice": "audio/voice/intro_narr_05.mp3",
+            "pause": 0.5
           }
         ],
-        "fade_in": 1.2,
         "hold": 10,
         "tail": 0.8,
         "transition": "cut"
@@ -2965,7 +3077,8 @@
                           "result": "lose",
                           "title": "Further Down",
                           "reason": "Nobody had climbed the elm in a hundred years, and Gran had been right about why. Dot reached the second knot, which is further than most, and came down a good deal faster than she went up. The kite wants someone with longer arms, not a postwoman with better shoes.",
-                          "sound": "audio/thud.mp3"
+                          "sound": "audio/death.mp3",
+                          "voice": "audio/voice/death_further_down.mp3"
                         }
                       ]
                     }
@@ -3477,7 +3590,8 @@
                       "result": "lose",
                       "title": "Swept Away",
                       "reason": "Up close, the brook was exactly as wide and quick as it looked, and Dot was exactly as small. She was last seen going round the bend by the mill, holding her cap on. A boat her own size would have been the thing.",
-                      "sound": "audio/splash.mp3"
+                      "sound": "audio/death.mp3",
+                      "voice": "audio/voice/death_swept_away.mp3"
                     }
                   ]
                 }
@@ -4825,7 +4939,8 @@
                   "result": "lose",
                   "title": "Pinned",
                   "reason": "The Under-Hedge Home Guard turned out with every sewing pin in the village and pinned the giant thief to the hedge by her cuffs. Mrs. Quill was very sorry, dear, but rules are rules. Among the mice, a giant keeps her hands to herself, and to chimneys.",
-                  "sound": "audio/thud.mp3"
+                  "sound": "audio/death.mp3",
+                  "voice": "audio/voice/death_pinned.mp3"
                 }
               ]
             }
@@ -5287,7 +5402,8 @@
                   "result": "lose",
                   "title": "Trodden On",
                   "reason": "At Dot's size a sheep is a haystack with opinions, and this one had run out of patience. She settled the matter with one hoof. A sheep that's awake wants feeding, not shoving.",
-                  "sound": "audio/thud.mp3"
+                  "sound": "audio/death.mp3",
+                  "voice": "audio/voice/death_trodden_on.mp3"
                 }
               ]
             }
@@ -5456,7 +5572,8 @@
                       "result": "lose",
                       "title": "Butted",
                       "reason": "The second whistle was one too many. The ewe lowered her head and sent the postwoman rolling all the way down the hill, then lay back down across the path, which was hers. A woken sheep wants something to eat, not more music.",
-                      "sound": "audio/thud.mp3"
+                      "sound": "audio/death.mp3",
+                      "voice": "audio/voice/death_butted.mp3"
                     }
                   ]
                 }
@@ -5644,7 +5761,8 @@
                       "result": "lose",
                       "title": "Butted",
                       "reason": "The second whistle was one too many. The ewe lowered her head and sent the postwoman rolling all the way down the hill, then lay back down across the path, which was hers. A woken sheep wants something to eat, not more music.",
-                      "sound": "audio/thud.mp3"
+                      "sound": "audio/death.mp3",
+                      "voice": "audio/voice/death_butted.mp3"
                     }
                   ]
                 }
@@ -6360,7 +6478,8 @@
                               "result": "lose",
                               "title": "As Deep as It Looks",
                               "reason": "From the path the hillside looked a hundred Dots deep. In Further everything is exactly as big as it looks, the hillside included, and Dot rolled every inch of it, into the river at the bottom. The way to the Very Far House is up the path, not down the hill.",
-                              "sound": "audio/thud.mp3"
+                              "sound": "audio/death.mp3",
+                              "voice": "audio/voice/death_as_deep_as_it_looks.mp3"
                             }
                           ]
                         }
@@ -7541,7 +7660,8 @@
                   "result": "lose",
                   "title": "Stung",
                   "reason": "At Dot's size a bee is the size of a spaniel, and every bit as fond of its geraniums. Dot ran a long way, very fast, in a very small circle. A giant's flowers are for looking at, from a respectful distance.",
-                  "sound": "audio/buzz.mp3"
+                  "sound": "audio/death.mp3",
+                  "voice": "audio/voice/death_stung.mp3"
                 }
               ]
             }
@@ -11324,6 +11444,13 @@
                       "title": "Delivered",
                       "reason": "My first letter, delivered. At the fair the children flew their kite from Mr. Little's hat, and he won the marrow contest by a mile. From the back of the field he looked about the same size as everyone else. In Further, that's as big as anybody needs to be.",
                       "celebrate": true,
+                      "epilogue": [
+                        {
+                          "text": "And the postwoman? She was exactly as big as the job.",
+                          "narrator": true,
+                          "voice": "audio/voice/win_narr.mp3"
+                        }
+                      ],
                       "sound": "audio/win.mp3"
                     }
                   ]

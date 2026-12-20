@@ -1,0 +1,9 @@
+{
+  "file": "sprites/bird.png",
+  "frame_width": 7,
+  "frame_height": 4,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0
+}

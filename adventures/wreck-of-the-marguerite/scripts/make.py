@@ -63,10 +63,11 @@ def py(script, *args):
 
 # The art scripts, in the order their inputs need (scripts/README.md has the table): the rooms on their own grid
 # (backgrounds/source/<room>_low.png, read by everything after), the gulls drawn in code, the sprites and icons, the
-# rooms' changed states cut from the edits (they read the rooms' game pixels and items/spanner.png), the close-ups
+# reef's second cast set swimming, the rooms' changed states cut from the edits (they read the rooms' game pixels and
+# items/spanner.png, hammer.png, knife.png), the close-ups
 # (they read the rooms and sprites/odile_doll.png), the floor masks; last the picture log, from every raw folder.
-ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_overlays.py', 'build_closeups.py',
-       'build_floors.py', 'log_pictures.py']
+ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
+       'build_intro_reef.py', 'build_overlays.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
 def art():
@@ -157,6 +158,14 @@ def floors():
                     checks.append((f'{room} (boots on)', os.path.join(masks, f'{room}.png'), side))
             else:
                 checks.append((room, os.path.join(masks, f'{room}.png'), None))
+                # a floor up a ladder (the boiler room's ledge): its own mask, <room>_ledge.png; each floor's stand
+                # spots on the other floor are off it by design, so only "off the floor" may fail on either
+                for k, var in enumerate(v.get('walk_area_variants') or []):
+                    side = os.path.join(tmp, f'{room}_{k}.json')
+                    var = var.get('walk_area', var)
+                    json.dump({room: {key: var[key] for key in ('floor', 'blocked') if key in var}}, open(side, 'w'))
+                    checks[-1] = (room, checks[-1][1], 'base')
+                    checks.append((f'{room} (ledge)', os.path.join(masks, f'{room}_ledge.png'), side))
             for label, mask, side in checks:
                 n += 1
                 if not os.path.exists(mask):
@@ -164,7 +173,7 @@ def floors():
                     continue
                 cmd = ['node', 'tools/preview-hotspots.mjs', JSON, room, '--check', '--mask', mask, '--clean', '--ghosts',
                        '--out', os.path.join(shots, label.replace(' ', '_').replace('(', '').replace(')', '') + '.png')]
-                if side:
+                if side and side != 'base':
                     cmd += ['--floors', side]
                 r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
                 floor_lines = [l for l in r.stdout.splitlines() if l.startswith('FLOOR')]
@@ -267,6 +276,8 @@ def I(o, verb, item=None):
 
 
 AFLOAT = [{'type': 'set_flag', 'flag': 'afloat', 'value': 'true'}]
+# a state jump sets the flag but not how she is drawn: an afloat stop also puts her in her floating set
+FLOAT = AFLOAT + [{'type': 'set_character', 'sprite_set': 'float'}]
 TOUR = [
     # the launch
     dict(name='launch-morning', at=('start',), wait=1500, expect={'visible': ['teo', 'odile']}),
@@ -282,7 +293,7 @@ TOUR = [
          wait=1500),
     # the promenade
     dict(name='promenade-net', at=('after', 'bow_to_promenade', 'move'), wait=1500, expect={'visible': ['ghost_net']}),
-    dict(name='promenade-afloat', at=('after', 'ghost_net', 'use_item', 'knife'), wait=1500,
+    dict(name='promenade-afloat', at=('after', 'ghost_net', 'use_item', 'knife'), extra=FLOAT, wait=1500,
          expect={'visible': ['net_cleared']}),
     dict(name='promenade-net-cut', at=('after', 'ida', 'hand'), steps=[I('ghost_net', 'use_item', 'knife')], wait=2000,
          expect={'visible': ['net_cleared']}),     # net_drift is a move_object run: hidden at its end in the state
@@ -296,14 +307,22 @@ TOUR = [
     dict(name='stern-afternoon', at=('after', 'motor_car', 'hand'), go='stern', wait=1500),
     dict(name='stern-dusk-charge', at=('after', 'funnel_to_stern', 'move'), wait=1500,
          expect={'visible': ['charge', 'sully_charge']}),
-    dict(name='pose-stern-hammer', at=('after', 'funnel_to_stern', 'move'),
+    # in the afternoon (round 7: at dusk the hammer opens the Morse widget over the pose): two taps, all's well
+    dict(name='pose-stern-hammer', at=('after', 'motor_car', 'hand'), go='stern',
          steps=[I('stern_hull', 'use_item', 'hammer')], wait=4000, capture='on_expect',
          expect={'pose': 'stern_hull_hammer', 'heroes': 1}),
     dict(name='stern-morse-widget', at=('after', 'funnel_to_stern', 'move'),
          steps=[I('stern_hull', 'use_item', 'hammer')], wait_for='widget', wait_for_ms=15000, wait=600),
-    dict(name='stern-charge-lifted', at=('after', 'stern_hull', 'use_item', 'morse_card'), wait=3000),
+    dict(name='stern-morse-card', at=('after', 'funnel_to_stern', 'move'),   # the card beside the beats
+         steps=[I('stern_hull', 'use_item', 'morse_card')], wait_for='widget', wait_for_ms=15000, wait=600),
+    dict(name='stern-charge-lifted', at=('before', 'Up the shot line'), go='stern', wait=3000),
+    # round 8: the climax filmed beat by beat (the Morse answered: Ida turns to Sully, strikes her answer on the
+    # plating, the world answers); the widget's on_solve run as the player's last beat lands, from the hull's stand
+    # spot where the player opened it (round 9: from the arrival spot she struck the open water)
+    dict(name='stern-climax-film', at=('after', 'stern_hull', 'use_item', 'morse_card'), solve='morse_card',
+         stand='stern_hull', film={'every': 1.0, 'max': 60}, wait=500),
     # inside: the stair hall and the ballroom
-    dict(name='staircase-afloat', at=('after', 'porthole', 'hand'), wait=1500),
+    dict(name='staircase-afloat', at=('after', 'porthole', 'hand'), extra=FLOAT, wait=1500),
     dict(name='staircase-deck-plan', at=('after', 'porthole', 'hand'), steps=[I('deck_plan', 'look')],
          wait=1500),
     dict(name='ballroom-grouper', at=('after', 'to_ballroom', 'move'), wait=1500, expect={'visible': ['grouper']}),
@@ -313,6 +332,7 @@ TOUR = [
     dict(name='cabin14-photo', at=('after', 'to_cabin14', 'move'), steps=[I('anton_photo', 'look')], wait=1500),
     dict(name='cabin14-empty', at=('after', 'bunk', 'hand'), wait=1500, expect={'hidden': ['pomme_doll']}),
     dict(name='dining', at=('after', 'to_dining', 'move'), wait=1500),
+    dict(name='dining-teacup', at=('after', 'to_dining', 'move'), steps=[I('tenant_teacup', 'hand')], wait=2500),
     dict(name='galley-hatch', at=('after', 'dining_to_galley', 'move'), wait=1500),
     dict(name='music', at=('after', 'to_music', 'move'), wait=1500),
     dict(name='music-tag', at=('after', 'to_music', 'move'), steps=[I('dictating', 'look')], wait=1500),
@@ -343,8 +363,15 @@ TOUR = [
     dict(name='engine-hatch-open', at=('after', 'boiler_hatch', 'use_item', 'spanner'), wait=2500,
          expect={'visible': ['store_open', 'hatch_open']}),
     dict(name='boiler', at=('after', 'boiler_hatch', 'move'), wait=1500),
-    dict(name='pose-boiler-pry', at=('after', 'air_pocket', 'hand'), steps=[I('grating', 'use_item', 'crowbar')],
+    dict(name='pose-boiler-pry', at=('after', 'air_pocket', 'hand'),   # down off the ledge first, as the route goes
+         steps=[I('boiler_ladder', 'move'), I('grating', 'use_item', 'crowbar')],
          wait=4000, capture='on_expect', expect={'pose': 'grating_pry', 'heroes': 1}),
+    # round 7: the scenic stokehold (never on the route) and its keepsake; the tenants answer a Hand
+    dict(name='stokehold', at=('after', 'ledge_down', 'move'), go='stokehold', wait=1500),
+    dict(name='stokehold-badge', at=('after', 'ledge_down', 'move'), go='stokehold',
+         steps=[I('cap_badge_obj', 'hand')], wait=3000, expect={'hidden': ['cap_badge_obj']}),
+    dict(name='boiler-puffer', at=('after', 'ledge_down', 'move'), steps=[I('tenant_puffer', 'hand')],
+         wait=2500),
     dict(name='boiler-tin', at=('after', 'grating', 'use_item', 'crowbar'), wait=2500, expect={'visible': ['tin_obj']}),
     # the game over (no death in this game: she is hauled up): Sully Corbett finds her on the decks a second time
     # (the first time is a warning)
@@ -372,6 +399,12 @@ TOUR = [
          extra=[{'type': 'set_flag', 'flag': 'air_grace', 'value': 'true'}],   # Teo has pumped her back once already
          steps=[I('hold_to_engine', 'move'), I('engine_to_hold', 'move')] * 6, wait_for='game_over', wait_for_ms=20000, wait=1500,
          expect={'game_over': 'lose', 'reason': 'hand pump'}),
+    dict(name='death-moray', kind='death', clicks=True, at=('after', 'funnel_to_stern', 'move'),   # its doorstep twice
+         steps=[{'do': 'walk', 'to': [800, 650]}, {'do': 'walk', 'to': [800, 650]}], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'moray'}),
+    dict(name='death-scorpionfish', kind='death', clicks=True, at=('after', 'hatch', 'move'),
+         steps=[I('hold_crates', 'hand'), I('hold_crates', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'scorpionfish'}),
     dict(name='death-second-sinking', kind='death', clicks=True, at=('after', 'funnel_to_stern', 'move'),
          steps=[I('charge', 'hand'), I('charge', 'hand')], wait_for='game_over', wait=1500,
          expect={'game_over': 'lose', 'reason': 'firing wire'}),
@@ -417,19 +450,55 @@ def _state(cut, cache={}):
     return cache[key]
 
 
+# How she is drawn is not in the route's state (route-check --state gives flags, items and the room): round 7's panel
+# found fourteen stops with `afloat` set and Ida standing on the floor, and the boiler tin shot with her down off the
+# ledge. A stop is drawn as the route has her there: afloat in her floating set (and its tour expect says so, unless
+# its steps can change it), up on the ledge when `on_ledge` holds.
+LEDGE_AT = {'x': 530, 'y': 326, 'facing': 'right'}
+BOOT_STEPS = {'ida', 'porthole', 'hall_porthole', 'boiler_hatch', 'hatch', 'shaft', 'down_shaft'}
+
+
+def _drawn(eff, steps):
+    flags = {}
+    for e in eff:
+        if e['type'] == 'set_flag':
+            flags[e['flag']] = e.get('value', 'true')
+    expect = {}
+    if flags.get('afloat') == 'true':
+        if not any(e['type'] == 'set_character' for e in eff):
+            eff = eff + [{'type': 'set_character', 'sprite_set': 'float'}]
+        if not any(st.get('obj') in BOOT_STEPS or st.get('verb') == 'move' or st.get('do') == 'walk' for st in steps):
+            expect['sprite_set'] = 'float'
+    view = next((e['view'] for e in reversed(eff) if e['type'] == 'set_view'), None)
+    if flags.get('on_ledge') == 'true' and view == 'boiler':
+        eff = [e for e in eff if e['type'] != 'set_view'] + [{'type': 'set_view', 'view': 'boiler', 'at': LEDGE_AT}]
+    return eff, expect
+
+
 def tourjson():
     route = json.load(open(ROUTE, encoding='utf-8'))
     stops = []
     for t in TOUR:
         eff = list(_state(_route_cut(route, t['at'])))
         eff += t.get('extra', [])
+        if t.get('solve'):   # a widget's on_solve, as if the player had just solved it (the tour can't play a rhythm)
+            adv = json.load(open(JSON, encoding='utf-8'))
+            if t.get('stand'):   # where the player stood to open it: the object's stand spot, before the on_solve
+                obj = next(o for o in adv['objects'] if o['id'] == t['stand'])    # (round 9: the film had her at
+                view = next(e['view'] for e in reversed(eff) if e['type'] == 'set_view')  # the room's arrival)
+                eff = [e for e in eff if e['type'] != 'set_view'] + [{'type': 'set_view', 'view': view,
+                                                                      'at': obj['walk_to'], 'walk_in': False}]
+            eff += next(w for w in adv['puzzle_widgets'] if w['id'] == t['solve'])['on_solve']
         if t.get('go'):
             eff = [e for e in eff if e['type'] != 'set_view'] + [{'type': 'set_view', 'view': t['go']}]
+        eff, drawn = _drawn(eff, t.get('steps', []))
         stop = {'name': t['name'], **({'kind': t['kind']} if 'kind' in t else {}), 'effects': eff}
-        for k in ('steps', 'clicks', 'wait_for', 'wait_for_ms', 'wait', 'capture', 'patrols', 'advance', 'until_end_card',
+        for k in ('steps', 'film', 'clicks', 'wait_for', 'wait_for_ms', 'wait', 'capture', 'patrols', 'advance', 'until_end_card',
                   'expect'):
             if k in t:
                 stop[k] = t[k]
+        if drawn and 'kind' not in t:
+            stop['expect'] = {**stop.get('expect', {}), **drawn}
         stops.append(stop)
     with open(TOUR_JSON, 'w', encoding='utf-8') as f:
         json.dump(stops, f, indent=2)

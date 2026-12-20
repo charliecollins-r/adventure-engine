@@ -20,7 +20,8 @@
  *                      it), so "deaths reachable" lists only the deaths on the way, and a line says how many groups
  *                      that can end the game were left out. More states; soft-lock and win answers are the same.
  *   --ignore-meters    Meters never cost or run out (sound when running out only ever ends in a death that a checkpoint
- *                      recovers from: then breath can't soft-lock, and leaving it out keeps the state space small)
+ *                      recovers from: then breath can't soft-lock, and leaving it out keeps the state space small);
+ *                      they hold their starting values, so a meter_above gate passes as it would with a full meter
  *   --then '<json>'    Run these effects (a JSON array) after the start (the game's, a --from-dev-skip shortcut's or a
  *                      --from-password state) to set up a later start, e.g. a zone's checkpoint (search a maze zone by
  *                      zone when one-way doors separate them). With --milestones: after every segment's start.
@@ -524,6 +525,7 @@ for (const ev of EVENTS) { const r = new Set(), w = new Set(); condReads([ev.tri
 // meters are always part of the state (every move can cost them, and running out ends the game)
 if (ignoreMeters) for (const m of adventure.meters || []) { m.cost_per_move = 0; m.on_empty = []; }
 const METERS = ignoreMeters ? [] : (adventure.meters || []).map((m) => m.id);
+const METER_START = Object.fromEntries((adventure.meters || []).map((m) => [m.id, m.initial ?? m.max]));
 for (const c of adventure.combinations || []) {
   const w = new Set(['item:' + c.result]); if (c.consumes) c.items.forEach(i => w.add('item:' + i));
   const r = new Set(c.items.map(i => 'item:' + i)); condReads(c.conditions, r);
@@ -666,7 +668,10 @@ if (!args.includes('--no-fold')) {
   // root. Under an interaction the firing lands exactly on c(u). Under a dialogue choice it also closes the dialogue
   // (c(u) then DISMISS), so there the other branch must end the game (a death the warning was about), or the choice
   // could do from c(u) what it can't from u.
-  const ends = (list) => counting(list).some((e) => e.type === 'game_over' && e.result !== 'win');
+  // A death staged first (a pose or a walk whose then holds the card, as the death-staging lint asks) still ends the
+  // game: delays apply at once here, so the then runs, and whatever the pose shows before the card is moot.
+  const ends = (list) => counting(list).some((e) => (e.type === 'game_over' && e.result !== 'win')
+    || ((e.type === 'play_pose' || e.type === 'traverse') && ends(e.then)));
   const chain = (list, root) => {
     const top = counting(list);
     if (top.length !== 1 || top[0].type !== 'conditional_effect') return;
@@ -1303,7 +1308,8 @@ function materialize(t) {
   e._dialoguePrompt = t.dlg ? t.dlg[0] : null; e._dialogueChoices = t.dlg ? t.dlg[1] : [];
   e._activeWidgetId = t.aw || null; e.widgetAttempts = {}; e.solvedWidgets = { ...t.solved };
   // meters from the state; cycles always on their in-breath (the player can wait for it); no patrols, pursuers or checkpoints
-  e.meterValues = { ...t.meters }; e.meterEmptied = new Set();
+  // (--ignore-meters: they hold their starting values, so a meter_above gate reads them full, never 0)
+  e.meterValues = ignoreMeters ? { ...METER_START } : { ...t.meters }; e.meterEmptied = new Set();
   e.pursuerState = pursuerEmpty ? {} : JSON.parse(pursuerJson); e._checkpoint = null; e.patrolsEnabled = false;
   e.getCyclePhase = cyclePhase;
   e._closeupImage = null; e._closeupLayers = [];

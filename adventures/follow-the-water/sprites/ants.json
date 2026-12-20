@@ -1,0 +1,13 @@
+{
+  "file": "sprites/ants.png",
+  "frame_width": 48,
+  "frame_height": 19,
+  "columns": 14,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0,
+  "anchor": [
+    664.0,
+    456.0
+  ]
+}

@@ -1,183 +1,375 @@
 {
-  "scenario": "halfmoon-ledge",
+  "adventure": "halfmoon-ledge",
   "title": "The Light at Halfmoon Ledge",
-  "date": "2026-12-17",
-  "commit": "cfbe36b",
-  "round": 9,
-  "status": "red",
-  "bar": "green = all eleven personas ready and every score 9 or more",
-  "reviewers": "a re-review by one reviewer playing the eleven personas in turn on play.cjs (40 steps, win; also --mouse, win), tour.cjs (39 stops, 0 errors: the climb both ways, the watch room, lamp room and gallery, the climax, all five death cards) and the script dump",
-  "average": 8.76,
-  "why": "Red at 8.76, up 0.12 on round 8: the climax lights on screen, he steps off the hatch, the can is the right size. No persona is at 9 everywhere: what is left is the owner's (voices for the new rooms, a recorded score) and one shared engine trap (hide_at_end across a room change).",
+  "date": "2026-12-20",
+  "commit": "3785ff8",
+  "round": 18,
+  "panel": 6,
+  "status": "green",
+  "bar": "green = all six reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+  "reviewers": "A full six-reviewer round, no carried scores, review only (no fixes, nothing spent), run in turn by one reviewer playing each persona on one gathered folder (playthrough-out/halfmoon-r18): route-check 40 steps, win, 23 of 23, with --voice-json; play.cjs 40 steps win 0 errors; tour.cjs 43 stops 0 errors; the game's own intro.cjs all passed (26.8 s, the theme started once and handed to the room); the shared tools/playthrough/intro.cjs 1 failure (a false one, a builder card); script_dump; audio_facts (40 sounds, 318 voice clips, 3 unvoiced lines); advkit.audio --check 0 off the table; validate --showcase --strict 0 errors, 2 advisories; voice.py --report 435 voiced, 3 not. Sound was judged as data, since no reviewer can hear: the three music loops and their two source takes measured for level over time, octave bands, stereo width, loop seams and how each loop sits in its source; a 200 Hz high-pass reading as a stand-in for small speakers; and the opening filmed after a skip with a caption and audio timeline (burst/).",
+  "average": 9.47,
+  "why": "Green at 9.47 (round 17: 9.40): all six ready and at 9.35 or more, a hair under the 9.5 goal. Every agent card from round 17 landed: the chiptune is gone and the recorded score is placed well (one element from the opening into the room, the gale outside and when she is in the white water, a turn when the lamp catches), no wrong-item try is silent, both opening caption slips are gone on film, the route's voice is a gate and the voice report now agrees with the audio facts. It is not 9.5 because the panel can't hear the music and what it can measure is mixed: the theme's take is nearly all bass (the tune 24 dB under it, close to absent on small speakers), it is a 31 s loop, and the lit-lamp cue is the same loop turned, not a finale.",
+  "next": [
+    "Agent, zero spend: bring the theme's tune up in make_audio.py and add a small-speaker music reading to advkit.audio --check (director, critic; about +0.1 and +0.05)",
+    "Agent, zero spend: wider per-item fallback pools; the lamp room's covered hook; the verb nudge held through the locked opening; the shared intro check's false failure; tour stops that wait for rest (player, polish, builder)",
+    "Owner: four minutes of listening on small speakers and headphones, then a go on spend for 13 lines (about 321 credits) and, if wanted, a longer theme and a finale of its own"
+  ],
+  "owner_asks": [
+    "Owner ask: four minutes of listening, small speakers and headphones. Play The Light at Halfmoon Ledge from the card twice for two minutes each: once on laptop or phone speakers, once on headphones. Tell the agent (1) whether you can hear the keeper's song at all on the small speakers, and whether its tune (concertina, fiddle) or only its bass comes through on headphones; (2) on the gallery, whether the gale piece reads as urgent; (3) after ☰ → Test: go to a room… → the last step, whether lighting the lamp sounds like a turn or like the same song; (4) any line of Amos's (a few words is enough) that sounds wrong in accent, mood or pace. What was measured, so you needn't check it: levels on the table, clean loop seams, one copy of the theme playing from the opening into the room. What only you can judge: whether the song is heard at all on small speakers (by measurement 93% of it is bass between 60 and 125 Hz), and Amos's accent, warmth and pace.",
+    "Owner go on spend (nothing to make yourself): about 321 ElevenLabs credits for the 13 lines build_adventure.py --takes-wanted lists (the three two-item answers still captions and each item's own wrong-try line); separately, two ElevenLabs Music takes for a longer theme with the tune forward and a 30 s finale in the major. Prompt (music): Piece 1, the keeper's song, long form: a slow sea-song in D minor, in three, about 80 bpm, for a small band. A concertina carries a clear, singable tune in the middle register from the first bar; plucked upright bass keeps time quietly underneath; a fiddle answers the tune in the second half; a cello drone, low in the mix. Warm and a little wry, an old lighthouse keeper alone by his stove on a storm night; not spooky, no percussion, no vocals. The melody must be the loudest thing, the bass well under it. 90-120 seconds, ending where it starts so it loops. Piece 2, the lamp lit: the same tune moved to D major, starting from one held concertina chord, then the fiddle taking the melody up over a soft swell of strings as a ship turns away from the rocks. Relief, not triumph. About 30 seconds, ending on a long ringing D major chord with a natural decay. No vocals. And, as before, about $0.07-0.14 of Gemini plus about 250 credits for the fog-bell house as a fifth, scenic screen."
+  ],
+  "ceiling": "9.5 is in reach without new content: the theme's tune lifted in code and the small agent fixes are worth about +0.04 on the average, and the owner's listen settles whether the score is the +0.25 round 17 priced or the +0.1 this round could honestly give on measurements. Past 9.5: a longer theme and a real finale (director, critic), then the fog-bell house for the designer, the lowest of the six with polish.",
   "personas": [
     {
       "persona": "critic",
-      "score": 8.8,
-      "potential": 9.1,
+      "score": 9.55,
+      "potential": 9.7,
       "ready": true,
-      "verdict": "The tower now has a top and a middle, and the writing kept its dry Maine voice in them: the barometer that 'fell all afternoon, and I lit the lamp early for it', the log's four duties in the Board's order, a gallery rail 'like a drunk'. The gallery is a postcard and a death, which is all an atmosphere screen should be.",
+      "verdict": "The last stand-in a skeptic could point at is gone: a recorded band under a recorded voice, credited plainly with what a person chose, and no wrong try goes mute. Up 0.05, not the 0.25 round 17 priced: nobody here has heard it, the theme measures as a bass line with its tune far under, and 'the lamp lit' is the same 31 seconds turned round (lens: AI Skeptic, who clips a thin loop as fast as a chiptune).",
       "improvements": [
         {
-          "title": "Owner ask (optional): voice the new rooms' lines",
-          "summary": "Only six payoff lines are voiced; the watch room, lamp room and gallery are subtitles.",
-          "where": "RUNBOOK.md step 1",
-          "fix": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
-          "detail": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": true,
-          "attach": []
-        }
-      ]
-    },
-    {
-      "persona": "veteran",
-      "score": 9.0,
-      "potential": 9.2,
-      "ready": true,
-      "verdict": "The owner's goal is met: the log upstairs tells the player the four duties in order, so the lamp's needs are read, not dictated. The oil can moved halfway up is clued in the hint ladder and the watch room's first line. Deaths still warned first, all five.",
-      "improvements": []
-    },
-    {
-      "persona": "casual",
-      "score": 8.8,
-      "potential": 9.0,
-      "ready": true,
-      "verdict": "Climbing up and seeing the dead lamp made me want to fix it. The stairs play every time, which is lovely, but the trip down for the oil and back up twice could feel long; it's short enough.",
-      "improvements": [
-        {
-          "title": "Owner ask (optional): voice the new rooms' lines",
-          "summary": "Only six payoff lines are voiced; the watch room, lamp room and gallery are subtitles.",
-          "where": "RUNBOOK.md step 1",
-          "fix": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
-          "detail": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": true,
-          "attach": []
-        }
-      ]
-    },
-    {
-      "persona": "builder",
-      "score": 9.0,
-      "potential": 9.1,
-      "ready": true,
-      "verdict": "Re-review: the hatch accept is gone; the lint passes on its own (0 warnings under --strict).",
-      "improvements": []
-    },
-    {
-      "persona": "art_sound",
-      "score": 8.7,
-      "potential": 9.0,
-      "ready": true,
-      "verdict": "Re-review: the lens now fills with lamp-gold light at the strike, and the can lies at a believable size. What is left is the stand-in music and the silent new rooms.",
-      "improvements": [
-        {
-          "title": "Owner ask: a recorded room theme and finale",
-          "summary": "The music is a chiptune stand-in under four rooms now.",
-          "where": "audio/music_room.mp3, the win cutscene",
-          "fix": "Owner ask: a recorded room theme and finale cue: Prompt (music, any music generator or a musician): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Then drop the two files into the chat: the agent masters them to -22 LUFS (advkit.audio.master), replaces the two stand-ins in make_audio.py's place and updates the credits.",
-          "detail": "Owner ask: a recorded room theme and finale cue: Prompt (music, any music generator or a musician): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Then drop the two files into the chat: the agent masters them to -22 LUFS (advkit.audio.master), replaces the two stand-ins in make_audio.py's place and updates the credits.",
-          "gain": 0.15,
-          "effort": "M",
-          "needs_owner": true,
-          "attach": []
-        }
-      ]
-    },
-    {
-      "persona": "agent",
-      "score": 8.7,
-      "potential": 9.0,
-      "ready": true,
-      "verdict": "An agent could follow this build: house-style prompts in pictures.json, floors from masks, a tour on state milestones. Two traps cost time and aren't in the docs: hide_at_end on a stair traverse survives the room change, and a tour step that runs a pose breaks the steps after it.",
-      "improvements": [
-        {
-          "title": "Shared: traverse hide_at_end survives set_view",
-          "summary": "A stair traverse with hide_at_end left the keeper invisible in the next room (_isHiding stays true across set_view). Worked around here by ending the routes off screen behind foregrounds.",
-          "where": "engine (ScenarioEngine traverse), SCENARIO_SCHEMA → traverse",
-          "fix": "Clear the hidden state on set_view (or document it beside hide_at_end); a validator warning on hide_at_end followed by set_view.",
-          "detail": "Clear the hidden state on set_view (or document it beside hide_at_end); a validator warning on hide_at_end followed by set_view.",
+          "title": "The theme is almost all bass: bring its tune up before mastering",
+          "summary": "The keeper's song, heard in three of four rooms and under the win, measures as a bass line with a tune 24 dB under it. On small speakers it disappears under the storm; on headphones the concertina and fiddle the credits name are barely there.",
+          "where": "scripts/make_audio.py recorded_loop() (keeper_song.mp3, lamp_lit.mp3); tools/advkit/audio.py --check",
+          "fix": "In recorded_loop, shape the take before mastering (a low shelf of about -10 dB under 120 Hz and a broad lift of 4-6 dB from 300 Hz to 3 kHz), then master to -23 as now, so the same loudness is spent on the tune. Add a small-speaker reading to advkit.audio --check for music (LUFS through a 200 Hz high-pass within about 8 dB of the full reading; the gale passes at 4.7, the theme fails at 16.3) with a test. Zero spend; the owner's listen confirms.",
+          "detail": "Octave bands of keeper_song.mp3, dB relative to the whole: 60-125 Hz -0.3, 125-250 -12.2, 250-500 -24.5, 500-1000 -33.6, 1-2 kHz -41.1. The 'fiddle's climb' the lit variant starts on lifts 250-500 Hz by about 4 dB, still 21 dB under the bass. Loudness range 1.4 LU. EQ can't add what the take lacks: if the lift shows artefacts, the fix is a new take (the go on spend).",
           "gain": 0.1,
           "effort": "S",
-          "needs_owner": false,
-          "attach": []
+          "needs_owner": false
+        },
+        {
+          "title": "Owner ask: four minutes of listening, small speakers and headphones",
+          "summary": "No reviewer can hear. The score measures clean (levels, seams, one copy playing), but the theme's take is nearly all bass by measurement, and Amos's performance is still unheard by anyone on this panel.",
+          "where": "audio/music/keeper_song.mp3, lamp_lit.mp3, gale.mp3; audio/voice/ (in the game: the opening, the gallery, the last step)",
+          "fix": "Listen as below and answer the four questions; the agent re-cuts or re-masters the music from the answers (no spend) and re-records only the lines named (one take each, credits approved first).",
+          "detail": "Measured: keeper_song and lamp_lit carry 93% of their energy between 60 and 125 Hz (the bass's D at 73 Hz); everything above 250 Hz is 24 dB or more under it, above 1 kHz 41 dB under, in the untouched source take too. Through a 200 Hz high-pass (a laptop's or phone's speakers) the file reads -39.7 LUFS instead of -23.4, heard about -53 at music_volume 0.22, under a storm bed heard -39: on small speakers the theme is, by the numbers, not there. The gale piece is balanced (-27.7 through the same filter). Voices unchanged from round 17: 318 clips at -15.7 to -17.1 LUFS, no clipped edges.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt_label": "What to do",
+          "prompt": "Play The Light at Halfmoon Ledge from the card twice for two minutes each: once on laptop or phone speakers, once on headphones. Tell the agent (1) whether you can hear the keeper's song at all on the small speakers, and whether its tune (concertina, fiddle) or only its bass comes through on headphones; (2) on the gallery, whether the gale piece reads as urgent; (3) after ☰ → Test: go to a room… → the last step, whether lighting the lamp sounds like a turn or like the same song; (4) any line of Amos's (a few words is enough) that sounds wrong in accent, mood or pace.",
+          "result": "Answer in chat in a sentence each. If the tune is missing, the agent lifts it in make_audio.py (an EQ before mastering, no new take); if it is still thin, see the go on spend for a new take.",
+          "attach": [
+            {
+              "label": "Where the keeper's song plays: the keeper's room",
+              "path": "../../playthrough-out/halfmoon-r18/tour/room-start.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the gale plays: the gallery",
+              "path": "../../playthrough-out/halfmoon-r18/tour/gallery-ledge.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the song turns: the lamp lit",
+              "path": "../../playthrough-out/halfmoon-r18/tour/climax-lit.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Owner go on spend: a longer theme and a finale of its own",
+          "summary": "The theme is a 31.5 s loop of one 36 s take (about forty passes in a twenty-minute play, loudness range 1.4 LU), and the lit-lamp music is the same loop turned 18 s (circular correlation 0.99, 1 dB hotter): relief is carried by the same minor tune.",
+          "where": "audio/music/source/keeper_song.mp3; scripts/make_audio.py (lamp_lit.mp3 = keeper_song with start_beat 24)",
+          "fix": "On the owner's go (ElevenLabs Music, two takes): a 90-120 s take of the keeper's song with the tune forward, and a 30 s finale in the major. The agent cuts, masters and credits them as it did these.",
+          "detail": "Round 17 asked for a room theme and a finale cue; the theme landed, the finale is a re-cut. Placement is right (one element from the opening into the room, the gale on the gallery and from schooner_4, the turn at lamp_lit; intro suite all passed).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt_label": "Prompt (music), for the agent to send on your go",
+          "prompt": "Piece 1, the keeper's song, long form: a slow sea-song in D minor, in three, about 80 bpm, for a small band. A concertina carries a clear, singable tune in the middle register from the first bar; plucked upright bass keeps time quietly underneath; a fiddle answers the tune in the second half; a cello drone, low in the mix. Warm and a little wry, an old lighthouse keeper alone by his stove on a storm night; not spooky, no percussion, no vocals. The melody must be the loudest thing, the bass well under it. 90-120 seconds, ending where it starts so it loops. Piece 2, the lamp lit: the same tune moved to D major, starting from one held concertina chord, then the fiddle taking the melody up over a soft swell of strings as a ship turns away from the rocks. Relief, not triumph. About 30 seconds, ending on a long ringing D major chord with a natural decay. No vocals.",
+          "result": "Say go and a credit cap; the agent generates one take of each, installs them through make_audio.py and updates audio/CREDITS.md.",
+          "attach": [
+            {
+              "label": "Where the finale lands: the lamp lit",
+              "path": "../../playthrough-out/halfmoon-r18/tour/climax-lit.png",
+              "role": "now"
+            },
+            {
+              "label": "The win card it plays under",
+              "path": "../../playthrough-out/halfmoon-r18/tour/win.png",
+              "role": "now"
+            }
+          ]
         }
       ]
     },
     {
-      "persona": "skeptic",
-      "score": 8.5,
-      "potential": 8.8,
+      "persona": "player",
+      "score": 9.5,
+      "potential": 9.6,
       "ready": true,
-      "verdict": "Re-review: the climax reads now. The tell left is voice stopping after the opening.",
+      "verdict": "The hero no longer goes mute where a stuck player lives: every wrong item gets a spoken answer, the opening's captions stay put and stay to the end of each line, and the music changing when she reaches the white water is a fair, heard warning. Up 0.1. Held by the two generic lines that now answer most wrong tries, and three two-item answers still silent, one of them a death's warning (lens: Casual Player).",
       "improvements": [
         {
-          "title": "Owner ask (optional): voice the new rooms' lines",
-          "summary": "Only six payoff lines are voiced; the watch room, lamp room and gallery are subtitles.",
-          "where": "RUNBOOK.md step 1",
-          "fix": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
-          "detail": "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
-          "gain": 0.2,
-          "effort": "M",
+          "title": "A stuck player hears the same two lines: 10 of 16 wrong-item slots",
+          "summary": "No wrong-item try is silent now (152 of 216 pairs answer from a recorded pool), but 'Not tonight. I've a lamp to light.' sits in six of the eight items' pools and 'That can stay where it is.' in four; the kipper and the dry matches have only those two. Voiced, the repeat is plainer than it was as a caption.",
+          "where": "scripts/build_adventure.py ITEM_FALLBACK (items[].fallback); COMBOS (three two-item answers still captions)",
+          "fix": "Zero credits: give each item a pool of three or four from his 308 recorded lines that fit it name-free (the matches: 'One strike's all I'll need'-style lines; the kipper: Commodore's), so no generic line is in more than two pools. On a go for about 321 credits (build_adventure.py --takes-wanted: 13 lines, 729 characters): the three combination lines and each item's own written answer.",
+          "detail": "The three silent combination lines include the one that warns about a match and the oil can in the same hands, a line beside a death; it should be heard.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Owner ask: four minutes of listening, small speakers and headphones",
+          "summary": "No reviewer can hear. The score measures clean (levels, seams, one copy playing), but the theme's take is nearly all bass by measurement, and Amos's performance is still unheard by anyone on this panel.",
+          "where": "audio/music/keeper_song.mp3, lamp_lit.mp3, gale.mp3; audio/voice/ (in the game: the opening, the gallery, the last step)",
+          "fix": "Listen as below and answer the four questions; the agent re-cuts or re-masters the music from the answers (no spend) and re-records only the lines named (one take each, credits approved first).",
+          "detail": "Measured: keeper_song and lamp_lit carry 93% of their energy between 60 and 125 Hz (the bass's D at 73 Hz); everything above 250 Hz is 24 dB or more under it, above 1 kHz 41 dB under, in the untouched source take too. Through a 200 Hz high-pass (a laptop's or phone's speakers) the file reads -39.7 LUFS instead of -23.4, heard about -53 at music_volume 0.22, under a storm bed heard -39: on small speakers the theme is, by the numbers, not there. The gale piece is balanced (-27.7 through the same filter). Voices unchanged from round 17: 318 clips at -15.7 to -17.1 LUFS, no clipped edges.",
+          "gain": 0.1,
+          "effort": "S",
           "needs_owner": true,
-          "attach": []
+          "prompt_label": "What to do",
+          "prompt": "Play The Light at Halfmoon Ledge from the card twice for two minutes each: once on laptop or phone speakers, once on headphones. Tell the agent (1) whether you can hear the keeper's song at all on the small speakers, and whether its tune (concertina, fiddle) or only its bass comes through on headphones; (2) on the gallery, whether the gale piece reads as urgent; (3) after ☰ → Test: go to a room… → the last step, whether lighting the lamp sounds like a turn or like the same song; (4) any line of Amos's (a few words is enough) that sounds wrong in accent, mood or pace.",
+          "result": "Answer in chat in a sentence each. If the tune is missing, the agent lifts it in make_audio.py (an EQ before mastering, no new take); if it is still thin, see the go on spend for a new take.",
+          "attach": [
+            {
+              "label": "Where the keeper's song plays: the keeper's room",
+              "path": "../../playthrough-out/halfmoon-r18/tour/room-start.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the gale plays: the gallery",
+              "path": "../../playthrough-out/halfmoon-r18/tour/gallery-ledge.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the song turns: the lamp lit",
+              "path": "../../playthrough-out/halfmoon-r18/tour/climax-lit.png",
+              "role": "now"
+            }
+          ]
         }
       ]
     },
     {
       "persona": "designer",
-      "score": 8.8,
-      "potential": 9.1,
+      "score": 9.35,
+      "potential": 9.55,
       "ready": true,
-      "verdict": "The climb is the reward the owner asked for: you earn the lamp room, then read the order of duties off the log. The watch room's can pulls you back down once. The gallery's death sits on the edge of the route, so it tempts rather than blocks.",
-      "improvements": []
-    },
-    {
-      "persona": "director",
-      "score": 8.8,
-      "potential": 9.0,
-      "ready": true,
-      "verdict": "Re-review: the strike lights the lens on screen and he arrives upstairs clear of the hatch, framed against the pedestal. The music is what the finale still lacks.",
-      "improvements": []
-    },
-    {
-      "persona": "polish",
-      "score": 8.6,
-      "potential": 9.0,
-      "ready": true,
-      "verdict": "Re-review at 200%: hatch, can and lens fixed. Left: the talk box over his shins on deep floors (a shared box-sizing question), and voices.",
+      "verdict": "The curve has a sound now: one song inside, the gale outside and everywhere once the clock's last stage falls, a turn when the lamp catches; the threat on the clock is heard as well as seen. Up 0.05. The world is still four screens with one job each and no breather, and the payoff's music is the room's own tune again (lens: World Builder).",
       "improvements": [
         {
-          "title": "The talk box covers his legs on the deep floor",
-          "summary": "In the watch room and the gallery the box sits over his shins while he stands near the bottom.",
-          "where": "setting.subtitle_style box",
-          "fix": "Considered subtitle_avoid: true; it would park the box over the windows and the lamp, which the lines are about. Left as is; a box that shrinks to its words is the shared fix.",
-          "detail": "Considered subtitle_avoid: true; it would park the box over the windows and the lamp, which the lines are about. Left as is; a box that shrinks to its words is the shared fix.",
+          "title": "Room to grow: the fog-bell house at the tower's foot (proposal)",
+          "summary": "The one scenic screen the world lacks: the bell house on the rock, reached from the keeper's room door, a breather with a clue and a danger.",
+          "where": "A fifth view between the keeper's room and the sea",
+          "fix": "Mostly a vista (the tower from below, the ledge white in the dark); its job: the bell's clockwork has run down (wind it for a bonus point and the schooner's bell answers, a payoff with no gate), and the sea washing the steps is a warned death. One Gemini picture (~$0.07) drawn with the keeper's room attached, no new sheet, about 8 lines (roughly 250 credits); the gale piece already suits it; re-prove after.",
+          "detail": "Carried from rounds 10-17. Waits for the owner's go on spend (about $0.07-0.14 of Gemini and 250 ElevenLabs credits); the agent does the rest.",
+          "gain": 0.15,
+          "effort": "L",
+          "needs_owner": false
+        },
+        {
+          "title": "Owner go on spend: a longer theme and a finale of its own",
+          "summary": "The theme is a 31.5 s loop of one 36 s take (about forty passes in a twenty-minute play, loudness range 1.4 LU), and the lit-lamp music is the same loop turned 18 s (circular correlation 0.99, 1 dB hotter): relief is carried by the same minor tune.",
+          "where": "audio/music/source/keeper_song.mp3; scripts/make_audio.py (lamp_lit.mp3 = keeper_song with start_beat 24)",
+          "fix": "On the owner's go (ElevenLabs Music, two takes): a 90-120 s take of the keeper's song with the tune forward, and a 30 s finale in the major. The agent cuts, masters and credits them as it did these.",
+          "detail": "Round 17 asked for a room theme and a finale cue; the theme landed, the finale is a re-cut. Placement is right (one element from the opening into the room, the gale on the gallery and from schooner_4, the turn at lamp_lit; intro suite all passed).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt_label": "Prompt (music), for the agent to send on your go",
+          "prompt": "Piece 1, the keeper's song, long form: a slow sea-song in D minor, in three, about 80 bpm, for a small band. A concertina carries a clear, singable tune in the middle register from the first bar; plucked upright bass keeps time quietly underneath; a fiddle answers the tune in the second half; a cello drone, low in the mix. Warm and a little wry, an old lighthouse keeper alone by his stove on a storm night; not spooky, no percussion, no vocals. The melody must be the loudest thing, the bass well under it. 90-120 seconds, ending where it starts so it loops. Piece 2, the lamp lit: the same tune moved to D major, starting from one held concertina chord, then the fiddle taking the melody up over a soft swell of strings as a ship turns away from the rocks. Relief, not triumph. About 30 seconds, ending on a long ringing D major chord with a natural decay. No vocals.",
+          "result": "Say go and a credit cap; the agent generates one take of each, installs them through make_audio.py and updates audio/CREDITS.md.",
+          "attach": [
+            {
+              "label": "Where the finale lands: the lamp lit",
+              "path": "../../playthrough-out/halfmoon-r18/tour/climax-lit.png",
+              "role": "now"
+            },
+            {
+              "label": "The win card it plays under",
+              "path": "../../playthrough-out/halfmoon-r18/tour/win.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "A stuck player hears the same two lines: 10 of 16 wrong-item slots",
+          "summary": "No wrong-item try is silent now (152 of 216 pairs answer from a recorded pool), but 'Not tonight. I've a lamp to light.' sits in six of the eight items' pools and 'That can stay where it is.' in four; the kipper and the dry matches have only those two. Voiced, the repeat is plainer than it was as a caption.",
+          "where": "scripts/build_adventure.py ITEM_FALLBACK (items[].fallback); COMBOS (three two-item answers still captions)",
+          "fix": "Zero credits: give each item a pool of three or four from his 308 recorded lines that fit it name-free (the matches: 'One strike's all I'll need'-style lines; the kipper: Commodore's), so no generic line is in more than two pools. On a go for about 321 credits (build_adventure.py --takes-wanted: 13 lines, 729 characters): the three combination lines and each item's own written answer.",
+          "detail": "The three silent combination lines include the one that warns about a match and the oil can in the same hands, a line beside a death; it should be heard.",
           "gain": 0.05,
           "effort": "S",
-          "needs_owner": false,
-          "attach": []
+          "needs_owner": false
         }
       ]
     },
     {
-      "persona": "streamer",
-      "score": 8.7,
-      "potential": 9.0,
+      "persona": "director",
+      "score": 9.55,
+      "potential": 9.75,
       "ready": true,
-      "verdict": "Re-review: nothing left that chat would clip for the wrong reason; I'd finish it on stream. 'A tiny lighthouse you climb to relight. Short, fair, and the cat steals the show.'",
-      "improvements": []
+      "verdict": "Placement and craft are right as measured: the theme starts under the tower and is handed to the room without a restart, levels sit on the table (music heard -36, voice -17), seams are clean, and both caption slips from round 17 are gone on film (each wake line's caption on from its voice's start to its end, all at the top). Up 0.1. Judged on measurements only, the theme's mix is the hold: 93% of it under 125 Hz, a 31 s loop, and no finale of its own (lens: Art and Sound).",
+      "improvements": [
+        {
+          "title": "The theme is almost all bass: bring its tune up before mastering",
+          "summary": "The keeper's song, heard in three of four rooms and under the win, measures as a bass line with a tune 24 dB under it. On small speakers it disappears under the storm; on headphones the concertina and fiddle the credits name are barely there.",
+          "where": "scripts/make_audio.py recorded_loop() (keeper_song.mp3, lamp_lit.mp3); tools/advkit/audio.py --check",
+          "fix": "In recorded_loop, shape the take before mastering (a low shelf of about -10 dB under 120 Hz and a broad lift of 4-6 dB from 300 Hz to 3 kHz), then master to -23 as now, so the same loudness is spent on the tune. Add a small-speaker reading to advkit.audio --check for music (LUFS through a 200 Hz high-pass within about 8 dB of the full reading; the gale passes at 4.7, the theme fails at 16.3) with a test. Zero spend; the owner's listen confirms.",
+          "detail": "Octave bands of keeper_song.mp3, dB relative to the whole: 60-125 Hz -0.3, 125-250 -12.2, 250-500 -24.5, 500-1000 -33.6, 1-2 kHz -41.1. The 'fiddle's climb' the lit variant starts on lifts 250-500 Hz by about 4 dB, still 21 dB under the bass. Loudness range 1.4 LU. EQ can't add what the take lacks: if the lift shows artefacts, the fix is a new take (the go on spend).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Owner go on spend: a longer theme and a finale of its own",
+          "summary": "The theme is a 31.5 s loop of one 36 s take (about forty passes in a twenty-minute play, loudness range 1.4 LU), and the lit-lamp music is the same loop turned 18 s (circular correlation 0.99, 1 dB hotter): relief is carried by the same minor tune.",
+          "where": "audio/music/source/keeper_song.mp3; scripts/make_audio.py (lamp_lit.mp3 = keeper_song with start_beat 24)",
+          "fix": "On the owner's go (ElevenLabs Music, two takes): a 90-120 s take of the keeper's song with the tune forward, and a 30 s finale in the major. The agent cuts, masters and credits them as it did these.",
+          "detail": "Round 17 asked for a room theme and a finale cue; the theme landed, the finale is a re-cut. Placement is right (one element from the opening into the room, the gale on the gallery and from schooner_4, the turn at lamp_lit; intro suite all passed).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt_label": "Prompt (music), for the agent to send on your go",
+          "prompt": "Piece 1, the keeper's song, long form: a slow sea-song in D minor, in three, about 80 bpm, for a small band. A concertina carries a clear, singable tune in the middle register from the first bar; plucked upright bass keeps time quietly underneath; a fiddle answers the tune in the second half; a cello drone, low in the mix. Warm and a little wry, an old lighthouse keeper alone by his stove on a storm night; not spooky, no percussion, no vocals. The melody must be the loudest thing, the bass well under it. 90-120 seconds, ending where it starts so it loops. Piece 2, the lamp lit: the same tune moved to D major, starting from one held concertina chord, then the fiddle taking the melody up over a soft swell of strings as a ship turns away from the rocks. Relief, not triumph. About 30 seconds, ending on a long ringing D major chord with a natural decay. No vocals.",
+          "result": "Say go and a credit cap; the agent generates one take of each, installs them through make_audio.py and updates audio/CREDITS.md.",
+          "attach": [
+            {
+              "label": "Where the finale lands: the lamp lit",
+              "path": "../../playthrough-out/halfmoon-r18/tour/climax-lit.png",
+              "role": "now"
+            },
+            {
+              "label": "The win card it plays under",
+              "path": "../../playthrough-out/halfmoon-r18/tour/win.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Owner ask: four minutes of listening, small speakers and headphones",
+          "summary": "No reviewer can hear. The score measures clean (levels, seams, one copy playing), but the theme's take is nearly all bass by measurement, and Amos's performance is still unheard by anyone on this panel.",
+          "where": "audio/music/keeper_song.mp3, lamp_lit.mp3, gale.mp3; audio/voice/ (in the game: the opening, the gallery, the last step)",
+          "fix": "Listen as below and answer the four questions; the agent re-cuts or re-masters the music from the answers (no spend) and re-records only the lines named (one take each, credits approved first).",
+          "detail": "Measured: keeper_song and lamp_lit carry 93% of their energy between 60 and 125 Hz (the bass's D at 73 Hz); everything above 250 Hz is 24 dB or more under it, above 1 kHz 41 dB under, in the untouched source take too. Through a 200 Hz high-pass (a laptop's or phone's speakers) the file reads -39.7 LUFS instead of -23.4, heard about -53 at music_volume 0.22, under a storm bed heard -39: on small speakers the theme is, by the numbers, not there. The gale piece is balanced (-27.7 through the same filter). Voices unchanged from round 17: 318 clips at -15.7 to -17.1 LUFS, no clipped edges.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt_label": "What to do",
+          "prompt": "Play The Light at Halfmoon Ledge from the card twice for two minutes each: once on laptop or phone speakers, once on headphones. Tell the agent (1) whether you can hear the keeper's song at all on the small speakers, and whether its tune (concertina, fiddle) or only its bass comes through on headphones; (2) on the gallery, whether the gale piece reads as urgent; (3) after ☰ → Test: go to a room… → the last step, whether lighting the lamp sounds like a turn or like the same song; (4) any line of Amos's (a few words is enough) that sounds wrong in accent, mood or pace.",
+          "result": "Answer in chat in a sentence each. If the tune is missing, the agent lifts it in make_audio.py (an EQ before mastering, no new take); if it is still thin, see the go on spend for a new take.",
+          "attach": [
+            {
+              "label": "Where the keeper's song plays: the keeper's room",
+              "path": "../../playthrough-out/halfmoon-r18/tour/room-start.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the gale plays: the gallery",
+              "path": "../../playthrough-out/halfmoon-r18/tour/gallery-ledge.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the song turns: the lamp lit",
+              "path": "../../playthrough-out/halfmoon-r18/tour/climax-lit.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 9.35,
+      "potential": 9.45,
+      "ready": true,
+      "verdict": "Round 17's two finds are fixed and filmed: no caption leaves early, none hops. Pictures unchanged and clean at 200% (tour 43 stops, 0 errors). Back up 0.05. Two small new ones: the lamp room's hook answers as the window on most of its box, and the verb nudge ticks through its verbs over the locked opening.",
+      "improvements": [
+        {
+          "title": "The lamp room's hook is three-quarters under the sea window's box",
+          "summary": "The validator's new advisory: `hook` is 73% under `sea_window` and `up_shelf` 39% under `hatch`, each listed before the bigger box, so a click on most of the hook answers as the window.",
+          "where": "lamp_room objects in scripts/build_adventure.py (order of hook/sea_window, up_shelf/hatch); validate.txt",
+          "fix": "List the small thing after the big one (or trim the big box round it), then run play.cjs --mouse and the validator: 0 advisories.",
+          "detail": "Neither is on the winning route; it is a click that answers with the wrong thing's line.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The verb nudge cycles over the opening while clicks are locked",
+          "summary": "Through all four wake lines the mouse-and-verb nudge sits at the top centre, touching the caption box, stepping through look, hand, talk and walk while input is locked: a control hint during the one stretch a player can't use it.",
+          "where": "client/src/components/VerbNudge.tsx (shared); setting.verb_nudge; burst/contact.png",
+          "fix": "Hold the nudge until the opening's lock_input sequence ends (isAtRest), then show it once; a player test.",
+          "detail": "Seen in every sampled frame from 6.7 s to 28 s after a skipped intro. Shared player code another track is editing: route it there.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": [
+            {
+              "label": "The nudge over each wake line",
+              "path": "../../playthrough-out/halfmoon-r18/burst/contact.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Eight tour stops are shot while he is still asleep at the table",
+          "summary": "notice, wake-at-table, scissors-on-table and the four schooner stops (and the keeper's-room view from the watch stop) show Amos in the doze pose while a later line plays: the tour interacts before the opening has finished, which a player can't do (input is locked).",
+          "where": "scripts/playthrough/tour.json; tools/playthrough/tour.cjs",
+          "fix": "Let a stop wait for engine.isAtRest() before its steps (a tour.json flag, default on after a start), so each shot shows where he stands for that line.",
+          "detail": "Same in round 17's tour; it hides stand spots from the reviewers on a quarter of the stops.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": [
+            {
+              "label": "The notice read from the chair (rounds 17 and 18)",
+              "path": "../../playthrough-out/halfmoon-r18/notice_cmp.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.5,
+      "potential": 9.58,
+      "ready": true,
+      "verdict": "Both round 17 cards done by the book: route_voiced is a gate, voice.py --report counts combinations and catch-alls (435 voiced, 3 not, agreeing with audio_facts), audio/CREDITS.md names every source, the loops are cut by a committed function that refuses a click or a hole, and --takes-wanted prices the next batch. Up 0.05. Held by a shared tool that now fails this game falsely and a loudness table that passed a theme small speakers can't play (lens: AI Agent).",
+      "improvements": [
+        {
+          "title": "The shared intro check fails this game since the score",
+          "summary": "node tools/playthrough/intro.cjs halfmoon-ledge exits 1: 'nothing of the game plays under the intro (keeper_song.mp3)'. The theme starting in the intro and carrying into the room on one element is the design (the game's own intro.cjs proves it, all passed); the shared tool counts setting.music as a game sound.",
+          "where": "tools/playthrough/intro.cjs (want.gameSounds)",
+          "fix": "Leave the intro's own music out of gameSounds when it is setting.music, and check instead that it was started once; a line in tools/README.md.",
+          "detail": "An agent running the shared tool on a game with a handed-off theme gets a false failure, on the pattern the agent guide will now recommend.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The theme is almost all bass: bring its tune up before mastering",
+          "summary": "The keeper's song, heard in three of four rooms and under the win, measures as a bass line with a tune 24 dB under it. On small speakers it disappears under the storm; on headphones the concertina and fiddle the credits name are barely there.",
+          "where": "scripts/make_audio.py recorded_loop() (keeper_song.mp3, lamp_lit.mp3); tools/advkit/audio.py --check",
+          "fix": "In recorded_loop, shape the take before mastering (a low shelf of about -10 dB under 120 Hz and a broad lift of 4-6 dB from 300 Hz to 3 kHz), then master to -23 as now, so the same loudness is spent on the tune. Add a small-speaker reading to advkit.audio --check for music (LUFS through a 200 Hz high-pass within about 8 dB of the full reading; the gale passes at 4.7, the theme fails at 16.3) with a test. Zero spend; the owner's listen confirms.",
+          "detail": "Octave bands of keeper_song.mp3, dB relative to the whole: 60-125 Hz -0.3, 125-250 -12.2, 250-500 -24.5, 500-1000 -33.6, 1-2 kHz -41.1. The 'fiddle's climb' the lit variant starts on lifts 250-500 Hz by about 4 dB, still 21 dB under the bass. Loudness range 1.4 LU. EQ can't add what the take lacks: if the lift shows artefacts, the fix is a new take (the go on spend).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Eight tour stops are shot while he is still asleep at the table",
+          "summary": "notice, wake-at-table, scissors-on-table and the four schooner stops (and the keeper's-room view from the watch stop) show Amos in the doze pose while a later line plays: the tour interacts before the opening has finished, which a player can't do (input is locked).",
+          "where": "scripts/playthrough/tour.json; tools/playthrough/tour.cjs",
+          "fix": "Let a stop wait for engine.isAtRest() before its steps (a tour.json flag, default on after a start), so each shot shows where he stands for that line.",
+          "detail": "Same in round 17's tour; it hides stand spots from the reviewers on a quarter of the stops.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": [
+            {
+              "label": "The notice read from the chair (rounds 17 and 18)",
+              "path": "../../playthrough-out/halfmoon-r18/notice_cmp.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
     }
-  ],
-  "next": [
-    "Owner: voice the five lines that set the new rooms (about 400 credits)",
-    "Owner: a recorded room theme and finale",
-    "Shared: clear or document hide_at_end across set_view"
-  ],
-  "owner_asks": [
-    "Owner ask: a recorded room theme and finale cue: Prompt (music, any music generator or a musician): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Then drop the two files into the chat: the agent masters them to -22 LUFS (advkit.audio.master), replaces the two stand-ins in make_audio.py's place and updates the credits.",
-    "Owner ask (optional, needs ElevenLabs credits, about 14,000 for every line or about 400 for the first five): voice Amos's lines in the three new rooms. RUNBOOK.md step 1 lists every unvoiced line with its acting cue, in one copy-ready prompt for the keeper's voice; record first the five that set each room: 'The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.' / 'The lamp room. Black as a boot, and the gale shaking the glass in its frames.' / 'The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late.' / 'The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.' / 'I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.' Drop the takes in audio/voice/source/ and add them to scripts/voice_takes.json; make.py audio installs them and attaches them by exact text."
   ]
 }

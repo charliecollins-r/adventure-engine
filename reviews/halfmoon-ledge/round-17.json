@@ -1,0 +1,256 @@
+{
+  "adventure": "halfmoon-ledge",
+  "title": "The Light at Halfmoon Ledge",
+  "date": "2026-12-20",
+  "commit": "34f45ba",
+  "round": 17,
+  "panel": 6,
+  "status": "green",
+  "bar": "green = all six reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+  "reviewers": "A full six-reviewer round, no carried scores, review only (no fixes, nothing spent), run in turn by one reviewer playing each persona on one gathered folder (playthrough-out/halfmoon-r17): play.cjs 40 steps win 0 errors, tour.cjs 43 stops 0 errors, intro.cjs all passed (28.1 s), script_dump, audio_facts, voice.py --report, validate --showcase --strict (0 errors, 0 warnings), route-check with --voice-json (35 of 35 route lines voiced), advkit.audio --check (0 off the table). Sound was judged as data, since no reviewer can hear: every one of the 314 voice clips measured (length against text, lead and tail silence, inner pauses, LUFS, peak, the first and last 15 ms for clipped edges: voice_data.json, voice_edges.json), and the opening plus three long Looks filmed with an audio timeline for overlap, caption timing and mouth movement (burst/).",
+  "average": 9.4,
+  "why": "Green at 9.4 (round 16: 9.32): all six ready and at 9.3 or more, short of the 9.5 goal. Amos's voice landed as round 16 asked: every route line and 308 lines in all, evenly mastered, no clipped or overlapping take, his mouth moving on his lines, the win card said in order. It is worth about a tenth and a half on the reviewers who named it, not more, because the panel can measure the takes but not hear them, 16 lines are still silent where a stuck player tries items, the voice exposed two small caption slips in the opening, and the climax still plays over a chiptune stand-in.",
+  "next": [
+    "Agent: hold a lock_input line's caption to the end of its voice and stop a caption changing sides mid-line (polish, director; shared player code, the opening every player sees)",
+    "Agent, zero credits: no silent wrong-item try (setting use_item fallbacks to his voiced name-free lines), the route-voice gate on, voice.py --report counting combination and fallback lines; then, on a go for about 400 credits, the six combination lines and name-free item fallbacks (player, designer, builder)",
+    "Owner: a recorded room theme and finale cue (critic, director; the largest gain left, about 0.25 on each), and ten minutes listening to the new Amos"
+  ],
+  "owner_asks": [
+    "Owner ask: a recorded room theme and finale cue. Prompt (music): Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either. Drop the two files into the chat: the agent masters them (advkit.audio.master), replaces the stand-ins in make_audio.py and updates the credits.",
+    "Owner ask: listen to the new Amos for ten minutes. Play The Light at Halfmoon Ledge from the card with sound on: the opening, Look at the notice, the cat and the shelf, then ☰ → Test: go to a room… → the last step, and light the lamp. Tell the agent the lines (a few words of each is enough) that sound wrong in accent, mood or pace. What was measured, so you needn't check it: all 314 clips sit at -16.0 to -16.5 LUFS, none starts or ends clipped, none overlaps another in the filmed opening. What only you can judge: accent, warmth, whether cranky tips into cartoon, and whether a voice sent as '[dry]' on 203 of 308 takes holds for half an hour. The agent re-records only the lines you name, one take each, after you approve the credits.",
+    "Owner go on spend (no pictures or recordings needed from you): about 400 ElevenLabs credits for the 16 lines still silent on wrong-item tries (six combination lines and a name-free twin of each item's fallback), and, separately, about $0.07-0.14 of Gemini plus about 250 credits for the fog-bell house as a fifth, scenic screen."
+  ],
+  "ceiling": "What would take it to 9.5: the recorded room theme and finale cue (about +0.08 on the average by itself: 0.25 each on critic and director), the two caption fixes and the silent wrong-item tries (about +0.05 together), and the owner's ear confirming the performance. With those, 9.5 is in reach without new content; the fog-bell house would lift the designer, the lowest of the six with polish, toward 9.45. Without the score the honest ceiling is about 9.45.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.5,
+      "potential": 9.65,
+      "ready": true,
+      "verdict": "The thing a skeptic clipped for sixteen rounds is gone: Amos says all 35 route lines and 308 in all, in one voice, and the win card is said in order (his sentence, each part, then David). The writing was always the strength and it is now heard. Up 0.15 for that and no more: nobody on this panel has heard the performance, a third of his wrong-item tries are still silent captions, and the lamp still catches over a chiptune (lens: AI Skeptic).",
+      "improvements": [
+        {
+          "title": "Owner ask: ten minutes of listening to the new Amos",
+          "summary": "No reviewer can hear. The 314 clips measure clean (below), but accent, warmth, whether 'cranky' tips into cartoon, and whether 203 takes sent with the one tag '[dry]' sound like one mood for half an hour are a human ear's call.",
+          "where": "audio/voice/ (scripts/voice_takes.json); in the game: the opening, the notice, Commodore, the key, the win card",
+          "fix": "Play the first five minutes and the win (the code or ☰ → Test: the last step). Listen for: the three opening lines as one waking man (intro_2 is slow at 11 characters a second, intro_3 fast at 17.6); the five Looks over 16 s (the notice, the log, Commodore, the green book, the letter) for whether they hold; the win card's 35 s. Name any take that sounds wrong; the agent re-records only those (one take each, the credits approved first).",
+          "detail": "Measured, all 314 voice clips: loudness -16.0 to -16.5 LUFS (heard about -17), peaks -0.7 to -2.7 dBFS (one clip, amos_172, above -1), no clipped start or end (first and last 15 ms at least 12 and 15 dB under the body on every clip), no lead silence over 0.05 s, tails 0.13 s, no inner pause over 0.75 s, pace 9.0 to 19.4 characters a second (89% between 12 and 17). Nothing in the numbers needs a retake; this card is for what numbers can't say.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt_label": "What to do",
+          "prompt": "Play The Light at Halfmoon Ledge from the card with sound on: the opening, Look at the notice, the cat and the shelf, then ☰ → Test: go to a room… → the last step, and light the lamp. Tell the agent the lines (a few words of each is enough) that sound wrong in accent, mood or pace."
+        },
+        {
+          "title": "Owner ask: a recorded room theme and finale cue",
+          "summary": "The whole game plays one chiptune stand-in (music_room.mp3) and a stand-in finale; the climax, where the lamp catches and the schooner turns, is where a real score would land hardest.",
+          "where": "audio/music_room.mp3, audio/music_finale.mp3 (scripts/make_audio.py)",
+          "fix": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins.",
+          "detail": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins. Carried from rounds 9-16, unchanged. With Amos voiced, this is now the largest single part of the gap to 9.5: the recorded voice sits over a chiptune stand-in, and the contrast is plainer than it was under captions.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either.",
+          "prompt_label": "Prompt (music)",
+          "result": "Drop the two files into the chat: the agent masters them (advkit.audio.master), replaces the stand-ins in make_audio.py and updates the credits.",
+          "attach": [
+            {
+              "label": "Where the room theme plays: the keeper's room",
+              "path": "../../playthrough-out/halfmoon-r14/tour/room-start.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the finale lands: the lamp lit",
+              "path": "../../playthrough-out/halfmoon-r14/tour/climax-lit.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Two thirds of his takes carry the same performance tag",
+          "summary": "203 of 308 takes were sent with '[dry]', 25 with none; the measured pace bears it out (89% of clips between 12 and 17 characters a second). Dry is the character, but a skeptic's ear picks up one mood across 28 minutes of voice; the frightened and fond beats (the schooner nearer, Commodore, his brother) are where variety would pay.",
+          "where": "scripts/voice_takes.json (tag per take)",
+          "fix": "Nothing to spend now. After the owner's listen: re-take only the lines named, with a tag for the beat ([under his breath], [tired], [fond], [frightened, quiet]) instead of [dry]; about 10-15 lines, roughly 400-600 credits.",
+          "detail": "Not a measured fault: a risk only an ear can confirm. Folded into the owner's listening ask.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": true
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.4,
+      "potential": 9.55,
+      "ready": true,
+      "verdict": "Hints, nudges and the item tip are spoken now, lines take turns (no overlap in the filmed opening or three Looks; a click skips any of them), and nudges only come when asked for, so nothing talks over play. Up 0.2. Held under 9.5 by the silence that is left sitting exactly where a stuck player lives, the wrong-item tries, and by five Looks that run 16-18 s each (lens: Casual Player).",
+      "improvements": [
+        {
+          "title": "His voice drops out on a wrong item try: 16 silent lines",
+          "summary": "Every item's own fallback (8 lines with {object}), both setting use_item fallbacks and six near-miss combination lines are captions. A stuck player trying items is where the hero now goes mute: 152 of 216 item-on-thing pairs answer with a silent line, and the six combines are plain sentences with nothing templated in them.",
+          "where": "scripts/build_adventure.py (items' fallback, setting.fallbacks.use_item, combinations); audio_facts.md → Lines with no voice clip",
+          "fix": "Zero credits now: point setting.fallbacks.use_item at his voiced name-free lines (e.g. \"Not tonight. I've a lamp to light.\", amos_296) so no try is ever silent. On the next voice touch (about 16 short lines, roughly 900 characters, about 400 credits, one take each): record the six combination lines as written and a name-free twin of each item fallback (\"Wet matches won't do a thing there. They won't do a thing at all.\"), keeping the {object} captions only where no take exists.",
+          "detail": "Found by audio_facts.py (16 unvoiced unique lines) against voice.py --report's '414 voiced, 0 not'. The card's credits say 'all of his but the catch-alls that name the thing clicked'; the six combination lines name nothing. The 400-credit part waits for a go on spend (this round spends nothing).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Owner ask: ten minutes of listening to the new Amos",
+          "summary": "No reviewer can hear. The 314 clips measure clean (below), but accent, warmth, whether 'cranky' tips into cartoon, and whether 203 takes sent with the one tag '[dry]' sound like one mood for half an hour are a human ear's call.",
+          "where": "audio/voice/ (scripts/voice_takes.json); in the game: the opening, the notice, Commodore, the key, the win card",
+          "fix": "Play the first five minutes and the win (the code or ☰ → Test: the last step). Listen for: the three opening lines as one waking man (intro_2 is slow at 11 characters a second, intro_3 fast at 17.6); the five Looks over 16 s (the notice, the log, Commodore, the green book, the letter) for whether they hold; the win card's 35 s. Name any take that sounds wrong; the agent re-records only those (one take each, the credits approved first).",
+          "detail": "Measured, all 314 voice clips: loudness -16.0 to -16.5 LUFS (heard about -17), peaks -0.7 to -2.7 dBFS (one clip, amos_172, above -1), no clipped start or end (first and last 15 ms at least 12 and 15 dB under the body on every clip), no lead silence over 0.05 s, tails 0.13 s, no inner pause over 0.75 s, pace 9.0 to 19.4 characters a second (89% between 12 and 17). Nothing in the numbers needs a retake; this card is for what numbers can't say.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt_label": "What to do",
+          "prompt": "Play The Light at Halfmoon Ledge from the card with sound on: the opening, Look at the notice, the cat and the shelf, then ☰ → Test: go to a room… → the last step, and light the lamp. Tell the agent the lines (a few words of each is enough) that sound wrong in accent, mood or pace."
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.3,
+      "potential": 9.5,
+      "ready": true,
+      "verdict": "The setup and payoff threads (the letter, Haskell's key, the brother, Commodore) now pay off in his own voice, and the win card's parts are heard in the order they happened, which is what the curve lacked at its top. Up 0.1. The world is unchanged: four screens with one job each and no breather; that holds the score, not the chain (lens: World Builder).",
+      "improvements": [
+        {
+          "title": "Room to grow: the fog-bell house at the tower's foot (proposal)",
+          "summary": "The one scenic screen the world lacks: the bell house on the rock, reached from the keeper's room door, a breather with a clue and a danger.",
+          "where": "A fifth view between the keeper's room and the sea",
+          "fix": "Mostly a vista (the tower from below, the ledge white in the dark); its job: the bell's clockwork has run down (wind it for a bonus point and the schooner's bell answers, a payoff with no gate), and the sea washing the steps is a warned death. One Gemini picture (~$0.07) drawn with the keeper's room attached, no new sheet, about 8 lines, now voiced (roughly 250 credits); re-prove after.",
+          "gain": 0.15,
+          "effort": "L",
+          "needs_owner": false,
+          "detail": "Carried from rounds 10-16. Build only after the panel settles (new content resets the review). It spends about $0.07-0.14 of Gemini and, now that he is voiced, about 8 new lines (roughly 250 ElevenLabs credits), so it waits for the owner's go on spend; the agent does the rest."
+        },
+        {
+          "title": "His voice drops out on a wrong item try: 16 silent lines",
+          "summary": "Every item's own fallback (8 lines with {object}), both setting use_item fallbacks and six near-miss combination lines are captions. A stuck player trying items is where the hero now goes mute: 152 of 216 item-on-thing pairs answer with a silent line, and the six combines are plain sentences with nothing templated in them.",
+          "where": "scripts/build_adventure.py (items' fallback, setting.fallbacks.use_item, combinations); audio_facts.md → Lines with no voice clip",
+          "fix": "Zero credits now: point setting.fallbacks.use_item at his voiced name-free lines (e.g. \"Not tonight. I've a lamp to light.\", amos_296) so no try is ever silent. On the next voice touch (about 16 short lines, roughly 900 characters, about 400 credits, one take each): record the six combination lines as written and a name-free twin of each item fallback (\"Wet matches won't do a thing there. They won't do a thing at all.\"), keeping the {object} captions only where no take exists.",
+          "detail": "Found by audio_facts.py (16 unvoiced unique lines) against voice.py --report's '414 voiced, 0 not'. The card's credits say 'all of his but the catch-alls that name the thing clicked'; the six combination lines name nothing. The 400-credit part waits for a go on spend (this round spends nothing).",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 9.45,
+      "potential": 9.7,
+      "ready": true,
+      "verdict": "Voice as measured is clean and evenly mastered (-16.0 to -16.5 LUFS, no clipped edge, tails 0.13 s), his mouth moves on his lines and is still in the waking pose, and the opening's three lines play in turn with 0.35 s between. Up 0.1. Two staging slips in the first fifteen seconds (a caption gone before its line ends, a caption that jumps), a pace jump between neighbours (11 then 17.6 characters a second), and the climax still scored by a stand-in hold it (lens: Art and Sound).",
+      "improvements": [
+        {
+          "title": "Owner ask: a recorded room theme and finale cue",
+          "summary": "The whole game plays one chiptune stand-in (music_room.mp3) and a stand-in finale; the climax, where the lamp catches and the schooner turns, is where a real score would land hardest.",
+          "where": "audio/music_room.mp3, audio/music_finale.mp3 (scripts/make_audio.py)",
+          "fix": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins.",
+          "detail": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins. Carried from rounds 9-16, unchanged. With Amos voiced, this is now the largest single part of the gap to 9.5: the recorded voice sits over a chiptune stand-in, and the contrast is plainer than it was under captions.",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt": "Two pieces of music for a small pixel-art adventure set in an 1890s Maine lighthouse on a storm night. Piece 1, the room theme: a slow, rolling sea-shanty lament in D minor, about 72 bpm. Solo harmonica or concertina carries the tune, over a soft upright bass or low cello drone and a sparse fiddle answering in the second half. Intimate and a little wry, an old keeper alone by his stove while the storm works on the tower: warm, not spooky, no percussion. 60-90 seconds, a seamless loop (it must end where it starts, no fade). It plays quietly under rain and wind sound effects, so keep it narrow and mid-range, nothing below 60 Hz or harsh above 6 kHz. Piece 2, the finale: the same tune moved to D major, starting from one held concertina chord as a lighthouse lamp catches, then the melody opening up with fiddle and a soft swell of strings as a schooner turns away from the rocks. Relief, not triumph. 25-35 seconds, not looped, ending on a long, ringing D major chord with a natural decay. No vocals in either.",
+          "prompt_label": "Prompt (music)",
+          "result": "Drop the two files into the chat: the agent masters them (advkit.audio.master), replaces the stand-ins in make_audio.py and updates the credits.",
+          "attach": [
+            {
+              "label": "Where the room theme plays: the keeper's room",
+              "path": "../../playthrough-out/halfmoon-r14/tour/room-start.png",
+              "role": "now"
+            },
+            {
+              "label": "Where the finale lands: the lamp lit",
+              "path": "../../playthrough-out/halfmoon-r14/tour/climax-lit.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The opening's second caption leaves before he finishes saying it",
+          "summary": "Filmed: 'And the light's out up top. Wick burned to a stub, the can run dry.' (intro_2, 6.2 s, his slowest opening take) loses its caption about 4.5-5 s in; he talks on, mouth moving, for 1.5-2 s with no words on screen. Lines 1, 3 and 4 and three long Looks (18 s, 17 s, 9 s) keep their caption to the end of the voice.",
+          "where": "phases[0].on_enter sequence beat 2 (lock_input + after_voice); client/src/components/AdventurePlayer.tsx (how long a lock_input line's caption stays)",
+          "fix": "Find why a lock_input line in a sequence hides its caption on reading time when its voice is longer (66 characters read in about 4.4 s; the take runs 6.2), and hold the caption to the voice's end as plain lines do; add an engine or player test with a voice longer than the reading time. Shared player code, so every game's opening gains.",
+          "detail": "Evidence: playthrough-out/halfmoon-r17/burst/frames.json (caption on at 11.8 s, gone by 16.2 s) against audio_timeline.json (intro_2 plays 11.0-18.1 s), and faces.png rows 3-4 (mouth open, no caption). Measured once in a headless browser, whose audio ran about 15% slow; the gap is larger than that drift. Check by eye in a real browser before changing code.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Owner ask: ten minutes of listening to the new Amos",
+          "summary": "No reviewer can hear. The 314 clips measure clean (below), but accent, warmth, whether 'cranky' tips into cartoon, and whether 203 takes sent with the one tag '[dry]' sound like one mood for half an hour are a human ear's call.",
+          "where": "audio/voice/ (scripts/voice_takes.json); in the game: the opening, the notice, Commodore, the key, the win card",
+          "fix": "Play the first five minutes and the win (the code or ☰ → Test: the last step). Listen for: the three opening lines as one waking man (intro_2 is slow at 11 characters a second, intro_3 fast at 17.6); the five Looks over 16 s (the notice, the log, Commodore, the green book, the letter) for whether they hold; the win card's 35 s. Name any take that sounds wrong; the agent re-records only those (one take each, the credits approved first).",
+          "detail": "Measured, all 314 voice clips: loudness -16.0 to -16.5 LUFS (heard about -17), peaks -0.7 to -2.7 dBFS (one clip, amos_172, above -1), no clipped start or end (first and last 15 ms at least 12 and 15 dB under the body on every clip), no lead silence over 0.05 s, tails 0.13 s, no inner pause over 0.75 s, pace 9.0 to 19.4 characters a second (89% between 12 and 17). Nothing in the numbers needs a retake; this card is for what numbers can't say.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": true,
+          "prompt_label": "What to do",
+          "prompt": "Play The Light at Halfmoon Ledge from the card with sound on: the opening, Look at the notice, the cat and the shelf, then ☰ → Test: go to a room… → the last step, and light the lamp. Tell the agent the lines (a few words of each is enough) that sound wrong in accent, mood or pace."
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 9.3,
+      "potential": 9.45,
+      "ready": true,
+      "verdict": "Pictures unchanged and still clean at 200% (tour 43 stops, 0 errors; mid-line mouth frames read as a mouth on the grid). Down 0.05 for two new finds the voice exposed in the opening every player sees: the second line's caption leaves about 1.5 s before his voice does, and the first caption hops to the bottom of the screen for its last beat. Both small, both screenshot-able.",
+      "improvements": [
+        {
+          "title": "The opening's second caption leaves before he finishes saying it",
+          "summary": "Filmed: 'And the light's out up top. Wick burned to a stub, the can run dry.' (intro_2, 6.2 s, his slowest opening take) loses its caption about 4.5-5 s in; he talks on, mouth moving, for 1.5-2 s with no words on screen. Lines 1, 3 and 4 and three long Looks (18 s, 17 s, 9 s) keep their caption to the end of the voice.",
+          "where": "phases[0].on_enter sequence beat 2 (lock_input + after_voice); client/src/components/AdventurePlayer.tsx (how long a lock_input line's caption stays)",
+          "fix": "Find why a lock_input line in a sequence hides its caption on reading time when its voice is longer (66 characters read in about 4.4 s; the take runs 6.2), and hold the caption to the voice's end as plain lines do; add an engine or player test with a voice longer than the reading time. Shared player code, so every game's opening gains.",
+          "detail": "Evidence: playthrough-out/halfmoon-r17/burst/frames.json (caption on at 11.8 s, gone by 16.2 s) against audio_timeline.json (intro_2 plays 11.0-18.1 s), and faces.png rows 3-4 (mouth open, no caption). Measured once in a headless browser, whose audio ran about 15% slow; the gap is larger than that drift. Check by eye in a real browser before changing code.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The first caption jumps from the top of the screen to under his boots for its last beat",
+          "summary": "As he stands and steps out from the table, the box for 'Mm. Dozed off over my letter to the Board.' moves from y=65 to y=640 for the last 0.2-0.3 s of the line, then the next line is back at the top.",
+          "where": "setting.subtitle_avoid with the WAKE pose and traverse (scripts/build_adventure.py); the player's subtitle placement",
+          "fix": "A caption that is already up keeps its place until its line ends (decide the side once, as the line starts), or the wake's traverse starts after the line.",
+          "detail": "Evidence: playthrough-out/halfmoon-r17/burst/frames.json (f_005 at 10.36 s: the same caption at 640) and the first contact sheet. Small, but it is in the first ten seconds every player sees.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.45,
+      "potential": 9.55,
+      "ready": true,
+      "verdict": "A clean voice batch by the book: takes file with tags and cost, raw takes kept, attached by exact text, 0 unused clips, 0 reworded, loudness table 0 off, validator --showcase --strict 0 and 0, route-check wins in 40 steps (23 of 23), intro 28.1 s all passed. Held at 9.45: the route-voice row could be a gate and isn't, and the voice report says 0 silent while 16 lines are (lens: AI Agent).",
+      "improvements": [
+        {
+          "title": "voice.py --report says '0 not voiced' while 16 lines are silent",
+          "summary": "The report counts 414 lines voiced and 0 not; audio_facts.py lists 16 unvoiced (item fallbacks, setting use_item fallbacks, six combination messages). An agent reading the report alone would call the game fully voiced, as the hand-off for this round did.",
+          "where": "tools/advkit/voice.py (--report), tools/playthrough/audio_facts.py",
+          "fix": "Count combinations' messages and item/setting fallbacks in --report, with templated ones in their own 'captions by design' line, so the two tools agree; a test with one silent combination. Also add adventures/halfmoon-ledge/audio/CREDITS.md (audio_facts.py asks for one: the two ElevenLabs voices, the shared death sting, what is made by code).",
+          "detail": "Count combinations' messages and item/setting fallbacks in --report, with templated ones in their own 'captions by design' line, so the two tools agree; a test with one silent combination. Also add adventures/halfmoon-ledge/audio/CREDITS.md (audio_facts.py asks for one: the two ElevenLabs voices, the shared death sting, what is made by code).",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Turn the route-voice row into a gate now that it passes",
+          "summary": "All 35 lines on the winning route are voiced (route-check --voice-json), but the --showcase row is still by eye: metadata.lint has no route_voiced, so a reworded route line could go silent without failing CI.",
+          "where": "scripts/build_adventure.py (metadata.lint)",
+          "fix": "Set metadata.lint.route_voiced: true (the catch-alls stay excused by voice_pending); make.py check then fails on a silent route line.",
+          "detail": "Set metadata.lint.route_voiced: true (the catch-alls stay excused by voice_pending); make.py check then fails on a silent route line.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    }
+  ]
+}

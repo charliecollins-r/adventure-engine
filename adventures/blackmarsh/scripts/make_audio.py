@@ -100,7 +100,7 @@ EFFECTS = {   # file: (recipe, loudness)
     'padlock_snap': (lambda: sfx.snap(), -17),
     'pickup':       (lambda: sfx.chime(), -18),
     'score':        (lambda: sfx.brass([523.3, 659.3, 784.0, 1046.5], 0.09, 0.5), -18),
-    'death':        (lambda: sfx.brass([329.6, 311.1, 293.7, 277.2], 0.32, 1.1, vib=0.012), -16),
+    'death':        (lambda: sfx.death_sting([329.6, 311.1, 293.7, 277.2]), -16),
     # dialogue is only what people say (owner, Dec 2026): what the narration around a line used to tell, a sound tells
     'radio_sax':    (lambda: radio_sax(), -19),       # Shoes's transistor radio playing: a tinny saxophone phrase
     'cuffs':        (lambda: cuffs(), -19),           # cuffs on at the slot before the walk to the yard

@@ -6,12 +6,14 @@ const ORDER = ['look', 'move', 'hand', 'talk'];
 /**
  * The quiet tutorial (setting.tutorial.style "nudge"): a small badge at the top of the picture, a mouse with its
  * right button glowing next to the verb icon turning through look → move → hand → talk. It says "right-click
- * changes what you do" without a word, and fades once the player has done it a few times. Click-through.
+ * changes what you do" without a word, and fades once the player has plainly learnt it (two different verbs used, or
+ * three changes: verbInput.ts verbsLearnt). While it shows, a click on it changes the verb too (`onCycle`); hidden, it
+ * takes no clicks.
  * If the player hasn't right-clicked for CALL_AFTER_MS while it shows, it swells and glows once to catch the eye
  * (and again every CALL_AFTER_MS after that). `cycles` (verb changes so far) restarts that wait.
  */
 const CALL_AFTER_MS = 8000;
-export function VerbNudge({ visible, cycles = 0 }: { visible: boolean; cycles?: number }) {
+export function VerbNudge({ visible, cycles = 0, onCycle }: { visible: boolean; cycles?: number; onCycle?: () => void }) {
   const [i, setI] = useState(0);
   const [calls, setCalls] = useState(0);
   const icons = useCursors().icons; // the worn cursor set
@@ -26,7 +28,11 @@ export function VerbNudge({ visible, cycles = 0 }: { visible: boolean; cycles?: 
     return () => clearInterval(t);
   }, [visible, cycles]);
   return (
-    <div key={calls} style={{ ...styles.badge, opacity: visible ? 0.88 : 0, ...(visible && calls ? styles.call : {}) }}
+    <div key={calls} style={{ ...styles.badge, opacity: visible ? 0.88 : 0, ...(visible && calls ? styles.call : {}),
+        ...(visible && onCycle ? { pointerEvents: 'auto', cursor: 'pointer' } : {}) }}
+      title={visible && onCycle ? 'Right-click, the mouse wheel or keys 1-4 change what you do' : undefined}
+      onClick={visible && onCycle ? (e) => { e.stopPropagation(); onCycle(); } : undefined}
+      onContextMenu={visible && onCycle ? (e) => { e.preventDefault(); e.stopPropagation(); onCycle(); } : undefined}
       data-verb-nudge={visible ? 'shown' : 'hidden'} data-nudge-calls={calls} aria-hidden>
       <svg width="22" height="30" viewBox="0 0 22 30" style={{ display: 'block' }}>
         <rect x="1" y="1" width="20" height="28" rx="10" fill="#1a140c" stroke="#c0a030" strokeWidth="1.5" />

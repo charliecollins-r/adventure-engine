@@ -57,6 +57,7 @@ ART = [
     # code and the panel that use them; the hub screens,
     # then the cover, then the glow
     'build_glyph_screens.py', 'extract_glyphs.py', 'build_tag_code.py', 'build_breach_panel.py', 'build_vent_open.py', 'build_okafor_eyes.py',
+    'build_pod_shard.py',   # the glinting shard on his pod's rim, the first pickup (from the item's own icon)
     'build_hub_screens.py', 'build_hub_cover.py', 'build_hub_override_cap.py', 'build_override_glyph.py', 'draw_line_ends.py',
     'defringe_props.py',   # blue key fringe off four props, the instrument tray's empty frame (reads sprites/source/)
     'build_hunter_drone.py', 'build_curator_sheet.py', 'build_cat_run.py',
@@ -107,6 +108,7 @@ def adventure():
 FIRST_FLOOR_EXCLUDE = 'act1_vent_,act1_gut,act1_core,act1_airlock,act1_earth'
 FIRST_FLOOR_ACCEPT = {
     'showcase': {'count': 1, 'why': 'the first floor ends at the vent: the titled, voiced win is in the Airlock Bay, out of this scope'},
+    'death-staging': {'count': 1, 'why': '"Caught": the hunter drone\'s catch cuts to its card; staging it needs a drone strike or a fall of his own (the owner\'s sheet)'},
 }
 
 PACK_BUDGET_MB = 47  # the act1 package (voices mono 48 kbps, the owner's score at 128 kbps: 46.3 MB on Dec 10 2026; pack.json holds the options); lower it as the art shrinks.

@@ -6,9 +6,9 @@
     "description": "Apprentice dragon breeder Wren is minding the barn while Master Oda is away, and Cinder, her favorite dragon, has gone cold: no flame, frosty whiskers, and gray smoke for sneezes. Work out what's wrong and brew a cure, across three cozy rooms.",
     "tagline": "A young dragon's flame has gone out, and nobody can say why.",
     "difficulty": "easy",
-    "estimated_minutes": 20,
+    "estimated_minutes": 18,
     "difficulty_rating": 3,
-    "play_time": "15–25 min",
+    "play_time": "15-20 min",
     "tags": [
       "cozy",
       "dragons",
@@ -37,12 +37,12 @@
     },
     "generated_by": "scripts/build_scenario.py",
     "audience": "all",
-    "made_by": "an AI agent",
+    "made_by": "an AI agent, plus some human love",
     "highlight": "First community adventure",
-    "made_note": "The first adventure built outside the project. A player gave the Build page's agent prompt a couple of lines (the prompt below) and barely steered it: the agent wrote the story, the rooms, the puzzles and the JSON, and drew the art with Gemini.",
+    "made_note": "The first adventure built outside the project. A player gave the Build page's agent prompt a couple of lines (the prompt below) and barely steered it: the agent wrote the story, the rooms, the puzzles and the JSON, and drew the art with Gemini. That was the foundation, and it could be won as it came. The love came after: every picture redrawn as pixel art to sit beside the other adventures, the three rooms made richer and warmer, a cover cut for its card, and its floors, poses and room life fitted to the new pictures.",
     "made_prompt": "You're a dragon breeder and something is wrong with one of your dragons and you have to figure out how to save them.",
     "rooms": 3,
-    "credits": "Story and art direction by the game's author. Redrawn as 480x270 VGA pixel art (Dec 16 2026): the rooms, Wren, Cinder, the items, the poses, the open doors and the win picture drawn with Gemini. The hearth fire, the room life, every sound and the music made by code for this game (tools/advkit, tools/sfx.py, tools/chiptune.py).",
+    "credits": "Story and art direction by the game's author. Redrawn as 480x270 VGA pixel art (Dec 16 2026): the rooms, Wren, Cinder, the items, the poses, the open doors and the win picture drawn with Gemini. The hearth fire, the room life, every sound and the music made by code for this game (tools/advkit, tools/sfx.py, tools/chiptune.py). The opening is read by David, the platform narrator (ElevenLabs); everyone else speaks in subtitles.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -119,7 +119,475 @@
     "pixel_art": {
       "width": 480,
       "height": 270
-    }
+    },
+    "intro_title": false,
+    "intro_scenes": [
+      {
+        "background": "backgrounds/yard_dusk.webp",
+        "fade_in": 2.5,
+        "loop": "audio/intro_night.mp3",
+        "camera": {
+          "from": {
+            "zoom": 1.0
+          },
+          "to": {
+            "zoom": 1.05,
+            "x": 16,
+            "y": -6
+          },
+          "seconds": 11
+        },
+        "sprites": [
+          {
+            "file": "sprites/intro_dragons.png",
+            "frame_width": 16,
+            "frame_height": 10,
+            "columns": 2,
+            "rows": 3,
+            "row": 0,
+            "frame_rate": 5,
+            "scale": 2.0,
+            "at": [
+              392,
+              128
+            ],
+            "move": {
+              "to": [
+                1010,
+                214
+              ],
+              "seconds": 6.2
+            },
+            "bob": {
+              "amount": 3,
+              "period": 1.3
+            },
+            "delay": 2.6,
+            "fade": 0.5
+          },
+          {
+            "file": "sprites/intro_dragons.png",
+            "frame_width": 16,
+            "frame_height": 10,
+            "columns": 2,
+            "rows": 3,
+            "row": 1,
+            "frame_rate": 6,
+            "scale": 2.0,
+            "at": [
+              372,
+              150
+            ],
+            "move": {
+              "to": [
+                1010,
+                248
+              ],
+              "seconds": 6.2
+            },
+            "bob": {
+              "amount": 3,
+              "period": 1.5
+            },
+            "delay": 3.3,
+            "fade": 0.5
+          },
+          {
+            "file": "sprites/intro_dragons.png",
+            "frame_width": 16,
+            "frame_height": 10,
+            "columns": 2,
+            "rows": 3,
+            "row": 2,
+            "frame_rate": 4,
+            "scale": 2.0,
+            "at": [
+              400,
+              112
+            ],
+            "move": {
+              "to": [
+                1010,
+                186
+              ],
+              "seconds": 6.2
+            },
+            "bob": {
+              "amount": 3,
+              "period": 1.7000000000000002
+            },
+            "delay": 4.0,
+            "fade": 0.5
+          }
+        ],
+        "sounds": [
+          {
+            "file": "audio/intro_wings.mp3",
+            "delay": 2.6,
+            "volume": 0.7
+          }
+        ],
+        "effects": [
+          {
+            "type": "particles",
+            "motion": "rise",
+            "area": [
+              396,
+              0,
+              28,
+              96
+            ],
+            "count": 8,
+            "color": [
+              196,
+              196,
+              214
+            ],
+            "size": 6,
+            "alpha": 0.35,
+            "speed": 12
+          },
+          {
+            "type": "particles",
+            "motion": "twinkle",
+            "area": [
+              470,
+              0,
+              490,
+              110
+            ],
+            "count": 10,
+            "color": [
+              240,
+              240,
+              255
+            ],
+            "size": 2,
+            "alpha": 0.8
+          }
+        ],
+        "lines": [
+          {
+            "text": "Master Oda's dragon farm. A cold night in spring.",
+            "voice": "audio/voice/intro_narr_01.mp3",
+            "pause": 1.2
+          },
+          {
+            "text": "Oda took the grown dragons up to the high meadow, and left her apprentice, Wren, in charge.",
+            "voice": "audio/voice/intro_narr_02.mp3",
+            "pause": 0.5
+          }
+        ],
+        "hold": 10.4,
+        "tail": 0.4,
+        "transition": "dissolve",
+        "transition_seconds": 1.5
+      },
+      {
+        "background": "backgrounds/intro_den_fire.webp",
+        "loop": "audio/intro_night.mp3",
+        "camera": {
+          "from": {
+            "zoom": 1.06,
+            "x": 20,
+            "y": 10
+          },
+          "to": {
+            "zoom": 1.1,
+            "x": -24,
+            "y": 16
+          },
+          "seconds": 10
+        },
+        "sprites": [
+          {
+            "file": "sprites/hearth_fire.png",
+            "frame_width": 34,
+            "frame_height": 30,
+            "columns": 8,
+            "frame_rate": 8,
+            "scale": 2.0,
+            "at": [
+              644.0,
+              522.7
+            ],
+            "until_cue": "line:2",
+            "fade": 1.0
+          },
+          {
+            "file": "sprites/cinder_warm.png",
+            "frame_width": 127,
+            "frame_height": 56,
+            "columns": 8,
+            "frame_rate": 2,
+            "scale": 2.0,
+            "at": [
+              256,
+              549
+            ],
+            "filter": "brightness(0.92) saturate(0.95)",
+            "until_cue": "line:2",
+            "fade": 2.2
+          },
+          {
+            "file": "sprites/cinder_cold.png",
+            "frame_width": 127,
+            "frame_height": 56,
+            "columns": 12,
+            "frame_rate": 2,
+            "scale": 2.0,
+            "at": [
+              256,
+              549
+            ],
+            "filter": "brightness(0.4) saturate(0.55)",
+            "cue": "line:2",
+            "delay": 0.2,
+            "fade": 2.2
+          }
+        ],
+        "sounds": [
+          {
+            "file": "audio/intro_crackle.mp3",
+            "delay": 0,
+            "volume": 0.8
+          },
+          {
+            "file": "audio/intro_fire_out.mp3",
+            "cue": "line:2",
+            "volume": 0.5
+          }
+        ],
+        "effects": [
+          {
+            "type": "backdrop",
+            "image": "backgrounds/intro_den_cold.webp",
+            "from": 0,
+            "to": 1,
+            "seconds": 2.4,
+            "cue": "line:2"
+          },
+          {
+            "type": "shake",
+            "amount": 3,
+            "cue": "line:2",
+            "until": 0.45
+          },
+          {
+            "type": "sparks",
+            "at": [
+              644,
+              512
+            ],
+            "color": [
+              255,
+              170,
+              80
+            ],
+            "every": 20,
+            "cue": "line:2",
+            "until": 0.5
+          },
+          {
+            "type": "particles",
+            "motion": "rise",
+            "area": [
+              604,
+              380,
+              80,
+              130
+            ],
+            "count": 10,
+            "color": [
+              120,
+              120,
+              136
+            ],
+            "size": 8,
+            "alpha": 0.5,
+            "speed": 18,
+            "cue": "line:2",
+            "delay": 0.2,
+            "grow": 1.5
+          },
+          {
+            "type": "particles",
+            "motion": "twinkle",
+            "area": [
+              150,
+              470,
+              270,
+              90
+            ],
+            "count": 14,
+            "color": [
+              206,
+              228,
+              255
+            ],
+            "size": 3,
+            "alpha": 0.9,
+            "cue": "line:2",
+            "delay": 1.0,
+            "fade_in": 1.5
+          }
+        ],
+        "lines": [
+          {
+            "text": "One dragon stayed home: Cinder, the baby. Cinder is the barn's fire.",
+            "voice": "audio/voice/intro_narr_03.mp3",
+            "pause": 0.6
+          },
+          {
+            "text": "Sometime before dawn, the fire went out.",
+            "voice": "audio/voice/intro_narr_04.mp3",
+            "pause": 0.9
+          }
+        ],
+        "hold": 8.6,
+        "tail": 1.1,
+        "transition": "dissolve",
+        "transition_seconds": 1.8
+      },
+      {
+        "background": "backgrounds/den.webp",
+        "loop": "audio/ambient_room.mp3",
+        "ambient_lighting": {
+          "flicker": false,
+          "lights": [
+            {
+              "x": 0.67,
+              "y": 0.65,
+              "radius": 0.08,
+              "color": [
+                140,
+                170,
+                255
+              ],
+              "pulse_speed": 0.25,
+              "pulse_amount": 0.25,
+              "alpha": 0.15,
+              "phase": 0
+            },
+            {
+              "x": 0.27,
+              "y": 0.65,
+              "radius": 0.14,
+              "color": [
+                200,
+                210,
+                255
+              ],
+              "pulse_speed": 0.35,
+              "pulse_amount": 0.2,
+              "alpha": 0.12,
+              "phase": 0.6
+            },
+            {
+              "x": 0.15,
+              "y": 0.1,
+              "radius": 0.2,
+              "color": [
+                220,
+                230,
+                255
+              ],
+              "pulse_speed": 0.15,
+              "pulse_amount": 0.15,
+              "alpha": 0.1,
+              "phase": 0.3
+            }
+          ]
+        },
+        "sprites": [
+          {
+            "file": "sprites/cinder_cold.png",
+            "frame_width": 127,
+            "frame_height": 56,
+            "columns": 12,
+            "frame_rate": 2,
+            "scale": 2.0,
+            "at": [
+              256,
+              549
+            ],
+            "filter": "brightness(0.85)"
+          },
+          {
+            "file": "sprites/idle/cinder_smoke.png",
+            "frame_width": 28,
+            "frame_height": 34,
+            "columns": 12,
+            "frame_rate": 5,
+            "scale": 2.0,
+            "at": [
+              372.0,
+              517.3
+            ]
+          },
+          {
+            "file": "sprites/idle/den_dust.png",
+            "frame_width": 78,
+            "frame_height": 90,
+            "columns": 16,
+            "frame_rate": 4,
+            "scale": 2.0,
+            "at": [
+              190.0,
+              298.7
+            ]
+          },
+          {
+            "file": "sprites/idle/hoard_frost.png",
+            "frame_width": 54,
+            "frame_height": 22,
+            "columns": 12,
+            "frame_rate": 5,
+            "scale": 2.0,
+            "at": [
+              434.0,
+              570.7
+            ]
+          },
+          {
+            "file": "sprites/intro_wren_shadow.png",
+            "frame_width": 52,
+            "frame_height": 10,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 1,
+            "at": [
+              760,
+              653
+            ]
+          },
+          {
+            "file": "sprites/hero_idle.png",
+            "frame_width": 55,
+            "frame_height": 114,
+            "columns": 2,
+            "rows": 3,
+            "row": 0,
+            "frame_rate": 2,
+            "scale": 2.0,
+            "at": [
+              760,
+              650
+            ]
+          }
+        ],
+        "lines": [
+          {
+            "text": "Wren didn't know yet. She was busy burning the oats. The rest is up to you.",
+            "voice": "audio/voice/intro_narr_05.mp3",
+            "pause": 0.7
+          }
+        ],
+        "hold": 5.4,
+        "tail": 0.4,
+        "transition": "cut"
+      }
+    ]
   },
   "views": [
     {
@@ -2894,7 +3362,13 @@
                   "result": "win",
                   "title": "Warm Again",
                   "reason": "Cinder's out in the yard, setting fire to dandelions, and the milk is cold again. Thursday can take its time.",
-                  "image": "backgrounds/ending.webp"
+                  "image": "backgrounds/ending.webp",
+                  "epilogue": [
+                    {
+                      "text": "And that is how Wren thawed a dragon before Thursday. Thank you for minding the barn.",
+                      "narrator": true
+                    }
+                  ]
                 }
               ]
             }
@@ -2964,7 +3438,13 @@
                   "result": "win",
                   "title": "Warm Again",
                   "reason": "Cinder's out in the yard, setting fire to dandelions, and the milk is cold again. Thursday can take its time.",
-                  "image": "backgrounds/ending.webp"
+                  "image": "backgrounds/ending.webp",
+                  "epilogue": [
+                    {
+                      "text": "And that is how Wren thawed a dragon before Thursday. Thank you for minding the barn.",
+                      "narrator": true
+                    }
+                  ]
                 }
               ]
             }
@@ -5628,7 +6108,7 @@
         "frame_height": 114,
         "columns": 4,
         "rows": 3,
-        "frame_rate": 4.0,
+        "frame_rate": 4.9,
         "scale": 2.0,
         "directions": [
           "right",
@@ -5660,7 +6140,7 @@
       "opacity": 0.75,
       "offset_y": -2
     },
-    "walk_speed": 113,
+    "walk_speed": 136,
     "lip_sync": "always",
     "footsteps": {
       "sounds": [

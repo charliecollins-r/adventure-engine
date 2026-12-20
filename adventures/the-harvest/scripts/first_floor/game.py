@@ -675,7 +675,10 @@ CARD = {
         "style: painterly"
     ],
     "credits": "Voices and sound effects by ElevenLabs (elevenlabs.io). Music: \"The Hold\", \"Corridors\" and \"Alarm\", composed for this game by its maker with ElevenLabs Music.",
-    "made_by": "an AI agent, plus some human love"
+    "made_by": "an AI agent, plus some human love",
+    # a first play (Dec 20 2026: the shortest win replayed with its voices is 20.4 min, 85 of 141 points; the old
+    # "2–4 hours" was written for a game with 180 generated duct cells)
+    "play_time": "1-2 hours"
 }
 
 
@@ -701,17 +704,18 @@ def card_stats(s):
         for oid in v.get('objects', []):
             if oid in objs:
                 deep(objs[oid], nodes)
-    for key in ('events', 'phases', 'items', 'combinations', 'patrols'):
+    # pursuers, meters and cycles kill too (the Curator's "Collected" was left out: the card said 6 ways to die for 7)
+    for key in ('events', 'phases', 'items', 'combinations', 'patrols', 'pursuers', 'meters', 'cycles'):
         deep(s.get(key, []), nodes)
     deep(s['setting'].get('cutscenes', {}), nodes)
     deaths = {n.get('title') for n in nodes if n.get('type') == 'game_over' and n.get('result') != 'win'}
     paintings = {v['background_file'] for v in views if v.get('background_file')}
     from advkit import voice as _voice
-    rv, rt = _voice.coverage_total(s, "act1", [])
+    rv, rt = _voice.coverage_total(s, "", [])   # the whole game: the spacewalk's lines are `intro_*` views, not `act1`
     stats = [
         {"n": str(len(hand)), "label": "rooms and close-ups"},   # not "hand-built": agents built them (round 12, AI Skeptic)
         {"n": str(len(paintings)), "label": "paintings"},
-        # the same count as `voice.py --report adventure.json --views act1` (each line once)
+        # the same count as `voice.py --report adventure.json` (each line once)
         # each line counted once (the report also prints a bigger number that counts a repeated line each time it is said);
         # kept short: the About panel cut "so far" off the end
         {"n": str(rv), "label": f"of {rt} lines voiced"},

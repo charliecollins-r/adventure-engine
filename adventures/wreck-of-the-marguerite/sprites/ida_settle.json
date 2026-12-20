@@ -2,70 +2,40 @@
   "file": "sprites/ida_settle.png",
   "frame_width": 162,
   "frame_height": 98,
-  "columns": 4,
-  "rows": 3,
+  "columns": 6,
+  "rows": 1,
   "frame_rate": 6,
   "scale": 2.0,
   "directions": [
-    "right",
-    "down",
-    "up"
+    "right"
   ],
   "loop": false,
   "anchors": {
     "hose": [
       [
         [
-          81,
-          13
+          77,
+          6
         ],
         [
-          81,
-          15
+          76,
+          6
         ],
         [
-          81,
-          17
+          76,
+          6
         ],
-        [
-          82,
-          14
-        ]
-      ],
-      [
         [
           81,
           13
         ],
         [
-          81,
-          15
-        ],
-        [
-          81,
-          17
-        ],
-        [
-          82,
+          79,
           14
-        ]
-      ],
-      [
-        [
-          81,
-          13
         ],
         [
-          81,
+          77,
           15
-        ],
-        [
-          81,
-          17
-        ],
-        [
-          82,
-          14
         ]
       ]
     ]

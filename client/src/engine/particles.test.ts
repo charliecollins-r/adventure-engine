@@ -59,6 +59,13 @@ describe('ParticleSystem', () => {
       expect(p.y).toBeGreaterThanOrEqual(50); expect(p.y).toBeLessThanOrEqual(200);
     }
   });
+  it('a drift emitter with shape "puff" marks its particles as puffs; the default is a dot', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'drift', region: box, shape: 'puff', count: 10 }, { kind: 'drift', region: box, count: 10, layer: 'front' }]));
+    run(sys, 5);
+    expect(sys.particles('back').length).toBeGreaterThan(0);
+    expect(sys.particles('back').every((p) => p.puff)).toBe(true);
+    expect(sys.particles('front').some((p) => p.puff)).toBe(false);
+  });
   it('a shooting star starts and ends inside a polygon region, head and tail', () => {
     const tri: [number, number][] = [[0, 0], [600, 0], [0, 400]];
     const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'shooting_star', region: tri, every: [0.5, 0.5], first: 0, length: 60 }]));
@@ -178,5 +185,51 @@ describe('engine: view.particles', () => {
     expect(engine.getParticles().map((e) => e.kind)).toEqual(['twinkle']);
     engine.runEffects([{ type: 'set_flag', flag: 'storm', value: 'true' }]);
     expect(engine.getParticles().map((e) => e.kind)).toEqual(['twinkle', 'flash']);
+  });
+});
+
+describe('drift grow', () => {
+  it('a puff grows from its size to `grow` times it over its life', () => {
+    const e = resolveEmitter({ kind: 'drift', count: 40, size: 10, grow: 2.6, period: [4, 4], speed: 0, sway: 0, opacity: 1,
+      shape: 'puff', region: { x: 0, y: 0, width: 960, height: 720 } } as ParticleEmitter, 1)!;
+    expect(e.grow).toBe(2.6);
+    const sys = new ParticleSystem([e]);
+    run(sys, 1);
+    const sizes = sys.particles().map((p) => p.size);
+    expect(sizes.length).toBeGreaterThan(10);
+    for (const s of sizes) { expect(s).toBeGreaterThanOrEqual(10); expect(s).toBeLessThanOrEqual(26 + 1e-9); }
+    expect(Math.max(...sizes) - Math.min(...sizes)).toBeGreaterThan(8);   // young puffs small, old ones big
+  });
+  it('a growing drift is born at its source, so the big puffs are the ones that have risen farthest', () => {
+    const e = resolveEmitter({ kind: 'drift', count: 60, size: 10, grow: 2.6, period: [6, 6], angle: -90, spread: 0, speed: 40,
+      sway: 0, opacity: 1, region: { x: 400, y: 100, width: 40, height: 500 } } as ParticleEmitter, 3)!;
+    const sys = new ParticleSystem([e]);
+    run(sys, 2);
+    const ps = sys.particles();
+    const mid = 350, avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const high = avg(ps.filter((p) => p.y < mid).map((p) => p.size)), low = avg(ps.filter((p) => p.y >= mid).map((p) => p.size));
+    expect(high).toBeGreaterThan(low + 5);                    // the top half's puffs are much bigger than the foot's
+  });
+  it('defaults to no growth', () => {
+    expect(resolveEmitter({ kind: 'drift' }, 1)!.grow).toBe(1);
+  });
+});
+
+describe('drift first', () => {
+  const em = (first?: number) => resolveEmitter({ kind: 'drift', count: 30, period: [4, 4], ...(first != null ? { first } : {}) } as ParticleEmitter, 5)!;
+  it('without first a drift is full at once; with it, empty at first and full after a lifetime', () => {
+    const full = new ParticleSystem([em()]); run(full, 0.05);
+    expect(full.particles().length).toBeGreaterThan(20);
+    const build = new ParticleSystem([em(1)]); run(build, 0.5);
+    expect(build.particles().length).toBe(0);
+    run(build, 2);
+    const mid = build.particles().length;
+    expect(mid).toBeGreaterThan(0); expect(mid).toBeLessThan(30);
+    run(build, 4);
+    expect(build.particles().length).toBeGreaterThan(20);
+  });
+  it('reduced motion shows a still drift even with first', () => {
+    const sys = new ParticleSystem([em(1)], { reducedMotion: true }); sys.step(0);
+    expect(sys.particles().length).toBeGreaterThan(0);
   });
 });

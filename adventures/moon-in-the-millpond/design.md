@@ -7,9 +7,16 @@ she belongs in a moonlit fairy-tale village), goes out for kettle water and find
 sip, slipped, and now she has the hiccups and can't get up. Sir Gideon, the heron on the post, claims her as salvage
 until his toll is paid. Mister Hob sleeps through all of it, holding his nightcap on with both hands.
 
-**The opening** (about 11 s, `setting.intro_scenes`): the camera looks up at the Moon hiccupping in the sky over the
-mill, settles on the pond as she tumbles in with a splash, and lands on the first room as play begins ("Midnight at
-Hob's watermill. The Moon leans down for a sip from the millpond... and in she goes.").
+**The opening** (about 24 s, `setting.intro_scenes`, two scenes; lengthened Dec 19 2026 to the platform's 20-30 s
+narrated standard, no new picture): inside the mill at midnight, Mister Hob snoring in his chair by the fire and Tamsin
+crossing to the door for kettle water, the camera drifting up to the window; a dissolve onto the pond tilted up at the
+sky, where the Moon (landing on the very spot the window was) hiccups, leans down for a sip on the narrator's fourth
+line and tumbles in with a splash; Tamsin comes out of the mill door and down the bank to where play starts, and it cuts
+into the game on the same picture. The platform narrator's five lines (captions wired to `audio/voice/intro_narr_01`-`05`
+until recorded): "Hob's watermill, at midnight." / "Mister Hob was asleep by the fire. Tamsin, his apprentice, went out
+for kettle water." / "Up over the mill, the Moon had the hiccups." / "She leaned down for a sip from the millpond..." /
+"...and in she went. Which is where Tamsin comes in." He closes the win card after Tamsin's own words (`win_narr`):
+"And that is how Tamsin Reed sang the Moon back over Hob's watermill. Goodnight, little dreamer."
 
 **Four rooms**, all walking views in 480x270 pixel art (redrawn from 320x180 on Dec 16 2026): the millpond (the bank, the Moon, the heron on his post, a frog
 on a lily pad, the signpost, the jetty, the wheel and the mill door) and inside the mill (the hearth, the armchair with

@@ -1,8 +1,7 @@
-import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
-import { useGridSnap } from '../pixelArt';
-import { talkSignal } from '../talkSignal';
+import { useState, useEffect, useRef, useContext, useId, type CSSProperties } from 'react';
+import { useGridSnap, PixelGrid } from '../pixelArt';
 import type { ObjectSprite, CharacterShadow, SpriteGlow } from '../engine/types';
-import { Mouth } from './Mouth';
+import { Mouth, useSpriteMouth } from './Mouth';
 import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
 import { resolveAsset } from '../engine/assetResolver';
 import { withGrain } from '../spriteGrain';
@@ -44,19 +43,75 @@ interface SpriteObjectProps {
   onFrameSound?: (sound: string) => void;
 }
 
-/** sprite.glow as CSS: keyframes between the dim and the bright look, on top of the sprite's own filter. */
-export function glowCss(glow: SpriteGlow, baseFilter: string | undefined, scale: number): { name: string; css: string; period: number } {
-  const [r, g, b] = glow.color ?? [255, 60, 40];
-  const radius = (glow.radius ?? 12) * scale, bright = glow.brightness ?? 1.5, low = Math.max(0, Math.min(1, glow.low ?? 0.35));
-  const period = glow.period ?? 1.2;
+/** A number from adventure JSON (a package may hold anything), or the default. */
+const num = (v: unknown, fallback: number) => { const n = Number(v ?? fallback); return Number.isFinite(n) ? n : fallback; };
+/** A colour channel from adventure JSON: a whole number 0-255. */
+const channel = (v: unknown, fallback: number) => Math.max(0, Math.min(255, Math.round(num(v, fallback))));
+
+/** sprite.glow as CSS: keyframes between the dim and the bright look, on top of the sprite's own filter. With `pixel`
+ *  (setting.pixel_art) only the brightening is a filter: the halo is drawn by pixelGlowRings() on the game grid. */
+export function glowCss(glow: SpriteGlow, baseFilter: string | undefined, scale: number, pixel = false): { name: string; css: string; period: number } {
+  const [r, g, b] = [channel(glow.color?.[0], 255), channel(glow.color?.[1], 60), channel(glow.color?.[2], 40)];
+  const radius = num(glow.radius, 12) * scale, bright = num(glow.brightness, 1.5), low = Math.max(0, Math.min(1, num(glow.low, 0.35)));
+  const period = Math.max(0.05, num(glow.period, 1.2));
   // a bright rim and a soft halo: three stacked drop-shadows (each spreads the last), swelling with k
   const look = (k: number) => {
     const rad = radius * (0.4 + 0.6 * k), alpha = (0.4 + 0.6 * k).toFixed(2);
     const shadow = (f: number) => `drop-shadow(0 0 ${(rad * f).toFixed(1)}px rgba(${r},${g},${b},${alpha}))`;
-    return `${baseFilter ? baseFilter + ' ' : ''}brightness(${(1 + (bright - 1) * k).toFixed(3)}) ${shadow(0.2)} ${shadow(0.45)} ${shadow(1)}`;
+    const brightness = `brightness(${(1 + (bright - 1) * k).toFixed(3)})`;
+    return `${baseFilter ? baseFilter + ' ' : ''}${brightness}${pixel ? '' : ` ${shadow(0.2)} ${shadow(0.45)} ${shadow(1)}`}`;
   };
-  const name = `ae-glow-${[r, g, b, radius.toFixed(1), bright, low, baseFilter ?? ''].join('-').replace(/[^a-zA-Z0-9-]/g, '_')}`;
+  const name = `ae-glow-${[pixel ? 'px' : 'soft', r, g, b, radius.toFixed(1), bright, low, baseFilter ?? ''].join('-').replace(/[^a-zA-Z0-9-]/g, '_')}`;
   return { name, period, css: `@keyframes ${name} { 0%, 100% { filter: ${look(low)}; } 50% { filter: ${look(1)}; } }` };
+}
+
+/** One ring of a pixel-grid glow: the sprite's outline grown by `reach` CSS px (a whole number of game pixels), its
+ *  corners cut by one game pixel (`cut`), so the rings step outward like a lamp's light drawn by hand. */
+export interface GlowRing { reach: number; cut: number; alpha: number }
+
+/**
+ * sprite.glow in a pixel-art game: up to three rings of falling strength round the sprite's own pixels, each a whole
+ * number of game pixels thick (the radius shared out between them), on the game grid instead of a blur. `grid` is
+ * one game pixel in CSS px at stage scale 1 (PixelGrid), `scale` the picture's scale (scaleX). Each ring's `alpha` is
+ * what is drawn for that ring alone, so painted inner over outer the bands read about 0.55, 0.32 and 0.15.
+ */
+export function pixelGlowRings(glow: SpriteGlow, grid: number, scale: number): { rings: GlowRing[]; pad: number } {
+  const radiusGame = Math.min(64, Math.max(1, (num(glow.radius, 12) * scale) / grid));  // the reach in game pixels
+  const n = Math.min(3, Math.max(1, Math.round(radiusGame)));
+  const thick = Math.max(1, Math.round(radiusGame / n));                 // game pixels per ring
+  const shown = [[0.45], [0.5, 0.22], [0.55, 0.32, 0.15]][n - 1];        // each band as seen, inner to outer
+  const rings: GlowRing[] = [];
+  let under = 0;                                                         // what the outer rings already give
+  for (let i = n - 1; i >= 0; i--) {
+    const alpha = under >= 1 ? 0 : Math.max(0, 1 - (1 - shown[i]) / (1 - under));
+    rings.unshift({ reach: (i + 1) * thick * grid, cut: i + 1 > 1 || thick > 1 ? grid : 0, alpha: +alpha.toFixed(3) });
+    under = shown[i];
+  }
+  return { rings, pad: n * thick * grid + grid };
+}
+
+/** The SVG filter that draws pixelGlowRings(): each ring a dilation of the sprite's alpha, made hard-edged and set to
+ *  its strength, merged outer first and filled with the glow's colour. The sprite itself is drawn over it. */
+function PixelGlowFilter({ id, glow, rings }: { id: string; glow: SpriteGlow; rings: GlowRing[] }) {
+  const [r, g, b] = [channel(glow.color?.[0], 255), channel(glow.color?.[1], 60), channel(glow.color?.[2], 40)];
+  return (
+    <svg width="0" height="0" aria-hidden style={{ position: 'absolute' }}>
+      <filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+        {rings.map((ring, i) => {
+          const a = ring.reach, c = Math.max(ring.cut ? a - ring.cut : a, 1);
+          return [
+            <feMorphology key={`w${i}`} in="SourceAlpha" operator="dilate" radius={`${a} ${c}`} result={`w${i}`} />,
+            <feMorphology key={`h${i}`} in="SourceAlpha" operator="dilate" radius={`${c} ${a}`} result={`h${i}`} />,
+            <feMerge key={`u${i}`} result={`u${i}`}><feMergeNode in={`w${i}`} /><feMergeNode in={`h${i}`} /></feMerge>,
+            <feComponentTransfer key={`r${i}`} in={`u${i}`} result={`r${i}`}><feFuncA type="discrete" tableValues={`0 ${ring.alpha}`} /></feComponentTransfer>,
+          ];
+        })}
+        <feMerge result="m">{rings.map((_, i) => <feMergeNode key={i} in={`r${i}`} />).reverse()}</feMerge>
+        <feFlood floodColor={`rgb(${r},${g},${b})`} />
+        <feComposite in2="m" operator="in" />
+      </filter>
+    </svg>
+  );
 }
 
 // When the current room was entered. A sprite with fade_in fades only when it appears while the player is in the
@@ -90,11 +145,14 @@ export function SpriteObject({
   const [currentFrame, setCurrentFrame] = useState(0);
   const [fadeIn] = useState(() => !!sprite.fade_in && performance.now() - viewEnteredAt > 300);
   const animRef = useRef<number>(0);
+  const grid = useContext(PixelGrid);
+  const glowId = `ae-pxglow-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
 
   const { frame_width: fw, frame_height: fh, columns, frame_rate, scale } = sprite;
   const steps = sprite.sequence?.length || columns;
-  // sprite.talk: while a spoken line plays, the talking sheet's row follows how open the mouth is
-  const mouthOpen = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
+  // sprite.talk: while a spoken line plays, the talking sheet's row follows how open the mouth is (the hero's lines,
+  // or with sprite.speaker that person's)
+  const mouthOpen = useSpriteMouth(sprite.speaker);
   // sprite.talk_overlay wins: the frame keeps animating and only the mouth patch changes (TalkOverlayPatch below)
   const talking = !!sprite.talk && !sprite.talk_overlay && mouthOpen !== null;
   const file = talking ? sprite.talk!.file : sprite.file;
@@ -142,7 +200,9 @@ export function SpriteObject({
   const ownFilter = sprite.filter ?? roomFilter;
   const baseFilter = sprite.filter === 'none' ? undefined
     : withGrain(ownFilter === 'none' ? undefined : ownFilter, !!grain && sprite.grain !== false);
-  const glowLook = glow ? glowCss(glow, baseFilter, scaleX) : null;
+  const glowLook = glow ? glowCss(glow, baseFilter, scaleX, !!grid) : null;
+  // a pixel-art game's glow: the halo as rings on the game grid (pixelGlowRings), a layer under the sprite
+  const pxGlow = glow && grid ? pixelGlowRings(glow, grid, scaleX) : null;
   const style: CSSProperties = {
     position: 'absolute',
     left: `${snap(screenX - (renderW / 2))}px`,
@@ -186,7 +246,7 @@ export function SpriteObject({
   const mouthLayer = sprite.talk_overlay
     ? <TalkOverlayPatch overlay={sprite.talk_overlay} adventureId={adventureId} baseColumns={columns} baseRows={1}
         column={shownFrame} row={0} openness={mouthOpen} scale={scale} />
-    : sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} />;
+    : sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} speaker={sprite.speaker} />;
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -199,6 +259,27 @@ export function SpriteObject({
       {fadingOut ? <style>{'@keyframes ae-sprite-out { to { opacity: 0; } }'}</style> : null}
       {glowLook ? <style>{glowLook.css}</style> : null}
       {shadowStyle && <div style={shadowStyle} />}
+      {pxGlow && glow && (() => {
+        // the rings fade between `low` and full with the sprite's own pulse, in steps (a lamp's light drawn by hand)
+        const low = Math.max(0, Math.min(1, glow.low ?? 0.35)), dim = (0.4 + 0.6 * low).toFixed(3);
+        const name = `ae-pxglow-pulse-${dim.replace('.', '_')}`;
+        const pad = pxGlow.pad;
+        return (
+          <div aria-hidden data-glow-rings={objectId} style={{ position: 'absolute', left: style.left, top: style.top, width: 0, height: 0,
+            pointerEvents: 'none', zIndex: layerZ ?? 4, opacity: opacity ?? 1, transform: sprite.flip ? 'scaleX(-1)' : undefined,
+            transformOrigin: `${renderW / 2}px 0`,
+            animation: fadingOut ? `ae-sprite-out ${fadingOut}s ease-in both` : fadeIn ? `ae-sprite-in ${sprite.fade_in}s ease-out both` : undefined }}>
+            <style>{`@keyframes ${name} { 0%, 100% { opacity: ${dim}; } 50% { opacity: 1; } }`}</style>
+            <PixelGlowFilter id={glowId} glow={glow} rings={pxGlow.rings} />
+            <div style={{ position: 'absolute', left: -pad, top: -pad, width: renderW + 2 * pad, height: renderH + 2 * pad,
+              filter: `url(#${glowId})`, animation: `${name} ${glowLook!.period}s steps(4, jump-none) infinite` }}>
+              <div style={{ position: 'absolute', left: pad, top: pad, width: renderW, height: renderH,
+                backgroundImage: style.backgroundImage, backgroundPosition: style.backgroundPosition,
+                backgroundSize: style.backgroundSize, backgroundRepeat: 'no-repeat' }} />
+            </div>
+          </div>
+        );
+      })()}
       {sprite.tether && (
         <TetherLine tether={sprite.tether} scaleX={scaleX} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={screenY - renderH}
           frameW={renderW} frameH={renderH} mirrored={sprite.flip} zIndex={Math.max(0, (layerZ ?? 4) - 1)} opacity={opacity ?? 1} />

@@ -25,6 +25,15 @@ export function bandTopFraction(lines: number, linePx: number, pictureH: number,
   return Math.max(0, 1 - h / Math.max(1, pictureH));
 }
 
+/** How many lines the band's words take once wrapped: each text is at least one line, and a long one as many as its
+ *  characters need at `emPerChar` (a little wide of the serif's average, so a wrap is never missed) in a panel
+ *  `panelPx` wide with letters `fontPx` tall. The band's height (bandTopFraction) is measured in these lines: a
+ *  two-line wrap counted as one left the talk box over the hero's boots (Halfmoon round 10). */
+export function wrappedLineCount(texts: string[], panelPx: number, fontPx: number, emPerChar = 0.5): number {
+  const perLine = Math.max(1, Math.floor(Math.max(1, panelPx) / Math.max(1, fontPx * emPerChar)));
+  return texts.reduce((n, t) => n + Math.max(1, Math.ceil((t ?? '').length / perLine)), 0);
+}
+
 /** Should the band move to the top (setting.subtitle_avoid)? Unset (the default): while a play_pose figure stands in
  *  the bottom quarter of the picture under the band (a hero kneeling at a crack, riding, fishing: what the pose is
  *  about hangs below its feet, and a wrapped line is taller than the estimate, so poses use the quarter line, not the

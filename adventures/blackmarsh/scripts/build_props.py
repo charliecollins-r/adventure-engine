@@ -20,11 +20,13 @@ Run from the adventure folder (after build_backgrounds.py and build_state_sprite
   sprites/shower_fan.png      the fan's blades turning inside the painted housing (Step 30)
   sprites/shelf_*.png, dish_soap.png  the shelf items and the soap in the shower dish (Step 32)
   items/<item>.png            inventory icons (Steps 33 to 36, 38 and 40: reply_kite, danny_letter mirrored), on their own grid, drawn at a whole-number scale
-  sprites/chow_tank.png       Tank sitting behind the left chow hall table (Step 37, row 2)
-  sprites/chow_ruiz.png, chow_tank_stand.png  Ruiz writing in his notebook behind the corner table and Tank standing up
-                              behind his (the owner's second people sheet, chow_people_v2_raw.webp: Ruiz at Tank's size)
-  sprites/chow_tank_legs.png, chow_ruiz_legs.png  their shins and feet under the table, so they read as sitting (Gus's
-                              own lower legs from gus_idle.png, shown only where the painting's floor or the far stool is)
+  sprites/chow_tank.png, chow_tank_stand.png, chow_tank_legs.png, chow_tank_stand_legs.png  Tank sitting at the left
+                              table and standing up behind it, bust and legs cut from one figure of his own sheet
+                              (chow_tank_v3_raw.png, Dec 19 2026), and portraits/tank.png from the same sheet
+  sprites/chow_ruiz.png       Ruiz writing in his notebook behind the corner table (the owner's second people sheet,
+                              chow_people_v2_raw.webp)
+  sprites/chow_ruiz_legs.png  his shins and feet under the table, so he reads as sitting (Gus's own lower legs from
+                              gus_idle.png, shown only where the painting's floor or the far stool is)
   sprites/chow_shoes.png, chow_guard.png  Shoes behind the serving counter and the guard by the detector (Step 37b)
   sprites/shower_dunleavy.png, shower_kroll.png  Dunleavy and Kroll in the corridor behind the shower bars, each his
                               own idle loop and slice of the corridor
@@ -88,6 +90,16 @@ def paste(cell, f, x0, y0):
     sub = f[cy0 - y0:cy1 - y0, cx0 - x0:cx1 - x0]
     on = sub[..., 3] > 0
     cell[cy0:cy1, cx0:cx1][on] = sub[on]
+
+def chow_floor():
+    """Where the chow hall's floor shows (True) in game px, not a table, post or stool. Read off the owner's painting of the
+    room (backgrounds/raw/chow_hall_original.webp), its plain red floor easy to tell from the steel: the room was
+    redrawn on Dec 19 2026 on exactly that layout, with teal and navy shadows under the tables that a colour test would
+    mistake for the stools' outlines."""
+    import build_backgrounds as BG
+    rgb = np.asarray(Image.open('backgrounds/raw/chow_hall_original.webp').convert('RGB'))
+    bg = np.asarray(BG.pixelate(rgb, 'chow_hall'))[2::4, 2::4].astype(int)
+    return (bg[..., 0] > bg[..., 1] + 30) & (bg[..., 0] > bg[..., 2] + 30)
 
 def room(name):
     """A room at its game-pixel size: the files are drawn 4x, so read each 4x4 block's centre."""
@@ -222,12 +234,41 @@ def sock():
     print(f'sock_on_roof: frame {f.shape[1]}x{f.shape[0]}, scale 2.0')
 
 # ── Step 26: the tray on the open slot ──
+# The styrofoam cup is the first thing the player needs (it bails the toilet), but read from the raw sheet at 38 game
+# px it came out as a smudge with two dark "eyes" in its rim. It is drawn again here on the same game pixels, by hand:
+# a white rim round the cold coffee, a tapered body shaded on its right, a dark outline against the tray and the door.
+CUP_AT = (4, 0)                               # the grid's top-left in the tray's own game px
+CUP = ["..ooooo....",
+       ".oWWWWWo...",
+       "oWcCCCcWo..",
+       "oWWcccWWo..",
+       ".oWWWWlo...",
+       ".oWWWWlo...",
+       ".oWWWWlo...",
+       ".oWWWlmo...",
+       "..oWWlo....",
+       "..oWWlo....",
+       "..ooooo...."]
+CUP_INK = {'o': (66, 66, 70), 'W': (244, 244, 238), 'l': (204, 204, 198), 'm': (160, 160, 156),
+           'c': (104, 70, 44), 'C': (70, 46, 28)}
+def crisp_cup(f):
+    """Draw CUP over the tray's game-pixel array `f` (in place): the rows above the tray's rim (0-4) are replaced
+    whole, so nothing of the old cup is left beside the new one; lower down only the cup's own pixels are drawn."""
+    cx, cy = CUP_AT
+    for y, row in enumerate(CUP):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                f[cy + y, cx + x] = (*CUP_INK[ch], 255)
+            elif cy + y <= 4:
+                f[cy + y, cx + x] = 0
+
 TRAY_W = 38                                   # game px
 TRAY_AT = (150, 200)                          # bottom-centre on the slot's shelf, in food_slot_open's own (screen) pixels
 def tray():
     a, mask = keyed('sprites/raw/tray_raw.webp')
     (sl, m), = components(mask, 100000)
     f = shrink(rgba(a, sl, m), a, TRAY_W / m.shape[1], off(sl))
+    crisp_cup(f)
     f = np.repeat(np.repeat(f, 4, 0), 4, 1)                    # the slot sprite is in screen pixels, 4 per game px
     slot = np.asarray(Image.open('sprites/source/food_slot_open_empty.png').convert('RGBA')).copy()
     # build_state_sprites.py snaps the slot's crop to whole game pixels, so its grid starts at 0
@@ -373,41 +414,127 @@ def white_king_standin():
     cells[body, :3] = np.minimum(255, cells[body, :3].astype(int) * 0.85 + 255 * 0.15).astype(np.uint8)   # rubbed pale
     Image.fromarray(np.repeat(np.repeat(cells, 5, 0), 5, 1), 'RGBA').save('items/white_king.png')
 
-# ── Step 37: Tank sitting at the left chow hall table (row 2 of the first people sheet) ──
-PEOPLE = {   # name: (row, game px from the crown to the table edge, loop of frames)
-    'tank': (1, 42, [0, 0, 1, 1, 1, 0, 0, 2, 2, 0, 3, 3, 3]),
-}
-def people():
-    a, mask = keyed('sprites/raw/chow_people_raw.webp')
-    rh, cw = a.shape[0] // 4, a.shape[1] // 4
-    for name, (row, size, loop) in PEOPLE.items():
-        band = mask[row * rh:(row + 1) * rh]
-        # the table edge: the first row from the top where the drawing spans most of every frame
-        wide = np.array([min(band[y, c * cw:(c + 1) * cw].mean() for c in range(4)) for y in range(rh)])
-        edge = int(np.argmax(wide > 0.6))
-        sl = (slice(row * rh, row * rh + edge), slice(0, a.shape[1]))
-        m = mask[sl].copy()
-        ys = np.nonzero(m.any(1))[0]
-        top = ys.min()
-        k = size / (edge - top)
-        frames = [shrink(rgba(a, (slice(row * rh + top, row * rh + edge), slice(c * cw, (c + 1) * cw)),
-                              m[top:, c * cw:(c + 1) * cw]), a, k, (row * rh + top, c * cw)) for c in range(4)]
-        H = min(f.shape[0] for f in frames)
-        frames = [f[f.shape[0] - H:] for f in frames]            # the table edge on the bottom row
-        xs = [np.nonzero(f[..., 3].any(0))[0] for f in frames]
-        x0, x1 = min(x.min() for x in xs), max(x.max() for x in xs) + 1
-        frames = [pad_to(f[:, x0:x1], H, x1 - x0) for f in frames]
-        save(np.concatenate([frames[i] for i in loop], axis=1), f'chow_{name}')
-        print(f'chow_{name}: frame {x1 - x0}x{H}, {len(loop)} columns, scale 2.0')
+# ── Tank, sitting and standing, from one sheet (owner, Dec 19 2026: "Tank's legs don't match his body whatsoever. Make
+# his upper half a little taller too. All I can see is his shoulders.") ──
+# chow_tank_v3_raw.png: four sitting frames and one standing, the whole man from crown to sandals on one baseline
+# (scripts/prompts/tank_sheet.txt). Each frame is read on the sheet's own grid and set into the room as one figure: his
+# fists' bottom on the table's far edge (game row 191). What the room shows of him is cut from that one figure, so his
+# legs are his own: the bust is every row above the table edge (`chow_tank`, `chow_tank_stand`), the legs every row
+# below the table top (from row 215) that is open floor or the far stool he sits on (`chow_tank_legs`,
+# `chow_tank_stand_legs`); the table top, its centre post and the near stools stay in front of him.
+TANK_SHEET = 'sprites/raw/chow_tank_v3_raw.png'
+TANK_COLS = [(2, 319), (330, 634), (638, 947), (951, 1254), (1257, 1584)]   # each figure's raw columns, left to right
+TANK_FIST, TANK_SOLE = 350, 666            # raw rows: the fists' bottom (on the table edge) and the soles
+TANK_K = 0.19                              # game px a raw px sitting: his head about Ruiz's, his bust 57 rows
+TANK_K_STAND = 0.205                       # standing (Gemini drew him short-legged standing): 138 game px, a head over Gus
+TANK_CX, TANK_EDGE, TANK_UNDER = 65, 191, 215   # his centre column, the table's far edge row, the first row under its top
+TANK_STOOL = (55, 215, 71, 241)            # the far stool behind him (x0, y0, x1, y1), game px
+TANK_LOOP = [0, 0, 1, 1, 1, 0, 0, 2, 2, 0, 3, 3, 3]
 
-# ── The panel's "Ruiz is half the size of Tank, and Tank never stands": the owner's second people sheet ──
-# Two figures on blue, read on the sheet's own grid (about 5.39 raw px a cell), each cut at the row where the chow hall's
-# table edge crosses him (the bust's bottom row lands on the table edge, as the seated Tank's does). Ruiz is drawn bigger
-# than Tank on the sheet: he is read on every second cell (two cells a game pixel, exactly), which makes his head as big
-# as the seated Tank's; Tank is read at the seated Tank's head size. One frame each (the sheet has one pose each).
+def tank_figure(a, k, cols):
+    """One figure of the Tank sheet read at k game px a raw px, and the row its soles land on."""
+    blue = ~keyed(TANK_SHEET)[1]
+    whole = np.zeros(a.shape[:2] + (4,), np.uint8)
+    whole[..., :3] = a
+    whole[..., 3] = (~blue) * 255
+    sl = (slice(0, a.shape[0]), slice(*cols))
+    f = shrink(whole[sl], a, k, off(sl))
+    g = grid(a, k)
+    sole = int(round((TANK_SOLE - g[3]) / g[1] - np.ceil((0 - g[3]) / g[1])))   # the row of the soles in f
+    return f, sole
+
+def tank_portrait():
+    """Tank's talking head (the owner's ask, until now a gap: every other speaker had one): the first sitting frame's
+    head and shoulders, read on the sheet's own grid one cell a pixel, at the size of Shoes's and Ruiz's (96 x 89). The
+    blue behind him becomes their barred tier: Shoes's top rows (only bars) repeated down, shaded like Ruiz's edge."""
+    from advkit.pixgrid import sample
+    a, mask = keyed(TANK_SHEET)
+    sx, sy, ox, oy = grid_of(a.astype(np.uint8))
+    X0, Y0 = 0, 20                                  # a little air over his crown (raw row 51)
+    crop = a[Y0:Y0 + int(89 * sy) + 2, X0:X0 + int(96 * sx) + 2]
+    low = sample(crop, sx, sy, (ox - X0) % sx, (oy - Y0) % sy)[:89, :96].astype(int)
+    on = sample(mask[Y0:Y0 + crop.shape[0], X0:X0 + crop.shape[1]], sx, sy, (ox - X0) % sx, (oy - Y0) % sy)[:89, :96]
+    tint = on & (low[..., 2] - np.maximum(low[..., 0], low[..., 1]) > 30)    # the blue-screen fringe
+    low[tint] = (24, 20, 30)
+    bars = np.median(np.asarray(Image.open('portraits/shoes.png').convert('RGB')).astype(int)[:6], axis=0)
+    edge = np.asarray(Image.open('portraits/ruiz.png').convert('RGB')).astype(int)[:, :4].mean((1, 2))
+    back = np.clip(bars[None] * (edge / edge[:6].mean())[:, None, None], 0, 255)
+    Image.fromarray(np.where(on[..., None], low, back).astype(np.uint8)).save('portraits/tank.png')
+    print('portraits/tank.png: 96x89')
+
+def crown(c, rows=2):
+    """The standing figure's crown closed over (round 21 Polish: Gemini drew him with his scalp on the sheet's top
+    edge, so the standing bust's head ended in a flat cut). Two rows on top, in the figure's own pixels: the top row's
+    skin between two outline pixels, then a shorter run of outline over it. The frame grows by `rows`; the
+    bottom (the table edge) stays where it was."""
+    top = np.nonzero(c[0, :, 3])[0]
+    x0, x1 = top.min(), top.max()
+    ink = c[0, x0 + 1].copy()                            # the dark outline just inside the scalp's grey rim
+    out = np.zeros((c.shape[0] + rows, c.shape[1], 4), np.uint8)
+    out[rows:] = c
+    out[1, x0 + 1] = out[1, x1 - 1] = ink
+    out[1, x0 + 2:x1 - 1] = c[0, x0 + 2:x1 - 1]
+    out[0, x0 + 3:x1 - 2] = ink
+    return out
+
+def tank():
+    a, _ = keyed(TANK_SHEET)
+    floor = chow_floor()
+    sx0, sy0, sx1, sy1 = TANK_STOOL
+    sole_row = TANK_EDGE + int(round((TANK_SOLE - TANK_FIST) * TANK_K))   # where his sandals stand (row 251)
+    def placed(i, k):
+        f, sole = tank_figure(a, k, TANK_COLS[i])
+        low = f[f.shape[0] // 2:, :, 3] > 0                                 # centred on his legs and stool, not his arms
+        cx = np.nonzero(low.any(0))[0]
+        cx = (cx.min() + cx.max() + 1) / 2
+        return f, int(round(TANK_CX - cx)), sole_row - sole - 1
+    def legs_of(f, x0, y0):
+        out = np.zeros((sole_row - TANK_UNDER, 480, 4), np.uint8)
+        for y in range(f.shape[0]):
+            gy = y0 + y
+            if not TANK_UNDER <= gy < sole_row:
+                continue
+            for x in range(f.shape[1]):
+                gx = x0 + x
+                if f[y, x, 3] and 0 <= gx < 480 and (floor[gy, gx] or (sx0 <= gx < sx1 and sy0 <= gy < sy1)):
+                    out[gy - TANK_UNDER, gx] = f[y, x]
+        xs = np.nonzero(out[..., 3].any(0))[0]
+        return out[:, xs.min():xs.max() + 1], (xs.min() + xs.max() + 1) / 2
+    def bust_of(frames):
+        """The rows above the table edge of each placed frame, on one cell size (frames share the bottom row)."""
+        top = min(y0 + np.nonzero(f[..., 3].any(1))[0].min() for f, x0, y0 in frames)
+        xl = min(x0 + np.nonzero(f[..., 3].any(0))[0].min() for f, x0, y0 in frames)
+        xr = max(x0 + np.nonzero(f[..., 3].any(0))[0].max() + 1 for f, x0, y0 in frames)
+        cells_ = []
+        for f, x0, y0 in frames:
+            c = np.zeros((TANK_EDGE - top, xr - xl, 4), np.uint8)
+            paste(c, f[:max(0, TANK_EDGE - y0)], x0 - xl, y0 - top)
+            cells_.append(c)
+        return cells_, (xl + xr) / 2, top
+    sit = [placed(i, TANK_K) for i in range(4)]
+    busts, bx, top = bust_of(sit)
+    save(np.concatenate([busts[i] for i in TANK_LOOP], axis=1), 'chow_tank')
+    print(f'chow_tank: frame {busts[0].shape[1]}x{busts[0].shape[0]}, {len(TANK_LOOP)} columns, '
+          f'position ({bx * UX}, {TANK_EDGE * UY:.1f}), scale 2.0 (crown row {top})')
+    legs, lx = legs_of(*sit[0])
+    save(legs, 'chow_tank_legs')
+    print(f'chow_tank_legs: frame {legs.shape[1]}x{legs.shape[0]}, position ({lx * UX}, {sole_row * UY:.1f}), scale 2.0')
+    stand = placed(4, TANK_K_STAND)
+    (sb,), sbx, stop = bust_of([stand])
+    sb = crown(sb)
+    save(sb, 'chow_tank_stand')
+    print(f'chow_tank_stand: frame {sb.shape[1]}x{sb.shape[0]}, position ({sbx * UX}, {TANK_EDGE * UY:.1f}), scale 2.0 (crown row {stop})')
+    sl_, slx = legs_of(*stand)
+    save(sl_, 'chow_tank_stand_legs')
+    print(f'chow_tank_stand_legs: frame {sl_.shape[1]}x{sl_.shape[0]}, position ({slx * UX}, {sole_row * UY:.1f}), scale 2.0')
+
+# ── The panel's "Ruiz is half the size of Tank": the owner's second people sheet ──
+# Read on the sheet's own grid (about 5.39 raw px a cell), cut at the row where the chow hall's table edge crosses him
+# (the bust's bottom row lands on the table edge, as the seated Tank's does). Ruiz is drawn big on the sheet: he is read
+# on every second cell (two cells a game pixel, exactly). One frame. (The sheet's standing Tank was used until Dec 19
+# 2026; he now comes from his own sheet, tank() above.)
 PEOPLE_V2 = {   # name: (left-to-right figure on the sheet, raw px a game pixel, raw row of the table edge)
     'ruiz': (0, 2 * 5.39, 650),          # the edge crosses his notepad: he writes on the table
-    'tank_stand': (1, 1 / 0.145, 560),   # standing, the table reaches just below his shirt's hem
 }
 def people_v2():
     a, mask = keyed('sprites/raw/chow_people_v2_raw.webp')
@@ -665,11 +792,10 @@ def guard_in_slot(name, a, img, at, mirror=False):
 # painting there is open floor (red) or the far stool he sits on (behind him); the table top, its centre post and
 # the near stools stay in front. Rows and columns are game pixels of chow_hall.webp (1920x1080 = 4x).
 SEATED = {  # name: (x centre, first floor row under the table top, sole row + 1, the far stool behind him (x0, y0, x1, y1))
-    'tank': (65, 215, 240, (55, 215, 71, 241)),
     'ruiz': (445, 213, 238, (456, 213, 464, 230)),
 }
 def seated_legs():
-    bg = np.asarray(Image.open('backgrounds/chow_hall.webp').convert('RGB'))[2::4, 2::4].astype(int)
+    floor_ = chow_floor()
     gus = np.asarray(Image.open('sprites/gus_idle.png').convert('RGBA'))[:124, :80]
     legs = np.concatenate([gus[:, :38], gus[:, 43:]], axis=1)          # the gap between his feet closed up: knees together
     for name, (cx, top, sole, (bx0, by0, bx1, by1)) in SEATED.items():
@@ -681,8 +807,7 @@ def seated_legs():
         for y in range(h):
             for x in range(f.shape[1]):
                 gx, gy = x0 + x, top + y
-                p = bg[gy, gx]
-                floor = p[0] > p[1] + 30 and p[0] > p[2] + 30
+                floor = floor_[gy, gx]
                 if not (floor or (bx0 <= gx < bx1 and by0 <= gy < by1)):
                     f[y, x, 3] = 0
         f[..., 3] = np.where(f[..., 3] > 0, 255, 0)
@@ -706,7 +831,8 @@ if __name__ == '__main__':
     fan()
     shelf()
     icons()
-    people()
+    tank()
+    tank_portrait()
     people_v2()
     staff()
     drone_flyin()

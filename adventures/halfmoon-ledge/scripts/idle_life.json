@@ -341,6 +341,60 @@
       688.0
     ]
   },
+  "baro_needle": {
+    "name": "Barometer needle",
+    "view": "watch_room",
+    "sprite": {
+      "file": "sprites/idle/baro_needle.png",
+      "frame_width": 9,
+      "frame_height": 16,
+      "columns": 18,
+      "rows": 1,
+      "frame_rate": 6,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      549.0,
+      266.7
+    ]
+  },
+  "crate_moth": {
+    "name": "A moth",
+    "view": "watch_room",
+    "sprite": {
+      "file": "sprites/idle/crate_moth.png",
+      "frame_width": 34,
+      "frame_height": 20,
+      "columns": 14,
+      "rows": 1,
+      "frame_rate": 8,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      566.0,
+      442.7
+    ]
+  },
+  "g_gulls": {
+    "name": "Gulls",
+    "view": "gallery",
+    "sprite": {
+      "file": "sprites/idle/g_gulls.png",
+      "frame_width": 44,
+      "frame_height": 20,
+      "columns": 8,
+      "rows": 1,
+      "frame_rate": 4,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      580.0,
+      272.0
+    ]
+  },
   "ledge_spray": {
     "name": "Surf on the ledge",
     "view": "gallery",

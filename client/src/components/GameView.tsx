@@ -30,6 +30,7 @@ interface GameViewProps {
   onObjectClick: (objectId: string) => void;
   /** Click on no object; `point` is in 960x720 authoring space. */
   onEmptyClick?: (point: { x: number; y: number }) => void;
+  /** Right-click in the picture, or a click on the verb chip: the next verb (with an item in hand, put it away). */
   onCycleVerb?: () => void;
   onNavigateBack?: () => void;
   /** sprite.frame_sounds: a sound (a setting.sounds key or a file) as its frame shows. */
@@ -371,6 +372,7 @@ export function GameView({
       depthScale={layered ? depthScaleAt(walkArea, placement.y, placement.x) : 1}
       roomFilter={withGrain(roomFilter === 'none' ? undefined : roomFilter, !!grain)}
       viewKey={currentViewId}
+      showBox={debugMode}
     />
   ) : null;
   // While a pose stands in for him, his sheets stay painted (heroSheets.ts), so the frame he comes back in draws him.
@@ -561,9 +563,13 @@ export function GameView({
           padding: '2px 9px',
           textShadow: '0 1px 2px #000',
           zIndex: 10,
-          pointerEvents: 'none',
+          // a click on the chip is one more way to change verb (with an item in hand: put it away), like a right-click
+          pointerEvents: onCycleVerb ? 'auto' : 'none',
+          cursor: onCycleVerb ? 'pointer' : undefined,
           animation: 'ae-verb-chip 0.9s ease-out',
         }}
+        title={onCycleVerb ? 'Click, right-click, the mouse wheel or keys 1-4 change what you do' : undefined}
+        onClick={onCycleVerb ? (e) => { e.stopPropagation(); onCycleVerb(); } : undefined}
         data-verb-label
       >
         {cursorLabel}

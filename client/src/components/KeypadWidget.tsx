@@ -256,7 +256,7 @@ const styles: Record<string, CSSProperties> = {
   displayFail: { background: '#2a0c0c', boxShadow: 'inset 0 0 18px rgba(255, 60, 60, 0.45)' },
   slot: {
     width: '54px', height: '54px', borderRadius: '6px', background: 'rgba(40, 80, 70, 0.25)',
-    border: '1px solid #234a40', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    border: '1px solid #234a40', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#8ff0d6',
   },
   feedback: { color: '#e07a5f', fontFamily: 'Georgia, serif', fontSize: '19px', minHeight: '26px', margin: '8px 0 6px', textAlign: 'center', maxWidth: '360px', textShadow: '0 1px 2px rgba(0,0,0,0.5)' },
   grid: { display: 'grid', gap: '10px', margin: '4px 0 14px' },
@@ -283,7 +283,9 @@ const woodStyles: Record<string, CSSProperties> = {
   title: { color: '#ffe7a8' },
   prompt: { color: '#f3dcb8' },
   display: { background: '#e9dcc2', border: '2px solid #a07a3c', boxShadow: 'inset 0 2px 8px rgba(80, 50, 20, 0.35)' },
-  slot: { background: 'rgba(160, 120, 70, 0.18)', border: '1px solid #b8955a' },
+  // the entered digits in the keys' own dark brown: inherited from the panel they were pale on the cream face, unseen
+  // until a wrong code turned the display red
+  slot: { background: 'rgba(160, 120, 70, 0.18)', border: '1px solid #b8955a', color: '#4a2e18' },
   feedback: { color: '#ffe0a0' },
   key: {
     background: 'radial-gradient(circle at 40% 30%, #efe3c8 0%, #d9c7a3 70%, #c4ad84 100%)',

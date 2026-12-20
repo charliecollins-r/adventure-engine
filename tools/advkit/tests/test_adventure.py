@@ -1,4 +1,6 @@
 import json, os, tempfile, unittest
+
+import pytest
 try:
     from . import _path  # noqa: F401
 except ImportError:
@@ -394,3 +396,60 @@ def test_warned_kills_only_on_the_second_try():
     a, b = WARNED("brook_warned", [M("Too quick.")], die, verb="use_item", item="pin")
     assert (a["verb"], a["item"], a["when"], a["then"]) == ("use_item", "pin", [F("brook_warned")], die)
     assert b["then"][0] == SF("brook_warned") and b["when"] == []
+
+
+def test_creature_answers_in_place_flees_and_comes_back():
+    on_enter = {}
+    rest = sprite("sprites/coati.png", 19, 20, columns=3, frame_rate=4, scale=2.0, flip=True, sequence=[0, 0, 1])
+    run = sprite("sprites/coati_walk.png", 19, 20, columns=4, frame_rate=6, scale=2.0, flip=True)
+    c, r = creature("ruin_coati", "Coati", "A coati.", (520, 482), "Ringed tail up.", "It trots off.",
+                    [M("It ignores me."), SF("x")], rest, on_enter=on_enter,
+                    flee=([(600, 470), (1010, 470)], 4.0, "right"), fly=run)
+    assert c["position"] == {"x": 520, "y": 482} and c["sprite"] is rest
+    assert c["look_range"] is False and c["walk_to"] is False
+    look, hand, talk = c["interactions"]
+    assert all(i["in_place"] for i in (look, hand, talk))
+    assert look["then"] == [M("Ringed tail up.")] and talk["then"] == [M("It ignores me."), SF("x")]
+    assert hand["then"] == [M("It trots off."), HIDE("ruin_coati"), SHOW("ruin_coati_run"),
+                            MOVE_OBJ("ruin_coati_run", [(600, 470), (1010, 470)], 4.0, facing="right", hide_at_end=True)]
+    assert r["id"] == "ruin_coati_run" and r["initially_visible"] is False and r["sprite"] is run
+    # the room puts it back, facing the way its sheet is flipped
+    assert on_enter == {"ruin": [SHOW("ruin_coati"), MOVE_OBJ("ruin_coati", [(520, 482)], 0, facing="left"),
+                                 HIDE("ruin_coati_run"), MOVE_OBJ("ruin_coati_run", [(520, 482)], 0, facing="left")]}
+
+
+def test_creature_that_stays_or_stays_shown_adds_no_visibility():
+    on_enter = {}
+    (frog,) = creature("aguada_hill_frog", "Frog", "A frog.", (300, 500), "Red eyes.", "Peep.", "Peep.",
+                       sprite("sprites/frog.png", 9, 6), on_enter=on_enter, fx=[SOUND("audio/peep.mp3")])
+    assert on_enter == {} and frog["interactions"][1]["then"] == [M("Peep."), SOUND("audio/peep.mp3")]
+    (bf,) = creature("aguada_hill_morpho", "Morpho", "Blue.", (312, 364), "Blue.", "Gone up.", "Shh.",
+                     sprite("sprites/morpho.png", 11, 7), on_enter=on_enter, room="aguada_hill",
+                     flee=([(340, 300), (350, -40)], 2.2, "right"), hide=False)
+    assert "hide_at_end" not in bf["interactions"][1]["then"][-1]          # flies off the frame, stays shown
+    assert list(on_enter) == ["aguada_hill"]
+
+
+def test_creature_stateless_leaves_and_enters_with_no_effects():
+    rest = sprite("sprites/coati.png", 19, 20, columns=3, frame_rate=4, scale=2.0, flip=True)
+    run = sprite("sprites/coati_walk.png", 19, 20, columns=4, frame_rate=6, scale=2.0, flip=True)
+    objs = creature("ruin_coati", "Coati", "A coati.", (520, 482), "Ringed tail up.", "It trots off.", "Nothing.",
+                    rest, flee=([(600, 470), (1010, 470)], 4.0, "right"), fly=run, stateless=True,
+                    enter=([(1010, 476)], 3.0, "left"))
+    assert len(objs) == 1                                            # no `_run` prop
+    (c,) = objs
+    assert c["leave"] == {"path": [[600, 470], [1010, 470]], "seconds": 4.0, "facing": "right", "sprite": run}
+    assert c["enter"] == {"path": [[1010, 476]], "seconds": 3.0, "facing": "left", "sprite": run}
+    # nothing in the game's state: the Hand only says its line
+    assert c["interactions"][1]["then"] == [M("It trots off.")]
+    own = creature("x_bird", "Bird", "A bird.", (100, 300), "L.", "H.", "T.", rest, stateless=True,
+                   enter=([(-40, 200)], 1.0, "right", run))
+    assert own[0]["enter"]["sprite"] is run and "leave" not in own[0]
+
+
+def test_creature_enter_needs_stateless_and_state_mode_needs_on_enter():
+    rest = sprite("sprites/frog.png", 9, 6)
+    with pytest.raises(ValueError):
+        creature("a_frog", "Frog", "F.", (1, 2), "L", "H", "T", rest, on_enter={}, enter=([(0, 0)], 1, "left"))
+    with pytest.raises(ValueError):
+        creature("a_frog", "Frog", "F.", (1, 2), "L", "H", "T", rest)

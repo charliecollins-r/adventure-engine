@@ -456,7 +456,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
           <section data-card-glance style={s.row} aria-label="At a glance">
             {glance.map((g) => (
               <div key={g.key} title={g.title ?? (typeof g.value === 'string' ? g.value : undefined)} style={s.cell}>
-                <div style={g.hot ? s.hotBox : s.value}>{g.value}</div>
+                <div data-glance-value={g.key} style={g.hot ? s.hotBox : g.key === 'time' ? s.valueTime : s.value}>{g.value}</div>
                 <div style={s.label}>{g.label}</div>
               </div>
             ))}
@@ -480,7 +480,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
           {a.madeNote && <p data-made-note style={s.note}>{a.madeNote}</p>}
           {a.madePrompt && (
             <div data-made-prompt style={s.prompt}>
-              <div style={s.label}>The prompt</div>
+              <div style={s.label}>The prompt it started from</div>
               <div style={s.promptText}>“{a.madePrompt}”</div>
               {onTry && (
                 <button data-try-prompt className="ae-ghost" style={{ fontSize: '12px' }} title="Copies the agent brief with this idea filled in: paste it into your AI agent" onClick={onTry}>
@@ -512,7 +512,7 @@ export function AdventureCard({ a, busy, loading, copied, onPlay, onTry, onCode,
   );
 }
 
-/** The chip's second line: the first tag and the play time ("Sci-fi horror · 2–4 hours"), or the maker line. */
+/** The chip's second line: the first tag and the play time ("Sci-fi horror · 1-2 hours"), or the maker line. */
 export function chipLine(a: AdventureInfo): string {
   const first = a.tags?.[0] ? parseTag(a.tags[0]).text : '';
   const kind = cap(first);
@@ -626,9 +626,11 @@ const s: Record<string, CSSProperties> = {
   panelMore: { position: 'sticky', bottom: '-16px', flexShrink: 0, height: '48px', marginTop: '-48px', marginBottom: '-16px', pointerEvents: 'none',
     background: 'linear-gradient(180deg, rgba(16,12,8,0), #100c08 85%)' },
   desc: { margin: 0, fontSize: '13.5px', color: '#e2d8c4', lineHeight: 1.55 },
-  row: { display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr)', gap: '8px 10px', alignItems: 'start', paddingTop: '10px', borderTop: '1px solid rgba(255,240,210,0.12)' },
+  // the middle column never narrower than its play time: "1.5-2 hours" stays on one line (valueTime)
+  row: { display: 'grid', gridTemplateColumns: 'minmax(0, 1.1fr) minmax(min-content, 1fr) minmax(0, 1fr)', gap: '8px 10px', alignItems: 'start', paddingTop: '10px', borderTop: '1px solid rgba(255,240,210,0.12)' },
   cell: { display: 'grid', alignContent: 'start', gap: '4px', paddingLeft: '9px', borderLeft: '2px solid rgba(242,200,107,0.35)', minWidth: 0 },
   value: { fontSize: '14px', fontWeight: 600, color: INK, lineHeight: 1.3, overflowWrap: 'anywhere' },
+  valueTime: { fontSize: '14px', fontWeight: 600, color: INK, lineHeight: 1.3, whiteSpace: 'nowrap' },
   hotBox: {},
   hot: { fontFamily: DISPLAY, fontSize: '22px', fontWeight: 700, color: GOLD, lineHeight: 1 },
   hotOf: { fontSize: '12px', color: DIM, marginLeft: '1px', fontFamily: UI },

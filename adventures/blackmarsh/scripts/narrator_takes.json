@@ -1,0 +1,71 @@
+{
+ "_note": "Dec 19 2026: the platform narrator 'David' (ppLqTilh7rH7fbUVlXsf), Eleven v4, tag [measured storyteller, unhurried, a little wry], one take per line: every death card and the win card's closing line (docs/voice/narrator_batch.json). Installed with python3 ../../tools/advkit/voice.py scripts/narrator_takes.json.",
+ "target_lufs": -16,
+ "takes": [
+  {
+   "take": "audio/voice/source/narrator/death_food_fight.mp3",
+   "clip": "death_food_fight",
+   "text": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_extended_stay.mp3",
+   "clip": "death_extended_stay",
+   "text": "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_shakedown.mp3",
+   "clip": "death_shakedown",
+   "text": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_count_off.mp3",
+   "clip": "death_count_off",
+   "text": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_ring_of_steel.mp3",
+   "clip": "death_ring_of_steel",
+   "text": "One stroke of a hacksaw on a steel bolt at 1 a.m. rings down the tier like a dropped tray. Sergeant Kroll was at your door before the second. Get somebody to make a racket first: a man who can flush on command, for instance."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_lights_out_permanently_ceiling_light.mp3",
+   "clip": "death_lights_out_permanently_ceiling_light",
+   "text": "You poked a bent spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_lights_out_permanently_2.mp3",
+   "clip": "death_lights_out_permanently_2",
+   "text": "You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_lights_camera_lockdown.mp3",
+   "clip": "death_lights_camera_lockdown",
+   "text": "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_echo_chamber.mp3",
+   "clip": "death_echo_chamber",
+   "text": "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_steam_bath.mp3",
+   "clip": "death_steam_bath",
+   "text": "You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_beep_beep.mp3",
+   "clip": "death_beep_beep",
+   "text": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_bed_check.mp3",
+   "clip": "death_bed_check",
+   "text": "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you."
+  },
+  {
+   "take": "audio/voice/source/narrator/win_narr.mp3",
+   "clip": "win_narr",
+   "text": "Twice a day, Blackmarsh still counts D-tier. Twice a day, it comes up one short."
+  }
+ ]
+}

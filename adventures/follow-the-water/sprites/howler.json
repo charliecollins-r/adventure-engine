@@ -1,0 +1,9 @@
+{
+  "file": "sprites/howler.png",
+  "frame_width": 19,
+  "frame_height": 23,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0
+}

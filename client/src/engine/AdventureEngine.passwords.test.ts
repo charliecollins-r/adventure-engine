@@ -85,6 +85,25 @@ describe('startFromPassword', () => {
     expect(e.getRevealedPasswords()).toContain('yard');
     expect(e.takePasswordReveals()).toEqual([]);
   });
+
+  it('counts every earlier code as reached, so its banner never pops up later in the game', () => {
+    // the yard code's state doesn't set kite_read: before, picking up the kite later revealed KITE-47 mid-game
+    const s = adventure();
+    const e = new AdventureEngine(s, { begin: false });
+    e.startFromPassword(findPassword(s, 'yard bird')!);
+    expect(e.getRevealedPasswords()).toEqual(expect.arrayContaining(['kite', 'yard']));
+    e.interact('kite_on_floor', 'hand');
+    expect(e.takePasswordReveals()).toEqual([]);
+  });
+
+  it('leaves later codes to be revealed when their moment comes', () => {
+    const s = adventure();
+    const e = new AdventureEngine(s, { begin: false });
+    e.startFromPassword(findPassword(s, 'kite47')!);
+    expect(e.getRevealedPasswords()).toEqual(['kite']);
+    e.interact('door', 'move');
+    expect(e.takePasswordReveals().map((p) => p.id)).toEqual(['yard']);
+  });
 });
 
 describe('revealing a password', () => {
@@ -143,6 +162,18 @@ describe('isAtRest: when the player may show a reached code', () => {
     const e = new AdventureEngine(s2(), { begin: false });
     e.interact('clock', 'hand');
     expect(e.isBusy()).toBe(true);
+    expect(e.isAtRest()).toBe(true);
+  });
+
+  it('waits out a staged pause outside any action (an opening sequence before its first line)', () => {
+    vi.useFakeTimers();
+    const base = s2();
+    const e = new AdventureEngine({ ...base, phases: [{ id: 'p1', on_enter: [{ type: 'sequence', beats: [
+      { effects: [{ type: 'message', text: 'First line.' }], wait: 2.2 }] }] }] } as unknown as Adventure);
+    expect(e.isAtRest()).toBe(false);   // the pause before her first line is part of the moment
+    vi.advanceTimersByTime(2300);
+    expect(e.isAtRest()).toBe(false);   // now she is saying it
+    vi.advanceTimersByTime(10000);
     expect(e.isAtRest()).toBe(true);
   });
 });

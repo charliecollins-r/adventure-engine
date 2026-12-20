@@ -1,0 +1,14 @@
+Pixel art sprite sheet for a 1993 VGA point-and-click adventure game, drawn with the same hard square pixels as the attached jungle pond room: every pixel a clearly visible square block exactly as fine as the blocks in the attached picture, a limited palette, flat colour with dithered shading, crisp dark outlines, no anti-aliasing, no blur. NOT painterly, NOT smooth, NOT 3D rendered.
+
+Subject: a big, frightening Morelet's crocodile bursting out of still water to attack, easy to read at a small size: a long heavy body, dark olive-green and almost black on top with rows of knobbly armoured scutes down its back, a broad snout, small yellow eyes on raised knobs, a pale cream-yellow throat and belly, and when its jaws are open a pale pink-yellow mouth lined with jagged white teeth. A dark one-pixel outline goes all the way round the crocodile in every frame. Every frame is a side view with the crocodile facing LEFT, drawn at the same scale in every frame.
+
+The water itself is NOT drawn. Where the crocodile's body goes into the water, the bottom of the figure is cut off along a flat horizontal line, with a ragged band of white and pale green-white foam along that line; spray is white and pale green-white droplets and sheets.
+
+Layout: one horizontal row of 5 frames, evenly spaced, wide clear blue space between them, every frame's waterline at the same height across the sheet:
+frame 1: rushing left just under the surface: only the top of its head (the eyes and the knobs of the snout) and the ridge of its back break the waterline, pushing a big white V-shaped bow wave of foam in front of its snout;
+frame 2: exploding up out of the water at a steep angle toward the upper left, its head and the front half of its body high in the air, jaws gaping wide open showing the pale mouth and all the white teeth, front legs flung out, a tall white burst of spray all around where it leaves the water;
+frame 3: at the top of the lunge, body arched, head reaching far to the left, jaws snapping shut, spray flying off it;
+frame 4: crashing back down sideways and rolling, most of it hidden in a huge white fountain of splash, only its tail and one hind leg showing above the foam, the tail whipping up;
+frame 5: no crocodile, only the splash falling back: a low collapsing column of white spray and spreading rings of foam on the waterline.
+
+Lit like the attached room: warm golden sunlight from the upper left, teal and blue-violet shadows. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on the crocodile or the spray, no water surface, no shadow, no lilies, no scenery. No people. No text, no letters, numbers or labels.

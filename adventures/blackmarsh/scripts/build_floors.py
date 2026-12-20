@@ -26,6 +26,7 @@ import os
 import sys
 
 import numpy as np
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -46,6 +47,9 @@ INSET = (40, 14)
 ROOMS = {
     "cell": dict(
         painting="cell_day.webp",
+        # read from the painting before the Dec 19 2026 redraw (the same layout to a fifth of a cell): the redraw's
+        # cracks, stains and blue shadows would cut holes in the fill
+        layout="raw/cell_day_original.webp",
         seeds=[(480, 640), (400, 690), (700, 640), (560, 560)],
         exclude=[
             # the bunk, from its mattress down to its legs and the floor under it; its right end runs in perspective
@@ -59,6 +63,9 @@ ROOMS = {
     "cell_night": dict(painting="cell_night.webp", same_as="cell"),
     "yard": dict(
         painting="yard.webp",
+        # read from the painting before the Dec 19 2026 redraw (same layout to half a raw pixel): the redraw's court
+        # lines, stains and damp patch round the drain break the concrete's flood
+        layout="raw/yard_original.webp",
         seeds=[(480, 650), (300, 600), (650, 600), (480, 705)],
         # the cage's concrete is the floor's grey: cut along the base of the back wall and of both side fences
         exclude=[[0, 0, 960, 546], [[0, 0], [205, 0], [205, 546], [30, 720], [0, 720]],
@@ -69,12 +76,16 @@ ROOMS = {
     ),
     "showers": dict(
         painting="showers.webp",
+        layout="raw/showers_original.webp",   # the painting before the Dec 19 2026 redraw (same layout): wet floor
         seeds=[(480, 690), (300, 690), (650, 650), (600, 620)],
         exclude=[[150, 262, 170, 399]],  # the mop cart, down to its wheels (a little wide: his elbow)
         include=[[446, 606, 74, 44]],
     ),
     "chow_hall": dict(
         painting="chow_hall.webp",
+        # the floor is found on the owner's painting of the room, plain red and easy to fill: the room was redrawn on
+        # exactly its layout (Dec 19 2026) with stains, a drain and teal shadows that would cut holes in the fill
+        layout="raw/chow_hall_original.webp",
         seeds=[(540, 620), (540, 700), (420, 580), (700, 560)],
         exclude=[[0, 511, 328, 209],         # the left table and its stools
                  [745, 510, 215, 210]],      # the right table and its stools
@@ -94,6 +105,13 @@ def room_mask(view, cfg, done, mask_dir=MASKS):
     path = os.path.join(mask_dir, f"{view}.png")
     if cfg.get("same_as"):
         m = done[cfg["same_as"]]
+        floors.save_floor_mask(m, painting, path)
+        return m
+    if cfg.get("layout"):                       # a raw picture of the same layout, read onto the game grid like the room
+        import build_backgrounds as BG_
+        src = np.asarray(BG_.pixelate(np.asarray(Image.open(os.path.join(BG, cfg["layout"])).convert("RGB")), view))
+        m = floors.floor_mask_from_painting(src, cfg["seeds"], grid=GRID, exclude=cfg.get("exclude", []),
+                                            include=cfg.get("include", []), tolerance=cfg.get("tolerance", 28))
         floors.save_floor_mask(m, painting, path)
         return m
     return floors.floor_mask_from_painting(painting, cfg["seeds"], grid=GRID, exclude=cfg.get("exclude", []),

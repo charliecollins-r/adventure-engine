@@ -18,6 +18,16 @@
 //       farther back) that the player watches: a person (answers Talk) or a sprite that shows a change (appears later,
 //       visible_when/visible_with, where a move_object left it): the far ship in the window, the person across the
 //       counter. Never the thing clicked itself or what the click hides (a pickup);
+//   (e) at the foot of a cut (arrivals; opt-in, metadata.lint.stand_spot_cut: true): his feet are within a fifth of
+//       his drawn height there (CUT_SHARE; CUT units when his sheet's size is unknown) below the foot of something cut
+//       out of the floor, whatever it was cut for (a plant, a prop, a fire) (the floor stops just above him, and beside it the floor
+//       reaches higher, so it is a thing in the floor, not its back edge): a fire ring, a fern clump, a stump. The
+//       exclusion probably stops short of the thing's front edge, and his boots stand on it (Follow the Water round 11:
+//       she arrived with her boots on Don Tito's fire stones). Extend the floor mask's exclude box past the thing's
+//       front plus his boots' depth, or move the "at" (round 12: a fixed 24 units let her arrive in the chicle
+//       grove's cooking fire, its cut too short for her 230-unit figure);
+//   (f) in a death zone (arrivals; always on): the spot is inside a walk_area.zones region whose flag an event reads
+//       with a game_over in its effects (the reservoir's croc bank: walking in onto it would kill on arrival);
 //   (c) back to us (Hand/use): he arrives facing up and the interaction speaks a line, with no set_character facing in
 //       it (nor a view change, a pose that hides him, or another speaker), unless character.talk_facing turns him.
 // A spot that is right as it is goes in metadata.lint.stand_spot, with why: an object id (every spot for it), or
@@ -68,6 +78,20 @@ export const REACH = 2.0;       // his figure's widths between him and the hotsp
 export const COVER = 0.25;      // share of a sprite's box his figure may cover
 export const DEPTH = 24;        // units between his feet and a sprite's feet that count as "the same depth"
 export const FIGURE = 0.6;      // share of his frame width the figure fills when his sheet can't be read (frames carry air)
+export const CUT = 24;         // units below the foot of a cut that count as "standing on its edge" when his height is unknown (check e)
+export const CUT_SHARE = 0.2;  // ... else this share of his drawn height at that depth
+
+/** Check (e): p is on the floor, the floor stops within CUT units straight above it, and within 80 units either side the
+ *  floor goes on higher than that cut's foot (a notch or hole in the floor: a thing cut out of it, not its back edge). */
+export function atFootOfCut(area, p, cut = CUT) {
+  if (!area?.floor || !isOnFloor(area, p)) return false;
+  let gap = null;
+  for (let d = 4; d <= cut; d += 2) if (!isOnFloor(area, { x: p.x, y: p.y - d })) { gap = d; break; }
+  if (gap == null) return false;
+  const foot = p.y - gap;
+  for (let dx = -80; dx <= 80; dx += 8) for (let d = 24; d <= 200; d += 8) if (isOnFloor(area, { x: p.x + dx, y: foot - d })) return true;
+  return false;
+}
 
 // ── walkable.ts, ported ────────────────────────────────────────────────────────
 const EPS = 1e-6;
@@ -147,7 +171,28 @@ export function heroSet(s, v) {
   const name = v.character?.sprite_set ?? 'idle';
   const set = ch.sprite_sets?.[name] || ch.sprite_sets?.idle || {};
   return { name, fw: set.frame_width ?? ch.frame_width ?? 0, fh: set.frame_height ?? ch.frame_height ?? 0,
-    scale: (set.scale ?? ch.scale ?? 1) * (v.character?.scale ?? 1), directions: set.directions };
+    scale: (set.scale ?? ch.scale ?? 1) * (v.character?.scale ?? 1), directions: set.directions, hitbox: set.hitbox };
+}
+
+/** The set's `hitbox` for a facing, in frame pixels, mirrored with the frame (the engine's setHitbox in
+ *  client/src/engine/hitbox.ts), or null: then the figure is the frame's width × share, feet to the frame's top. */
+export function heroHitbox(hero, facing) {
+  const h = hero.hitbox;
+  if (!h) return null;
+  const dirs = hero.directions ?? ['down', 'left', 'right', 'up'], f = facing ?? 'down';
+  const row = Math.max(0, dirs.indexOf(f)), mirrored = f === 'left' && !dirs.includes('left');
+  const b = typeof h.width === 'number' ? h : h[dirs[row] ?? f];
+  if (!b || typeof b.width !== 'number') return null;
+  const x = b.x ?? 0;
+  return { x: mirrored ? hero.fw - x - b.width : x, y: b.y ?? 0, width: b.width, height: b.height };
+}
+
+/** His body box in world units with his feet at p: the set's hitbox placed on the frame, or null. */
+function hitFigure(hero, p, d, facing) {
+  const hb = heroHitbox(hero, facing);
+  if (!hb) return null;
+  const k = hero.scale * d;
+  return { x: p.x + (hb.x - hero.fw / 2) * k, y: p.y - ((hero.fh - hb.y) * k) / 0.75, w: hb.width * k, h: (hb.height * k) / 0.75 };
 }
 
 /** Where he ends up for a Hand/use on this object in this view (the engine's getApproach), or null when he doesn't walk. */
@@ -163,6 +208,8 @@ export function standSpot(s, v, o, share = FIGURE) {
   const facing = resolveFacing(want, hero.directions, f.x - stand.x);
   const d = depthScaleAt(area, stand.y, stand.x);
   const fig = hero.fw * hero.scale * d * share, h = (hero.fh * hero.scale * d) / 0.75;
+  const hit = hitFigure(hero, stand, d, facing);
+  if (hit) return { x: stand.x, y: stand.y, facing, want, heroW: hit.w, heroH: hit.h, figure: hit };
   return { x: stand.x, y: stand.y, facing, want, heroW: fig, heroH: h, figure: { x: stand.x - fig / 2, y: stand.y - h, w: fig, h } };
 }
 
@@ -238,8 +285,54 @@ function watched(s, o, objs) {
 }
 
 /** His figure's box with his feet at p in view v (his idle set, the depth scale there). */
+/** Check (e)'s reach at p: a fifth of his drawn height at that depth in units, or CUT when his sheet's size is unknown. */
+export function cutReach(s, v, p) {
+  const hero = heroSet(s, v);
+  if (!hero.fh) return CUT;
+  return CUT_SHARE * (hero.fh * hero.scale * depthScaleAt(v.walk_area, p.y, p.x)) / 0.75;
+}
+
+/** Check (f): "flag=value" for every walk_area zone flag an event's trigger reads (flag_is, any depth) while its effects,
+ *  at any depth, end the game in a loss: a floor zone that kills. */
+export function deathZoneFlags(s) {
+  const out = new Set();
+  const reads = (c, acc) => {
+    for (const x of Array.isArray(c) ? c : [c]) {
+      if (!x || typeof x !== 'object') continue;
+      if (x.type === 'flag_is' && x.flag) acc.push(`${x.flag}=${x.value ?? 'true'}`);
+      if (x.conditions) reads(x.conditions, acc);
+    }
+    return acc;
+  };
+  for (const e of s.events || []) {
+    if (!deep(e.effects).some((f) => f.type === 'game_over' && f.result !== 'win')) continue;
+    for (const k of reads(e.trigger ? [e.trigger] : e.when, [])) out.add(k);
+  }
+  return out;
+}
+
+const inPoly = (p, poly) => {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > p.y) !== (yj > p.y) && p.x < ((xj - xi) * (p.y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+
+/** The deadly zone p stands in ("flag=value"), or null. */
+export function deathZoneAt(v, p, deadly) {
+  for (const z of v.walk_area?.zones || []) {
+    const k = `${z.flag}=${z.value ?? 'true'}`;
+    if (deadly.has(k) && Array.isArray(z.region) && inPoly(p, z.region)) return k;
+  }
+  return null;
+}
+
 export function figureAt(s, v, p, share = FIGURE) {
   const hero = heroSet(s, v), d = depthScaleAt(v.walk_area, p.y, p.x);
+  const hit = hitFigure(hero, p, d, p.facing ?? v.character?.facing);
+  if (hit) return hit;
   const w = hero.fw * hero.scale * d * share, h = (hero.fh * hero.scale * d) / 0.75;
   return { x: p.x - w / 2, y: p.y - h, w, h };
 }
@@ -386,7 +479,10 @@ export function check(s, ctx = {}) {
     }
   }
   // arrivals: a set_view "at" that puts (or walks) him in on top of a sprite
-  const arrive = [], seenAt = new Set();
+  const arrive = [], cut = [], death = [], seenAt = new Set();
+  let cutMax = 0;
+  const deadly = deathZoneFlags(s);
+  const cutOn = s.metadata?.lint?.stand_spot_cut === true;   // check (e) is opt-in
   const views = new Map((s.views || []).map((v) => [v.id, v]));
   const share = s.character ? figureShare(s, ctx.file) : FIGURE;
   for (const a of arrivals(s)) {
@@ -397,6 +493,20 @@ export function check(s, ctx = {}) {
     seenAt.add(key);
     const on = onSprites(visibleSprites(s, v), a.at, figureAt(s, v, a.at, share));
     if (on.length) arrive.push({ v: v.id, t: `(${a.at.x},${a.at.y})${a.placement ? ' (no "at": the view\'s own spot)' : ''} from ${a.where} on ${on.join('+')}` });
+    if (cutOn && v.walk_area) {
+      const n = cutReach(s, v, a.at);
+      if (atFootOfCut(v.walk_area, a.at, n)) { cut.push({ v: v.id, t: `(${a.at.x},${a.at.y}) from ${a.where}` }); cutMax = Math.max(cutMax, n); }
+    }
+    const z = deathZoneAt(v, a.at, deadly);
+    if (z) death.push({ v: v.id, t: `(${a.at.x},${a.at.y})${a.placement ? ' (the view\'s own spot)' : ''} from ${a.where} in ${z}` });
+  }
+  // the view's own spot (a password, a test start, a set_view with no "at" or a tour put him there) in a death zone
+  for (const v of s.views || []) {
+    if (!walking(s, v) || (prefix && !v.id.startsWith(prefix)) || v.character?.x == null) continue;
+    const p = { x: v.character.x, y: v.character.y }, key = `arrive:${v.id}:${p.x},${p.y}`;
+    if (ok[key] || seenAt.has(`death:${key}`)) continue;
+    const z = deathZoneAt(v, p, deadly);
+    if (z && !death.some((d) => d.v === v.id && d.t.startsWith(`(${p.x},${p.y})`))) death.push({ v: v.id, t: `(${p.x},${p.y}) (the view's own spot) in ${z}` });
   }
   // range approaches: a Look or Talk that walks him into range and stops him on a sprite
   const approach = [];
@@ -418,6 +528,8 @@ export function check(s, ctx = {}) {
   if (far.length) out.push(`stand spot: ${far.length} Hand/use spot(s) leave him reaching from afar (more than ${REACH} of his figure's widths between him and the hotspot): ${byView(far)}. ${fix[0].toUpperCase() + fix.slice(1)}`);
   if (hide.length) out.push(`stand spot: ${hide.length} Hand/use spot(s) put his figure in front of a sprite farther back (it covers over ${COVER * 100}% of it: a far ship in a window, a person behind a counter): ${byView(hide)}. Move the spot aside so the thing stays in view, or list "hide:<id>" in metadata.lint.stand_spot with why`);
   if (arrive.length) out.push(`stand spot: ${arrive.length} arrival spot(s) (a set_view's "at", or the view's own spot) put him on top of a sprite (his figure covers over ${COVER * 100}% of it, feet at the same depth): ${byView(arrive)}. Give it an "at" (or move it) on open floor clear of every person and prop, or list "arrive:<view>:<x>,<y>" in metadata.lint.stand_spot with why`);
+  if (death.length) out.push(`stand spot: ${death.length} arrival spot(s) put him inside a floor zone whose flag an event reads to kill him (he dies on arrival, with no warning and no choice): ${byView(death)}. Move the "at" (and the view's own spot) out of the zone's region, onto safe floor`);
+  if (cut.length) out.push(`stand spot: ${cut.length} arrival spot(s) put his feet within ${Math.round(cutMax)} units below the foot of something cut out of the floor (a fifth of his height there; a fire ring, a fern clump, a prop: its exclusion may stop short of its front, and his boots stand on it): ${byView(cut)}. Extend the floor mask's exclude box past the thing's front plus his boots' depth and trace the floor again, or move the "at"; list "arrive:<view>:<x>,<y>" in metadata.lint.stand_spot with why if it reads right`);
   if (approach.length) out.push(`stand spot: ${approach.length} look/talk range approach(es) stop him on top of a sprite: ${byView(approach)}. Give the thing a walk_to on open floor beside it (he walks toward it until in range), change its range, or list "look:<id>"/"talk:<id>" in metadata.lint.stand_spot with why`);
   if (back.length) out.push(`stand spot: ${back.length} Hand/use spot(s) end with his back to us while he speaks (he faces up, no set_character facing): ${byView(back)}. Give walk_to a side facing, or add {"type": "set_character", "facing": "down"} before the line`);
   return out;

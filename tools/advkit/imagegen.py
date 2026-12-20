@@ -21,7 +21,7 @@ the model's own words; nothing is retried here, since every call is billed.
 import argparse, base64, hashlib, io, json, os, shutil, sys, time
 
 API = "https://generativelanguage.googleapis.com/v1beta"
-DEFAULT_MODEL = os.environ.get("ADVKIT_IMAGE_MODEL", "gemini-2.5-flash-image")
+DEFAULT_MODEL = os.environ.get("ADVKIT_IMAGE_MODEL", "gemini-3.1-flash-image")  # the house-style model: 2.5 moved layouts and missed grids
 # US$ per output picture at the default 1K size (Google's pricing page, Dec 2026; check https://ai.google.dev/pricing).
 # A reference picture costs about $0.0006 more, so it is left out. A model not listed counts as the dearest one.
 PRICE = {"gemini-2.5-flash-image": 0.039, "gemini-3.1-flash-image": 0.067, "gemini-3.1-flash-image-preview": 0.067,

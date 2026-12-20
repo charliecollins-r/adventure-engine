@@ -14,6 +14,8 @@ resampled), so one sprite pixel is one room pixel at `scale: 2.0` (the house sty
     sprites/raw/keeper_poses.png          3x3: a stoop, kneels reaching low and at the waist; a match held up, the can
                                           tipped to pour, thrown back by a blast; falling, knocked out on the floor,
                                           braced against a gale (prompts/keeper_poses.txt)
+    sprites/raw/keeper_doze.png           asleep at the table on a ladder-back chair, sitting up rubbing an eye, the
+                                          chair alone (prompts/keeper_doze.txt)
     sprites/raw/cat_480.png               Commodore: three loaves, a leap, two crouches eating (prompts/cat_480.txt)
     items/raw/items_480.png               ten objects in two rows of five (prompts/items_480.txt)
 
@@ -22,10 +24,13 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/keeper_walk.png   4 columns x 3 rows (right, down, up): steps on 0 and 2; the side row's second half is the
                               first with the legs' depth swapped (swap_legs); away: the two drawn steps and their mirrors
     sprites/keeper_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
-    sprites/keeper_reach_*    a stoop, then a kneel with his hands a forearm ahead (pose objects at the dish, tap, box)
+    sprites/keeper_kneel_*    a stoop, a kneel, then his hands down on the thing (frame 2: the deed lands on it), holding the kipper, can or wick
     sprites/keeper_strike.png, keeper_pour.png, keeper_gale.png, keeper_blast.png   his own sprite sets, played where
                               he stands (play_pose sprite_set): the match held to the burner, the can tipped into the
                               font, braced against the gale, and thrown back, falling, knocked out (held under the card)
+    sprites/keeper_doze.png   3 columns on one cell, lined up on the chair: asleep at the table, sitting up, the chair
+                              alone; its sidecar's anchor is where it stands (his hands on the tabletop), the painted
+                              dish cut out of every frame so it stays in front of the chair's back leg
     sprites/cat_loaf.png, cat_eat.png, cat_leap.png
     sprites/prop_*.png        the scissors lying on the keeper's table, a kipper for the dish, the oil can on its side, the padlock shut and open (from the
                               icons' art), the matchbox drying (pixel by pixel), the empty plate (the room's own plate
@@ -299,23 +304,120 @@ side_head = head_width(S.rgba(md_rgb, *md[1])) / k_md                  # the cap
 k_ps = float(np.median([h(ps[i]) for i in (3, 4)])) / HERO_H              # the two standing poses at his height
 stoop, low, high, strike, pour, recoil, fall, lying, gale = [read(ps_rgb, p, k_ps) for p in ps]
 REACH = {}
-for name, kneel_cell in (('low', low), ('high', high)):
-    kc, KW, KH = S.cells([stoop, kneel_cell], anchor='left', pad=1)    # the back boot stays put as he goes down
-    save(kc, f'keeper_reach_{name}_r', frame_rate=3, loop=False)
-    if name == 'low':                       # the stoop is used facing both ways; the high reach only right
-        save([S.mirror(c) for c in kc], f'keeper_reach_{name}_l', frame_rate=3, loop=False)
-    al = kc[1][..., 3] > 0
+HAND_DROP = 3                                                          # game pixels his hands come down as the deed lands
+def hand_point(cell):
+    """His hands on a kneel frame facing right: a pixel in from the fingertips, and the middle of the hand there."""
+    al = cell[..., 3] > 0
     xs = np.nonzero(al.any(0))[0]
-    hx = int(xs[-1]) - 1                                               # a pixel in from the fingertips
-    hy = float(np.nonzero(al[:, hx - 2:hx + 1].any(1))[0].mean())
-    # from the sprite's bottom-centre, in 960x720 units (2 across and 8/3 down a game pixel)
-    REACH[name] = {'frame_width': KW, 'frame_height': KH,
-                   'hand_dx': round((hx + 0.5 - KW / 2) * 2), 'hand_dy': round((KH - hy) * 720 / 270)}
+    hx = int(xs[-1]) - 1
+    return hx, float(np.nonzero(al[:, hx - 2:hx + 1].any(1))[0].mean())
+
+def hands_down(cell, drop=HAND_DROP, reach=30, band=(12, 8)):
+    """The kneel frame with his forearms lowered `drop` game pixels onto what he touches (round 10: the kneels touched
+    nothing): in each column from `reach` pixels behind the fingertips to the fingertips, the forearm's band of rows
+    (`band` above and below the hands) is stretched down by up to `drop` (none at the elbow, all of it at the hands),
+    rows repeated whole, never resampled, so the sleeve stays joined to the shoulder."""
+    hx, hy = hand_point(cell)
+    out = cell.copy()
+    top, bot = int(hy) - band[0], int(hy) + band[1]
+    x0 = max(0, hx - reach)
+    for x in range(x0, min(cell.shape[1], hx + 3)):
+        d = int(round(drop * (x - x0) / max(1, hx - x0)))
+        if d <= 0:
+            continue
+        col = cell[top:bot + 1, x]
+        n = bot + 1 - top
+        src = np.clip(np.floor(np.arange(n + d) * n / (n + d)).astype(int), 0, n - 1)   # each row repeated in turn
+        seg = col[src]
+        lo = min(cell.shape[0], top + n + d)
+        below = cell[bot + 1:lo, x]
+        if below.size and (below[..., 3] > 0).any():                  # never paint over the knee or the boot
+            keep = below[..., 3] > 0
+            seg_tail = seg[n:n + len(below)]
+            seg_tail[keep] = below[keep]
+            seg[n:n + len(below)] = seg_tail
+        out[top:lo, x] = seg[:lo - top]
+    return out
+
+def held(cell, item, at, anchor='centre'):
+    """`cell` with a prop drawn in his hands (over them): `at` is the hand point, the prop centred on it, or with
+    anchor='top' its handle in his fist and the can below it, behind the fingertips (inside the frame)."""
+    out = cell.copy()
+    ih, iw = item.shape[:2]
+    x = min(int(round(at[0])) - iw // 2, cell.shape[1] - iw - 1)
+    y = int(round(at[1])) - (ih // 2 if anchor == 'centre' else 1)
+    S.paste(out, item, x, y)
+    return out
+
+def kneel_sheet(name, kneel_cell, items=(None, None), anchor='centre', mirror=False):
+    """sprites/<name>.png: the stoop, the kneel reaching out, and the deed frame with his hands lowered onto the thing
+    (frame 2, where play_pose's at_frame lands the deed); `items` are what he holds on frames 1 and 2."""
+    down_cell = hands_down(kneel_cell)
+    cells = [stoop, kneel_cell, down_cell]
+    kc, KW, KH = S.cells(cells, anchor='left', pad=1)                  # the back boot stays put as he goes down
+    hp1, hp2 = hand_point(kc[1]), hand_point(kc[2])
+    if items[0] is not None:
+        kc[1] = held(kc[1], items[0], (hp1[0] - 2, hp1[1]), anchor)
+    if items[1] is not None:
+        kc[2] = held(kc[2], items[1], (hp2[0] - 2, hp2[1]), anchor)
+    save([S.mirror(c) for c in kc] if mirror else kc, name, frame_rate=3, loop=False)
+    return kc, KW, KH, hp2
+
 # his own sprite sets, played where he stands (play_pose sprite_set): one row, facing right (mirrored for left)
 for name, frames_, kw in (('keeper_strike', [strike], {}), ('keeper_pour', [pour], {}), ('keeper_gale', [gale], {}),
                           ('keeper_blast', [recoil, fall, lying], {'frame_rate': 3, 'loop': False})):
     cs, _, _ = S.cells(frames_, anchor='feet', pad=1)
     save(cs, name, **({'frame_rate': 0} | kw), directions=['right'])
+
+# ── the doze at the table (round 14: "Dozed off over my letter" was said standing beside a table with no chair) ──
+# sprites/raw/keeper_doze.png: one row, facing right: asleep on a ladder-back chair, his head on his folded arms on an
+# undrawn tabletop; sitting up rubbing an eye; the chair alone (prompts/keeper_doze.txt). Read at the step that makes
+# him sitting about three quarters of his standing height, so his forearms rest at the table's height; the three are
+# lined up on the chair (each frame's chair found where the chair alone fits its pixels), and placed so his hands on
+# frame 1 lie on the tabletop by his letter. The chair stands at the table's end, its back legs behind Commodore's
+# painted dish: the dish's own pixels are cut out of every frame, so the dish stays in front with no foreground mask
+# (the opening's last shot shows the same frame).
+SEATED = 0.76                                                         # seated, cap to boots, of his standing height
+DOZE_HANDS = (216, 157)                                               # his fingertips on the tabletop, game pixels
+def chair_offset(frame, chair):
+    """Where the chair alone sits in `frame` (top-left, game pixels): the offset where most of the chair's pixels are
+    on the frame's and the fewest fall outside it (the chair is behind him, so it is never wholly visible)."""
+    fa, ca = frame[..., 3] > 0, chair[..., 3] > 0
+    best = None
+    for dy in range(0, fa.shape[0] - ca.shape[0] + 1):
+        for dx in range(0, max(1, fa.shape[1] // 2) - 0):
+            if dx + ca.shape[1] > fa.shape[1]:
+                break
+            win = fa[dy:dy + ca.shape[0], dx:dx + ca.shape[1]]
+            score = int((win & ca).sum()) - 2 * int((~win & ca).sum())
+            if best is None or score > best[0]:
+                best = (score, dx, dy)
+    return best[1], best[2]
+
+dz_rgb, dz = grid_figures('sprites/raw/keeper_doze.png', 1, 3)
+assert len(dz) == 3, len(dz)
+k_dz = h(dz[1]) / (HERO_H * SEATED)
+doze, woke, chair = [read(dz_rgb, p, k_dz) for p in dz]
+offs = [chair_offset(doze, chair), chair_offset(woke, chair), (0, 0)]
+dzc, DW, DH, _ = S.align([doze, woke, chair], offs, pad=1)
+al = dzc[0][..., 3] > 0                                               # frame 1's fingertips: its right-most pixels
+tip_x = int(np.nonzero(al.any(0))[0][-1])
+tip_y = float(np.nonzero(al[:, tip_x])[0].mean())
+DZ_X, DZ_Y = int(round(DOZE_HANDS[0] - tip_x)), int(round(DOZE_HANDS[1] - tip_y))   # the cells' top-left on the room
+room_low = np.asarray(Image.open('backgrounds/source/room_low.png').convert('RGB')).astype(int)
+from scipy import ndimage as _nd
+DISH_BOX = (136, 201, 172, 216)                                       # x0, y0, x1, y1: the dish on the floor
+bx = np.zeros(room_low.shape[:2], bool)
+bx[DISH_BOX[1]:DISH_BOX[3], DISH_BOX[0]:DISH_BOX[2]] = True
+dish = bx & ((room_low[..., 2] >= room_low[..., 0] - 2) | (room_low.sum(2) < 45))   # tin and rim: no wood's red
+dish = _nd.binary_fill_holes(dish)
+lab, n = _nd.label(dish)
+dish = lab == 1 + int(np.argmax(_nd.sum(dish, lab, range(1, n + 1))))
+cover = dish[DZ_Y:DZ_Y + DH, DZ_X:DZ_X + DW]
+for c in dzc:
+    c[:cover.shape[0], :cover.shape[1], 3][cover] = 0
+save(dzc, 'keeper_doze', frame_rate=0,
+     anchor=[(DZ_X + DW / 2) * 2, (DZ_Y + DH) * 8 / 3])                # 960x720 units, the cells' bottom-centre
 
 # ── Commodore ───────────────────────────────────────────────────────────────────────────────────────────────────
 # sprites/raw/cat_480.png: two rows of three, every frame facing right: loaf (eyes half open), loaf (shut), loaf (an
@@ -439,6 +541,23 @@ def empty_plate():
     return out
 
 can = small('oil_can', cells_high=24)     # a gallon can at his shin's height, not a toy
+
+# the kneels (the poses' stoop and kneel frames, above, with the props he holds from the icons' art)
+kipper_held = small('kipper', cells_wide=10)
+can_held = small('oil_can', cells_high=22)          # a little smaller than the can on the boards: nearer the eye there
+wick_held = small('lamp_wick', cells_wide=8)
+for name, kneel_cell, items, anchor, mirror in (
+        ('keeper_kneel_dish_l', low, (kipper_held, None), 'centre', True),      # the kipper, then set in the dish
+        ('keeper_kneel_tap_r', low, (None, None), 'centre', False),             # the key to the padlock
+        ('keeper_kneel_fill_r', low, (can_held, can_held), 'top', False),       # the can held under the tap
+        ('keeper_kneel_box_r', high, (None, wick_held), 'centre', False),       # a wick out of the box
+        ('keeper_kneel_can_r', low, (None, can_held), 'top', False)):           # the can off the boards, in his fist
+    kc, KW, KH, (hx, hy) = kneel_sheet(name, kneel_cell, items, anchor, mirror)
+    kind = 'high' if kneel_cell is high else 'low'
+    # where his hands are on the deed frame, from the sprite's bottom-centre facing right, in 960x720 units (2 across
+    # and 8/3 down a game pixel): build_adventure.py's spot() kneels him so they land on the thing
+    REACH[kind] = {'frame_width': KW, 'frame_height': KH,
+                   'hand_dx': round((hx + 0.5 - KW / 2) * 2), 'hand_dy': round((KH - hy) * 720 / 270)}
 PROPS = {'prop_scissors': pix(SCISSORS),                                # lying on the table in the keeper's room
          'prop_oil_can': np.rot90(can, -1).copy(),                         # lying on its side where it rolled
          'prop_padlock': small('padlock', cells_wide=7), 'prop_padlock_open': small('padlock_open', cells_wide=7),

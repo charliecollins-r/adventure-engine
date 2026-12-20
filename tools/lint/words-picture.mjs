@@ -23,6 +23,7 @@
 // metadata.lint.deed_words the same for the deeds. A flag, object or event that is right as it is goes in
 // metadata.lint.words_picture: id -> why.
 import { deep, condsDeep, list } from './util.mjs';
+import { leavesOn } from './comings.mjs';
 
 // Each is a regular expression source, matched case-insensitively on word boundaries.
 const STATE = '(?:dark|black|lit|unlit|open|opened|closed|shut|empty|gone|off|on|out|dead|awake|asleep|broken|smashed|shattered|still|silent|quiet|unlocked|locked|free|loose|clear)';
@@ -168,7 +169,8 @@ export function findings(s, ctx = {}) {
 
     // 2. reactions: an action whose own words say the thing changes, and nothing is drawn
     const actions = [];
-    for (const o of here) if (!ok[o.id]) for (const i of o.interactions || []) if (i.verb !== 'look') actions.push({ from: `${o.id} ${i.verb}${i.item ? ' ' + i.item : ''}`, es: i.then, deeds: DEED_VERBS.has(i.verb) });
+    // an object `leave` on the verb is drawn: it runs off on screen (comings.mjs leavesOn)
+    for (const o of here) if (!ok[o.id]) for (const i of o.interactions || []) if (i.verb !== 'look' && !leavesOn(o, i.verb)) actions.push({ from: `${o.id} ${i.verb}${i.item ? ' ' + i.item : ''}`, es: i.then, deeds: DEED_VERBS.has(i.verb) });
     for (const ev of eventsIn(v.id)) if (!ok[ev.id]) actions.push({ from: `event ${ev.id}`, es: ev.effects });
     for (const a of actions) {
       const all = deep(a.es);

@@ -5,6 +5,9 @@
 //   still  one frame of a game, for a feature whose picture says it all (<key>.webp)
 //   demo   a small animated diagram drawn by the menu itself (BuildGallery's demos), for things footage can't show
 //          (a meter draining, a cycle's phases, first match against last match)
+// A tile can have both: footage (a clip or a still) and its own diagram. Most puzzle patterns are filmed working in one of
+// the games (`film` on a pattern: p_<n>.webm), and some effects and conditions show a filmed moment of that very use
+// (`look`); the tile plays the footage and, opened, "How it works" shows the diagram.
 // Every tile also carries a one-line meaning, the game and room it comes from, the few JSON lines that make it (read
 // from that adventure.json now, so they never drift), and the docs/ADVENTURE_SCHEMA.md heading it is explained under.
 // It writes client/public/menu/clips/ and its index.json, which BuildClips.tsx (the gallery) and BuildMatrix.tsx (the
@@ -12,7 +15,9 @@
 //
 //   node tools/make-build-clips.mjs [--only key[,key]] [--fps 15] [--width 480] [--base http://localhost:5173] [--keep <dir>]
 //   node tools/make-build-clips.mjs --index      rewrite index.json only (snippets, names), no browser
-//   node tools/make-build-clips.mjs --check      exit 1 if a snippet, a doc heading or a file is missing, or over budget
+//   node tools/make-build-clips.mjs --check      exit 1 if a snippet, a doc heading or a file is missing, a poster is
+//                                                near-black, or the clips are over budget
+//   node tools/make-build-clips.mjs --posters    re-cut every near-black clip poster from its own clip (no browser)
 //
 // Each filmed moment opens ?play=<id>&view=<view>&skipIntro&noPatrols&framed in Chromium with a fake clock, puts the
 // game in the moment's state through the engine's own effects (`setup`: set_flag, set_state, add_item...), then clicks
@@ -20,6 +25,10 @@
 // frame, screenshotting the 960x540 picture. ffmpeg fades the ends and writes the files. Needs the dev server
 // (cd client && npm run dev), Playwright and ffmpeg. A moment whose click is refused or whose page errors fails the run.
 // --only refilms some moments and keeps the others' files.
+// A clip's poster is what its tile shows at rest, so it is never frame 0 or the fade at either end: the moment's own
+// `poster` second when that frame is bright enough to read on a small tile, else the brightest frame between the fades
+// (a death card or a dark overlay reads as a black tile; the fall before it doesn't). --check fails a poster under
+// POSTER_MIN.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -31,7 +40,11 @@ const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'client/public/menu/clips');
 const BUDGET_MB = 12;
-const USAGE = 'usage: node tools/make-build-clips.mjs [--only key[,key]] [--fps 15] [--width 480] [--base http://localhost:5173] [--keep <dir>] | --index | --check';
+/** A poster darker than this (mean luminance, % of white) reads as a black tile at rest. */
+const POSTER_MIN = 8;
+/** Each clip fades in and out over this many seconds (the loop's seam); posters come from between the fades. */
+const FADE = 0.35;
+const USAGE = 'usage: node tools/make-build-clips.mjs [--only key[,key]] [--fps 15] [--width 480] [--base http://localhost:5173] [--keep <dir>] | --index | --check | --posters [--only key[,key]]';
 
 // ---- reading the adventures ------------------------------------------------------------------------------------------
 const cache = {};
@@ -110,7 +123,8 @@ const HV = 'the-harvest', TL = 'tilly-and-the-attic-door', BM = 'blackmarsh', WR
  *
  *  A filmed moment: `view` to open; `lead` how long the room plays before the click, `seconds` the clip's length,
  *  `poster` the second the still is taken at; `at` puts the hero near the moment first ({x, y, facing}); `crop`
- *  [x, y, width] films part of the picture close; `full` films the full-screen layout; `pixel` scales a pixel-art game
+ *  [x, y, width] films part of the picture close; `full` films the full-screen layout (its subtitles sit on the
+ *  picture: a moment told in words); `width` encodes it wider than --width; `pixel` scales a pixel-art game
  *  by area; `settle` waits that many seconds for the room to settle first; `skip` runs the game clock that many
  *  seconds after the click before the first frame (a long walk-up cut); `hud` keeps the player's controls on screen;
  *  `steps` [{at, choose} | {at, click} | {at, press} | {at, effects} | {at, key} | {at, examine}] are later
@@ -238,8 +252,10 @@ const FEATURES = [
     film: { adventure: TL, view: 'attic', full: true, click: ['round_door', 'hand'], lead: 0.4, seconds: 5, poster: 4.2 } },
   { key: 'rhythm', family: 'puzzles', keys: ['rhythm'], title: 'Answer in time',
     what: 'A rhythm widget plays a phrase of long and short beats; the player answers it in time with the mouse or Space.',
-    doc: 'rhythm-widget', snip: [HV, null, null, (s) => s.puzzle_widgets.find((w) => w.widget_type === 'rhythm')],
-    film: { view: 'act1_v6_court_queen', full: true, still: true, steps: [{ at: 0.1, effects: [{ type: 'open_widget', widget: 'v6_queen_audience' }] }], lead: 0, seconds: 1.6, poster: 1.4 } },
+    // filmed at the Millpond's pond, the song opening over Tamsin and the Moon (the poster is the pond before it opens):
+    // a still of the Harvest's dark court with its dark box read as a black tile
+    doc: 'rhythm-widget', snip: ['moon-in-the-millpond', null, null, (s) => s.puzzle_widgets.find((w) => w.widget_type === 'rhythm')],
+    film: { adventure: 'moon-in-the-millpond', view: 'pond', pixel: true, full: true, width: 640, steps: [{ at: 1.2, effects: [{ type: 'open_widget', widget: 'rising_song' }] }, { at: 2.4, pressText: 'Listen' }], lead: 0, seconds: 6, poster: 0.8 } },
   { key: 'combinations', family: 'puzzles', keys: ['combinations', 'consumes'], demo: 'combine', data: (s) => ({ line: s.combinations[0].message }), icons: [HV, ['restraint_strap', 'carcass_hook', 'grappling_line']], title: 'Two things make a third',
     what: 'A combination joins two items into a new one, with its own line and voice; consumes takes the two away.',
     doc: 'combinations', snip: [HV, null, null, (s) => s.combinations[0]] },
@@ -350,7 +366,8 @@ const FEATURES = [
 // tools/check-docs.mjs keeps in step with the schema), so --check fails the moment one has no tile. A tile either
 // takes over a feature above (`from`: its clip, still or diagram, its JSON and its words; the feature then leaves
 // More), or shows a real use found in the games (`at`: [adventure, object, verb, item] or found by itself, read from
-// that adventure.json now) drawn as a diagram, or, for the few no game uses yet, a short `example` marked as one.
+// that adventure.json now) drawn as a diagram (with `look`, a filmed moment that shows that very use on the tile, the
+// diagram kept for the modal's "How it works"), or, for the few no game uses yet, a short `example` marked as one.
 const MATRIX = fs.readFileSync(path.join(ROOT, 'client/src/components/BuildMatrix.tsx'), 'utf8');
 const unq = (q, s) => s.replace(new RegExp(`\\\\${q}`, 'g'), q);
 /** One of BuildMatrix's [name, meaning] lists (the same lines check-docs.mjs reads). */
@@ -472,26 +489,26 @@ function useSnippet(u, kind) {
 
 const EX = 'Example';
 const EFFECT_TILES = {
-  message: { from: 'message' }, random_message: {}, set_flag: {}, set_state: { from: 'states' },
-  add_item: { from: 'items' }, remove_item: {}, transform_item: {}, equip_item: { from: 'wearable' },
-  show_object: {}, hide_object: {}, move_object: { from: 'move_object' }, set_animation: {}, play_animation: {},
+  message: { from: 'message' }, random_message: {}, set_flag: { at: [HM, 'book', 'use_item', 'wick_scissors'], look: 'p_6' }, set_state: { from: 'states' },
+  add_item: { from: 'items' }, remove_item: { at: [HM, 'lamp', 'use_item', 'oil_can_full'], look: 'p_22' }, transform_item: { at: [MP, 'heron', 'use_item', 'minnow_bucket'], look: 'p_26' }, equip_item: { from: 'wearable' },
+  show_object: { at: [MG, 'boiler_hatch', 'use_item', 'spanner'], look: 'p_5' }, hide_object: { at: [AB, 'apple', 'hand'], look: 'p_24' }, move_object: { from: 'move_object' }, set_animation: { at: [HV, 'key_card_drawer', 'use_item', 'surgical_probe'], look: 'p_20' }, play_animation: {},
   set_view: { from: 'exits' }, show_closeup: { from: 'show_closeup' }, show_dialogue: { from: 'show_dialogue' },
   open_widget: { from: 'open_widget' }, game_over: { from: 'game_over' }, add_score: { from: 'score' },
-  advance_phase: {}, conditional_effect: { from: 'branches' }, delay_then: {}, sequence: { from: 'sequence' },
+  advance_phase: {}, conditional_effect: { from: 'branches' }, delay_then: { at: [HM, 'stove', 'use_item', 'wet_matches'], look: 'p_1' }, sequence: { from: 'sequence' },
   play_sound: {}, play_cutscene: { from: 'cutscene' }, camera_zoom: { from: 'camera_zoom' }, play_pose: { from: 'pet' },
   set_character: {}, traverse: { from: 'rope' },
   add_noise: { example: { verb: 'hand', then: [{ type: 'add_noise', amount: 30 }, { type: 'message', text: 'The crate scrapes across the floor. Too loud.' }] },
     data: { verb: 'hand', obj: 'Crate', line: 'The crate scrapes across the floor. Too loud.' } },
   set_noise: { example: { verb: 'hand', when: [{ type: 'noise_above', threshold: 29 }], then: [{ type: 'message', text: 'I squeeze into the empty drawer and lie still.' }, { type: 'set_noise', amount: 10 }] },
     data: { verb: 'hand', obj: 'Drawer', line: 'I squeeze into the empty drawer and lie still.' } },
-  start_hiding: { from: 'start_hiding' }, stop_hiding: {}, meter_add: { from: 'meters' }, meter_set: {}, meter_transfer: {},
+  start_hiding: { from: 'start_hiding' }, stop_hiding: { at: [BM, 'vent_grille', 'use_item', 'wrapped_blade'], look: 'p_16' }, meter_add: { from: 'meters' }, meter_set: {}, meter_transfer: {},
   set_checkpoint: { from: 'checkpoints' }, clear_checkpoint: {}, pursuer_divert: {}, pursuer_reset: {},
   sense: { example: { verb: 'talk', then: [{ type: 'sense', radius: 2, kinds: [{ label: 'cold air', views: ['vent_exit'] }, { label: 'the hunter', patrol: 'drone' }], text: 'Nothing I can hear. Nothing I can smell.' }] },
     data: { verb: 'talk', obj: 'Listen', line: 'Cold air to the north, 2 screens away.' } },
   visual_cue: { from: 'cues' },
 };
 const CONDITION_TILES = {
-  flag_is: {}, flag_not: {}, object_state: {}, has_item: {}, not_has_item: {}, item_count: {}, view_is: {}, not_in_view: {},
+  flag_is: { at: [AB, 'apple', 'hand'], look: 'p_24' }, flag_not: { at: [HM, 'book', 'use_item', 'wick_scissors'], look: 'p_6' }, object_state: { at: [TL, 'toy_chest', 'use_item', 'little_key'], look: 'p_7' }, has_item: { at: [FW, 'crack', 'move'], look: 'p_12' }, not_has_item: { at: [HV, 'key_card_drawer', 'use_item', 'surgical_probe'], look: 'p_20' }, item_count: {}, view_is: {}, not_in_view: {},
   phase_is: {}, widget_solved: {}, object_visible: {}, object_hidden: {},
   noise_above: { example: { id: 'noise_listening', trigger: { type: 'noise_above', threshold: 49 }, one_shot: false, effects: [{ type: 'message', text: 'Footsteps stop overhead. Someone is listening.' }] },
     data: { cond: 'noise_above 49', yes: 'Footsteps stop overhead. Someone is listening.', no: 'Quiet enough: nothing stirs.' } },
@@ -506,38 +523,66 @@ const CONDITION_TILES = {
 
 // The 30 patterns: a real moment from the games where one shows it (`at` as above, or `snip` like a feature's),
 // else the schema's own example. `shape` draws the diagram: rows of steps that run into `end` (`alt`: the rows are
-// two ways to the same thing, lit in turn).
+// two ways to the same thing, lit in turn). `film` films that moment (as a feature's film, with its `adventure`):
+// the tile shows it working in the game, and its diagram stays a switch away in the modal ("How it works"); `look`
+// borrows a feature's clip instead. Pick the earliest moment that shows the whole pattern, never a late solution.
 const P = (rows, end, alt) => ({ rows, end, alt: !!alt });
 const PATTERN_TILES = {
-  1: { at: [TL, 'toy_shelf', 'look', null, 1], shape: P([['Look at the shelf']], 'Something to try'), what: 'No item needed and no condition: the first click is already a small win.' },
-  2: { at: [TL, 'toy_chest', 'use_item', 'little_key'], shape: P([['magnet + yo-yo', 'fish the key', 'open the chest', 'the drawing']], 'the round door'), what: 'Each answer opens the next question: the key comes out of the crack, the key opens the chest, the chest holds the drawing.' },
-  3: { at: [HM, 'lamp', 'look', null, 1], shape: P([['trim the wick', 'fit it'], ['fill the oil']], 'light the lamp'), what: 'Two jobs that can be done in either order, and the lamp only answers once both are done (two conditions in one when).' },
-  4: { at: [TL, 'toy_chest', 'use_item', 'little_key'], shape: P([['open the chest', 'show the drawing', 'read its colours']], 'more of the room'), what: 'Each solved step shows more of the room: show_object brings out what was hidden.' },
-  5: { example: [{ verb: 'use_item', item: 'wire_cutters', then: [{ type: 'set_state', object: 'window', state: 'mesh_cut' }, { type: 'advance_phase', phase: 'almost_free' }] }, { verb: 'move', when: [{ type: 'phase_is', phase: 'almost_free' }], then: [{ type: 'message', text: 'The frame is painted shut. I need something to pry it.' }] }], shape: P([['cut the mesh', 'almost free']], 'painted shut: one more'), what: 'The way out opens onto one more obstacle; advance_phase moves the story to its next stage at that moment.' },
-  6: { example: { id: 'key', name: 'Little Key', examine: [{ verb: 'look', then: [{ type: 'message', text: 'Stamped on the bow: 302.' }, { type: 'set_flag', flag: 'saw_302' }] }] }, shape: P([['the key'], ['its stamp: 302']], 'a drawer and a safe'), what: 'One item, two uses: it opens a drawer, and looking at it gives the safe its code.' },
-  7: { at: [MP], type: 'transform_item', shape: P([['a bucket', 'a water bucket', 'a minnow bucket']], 'the heron\'s toll'), what: 'One thing unfolds in layers: transform_item turns the same item into the next version of itself.' },
-  8: { snip: [TL, null, 'puzzle_widgets', (s) => ({ id: s.puzzle_widgets[0].id, widget_type: s.puzzle_widgets[0].widget_type, solution: s.puzzle_widgets[0].solution ?? s.puzzle_widgets[0].config?.solution })], shape: P([['the drawing\'s balloons']], 'the colour lock'), what: 'Nothing in the hand opens it, only knowing the answer: the lock takes the colours at any time.' },
-  9: { example: { verb: 'use_item', item: 'uv_flashlight', when: [{ type: 'object_state', object: 'poster', state: 'hanging' }], then: [{ type: 'message', text: "Under the UV light, invisible ink glows: '7-4-1-9'" }, { type: 'set_flag', flag: 'found_uv_code' }] }, shape: P([['UV lamp on the poster'], ['on the desk'], ['on the wall']], 'a hidden layer'), what: 'A tool that shows what was hidden: every object with a secret answers use_item with it.' },
-  10: { snip: [MG, null, 'puzzle_widgets', (s) => { const w = s.puzzle_widgets.find((x) => x.widget_type === 'keypad'); return { id: w.id, widget_type: w.widget_type, solution: w.solution ?? w.config?.solution }; }], shape: P([['clue one'], ['clue two']], 'the safe'), what: 'Two clues from two places make the answer; nothing in the JSON joins them but the player.' },
+  1: { at: [HM, 'stove', 'use_item', 'wet_matches'], shape: P([['wet matches on the stove']], 'dry matches'), what: 'An easy first win with nothing needed first: stand the wet matches on the hot stove and they steam dry.',
+    film: { adventure: HM, view: 'room', pixel: true, full: true, width: 640, crop: [0, 90, 800], setup: [{ type: 'add_item', item: 'wet_matches' }], click: ['stove', 'use_item', 'wet_matches'], lead: 0.3, seconds: 7.5, speed: 2.6, poster: 7.2 } },
+  2: { at: [TL, 'floor_crack', 'use_item', 'magnet_on_string'], shape: P([['magnet + yo-yo', 'fish the key', 'open the chest', 'the drawing']], 'the round door'), what: 'Each answer opens the next question: the magnet on its string fishes the key out of the crack, the key opens the chest, the chest holds the drawing.',
+    film: { adventure: TL, view: 'attic', crop: [200, 230, 480], setup: [{ type: 'add_item', item: 'magnet_on_string' }], click: ['floor_crack', 'use_item', 'magnet_on_string'], lead: 0.3, seconds: 8, poster: 5 } },
+  3: { at: [MP, 'moon', 'use_item', 'honey_ladle'], shape: P([['the heron\'s toll'], ['a dreamer to sing'], ['cure the hiccups']], 'the Rising Song'), what: 'Three needs open at once, met in any order: the heron\'s toll, a dreamer to sing, and a cure for the Moon\'s hiccups (here, a ladle of warm honey).',
+    film: { adventure: MP, view: 'pond', pixel: true, full: true, width: 640, at: { x: 374, y: 673, facing: 'left' }, setup: [{ type: 'add_item', item: 'honey_ladle' }], click: ['moon', 'use_item', 'honey_ladle'], lead: 0.3, seconds: 7, poster: 4.5 } },
+  4: { at: [WR, 'hoard', 'look', null, 1], shape: P([['the milk is warm'], ['look at the hoard again']], 'she swallowed it'), what: 'Look again once you know more: after the warm milk, the same Look at the hoard finds the frosty dent (a Look gated on a flag).',
+    film: { adventure: WR, view: 'den', pixel: true, full: true, width: 640, crop: [200, 196, 600], setup: [{ type: 'set_flag', flag: 'stone_missing', value: 'true' }], click: ['hoard', 'look'], lead: 0.3, seconds: 6, poster: 4.5 } },
+  5: { at: [MG, 'boiler_hatch', 'use_item', 'spanner', 1], shape: P([['the store key', 'a spanner', 'seized: grease first']], 'the boiler room'), what: 'The way through opens onto one more problem: the store key gives a spanner, the spanner slips, and the bolts want grease first.',
+    film: { adventure: MG, view: 'engine', pixel: true, setup: [{ type: 'add_item', item: 'spanner' }, { type: 'add_item', item: 'lard' }], click: ['boiler_hatch', 'use_item', 'spanner'],
+      steps: [{ at: 3.4, click: ['boiler_hatch', 'use_item', 'lard'] }, { at: 6.6, click: ['boiler_hatch', 'use_item', 'spanner'] }], lead: 0.3, seconds: 10, poster: 8.6 } },
+  6: { at: [HM, 'book', 'use_item', 'wick_scissors'], shape: P([['the scissors on the book'], ['the scissors on the wick']], 'the key, and the lamp'), what: 'One thing, two very different uses: the wick scissors trim the great lamp up top, and they slit the pasted fold in the Board\'s book.',
+    film: { adventure: HM, view: 'room', pixel: true, full: true, width: 640, at: { x: 600, y: 610, facing: 'right' }, setup: [{ type: 'add_item', item: 'wick_scissors' }], click: ['book', 'use_item', 'wick_scissors'], lead: 0.3, seconds: 6, poster: 4.5 } },
+  7: { at: [TL, 'toy_chest', 'use_item', 'little_key'], shape: P([['a key down a crack', 'the chest it opens', 'the drawing inside']], 'the lock\'s colours'), what: 'A secret inside a secret: the key from the floor crack opens the toy chest, and the chest holds Grandpa\'s drawing.',
+    film: { adventure: TL, view: 'attic', at: { x: 300, y: 560, facing: 'left' }, setup: [{ type: 'add_item', item: 'little_key' }], click: ['toy_chest', 'use_item', 'little_key'], lead: 0.3, seconds: 6, poster: 4.6 } },
+  8: { look: 'open_widget', snip: [TL, null, 'puzzle_widgets', (s) => ({ id: s.puzzle_widgets[0].id, widget_type: s.puzzle_widgets[0].widget_type, solution: s.puzzle_widgets[0].solution ?? s.puzzle_widgets[0].config?.solution })], shape: P([['the drawing\'s balloons']], 'the colour lock'), what: 'Nothing in the hand opens it, only knowing the answer: the lock takes the colours at any time.' },
+  9: { at: [FW, 'passage', 'use_item', 'torch'], shape: P([['the torch at the opening']], 'the draft shows a way out'), what: 'A light that shows what the dark hid: held at the cave\'s black opening, the torch flame leans in on a draft, so there is another way out.',
+    film: { adventure: FW, view: 'cave', pixel: true, full: true, width: 640, setup: [{ type: 'add_item', item: 'torch' }], click: ['passage', 'use_item', 'torch'], lead: 0.3, seconds: 6, poster: 4 } },
+  10: { snip: [WR, null, 'puzzle_widgets', (s) => { const w = s.puzzle_widgets.find((x) => x.id === 'herb_lock'); return { id: w.id, widget_type: w.widget_type, prompt: w.config.prompt, solution: w.config.solution }; }], shape: P([['the plaques: who hatched when'], ['the note: eldest first']], 'the egg lock'), what: 'Two clues from two places make the answer: the den\'s plaques say who hatched when, the cabinet\'s note says eldest first.',
+    film: { adventure: WR, view: 'workshop', pixel: true, full: true, width: 640, at: { x: 380, y: 600, facing: 'left' }, setup: [{ type: 'set_flag', flag: 'plaques_read', value: 'true' }], click: ['herb_cabinet', 'hand'],
+      // the eggs in hatching order (the keys: red, green, gold, blue)
+      steps: [1, 3, 2, 0].map((k, i) => ({ at: 2.4 + i * 0.6, press: `[data-key-index="${k}"]` })), lead: 0.3, seconds: 7.5, poster: 4.5 } },
   11: { example: [{ verb: 'use_item', item: 'nail', then: [{ type: 'set_state', object: 'case', state: 'open' }, { type: 'add_noise', amount: 5 }] }, { verb: 'hand', then: [{ type: 'set_state', object: 'case', state: 'open' }, { type: 'add_noise', amount: 40 }] }], shape: P([['pick it: quiet, slow'], ['smash it: loud, quick']], 'the case open', true), what: 'A loud way and a quiet way to the same thing: two interactions on one object, with different add_noise.' },
-  12: { example: { verb: 'hand', when: [{ type: 'object_state', object: 'safe', state: 'open' }], then: [{ type: 'add_item', item: 'ledger' }, { type: 'set_flag', flag: 'safe_left_open' }] }, shape: P([['open the safe', 'leave it open?']], 'someone notices'), what: 'Solving leaves a trace: the flag it sets is what the danger checks next time.' },
-  13: { at: [HV], type: 'pursuer_divert', shape: P([['the call-stone', 'the Curator goes', 'move now']], 'the office'), what: 'Lure the danger away, then move while it is gone: pursuer_divert sends the hunter off.' },
+  12: { at: [FW, 'crack', 'move', null, 0], shape: P([['three steps into the crack'], ['the flame shrinks: dead air']], 'now you know'), what: 'Take a risk to learn more: three steps into the crack with the torch, the flame shrinks and her head goes light. A dead end, learnt with a fright (go further and it kills).',
+    film: { adventure: FW, view: 'cave', pixel: true, full: true, width: 640, at: { x: 470, y: 620, facing: 'right' }, setup: [{ type: 'add_item', item: 'torch' }], click: ['crack', 'move'], lead: 0.3, seconds: 6, poster: 4.5 } },
+  13: { look: 'chain', at: [HM, 'dish', 'use_item', 'kipper', 1], shape: P([['warm the kipper', 'he leaps down to eat']], 'take the wick box'), what: 'Lure the guard away, then move: Commodore takes nothing from a hand, but a warm kipper in his dish brings him down off the wick box.' },
   14: { look: 'stages', snip: [HM, null, null, (s) => ({ events: s.events.slice(0, 2).map((e) => ({ ...e, effects: e.effects.slice(0, 1) })) })], shape: P([['the schooner nears']], 'light the lamp in time'), what: 'Time is running out on screen: timed events bring the schooner closer, stage by stage.' },
-  15: { at: [HM, 'reading_lamp', 'use_item', 'oil_can_full'], shape: P([['fill the lit lamp: a warning'], ['fill it again: the end']], 'the obvious move costs', true), what: 'The obvious move works but costs dearly, and it is fairly warned first: the first try warns, the second kills.' },
-  16: { example: [{ verb: 'hand', when: [{ type: 'flag_is', flag: 'radio_playing' }], then: [{ type: 'message', text: 'The radio covers the crack of the drawer.' }, { type: 'add_noise', amount: 8 }] }, { verb: 'hand', then: [{ type: 'add_noise', amount: 35 }] }], shape: P([['radio on: quiet'], ['radio off: loud']], 'the drawer forced', true), what: 'Something louder covers you: while its flag holds, the same act costs less noise.' },
+  15: { at: [HM, 'reading_lamp', 'use_item', 'oil_can_full'], shape: P([['fill the lit lamp: a warning'], ['fill it again: the end']], 'the obvious move costs', true), what: 'The obvious move works but costs dearly, and it is fairly warned first: the first try warns, the second kills.',
+    film: { adventure: HM, view: 'room', pixel: true, full: true, hud: true, setup: [{ type: 'set_flag', flag: 'lamp_oil_warned', value: 'true' }, { type: 'add_item', item: 'oil_can_full' }], click: ['reading_lamp', 'use_item', 'oil_can_full'], skip: 4, lead: 0.3, seconds: 8, poster: 7.6 } },
+  16: { at: [BM, 'vent_grille', 'use_item', 'wrapped_blade', 2], shape: P([['Preacher flushes', 'saw under the racket']], 'the bolts cut'), what: 'Move while something louder covers you: Preacher flushes, the pipes bang, and under the racket Gus saws the grille.',
+    film: { adventure: BM, view: 'cell_night', pixel: true, full: true, width: 640, settle: 6, at: { x: 470, y: 690, facing: 'up' }, setup: [{ type: 'stop_hiding' }, { type: 'add_item', item: 'wrapped_blade' }, { type: 'set_flag', flag: 'cover', value: 'true' }], click: ['vent_grille', 'use_item', 'wrapped_blade'], lead: 0.3, seconds: 7, poster: 4.5 } },
   17: { example: { verb: 'use_item', item: 'bucket_of_water', when: [{ type: 'object_state', object: 'door', state: 'closed' }], then: [{ type: 'remove_item', item: 'bucket_of_water' }, { type: 'set_flag', flag: 'door_trap_set' }] }, shape: P([['set the bucket', 'wait']], 'the trap springs'), what: 'Prepare the room for what is coming: a flag the danger\'s arrival checks.' },
-  18: { at: [TL, 'floor_crack', 'use_item', 'magnet'], shape: P([['the magnet alone']], 'it teaches what\'s missing'), what: 'A try that fails with a reason: the answer says what is still missing.' },
-  19: { look: 'combinations', snip: [HV, null, null, (s) => s.combinations[0]], shape: P([['a strap'], ['a hook']], 'a grappling line'), what: 'Two odd things make a useful third: a combination with its own line.' },
-  20: { example: [{ verb: 'use_item', item: 'key', then: [{ type: 'set_state', object: 'cabinet', state: 'open' }] }, { verb: 'use_item', item: 'crowbar', then: [{ type: 'set_state', object: 'cabinet', state: 'open' }, { type: 'add_noise', amount: 30 }] }], shape: P([['the key'], ['the crowbar']], 'the cabinet open', true), what: 'More than one way through: each item is its own interaction, with its own cost.' },
-  21: { example: { verb: 'hand', when: [{ type: 'object_state', object: 'wall_clock', state: 'default' }], then: [{ type: 'set_state', object: 'wall_clock', state: 'midnight' }, { type: 'message', text: 'Something clicks in the walls.' }] }, shape: P([['set the clock to midnight']], 'the midnight door opens'), what: 'Break the rule instead of keeping it: change what the lock reads.' },
-  22: { example: { verb: 'hand', when: [{ type: 'all_of', conditions: [{ type: 'object_state', object: 'dial_a', state: '3' }, { type: 'object_state', object: 'dial_b', state: '7' }] }], then: [{ type: 'set_state', object: 'vent', state: 'open' }] }, shape: P([['dial A'], ['dial B']], 'the master switch'), what: 'Devices with no instructions: the master switch reads every dial\'s state.' },
+  18: { at: [WR, 'smoker', 'hand'], shape: P([['the bee smoker: burned out']], 'no fire to light it'), what: 'A shiny thing that leads nowhere: Oda\'s bee smoker sits right by the hive, burned out, and there is no fire in the barn to light it.',
+    film: { adventure: WR, view: 'warmhouse', pixel: true, full: true, width: 640, click: ['smoker', 'hand'], lead: 0.3, seconds: 5.5, poster: 4 } },
+  19: { snip: [WR, null, null, (s) => s.combinations[0]], shape: P([['a mortar'], ['a fire-pepper']], 'a peppered mortar'), what: 'Two odd things make a useful third: a combination joins the mortar and the fire-pepper, with its own line.',
+    film: { adventure: WR, view: 'workshop', pixel: true, full: true, hud: true, setup: [{ type: 'add_item', item: 'mortar' }, { type: 'add_item', item: 'fire_pepper' }], crop: [520, 0, 440], width: 640,
+      // as the player does it: pick the mortar up in the item strip, then click the pepper (marked + to combine)
+      steps: [{ at: 0.3, press: '[data-items-tab]' }, { at: 1.2, press: '[data-item-id="mortar"]' }, { at: 2.8, press: '[data-item-id="fire_pepper"]' }], lead: 0, seconds: 5.5, poster: 2.4 } },
+  20: { at: [HV, 'key_card_drawer', 'use_item', 'surgical_probe'], shape: P([['the scalpel'], ['a shard of pod glass']], 'the drawer open', true), what: 'More than one way through: the jammed drawer opens with the scalpel or with a shard of pod glass, each its own use_item.',
+    film: { adventure: HV, view: 'act1_security_hub', full: true, width: 640, at: { x: 640, y: 690, facing: 'right' }, setup: [{ type: 'add_item', item: 'surgical_probe' }], click: ['key_card_drawer', 'use_item', 'surgical_probe'], lead: 0.3, seconds: 6, poster: 4 } },
+  21: { at: [WR, 'cinder', 'use_item', 'empty_jar'], shape: P([['no fire for the smoker', 'catch her sneeze']], 'a jar of smoke'), what: 'Break the rule the game taught you: smoke needs fire, and there is none, but a sneezing dragon makes smoke without it. Catch it in a jar.',
+    film: { adventure: WR, view: 'den', pixel: true, crop: [60, 150, 520], setup: [{ type: 'add_item', item: 'empty_jar' }], click: ['cinder', 'use_item', 'empty_jar'], lead: 0.3, seconds: 7, poster: 3.6 } },
+  22: { at: [HM, 'lamp', 'use_item', 'oil_can_full'], shape: P([['trim', 'a new wick', 'oil', 'a match']], 'the lamp burns'), what: 'A machine with no manual: the great lamp wants trimming, a wick, oil and a match, in its own order, and a wrong step is answered with what it still lacks.',
+    film: { adventure: HM, view: 'lamp_room', pixel: true, quiet: true, at: { x: 640, y: 690, facing: 'left' }, setup: [{ type: 'set_flag', flag: 'wick_trimmed', value: 'true' }, { type: 'set_flag', flag: 'wick_fitted', value: 'true' }, { type: 'add_item', item: 'oil_can_full' }], click: ['lamp', 'use_item', 'oil_can_full'], lead: 0.3, seconds: 6, poster: 3.5 } },
   23: { example: { verb: 'hand', when: [{ type: 'flag_is', flag: 'fuse_computer' }], then: [{ type: 'set_state', object: 'computer', state: 'powered' }, { type: 'set_flag', flag: 'fuse_lamp', value: 'false' }] }, shape: P([['power the computer'], ['or the lamp']], 'one at a time', true), what: 'Not enough power for everything: powering one thing takes it from another.' },
-  24: { at: [AB, 'letterbox', 'use_item', 'letter'], shape: P([['stand where it looks small']], 'post the letter'), what: 'See it from the right spot: where she stands on the floor (a zone) says how big things look.' },
+  24: { at: [AB, 'apple', 'hand', null, 0], shape: P([['stand where it looks small']], 'pinch the apple'), what: 'See it from the right spot: from the front of the lane the far apple looks cherry-sized, so she pinches it (where she stands, a floor zone, says how big things look).',
+    film: { adventure: AB, view: 'lane', pixel: true, setup: [{ type: 'set_flag', flag: 'dot_size', value: 'big' }], click: ['apple', 'hand'], lead: 0.3, seconds: 6, poster: 4 } },
   25: { example: [{ text: 'Free her.', then: [{ type: 'set_flag', flag: 'freed_ally' }, { type: 'remove_item', item: 'pliers' }] }, { text: 'Leave her.', then: [{ type: 'set_flag', flag: 'left_ally' }] }], shape: P([['free her: lose the pliers'], ['leave her: keep them']], 'two endings', true), what: 'A choice that costs either way: each answer sets its own flag, and the ending reads it.' },
-  26: { at: [BM, 'preacher_yard', 'use_item', 'kite'], shape: P([['a kite to Preacher', 'his answer']], 'the plan'), what: 'Someone who helps if you help them: talk and use_item on the person carry the exchange.' },
+  26: { at: [MP, 'heron', 'use_item', 'minnow_bucket'], shape: P([['a minnow for his toll', 'his receipt: a feather']], 'the dreamer\'s sneeze'), what: 'Someone who helps if you help them: Sir Gideon takes his toll in minnows and writes his receipt with a feather, the very thing the next step needs.',
+    film: { adventure: MP, view: 'pond', pixel: true, full: true, width: 640, at: { x: 396, y: 650, facing: 'right' }, setup: [{ type: 'add_item', item: 'minnow_bucket' }], click: ['heron', 'use_item', 'minnow_bucket'], lead: 0.3, seconds: 7, poster: 4.5 } },
   27: { example: { verb: 'use_item', item: 'acid', then: [{ type: 'remove_item', item: 'acid' }, { type: 'set_state', object: 'lock', state: 'dissolved' }, { type: 'message', text: 'The lock is gone. So is the acid.' }] }, shape: P([['look first', 'commit']], 'no way back'), what: 'A door that closes behind you: a state with no way back, warned by a Look first.' },
-  28: { at: [BM, 'dummy_in_bunk', 'look'], shape: P([['a dummy in the bunk']], 'the count goes by'), what: 'Hide by blending in: what the guards see looks like nothing has changed.' },
-  29: { example: { verb: 'hand', when: [{ type: 'object_state', object: 'pipe_valve', state: 'closed' }], then: [{ type: 'set_state', object: 'pipe_valve', state: 'open' }, { type: 'set_state', object: 'bathroom_faucet', state: 'running' }] }, shape: P([['a valve here']], 'a tap running there'), what: 'What you do here changes something in another room; the player has to go and see.' },
+  28: { at: [BM, 'vent_grille', 'hand', null, 4], shape: P([['a dummy in the bunk', 'into the wall']], 'the count goes by'), what: 'Hide by blending in: a dummy under the blanket breathes for him, so the 2 a.m. count sees a sleeping man while Gus crawls into the wall.',
+    film: { adventure: BM, view: 'cell_night', pixel: true, settle: 6, at: { x: 520, y: 690, facing: 'left' }, setup: [{ type: 'stop_hiding' }, { type: 'set_state', object: 'vent_grille', state: 'open' }, { type: 'show_object', object: 'grille_hole' }, { type: 'set_state', object: 'bunk', state: 'dummy' }, { type: 'show_object', object: 'dummy_in_bunk' }], click: ['vent_grille', 'hand'], lead: 0.3, seconds: 6, poster: 2.6 } },
+  29: { at: [HV, 'od_lever', 'hand', null, 1], shape: P([['pull the lever here']], 'a seal opens far away'), what: 'What you do here changes something there: the duct\'s lever grinds down, its light turns amber, and far to the west the Gas Chamber\'s seal opens.',
+    film: { adventure: HV, view: 'act1_vent_lever', full: true, width: 640, setup: [{ type: 'set_flag', flag: 'od_plate_open', value: 'true' }], click: ['od_lever', 'hand'], lead: 0.3, seconds: 6, poster: 4 } },
   30: { example: { id: 'boarded', trigger: { type: 'all_of', conditions: [{ type: 'time_after', time: 300 }, { type: 'object_state', object: 'window', state: 'cut' }] }, effects: [{ type: 'set_state', object: 'window', state: 'boarded' }] }, shape: P([['wait too long', 'boarded', 'padlocked']], 'harder every visit'), what: 'The world gets worse while you wait: timed events push the obstacle a state further.' },
 };
 
@@ -553,7 +598,7 @@ const patternDoc = (n, anchors) => [...anchors].find((a) => a.startsWith(`patter
 
 // ---- arguments ------------------------------------------------------------------------------------------------------
 const args = process.argv.slice(2);
-const opt = { only: '', fps: 15, width: 480, base: process.env.PLAYTHROUGH_BASE || 'http://localhost:5173', keep: null, index: false, check: false };
+const opt = { only: '', fps: 15, width: 480, base: process.env.PLAYTHROUGH_BASE || 'http://localhost:5173', keep: null, index: false, check: false, posters: false };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '-h' || a === '--help') { console.log(USAGE); process.exit(0); }
@@ -562,16 +607,40 @@ for (let i = 0; i < args.length; i++) {
   if (typeof opt[k] === 'boolean') opt[k] = true;
   else opt[k] = typeof opt[k] === 'number' ? Number(args[++i]) : args[++i];
 }
-const keys = new Set(FEATURES.map((f) => f.key));
-if (keys.size !== FEATURES.length) { console.error('two features share a key'); process.exit(1); }
+// every filmed moment: the features', then the patterns' own (`film` on a pattern: p_<n>.webm, .mp4, .webp)
+const PATTERN_MOMENTS = Object.entries(PATTERN_TILES).filter(([, p]) => p.film).map(([n, p]) => {
+  if (!p.film.adventure) { console.error(`pattern ${n}: its film names no adventure`); process.exit(1); }
+  return { key: `p_${n}`, film: p.film, snip: [p.film.adventure] };
+});
+const MOMENTS = [...FEATURES, ...PATTERN_MOMENTS];
+const keys = new Set(MOMENTS.map((f) => f.key));
+if (keys.size !== MOMENTS.length) { console.error('two moments share a key'); process.exit(1); }
 const only = opt.only ? new Set(opt.only.split(',')) : null;
-const todo = FEATURES.filter((f) => f.film && (!only || only.has(f.key)));
-if (only && [...only].some((k) => !keys.has(k) || !FEATURES.find((f) => f.key === k).film)) { console.error(`unknown or unfilmed key in --only: ${opt.only}`); process.exit(1); }
+const todo = MOMENTS.filter((f) => f.film && (!only || only.has(f.key)));
+if (only && [...only].some((k) => !keys.has(k) || !MOMENTS.find((f) => f.key === k).film)) { console.error(`unknown or unfilmed key in --only: ${opt.only}`); process.exit(1); }
 
 // ---- the index ------------------------------------------------------------------------------------------------------
 const adventureOf = (f) => f.film?.adventure ?? f.snip[0];
 const roomName = (id, v) => (v ? view(adventure(id), v)?.name || v : 'the whole game');
 const files = (f) => (!f.film ? [] : f.film.still ? [`${f.key}.webp`] : ['webm', 'mp4', 'webp'].map((x) => `${f.key}.${x}`));
+
+/** Mean luminance (% of white) of each frame of a picture or a frame sequence (`-i` input), read small by ffmpeg. */
+function lumas(input, pre = []) {
+  const buf = execFileSync('ffmpeg', ['-v', 'error', ...pre, '-i', input, '-vf', 'scale=64:36,format=gray', '-f', 'rawvideo', '-'], { maxBuffer: 1 << 28 });
+  const n = 64 * 36, out = [];
+  for (let i = 0; i + n <= buf.length; i += n) { let s = 0; for (let j = i; j < i + n; j++) s += buf[j]; out.push(s / n / 2.55); }
+  return out;
+}
+/** The frame a clip's poster is cut from: the authored one if it reads, else the brightest between the fades. */
+function posterFrame(m, lum, fps) {
+  const total = lum.length, edge = Math.ceil((FADE + 0.1) * fps);
+  const lo = Math.min(edge, total - 1), hi = Math.max(lo, total - 1 - edge);
+  const want = Math.min(Math.max(Math.round(m.poster * fps), lo), hi);
+  if (lum[want] >= POSTER_MIN) return want;
+  let best = want;
+  for (let i = lo; i <= hi; i++) if (lum[i] > lum[best]) best = i;
+  return best;
+}
 
 /** A feature's tile, as it shows in More (or as the media and words a toolbox tile takes over). */
 function featureTile(f) {
@@ -605,6 +674,13 @@ function mediaOf(f) {
   return m;
 }
 const feature = (key) => { const f = FEATURES.find((x) => x.key === key); if (!f) throw new Error(`no feature ${key}`); return f; };
+/** A filmed moment by key: a feature's, or a pattern's own (p_<n>). */
+const moment = (key) => { const f = MOMENTS.find((x) => x.key === key); if (!f?.film) throw new Error(`no filmed moment ${key}`); return f; };
+/** Where a moment was filmed, as a tile's adventure, game and room. */
+const filmedAt = (f) => { const sid = adventureOf(f); return { adventure: sid, showcase: titleOf(sid), room: roomName(sid, f.film.view) }; };
+/** A filmed moment's picture for a tile that keeps its own diagram (`demo`, `data`): the clip or still, where it was
+ *  filmed, and `look` (the moment's key). The tile shows the footage; opened, its diagram is a toggle away. */
+const footage = (key) => { const f = moment(key); const m = mediaOf(f); return { kind: m.kind, ...(m.webm ? { webm: m.webm, mp4: m.mp4 } : {}), poster: m.poster, ...filmedAt(f), look: key }; };
 const titleOf = (sid) => adventure(sid).metadata?.title || sid;
 
 /** An interaction picked by [adventure, object, verb, item, n] (n: the n-th that matches). */
@@ -654,8 +730,11 @@ function typeTile(kind, type, meaning) {
     const yes = firstLine(u.i?.then ?? holder?.then ?? holder?.effects ?? holder) ?? holder?.text ?? null;
     data = { cond: condLabel(u.hit.node), verb: u.i?.verb ?? null, obj: u.o?.name ?? null, yes, no: no ?? firstLine(holder?.else) ?? null };
   }
-  return { ...base, sub: meaning, what: meaning, adventure: pl.adventure, showcase: pl.showcase, room: pl.room, kind: 'demo', demo: kind === 'effect' ? 'fx' : 'cond', data,
+  const tile = { ...base, sub: meaning, what: meaning, adventure: pl.adventure, showcase: pl.showcase, room: pl.room, kind: 'demo', demo: kind === 'effect' ? 'fx' : 'cond', data,
     snippet: { text: snippetText(sn.key, sn.value), note: false, from: pl.from } };
+  // `look`: a filmed moment that shows this very use (a feature's or a pattern's), its diagram kept beside it
+  if (spec.look) Object.assign(tile, footage(spec.look));
+  return tile;
 }
 
 /** One tile for a puzzle pattern. */
@@ -680,7 +759,9 @@ function patternTile([n, name, meaning], anchors) {
   if (value === undefined || value === null) throw new Error(`pattern ${n}: its snippet is gone`);
   const t = { ...base, adventure: pl.adventure, showcase: pl.showcase, room: pl.room, snippet: { text: snippetText(null, value), note, from: pl.from } };
   if (note) t.example = true;
-  if (spec.look) Object.assign(t, mediaOf(feature(spec.look)), { look: spec.look });
+  // the footage: the pattern's own filmed moment, or a feature's (`look`); the pattern's diagram stays with it
+  if (spec.film) Object.assign(t, footage(`p_${n}`));
+  else if (spec.look) Object.assign(t, feature(spec.look).film ? footage(spec.look) : { ...mediaOf(feature(spec.look)), look: spec.look });
   return t;
 }
 
@@ -738,7 +819,7 @@ function check() {
   if (index.length) bad.push(...coverage(index));
   const anchors = docAnchors();
   for (const t of index) if (t.doc && !anchors.has(t.doc)) bad.push(`${t.key}: no heading #${t.doc} in docs/ADVENTURE_SCHEMA.md`);
-  for (const f of FEATURES) {
+  for (const f of MOMENTS) {
     if (f.doc && !anchors.has(f.doc)) bad.push(`${f.key}: no heading #${f.doc} in docs/ADVENTURE_SCHEMA.md`);
     for (const x of files(f)) if (!fs.existsSync(path.join(OUT, x))) bad.push(`${f.key}: ${x} is missing (film it: --only ${f.key})`);
     if (f.poster && !fs.existsSync(path.join(OUT, `${f.poster}.webp`))) bad.push(`${f.key}: its backdrop ${f.poster}.webp is missing`);
@@ -746,21 +827,42 @@ function check() {
   let written = null;
   try { written = JSON.parse(fs.readFileSync(path.join(OUT, 'index.json'), 'utf8')); } catch { bad.push('index.json is missing or unreadable'); }
   if (written && index.length && JSON.stringify(written.tiles) !== JSON.stringify(index)) bad.push('index.json is stale: run node tools/make-build-clips.mjs --index');
+  for (const f of fs.readdirSync(OUT).filter((x) => x.endsWith('.webp'))) {
+    const l = lumas(path.join(OUT, f))[0];
+    if (l < POSTER_MIN) bad.push(`${f}: a near-black poster (${l.toFixed(1)}% bright, under ${POSTER_MIN}%): its tile looks black at rest (--posters re-cuts a clip's; refilm a still)`);
+  }
   const total = fs.readdirSync(OUT).reduce((a, f) => a + fs.statSync(path.join(OUT, f)).size, 0) / 1048576;
   if (total > BUDGET_MB) bad.push(`the clips are ${total.toFixed(2)} MB, over the ${BUDGET_MB} MB budget`);
-  const used = new Set(['index.json', ...FEATURES.flatMap(files)]);
+  const used = new Set(['index.json', ...MOMENTS.flatMap(files)]);
   for (const f of fs.readdirSync(OUT)) if (!used.has(f)) bad.push(`${f} is in clips/ but no tile uses it`);
-  console.log(bad.length ? bad.map((b) => `  FAIL  ${b}`).join('\n') : `  ok    ${index.length} tiles: every working effect (${M_EFFECTS.length}), condition (${M_CONDITIONS.length}) and pattern (${M_PATTERNS.length}) has one; snippets found, doc headings exist, files present, ${total.toFixed(2)} MB of ${BUDGET_MB}`);
+  console.log(bad.length ? bad.map((b) => `  FAIL  ${b}`).join('\n') : `  ok    ${index.length} tiles: every working effect (${M_EFFECTS.length}), condition (${M_CONDITIONS.length}) and pattern (${M_PATTERNS.length}) has one; snippets found, doc headings exist, files present, posters readable, ${total.toFixed(2)} MB of ${BUDGET_MB}`);
   process.exit(bad.length ? 1 : 0);
 }
 
 if (opt.check) check();
+if (opt.posters) { recutPosters(); process.exit(0); }
+
+/** --posters: each clip whose poster is near-black gets a new one cut from its own clip (from between the fades). */
+function recutPosters() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'build-posters-'));
+  for (const f of todo.filter((x) => !x.film.still)) {
+    const poster = path.join(OUT, `${f.key}.webp`), webm = path.join(OUT, `${f.key}.webm`);
+    if (!fs.existsSync(webm) || (fs.existsSync(poster) && lumas(poster)[0] >= POSTER_MIN)) continue;
+    const lum = lumas(webm, ['-c:v', 'libvpx-vp9']);
+    const pick = posterFrame(f.film, lum, opt.fps);
+    const png = path.join(tmp, `${f.key}.png`);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-c:v', 'libvpx-vp9', '-i', webm, '-vf', `select=eq(n\\,${pick})`, '-frames:v', '1', png]);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-quality', '80', poster]);
+    console.log(`  ${f.key}: poster re-cut from frame ${pick} of ${lum.length} (${lum[pick].toFixed(1)}% bright)`);
+  }
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
 if (opt.index) { writeIndex(); process.exit(0); }
 
 // ---- filming --------------------------------------------------------------------------------------------------------
 // Everything over the picture goes but the subtitles inside it: hover labels, the frame's border, the verb word.
 const HIDE_HUD = `
-  [data-verb-label], [data-hotspot-reveal], [data-room-name], [data-hint-button], [data-hud-menu], [data-items-tab] { visibility: hidden !important; }
+  [data-verb-label], [data-hotspot-reveal], [data-room-name], [data-hint-button], [data-hud-menu], [data-items-tab], [data-status-line] { visibility: hidden !important; }
   [data-object-hotspot]:not([data-frame]):not([data-character]) { background: none !important; border: none !important; box-shadow: none !important; outline: none !important; }
 `;
 const HIDE_HOVER = `[data-verb-label], [data-hotspot-reveal] { visibility: hidden !important; }
@@ -842,13 +944,14 @@ async function film(browser, f) {
 
 function encode(f, frames) {
   const m = f.film;
-  const w = opt.width, h = Math.round(w * 9 / 32) * 2;
+  const w = m.width ?? opt.width, h = Math.round(w * 9 / 32) * 2;   // `width`: a moment whose words must read (its subtitle) a little larger
   const flags = m.nearest ? 'neighbor' : m.pixel ? 'area' : 'lanczos';
-  const pick = Math.min(Math.round(m.poster * opt.fps), Math.round(m.seconds * opt.fps) - 1);
+  const pick = m.still ? Math.min(Math.round(m.poster * opt.fps), Math.round(m.seconds * opt.fps) - 1)
+    : posterFrame(m, lumas(path.join(frames, 'f%05d.png'), ['-framerate', String(opt.fps)]), opt.fps);
   const still = path.join(frames, `f${String(pick).padStart(5, '0')}.png`);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', still, '-vf', `scale=${w}:${h}:flags=${flags}`, '-quality', '80', path.join(OUT, `${f.key}.webp`)]);
   if (m.still) return;
-  const fade = 0.35, len = m.seconds;
+  const fade = FADE, len = m.seconds;
   const vf = `scale=${w}:${h}:flags=${flags},fade=t=in:st=0:d=${fade},fade=t=out:st=${(len - fade).toFixed(2)}:d=${fade}`;
   const common = ['-y', '-loglevel', 'error', '-framerate', String(opt.fps), '-i', path.join(frames, 'f%05d.png'), '-an', '-vf', vf];
   execFileSync('ffmpeg', [...common, '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '38', '-row-mt', '1', '-pix_fmt', 'yuv420p', path.join(OUT, `${f.key}.webm`)]);

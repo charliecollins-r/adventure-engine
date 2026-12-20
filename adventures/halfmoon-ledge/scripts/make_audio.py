@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The Light at Halfmoon Ledge: stand-in sounds, music and voices from code (tools/sfx.py recipes, tools/chiptune.py songs). Run from
-anywhere:
+"""The Light at Halfmoon Ledge: the sounds from code (tools/sfx.py recipes) and the recorded score cut into loops
+(audio/music/source/ -> audio/music/, tools/advkit/audio.py). Run from anywhere:
 
     python3 adventures/halfmoon-ledge/scripts/make_audio.py
 
 Writes audio/*.mp3 mastered to the loudness table (tools/advkit/audio.py TARGETS): effects and chimes about -18 LUFS,
-footsteps -24, the storm bed -30 (under the music), music -22, and a wordless murmur at -16 (voices) in
+footsteps -24, the storm bed -30 (under the music), music -23, and a wordless murmur at -16 (voices) in
 audio/voice/standin/ for each of lines.py's voiced lines that has no recording yet. build_adventure.py
 wires each file in as soon as it exists; real recordings replace them (the voices by exact text, voices.json).
 Needs NumPy and ffmpeg.
@@ -26,7 +26,7 @@ def _engine_root():
     return os.path.normpath(os.path.join(HERE, "../../.."))
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import numpy as np
-import sfx, chiptune
+import sfx
 from advkit.voice import reading_seconds
 from lines import STANDIN, STANDIN_DIR
 
@@ -159,11 +159,17 @@ sfx.save(sfx.chime(), os.path.join(A, 'item_pickup.mp3'), lufs=-18)
 sfx.save(sfx.chime((987.8, 1318.5, 1568.0), gap=0.07), os.path.join(A, 'combine.mp3'), lufs=-18)
 sfx.save(sfx.brass([523.3, 659.3, 784.0]), os.path.join(A, 'score.mp3'), lufs=-18)
 sfx.save(sfx.brass([293.7, 370.0, 440.0, 587.3, 740.0], step=0.16, hold=1.2), os.path.join(A, 'win.mp3'), lufs=-18)
-sfx.save(sfx.brass([440.0, 392.0, 349.2, 293.7], step=0.22, hold=0.9, vib=0.02), os.path.join(A, 'death.mp3'), lufs=-18)
+sfx.save(sfx.death_sting([440.0, 392.0, 349.2, 293.7]), os.path.join(A, 'death.mp3'), lufs=-18)
 
 # footsteps on the floorboards (character.footsteps): six so no two in a row sound the same
 for i in range(1, 7):
     sfx.save_short(sfx.footstep('wood', variant=i), os.path.join(A, 'steps', f'wood_step_{i}.mp3'), lufs=-24)
+# and on iron up top (round 11: the gallery and the lamp room walked on the wooden set): the gallery's open grating
+# rings and rattles, the lamp room's deck plate is duller (walk_area.footsteps in each of those views)
+for surface, name in (('grating', 'iron_grating'), ('plate', 'iron_plate')):
+    for i in range(1, 7):
+        sfx.save_short(sfx.footstep(surface, variant=i, weight=1.15), os.path.join(A, 'steps', f'{name}_step_{i}.mp3'),
+                       lufs=-24)
 
 # the room bed (a 48 s loop): rain on the window, the wind round the tower, the sea on the ledge, the stove. No thunder:
 # the lightning in the window (view.particles) comes at random, and a rumble in a loop can't follow it
@@ -234,32 +240,60 @@ for i, (clip, text) in enumerate(STANDIN.items()):
         continue
     sfx.save(murmur(text, i), standin, lufs=-16)
 
-# music: a slow, rolling tune in D minor, a shanty heard through a storm (tools/chiptune.py)
-song = {
-    'tempo': 76, 'loop': True, 'loudness': -22,
-    'tracks': [
-        {'voice': 'bass', 'volume': 0.7, 'repeat': 2,
-         'notes': 'D2:2 A2:2 D2:2 A2:2 | Bb1:2 F2:2 C2:2 G2:2 | D2:2 A2:2 Bb1:2 F2:2 | A1:2 E2:2 A1:2 C#2:2'},
-        {'voice': 'harmonica', 'volume': 0.45,
-         'notes': 'r:4 A4:2 D5:1 E5:1 | F5:3 E5:1 D5:2 C5:2 | D5:2 A4:2 F4:2 G4:1 A4:1 | E4:6 r:2 '
-                  '| D5:2 F5:2 A5:3 G5:1 | F5:2 E5:2 D5:2 C5:2 | Bb4:2 D5:2 C5:2 A4:2 | D4:6 r:2'},
-        {'voice': 'pad', 'volume': 0.25, 'repeat': 2,
-         'notes': 'D3+F3+A3:8 | Bb2+D3+F3:4 C3+E3+G3:4 | D3+F3+A3:4 Bb2+D3+F3:4 | A2+C#3+E3:8'},
-    ],
-}
-secs = chiptune.write(song, os.path.join(A, 'music_room.mp3'))
-
-# the finale (a stand-in): the shanty's tune moved to D major, slower, harmonica over a held pad, ending on a long D
-# chord. It swells in as the lamp catches (setting.music_variants on lamp_lit) and carries on under the card.
-finale = {
-    'tempo': 66, 'loop': False, 'loudness': -22,
-    'tracks': [
-        {'voice': 'pad', 'volume': 0.3,
-         'notes': 'D3+F#3+A3:8 | G2+B2+D3:4 A2+C#3+E3:4 | D3+F#3+A3:4 G2+B2+D3:4 | D3+F#3+A3+D4:8'},
-        {'voice': 'bass', 'volume': 0.55, 'notes': 'D2:8 | G1:4 A1:4 | D2:4 G1:4 | D2:8'},
-        {'voice': 'harmonica', 'volume': 0.42,
-         'notes': 'r:2 A4:1 D5:1 E5:1 F#5:3 | E5:1 D5:1 C#5:2 D5:2 A4:2 | B4:2 A4:1 G4:1 F#4:2 E4:2 | D4:8'},
-    ],
-}
-fsecs = chiptune.write(finale, os.path.join(A, 'music_finale.mp3'))
-print(f"wrote audio/: effects, chimes, footsteps, ambient_room, music_room ({secs:.1f} s), music_finale ({fsecs:.1f} s)")
+# music (Dec 20 2026): the recorded score. Two takes made for this game with ElevenLabs Music from a direction the
+# owner chose on a casting page ("a keeper sea-song, to keep it low key"), raws untouched in audio/music/source/:
+# keeper_song.mp3 (concertina, plucked upright bass, a quiet fiddle, a cello drone; D minor in three) and gale.mp3
+# (the same small band, urgent). Each is cut on its own phrase line into a seamless loop and mastered to one level
+# (advkit.audio: loop_point finds the cut where the take sounds most like its own start, make_loop blends the start
+# with what followed the cut, seam_steps reads the wrap back). The tempos are measured, not the prompt's 76: the
+# song's two-bar figure repeats every 4.5 s (80 BPM in three, 16 bars in the take; bars 14-15 are bars 0-1 again, so
+# the loop is 14 bars), the gale's pulse is 0.8 s (75 BPM, 15 bars with an ending; the loop is its first 12).
+#   audio/music/keeper_song.mp3  the theme: the opening, the keeper's room, the watch room, the lamp room
+#   audio/music/gale.mp3         outside on the gallery, and everywhere once she is in the broken water (schooner_4)
+#   audio/music/lamp_lit.mp3     the finale: the same song's loop turned to start at bar 8, a low held bar and then
+#                                the fiddle's climb, so the tune opens up as the lamp catches and carries on under
+#                                the card; a decibel fuller than the theme
+# The chiptune theme and finale these replace (tools/chiptune.py) are gone; the chimes, stings and beds stay in code.
+from advkit import audio as AU
+MUSIC_LUFS = -23.0
+def recorded_loop(src, dst, bpm, beats, start_beat=0, lufs=MUSIC_LUFS, crossfade=1.0):
+    """`src` cut to a seamless loop of `beats` beats at `bpm` and mastered to `lufs` (stereo); `start_beat` turns the
+    finished loop so it begins that many beats in (the seam then sits inside the file, already blended). Prints the
+    length, the loudness and how the wrap reads; exits on a click or a hole."""
+    import wave, tempfile
+    x, sr = AU._load_stereo(os.path.join(A, 'music', 'source', src))
+    cut = AU.loop_point(x, sr, bpm, beats)
+    loop = AU.make_loop(x, sr, cut, crossfade)
+    if start_beat:
+        # turn it at the quietest 20 ms in the fifth of a second before that beat (the breath before the downbeat's
+        # pluck), so the file's own ends meet in near silence: turned on the attack itself, the MP3's first and last
+        # frames met with a step five times any inside the piece
+        at, k, m = int(round(start_beat * 60 / bpm * sr)), int(0.02 * sr), loop.mean(1)
+        at = min(range(at - int(0.2 * sr), at, k // 4), key=lambda i: float((m[i:i + k] ** 2).sum())) + k // 2
+        loop = np.roll(loop, -at, axis=0)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, 'loop.wav')
+        with wave.open(wav, 'wb') as w:
+            w.setnchannels(2), w.setsampwidth(2), w.setframerate(sr)
+            w.writeframes((np.clip(loop, -1, 1) * 32767).astype('<i2').tobytes())
+        got = AU.master(wav, os.path.join(A, 'music', dst), lufs, channels=2)
+    seams = AU.seam_steps(loop, sr)
+    body = np.abs(np.diff(loop.mean(1))).max()
+    for at, near, wide, step in seams:
+        # a click: a sample step at the wrap larger than any inside the piece; a hole: the 100 ms round the wrap far
+        # under the 4 s round it
+        if step > body or near < wide - 9:
+            sys.exit(f'{dst}: the loop does not wrap cleanly at {at:.2f} s (100 ms {near:.1f} dB, 4 s {wide:.1f} dB, '
+                     f'step {step:.3f} against {body:.3f} inside the piece)')
+    print(f'  audio/music/{dst}: {len(loop) / sr:.2f} s, {got:.1f} LUFS, wrap 100 ms {seams[0][1]:.1f} dB / 4 s '
+          f'{seams[0][2]:.1f} dB, step {seams[0][3]:.3f} (largest inside {body:.3f})')
+    return len(loop) / sr
+os.makedirs(os.path.join(A, 'music'), exist_ok=True)
+secs = recorded_loop('keeper_song.mp3', 'keeper_song.mp3', 80, 42)
+gsecs = recorded_loop('gale.mp3', 'gale.mp3', 75, 36)
+fsecs = recorded_loop('keeper_song.mp3', 'lamp_lit.mp3', 80, 42, start_beat=24, lufs=MUSIC_LUFS + 1)
+for old in ('music_room.mp3', 'music_finale.mp3'):          # the chiptune stand-ins the recordings replace
+    if os.path.exists(os.path.join(A, old)):
+        os.remove(os.path.join(A, old))
+print(f"wrote audio/: effects, chimes, footsteps (wood, iron grating, iron plate), four room beds, and the recorded "
+      f"score in audio/music/: keeper_song ({secs:.1f} s), gale ({gsecs:.1f} s), lamp_lit ({fsecs:.1f} s)")

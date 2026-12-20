@@ -1,0 +1,9 @@
+{
+  "file": "sprites/egret.png",
+  "frame_width": 13,
+  "frame_height": 23,
+  "columns": 8,
+  "rows": 1,
+  "frame_rate": 2,
+  "scale": 2.0
+}

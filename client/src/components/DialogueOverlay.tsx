@@ -22,13 +22,19 @@ interface DialogueOverlayProps {
   pixelArt?: boolean;
   /** co-op driver mode: choices another player suggests (by index), marked in their colour with their name */
   suggested?: { i: number; colour: string; name: string }[];
+  /** A returning conversation's way out (show_dialogue.return): listed last, picked as index `choices.length`; Esc too. */
+  leave?: string;
+  /** The index Esc picks in a returning conversation (its way out); unset: Esc does nothing. */
+  escape?: number;
 }
 
 /**
  * A branching conversation: the prompt, then the choices. Mouse, number keys (1-9) or the arrow keys and
  * Enter choose. The highlighted choice is gold; the rest are a warm off-white.
  */
-export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, portrait, adventureId, pixelArt, suggested }: DialogueOverlayProps) {
+export function DialogueOverlay({ prompt, choices: asked, onSelect, scale = 1, avoid, portrait, adventureId, pixelArt, suggested, leave, escape }: DialogueOverlayProps) {
+  // the way out of a returning conversation is the last item, one past the author's choices
+  const choices: (DialogueChoice & { leave?: boolean })[] = leave ? [...asked, { label: leave, then: [], leave: true }] : asked;
   const [active, setActive] = useState<number | null>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const chosen = useRef(false);
@@ -39,6 +45,7 @@ export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, p
     const pick = (i: number) => { if (chosen.current) return; chosen.current = true; onSelect(i); };
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.key === 'Escape' && escape !== undefined && escape < choices.length) { e.preventDefault(); e.stopPropagation(); pick(escape); return; }
       const n = Number(e.key);
       if (Number.isInteger(n) && n >= 1 && n <= choices.length) {
         e.preventDefault(); e.stopPropagation(); pick(n - 1); return;
@@ -62,7 +69,7 @@ export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, p
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [choices, onSelect]);
+  }, [choices.length, asked, leave, escape, onSelect]);
 
   // Subtitles are 540 x scale x 2.2%; never smaller than a comfortable 15px.
   const font = Math.max(15, Math.round(540 * scale * 0.022));
@@ -83,12 +90,14 @@ export function DialogueOverlay({ prompt, choices, onSelect, scale = 1, avoid, p
                 key={i}
                 ref={(el) => { buttons.current[i] = el; }}
                 data-choice={i}
+                data-choice-leave={choice.leave ? '' : undefined}
                 data-choice-num={choices.length > 1 ? `${i + 1}` : undefined}
                 style={{
                   ...styles.choiceButton,
                   fontSize: `${font}px`,
                   padding: `${Math.round(font * 0.45)}px ${Math.round(font * 0.7)}px`,
                   ...(on ? styles.choiceHover : {}),
+                  ...(choice.leave ? { marginTop: Math.round(font * 0.35), fontStyle: 'italic', opacity: on ? 1 : 0.82 } : {}),
                 }}
                 onMouseEnter={() => setActive(i)}
                 onMouseLeave={() => setActive((a) => (a === i ? null : a))}

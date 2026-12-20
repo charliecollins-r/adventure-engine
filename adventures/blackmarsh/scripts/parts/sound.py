@@ -23,6 +23,43 @@ for vid, wa in FLOORS.items():
         if wa.get("blocked"):
             V[vid]["walk_area"]["blocked"] = wa["blocked"]
 assert all(v["walk_area"]["floor"] for v in V.values() if "walk_area" in v), "a room has no floor in floors.json"
+
+# ── one small creature a room (the panel's round 21: "the rooms are empty of life") ──
+# advkit's creature(): each answers Look, Hand and Talk where Gus stands, and a Hand sends it off the frame (hide=False:
+# its visibility never changes, so the soft-lock search carries nothing for it; its spot is put back as he comes in).
+# Drawn by code (build_idle_life.py); lines unvoiced until the next voice batch.
+CREATURE_ENTER = {}
+def _critter(id, name, desc, at, look, hand, talk, sheet, frames, cols, seq, flee, room, size=(30, 30), fps=2):
+    spr = sp(sheet, *frames, cols, fps, pass_through=False, hit_min=30, **({"sequence": seq} if seq else {}))
+    o, = kit.creature(id, name, desc, at, look, hand, talk, spr, on_enter=CREATURE_ENTER, room=room, flee=flee,
+                      size=size, hide=False)
+    add(o)
+    V[room]["objects"].append(id)
+    return o
+REST = [0] * 14 + [1, 1, 0, 0, 1]   # mostly still, a twitch now and then
+_critter("cell_roach", "Cockroach", "A cockroach on the floor.", (420, 600.0),   # on the open floor under the grille, above the talk box
+         "A cockroach the size of my thumb, out for its evening walk. It has the run of the place. Lucky it.",
+         "I reach for it, and it's under the door like it has a pass. The only thing in here that comes and goes.",
+         "\"Evening.\" It waves an antenna at me. Friendlier than Kroll.",
+         "cell_roach", (8, 4), 2, REST, ([(560, 690), (830, 668), (990, 670)], 1.6, "right"), "cell", size=(24, 16))
+the("cell_roach")["visible_when"] = [EVENING]   # it comes out at dusk
+_critter("yard_crow", "Crow", "A crow on the razor wire.", (701, 346.7),
+         "A crow on the razor wire, picking its feet up one at a time. It sits on that wire like it pays rent.",
+         "I wave an arm. It drops off the wire and flaps away over the marsh. The easy way out.",
+         "\"Caw.\" Not a word back. Even the birds in here know to keep their mouths shut.",
+         "yard_crow", (9, 9), 2, [0] * 10 + [1] * 6 + [0] * 4, ([(780, 260), (900, 150), (1010, 80)], 1.1, "right"), "yard")
+_critter("chase_rat", "Rat", "A rat on the tunnel floor.", (480, 616),
+         "A rat, sleek and wet, sniffing the draft from the left. Rats always know where the water is.",
+         "It's off before my hand moves: left along the wall, toward the cold draft. Toward the river.",
+         "\"Which way's out?\" No answer, but its nose stays pointed at the left-hand gate.",
+         "chase_rat", (14, 6), 2, REST, ([(300, 650), (120, 684), (-60, 692)], 1.3, "left"), "chase")
+_critter("shower_moth", "Moth", "A moth at the fan.", (104, 149.3),
+         "A moth batting at the fan, round and round. That makes two of us in here going nowhere.",
+         "I flap a hand at it. It drifts off over the stall and up into the steam.",
+         "\"Go toward the light, buddy.\" It goes toward the fan instead.",
+         "shower_moth", (40, 30), 12, None, ([(40, 60), (-60, -20)], 1.2, "left"), "showers", size=(40, 40), fps=8)
+for _room, _fx in CREATURE_ENTER.items():
+    V[_room].setdefault("on_enter", []).extend(_fx)
 # The open gate's leaf (sprites/gate_open.png) swings toward us from its hinge at (225, 580) to its free end at (425, 650)
 # and is depth-sorted by its base (y 653), so he is drawn behind it anywhere above that line. Behind the leaf (the
 # arch, where he goes out) that is right; in front of it, between the leaf's foot and y 653, the bars drew over him
@@ -91,6 +128,7 @@ adventure["setting"]["speakers"] = {
               "variants": [{"when": [NIGHT], "portrait": {"image": "portraits/kroll_night.png", "name": "Sgt. Kroll"}}]},
     "Preacher": {"portrait": {"image": "portraits/preacher.png", "name": "Preacher"}},
     "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
+    "Tank": {"portrait": {"image": "portraits/tank.png", "name": "Tank"}},   # his sheet's head and shoulders (build_props.py tank_portrait)
 }
 # his own lines: said to the camera rather than with his back to us (the engine turns him; his mouth never moves)
 adventure["character"]["talk_facing"] = "camera"
@@ -146,8 +184,8 @@ adventure["phases"][0]["on_enter"] = [SEQ(
     BEAT_(_day, wait=0.4))]   # the cough is no longer here: it comes on his first walk back in (BACK_IN, shared.py)
 adventure["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson,"
                                     " Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate,"
-                                    " Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, the death cards by"
-                                    " Robert - Measured Thriller Narrator (Eleven v4, ElevenLabs paid plan).")
+                                    " Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, and the narrator (the"
+                                    " opening, the death cards and the win's last word) by David (Eleven v4, ElevenLabs paid plan).")
 
 # Every conditional hint has a vague first press (H's nudge=, at the hint itself): checked here, nothing patched
 for v in views:
@@ -184,9 +222,11 @@ PEOPLE_FALLBACKS = {
     "preacher_yard": _PREACHER,
     # the pipe is Preacher's phone, but the bowl is a bowl: Gus's own line, whatever the water's doing
     "toilet": {"use_item": ["Drop that down the bowl? This plumbing keeps everything. Including grudges."]},
-    **{o: _TANK for o in ("tank", "tank_stand", "tank_legs")},
+    **{o: _TANK for o in ("tank", "tank_stand", "tank_legs", "tank_stand_legs")},
     **{o: _RUIZ for o in ("ruiz", "ruiz_legs")},
     "chow_guard": _CO,
+    # the glass reaches whoever is at it (Talk, round 20): Gus's own line, whoever that is this hour (unvoiced)
+    "door_window": {"use_item": ["I hold it up to the wired glass. Out on the tier, nobody's buying."]},
     # Preacher's work and his wall
     "chess_set": {"use_item": ["On Preacher's board? He'd call it cheating. He'd be right."]},
     "left_wall": {"use_item": ["I tap the wall with it. Preacher taps back. Neither of us knows what it means."]},
@@ -213,11 +253,13 @@ adventure["metadata"]["lint"]["pose_fit"] = {
 # Validator warnings known and accepted, by class and count, each with its reason (tools/lint/accept.mjs): `make.py
 # check --strict` fails on any other class, on a count that rose, and on an entry no warning matches any more
 adventure["metadata"]["lint"]["accept"] = {
-    "portraits": {"count": 1, "why": "owner ask: Tank's portrait"},
-    "item-coverage": {"count": 11, "why": "the door window counts as a person since Talk on it reaches whoever is at the glass (round 20); every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"},
+    "sprite-not-lit-like-its-room": {"count": 6, "why": "Gus lying on the bunk (gus_lie_back, gus_lie_side, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"},
     "choice-voice": {"count": 2, "why": "'Sleep till chow.' on the bunk and the blanket is a deed, not words: he lies down (a narrated line), sleeps, and Dunleavy wakes him for the first chow (forced_chow)"},
     "locale": {"count": 5, "why": "voiced lines that say 'aluminium', 'jewellery' and 'maths' the British way: respelling them would not match the take (owner's voice batch 6)"},
+    "end-card": {"count": 3, "why": "two voiced death cards say a word three times (tools/lint/end-cards.mjs, Dec 20 2026): 'Extended Stay' repeats 'thought' as its refrain and 'Food Fight' names the cornbread and Tank three times each; rewording them loses the narrator's takes, so they wait for the next voice batch"},
 }
+# the day faces at the door window are read at two sheet pixels a game pixel (art.py face_sp, round 21)
+adventure["metadata"]["lint"]["fine_sprites"] = {f"sprites/{f}.png": 2 for f in FINE_FACES}
 # one spelling: American, the setting's (tools/lint/locale.mjs)
 adventure["metadata"]["lint"]["locale"] = "en-US"
 adventure["metadata"]["lint"]["covered_hotspot"] = {"chase_hole": "pitch dark: the whole room answers as chase_dark until the penlight is on; the hole is clicked in the lit chase"}

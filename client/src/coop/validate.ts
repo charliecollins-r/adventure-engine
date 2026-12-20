@@ -32,7 +32,13 @@ export function validateCmd(engine: AdventureEngine, cmd: Cmd, opts: { dark?: bo
     case 'walk': return !!engine.getWalkArea();
     case 'combine': { const h = held(); return h.has(cmd.a) && h.has(cmd.b); }
     case 'examine': return held().has(cmd.item);
-    case 'choose': { const d = engine.getDialogue(); return !!d && cmd.i < d.choices.length && (cmd.q === undefined || cmd.q === dialogueKey(engine)); }
+    case 'choose': {
+      // a returning conversation (show_dialogue.return) the player answered as it came back on their screen, before
+      // this one got to rest: it comes back here now, so the answer means the same
+      if (!engine.getDialogue() && engine.hasDialogueReturn()) engine.reopenDialogue();
+      const d = engine.getDialogue();
+      return !!d && cmd.i < d.choices.length + (d.leave ? 1 : 0) && (cmd.q === undefined || cmd.q === dialogueKey(engine));
+    }
     case 'wkey': {
       const w = engine.getActiveWidget();
       if (!w) return false;

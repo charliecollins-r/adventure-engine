@@ -8,12 +8,14 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { talkSignal, isSpoken, startMouth, tapLevel, flapLevel } from '../talkSignal';
 import { mouthShape, MOUTH_COLOR } from './Mouth';
 import { trackAudioContext } from '../audioBus';
-import type { IntroScene, IntroLine, IntroEffect, IntroSound, LightSource } from '../engine/types';
+import type { IntroScene, IntroLine, IntroEffect, IntroEmitter, IntroSound, LightSource } from '../engine/types';
+import { ParticleSystem, resolveEmitter, hashSeed } from '../engine/particles';
+import { drawPainted, drawPixel } from './ParticleCanvas';
 import { resolveAsset } from '../engine/assetResolver';
 import type { AdventureEngine } from '../engine/AdventureEngine';
 import { CutsceneFeedEl } from './CctvFeed';
 import { pickSize } from '../engine/sizes';
-import { cameraAt, coverCamera, spriteAt, lineSeconds, hash01, cueSeconds, dissolveAlpha, type CueTimes } from '../engine/introTimeline';
+import { cameraAt, coverCamera, spriteAt, lineSeconds, hash01, cueSeconds, dissolveAlpha, sceneLoopVolume, LOOP_VOLUME, MUSIC_VOLUME, SOUND_VOLUME, type CueTimes } from '../engine/introTimeline';
 
 interface Props {
   scenes: IntroScene[];
@@ -23,6 +25,9 @@ interface Props {
   onComplete: () => void;
   /** Escape or "skip intro" (default: onComplete). */
   onSkip?: () => void;
+  /** At the end, the music still playing is handed to the game (which fades it into the first room's music) instead
+   *  of being cut: the element, its file, already at the volume it was heard at. Without it, it fades out. */
+  onMusicHandoff?: (audio: HTMLAudioElement, file: string) => void;
   /** The skip button's label. Default "skip intro ›". */
   skipLabel?: string;
   /** Co-op: it plays through on its own on every screen; no skip button, and clicks and keys don't move it on. */
@@ -49,11 +54,8 @@ const FADE_S = 0.7;
 export const DISSOLVE_S = 1.6;
 /** The title card: a slow fade up out of black, a hold, a fade down. */
 const TITLE_MS = 5000;
-/** Default music volume (scene.music_volume overrides). Music and loops are ducked to DUCK while a voice speaks. */
-const MUSIC_VOLUME = 0.5;
-const LOOP_VOLUME = 0.7;
-const SOUND_VOLUME = 0.9;
-/** While a voice speaks: music drops to MUSIC_DUCK, loops to LOOP_DUCK (gently, so beds don't pump between lines). */
+/** Default gains are introTimeline's SOUND_VOLUME, LOOP_VOLUME (scene.loop_volume overrides) and MUSIC_VOLUME (scene.music_volume).
+ *  While a voice speaks: music drops to MUSIC_DUCK, loops to LOOP_DUCK (gently, so beds don't pump between lines). */
 const MUSIC_DUCK = 0.4;
 const LOOP_DUCK = 0.7;
 const VOICE_VOLUME = 1.0;
@@ -73,7 +75,7 @@ function ramp(t: Track, to: number, ms: number, stop = false) {
 
 type Phase = 'title' | 'scene' | 'out' | 'in' | 'done';
 
-export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip, skipLabel, locked, embedded, cursor, onCycleVerb, engine, pixelArt }: Props) {
+export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip, onMusicHandoff, skipLabel, locked, embedded, cursor, onCycleVerb, engine, pixelArt }: Props) {
   /** Canvas pixels per game pixel in a pixel-art game (0: a painted game, drawn smooth). */
   const grid = pixelArt?.width ? W / pixelArt.width : 0;
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -95,7 +97,8 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
   /** 0 = no voice, 1 = a voice is speaking; eased every frame and mapped to MUSIC_DUCK / LOOP_DUCK. */
   const duck = useRef(0);
   const cues = useRef<CueTimes>({ lines: [], end: null });
-  const playedSounds = useRef(new Set<number>());
+  // keyed by scene and sound: a draw frame still on the last scene after begin() must not replay its sounds
+  const playedSounds = useRef(new Set<string>());
   const audioCtx = useRef<AudioContext | null>(null);
   const timers = useRef<number[]>([]);
   const lineDone = useRef(false);
@@ -145,12 +148,13 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
     stopVoice();
     for (const t of sceneTracks.current) ramp(t, 0, 500, true);
     sceneTracks.current = [];
-    if (music.current) { ramp(music.current, 0, 600, true); music.current = null; }
+    if (music.current && onMusicHandoff) { onMusicHandoff(music.current.audio, music.current.file); music.current = null; }
+    else if (music.current) { ramp(music.current, 0, 600, true); music.current = null; }
     setPhase('done');
     if (cut && !skipped.current) { onComplete(); return; }
     fade.current = { color: '0,0,0', alpha: fade.current.alpha, from: fade.current.alpha, to: 1, start: performance.now(), seconds: 0.6 };
     window.setTimeout(skipped.current && onSkip ? onSkip : onComplete, 650);
-  }, [onComplete, onSkip]);
+  }, [onComplete, onSkip, onMusicHandoff]);
   const skip = useCallback(() => { skipped.current = true; finish(); }, [finish]);
 
   // Title card, then the first scene.
@@ -168,7 +172,7 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
   const playVoice = (line: IntroLine, onEnd: () => void): Promise<number | null> => new Promise((resolve) => {
     if (!line.voice) { resolve(null); return; }
     const a = new Audio(url(line.voice));
-    a.volume = VOICE_VOLUME;
+    a.volume = typeof line.volume === 'number' ? Math.max(0, Math.min(1, line.volume)) : VOICE_VOLUME;
     voice.current = a;
     let settled = false;
     const done = (v: number | null) => { if (!settled) { settled = true; resolve(v); } };
@@ -266,7 +270,8 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
       const scene = scenes[si];
       sceneStart.current = performance.now();
       cues.current = { lines: [], end: null };
-      playedSounds.current = new Set();
+      // forget only this scene's sounds: the last scene's stay played, so a draw frame still on it can't replay them
+      playedSounds.current.forEach((k) => { if (k.startsWith(`${si}:`)) playedSounds.current.delete(k); });
       setSceneIndex(si);
       setLineIndex(-1);
       setLineVisible(false);
@@ -285,11 +290,11 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
       const keep = scene.loop;
       const carried: Track[] = [];
       for (const t of sceneTracks.current) {
-        if (keep && t.file === keep && t.audio.loop) carried.push(t);
+        if (keep && t.file === keep && t.audio.loop) { t.base = sceneLoopVolume(scene); carried.push(t); }
         else ramp(t, 0, 700, true);
       }
       sceneTracks.current = carried;
-      if (scene.loop && !carried.length) playTrack({ file: scene.loop, loop: true, volume: LOOP_VOLUME });
+      if (scene.loop && !carried.length) playTrack({ file: scene.loop, loop: true, volume: sceneLoopVolume(scene) });
       if (scene.sound) playTrack({ file: scene.sound, volume: SOUND_VOLUME });
       const color = transition === 'flash' ? '255,255,255' : '0,0,0';
       // a flash decays fast at first (ease-out), so the white never sits as a flat grey over a dark scene
@@ -364,9 +369,10 @@ export function IntroCinematic({ scenes, adventureId, title, onComplete, onSkip,
         sceneTracks.current.forEach((tr) => mix(tr, LOOP_DUCK));
         // cue-placed sounds
         if (scene && phase === 'scene') (scene.sounds ?? []).forEach((snd, i) => {
-          if (playedSounds.current.has(i)) return;
+          const key = `${sceneIndex}:${i}`;
+          if (playedSounds.current.has(key)) return;
           const at = cueSeconds(snd.cue, cues.current);
-          if (at != null && t >= at + (snd.delay ?? 0)) { playedSounds.current.add(i); playTrack(snd); }
+          if (at != null && t >= at + (snd.delay ?? 0)) { playedSounds.current.add(key); playTrack(snd); }
         });
         if (scene && phase !== 'title') drawScene(ctx, scene, t, images.current, cues.current, grid);
         const gh = ghost.current;
@@ -471,6 +477,7 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
   }
 
   (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if ((e.type === 'shade' || e.type === 'stars_out') && et != null) drawEffect(ctx, e, et, k, grid); });  // behind the sprites
+  (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if (isEmitter(e) && et != null) drawEmitter(ctx, e, et, k, grid, 'back'); });
 
   // where every sprite is this frame (ropes attach to them)
   const states = (scene.sprites ?? []).map((sp) => {
@@ -551,7 +558,12 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
   }
 
   for (const light of scene.ambient_lighting?.lights ?? []) drawLight(ctx, light, t);
-  (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if (et != null && e.type !== 'shade' && e.type !== 'stars_out' && e.type !== 'backdrop' && e.type !== 'shake' && e.type !== 'rope') drawEffect(ctx, e, et, k, grid); });
+  (scene.effects ?? []).forEach((e, k) => {
+    const et = since(e.cue);
+    if (et == null) return;
+    if (isEmitter(e)) drawEmitter(ctx, e, et, k, grid, 'front');
+    else if (e.type !== 'shade' && e.type !== 'stars_out' && e.type !== 'backdrop' && e.type !== 'shake' && e.type !== 'rope') drawEffect(ctx, e, et, k, grid);
+  });
 }
 
 function drawLight(ctx: CanvasRenderingContext2D, light: LightSource, t: number) {
@@ -569,16 +581,56 @@ function drawLight(ctx: CanvasRenderingContext2D, light: LightSource, t: number)
   ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 }
 
-/** An intro particles effect's ramp-in at `local` seconds after its delay: `fade` (0..1, from `fade_in`) and when
- *  particle n is born (`grow`: spread evenly over the grow seconds; null while unborn; without grow, all at once). */
-export function particleRamp(e: { count: number; fade_in?: number; grow?: number }, local: number): { fade: number; born: (n: number) => number | null } {
-  const fade = e.fade_in && e.fade_in > 0 ? Math.max(0, Math.min(1, local / e.fade_in)) : 1;
+/** An intro particles effect's ramp at `local` seconds after its delay (`t`: seconds into the scene, or after its cue):
+ *  `fade` (0..1: up from `fade_in`, down to 0 at `until` over the `fade_out` seconds before it) and when particle n
+ *  is born (`grow`: spread evenly over the grow seconds; null while unborn; without grow, all at once). */
+export function particleRamp(e: { count: number; fade_in?: number; grow?: number; until?: number; fade_out?: number },
+  local: number, t = local): { fade: number; born: (n: number) => number | null } {
+  let fade = e.fade_in && e.fade_in > 0 ? Math.max(0, Math.min(1, local / e.fade_in)) : 1;
+  if (e.until != null) {
+    const left = e.until - t;
+    fade *= e.fade_out && e.fade_out > 0 ? Math.max(0, Math.min(1, left / e.fade_out)) : left > 0 ? 1 : 0;
+  }
   const grow = e.grow && e.grow > 0 ? e.grow : 0;
   return { fade, born: (n) => {
     if (!grow) return -Infinity;
     const at = (n / Math.max(1, e.count)) * grow;
     return local >= at ? at : null;
   } };
+}
+
+/** An intro particles effect written as a room emitter (`kind`, IntroEmitter). */
+export const isEmitter = (e: IntroEffect): e is IntroEmitter => e.type === 'particles' && typeof (e as IntroEmitter).kind === 'string';
+
+/** Each emitter effect's particle system, stepped to the scene's clock: built on first draw, rebuilt if the clock goes
+ *  back (a replay), stepped in slices of at most 1/15 s so a dropped frame doesn't clump the particles. */
+const emitterRuns = new WeakMap<IntroEmitter, { sys: ParticleSystem; at: number }>();
+
+export function emitterParticles(e: IntroEmitter, local: number, k: number, layer: 'back' | 'front') {
+  let run = emitterRuns.get(e);
+  if (!run || local < run.at) {
+    const { type: _t, delay: _d, cue: _c, when: _w, anchor: _a, ...rest } = e;
+    const resolved = resolveEmitter(rest, (hashSeed('intro') + Math.imul(k + 1, 0x9e3779b1)) >>> 0);
+    run = { sys: new ParticleSystem([resolved]), at: 0 };
+    emitterRuns.set(e, run);
+  }
+  while (run.at < local) {
+    const dt = Math.min(1 / 15, local - run.at);
+    run.sys.step(dt, [true]);
+    run.at += dt;
+  }
+  return run.sys.particles(layer);
+}
+
+function drawEmitter(ctx: CanvasRenderingContext2D, e: IntroEmitter, t: number, k: number, grid: number, layer: 'back' | 'front') {
+  if ((e.layer === 'front' ? 'front' : 'back') !== layer) return;
+  const local = t - (e.delay ?? 0);
+  if (local < 0) return;
+  const ps = emitterParticles(e, local, k, layer);
+  ctx.save();
+  if (grid) { ctx.scale(grid, grid); drawPixel(ctx, ps, W / grid / 960); }
+  else { ctx.scale(W / 1920, H / 1080); drawPainted(ctx, ps); }
+  ctx.restore();
 }
 
 function drawEffect(ctx: CanvasRenderingContext2D, e: IntroEffect, t: number, k: number, grid = 0) {
@@ -619,12 +671,12 @@ function drawEffect(ctx: CanvasRenderingContext2D, e: IntroEffect, t: number, k:
     }
     return;
   }
-  if (e.type === 'particles') {
+  if (e.type === 'particles' && !isEmitter(e)) {
     const [x, y, w, h] = e.area;
     const [r, g, b] = e.color;
     const size = (e.size ?? 3) * SX;
     const speed = e.speed ?? 30;
-    const ramp = particleRamp(e, local);
+    const ramp = particleRamp(e, local, t);
     if (ramp.fade <= 0) return;
     for (let n = 0; n < e.count; n++) {
       const rx = hash01(k, n, 1), ry = hash01(k, n, 2), rs = hash01(k, n, 3);
@@ -742,9 +794,10 @@ const styles: Record<string, CSSProperties> = {
     border: '1px solid rgba(159,227,214,0.6)', borderRadius: '3px', marginBottom: '4px', opacity: 0.8,
   },
   skip: {
-    position: 'fixed', right: '16px', bottom: '14px', background: 'rgba(0,0,0,0.4)', border: '1px solid #3a3020',
-    color: '#8a7a5a', fontFamily: 'monospace', fontSize: '12px', letterSpacing: '1px', padding: '6px 12px',
-    borderRadius: '4px', cursor: 'pointer', zIndex: 2001,
+    // the menu's gold on dark glass: readable over any painting
+    position: 'fixed', right: '16px', bottom: '14px', background: 'rgba(12,10,8,0.62)', border: '1px solid rgba(232,200,120,0.55)',
+    color: '#f0d58a', fontFamily: 'monospace', fontSize: '13px', letterSpacing: '1px', padding: '7px 14px',
+    borderRadius: '6px', cursor: 'pointer', zIndex: 2001, backdropFilter: 'blur(6px)', textShadow: '0 1px 2px #000',
   },
 };
 

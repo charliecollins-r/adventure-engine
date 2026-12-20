@@ -1,0 +1,13 @@
+{
+  "file": "sprites/nell_wave.png",
+  "frame_width": 51,
+  "frame_height": 92,
+  "columns": 9,
+  "rows": 1,
+  "frame_rate": 6,
+  "scale": 2.0,
+  "loop": false,
+  "directions": [
+    "right"
+  ]
+}

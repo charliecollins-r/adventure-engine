@@ -1,19 +1,5 @@
 {
  "title": "The Light at Halfmoon Ledge: what's left for the owner",
- "intro": "Nothing is waiting on the owner: every picture in this game was made by the agent through the Gemini API (scripts/prompts/, the raw pictures and their imagegen-log.jsonl beside them; redrawn at 480x270 on Dec 17 2026, with the watch room, the lamp room and the gallery added up the stair), and the lines that carry the game (the opening, the key, the cat and the win) were recorded by the agent through ElevenLabs. The one step left is optional: the rest of Amos's lines, read on screen today to keep the voice budget near 500 credits. Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).",
- "steps": [
-  {
-   "id": "other_lines",
-   "kind": "unvoiced",
-   "title": "Optional: Amos's other lines",
-   "why": "Only the opening, the key, the cat and the win are voiced (a budget of about 500 credits); every other line is read on screen. Voicing them would make the whole tower speak.",
-   "speaker": "hero",
-   "voice": "Amos Pell, an old Maine lighthouse keeper in his sixties: gravelly, dry, unhurried, a Down East drawl, wry under pressure (the voice of the recorded lines, scripts/voice_takes.json)",
-   "model": "Eleven v4",
-   "adventure": "adventure.json",
-   "default_cue": "dry, unhurried",
-   "batch": "hero_v2",
-   "result": "Drop the takes into this chat; the agent installs them (scripts/voice_takes.json, make.py audio adventure)."
-  }
- ]
+ "intro": "Nothing is waiting on the owner: every picture in this game was made by the agent through the Gemini API (scripts/prompts/, the raw pictures and their imagegen-log.jsonl beside them; redrawn at 480x270 on Dec 17 2026, with the watch room, the lamp room and the gallery added up the stair), and every line Amos and the narrator say was recorded by the agent through ElevenLabs (Amos recast on Dec 20 2026 as \"Grampa Werthers - Old & Cranky\", scripts/voice_takes.json). Its music is recorded too (two pieces made with ElevenLabs Music from the direction the owner chose, cut into loops by scripts/make_audio.py). Three answers to two items tried together are still captions; `python3 scripts/build_adventure.py --takes-wanted` lists them with the other lines a voice batch would add (about 320 credits), none of them needed. Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).",
+ "steps": []
 }

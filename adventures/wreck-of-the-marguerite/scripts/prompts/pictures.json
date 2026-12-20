@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.417,
- "count": 39,
+ "total_usd_est": 3.193,
+ "count": 51,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -394,7 +394,7 @@
   },
   {
    "at": "2026-12-17T01:56:36Z",
-   "out": "backgrounds/raw/backgrounds/raw/win.png",
+   "out": "backgrounds/raw/win.png",
    "prompt": "scripts/prompts/win.txt",
    "refs": [
     "backgrounds/raw/launch.png"
@@ -406,7 +406,7 @@
   },
   {
    "at": "2026-12-17T19:12:49Z",
-   "out": "backgrounds/raw/backgrounds/raw/death_grouper.png",
+   "out": "backgrounds/raw/death_grouper.png",
    "prompt": "scripts/prompts/death_grouper.txt",
    "refs": [
     "backgrounds/raw/ballroom.png",
@@ -419,7 +419,7 @@
   },
   {
    "at": "2026-12-18T03:18:02Z",
-   "out": "sprites/raw/sprites/raw/ida_model2.png",
+   "out": "sprites/raw/ida_model2.png",
    "prompt": "scripts/prompts/ida_model2.txt",
    "refs": [
     "backgrounds/raw/bow.png",
@@ -432,7 +432,7 @@
   },
   {
    "at": "2026-12-18T03:21:21Z",
-   "out": "sprites/raw/sprites/raw/ida_sheet2.png",
+   "out": "sprites/raw/ida_sheet2.png",
    "prompt": "scripts/prompts/ida_sheet2.txt",
    "refs": [
     "backgrounds/raw/bow.png",
@@ -446,7 +446,7 @@
   },
   {
    "at": "2026-12-18T03:23:14Z",
-   "out": "sprites/raw/sprites/raw/ida_sheet3.png",
+   "out": "sprites/raw/ida_sheet3.png",
    "prompt": "scripts/prompts/ida_sheet3.txt",
    "refs": [
     "backgrounds/raw/bow.png",
@@ -460,7 +460,7 @@
   },
   {
    "at": "2026-12-18T03:24:05Z",
-   "out": "sprites/raw/sprites/raw/poses_people2.png",
+   "out": "sprites/raw/poses_people2.png",
    "prompt": "scripts/prompts/poses_people2.txt",
    "refs": [
     "backgrounds/raw/bow.png",
@@ -475,7 +475,7 @@
   },
   {
    "at": "2026-12-18T03:24:46Z",
-   "out": "sprites/raw/sprites/raw/poses_people3.png",
+   "out": "sprites/raw/poses_people3.png",
    "prompt": "scripts/prompts/poses_people3.txt",
    "refs": [
     "backgrounds/raw/bow.png",
@@ -487,6 +487,164 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "poses_people3"
+  },
+  {
+   "at": "2026-12-19T16:42:44Z",
+   "out": "backgrounds/edit_raw/staircase_porthole.png",
+   "prompt": "scripts/prompts/edit_staircase_porthole.txt",
+   "refs": [
+    "backgrounds/raw/staircase.png",
+    "backgrounds/edit_masks/staircase_porthole.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)"
+  },
+  {
+   "at": "2026-12-19T16:43:30Z",
+   "out": "backgrounds/edit_raw/staircase_porthole.png",
+   "prompt": "scripts/prompts/edit_staircase_porthole.txt",
+   "refs": [
+    "backgrounds/raw/staircase.png",
+    "backgrounds/edit_masks/staircase_porthole.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)"
+  },
+  {
+   "at": "2026-12-19T16:49:43Z",
+   "out": "sprites/raw/sea_life2.png",
+   "prompt": "scripts/prompts/sea_life2.txt",
+   "refs": [
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-2.5-flash-image",
+   "aspect": "4:3",
+   "usd_est": 0.039,
+   "use": "the reef's second cast: moray, scorpionfish, angelfish, parrotfish, barracuda, jack, lobster, jellyfish, octopus (build_sea_life.py)"
+  },
+  {
+   "at": "2026-12-19T19:33:14Z",
+   "out": "backgrounds/edit_raw/staircase_porthole.png",
+   "prompt": "scripts/prompts/edit_staircase_porthole.txt",
+   "refs": [
+    "backgrounds/raw/staircase.png",
+    "backgrounds/edit_masks/staircase_porthole.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)"
+  },
+  {
+   "at": "2026-12-19T20:18:26Z",
+   "out": "backgrounds/edit_raw/boiler_ledge.png",
+   "prompt": "scripts/prompts/edit_boiler_ledge.txt",
+   "refs": [
+    "backgrounds/raw/boiler.png",
+    "backgrounds/edit_masks/boiler_ledge.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the boiler room's one way up: an iron ladder between the boilers through the silver to a catwalk ledge with a handrail in the trapped air (merged in game pixels by build_rooms.py)"
+  },
+  {
+   "at": "2026-12-19T20:52:41Z",
+   "out": "sprites/raw/ida_deaths.png",
+   "prompt": "scripts/prompts/ida_deaths.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_deaths.png",
+    "sprites/raw/poses_people3.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Ida's death sheet: twelve one-off poses (clutching the cut hose, fouled in the net, blown back, the moray's recoil, the falling rail, the grouper's yank, the scorpionfish sting, the last gasp, up like a cork, hauled up) cut into her die_* sets by build_sprites.py"
+  },
+  {
+   "at": "2026-12-20T01:45:58Z",
+   "out": "sprites/raw/finale_people.png",
+   "prompt": "scripts/prompts/finale_people.txt",
+   "refs": [
+    "backgrounds/raw/launch.png",
+    "sprites/raw/poses_people3.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "finale_people"
+  },
+  {
+   "at": "2026-12-20T03:06:18Z",
+   "out": "sprites/raw/ida_float.png",
+   "prompt": "scripts/prompts/ida_float.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_float.png",
+    "sprites/raw/ida_sheet3.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Ida afloat, side-on (Dec 20 2026: floating is always the prone swim): the tip forward from upright to the glide (two frames, the lift and the settle), and prone the hands to the hose coupling (the leak clamp), fouled in the net and yanked ahead (her deaths afloat), read by build_sprites.py"
+  },
+  {
+   "at": "2026-12-20T05:55:41Z",
+   "out": "sprites/raw/tenants.png",
+   "prompt": "scripts/prompts/tenants.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/sea_life2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "round 7: the interiors' tenants on one sheet (a hermit crab in a teacup, a cuttlefish, a red crab, a conger eel, a seahorse, a puffer, each with its reaction) and the two keepsakes (Anton's brass button, Sully's cap badge), cut by build_tenants.py; the lobster and turtle are the reef sheets' own (the octopus is drawn in code since round 8)"
+  },
+  {
+   "at": "2026-12-20T05:56:36Z",
+   "out": "backgrounds/raw/stokehold.png",
+   "prompt": "scripts/prompts/stokehold.txt",
+   "refs": [
+    "backgrounds/raw/boiler.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "round 7: the scenic stokehold behind the boiler room (bunkers, furnace doors, shovels, the speaking tube), drawn with the boiler room attached"
+  },
+  {
+   "at": "2026-12-20T10:00:57Z",
+   "out": "backgrounds/edit_raw/stokehold_own.png",
+   "prompt": "scripts/prompts/edit_stokehold_own.txt",
+   "refs": [
+    "backgrounds/raw/stokehold.png",
+    "backgrounds/edit_masks/stokehold_own.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit, round 8: the stokehold made its own room: the boiler room's porthole repainted as a square bulkhead doorway with its door open, the grating as a coal chute down to the bunkers (merged in game pixels by build_rooms.py; first try)"
+  },
+  {
+   "at": "2026-12-20T14:19:16Z",
+   "out": "sprites/raw/ida_strike.png",
+   "prompt": "scripts/prompts/ida_strike.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_strike.png",
+    "sprites/raw/ida_sheet3.png",
+    "sprites/raw/poses_people3.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "round 9: Ida side-on with the hammer (raised behind her helmet, half-way, the blow straight out), laid out by layout_guide.py strike and read by build_sprites.py into her strike_up/mid/hit sets: the climax's answer struck in Morse on the stern's plating"
   }
  ]
 }

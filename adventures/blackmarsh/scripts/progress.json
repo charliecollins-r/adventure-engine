@@ -45,7 +45,7 @@
   {
    "name": "Owner: pictures",
    "state": "blocked",
-   "note": "establishing shot, marsh on the grid, lamp pool, Tank portrait"
+   "note": "establishing shot, lamp pool (the marsh, the chow hall, the yard and Tank redrawn by the agent, Dec 19)"
   },
   {
    "name": "Owner: music",
@@ -60,16 +60,15 @@
  ],
  "issues": [
   "Proof re-running after engine and tool changes (0 of 6 segments current until it ends)",
-  "The end marsh is on a coarser pixel grid than the rooms (check-pixel-art)",
   "Hints are second person and silent: the owner picks a voice",
   "Film Director 7.6: no establishing shot of the prison before the cell"
  ],
  "spend": {
-  "gemini_usd": null,
-  "gemini_calls": null,
+  "gemini_usd": 0.843,
+  "gemini_calls": 5,
   "voice_credits": 14240
  },
- "spend_note": "Pictures by the owner in the Gemini app; voices on record: batch 4 13,555, batch 5 342, the win card 343 (batches 1-3 not logged).",
+ "spend_note": "Pictures by the owner in the Gemini app until Dec 19 2026, then thirteen agent calls through the Gemini API ($0.843, scripts/prompts/pictures.json); voices on record: batch 4 13,555, batch 5 342, the win card 343 (batches 1-3 not logged).",
  "voice_rate": {
   "likely": 0.65,
   "cautious": 2.2,
@@ -84,9 +83,9 @@
  ],
  "other_cost": [
   {
-   "item": "Pictures: establishing shot, marsh on the grid, lamp pool edit, dither clean-up, Tank portrait",
-   "count": 5,
-   "usd": 0.33,
+   "item": "Pictures: establishing shot, lamp pool edit, dither clean-up",
+   "count": 3,
+   "usd": 0.2,
    "note": "about $0.065 a Gemini call (range $0.04-0.13)"
   },
   {
@@ -110,5 +109,6 @@
   "proof": "re-running: make.py prove, started Dec 17 19:41 UTC",
   "route-check": "wins in 162 steps, 34 points; 13 chow-day variants reach the chow hall (Dec 17)",
   "floors": "7 rooms: whole-figure ghosts on the floor; stands beside what he uses (Dec 17)"
- }
+ },
+  "to_nine": {"text": "Agent: keep Gus out of the gate's swing and open the padlock, stage the first chow's arrival, Kroll's torch and Preacher's goodbye. Owner: the 14 chow lines, a main theme.", "gemini_usd": 0.2}
 }

@@ -1,6 +1,6 @@
 # As Big as It Looks: design
 
-A four-screen pixel-art adventure (20-30 minutes) about perspective, a wry fairy tale for grown-up adventure players
+A four-screen pixel-art adventure (10-20 minutes on a first play) about perspective, a wry fairy tale for grown-up adventure players
 (King's Quest V's tone and danger, never its cruelty). In the valley of
 Further you are exactly as big as you look: walk away down the lane and you shrink, come back toward us and you
 grow. Dot, the valley's new postwoman, has one letter to deliver on her first morning, and every puzzle is about her

@@ -64,6 +64,7 @@ import { unusedAssets } from './adventure-files.mjs';
 import { lint } from './lint/index.mjs';
 import * as passwordLint from './lint/passwords.mjs';
 import * as reworded from './lint/reworded.mjs';
+import * as comings from './lint/comings.mjs';
 import { checklist as showcaseChecklist, format as formatChecklist } from './lint/showcase-checklist.mjs';
 import { facts as pictureFacts, writeSheet as writePictureFacts } from './lint/picture-facts.mjs';
 import * as accept from './lint/accept.mjs';
@@ -477,6 +478,12 @@ for (const o of s.objects) {
     checkTalkOverlay(o.sprite.talk_overlay, o.sprite, `object ${o.id} sprite`);
     if (x < 0 || x > 960 || y < 0 || y > 720) warnings.push(`object ${o.id}: sprite anchor (${x},${y}) outside 960x720`);
   } else if (x < 0 || y < 0 || x + w > 960 || y + h > 720) warnings.push(`object ${o.id}: hotspot (${x},${y}) ${w}x${h} exceeds 960x720`);
+  // object.enter / object.leave: a creature coming in and going off (presentation only; tools/lint/comings.mjs)
+  if (o.enter !== undefined || o.leave !== undefined) {
+    const c = comings.checkObject(o, (sp, ctx) => { asset(sp.file, ctx); checkSheet(sp, ctx); });
+    errors.push(...c.errors); warnings.push(...c.warnings);
+    if (Array.isArray(o.enter?.when)) conds(o.enter.when, `object ${o.id} enter when`);
+  }
   // a hiding pose's way out (exit_steps): sprite objects in the pose's rooms, each with its seconds and an optional sound
   (o.exit_steps || []).forEach((st, i) => {
     const ctx = `object ${o.id} exit_steps #${i + 1}`;
@@ -724,10 +731,13 @@ function deepTypes(es, out = []) {   // effect types anywhere inside a list (bra
           for (const [k, v] of Object.entries(x)) if (k !== 'epilogue') walk(v, c);
           return;
         }
-        const viaParts = !x.voice && (x.epilogue || []).some((p) => p && p.voice);
-        if (!viaParts) line(x.reason, x.voice, c, true, (x.epilogue || []).map((p) => `${x.reason} ${p.text}`));
+        // a narrator's closing part is its own take, said last (the engine's `closing`): read alone
+        for (const p of x.epilogue || []) if (p && p.narrator) line(p.text, p.voice, `${c} narrator's closing line`);
+        const parts = (x.epilogue || []).filter((p) => p && !p.narrator);
+        const viaParts = !x.voice && parts.some((p) => p.voice);
+        if (!viaParts) line(x.reason, x.voice, c, true, parts.map((p) => `${x.reason} ${p.text}`));
         // a part's own voice reads the reason with that part (the card's voice when the game_over has none)
-        for (const p of x.epilogue || []) if (p && p.voice) line(`${x.reason} ${p.text}`, p.voice, `${c} epilogue`, true);
+        for (const p of parts) if (p.voice) line(`${x.reason} ${p.text}`, p.voice, `${c} epilogue`, true);
         // the card's own voice reads a part that shows only sometimes: on the other cards it says words that aren't
         // there (Blackmarsh's win take said "Preacher won" to a player who called him Abel)
         if (x.voice && byClip.has(x.voice)) for (const p of x.epilogue || []) {
@@ -979,7 +989,9 @@ if (walkViews.length || s.views.some((v) => v.walk_area)) {
     eng.navigateToView(v.id);
     for (const id of v.objects) {
       const o = s.objects.find((x) => x.id === id); if (!o) continue;
-      if (o.walk_to && !W.isOnFloor(wa, o.walk_to)) errors.push(`object ${id}: walk_to (${o.walk_to.x}, ${o.walk_to.y}) is not on the floor of ${v.id}`);
+      // a spot used from a floor variant (a ledge up a ladder, the boots' floor) is on that floor
+      const onVariant = (q) => (v.walk_area_variants || []).some((vr) => vr && vr.walk_area && W.isOnFloor(vr.walk_area, q));
+      if (o.walk_to && !W.isOnFloor(wa, o.walk_to) && !onVariant(o.walk_to)) errors.push(`object ${id}: walk_to (${o.walk_to.x}, ${o.walk_to.y}) is not on the floor of ${v.id}`);
       const ap = eng.getApproach(id); if (!ap) continue;
       const path = W.findPath(wa, start, ap); const end = path[path.length - 1];
       if (Math.hypot(end.x - ap.x, end.y - ap.y) > 0.5) warnings.push(`object ${id}: its stand point (${Math.round(ap.x)}, ${Math.round(ap.y)}) can't be reached from the start spot in ${v.id}`);

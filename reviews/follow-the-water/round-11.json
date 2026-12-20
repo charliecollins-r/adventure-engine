@@ -1,0 +1,634 @@
+{
+  "adventure": "follow-the-water",
+  "title": "Follow the Water",
+  "date": "2026-12-20",
+  "commit": "71af4d2",
+  "round": 11,
+  "status": "red",
+  "bar": "green = all eleven personas ready and every score 9 or more; first look for the owner at an average of 8.0",
+  "reviewers": "one reviewer playing the eleven personas in turn on round 10's fixes: play.cjs (89 steps, won, 22 of 22, 0 errors), play.cjs --mouse (same), tour.cjs (61 stops, 0 page errors, 1 tour-only timing miss at trail-tito), intro.cjs (all passed, 29.9 s), the opening captured in real time with a frame every 0.5 s and every caption and sound timed, the finale in real time from the 'Ending: the last step' test start, the capuchin trade in real time, coop.cjs --mode driver (won, 22 points, hashes equal, 0 visual mismatches: the round 10 drift is fixed) and --mode free (won, 22 points, hashes equal, 0 visual mismatches), the validator --showcase (0 errors, 1 warning: an untracked folder of stand-in takes; checklist 21 pass, 0 fail), voice.py --report (490/491), audio.py --check (0 off the table), the script dump",
+  "average": 9.08,
+  "why": "Red at 9.08, up from 8.89: the finale, the opening's length and the Pruitt line, the sound replay, the capuchin, the stump and the skip button are all fixed, and nine of eleven are at 9.0 or more. Holding it back, all agent work: the signal smoke still draws as grey squares and its foot hides behind the launch (Art and Sound not ready), Nell can stand in Don Tito's fire ring and two Tito portraits overlap at the first meeting (Polish 8.9), and the off-floor path lint the AI Agent asked for doesn't exist (8.9).",
+  "next": [
+    "Draw drift particles as pixel puffs (`shape: \"puff\"`) and split the river smoke so its foot is in front of the launch; warn on a particle count over 200 (~0.2).",
+    "Fix Rough Camp's floor strip along the fire ring and move the arrival; give the first Tito dialogue a 0.8 s breath (or drop a same-speaker subtitle when a dialogue opens) (~0.13).",
+    "Write the traverse/arrival-off-floor lint and make the opening row a --strict gate for new showcases (~0.2 for the AI Agent)."
+  ],
+  "owner_asks": [],
+  "since": "round 10 (8.89, five at 9.0+): the finale on the gravel, the opening cut to 30 s with the Pruitt line said once, the intro sound replay fixed, a readable skip button, the capuchin trade shown, the stump and the reveal slip fixed, co-op driver mode in step at the win. Critic, Casual, Designer, Director and Streamer rose most; Polish holds at 8.9 on new 200% finds.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.2,
+      "potential": 9.4,
+      "ready": true,
+      "verdict": "The ending now lands: the launch comes in, she walks down the gravel to meet it, a dip to black, and the card with her line, Don Tito's mule train and the narrator closing the book. The opening is tight and no longer pre-chews Pruitt's rules. What's left is small craft: the crash stepping on the punchline, and a smoke signal that looks like a stack of tiles.",
+      "improvements": [
+        {
+          "title": "The crash lands in the middle of the punchline",
+          "summary": "'It picked a poor place to quit.' starts at 23.3 s and runs 2.2 s; the crash sound and shake land at 24.25 s, on 'place', so the joke's last words are under the impact. The dry line wants its full stop, then the crash.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py line 1686 (b_show 1.3 → crash_at = cut + b_show = 5.5 s into the valley scene); narr_04 begins about 4.5 s into it",
+          "fix": "- Land the impact on the line's last word: b_show 1.3 → 2.1 (crash_at about 6.3 s, as 'quit' ends), and hold 6.6 → 7.2 so the smoke has a beat before the dissolve. The opening grows by about 0.6 s (to about 30.5 s in the browser; re-measure, the house rule is 20-30, intro.cjs allows 32).\n- Or trim the 0.6 s back from scene 2's hold (7.5 → 6.9): the Pruitt line ends 0.9 s before the dissolve now.",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "'It picked a poor place to quit.' starts at 23.3 s and runs 2.2 s; the crash sound and shake land at 24.25 s, on 'place', so the joke's last words are under the impact. The dry line wants its full stop, then the crash."
+        },
+        {
+          "title": "The signal smoke is still a stack of grey squares, and the launch looks like it is the one smoking",
+          "summary": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "where": "River view particles: adventures/follow-the-water/scripts/build_adventure.py line 2055 (the white-smoke drift emitter, count 420, which the engine clamps to 200: client/src/engine/particles.ts line 47 MAX_COUNT); drawn as squares in client/src/components/ParticleCanvas.tsx lines 218-219 (ctx.fillRect(cx, cy, s, s))",
+          "fix": "- Engine (schema-first): add `shape: \"puff\"` to drift emitters (docs/ADVENTURE_SCHEMA.md → Particles, types.ts ParticleEmitter). In ParticleCanvas.tsx, where a drift dot is drawn (line 218), draw a puff as a pixel disc on the game grid, reusing the flash branch's loop above it (lines 194-203): radius s/2, full opacity inside 0.6 of the radius, one step lower to the edge, so overlapping puffs read as one soft cloud and keep to the four opacity steps.\n- Generator, line 2055: split the column in two emitters, both `shape: \"puff\"`: the foot from the fire (y 505) up to y 330 with `layer: \"front\"` (in front of the launch, the fire is nearer us than the river), and the plume above y 330 on the back layer. Keep each count at or under 200 (say 120 and 160) so what the generator says is what is drawn.\n- The validator: warn on a particle `count` over 200 (it is clamped silently).\n- Re-shoot river-launch-looking and the finale frames; the plume should read as one white column rising off the bar, past the launch's awning.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "attach": [
+            {
+              "label": "Now: the smoke's foot hidden by the launch; squares at 200%",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/river_smoke_launch.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The ruin stair's warning is told, not shown",
+          "summary": "'I get three steps up before a block rocks under my boot and goes bouncing down past me' while she stands at the foot of the stair, facing it; no step, no block.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (the ruin stair's first-try warning)",
+          "fix": "- Stage it with what exists: a traverse three steps up the stair and back (from_here, 1.2 s each way) with stone_tumble.mp3 and a small block sprite on move_object down the steps; the line after it. Same for the death, which already has its own animation.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "'I get three steps up before a block rocks under my boot and goes bouncing down past me' while she stands at the foot of the stair, facing it; no step, no block."
+        }
+      ]
+    },
+    {
+      "persona": "veteran",
+      "score": 9.2,
+      "potential": 9.4,
+      "ready": true,
+      "verdict": "Fair, learnable survival logic with every death warned; the capuchin trade is now shown and the lane is fair. Nothing blocks me. A tidier first meeting with Don Tito and a lane brush that reads as fallen treetops would finish it.",
+      "improvements": [
+        {
+          "title": "The fallen tops across the lane still read as a moss patch",
+          "summary": "Moved clear of the subtitles, good. But the sprite is a flat dithered green blob with a few pale sticks, softer than the crisp painting around it, and nothing says 'treetops and wait-a-bit vine'. The 'daylight at the lane's foot' the Look promises is not in the picture: the lane's foot is dark leaf litter.",
+          "where": "sprites/lane_brush.png (built in adventures/follow-the-water/scripts/build_sprites.py); obj lane_brush at build_adventure.py line 429 (600, 614, 160, 56)",
+          "fix": "- Redraw it in code on the game grid with outlines like the room's: two or three snapped crowns (dark outline, three greens, pale broken stems like the swath's stumps), a loop of brown vine with thorn dots, a darker contact edge where it meets the litter.\n- Add a soft warm patch of light at the lane's foot (an ambient light at about x 0.62, y 0.97, radius 0.08), which the room's second light almost does already (y 0.99): raise its alpha 0.16 → 0.24 once lane_cut is set (lighting_variants), so cutting it opens daylight.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Moved clear of the subtitles, good. But the sprite is a flat dithered green blob with a few pale sticks, softer than the crisp painting around it, and nothing says 'treetops and wait-a-bit vine'. The 'daylight at the lane's foot' the Look promises is not in the picture: the lane's foot is dark leaf litter.",
+          "attach": [
+            {
+              "label": "Now: before and after the cut, 200%",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/crash_lane_brush.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Two Don Tito portraits at once on the first meeting",
+          "summary": "The first Talk plays her hello, his name line ('Tito. Don Tito, they call me here, because I am old.') with his portrait, then the question list with its own portrait. The list opens the moment his voice ends, while his subtitle and portrait are still up, so two copies of his face overlap at the bottom right.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py lines 711-713 (the first-talk SEQ: BEAT(TITO_TALK, after_voice=True)); the player keeps a line's subtitle up briefly after its voice",
+          "fix": "- Give the dialogue beat a breath: BEAT(TITO_TALK, after_voice=True, wait=0.8) so the subtitle clears first.\n- Better, in the player (shared, client/src/components/AdventurePlayer.tsx): when a show_dialogue opens, drop the current subtitle if its speaker is the dialogue's speaker, so no conversation ever shows the same face twice. Add a tour expect for trail-tito (one portrait).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The first Talk plays her hello, his name line ('Tito. Don Tito, they call me here, because I am old.') with his portrait, then the question list with its own portrait. The list opens the moment his voice ends, while his subtitle and portrait are still up, so two copies of his face overlap at the bottom right.",
+          "attach": [
+            {
+              "label": "Now: the list's portrait over his line's portrait",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/tito_two_portraits.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "persona": "casual",
+      "score": 9.2,
+      "potential": 9.4,
+      "ready": true,
+      "verdict": "Thirty seconds of story and I'm in, and the skip button is readable now. The machete glints, the meters start full, Don Tito's questions come back. I'd come back. A ding at the start for nothing and the double portrait are the only things that made me squint.",
+      "improvements": [
+        {
+          "title": "A pickup chime plays over the first frame of the game",
+          "summary": "The opening ends and the item-pickup sound plays at once (29.8 s, measured), with nothing picked up: the first phase's on_enter gives her the lighter, and the player chimes and opens the item strip for any rise in the item count once the game has begun. It is the first sound after the narrator's 'The rest is up to you.'",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py line 2237 ('on_enter': [ADD('lighter'), opening]); client/src/components/AdventurePlayer.tsx lines 1420-1430 (prevItemCount: the chime on any count rise)",
+          "fix": "- Player (shared, all games): treat items given by the first phase's on_enter (and a password's or dev_skip's start) as starting kit: reset prevItemCount.current to -1 when the intro or prologue ends and the game begins, so the first count after beginGame() is the baseline, not a pickup (no chime, no strip pop, no tutorial 'item_taken').\n- Check with the opening capture: no item_pickup.mp3 at the hand-off.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The opening ends and the item-pickup sound plays at once (29.8 s, measured), with nothing picked up: the first phase's on_enter gives her the lighter, and the player chimes and opens the item strip for any rise in the item count once the game has begun. It is the first sound after the narrator's 'The rest is up to you.'"
+        },
+        {
+          "title": "Two Don Tito portraits at once on the first meeting",
+          "summary": "The first Talk plays her hello, his name line ('Tito. Don Tito, they call me here, because I am old.') with his portrait, then the question list with its own portrait. The list opens the moment his voice ends, while his subtitle and portrait are still up, so two copies of his face overlap at the bottom right.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py lines 711-713 (the first-talk SEQ: BEAT(TITO_TALK, after_voice=True)); the player keeps a line's subtitle up briefly after its voice",
+          "fix": "- Give the dialogue beat a breath: BEAT(TITO_TALK, after_voice=True, wait=0.8) so the subtitle clears first.\n- Better, in the player (shared, client/src/components/AdventurePlayer.tsx): when a show_dialogue opens, drop the current subtitle if its speaker is the dialogue's speaker, so no conversation ever shows the same face twice. Add a tour expect for trail-tito (one portrait).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The first Talk plays her hello, his name line ('Tito. Don Tito, they call me here, because I am old.') with his portrait, then the question list with its own portrait. The list opens the moment his voice ends, while his subtitle and portrait are still up, so two copies of his face overlap at the bottom right.",
+          "attach": [
+            {
+              "label": "Now: the list's portrait over his line's portrait",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/tito_two_portraits.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The fallen tops across the lane still read as a moss patch",
+          "summary": "Moved clear of the subtitles, good. But the sprite is a flat dithered green blob with a few pale sticks, softer than the crisp painting around it, and nothing says 'treetops and wait-a-bit vine'. The 'daylight at the lane's foot' the Look promises is not in the picture: the lane's foot is dark leaf litter.",
+          "where": "sprites/lane_brush.png (built in adventures/follow-the-water/scripts/build_sprites.py); obj lane_brush at build_adventure.py line 429 (600, 614, 160, 56)",
+          "fix": "- Redraw it in code on the game grid with outlines like the room's: two or three snapped crowns (dark outline, three greens, pale broken stems like the swath's stumps), a loop of brown vine with thorn dots, a darker contact edge where it meets the litter.\n- Add a soft warm patch of light at the lane's foot (an ambient light at about x 0.62, y 0.97, radius 0.08), which the room's second light almost does already (y 0.99): raise its alpha 0.16 → 0.24 once lane_cut is set (lighting_variants), so cutting it opens daylight.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Moved clear of the subtitles, good. But the sprite is a flat dithered green blob with a few pale sticks, softer than the crisp painting around it, and nothing says 'treetops and wait-a-bit vine'. The 'daylight at the lane's foot' the Look promises is not in the picture: the lane's foot is dark leaf litter.",
+          "attach": [
+            {
+              "label": "Now: before and after the cut, 200%",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/crash_lane_brush.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.1,
+      "potential": 9.4,
+      "ready": true,
+      "verdict": "All schema, and the checks are green: 0 validator errors, the opening row passes, intro.cjs reads its scenes from the adventure and passes, co-op is clean in driver and free modes, 490 of 491 lines voiced, loudness all on table. Two engine gaps show: square particles and a silent clamp of a 420-puff emitter to 200, and a start-kit item that chimes as a pickup.",
+      "improvements": [
+        {
+          "title": "The signal smoke is still a stack of grey squares, and the launch looks like it is the one smoking",
+          "summary": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "where": "River view particles: adventures/follow-the-water/scripts/build_adventure.py line 2055 (the white-smoke drift emitter, count 420, which the engine clamps to 200: client/src/engine/particles.ts line 47 MAX_COUNT); drawn as squares in client/src/components/ParticleCanvas.tsx lines 218-219 (ctx.fillRect(cx, cy, s, s))",
+          "fix": "- Engine (schema-first): add `shape: \"puff\"` to drift emitters (docs/ADVENTURE_SCHEMA.md → Particles, types.ts ParticleEmitter). In ParticleCanvas.tsx, where a drift dot is drawn (line 218), draw a puff as a pixel disc on the game grid, reusing the flash branch's loop above it (lines 194-203): radius s/2, full opacity inside 0.6 of the radius, one step lower to the edge, so overlapping puffs read as one soft cloud and keep to the four opacity steps.\n- Generator, line 2055: split the column in two emitters, both `shape: \"puff\"`: the foot from the fire (y 505) up to y 330 with `layer: \"front\"` (in front of the launch, the fire is nearer us than the river), and the plume above y 330 on the back layer. Keep each count at or under 200 (say 120 and 160) so what the generator says is what is drawn.\n- The validator: warn on a particle `count` over 200 (it is clamped silently).\n- Re-shoot river-launch-looking and the finale frames; the plume should read as one white column rising off the bar, past the launch's awning.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "attach": [
+            {
+              "label": "Now: the smoke's foot hidden by the launch; squares at 200%",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/river_smoke_launch.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "A pickup chime plays over the first frame of the game",
+          "summary": "The opening ends and the item-pickup sound plays at once (29.8 s, measured), with nothing picked up: the first phase's on_enter gives her the lighter, and the player chimes and opens the item strip for any rise in the item count once the game has begun. It is the first sound after the narrator's 'The rest is up to you.'",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py line 2237 ('on_enter': [ADD('lighter'), opening]); client/src/components/AdventurePlayer.tsx lines 1420-1430 (prevItemCount: the chime on any count rise)",
+          "fix": "- Player (shared, all games): treat items given by the first phase's on_enter (and a password's or dev_skip's start) as starting kit: reset prevItemCount.current to -1 when the intro or prologue ends and the game begins, so the first count after beginGame() is the baseline, not a pickup (no chime, no strip pop, no tutorial 'item_taken').\n- Check with the opening capture: no item_pickup.mp3 at the hand-off.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The opening ends and the item-pickup sound plays at once (29.8 s, measured), with nothing picked up: the first phase's on_enter gives her the lighter, and the player chimes and opens the item strip for any rise in the item count once the game has begun. It is the first sound after the narrator's 'The rest is up to you.'"
+        },
+        {
+          "title": "Still no check for a path that leaves the floor",
+          "summary": "Round 10's finale bug (a traverse across the water) was fixed by hand; nothing would catch the next one. Rough Camp's fire-ring strip and the creek arrival are the same class: a spot the floor allows that the painting doesn't.",
+          "where": "tools/lint/ (new traverse-floor.mjs), tools/lint/stand-spot.mjs",
+          "fix": "- New lint traverse-floor.mjs: every traverse/walk path point and every set_view `at` must lie inside the view's walk_area (or its variant for that state), unless the traverse has `front`, `along` or `hide_at_end` on a point off the floor; warn with the view, effect path and point.\n- stand-spot.mjs: also warn when an arrival or stand spot's feet fall inside 20 units of an EXCLUDE box's bottom edge (read from the floor mask: the magenta stops within 20 units below the feet).",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Round 10's finale bug (a traverse across the water) was fixed by hand; nothing would catch the next one. Rough Camp's fire-ring strip and the creek arrival are the same class: a spot the floor allows that the painting doesn't."
+        }
+      ]
+    },
+    {
+      "persona": "art_sound",
+      "score": 9.0,
+      "potential": 9.4,
+      "ready": false,
+      "verdict": "The finale's staging is right now, and the room look, score and mix hold (nothing off the loudness table). Not ready while the signal, the image the whole game builds to, is still translucent squares that seem to rise out of the launch. Also: boots in Don Tito's fire ring, the lane brush as a moss blob, black-square birds in the crash shot.",
+      "improvements": [
+        {
+          "title": "The signal smoke is still a stack of grey squares, and the launch looks like it is the one smoking",
+          "summary": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "where": "River view particles: adventures/follow-the-water/scripts/build_adventure.py line 2055 (the white-smoke drift emitter, count 420, which the engine clamps to 200: client/src/engine/particles.ts line 47 MAX_COUNT); drawn as squares in client/src/components/ParticleCanvas.tsx lines 218-219 (ctx.fillRect(cx, cy, s, s))",
+          "fix": "- Engine (schema-first): add `shape: \"puff\"` to drift emitters (docs/ADVENTURE_SCHEMA.md → Particles, types.ts ParticleEmitter). In ParticleCanvas.tsx, where a drift dot is drawn (line 218), draw a puff as a pixel disc on the game grid, reusing the flash branch's loop above it (lines 194-203): radius s/2, full opacity inside 0.6 of the radius, one step lower to the edge, so overlapping puffs read as one soft cloud and keep to the four opacity steps.\n- Generator, line 2055: split the column in two emitters, both `shape: \"puff\"`: the foot from the fire (y 505) up to y 330 with `layer: \"front\"` (in front of the launch, the fire is nearer us than the river), and the plume above y 330 on the back layer. Keep each count at or under 200 (say 120 and 160) so what the generator says is what is drawn.\n- The validator: warn on a particle `count` over 200 (it is clamped silently).\n- Re-shoot river-launch-looking and the finale frames; the plume should read as one white column rising off the bar, past the launch's awning.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "attach": [
+            {
+              "label": "Now: the smoke's foot hidden by the launch; squares at 200%",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/river_smoke_launch.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Nell stands in Don Tito's smoking fire ring at Rough Camp",
+          "summary": "Arriving from the crash, and later coming back with the ocote, she stops with her boots on the front stones of his smudge fire and its smoke rising through her shirt. The floor's exclusion box stops at the ring's top edge, so a strip of floor (y 541-556) runs right along its front stones.",
+          "where": "adventures/follow-the-water/scripts/build_floors.py line 50 (trail EXCLUDE [[295, 470, 95, 70]]); arrival spot (308, 578) on to_trail in build_adventure.py; the smudge particles (trail view, region x 310-380, y 300-480)",
+          "fix": "- build_floors.py line 50: make the exclusion [[290, 465, 105, 100]] (to y 565, past the ring's front stones plus her boots' depth), rerun build_floors.py and make.py adventure so walk_area is traced again.\n- Move the crash → trail arrival from (308, 578) to (262, 588) (left of the ring, in front of the shelter's posts), and check the ocote return too.\n- Prove it: node tools/preview-hotspots.mjs adventures/follow-the-water/adventure.json trail --check --mask adventures/follow-the-water/backgrounds/floor_masks/trail.png --clean --ghosts: no ghost's boots on the stones.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Arriving from the crash, and later coming back with the ocote, she stops with her boots on the front stones of his smudge fire and its smoke rising through her shirt. The floor's exclusion box stops at the ring's top edge, so a strip of floor (y 541-556) runs right along its front stones.",
+          "attach": [
+            {
+              "label": "Now: arriving at Rough Camp (left) and talking (right): boots in the ring, smoke through her",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/trail_fire_ring.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the floor's ghosts, one standing on the ring",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/trail_floor_ghosts.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The fallen tops across the lane still read as a moss patch",
+          "summary": "Moved clear of the subtitles, good. But the sprite is a flat dithered green blob with a few pale sticks, softer than the crisp painting around it, and nothing says 'treetops and wait-a-bit vine'. The 'daylight at the lane's foot' the Look promises is not in the picture: the lane's foot is dark leaf litter.",
+          "where": "sprites/lane_brush.png (built in adventures/follow-the-water/scripts/build_sprites.py); obj lane_brush at build_adventure.py line 429 (600, 614, 160, 56)",
+          "fix": "- Redraw it in code on the game grid with outlines like the room's: two or three snapped crowns (dark outline, three greens, pale broken stems like the swath's stumps), a loop of brown vine with thorn dots, a darker contact edge where it meets the litter.\n- Add a soft warm patch of light at the lane's foot (an ambient light at about x 0.62, y 0.97, radius 0.08), which the room's second light almost does already (y 0.99): raise its alpha 0.16 → 0.24 once lane_cut is set (lighting_variants), so cutting it opens daylight.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Moved clear of the subtitles, good. But the sprite is a flat dithered green blob with a few pale sticks, softer than the crisp painting around it, and nothing says 'treetops and wait-a-bit vine'. The 'daylight at the lane's foot' the Look promises is not in the picture: the lane's foot is dark leaf litter.",
+          "attach": [
+            {
+              "label": "Now: before and after the cut, 200%",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/crash_lane_brush.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The flushed birds in the crash shot read as black dead pixels",
+          "summary": "Sixteen dark 6-unit squares fly up after the impact; at 100% they look like debris or dead pixels, not birds, and the crash smoke only gets 1.5 s before the dissolve, so it is one grey blob.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py lines 1715-1716 (the 'rise' particles, color [28,30,26], size 6, 'birds flushed out of the trees')",
+          "fix": "- Replace the square particles with a small bird sprite (two-frame flap, 5x3 game pixels, drawn in build_sprites.py like the morpho), three or four of them on `move` paths fanning out of the trees after crash_at; or drop them and let intro_birds.mp3 carry it.\n- With the crash-beat fix the smoke gets a full second more.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Sixteen dark 6-unit squares fly up after the impact; at 100% they look like debris or dead pixels, not birds, and the crash smoke only gets 1.5 s before the dissolve, so it is one grey blob.",
+          "attach": [
+            {
+              "label": "Now: black squares over the canopy after the impact (200%)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/valley_birds_squares.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Don Tito is hard to see in his shelter",
+          "summary": "His sprite is filtered to brightness 0.5, and the shelter's shade is dark already; at 100% he is a brown shape with a hat, the one character the game's middle depends on.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py line 726 (tito_sprite filter 'brightness(0.5) saturate(0.9)')",
+          "fix": "- Raise the filter to brightness(0.7) and add a small warm ambient light on him from his smudge fire (x 0.34, y 0.62, radius 0.07, alpha 0.12, pulse 0.9), so he is lit from the side like the ring. Check sprite-light lint stays quiet.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "His sprite is filtered to brightness 0.5, and the shelter's shade is dark already; at 100% he is a brown shape with a hat, the one character the game's middle depends on."
+        }
+      ]
+    },
+    {
+      "persona": "agent",
+      "score": 8.9,
+      "potential": 9.3,
+      "ready": true,
+      "verdict": "The intro test can't go stale any more and the opening row passes, both real gains for the next builder. But the two checks round 10 asked for (a path off the floor; the opening's length as a --strict gate) don't exist yet, and this round's floor slips (the fire ring strip, the creek arrival) are the class the first one would catch.",
+      "improvements": [
+        {
+          "title": "Still no check for a path that leaves the floor",
+          "summary": "Round 10's finale bug (a traverse across the water) was fixed by hand; nothing would catch the next one. Rough Camp's fire-ring strip and the creek arrival are the same class: a spot the floor allows that the painting doesn't.",
+          "where": "tools/lint/ (new traverse-floor.mjs), tools/lint/stand-spot.mjs",
+          "fix": "- New lint traverse-floor.mjs: every traverse/walk path point and every set_view `at` must lie inside the view's walk_area (or its variant for that state), unless the traverse has `front`, `along` or `hide_at_end` on a point off the floor; warn with the view, effect path and point.\n- stand-spot.mjs: also warn when an arrival or stand spot's feet fall inside 20 units of an EXCLUDE box's bottom edge (read from the floor mask: the magenta stops within 20 units below the feet).",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Round 10's finale bug (a traverse across the water) was fixed by hand; nothing would catch the next one. Rough Camp's fire-ring strip and the creek arrival are the same class: a spot the floor allows that the painting doesn't."
+        },
+        {
+          "title": "Make the opening length a --strict failure for new showcases",
+          "summary": "The opening is now 29.9 s, but only because a panel caught 42.5 s; the checklist row is a pass/fail print, not a gate.",
+          "where": "tools/lint/showcase-checklist.mjs (the opening row); tools/validate-adventure.mjs --strict",
+          "fix": "- Under --strict, fail when the opening row FAILs unless metadata.lint.opening_legacy is set (the older showcases), and estimate the length from voice clip durations + pauses + transitions, as the row does now (it said 26.9 s; the browser measured 29.9: add the 0.6 s first-line wait and fades to the estimate).",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The opening is now 29.9 s, but only because a panel caught 42.5 s; the checklist row is a pass/fail print, not a gate."
+        },
+        {
+          "title": "The signal smoke is still a stack of grey squares, and the launch looks like it is the one smoking",
+          "summary": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "where": "River view particles: adventures/follow-the-water/scripts/build_adventure.py line 2055 (the white-smoke drift emitter, count 420, which the engine clamps to 200: client/src/engine/particles.ts line 47 MAX_COUNT); drawn as squares in client/src/components/ParticleCanvas.tsx lines 218-219 (ctx.fillRect(cx, cy, s, s))",
+          "fix": "- Engine (schema-first): add `shape: \"puff\"` to drift emitters (docs/ADVENTURE_SCHEMA.md → Particles, types.ts ParticleEmitter). In ParticleCanvas.tsx, where a drift dot is drawn (line 218), draw a puff as a pixel disc on the game grid, reusing the flash branch's loop above it (lines 194-203): radius s/2, full opacity inside 0.6 of the radius, one step lower to the edge, so overlapping puffs read as one soft cloud and keep to the four opacity steps.\n- Generator, line 2055: split the column in two emitters, both `shape: \"puff\"`: the foot from the fire (y 505) up to y 330 with `layer: \"front\"` (in front of the launch, the fire is nearer us than the river), and the plume above y 330 on the back layer. Keep each count at or under 200 (say 120 and 160) so what the generator says is what is drawn.\n- The validator: warn on a particle `count` over 200 (it is clamped silently).\n- Re-shoot river-launch-looking and the finale frames; the plume should read as one white column rising off the bar, past the launch's awning.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "attach": [
+            {
+              "label": "Now: the smoke's foot hidden by the launch; squares at 200%",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/river_smoke_launch.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "persona": "skeptic",
+      "score": 9.0,
+      "potential": 9.3,
+      "ready": true,
+      "verdict": "My round 10 screenshots are mostly gone: no walk on water, no narrator spoiling her line. The voices are consistent and the writing has a point of view. The one clip left is the smoke, a column of grey tiles that looks like the boat's exhaust; a sharp viewer would add the two Don Titos.",
+      "improvements": [
+        {
+          "title": "The signal smoke is still a stack of grey squares, and the launch looks like it is the one smoking",
+          "summary": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "where": "River view particles: adventures/follow-the-water/scripts/build_adventure.py line 2055 (the white-smoke drift emitter, count 420, which the engine clamps to 200: client/src/engine/particles.ts line 47 MAX_COUNT); drawn as squares in client/src/components/ParticleCanvas.tsx lines 218-219 (ctx.fillRect(cx, cy, s, s))",
+          "fix": "- Engine (schema-first): add `shape: \"puff\"` to drift emitters (docs/ADVENTURE_SCHEMA.md → Particles, types.ts ParticleEmitter). In ParticleCanvas.tsx, where a drift dot is drawn (line 218), draw a puff as a pixel disc on the game grid, reusing the flash branch's loop above it (lines 194-203): radius s/2, full opacity inside 0.6 of the radius, one step lower to the edge, so overlapping puffs read as one soft cloud and keep to the four opacity steps.\n- Generator, line 2055: split the column in two emitters, both `shape: \"puff\"`: the foot from the fire (y 505) up to y 330 with `layer: \"front\"` (in front of the launch, the fire is nearer us than the river), and the plume above y 330 on the back layer. Keep each count at or under 200 (say 120 and 160) so what the generator says is what is drawn.\n- The validator: warn on a particle `count` over 200 (it is clamped silently).\n- Re-shoot river-launch-looking and the finale frames; the plume should read as one white column rising off the bar, past the launch's awning.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "attach": [
+            {
+              "label": "Now: the smoke's foot hidden by the launch; squares at 200%",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/river_smoke_launch.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Two Don Tito portraits at once on the first meeting",
+          "summary": "The first Talk plays her hello, his name line ('Tito. Don Tito, they call me here, because I am old.') with his portrait, then the question list with its own portrait. The list opens the moment his voice ends, while his subtitle and portrait are still up, so two copies of his face overlap at the bottom right.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py lines 711-713 (the first-talk SEQ: BEAT(TITO_TALK, after_voice=True)); the player keeps a line's subtitle up briefly after its voice",
+          "fix": "- Give the dialogue beat a breath: BEAT(TITO_TALK, after_voice=True, wait=0.8) so the subtitle clears first.\n- Better, in the player (shared, client/src/components/AdventurePlayer.tsx): when a show_dialogue opens, drop the current subtitle if its speaker is the dialogue's speaker, so no conversation ever shows the same face twice. Add a tour expect for trail-tito (one portrait).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The first Talk plays her hello, his name line ('Tito. Don Tito, they call me here, because I am old.') with his portrait, then the question list with its own portrait. The list opens the moment his voice ends, while his subtitle and portrait are still up, so two copies of his face overlap at the bottom right.",
+          "attach": [
+            {
+              "label": "Now: the list's portrait over his line's portrait",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/tito_two_portraits.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.2,
+      "potential": 9.4,
+      "ready": true,
+      "verdict": "Setup and payoff now work end to end: the opening sets the rules without saying them, she adopts them, and the win card pays off the mail sack and Don Tito. The curve has something new every few minutes. A shown stair warning would match the rest of the deaths.",
+      "improvements": [
+        {
+          "title": "The ruin stair's warning is told, not shown",
+          "summary": "'I get three steps up before a block rocks under my boot and goes bouncing down past me' while she stands at the foot of the stair, facing it; no step, no block.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (the ruin stair's first-try warning)",
+          "fix": "- Stage it with what exists: a traverse three steps up the stair and back (from_here, 1.2 s each way) with stone_tumble.mp3 and a small block sprite on move_object down the steps; the line after it. Same for the death, which already has its own animation.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "'I get three steps up before a block rocks under my boot and goes bouncing down past me' while she stands at the foot of the stair, facing it; no step, no block."
+        },
+        {
+          "title": "A pickup chime plays over the first frame of the game",
+          "summary": "The opening ends and the item-pickup sound plays at once (29.8 s, measured), with nothing picked up: the first phase's on_enter gives her the lighter, and the player chimes and opens the item strip for any rise in the item count once the game has begun. It is the first sound after the narrator's 'The rest is up to you.'",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py line 2237 ('on_enter': [ADD('lighter'), opening]); client/src/components/AdventurePlayer.tsx lines 1420-1430 (prevItemCount: the chime on any count rise)",
+          "fix": "- Player (shared, all games): treat items given by the first phase's on_enter (and a password's or dev_skip's start) as starting kit: reset prevItemCount.current to -1 when the intro or prologue ends and the game begins, so the first count after beginGame() is the baseline, not a pickup (no chime, no strip pop, no tutorial 'item_taken').\n- Check with the opening capture: no item_pickup.mp3 at the hand-off.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The opening ends and the item-pickup sound plays at once (29.8 s, measured), with nothing picked up: the first phase's on_enter gives her the lighter, and the player chimes and opens the item strip for any rise in the item count once the game has begun. It is the first sound after the narrator's 'The rest is up to you.'"
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 9.1,
+      "potential": 9.4,
+      "ready": true,
+      "verdict": "The opening plays like a short film at 30 s, four scenes, the last frame matching the first room. The finale is blocked properly: the boat comes in, she meets it on the gravel, her back to us, a dip to black. Two beats still fight the cut: the crash lands on 'place', not after 'quit', and the signal reads as smoke from the launch's roof because the launch hides the column's foot.",
+      "improvements": [
+        {
+          "title": "The crash lands in the middle of the punchline",
+          "summary": "'It picked a poor place to quit.' starts at 23.3 s and runs 2.2 s; the crash sound and shake land at 24.25 s, on 'place', so the joke's last words are under the impact. The dry line wants its full stop, then the crash.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py line 1686 (b_show 1.3 → crash_at = cut + b_show = 5.5 s into the valley scene); narr_04 begins about 4.5 s into it",
+          "fix": "- Land the impact on the line's last word: b_show 1.3 → 2.1 (crash_at about 6.3 s, as 'quit' ends), and hold 6.6 → 7.2 so the smoke has a beat before the dissolve. The opening grows by about 0.6 s (to about 30.5 s in the browser; re-measure, the house rule is 20-30, intro.cjs allows 32).\n- Or trim the 0.6 s back from scene 2's hold (7.5 → 6.9): the Pruitt line ends 0.9 s before the dissolve now.",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "'It picked a poor place to quit.' starts at 23.3 s and runs 2.2 s; the crash sound and shake land at 24.25 s, on 'place', so the joke's last words are under the impact. The dry line wants its full stop, then the crash."
+        },
+        {
+          "title": "The signal smoke is still a stack of grey squares, and the launch looks like it is the one smoking",
+          "summary": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "where": "River view particles: adventures/follow-the-water/scripts/build_adventure.py line 2055 (the white-smoke drift emitter, count 420, which the engine clamps to 200: client/src/engine/particles.ts line 47 MAX_COUNT); drawn as squares in client/src/components/ParticleCanvas.tsx lines 218-219 (ctx.fillRect(cx, cy, s, s))",
+          "fix": "- Engine (schema-first): add `shape: \"puff\"` to drift emitters (docs/ADVENTURE_SCHEMA.md → Particles, types.ts ParticleEmitter). In ParticleCanvas.tsx, where a drift dot is drawn (line 218), draw a puff as a pixel disc on the game grid, reusing the flash branch's loop above it (lines 194-203): radius s/2, full opacity inside 0.6 of the radius, one step lower to the edge, so overlapping puffs read as one soft cloud and keep to the four opacity steps.\n- Generator, line 2055: split the column in two emitters, both `shape: \"puff\"`: the foot from the fire (y 505) up to y 330 with `layer: \"front\"` (in front of the launch, the fire is nearer us than the river), and the plume above y 330 on the back layer. Keep each count at or under 200 (say 120 and 160) so what the generator says is what is drawn.\n- The validator: warn on a particle `count` over 200 (it is clamped silently).\n- Re-shoot river-launch-looking and the finale frames; the plume should read as one white column rising off the bar, past the launch's awning.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "attach": [
+            {
+              "label": "Now: the smoke's foot hidden by the launch; squares at 200%",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/river_smoke_launch.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The flushed birds in the crash shot read as black dead pixels",
+          "summary": "Sixteen dark 6-unit squares fly up after the impact; at 100% they look like debris or dead pixels, not birds, and the crash smoke only gets 1.5 s before the dissolve, so it is one grey blob.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py lines 1715-1716 (the 'rise' particles, color [28,30,26], size 6, 'birds flushed out of the trees')",
+          "fix": "- Replace the square particles with a small bird sprite (two-frame flap, 5x3 game pixels, drawn in build_sprites.py like the morpho), three or four of them on `move` paths fanning out of the trees after crash_at; or drop them and let intro_birds.mp3 carry it.\n- With the crash-beat fix the smoke gets a full second more.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Sixteen dark 6-unit squares fly up after the impact; at 100% they look like debris or dead pixels, not birds, and the crash smoke only gets 1.5 s before the dissolve, so it is one grey blob.",
+          "attach": [
+            {
+              "label": "Now: black squares over the canopy after the impact (200%)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/valley_birds_squares.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The ruin stair's warning is told, not shown",
+          "summary": "'I get three steps up before a block rocks under my boot and goes bouncing down past me' while she stands at the foot of the stair, facing it; no step, no block.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (the ruin stair's first-try warning)",
+          "fix": "- Stage it with what exists: a traverse three steps up the stair and back (from_here, 1.2 s each way) with stone_tumble.mp3 and a small block sprite on move_object down the steps; the line after it. Same for the death, which already has its own animation.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "'I get three steps up before a block rocks under my boot and goes bouncing down past me' while she stands at the foot of the stair, facing it; no step, no block."
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 8.9,
+      "potential": 9.4,
+      "ready": false,
+      "verdict": "Round 10's list is nearly all fixed: the walk on water, the stump, the skip button, the reveal slip. A new pass at 200% found: boots in Don Tito's fire ring (a floor strip along the ring), two Tito portraits on the first meeting, the smoke's squares and hidden foot, black-square birds, the creek arrival in the flowers, a chime at the first frame.",
+      "improvements": [
+        {
+          "title": "Nell stands in Don Tito's smoking fire ring at Rough Camp",
+          "summary": "Arriving from the crash, and later coming back with the ocote, she stops with her boots on the front stones of his smudge fire and its smoke rising through her shirt. The floor's exclusion box stops at the ring's top edge, so a strip of floor (y 541-556) runs right along its front stones.",
+          "where": "adventures/follow-the-water/scripts/build_floors.py line 50 (trail EXCLUDE [[295, 470, 95, 70]]); arrival spot (308, 578) on to_trail in build_adventure.py; the smudge particles (trail view, region x 310-380, y 300-480)",
+          "fix": "- build_floors.py line 50: make the exclusion [[290, 465, 105, 100]] (to y 565, past the ring's front stones plus her boots' depth), rerun build_floors.py and make.py adventure so walk_area is traced again.\n- Move the crash → trail arrival from (308, 578) to (262, 588) (left of the ring, in front of the shelter's posts), and check the ocote return too.\n- Prove it: node tools/preview-hotspots.mjs adventures/follow-the-water/adventure.json trail --check --mask adventures/follow-the-water/backgrounds/floor_masks/trail.png --clean --ghosts: no ghost's boots on the stones.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Arriving from the crash, and later coming back with the ocote, she stops with her boots on the front stones of his smudge fire and its smoke rising through her shirt. The floor's exclusion box stops at the ring's top edge, so a strip of floor (y 541-556) runs right along its front stones.",
+          "attach": [
+            {
+              "label": "Now: arriving at Rough Camp (left) and talking (right): boots in the ring, smoke through her",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/trail_fire_ring.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the floor's ghosts, one standing on the ring",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/trail_floor_ghosts.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Two Don Tito portraits at once on the first meeting",
+          "summary": "The first Talk plays her hello, his name line ('Tito. Don Tito, they call me here, because I am old.') with his portrait, then the question list with its own portrait. The list opens the moment his voice ends, while his subtitle and portrait are still up, so two copies of his face overlap at the bottom right.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py lines 711-713 (the first-talk SEQ: BEAT(TITO_TALK, after_voice=True)); the player keeps a line's subtitle up briefly after its voice",
+          "fix": "- Give the dialogue beat a breath: BEAT(TITO_TALK, after_voice=True, wait=0.8) so the subtitle clears first.\n- Better, in the player (shared, client/src/components/AdventurePlayer.tsx): when a show_dialogue opens, drop the current subtitle if its speaker is the dialogue's speaker, so no conversation ever shows the same face twice. Add a tour expect for trail-tito (one portrait).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The first Talk plays her hello, his name line ('Tito. Don Tito, they call me here, because I am old.') with his portrait, then the question list with its own portrait. The list opens the moment his voice ends, while his subtitle and portrait are still up, so two copies of his face overlap at the bottom right.",
+          "attach": [
+            {
+              "label": "Now: the list's portrait over his line's portrait",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/tito_two_portraits.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The signal smoke is still a stack of grey squares, and the launch looks like it is the one smoking",
+          "summary": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "where": "River view particles: adventures/follow-the-water/scripts/build_adventure.py line 2055 (the white-smoke drift emitter, count 420, which the engine clamps to 200: client/src/engine/particles.ts line 47 MAX_COUNT); drawn as squares in client/src/components/ParticleCanvas.tsx lines 218-219 (ctx.fillRect(cx, cy, s, s))",
+          "fix": "- Engine (schema-first): add `shape: \"puff\"` to drift emitters (docs/ADVENTURE_SCHEMA.md → Particles, types.ts ParticleEmitter). In ParticleCanvas.tsx, where a drift dot is drawn (line 218), draw a puff as a pixel disc on the game grid, reusing the flash branch's loop above it (lines 194-203): radius s/2, full opacity inside 0.6 of the radius, one step lower to the edge, so overlapping puffs read as one soft cloud and keep to the four opacity steps.\n- Generator, line 2055: split the column in two emitters, both `shape: \"puff\"`: the foot from the fire (y 505) up to y 330 with `layer: \"front\"` (in front of the launch, the fire is nearer us than the river), and the plume above y 330 on the back layer. Keep each count at or under 200 (say 120 and 160) so what the generator says is what is drawn.\n- The validator: warn on a particle `count` over 200 (it is clamped silently).\n- Re-shoot river-launch-looking and the finale frames; the plume should read as one white column rising off the bar, past the launch's awning.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "attach": [
+            {
+              "label": "Now: the smoke's foot hidden by the launch; squares at 200%",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/river_smoke_launch.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The crash → creek door sets her down in the bushes",
+          "summary": "The to_creek exit puts her at (744, 596), on the painted heliconia and the big leaf in the creek's front-right corner (the tour's creek-start, and the room's default spot), before she walks in. Her boots sit in the orange flowers.",
+          "where": "adventures/follow-the-water/adventure.json: to_creek's set_view at (744, 596) and views.creek.character; from build_adventure.py (to_creek exit and the creek view's start spot)",
+          "fix": "- Move the arrival to the open path, about (650, 585), and the view's start spot with it; rerun node tools/arrival-spots.mjs if the generator uses it, and prove the creek floor (preview-hotspots --check --ghosts): the mask passes today, so also trim its corner under the painted leaf (build_floors.py 'creek').",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The to_creek exit puts her at (744, 596), on the painted heliconia and the big leaf in the creek's front-right corner (the tour's creek-start, and the room's default spot), before she walks in. Her boots sit in the orange flowers.",
+          "attach": [
+            {
+              "label": "Now: the arrival spot, boots in the flowers (200%)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/creek_arrival_foliage.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "The flushed birds in the crash shot read as black dead pixels",
+          "summary": "Sixteen dark 6-unit squares fly up after the impact; at 100% they look like debris or dead pixels, not birds, and the crash smoke only gets 1.5 s before the dissolve, so it is one grey blob.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py lines 1715-1716 (the 'rise' particles, color [28,30,26], size 6, 'birds flushed out of the trees')",
+          "fix": "- Replace the square particles with a small bird sprite (two-frame flap, 5x3 game pixels, drawn in build_sprites.py like the morpho), three or four of them on `move` paths fanning out of the trees after crash_at; or drop them and let intro_birds.mp3 carry it.\n- With the crash-beat fix the smoke gets a full second more.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Sixteen dark 6-unit squares fly up after the impact; at 100% they look like debris or dead pixels, not birds, and the crash smoke only gets 1.5 s before the dissolve, so it is one grey blob.",
+          "attach": [
+            {
+              "label": "Now: black squares over the canopy after the impact (200%)",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/valley_birds_squares.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "A pickup chime plays over the first frame of the game",
+          "summary": "The opening ends and the item-pickup sound plays at once (29.8 s, measured), with nothing picked up: the first phase's on_enter gives her the lighter, and the player chimes and opens the item strip for any rise in the item count once the game has begun. It is the first sound after the narrator's 'The rest is up to you.'",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py line 2237 ('on_enter': [ADD('lighter'), opening]); client/src/components/AdventurePlayer.tsx lines 1420-1430 (prevItemCount: the chime on any count rise)",
+          "fix": "- Player (shared, all games): treat items given by the first phase's on_enter (and a password's or dev_skip's start) as starting kit: reset prevItemCount.current to -1 when the intro or prologue ends and the game begins, so the first count after beginGame() is the baseline, not a pickup (no chime, no strip pop, no tutorial 'item_taken').\n- Check with the opening capture: no item_pickup.mp3 at the hand-off.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The opening ends and the item-pickup sound plays at once (29.8 s, measured), with nothing picked up: the first phase's on_enter gives her the lighter, and the player chimes and opens the item strip for any rise in the item count once the game has begun. It is the first sound after the narrator's 'The rest is up to you.'"
+        }
+      ]
+    },
+    {
+      "persona": "streamer",
+      "score": 9.1,
+      "potential": 9.4,
+      "ready": true,
+      "verdict": "The ending is a good clip now, for the right reasons. Chat stays for the deaths and the narrator. The clip they'd still post is the 'smoke signal' made of grey squares coming out of the boat. One-line review: 'A proper Sierra survival game with a sense of humour; the AI part only shows in the smoke.'",
+      "improvements": [
+        {
+          "title": "The signal smoke is still a stack of grey squares, and the launch looks like it is the one smoking",
+          "summary": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "where": "River view particles: adventures/follow-the-water/scripts/build_adventure.py line 2055 (the white-smoke drift emitter, count 420, which the engine clamps to 200: client/src/engine/particles.ts line 47 MAX_COUNT); drawn as squares in client/src/components/ParticleCanvas.tsx lines 218-219 (ctx.fillRect(cx, cy, s, s))",
+          "fix": "- Engine (schema-first): add `shape: \"puff\"` to drift emitters (docs/ADVENTURE_SCHEMA.md → Particles, types.ts ParticleEmitter). In ParticleCanvas.tsx, where a drift dot is drawn (line 218), draw a puff as a pixel disc on the game grid, reusing the flash branch's loop above it (lines 194-203): radius s/2, full opacity inside 0.6 of the radius, one step lower to the edge, so overlapping puffs read as one soft cloud and keep to the four opacity steps.\n- Generator, line 2055: split the column in two emitters, both `shape: \"puff\"`: the foot from the fire (y 505) up to y 330 with `layer: \"front\"` (in front of the launch, the fire is nearer us than the river), and the plume above y 330 on the back layer. Keep each count at or under 200 (say 120 and 160) so what the generator says is what is drawn.\n- The validator: warn on a particle `count` over 200 (it is clamped silently).\n- Re-shoot river-launch-looking and the finale frames; the plume should read as one white column rising off the bar, past the launch's awning.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Round 10's denser column helped from across the room, but at 100% and 200% it is still translucent squares 8-18 units wide stacked up (drift particles are drawn as squares). On the river the column sits on the back particle layer, so the launch, which idles in front of it, hides its foot: the smoke seems to pour out of the launch's roof, not off the fire on the bar. The win card's painting shows a soft white plume, so the game and its own card disagree.",
+          "attach": [
+            {
+              "label": "Now: the smoke's foot hidden by the launch; squares at 200%",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/river_smoke_launch.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Two Don Tito portraits at once on the first meeting",
+          "summary": "The first Talk plays her hello, his name line ('Tito. Don Tito, they call me here, because I am old.') with his portrait, then the question list with its own portrait. The list opens the moment his voice ends, while his subtitle and portrait are still up, so two copies of his face overlap at the bottom right.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py lines 711-713 (the first-talk SEQ: BEAT(TITO_TALK, after_voice=True)); the player keeps a line's subtitle up briefly after its voice",
+          "fix": "- Give the dialogue beat a breath: BEAT(TITO_TALK, after_voice=True, wait=0.8) so the subtitle clears first.\n- Better, in the player (shared, client/src/components/AdventurePlayer.tsx): when a show_dialogue opens, drop the current subtitle if its speaker is the dialogue's speaker, so no conversation ever shows the same face twice. Add a tour expect for trail-tito (one portrait).",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The first Talk plays her hello, his name line ('Tito. Don Tito, they call me here, because I am old.') with his portrait, then the question list with its own portrait. The list opens the moment his voice ends, while his subtitle and portrait are still up, so two copies of his face overlap at the bottom right.",
+          "attach": [
+            {
+              "label": "Now: the list's portrait over his line's portrait",
+              "path": "/tmp/claude-0/-home-user-kings-quest-multiplayer/4cc8d1db-35ac-56b1-ae6a-78ba5f499869/scratchpad/ftw_r11/now/tito_two_portraits.png",
+              "role": "now"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

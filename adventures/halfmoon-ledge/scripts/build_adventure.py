@@ -48,7 +48,7 @@ def _engine_root():
         d = os.path.dirname(d)
     return os.path.normpath(os.path.join(HERE, "../../.."))
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
-import json
+import json, re
 from advkit.adventure import *
 from advkit.adventure import after_line
 from advkit import voice as voicekit, floors, walk
@@ -63,6 +63,8 @@ VOICES = json.load(open(VOICE_MAP, encoding='utf-8')) if os.path.exists(VOICE_MA
 
 def have(rel):
     return os.path.exists(os.path.join(SCN, rel))
+# the recorded score: loops cut by make_audio.py from the takes in audio/music/source/ (where each plays: setting.music)
+MUSIC = {'theme': 'audio/music/keeper_song.mp3', 'gale': 'audio/music/gale.mp3', 'lit': 'audio/music/lamp_lit.mp3'}
 def SFX(name):
     """A sound from make_audio.py (audio/<name>.mp3), once it exists: never a silent game, never a missing file."""
     rel = f'audio/{name}.mp3'
@@ -82,6 +84,28 @@ def SAY(text, clip=None, lock=False, **kw):
     if lock:
         d['lock_input'] = True
     return d
+
+def VOICED_TIP(text):
+    """setting.item_tip: {text, voice} once it has a take, else the plain line."""
+    return {'text': text, 'voice': VOICES[text]} if text in VOICES else text
+
+def voice_fallbacks(adventure):
+    """Every catch-all line with a take becomes {text, voice} (setting, views, objects and items' own fallbacks);
+    a line with {item}/{object} in it stays words only: its take couldn't say the filled-in name."""
+    def pool(p):
+        if isinstance(p, dict):
+            for k, v in p.items():
+                p[k] = pool(v)
+            return p
+        if isinstance(p, list):
+            return [({'text': x, 'voice': VOICES[x]} if isinstance(x, str) and x in VOICES else x) for x in p]
+        return p
+    pool(adventure['setting'].get('fallbacks'))
+    for node in adventure['views'] + adventure['objects']:
+        pool(node.get('fallbacks'))
+    for it in adventure['items']:
+        if it.get('fallback'):
+            it['fallback'] = pool(it['fallback'])
 
 # The keeper's asides (bonus points, setting.max_bonus): ten lines off the path, in all four rooms. The first one
 # heard says so, once, after its own line, so a player learns there are more while he can still go looking (the card
@@ -113,6 +137,12 @@ def _walk(view, inset):
 # each floor traced 14-16 units inside its mask (preview-hotspots --check wants 10), wider sideways for his stance
 walk_down, walk_mid = _walk('room', (22, 16)), _walk('watch_room', (22, 14))
 walk_up, walk_out = _walk('lamp_room', (24, 12)), _walk('gallery', (22, 14))
+# iron underfoot up top (round 11): the gallery is an open iron grating, the lamp room an iron deck plate; each floor
+# plays its own steps (walk_area.footsteps), the keeper's room and the watch room the boards (character.footsteps)
+for _floor, _name in ((walk_out, 'iron_grating'), (walk_up, 'iron_plate')):
+    _steps = [f'audio/steps/{_name}_step_{i}.mp3' for i in range(1, 7)]
+    if all(have(f) for f in _steps):
+        _floor['footsteps'] = {'sounds': _steps, 'volume': 0.35}
 
 # ── Amos ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 # sprites/keeper_*.png from build_sprites.py: 64x118 game pixels a frame at scale 2 (one sheet pixel = one game pixel).
@@ -146,9 +176,10 @@ cat_on_box = NF('cat_fed')
 LAMP_READY = [F('wick_fitted'), F('lamp_filled')]
 
 # ── poses: Amos kneeling and reaching, played in his place (play_pose) ─────────────────────────────────────────
-# sprites/keeper_reach_{low,high}_{l,r}.png (build_sprites.py): a stoop, then a kneel with both hands a forearm ahead.
-# keeper.json says where the hands are on the kneel frame (from the sprite's bottom-centre, facing right), so each
-# spot is worked out from the thing he touches: his hands land in the dish, on the tap, on the wick box's lid.
+# sprites/keeper_kneel_<deed>_{l,r}.png (build_sprites.py): a stoop, a kneel with both hands a forearm ahead, then his
+# hands down on the thing (frame 2, the deed's frame: what he does lands on it, `at_frame=2`), holding what he holds.
+# keeper.json says where the hands are on that frame (from the sprite's bottom-centre, facing right), so each spot is
+# worked out from the thing he touches: his hands land in the dish, on the tap, on the wick box's lid, on the can.
 REACH = KEEPER['reach']
 def spot(target, kind, facing):
     """Where he kneels so his hands are at `target` (x, y in 960x720)."""
@@ -161,10 +192,13 @@ TAP_SPOT = spot(TAP_HANDS, 'low', 'right')       # in front of the wick box, rea
 BOX_SPOT = spot(BOX_HANDS, 'high', 'right')      # left of the wick box, reaching to its lid
 CAN_SPOT = spot(CAN_HANDS, 'low', 'right')       # left of the can, reaching down to it
 STEP_BACK = (470, 676)                           # where he stands back to: clear of the leap and the dish
-def kneel(id, at, kind, side):
-    return prop(id, 'Amos kneeling', *at, S(f'keeper_reach_{kind}_{side}', pass_through=True), visible=False)
-def KNEEL(id, seconds, then):
-    return play_pose(id, seconds, then=then)
+DEED_FRAME = 2                                    # the hands-down frame of every kneel sheet
+def kneel(id, at, sheet):
+    return prop(id, 'Amos kneeling', *at, S(sheet, pass_through=True), visible=False)
+def KNEEL(id, seconds, deed=(), then=(), sound=None):
+    """He kneels in his place; `deed` lands as his hands come down (frame 2), `then` once he's up."""
+    return play_pose(steps=[pose_step(id, seconds, sound=sound, effects=deed, at_frame=DEED_FRAME if deed else None)],
+                     then=then)
 def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=()):
     """One of his own sprite sets played on him where he stands (play_pose sprite_set): a pose or a death."""
     st = {'sprite_set': sprite_set, 'seconds': seconds}
@@ -180,14 +214,24 @@ def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=()):
     return e
 
 # ── where he stands (960x720 units), each near the thing, mid-room, facing it ───────────────────────────────────
-BY_WINDOW = (300, 630)          # under the window, clear of the stove and the dish
+BY_WINDOW = (300, 630)          # under the window, clear of the stove
+START = (366, 672)              # where play begins: on the open boards between the window and the table, his boots
+                                # clear of Commodore's dish (round 10: he started standing on it), his head left of the
+                                # reading lamp (round 13: at x 404 his cap hid the room's warmest light), facing the table
+START_FACING = 'right'
+DOZE_AT = tuple(sheet('sprites/keeper_doze.png', root=R, at=True)[1].values())   # the chair (build_sprites.py:
+                                # his fingertips asleep on the tabletop by his letter, the chair at the table's end)
+RISE = (354, 612)               # where he stands up from the chair, on the floor's edge in front of its seat
 STOVE_FLANK = (292, 668)        # right of the stove, its top and the drying matchbox in view
 STAIR_FOOT = (800, 682)         # in front of the stair's bottom tread
 HATCH_FRONT = (470, 692)        # the lamp room: stepped off the hatch, clear of it, in front of the pedestal
 LAMP_SPOT = (634, 592)          # right of the lens's open door, facing the burner
 GALLERY_SPOT = (862, 640)       # by the gallery door
 SHELF_SPOT = (78, 676)          # under the log's shelf
-WATCH_FOOT = (560, 652)         # the watch room: on the boards beside the stairwell, clear of the crate
+WATCH_FOOT = (560, 652)         # the watch room: on the boards beside the stairwell, where he walks to for the stairs
+WATCH_ARRIVE = (480, 652)       # the watch room: where he comes out of the dip, on the clear boards between the desk
+                                # and the chimney crate (round 11: at WATCH_FOOT his body hid half the crate and the
+                                # moth batting at its chimneys)
 WATCH_MID = (420, 640)          # the watch room's middle, the window and the barometer in view
 STAIR_SIDE = (600, 651)         # the watch room: on the boards at the spiral's foot, by the stairwell
 HATCH_SIDE = (430, 692)         # the lamp room: at the hatch's right edge, about to go down
@@ -207,7 +251,7 @@ def UP_STAIRS():
     """The keeper's room → the watch room: up the two lowest treads, then the dip."""
     return [*SFX('stair_climb'),
             TRAVERSE(STAIR_STEPS, 0.9, 'walk', facing='up',
-                     then=ROOM_CHANGE('watch_room', WATCH_FOOT, 'down', FIRST_MID))]
+                     then=ROOM_CHANGE('watch_room', WATCH_ARRIVE, 'down', FIRST_MID))]
 def DOWN_TO_ROOM():
     """The watch room → the keeper's room: to the stairwell's lip, then the dip; he comes out at the spiral's foot."""
     return [TRAVERSE([STAIR_SIDE], from_here=True, facing='right',
@@ -217,9 +261,9 @@ def UP_TO_LAMP():
     return [TRAVERSE([STAIR_SIDE], from_here=True, facing='right',
                      then=[*SFX('stair_climb'), *ROOM_CHANGE('lamp_room', HATCH_FRONT, 'down', FIRST_UP)])]
 def DOWN_STAIRS():
-    """The lamp room → the watch room: to the hatch's edge, then the dip; he comes down at the spiral's foot."""
+    """The lamp room → the watch room: to the hatch's edge, then the dip; he comes out on the clear boards."""
     return [TRAVERSE([HATCH_SIDE], from_here=True, facing='left',
-                     then=[*SFX('stair_climb'), *ROOM_CHANGE('watch_room', STAIR_SIDE, 'left')])]
+                     then=[*SFX('stair_climb'), *ROOM_CHANGE('watch_room', WATCH_ARRIVE, 'left')])]
 def OUT_TO_GALLERY():
     return [*SFX('gallery_door'), VIEW('gallery', at=GALLERY_IN, walk_in=False), SET_CHAR(facing='right'), *FIRST_OUT]
 def IN_FROM_GALLERY():
@@ -234,14 +278,44 @@ FIRST_OUT = [IF([NF('been_out')], [SF('been_out'),
                                    SAY("The gallery. The wind takes the breath out of my mouth before I can use it. "
                                        "And there's the ledge, white from end to end.")])]
 
+# ── the platform narrator (the opening cinematic's back story and the win card's last word) ─────────────────────
+# Every narrator line is a caption wired to its clip (NARR: a take by exact text in voices.json, else
+# audio/voice/intro_narr_0N.mp3 once recorded): the platform narrator reads them (docs/voice/narrator_batch.json).
+def NARR(clip, text, **kw):
+    """A line the platform narrator reads: its take by exact text, else audio/voice/<clip>.mp3 once installed."""
+    v = VOICES.get(text) or (f'audio/voice/{clip}.mp3' if have(f'audio/voice/{clip}.mp3') else None)
+    return {'text': text, **({'voice': v} if v else {}), **kw}
+
+INTRO_LINES = [   # (clip, text): the batch file and the intro read the same words
+    ('intro_narr_01', "The coast of Maine, November 1891."),
+    ('intro_narr_02', "For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it."),
+    ('intro_narr_03', "Tonight he dozed off halfway through a complaint."),
+    ('intro_narr_04', "The lamp did not wait up for him."),
+]
+WIN_NARRATOR = ('win_narr', "And the light on Halfmoon Ledge burned till morning, as it was meant to. "
+                            "The Board never heard a thing.")
+
 # ── the ending: at the lamp, on screen, then the opening's shot answered, then the card ───────────────────────────
 WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
-               epilogue=[{'when': [F('schooner_3')], 'text': "She came near enough that I heard her bell as she went about."},
-                         {'when': [NF('schooner_3')], 'text': "She never knew how near she came."},
+               # the parts look back from the morning of his voiced line, in time order (round 12: 'that night too'
+               # straight after 'In the morning' read as a jump back): her bell in the night, the cat since midnight,
+               # then the next night's letter; all unvoiced, so rewording costs no take. Every part says "she" or
+               # "her crew", never "the schooner" again (round 15: round 14 fixed the quiet card only, and the
+               # white-water card still said 'schooner' three times; the end-card lint now reads each variant whole),
+               # and the brother letter turns on his voiced "I left out the part about the key" (round 15: "That
+               # letter I finished" contradicted the Board letter he had just finished)
+               epilogue=[{'when': [F('schooner_4')], 'text': "She'd been in the white water when the light found her. I'd heard her bell as she went about."},
+                         {'when': [F('schooner_3'), NF('schooner_4')], 'text': "She'd come near enough that I'd heard her bell as she went about."},
+                         {'when': [NF('schooner_3')], 'text': "Her crew never knew how near they'd come."},
+                         {'text': "Commodore had been back on the wick box since midnight."},
                          # the Mary Pell (the cat's look, the window's second stage, his own look) paid off
-                         {'text': "I wrote my brother that night too, about the Mary Pell's cat and a schooner that "
-                                  "turned. That letter I finished."},
-                         {'text': "Commodore was back on the wick box by midnight."}],
+                         {'text': "I wrote my brother the next night, about the Mary Pell's cat and a schooner that "
+                                  "turned. That one, I left nothing out."},
+                         # the narrator closes the book, as he opened it (owner, Dec 19 2026: every win card)
+                         NARR(*WIN_NARRATOR, narrator=True)],
+               # every part is his own take (Dec 20 2026, Amos fully voiced): the card says his line, then each part
+               # shown with its own voice, then the narrator's last word
+               voice_parts=True,
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}), **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
 # the schooner in the lamp room's pane, at whichever stage of her approach is showing, as the beam finds her: at stages
 # 2 and 3 her picture gives way to the same ship lit gold, which goes about (her length shortening to stern-on) and
@@ -268,7 +342,7 @@ CLIMAX = POSE('strike', 1.3, facing='left', then=[
 
 # the cat comes down: Amos steps back from the dish, then Commodore leaps from the box to it (move_object) and lands
 # with a thump on the voiced line
-CAT_AT, CAT_EATS = U2(317, 173), U2(172, 214)
+CAT_AT, CAT_EATS = U2(319, 180), U2(172, 214)   # his bottom mid-lid (the lid reads 172-184), not on its back edge
 CAT_LEAP = [HIDE('cat'), SHOW('cat_leap'),
             MOVE_OBJ('cat_leap', [U2(290, 160), U2(232, 182), CAT_EATS], 1.0, hide_at_end=True, fade_out=0.05,
                      then=[SHOW('cat_eating'), *SFX('cat_thump'), SAY(CAT_JUMPS, 'cat_jumps')])]
@@ -340,6 +414,7 @@ SCISSORS_AT = U2(203.5, 159)     # lying flat on the tabletop, left of the readi
 # ── the keeper's room ────────────────────────────────────────────────────────────────────────────────────────────
 down = [
     obj('window', 'Window', 'The window over the sea.', *U2(126, 63), 88, 213, [
+        I('look', SAY("She's in the broken water now, white all round her. One more sea."), [F('schooner_4'), NF('lamp_lit')]),
         I('look', SAY("I can count her sails now. She can't see the rock under her, and she can't see me."),
           [F('schooner_3')]),
         I('look', SAY("Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past "
@@ -379,7 +454,7 @@ down = [
                      SAY("I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it "
                          "again. On the Mary Pell the cook warmed his.")], [NF('kipper_warm')]),
         U('kipper', [REM('kipper'), SF('cat_fed'), SCORE('cat', 2),
-                     KNEEL('kneel_dish', 1.4, [SHOW('kipper_in_dish'), STEP_ASIDE])]),
+                     KNEEL('kneel_dish', 1.4, [SHOW('kipper_in_dish')], [STEP_ASIDE])]),
     ], walk_to=(*DISH_SPOT, 'left')),
     obj('table', 'Table', 'The keeper’s table.', *U2(186, 148), 228, 176, [
         I('look', SAY("My table. Lamp, letter, ink and supper, and my wick scissors, where I trimmed the reading "
@@ -446,7 +521,7 @@ down = [
         I('look', SAY("The wick box, free of cats for the first time since September.")),
         I('hand', SAY("Not while he's on it. He'd take my thumb for the trouble."), [cat_on_box]),
         I('move', SAY("Not with a whole tom on the lid."), [cat_on_box]),
-        I('hand', [KNEEL('kneel_box', 1.4, [ADD('lamp_wick'), SCORE('wick', 2),
+        I('hand', [KNEEL('kneel_box', 1.4, [ADD('lamp_wick')], [SCORE('wick', 2),
                                              SAY("A new wick, still warm from the cat. Fair trade for a kipper.")])],
           [NHAS('lamp_wick'), NF('wick_fitted')]),
         I('hand', SAY("One wick will do. The Board counts them.")),
@@ -476,13 +551,13 @@ down = [
         I('hand', SAY("Padlocked. Haskell's padlock, Haskell's key, Haskell's lighthouse, apparently."), [tap_locked]),
         I('hand', SAY("Kerosene all over the floor won't light anything. It wants the can under it.")),
         U('oil_key', [SS('oil_tap', 'open'), REM('oil_key'),
-                      KNEEL('kneel_tap', 1.2, [*SFX('padlock'), HIDE('padlock_prop'), SHOW('padlock_open_prop'),
-                                               SAY("The key turns. The padlock drops open. Haskell would be appalled.")])],
+                      KNEEL('kneel_tap', 1.2, [*SFX('padlock'), HIDE('padlock_prop'), SHOW('padlock_open_prop')],
+                                              [SAY("The key turns. The padlock drops open. Haskell would be appalled.")])],
           [tap_locked]),
         U('oil_can', SAY("Padlocked. The can stays as empty as the lamp."), [tap_locked]),
         U('oil_can', [REM('oil_can'), SCORE('oil', 4),
-                      play_pose('kneel_tap', 2.0, sound='audio/pour.mp3',
-                                then=[ADD('oil_can_full'), SAY("A full can. Enough to burn till sunrise.")])]),
+                      KNEEL('kneel_fill', 2.0, sound='audio/pour.mp3',
+                            then=[ADD('oil_can_full'), SAY("A full can. Enough to burn till sunrise.")])]),
         U('oil_can_full', SAY("It's full. Any more and I'd be carrying it in my boots.")),
         *FIRE,
     ], state='locked', walk_to=(*TAP_SPOT, 'right')),
@@ -503,8 +578,15 @@ down = [
     # one cat: on the floor he is lit like the loaf on the box (the room's sprite_filter) and cut to his size
     prop('cat_eating', 'Commodore eating', *CAT_EATS, S('cat_eat', pass_through=True), visible=False),
     prop('cat_leap', 'Commodore jumping down', *CAT_AT, S('cat_leap', pass_through=True), visible=False),
-    kneel('kneel_dish', DISH_SPOT, 'low', 'l'), kneel('kneel_tap', TAP_SPOT, 'low', 'r'),
-    kneel('kneel_box', BOX_SPOT, 'high', 'r'),
+    kneel('kneel_dish', DISH_SPOT, 'keeper_kneel_dish_l'), kneel('kneel_tap', TAP_SPOT, 'keeper_kneel_tap_r'),
+    kneel('kneel_fill', TAP_SPOT, 'keeper_kneel_fill_r'), kneel('kneel_box', BOX_SPOT, 'keeper_kneel_box_r'),
+    # his chair at the table's end (round 14), and the opening's two poses on it (WAKE): one sheet lined up on the
+    # chair, so all three stand at its sidecar's anchor
+    prop('chair', 'Chair', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[2])),
+    prop('doze_asleep', 'Amos asleep at the table', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[0]),
+         visible=False),
+    prop('doze_woken', 'Amos waking at the table', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[1]),
+         visible=False),
     obj('coat_hook', 'Coat Hook', 'An iron nail in the wall: my coat hook.', *U2(82, 92), 36, 44, [
         I('look', SAY("My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's "
                       "where the matches got their soaking.")),
@@ -533,8 +615,8 @@ def LAMP_LOOK():
         I('look', SAY("The burnt stub's trimmed out. Now a new wick goes in, and oil in the font."),
           [F('wick_trimmed'), NF('wick_fitted')]),
         I('look', [SF('lamp_seen'),
-                   SAY("The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming "
-                       "out, then a new wick, then oil, then a match. The log will tell me I'm late.")]),
+                   SAY("The lamp. Burned down to a black stub, and the font dry as a biscuit. The log will tell me what "
+                       "the Board thinks I do about that.")]),
     ]
 up = [
     obj('lamp', 'The Lamp', 'The light: its burner inside the great lens.', *U2(200, 26), 200, 360, [
@@ -581,6 +663,8 @@ up = [
     obj('sea_window', 'Window', 'The lantern glass, and the sea beyond it.', *U2(26, 30), 104, 288, [
         I('look', SAY("The beam's on the water, sweeping. Out past the ledge she's going about, hard to port."),
           [F('lamp_lit')]),
+        I('look', SAY("She's inside the white water, rolling her rail under. One more sea and she's on it."),
+          [F('schooner_4')]),
         I('look', SAY("From up here I can see her whole: both masts, her sails, her lantern swinging. She's on the "
                       "ledge's doorstep."), [F('schooner_3')]),
         I('look', SAY("Her hull's plain from up here, rolling hard. She's holding course for a light that isn't lit."),
@@ -609,6 +693,8 @@ up = [
 # sea, and the one thing he needs from it, the oil can he left here at noon.
 mid = [
     obj('w_window', 'Window', 'The watch window, over the sea.', *U2(125, 60), 92, 240, [
+        I('look', SAY("The white water's round her now, from halfway up. I can hear her bell over the gale."),
+          [F('schooner_4'), NF('lamp_lit')]),
         I('look', SAY("Her sails, from halfway up. Fore and main, both drawing, and the ledge right under her bow."),
           [F('schooner_3')]),
         I('look', SAY("Her hull now, black on the white water. She's rolling, and holding course for a dark tower."),
@@ -632,14 +718,15 @@ mid = [
     ], walk_to=(540, 616, 'up'), look_range=False),
     obj('crate', 'Chimney Crate', 'A crate of spare lamp chimneys in straw.', *U2(262, 160), 138, 130, [
         I('look', SAY("Spare chimneys for the lamp, packed in straw. The Board sends a dozen a year and the gale breaks "
-                      "eleven.")),
+                      "eleven. And a moth batting at them, brother to the one in the oil can, after a light that isn't "
+                      "lit.")),
         I('hand', SAY("The lamp's chimney is whole. These stay in their straw.")),
         I('move', SAY("A crate of glass on an iron floor. I'll leave it where it's never broken anything.")),
     ], walk_to=(540, 616, 'up'), look_range=120),
     obj('oil_can_spot', 'Oil Can', 'The empty oil can.', *CAN_HANDS, 40, 30, [
         I('look', SAY("The lamp's oil can, where I set it down at noon on my way down to the butt. Empty, and the oil "
                       "is behind Haskell's padlock.")),
-        I('hand', KNEEL('kneel_can', 1.1, [ADD('oil_can'), SF('can_taken'), HIDE('oil_can_spot'),
+        I('hand', KNEEL('kneel_can', 1.1, [HIDE('oil_can_spot')], [ADD('oil_can'), SF('can_taken'),
                                            SAY("The oil can. It rattles: one dead moth, no oil.")])),
     ], sprite=S('prop_oil_can'), walk_to=(*CAN_SPOT, 'right'), look_range=150),
     obj('w_stair', 'Stairs Up', 'The iron stair on up to the lamp room.', *U2(340, 0), 134, 470, [
@@ -653,7 +740,7 @@ mid = [
         I('move', DOWN_TO_ROOM()),
         I('hand', SAY("Warm air coming up. The only warm air above the kitchen.")),
     ], walk_to=(*WATCH_FOOT, 'right')),
-    kneel('kneel_can', CAN_SPOT, 'low', 'r'),
+    kneel('kneel_can', CAN_SPOT, 'keeper_kneel_can_r'),
 ]
 
 # ── the gallery, outside the lamp room ───────────────────────────────────────────────────────────────────────────
@@ -677,6 +764,8 @@ out = [
         I('talk', SAY("I could shout at it. It's heard worse from better keepers.")),
     ], walk_to=(*RAIL_SPOT, 'right'), look_range=False),
     obj('g_sea', 'The Sea', 'The sea, and the schooner on it.', *U2(200, 100), 260, 160, [
+        I('look', SAY("She's in the broken water, and her bell's ringing like a church. One more sea."),
+          [F('schooner_4'), NF('lamp_lit')]),
         I('look', SAY("Her sails, plain as washing on a line. She's that near."), [F('schooner_3')]),
         I('look', SAY("Her hull, rising and falling, and never a yard off her course."),
           [F('schooner_2')]),
@@ -818,6 +907,23 @@ for k, o in life.items():
     if k.startswith('up_ship_away_'):             # the ship going about: shown by RUN_OFF when the lamp lights
         o['initially_visible'] = False
         o['sprite']['loop'] = False
+# the lit lens and its flame give light (sprite.glow, round 13): a slow warm halo round the lens's own pixels, and a
+# smaller quicker one round the flame; both are shown only once the lamp is lit (visible_when), so no `when`. Round 14:
+# the lens's halo tight and barely brighter, so its prisms keep their dark edges, and the flame the hottest point; in
+# this pixel-art game the engine draws both as stepped rings on the game grid, not a blur. Round 15: the lens's own
+# pixels are no longer brightened (brightness 1.0, its rings only), so its glass stays a value step under the flame
+life['lens_lit']['sprite']['glow'] = {'color': [255, 214, 140], 'radius': 13, 'period': 2.6, 'brightness': 1.0,
+                                      'low': 0.75}
+life['lamp_fire']['sprite']['glow'] = {'color': [255, 190, 100], 'radius': 12, 'period': 0.9, 'brightness': 1.5,
+                                       'low': 0.5}
+# the gulls take a Look (round 10): the only life on the gallery a player can ask about; a 40-unit click pad at least
+# (round 11), so a flapping bird is easy to hit
+gulls = life['g_gulls']
+gulls['sprite'] = {**gulls['sprite'], 'pass_through': False, 'hit_min': 40}
+gulls.update(description='Two gulls hanging on the gale.', interactions=[
+    I('look', SAY("Even the gulls have given up flying. They're just hanging there, being blown.")),
+    I('talk', SAY("Go home, the pair of you. Neither of you is any more use out here than I am.")),
+], walk_to={'x': RAIL_SPOT[0], 'y': RAIL_SPOT[1], 'facing': 'right'}, look_range=False)
 objects += life.values()
 VIEW_OF = ({o['id']: 'room' for o in down} | {o['id']: 'lamp_room' for o in up} | {o['id']: 'watch_room' for o in mid}
            | {o['id']: 'gallery' for o in out} | {k: v['view'] for k, v in IDLE_LIFE.items()})
@@ -828,7 +934,20 @@ LIGHTS = [light(0.20, 0.74, 0.16, [255, 140, 60], 0.9, 0.25, 0.22, 0),          
           light(0.31, 0.37, 0.14, [120, 160, 230], 0.3, 0.2, 0.12, 1.4)]        # the window's storm light
 UP_LIGHTS = [light(0.28, 0.88, 0.18, [255, 150, 70], 0.8, 0.2, 0.2, 0),        # the hatch, lit from below
              light(0.10, 0.42, 0.20, [110, 160, 170], 0.3, 0.2, 0.12, 1.1)]     # the sea through the glass
-LIT_LIGHTS = UP_LIGHTS + [light(0.50, 0.44, 0.42, [255, 220, 150], 1.0, 0.12, 0.34, 0)]   # the lamp, lit
+# the lamp, lit (round 13: the payoff frame read almost as dark as the unlit room): a strong warm pool from the lens,
+# warm light on the near window frames either side of it and on the deck at his feet, and the lens's beam crossing the
+# glazing: a row of lights along the windows whose pulses are staggered left to right (each a step of the phase later),
+# so a band of warm light travels across the glass once every 9 s, as a turning lens throws it. Lights only, no picture.
+LENS_TURN = 0.11                      # pulses a second: one sweep of the band in about 9 s
+BAND_X = [0.05, 0.17, 0.29, 0.41, 0.59, 0.71, 0.83, 0.95]
+LIT_LIGHTS = UP_LIGHTS + [
+    light(0.50, 0.44, 0.50, [255, 220, 150], 1.0, 0.12, 0.50, 0),        # the lens's pool
+    light(0.30, 0.40, 0.14, [255, 206, 130], 0.6, 0.15, 0.24, 0.4),      # the window frame left of the lens
+    light(0.70, 0.40, 0.14, [255, 206, 130], 0.6, 0.15, 0.24, 1.9),      # the window frame right of the lens
+    light(0.50, 0.86, 0.30, [255, 196, 120], 0.5, 0.1, 0.22, 0.9),       # the deck round the pedestal
+    *[light(x, 0.30, 0.10, [255, 230, 170], LENS_TURN, 1.0, 0.16, round((2 * 3.14159 * (1 - i / len(BAND_X))) % 6.2832, 3))
+      for i, x in enumerate(BAND_X)],
+]
 MID_LIGHTS = [light(0.80, 0.87, 0.18, [255, 150, 70], 0.8, 0.2, 0.2, 0),       # the stairwell, lit from below
               light(0.31, 0.38, 0.14, [120, 170, 190], 0.3, 0.2, 0.12, 1.2)]    # the sea through the window
 OUT_LIGHTS = [light(0.62, 0.55, 0.30, [190, 220, 235], 0.3, 0.2, 0.12, 0.6)]   # the white water on the ledge
@@ -858,39 +977,81 @@ items = [
     pocket('lamp_wick', 'Lamp Wick', 'A new lamp wick.', 'note',
            SAY("Flat cotton wick, a hand's width, and warm, because a cat slept on it.")),
 ]
-# each item's own answer for the things it doesn't fit (`{object}` reads the thing's name mid-sentence)
-ITEM_FALLBACK = {
-    'wet_matches': "Wet matches won't do a thing to the {object}. They won't do a thing at all.",
-    'dry_matches': "Not the {object}. One match, one lamp, at the top of the tower.",
-    'wick_scissors': "The {object} needs no trimming tonight.",
-    'oil_key': "The key's for Haskell's padlock, not the {object}.",
-    'oil_can': "An empty can and the {object}. They've nothing to say to each other.",
-    'oil_can_full': "Not a drop on the {object}. That's the lamp's oil.",
-    'kipper': "The {object} doesn't eat herring. Commodore does.",
-    'lamp_wick': "The wick goes in the lamp up top, not the {object}.",
+# Each item's own answer for the things it doesn't fit. Round 17: these were captions with `{object}` in them, which no
+# take can say, so a stuck player trying items was where Amos went mute. Now every wrong-item try is said: an item's
+# pool is lines he has already recorded that name nothing and hold in any room (REUSE: one of the item's own, said
+# elsewhere about one thing, plus a shared one), until its own name-free line (OWN) has a take; then that line alone.
+# OWN is the list to record (about 0.44 credits a character); nothing here is recorded by the build.
+NOT_TONIGHT, STAYS = "Not tonight. I've a lamp to light.", "That can stay where it is."
+ITEM_FALLBACK = {   # item: (OWN: its name-free line, waiting for a take; REUSE: voiced lines said till then)
+    'wet_matches': ("Wet matches won't do a thing there. They won't do a thing at all.",
+                    ["Wet matches. They'd smear on the box and I'd be striking till Easter.", NOT_TONIGHT]),
+    'dry_matches': ("Not there. One match, one lamp, at the top of the tower.", [NOT_TONIGHT, STAYS]),
+    'wick_scissors': ("Nothing there needs trimming tonight.", ["I'm desperate, not foolish.", STAYS]),
+    'oil_key': ("The key's for Haskell's padlock, and nothing else on this rock.",
+                ["The padlock's on the tap, down at the front.", NOT_TONIGHT]),
+    'oil_can': ("An empty can won't help there. Nor anywhere, till it's full.",
+                ["Those two have nothing to say to each other.", STAYS]),
+    'oil_can_full': ("Not a drop there. That's the lamp's oil.",
+                     ["Set it down and I'll forget it's there. It comes with me.", NOT_TONIGHT]),
+    'kipper': ("Nothing there eats herring. Commodore does.", [NOT_TONIGHT, STAYS]),
+    'lamp_wick': ("The wick goes in the lamp up top, and nowhere else.",
+                  ["Up there is where it goes, in the burner.", NOT_TONIGHT]),
 }
+def said(own, reuse):
+    """The lines to use: `own` once it has a take, else the recorded lines in `reuse` (each must have a take: a
+    reworded one would go silent, so the build stops instead)."""
+    if own in VOICES:
+        return [own]
+    missing = [t for t in reuse if t not in VOICES]
+    if VOICES and missing:
+        sys.exit(f'a reused catch-all has no take (audio/voice/voices.json): {missing}')
+    return list(reuse)
 for it in items:
     it['icon_file'] = f'items/{it["id"]}.png'
     del it['icon']
-    it['fallback'] = [ITEM_FALLBACK[it['id']]]
+    it['fallback'] = said(*ITEM_FALLBACK[it['id']])
 
-# What a player tries with two items in hand: answers only (nothing made, nothing used up)
-COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
+# What a player tries with two items in hand: answers only (nothing made, nothing used up). Each is said when its
+# words have a take (voices.json, by exact text); two whose own line has none yet say a recorded line that means the
+# same (the third field) until it does. Three are still captions (STILL_SILENT below lists them for the next batch).
+def COMBO(a, b, text, until_taken=None):
+    line = text if text in VOICES or not until_taken else said(text, [until_taken])[0]
+    return combo(a, b, a, line, consumes=False, **({'voice': VOICES[line]} if line in VOICES else {}))
+COMBO_LINES = [
     ('dry_matches', 'lamp_wick', "Light a wick in my fist? It goes in the burner first."),
     ('oil_can_full', 'lamp_wick', "Soak it now and I'll drip kerosene up every step. It goes in dry."),
-    ('wick_scissors', 'lamp_wick', "It's new. It wants trimming after it's burned, not before."),
+    ('wick_scissors', 'lamp_wick', "It's new. It wants trimming after it's burned, not before.",
+     "The new ones come trimmed from the works. The Board saw to that much."),
     ('dry_matches', 'oil_can_full', "A match and a can of kerosene in the same two hands. That's how keepers end up "
                                     "a line in the Board's report."),
     ('wet_matches', 'oil_can', "Empty can, wet matches. A full set of nothing."),
-    ('kipper', 'lamp_wick', "Commodore would eat the wick for the smell alone."),
-]]
+    ('kipper', 'lamp_wick', "Commodore would eat the wick for the smell alone.",
+     "Commodore would only try to eat that too."),
+]
+COMBOS = [COMBO(*c) for c in COMBO_LINES]
+# what a voice batch would still add (python3 scripts/build_adventure.py --takes-wanted prints it): first the
+# combination lines that are still captions, then each line whose place a recorded one is keeping
+STILL_SILENT = [c['message'] for c in COMBOS if 'voice' not in c]
+TAKES_WANTED = STILL_SILENT + [c[2] for c in COMBO_LINES if len(c) > 3 and c[2] not in VOICES] + \
+    [own for own, _ in ITEM_FALLBACK.values() if own not in VOICES]
 
 # ── the opening: dropped into the room (setting.wake), then Amos speaking, each line after the last one's voice ─────
 # The three recorded lines set the stakes; what the lamp needs is found upstairs, from the lamp and the log.
+# He wakes where the line says (round 14: "Dozed off over my letter" was said standing, by a table with no chair):
+# asleep on his arms at the table as the room fades in from the opening, sitting up as he says it, then on his feet
+# and a step out from the table to his spot (a walk drawn with his walk set, from the chair's front to START).
+WAKE = play_pose(steps=[('doze_asleep', 2.5), ('doze_woken', 2.4)], instead_of=['chair'],
+                 then=[TRAVERSE([RISE, START], seconds=0.9, sprite_set='walk', facing=START_FACING)])
+# The wake's lines are pinned to the top (message `position`). Round 17: with only subtitle_avoid deciding, the first
+# line sat at the top while he was in the chair (a pose low in the frame), dropped under his boots for the fraction
+# of a second he stood at RISE (y 612, above the band's edge) and went back up at START (y 672, under it). His whole
+# wake happens in the bottom third of the picture, so its words stay up top from first to last.
+TOP = {'position': 'top'}
 opening = SEQ(
-    BEAT(SAY(OPENING[0][1], OPENING[0][0], lock=True), wait=2.4),
-    *[BEAT(SAY(t, c, lock=True), after_voice=True, wait=0.35) for c, t in OPENING[1:]],
-    BEAT(SAY("Up the stairs, and see how bad it is. My matches are soaked through, for a start."),
+    BEAT(SAY(OPENING[0][1], OPENING[0][0], lock=True, **TOP), wait=2.4),
+    *[BEAT(SAY(t, c, lock=True, **TOP), after_voice=True, wait=0.35) for c, t in OPENING[1:]],
+    BEAT(SAY("Up the stairs, and see how bad it is. My matches are soaked through, for a start.", **TOP),
          after_voice=True, wait=0.5))
 
 # The schooner keeps coming while he works: three remarks a few minutes apart, until the lamp is lit. Each sets its
@@ -906,13 +1067,28 @@ events = [
                                  [IF([NF('lamp_filled'), NHAS('oil_can_full')], [SAY("I can see her sails now. The lamp's font is still dry, and she's still coming.")],
                                      [IF([NHAS('dry_matches')], [SAY("Near enough to hit the ledge before I've a dry match to strike.")],
                                          [SAY("She's right on the ledge's edge. Up to the lamp, Amos, and strike.")])])])]),
+    # the fourth stage (round 10: the clock stopped rising after the third): her bell heard over the gale in every
+    # room, spray round her in each window (SPRAY_4), the Looks gone late. Still no timed death: a fair game.
+    SCHOONER('schooner_4', 720, [*SFX('ship_bell'),
+                                 SAY("That's her bell. She's in the broken water now, one more sea from the ledge.")]),
 ]
+# white water round her at the fourth stage, in each window's glass (her third-stage sprite stays): 960x720 units
+def SPRAY_4(x, y):
+    return {'kind': 'drift', 'region': {'x': x - 26, 'y': y - 18, 'width': 52, 'height': 22}, 'count': 7,
+            'angle': -80, 'spread': 40, 'speed': 14, 'sway': 4, 'period': [0.7, 1.3], 'size': 1, 'opacity': 0.7,
+            'color': [226, 240, 246], 'when': [F('schooner_4'), NF('lamp_lit')]}
 
-# ── the opening cinematic (setting.intro_scenes, about 10 s): what happened, before he wakes ──────────────────────────
-# Scene 1 is the win card's own picture turned back an hour (build_intro.py: the beam taken out of the sky, the lantern
-# dark, sea fog over the horizon, the schooner cut out): the tower stands dark while the schooner, a silhouette with her
-# stern lantern lit, comes on toward the ledge out of the fog, sounding her horn. Thunder, a flash, and a cut to the
-# room as play begins: his idle figure and every sprite the room shows at the start, so nothing pops at the cut.
+# ── the opening cinematic (setting.intro_scenes, about 24 s): three scenes that blend, read by the narrator ──────
+# The platform standard (owner, Dec 19 2026: "a good 20 to 30 second narrated intro, multi-scene", Follow the Water's
+# the model): back story first, then what happened, then the first room. No new picture:
+#   1. The lead-in: the win card's own shot with the lamp lit (backgrounds/intro_sea_lit.webp, no schooner), the
+#      camera easing back off the lantern in the rain while the narrator says where, when and who. Dissolves into
+#   2. the same shot an hour on, dark (backgrounds/intro_sea.webp, build_intro.py): the same frame, so the dissolve
+#      itself is the light going out. Sea fog, and the schooner, a silhouette with her stern lantern lit, comes on
+#      toward the ledge sounding her fog horn, IN the water (the sea band drawn in front of her hull, owner, Dec 17
+#      2026). A thunderclap shakes the shot, and the lightning's flash
+#   3. cuts to the keeper's room as play begins: his idle figure and every sprite the room shows at the start, so
+#      nothing pops at the cut; then Amos's own voiced opening lines. The narrator's lines are INTRO_LINES, above.
 INTRO_ART = json.load(open(os.path.join(SCN, 'sprites/intro.json'), encoding='utf-8')) if have('sprites/intro.json') else {}
 def _isheet(name, **kw):
     a = INTRO_ART[name]
@@ -924,14 +1100,15 @@ def _shown_at_start(o):
         return False
     return all(c['type'] == 'flag_not' for c in o.get('visible_when', []))
 
-def _landing(sp, at, frames=None):
-    """An intro sprite that draws exactly as the room draws `sp`: its sheet, size and frames, with the room's
-    sprite filter unless the sprite has its own (the intro draws pixel art nearest-neighbour, like the rooms)."""
+def _landing(sp, at, frames=None, row=0):
+    """An intro sprite that draws exactly as the room draws `sp`: its sheet, size and frames (columns of `row`), with
+    the room's sprite filter unless the sprite has its own (the intro draws pixel art nearest-neighbour, like the rooms)."""
     filt = SPRITE_FILTER if sp.get('filter') is None else sp['filter']
     seq = frames or sp.get('sequence')
     return {'file': sp['file'], 'frame_width': sp['frame_width'], 'frame_height': sp['frame_height'],
             'columns': sp.get('columns', 1), **({'rows': sp['rows']} if sp.get('rows', 1) > 1 else {}),
             'frame_rate': 0 if frames else sp.get('frame_rate', 0), **({'frames': seq} if seq else {}),
+            **({'row': row} if row else {}),
             'scale': sp.get('scale', 2.0), 'at': at, **({'filter': filt} if filt and filt != 'none' else {})}
 
 def _sea_band(name):
@@ -946,30 +1123,54 @@ def _sea_band(name):
 def intro_scenes():
     if not INTRO_ART or not have('backgrounds/intro_sea.webp'):
         return []
+    NL = [NARR(c, t) for c, t in INTRO_LINES]
+    rain = {'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 70, 'size': 2,
+            'color': [170, 196, 214], 'alpha': 0.4, 'speed': 520}
+    lit = []
+    if have('backgrounds/intro_sea_lit.webp'):
+        lit = [{'background': 'backgrounds/intro_sea_lit.webp',
+                'loop': 'audio/ambient_room.mp3',
+                # the keeper's sea-song from the first frame (ducked under David by the intro's mixer); no scene after
+                # this names another, so it plays through the thunderclap and is handed to the room still playing
+                'music': MUSIC['theme'], 'music_volume': 0.3,
+                'fade_in': 2.0,
+                # in close on the lantern, easing back to the whole tower and its beam over the sea
+                'camera': {'from': {'zoom': 1.22, 'x': -150, 'y': -60}, 'to': {'zoom': 1.02, 'x': -6, 'y': 0},
+                           'seconds': 12},
+                'ambient_lighting': {'lights': [{'x': 0.235, 'y': 0.16, 'radius': 0.09, 'color': [255, 226, 150],
+                                                 'alpha': 0.35, 'pulse_speed': 0.7, 'pulse_amount': 0.2}]},
+                'effects': [rain,
+                            # the gale's spray off the ledge, at the tower's foot
+                            {'type': 'particles', 'motion': 'rise', 'area': [300, 560, 200, 60], 'count': 12,
+                             'size': 4, 'color': [214, 228, 236], 'alpha': 0.4, 'speed': 30}],
+                'lines': [{**NL[0], 'pause': 1.6}, {**NL[1], 'pause': 0.5}],
+                'hold': 11.0, 'tail': 0.6,
+                # the same frame, dark: the dissolve is the light going out
+                'transition': 'dissolve', 'transition_seconds': 2.2}]
     a = INTRO_ART['schooner']
     sea = {'background': 'backgrounds/intro_sea.webp',
            'loop': 'audio/ambient_room.mp3',
-           'fade_in': 1.4,
+           **({} if lit else {'fade_in': 1.4}),
            'sprites': [_isheet('schooner', frame_rate=1.5, at=a['start'],
-                               move={'to': a['end'], 'seconds': 9.0}, bob={'amount': 2, 'period': 2.6}),
+                               move={'to': a['end'], 'seconds': 9.0, 'delay': 0.6}, bob={'amount': 2, 'period': 2.6}),
                        *_sea_band('sea_band')],
-           'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 1.3, 'volume': 0.8},
-                      {'file': 'audio/intro_thunder.mp3', 'delay': 7.7}],
-           'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 70, 'size': 2,
-                        'color': [170, 196, 214], 'alpha': 0.4, 'speed': 520},
-                       {'type': 'shake', 'amount': 4, 'delay': 7.7, 'until': 8.1}],
-           'lines': [{'text': 'The coast of Maine, November 1891.', 'pause': 0.6},
-                     {'text': 'Halfmoon Ledge Light, dark for the first time in nineteen years.', 'pause': 0.3}],
-           'hold': 8.0, 'tail': 0.1, 'transition': 'flash'}
-    figures = sorted((o for o in down + list(life.values()) if VIEW_OF.get(o['id']) == 'room' and _shown_at_start(o)),
-                     key=lambda o: o['position']['y'])
+           'sounds': [{'file': 'audio/intro_foghorn.mp3', 'delay': 2.4, 'volume': 0.8},
+                      {'file': 'audio/intro_thunder.mp3', 'delay': 9.1}],
+           'effects': [rain, {'type': 'shake', 'amount': 4, 'delay': 9.1, 'until': 9.6}],
+           'lines': [{**NL[2], 'pause': 1.4}, {**NL[3], 'pause': 0.9}],
+           'hold': 9.5, 'tail': 0.1, 'transition': 'flash'}
+    # every sprite the room shows at the start except the chair, which the first frame of his wake pose stands in
+    # for (WAKE's instead_of): he lands asleep at the table, the pose's own first frame
+    figures = sorted((o for o in down + list(life.values()) if VIEW_OF.get(o['id']) == 'room' and _shown_at_start(o)
+                      and o['id'] != 'chair'), key=lambda o: o['position']['y'])
+    asleep = _by_id['doze_asleep']
     room = {'background': PAINTING,
             'loop': 'audio/ambient_room.mp3',
             'fade_in': 0.5,
             'sprites': [*(_landing(o['sprite'], [o['position']['x'], o['position']['y']]) for o in figures),
-                        _landing({**IDLE, 'filter': None}, list(BY_WINDOW), frames=[0])],
+                        _landing(asleep['sprite'], [asleep['position']['x'], asleep['position']['y']])],
             'hold': 1.6, 'tail': 0, 'transition': 'cut'}
-    return [sea, room]
+    return [*lit, sea, room]
 INTRO = intro_scenes()
 
 def payoff_cutscene():
@@ -984,13 +1185,23 @@ def payoff_cutscene():
             'move': {'to': [a['at'][0] + 420, a['at'][1]], 'seconds': 7.0, 'delay': 0.6}, 'until': 6.4, 'fade': 1.2}
     return {'lamp_lit': [{'background': 'backgrounds/intro_sea_lit.webp', 'loop': 'audio/ambient_room.mp3',
                           'fade_in': 0.6, 'sprites': [ship, *_sea_band('sea_band_lit')],
-                          **({'music': 'audio/music_finale.mp3', 'music_loop': False, 'music_volume': 0.35}
-                             if have('audio/music_finale.mp3') else {}),
+                          # the same file the game's music turns to on lamp_lit, so it carries on into the card
+                          'music': MUSIC['lit'], 'music_loop': False, 'music_volume': 0.3,
                           **({'sounds': [{'file': 'audio/ship_bell.mp3', 'delay': 1.2}]} if have('audio/ship_bell.mp3') else {}),
                           'effects': [{'type': 'particles', 'motion': 'fall', 'area': [0, 0, 960, 720], 'count': 50,
                                        'size': 2, 'color': [170, 196, 214], 'alpha': 0.3, 'speed': 520}],
                           'hold': 7.0, 'tail': 0, 'transition': 'fade'}]}
 CUTSCENES = payoff_cutscene()
+
+# the recorded clips the card counts (credits): Amos's payoffs, and David the platform narrator's lines
+AMOS_CLIPS = sorted({c for c in VOICES.values() if not re.search(r'/(intro_narr_\d+|win_narr|death_\w+)\.mp3$', c)
+                     and have(c)})
+NARR_CLIPS = [c for c in [c for c, _ in INTRO_LINES] + [WIN_NARRATOR[0]] +
+              ['death_regulation_fifteen', 'death_flash_point', 'death_topped_up', 'death_noreaster', 'death_over_the_rail']
+              if have(f'audio/voice/{c}.mp3')]
+_WORDS = 'no one two three four five six seven eight nine ten eleven twelve'.split()
+def _n(clips):
+    return _WORDS[len(clips)] if len(clips) < len(_WORDS) else str(len(clips))
 
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}
 
@@ -1071,30 +1282,37 @@ adventure = {
                         "gallons of kerosene, a hot stove and a November gale: a careless keeper won't see morning."),
         "tagline": "The lamp is dark, a gale is rising, and a schooner is making for the ledge.",
         "difficulty": "medium",
-        "estimated_minutes": 15,
+        "estimated_minutes": 20,
         "difficulty_rating": 4,
-        "play_time": "10-20 min",
+        "play_time": "15-25 min",   # a first play; the direct route replayed with its voices is 8.4 min (Dec 20 2026)
         "tags": ["theme: lighthouse", "theme: 1890s Maine", "style: pixel art", "feature: four rooms",
-                 "feature: voiced moments", "feature: fair deaths"],
+                 "feature: fully voiced", "feature: fair deaths"],
         "version": "2.1",
         "lint": {"locale": "en-US",
-                 "voice_pending": {"hero": "only the payoffs are voiced (the opening, the key, the cat, the win); the rest are subtitles by choice: the runbook's optional voice step", "catch-alls": "the catch-alls are subtitles"}},
+                 # every line on the winning route has a take: a reworded one now fails the showcase row
+                 "route_voiced": True},
         "generated_by": "scripts/build_adventure.py",
         "audience": "all",
-        "made_by": "an AI agent",
-        "made_note": ("Everything in this game was made by an AI agent. It wrote the story, the puzzles and the code, "
-                      "made every picture through the Gemini API, gave Amos his voice through ElevenLabs, and made the "
-                      "music and sounds in code. No art, writing or voice in it was made by a person. The first "
-                      "version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026; on December 17 "
-                      "it was redrawn on the 480x270 grid, and the watch room, the lamp room and the gallery were added up "
-                      "the stair."),
+        "made_by": "an AI agent, plus some human love",
+        "made_note": ("An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini "
+                      "API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. "
+                      "The music was made for this game with ElevenLabs Music, from a direction a person chose: a "
+                      "keeper's sea-song, kept low. Its first "
+                      "version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. "
+                      "The rest came from a person playing it and saying what felt off: it was redrawn on the finer "
+                      "480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair "
+                      "climbs cut to a step or two, and the schooner was set in the sea where she belongs."),
         "made_prompt": ("A super, super small single-room adventure: an old lighthouse keeper on a stormy night on "
                         "the 1890s Maine coast, in 1990 pixel art."),
         "rooms": 4,
         "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent (25 calls over two versions, about $1.65); the voice of Amos by "
-                    "ElevenLabs through the agent (six payoff lines; the other lines are subtitles); music and sound "
-                    "made by code (tools/chiptune.py, tools/sfx.py)."),
+                    "Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through "
+                    f"the agent: Amos (\"Grampa Werthers - Old & Cranky\") in {_n(AMOS_CLIPS)} lines, all of his but "
+                    f"{_WORDS[len(STILL_SILENT)]} answers to two items tried together, and David, the platform narrator, in {_n(NARR_CLIPS)} (the opening's back "
+                    "story, every death card and the win's last word). Music made for this game with ElevenLabs Music "
+                    "(two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction "
+                    "chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with "
+                    "the platform's shared death sting."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
     },
@@ -1103,13 +1321,17 @@ adventure = {
         "ambient_text": "The keeper's room at the foot of Halfmoon Ledge Light, on a night of rain.",
         "pixel_art": {"width": 480, "height": 270},
         "subtitle_style": "box",
+        # the talk box goes to the top while he stands under it (round 10: near the front of the keeper's room it hid
+        # his boots and shins, where his deed is): the schema's own switch, no player change
+        "subtitle_avoid": True,
         "exit_hints": True,
         "fallbacks": {
             "look": ["Granite and damp. The Board's finest.", "Nothing there I haven't looked at a thousand times."],
             "hand": ["That can stay where it is.", "Not tonight. I've a lamp to light."],
             "talk": ["I've talked to worse on this rock, but not tonight."],
             "move": ["That stays where it is. I'm the one who has to move tonight."],
-            "use_item": ["The {item} won't help there.", "That's no place for the {item}."],
+            # no item reaches these (each has its own pool, ITEM_FALLBACK), but if one ever does it is still said
+            "use_item": [NOT_TONIGHT, STAYS],
             "combine": ["Those two have nothing to say to each other."],
             "empty": {"look": ["Granite. The Board's finest."], "hand": ["Nothing there but wall."]},
             "self": {"look": ["Amos Pell, keeper. Sixty-three, and every year of it in my knees. My brother sailed "
@@ -1124,18 +1346,25 @@ adventure = {
         'wake': {'hold_seconds': 0.4, 'fade_seconds': 2.0},
         **({'intro_scenes': INTRO, 'intro_title': False} if INTRO else {}),
         **({'cutscenes': CUTSCENES} if CUTSCENES else {}),
-        'item_tip': 'My pockets are on the right: click an item, then the thing to use it on.',
+        'item_tip': VOICED_TIP('My pockets are on the right: click an item, then the thing to use it on.'),
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_room.mp3'} if have('audio/ambient_room.mp3') else {}),
-        **({'music': 'audio/music_room.mp3', 'music_volume': 0.25} if have('audio/music_room.mp3') else {}),
-        # when the lamp catches, the finale swells in and carries into the card (make_audio.py: the shanty's tune
-        # in D major)
-        'music_variants': [*([{'when': [F('lamp_lit')], 'music': 'audio/music_finale.mp3'}] if have('audio/music_finale.mp3') else [])],
+        # The recorded score (make_audio.py; owner, Dec 20 2026: "a keeper sea-song, just to keep it low key", a second
+        # piece to break it up). The sea-song is the theme: it starts under the opening and carries on into the
+        # keeper's room (the same file, so the player hands it over without a restart), and plays in the watch room
+        # and the lamp room. The gale, the same band urgent, is kept for where the storm is: out on the gallery (that
+        # view's own `music`), and in every room once she is in the broken water (schooner_4, twelve minutes in: most
+        # players never hear it indoors, and nobody hears it for long). When the lamp catches, the sea-song comes back
+        # from its fiddle's climb (lamp_lit.mp3: the same loop turned to bar 8) and carries on under the card.
+        # Heard about -36 LUFS (-23 at 0.22), Follow the Water's level, under the voices' -17.
+        'music': MUSIC['theme'], 'music_volume': 0.22,
+        'music_variants': [{'when': [F('lamp_lit')], 'music': MUSIC['lit']},
+                           {'when': [F('schooner_4')], 'music': MUSIC['gale']}],
     },
     'views': [{
         'id': 'room', 'name': "The Keeper's Room", 'background_key': 'room', 'background_file': PAINTING,
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'room'],
-        'character': {'x': BY_WINDOW[0], 'y': BY_WINDOW[1], 'facing': 'down', 'sprite_set': 'idle'},
+        'character': {'x': START[0], 'y': START[1], 'facing': START_FACING, 'sprite_set': 'idle'},
         'walk_area': walk_down,
         'ambient_lighting': {'flicker': False, 'lights': LIGHTS},
         'sprite_filter': SPRITE_FILTER,
@@ -1151,12 +1380,13 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 120, 'y': 404, 'width': 34, 'height': 62}, 'count': 6, 'angle': -90,
              'spread': 12, 'speed': 12, 'sway': 3, 'period': [2.0, 3.2], 'size': 2, 'opacity': 0.55,
              'color': [220, 220, 230], 'when': [F('matches_drying'), NF('matches_dry')]},
+            SPRAY_4(293, 314.7),
         ],
         'hints': DOWN_HINTS,
     }, {
         'id': 'watch_room', 'name': 'The Watch Room', 'background_key': 'watch_room', 'background_file': MIDWAY,
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'watch_room'],
-        'character': {'x': WATCH_FOOT[0], 'y': WATCH_FOOT[1], 'facing': 'down', 'sprite_set': 'idle'},
+        'character': {'x': WATCH_ARRIVE[0], 'y': WATCH_ARRIVE[1], 'facing': 'down', 'sprite_set': 'idle'},
         **({'ambient_audio': 'audio/ambient_watch.mp3'} if have('audio/ambient_watch.mp3') else {}),
         'walk_area': walk_mid,
         'ambient_lighting': {'flicker': False, 'lights': MID_LIGHTS},
@@ -1171,6 +1401,7 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 660, 'y': 420, 'width': 220, 'height': 200}, 'count': 8, 'angle': -90,
              'spread': 30, 'speed': 10, 'sway': 6, 'period': [3.0, 5.0], 'size': 1, 'opacity': 0.4,
              'color': [255, 200, 140]},
+            SPRAY_4(293, 333.3),
         ],
         'hints': MID_HINTS,
     }, {
@@ -1193,6 +1424,7 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 600, 'y': 60, 'width': 360, 'height': 300}, 'count': 12, 'angle': 106,
              'spread': 6, 'speed': 200, 'sway': 0, 'period': [0.8, 1.4], 'size': 1, 'opacity': 0.35,
              'color': [170, 200, 220]},
+            SPRAY_4(105, 314.7),
         ],
         'hints': UP_HINTS,
     }, {
@@ -1200,6 +1432,7 @@ adventure = {
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'gallery'],
         'character': {'x': GALLERY_IN[0], 'y': GALLERY_IN[1], 'facing': 'right', 'sprite_set': 'idle'},
         **({'ambient_audio': 'audio/ambient_gallery.mp3'} if have('audio/ambient_gallery.mp3') else {}),
+        'music': MUSIC['gale'],                # outside in the storm (setting.music_variants: the lit lamp wins)
         'walk_area': walk_out,
         'ambient_lighting': {'flicker': False, 'lights': OUT_LIGHTS},
         'sprite_filter': OUT_FILTER,
@@ -1215,6 +1448,11 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 680, 'y': 360, 'width': 280, 'height': 100}, 'count': 14, 'angle': -70,
              'spread': 30, 'speed': 40, 'sway': 8, 'period': [0.8, 1.6], 'size': 2, 'opacity': 0.55,
              'color': [230, 244, 250]},
+            SPRAY_4(461, 368.0),
+            # a sea bursting up over the rail's far end every 6-9 s (round 10: the stormiest screen showed little gale)
+            {'kind': 'sparks', 'region': {'x': 820, 'y': 470, 'width': 120, 'height': 60}, 'count': 18,
+             'every': [6, 9], 'first': 2.5, 'angle': -75, 'spread': 35, 'speed': 170, 'gravity': 300,
+             'period': [0.9, 1.4], 'size': [1.5, 3], 'opacity': 0.8, 'color': [230, 244, 250], 'layer': 'front'},
         ],
         'hints': OUT_HINTS,
     }],
@@ -1223,13 +1461,21 @@ adventure = {
     'objects': objects,
     'character': character,
     'events': events,
-    'phases': [{'id': 'start', 'name': 'The keeper’s room', 'on_enter': [ADD('wet_matches'), opening]}],   # his matches, in his pocket from the start
+    'phases': [{'id': 'start', 'name': 'The keeper’s room', 'on_enter': [ADD('wet_matches'), WAKE, opening]}],   # his matches, in his pocket from the start
 }
 
 if __name__ == '__main__':
+    if '--takes-wanted' in sys.argv:    # the lines a voice batch would add, with their length (nothing is recorded)
+        for t in TAKES_WANTED:
+            print(f'{len(t):4d}  {t}')
+        sys.exit(f'{len(TAKES_WANTED)} lines, {sum(map(len, TAKES_WANTED))} characters, about '
+                 f'{round(sum(map(len, TAKES_WANTED)) * 0.44)} ElevenLabs credits at 0.44 a character')
     check_score(adventure)      # max_score is exactly the points on offer
     check_views(adventure)      # every object is in exactly one view
-    voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice')))
+    voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('reason', 'voice')))
+    voice_fallbacks(adventure)
+    # where one click says two voiced lines, the later waits for the clip before it (one sequence; the deeds at once)
+    voicekit.chain_all(adventure, gap=0.5)
     write_json(adventure, OUT)
     print(f"wrote {os.path.relpath(OUT)}: {len(adventure['views'])} views, {len(objects)} objects, {len(items)} items; "
           f"walk {PACE['walk_speed']} units/s at {PACE['frame_rate']} fps ({PACE['seconds_across']} s across)")

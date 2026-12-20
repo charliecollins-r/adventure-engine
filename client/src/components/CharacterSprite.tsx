@@ -9,7 +9,8 @@ import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../en
 import { TetherLine } from './TetherLine';
 import { lockCssBobs } from '../bobClock';
 import { resolveAsset } from '../engine/assetResolver';
-import { placeWearable, tetherAttach } from '../engine/wearables';
+import { placeWearable, tetherAttach, tetherShown } from '../engine/wearables';
+import { setHitbox, heroShadow } from '../engine/hitbox';
 
 interface EquippedOverlay {
   itemId: string;
@@ -35,6 +36,8 @@ interface CharacterSpriteProps {
   roomFilter?: string;
   /** The room he is in: a new one snaps his size instead of easing it (`character.size_change`). */
   viewKey?: string;
+  /** Debug mode: outline his click box (the set's `hitbox`, else nothing extra). */
+  showBox?: boolean;
 }
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -75,6 +78,7 @@ export function CharacterSprite({
   roomFilter,
   shadowZ,
   viewKey = '',
+  showBox = false,
 }: CharacterSpriteProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
   const [frameOf, setFrameOf] = useState('');   // which set/timing currentFrame was counted for (see animKey)
@@ -180,6 +184,17 @@ export function CharacterSprite({
   const flipH = placement.flip_h ?? false;
   const mirrorFacing = facing === 'left' && !directions.includes('left');
   const interactive = !!placement.object_id && !!onObjectClick;
+  // The movement mode's click box (sprite set `hitbox`, engine/hitbox.ts): drawn inside the frame, so the frame's own
+  // mirroring and bob carry it; only the box takes clicks, and a click beside the body goes to what is behind him.
+  const baseFw = baseSet?.frame_width ?? config.frame_width, baseFh = baseSet?.frame_height ?? config.frame_height;
+  const hb = setHitbox(baseSet, placement.facing, flipH, baseFw, false);
+  const kBox = sized ? (sized.scale * sized.frame_width) / (baseFw || 1) : scale;
+  const hitbox = hb ? {
+    left: renderW / 2 + (hb.x - baseFw / 2) * kBox,
+    top: hanging ? hb.y * kBox : renderH - (baseFh - hb.y) * kBox,
+    width: hb.width * kBox,
+    height: hb.height * kBox,
+  } : null;
 
   const style: CSSProperties = {
     position: 'absolute',
@@ -192,9 +207,9 @@ export function CharacterSprite({
     backgroundSize: `${sheetW}px ${sheetH}px`,
     backgroundRepeat: 'no-repeat',
     imageRendering: rendering,
-    pointerEvents: interactive ? 'auto' : 'none',
+    pointerEvents: interactive && !hitbox ? 'auto' : 'none',
     zIndex: layerZ ?? 5,
-    cursor: interactive ? cursor : undefined,
+    cursor: interactive && !hitbox ? cursor : undefined,
     transform: (flipH || mirrorFacing) ? 'scaleX(-1)' : undefined,
     filter: roomFilter && roomFilter !== 'none' ? roomFilter : undefined,
     ...(spriteSet.bob ? {
@@ -207,7 +222,7 @@ export function CharacterSprite({
     ? (e: React.MouseEvent) => { e.stopPropagation(); onObjectClick!(placement.object_id!); }
     : undefined;
 
-  const shadow = hanging ? undefined : (placement.shadow ?? config.shadow);
+  const shadow = hanging ? undefined : heroShadow(config, placement, baseSet);
   const shColor = shadow?.color ?? 'rgba(0,0,0,0.5)';
   const shW = (shadow?.width ?? renderW * 0.6 / depthScale) * depthScale;
   const shH = (shadow?.height ?? 6) * depthScale;
@@ -256,7 +271,7 @@ export function CharacterSprite({
   return (
     <>
       {shadowStyle && <div style={shadowStyle} />}
-      {placement.tether && (
+      {placement.tether && tetherShown(placement.tether, spriteSet, row, frame) && (
         <TetherLine tether={placement.tether} scaleX={scaleX}
           attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height)} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
           frameW={renderW} frameH={renderH} mirrored={flipH || mirrorFacing}
@@ -264,11 +279,19 @@ export function CharacterSprite({
           zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale} />
       )}
       {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
-      <div data-object-hotspot data-character data-feet={`${Math.round(placement.x)},${Math.round(placement.y)}`} style={style} onClick={handleClick}>
+      <div data-object-hotspot data-character data-feet={`${Math.round(placement.x)},${Math.round(placement.y)}`} style={style} onClick={hitbox ? undefined : handleClick}>
         {overlay
           ? <TalkOverlayPatch overlay={overlay} adventureId={adventureId} baseColumns={cols} baseRows={spriteSet.rows}
               column={frame} row={row} openness={mouth} scale={scale} />
           : ownSize && !talkSet && spriteSet.mouth && <Mouth spec={spriteSet.mouth} column={frame} scale={scale} />}
+        {hitbox && (interactive || showBox) && (
+          <div data-character-box data-object-hotspot={interactive ? '' : undefined} onClick={handleClick} style={{
+            position: 'absolute', left: `${hitbox.left}px`, top: `${hitbox.top}px`,
+            width: `${hitbox.width}px`, height: `${hitbox.height}px`, boxSizing: 'border-box',
+            pointerEvents: interactive ? 'auto' : 'none', cursor: interactive ? cursor : undefined,
+            outline: showBox ? '2px dashed rgba(80,220,120,0.9)' : undefined,
+          }} />
+        )}
       </div>
       {overlayElements}
     </>

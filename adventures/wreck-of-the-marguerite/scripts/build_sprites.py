@@ -13,6 +13,8 @@ sprite pixel is one room pixel at `scale: 2.0` (the method of Follow the Water's
                                      hammer, spanner, reach, on the line, floating front and 3/4, slumped; Sully
                                      walking (two), at the charge, pointing up; Teo at the pump (two), talking; Odile
                                      sitting, with Pomme; Teo's and Odile's portraits
+    sprites/raw/ida_strike.png       Ida side-on with the hammer: raised, half-way, the blow (prompts/ida_strike.txt,
+                                     refs ref_layout_strike.png from layout_guide.py strike; round 9)
     sprites/raw/sea_life.png         the grouper (three), the lamp, a turtle (two), an eagle ray (two) (its Sully
                                      figures are no longer read)
     sprites/raw/boats.png            the liner lit, the liner (darkened here), the Varga launch, the Corbett launch
@@ -26,12 +28,15 @@ by their distance from the blue around each pixel, and blue-dominant pixels are 
 Writes each sheet with its sidecar (advkit.sprites.save_sheet), read by build_adventure.py:
     sprites/ida_idle.png (2 cols: still, breath; rows down, right, up), ida_walk.png (4 cols; right, down, up),
     ida_float.png (2 cols) and ida_swim.png (6 cols: one stroke), each with per-frame hose anchors; ida_collapse,
-    ida_sink, ida_lift, ida_settle, ida_<pose>.png, sprites/ida.json (stride, chest points)
+    ida_sink, ida_lift, ida_settle, ida_<pose>.png, ida_strike_up/mid/hit.png (round 9, from ida_strike.png: her
+    side-on hammer blow, the climax's answer struck on the plating), sprites/ida.json (stride, chest points)
     sprites/teo.png, odile.png, odile_doll.png, portraits/teo.png, portraits/odile.png
-    sprites/sully.png (walk), sully_charge.png, sully_point.png, grouper.png, grouper_gape.png, turtle.png, ray.png,
+    sprites/sully.png (walk), sully_charge.png, sully_turn.png (his helmet turned to her hammer), sully_tap.png (his
+        hammer lifted, then down: the climax's W-H-O), sully_point.png, grouper.png, grouper_gape.png, turtle.png, ray.png,
     sprites/liner_lit.png, liner_dark.png, lamp_on.png (the worn lamp)
     sprites/prop_<name>.png   props read small from the icons' art (the basket, Pomme in the bunk, the tin, ...)
-    sprites/bubbles.png, fish.png   small life drawn here pixel by pixel
+    sprites/bubbles.png, fish.png, edison_cylinder.png   small life drawn here pixel by pixel (the last: Anton's
+        cylinder turning on the Edison in the finale)
     items/<item>.png          inventory icons
 """
 import json, os, sys
@@ -117,7 +122,35 @@ def breath(cell):
     return out
 
 
+def unpurple(cell, whole=True):
+    """The last keying pass on a figure: the blue screen leaves a violet and navy cast where it soaked into dark
+    shadows (behind Ida's helmet, side-on, a patch of indigo) and pale lavender specks on the outline. Nothing of hers
+    is violet or blue (her suit's shadows are teal, green as much as blue), so on her (`whole`) every violet or navy
+    pixel turns a neutral of its own brightness (dark ones the hose's rubber black) and a pale one on the edge goes;
+    on the others (Teo's stripes, Odile's skirt are blue) only the outline is cleaned."""
+    c = cell.copy()
+    rgb = c[..., :3].astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    al = c[..., 3] > 0
+    edge = al & ndimage.binary_dilation(~al, iterations=1)
+    cast = al & (((b > g + 15) & (r >= g - 4)) | ((b > r + 30) & (b > g + 30)))
+    if not whole:
+        cast &= edge
+    lum = (0.3 * r + 0.59 * g + 0.11 * b).astype(int)
+    halo = cast & edge & (lum > 120)
+    dark = cast & ~halo & (lum < 70)
+    mid = cast & ~halo & ~dark
+    c[halo, 3] = 0
+    c[dark, :3] = (28, 27, 28)
+    c[mid, 0], c[mid, 1], c[mid, 2] = lum[mid], np.maximum(lum[mid] - 3, 0), np.maximum(lum[mid] - 8, 0)
+    return c
+
+
 def save(cells, name, **kw):
+    if name.startswith(('ida_', 'teo', 'odile', 'sully')):
+        clean = lambda c: [clean(x) for x in c] if isinstance(c, (list, tuple)) else \
+            unpurple(c, whole=name.startswith('ida_'))
+        cells = clean(cells)
     return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
 
 
@@ -151,10 +184,31 @@ def hose(cell):
 HELMET_PX = 20      # the helmet's height in frame pixels, measured on the idle frames
 
 
-def hoses(rows):
-    """One hose point per frame, rows of them (the anchors shape: one list per row)."""
+def hoses(rows, at=None):
+    """One hose point per frame, rows of them (the anchors shape: one list per row); `at` picks the point."""
     rows = [list(r) for r in rows] if isinstance(rows[0], (list, tuple)) else [list(rows)]
-    return {'hose': [[hose(c) for c in r] for r in rows]}
+    return {'hose': [[(at or hose)(c) for c in r] for r in rows]}
+
+
+def hose_back(cell):
+    """Where the hose clips on a prone frame (side-on facing right): the back of the helmet, its top toward her
+    shoulders. A prone diver's fitting points up and back; at the helmet's middle the line, coming in from in front
+    of her when she faces it, looked tied to her outstretched glove (Dec 20 2026, the stair hall facing left)."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    copper = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
+    lab, n = ndimage.label(copper)
+    keep = np.isin(lab, 1 + np.nonzero(ndimage.sum(copper, lab, range(1, n + 1)) >= 30)[0])
+    ys, xs = np.nonzero(keep)
+    band = ys < ys.min() + HELMET_PX
+    hx, w = xs[band].mean(), xs[band].max() - xs[band].min()
+    return [int(round(hx - 0.25 * w)), int(ys.min() + 2)]
+
+
+def hoses_prone(rows, upright=0):
+    """hoses() for prone rows: the back of the helmet (hose_back), the first `upright` frames of each row by hose()."""
+    rows = [list(r) for r in rows] if isinstance(rows[0], (list, tuple)) else [list(rows)]
+    return {'hose': [[hose(c) if i < upright else hose_back(c) for i, c in enumerate(r)] for r in rows]}
 
 
 def chest(cell):
@@ -321,26 +375,93 @@ def in_float_cell(cell, raise_px=0, toward=1.0):
     return out
 
 
-stand = all_cells[0]                                           # her idle frame toward us
-rise = (FH - 1 - HOVER - int(np.nonzero(fcells[0][..., 3].any(1))[0][0])) \
-    - (H - 1 - int(np.nonzero(stand[..., 3].any(1))[0][0]))    # how far her helmet climbs before the float takes over
-rise = max(rise, 0)
-steps = sorted({round(rise * k / 4) for k in range(5)})
-LIFT = [in_float_cell(stand, raise_px=r, toward=k / max(1, len(steps) - 1)) for k, r in enumerate(steps)] \
-    + [in_float_cell(fcells[0], raise_px=h) for h in (1, 3)] + [fcells[0]]
-LIFT = [LIFT] * 3                                              # toward us whatever way she faced (play_pose facing)
-save(LIFT, 'ida_lift', frame_rate=6, directions=['right', 'down', 'up'], loop=False, anchors=hoses(LIFT))
-SETTLE = [row[::-1] for row in LIFT]
-save(SETTLE, 'ida_settle', frame_rate=6, directions=['right', 'down', 'up'], loop=False, anchors=hoses(SETTLE))
 S1, S2, S3, S4 = fcells[2:6]
-# afloat and still, side-on she holds the glide (the stroke the swim starts from, so a start or stop never pops)
-FLOAT = [[S1, S1], [fcells[0], fcells[1]], [fcells[0], fcells[1]]]
-# six frames, 1.2 s a stroke: the glide holds half of it, then the pull, the kick drawn up and the recovery are quick
-# (an even count, as every walk cycle here)
-SWIM = [[S1, S1, S1, S2, S3, S4], [fcells[0]] * 3 + [fcells[1]] * 3, [fcells[0]] * 3 + [fcells[1]] * 3]
+
+
+def copper_w(cell):
+    """How wide her helmet is in a frame: the biggest piece of copper (the helmet, or helmet and breastplate)."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    cop = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
+    lab, n = ndimage.label(cop)
+    big = lab == 1 + int(np.argmax(ndimage.sum(cop, lab, range(1, n + 1))))
+    xs = np.nonzero(big)[1]
+    return int(xs.max() - xs.min() + 1)
+
+
+# Afloat she is always the prone swim, side-on (owner, Dec 20 2026: no floating upright). ida_float.png (laid out by
+# layout_guide.py float) draws the tip forward from upright to the glide, a copy of the glide, and three prone
+# moments: both hands up at the hose coupling (the leak clamp), fouled in the net, yanked ahead by the near hand. It
+# was drawn bigger than its guide: read so its glide's helmet is as wide as the glide's own (S1).
+FL_RGB, FLP = figures('sprites/raw/ida_float.png', 1200, row_height=380, pure=True, group=4)
+assert len(FLP) == 6, len(FLP)
+k_fl = GRID * copper_w(read(FL_RGB, FLP[2], GRID)) / copper_w(S1)
+TIP1, TIP2, _, REACH_F, NET_F, YANK_F = [read(FL_RGB, p, k_fl) for p in FLP]
+
+
+def on_hose(cell, w=None, hgt=None):
+    """A frame in a float-shaped cell (w x hgt, padded round the float cell so its feet point, the bottom centre,
+    is the float's), its helmet on the float's hose point: the tether's end never moves between frames."""
+    w, hgt = w or FW, hgt or FH
+    tx, ty = HOSE_AT[0] + (w - FW) // 2, HOSE_AT[1] + (hgt - FH)
+    hx, hy = hose(cell)
+    ys, xs = np.nonzero(cell[..., 3] > 0)
+    dx, dy = tx - hx, ty - hy
+    assert xs.min() + dx >= 0 and xs.max() + dx < w and ys.min() + dy >= 0 and ys.max() + dy < hgt, (dx, dy, w, hgt)
+    out = np.zeros((hgt, w, 4), cell.dtype)
+    out[ys + dy, xs + dx] = cell[ys, xs]
+    return out
+
+
+# the lift (boots off): her side idle rises until its helmet meets the float's hose point, tips forward through the
+# two drawn frames and lies out in the glide the float holds; the settle (boots on) is the same frames backwards.
+# One row, side-on (left mirrored), so it starts and ends the way she faces.
+stand = all_cells[2]                                           # her idle frame side-on
+rise = max(hose(in_float_cell(stand))[1] - HOSE_AT[1], 0)      # how far her helmet climbs to the hose point
+steps = sorted({round(rise * k / 4) for k in range(5)})
+LIFT = [[in_float_cell(stand, raise_px=r, toward=k / max(1, len(steps) - 1)) for k, r in enumerate(steps)]
+        + [on_hose(TIP1), on_hose(TIP2), S1]]
+save(LIFT, 'ida_lift', frame_rate=6, directions=['right'], loop=False, anchors=hoses_prone(LIFT, len(steps)))
+SETTLE = [row[::-1] for row in LIFT]
+save(SETTLE, 'ida_settle', frame_rate=6, directions=['right'], loop=False,
+     anchors={'hose': [hoses_prone(LIFT, len(steps))['hose'][0][::-1]]})
+
+
+def body_box(row):
+    """The opaque union over a row's frames, in frame pixels: the set's click box (sprite set `hitbox`)."""
+    ys, xs = np.nonzero(np.any([c[..., 3] > 0 for c in row], axis=0))
+    return {'x': int(xs.min()), 'y': int(ys.min()), 'width': int(xs.max() - xs.min() + 1),
+            'height': int(ys.max() - ys.min() + 1)}
+
+
+def body_shadow(box):
+    """A faint shadow tucked just under the prone body (screen pixels from the feet point, the set's scale): afloat
+    there is no floor point under her body, and the old shadow sat a body length below it."""
+    return {'width': 150, 'height': 10, 'offset_x': round((box['x'] + box['width'] / 2 - FW / 2) * SCALE),
+            'offset_y': -round((FH - (box['y'] + box['height'])) * SCALE) + 6,
+            'color': 'rgba(10,30,50,0.55)', 'opacity': 0.35}
+
+
+# afloat and still she holds the glide (the stroke the swim starts from, so a start or stop never pops); six frames,
+# 1.2 s a stroke: the glide holds half of it, then the pull, the kick drawn up and the recovery are quick (an even
+# count, as every walk cycle here). Swimming toward or away from us is side-on too (the engine picks left or right).
+FLOAT = [[S1, S1]]
+SWIM = [[S1, S1, S1, S2, S3, S4]]
 SWIM_FPS = 5
-save(FLOAT, 'ida_float', frame_rate=1, directions=['right', 'down', 'up'], anchors=hoses(FLOAT))
-save(SWIM, 'ida_swim', frame_rate=SWIM_FPS, directions=['right', 'down', 'up'], anchors=hoses(SWIM))
+fb, sb = body_box(FLOAT[0]), body_box(SWIM[0])
+save(FLOAT, 'ida_float', frame_rate=1, directions=['right'], anchors=hoses_prone(FLOAT), hitbox=fb,
+     shadow=body_shadow(fb))
+save(SWIM, 'ida_swim', frame_rate=SWIM_FPS, directions=['right'], anchors=hoses_prone(SWIM), hitbox=sb,
+     shadow=body_shadow(sb))
+# the prone moments afloat, each from the glide: the leak clamp (hands to the coupling, held) and her two deaths
+# afloat (fouled in the net, yanked ahead), in one cell padded round the float's so the net's cords fit
+PW_F, PH_F = FW + 60, FH + 20
+GLIDE_P = on_hose(S1, PW_F, PH_F)
+save([[GLIDE_P, on_hose(REACH_F, PW_F, PH_F)]], 'ida_reach_float', frame_rate=0, directions=['right'], loop=False,
+     anchors=hoses_prone([[GLIDE_P, on_hose(REACH_F, PW_F, PH_F)]]))
+for name, f in (('net', NET_F), ('yank', YANK_F)):
+    row = [GLIDE_P, on_hose(f, PW_F, PH_F), on_hose(f, PW_F, PH_F)]
+    save([row], f'ida_die_{name}_float', frame_rate=2, directions=['right'], loop=False, anchors=hoses_prone([row]))
 
 # collapsing where she stands (the deaths, play_pose sprite_set): standing, slumped on her knees, face down on the
 # bottom; afloat, she sinks from the float to her knees and down. One cell size for all, feet at the bottom centre,
@@ -361,23 +482,136 @@ def into(c, w, hgt):
     return np.pad(c, ((hgt - c.shape[0], 0), ((w - c.shape[1]) // 2, (w - c.shape[1] + 1) // 2), (0, 0)))
 
 
-SINK = [[into(f, GW, GH), into(kneel_c, GW, GH), into(lying_c, GW, GH)] for f in (S1, fcells[0], fcells[0])]
-save(SINK, 'ida_sink', frame_rate=2.5, directions=['right', 'down', 'up'], loop=False, anchors=hoses(SINK))
+SINK = [[into(S1, GW, GH), into(kneel_c, GW, GH), into(lying_c, GW, GH)]]   # from the glide she was in
+save(SINK, 'ida_sink', frame_rate=2.5, directions=['right'], loop=False,
+     anchors={'hose': [[hose_back(SINK[0][0])] + [hose(c) for c in SINK[0][1:]]]})
 
 POSES = {}
 for name in ('kneel', 'pry', 'hammer', 'reach', 'rope', 'spanner'):
     (cr,), PW, PH = S.cells([pose[name]], anchor='feet', pad=1)
     save([cr], f'ida_{name}', frame_rate=0, anchors=hoses([cr]))   # the hose's point (a pose prop's tether)
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
+# the hammer on the hull, side-on (round 9: the round 8 answer was the kneeling hammer pose mirrored, tapping away
+# from the plates). ida_strike.png (prompts/ida_strike.txt, laid out by layout_guide.py strike) draws her standing
+# side-on facing right: the hammer raised behind her helmet, half-way down, the blow straight out at chest height. It
+# was drawn bigger than her sheet: read so its helmet is as wide as her side idle's. Each frame sits in one cell with
+# her idle side frame's helmet column and feet, so a pose that starts from her standing frame never jumps.
+ST_RGB, STP = figures('sprites/raw/ida_strike.png', 1200, row_height=None, pure=True, group=4)
+assert len(STP) == 3, len(STP)
+STP = sorted(STP, key=lambda p: p[0][1].start)
+k_st = GRID * float(np.median([copper_w(read(ST_RGB, p, GRID)) for p in STP])) / copper_w(stand)
+STRIKE = [S.crop_to_content(read(ST_RGB, p, k_st)) for p in STP]        # raised, half-way, the blow
+HX_OFF = hose(stand)[0] - W / 2                 # her helmet's column off the cell's middle, side-on (the feet point)
+
+
+def by_helmet(frames):
+    """Frames in one even-width cell, feet on its bottom row, each helmet at HX_OFF from the middle column."""
+    feet = [int(np.nonzero(f[..., 3].any(1))[0].max()) for f in frames]
+    xs = [hose(f)[0] for f in frames]
+    half = int(np.ceil(max(max(x - HX_OFF, f.shape[1] - (x - HX_OFF)) for f, x in zip(frames, xs)))) + 1
+    hgt = max(feet) + 2
+    out = []
+    for f, x, fy in zip(frames, xs, feet):
+        c = np.zeros((hgt, 2 * half, 4), np.uint8)
+        S.paste(c, f, int(round(half + HX_OFF - x)), hgt - 1 - fy)
+        out.append(c)
+    return out
+
+
+STRIKE_C = by_helmet(STRIKE)
+print(f'  ida_strike: read at {k_st:.2f}, {[h_.shape[0] for h_ in STRIKE]} tall (idle side {idle_side.shape[0]})')
+for name, c in zip(('up', 'mid', 'hit'), STRIKE_C):
+    save([[c]], f'ida_strike_{name}', frame_rate=0, directions=['right'], anchors=hoses([c]))
+
+# ── her deaths (ida_deaths.png, Dec 19 2026): a one-off reaction before each death card, laid out by
+# layout_guide.py's deaths_sheet. Drawn a little big (her front frame 114 cells): read so it stands as tall as her idle.
+D_RGB, DP = figures('sprites/raw/ida_deaths.png', 1200, row_height=None, pure=True, group=4)
+assert len(DP) == 12, len(DP)
+DP = sorted(DP, key=lambda p: (p[0][0].stop > 500, p[0][1].start))   # two rows (frame 11 hangs high in row 2)
+k_d = step_for([DP[9]], HERO_H)
+dd = [read(D_RGB, p, k_d) for p in DP]
+dd[10] = unpole(dd[10])                    # the stub of line Gemini drew above her fists, hauled up
+D_NAMES = ['clutch', 'cork', 'net', 'net_sag', 'blast', 'recoil', 'shield', 'yank', 'doubled', 'gasp', 'hauled',
+           'on_back']
+# every death set in one cell (feet at the bottom centre, as the collapse's), each starting on the frame she was
+# showing (her idle, row by row: right, down, up) so the pose never pops, and ending where it leaves her
+dcells, DW, DH = S.cells([idle_side, idle_front, idle_back, pose['slump'], lying, *dd], anchor='feet', pad=1)
+if DW % 2:
+    dcells = [np.pad(c, ((0, 0), (0, 1), (0, 0))) for c in dcells]
+    DW += 1
+D_IDLE, D_KNEEL, D_LYING = dcells[0:3], dcells[3], dcells[4]
+D = dict(zip(D_NAMES, dcells[5:]))
+DEATH_SETS = {      # name: the frames after her idle one
+    'cut': [D['clutch'], D['clutch'], D_KNEEL, D_LYING],         # the hose opened: hands to it, down
+    'net': [D['net'], D['net'], D['net_sag']],                   # caught in the ghost net, and sagging in it
+    'blast': [D['blast'], D['on_back']],                         # thrown back by the charge
+    'recoil': [D['recoil'], D_KNEEL, D_LYING],                   # the moray's lunge
+    'shield': [D['shield'], D['shield'], D['on_back']],          # the gilt rail coming down
+    'yank': [D['yank'], D['yank']],                              # the grouper has her arm
+    'sting': [D['doubled'], D['doubled'], D_KNEEL, D_LYING],     # the scorpionfish's spines
+    'gasp': [D['gasp'], D['gasp'], D_KNEEL, D_LYING],            # out of air
+}
+
+
+def d_hose(c, last=None):
+    """The hose point; where the net hides the helmet's copper, the point of the frame before (she sags in place)."""
+    try:
+        return hose(c)
+    except ValueError:
+        return last
+
+
+for name, frames in DEATH_SETS.items():
+    rows = [[D_IDLE[i]] + frames for i in range(3)]
+    pts = []
+    for r in rows:
+        row = []
+        for c in r:
+            row.append(d_hose(c, row[-1] if row else None))
+        pts.append(row)
+    save(rows, f'ida_die_{name}', frame_rate=2, directions=['right', 'down', 'up'], loop=False, anchors={'hose': pts})
+# carried off: one frame each, for a traverse (up like a cork, boots off; hauled up the hose by Sully's line)
+for name in ('cork', 'hauled'):
+    (cr,), _, _ = S.cells([D[name]], anchor='feet', pad=1)
+    save([cr], f'ida_{name}', frame_rate=0, anchors=hoses([cr]))
+
+def chest_prone(cell):
+    """The breastplate on a prone frame (round 7: the upright rule, the figure's middle column 36% down, put the worn
+    lamp on her faceplate on every swim frame): she lies side-on with the helmet at the front, and the breastplate is
+    the bottom of the helmet's copper, under the faceplate toward the ground."""
+    big = helmet(cell)
+    ys, xs = np.nonzero(big)
+    low = ys >= ys.max() - 3
+    return [int(round(xs[low].mean())), int(ys.max()) - 1]
+
+
+def helmet_middle(cell):
+    """The middle of the helmet (the box round its copper, one helmet tall from the top of her copper): the `head`
+    point the wearable-anchor lint keeps the chest lamp clear of."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    ys, xs = np.nonzero(a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20))      # all her copper: the
+    band = ys < ys.min() + HELMET_PX              # helmet is the highest (toward us, the breastplate is the bigger piece)
+    return [int(round((xs[band].min() + xs[band].max()) / 2)), int(round((ys[band].min() + ys[band].max()) / 2))]
+
 
 anchors = {
     'idle': [[chest(c) for c in row] for row in idle],
     'walk': [[chest(c) for c in row] for row in walk],
-    'float': [[chest(c) for c in row] for row in FLOAT],
-    'swim': [[chest(c) for c in row] for row in SWIM],
+    'float': [[chest_prone(c) for c in row] for row in FLOAT],
+    'swim': [[chest_prone(c) for c in row] for row in SWIM],
 }
+heads = {k: [[helmet_middle(c) for c in row] for row in rows]
+         for k, rows in (('idle', idle), ('walk', walk), ('float', FLOAT), ('swim', SWIM))}
+# a worn lamp on the face is the mistake this guards: every chest point is measured again from the frames above, each
+# time the sheets are drawn, and refused if it lands within 6 pixels of the helmet's middle
+for k in anchors:
+    for r, row in enumerate(anchors[k]):
+        for c, (x, y) in enumerate(row):
+            hx, hy = heads[k][r][c]
+            assert abs(x - hx) > 6 or abs(y - hy) > 6, f'ida_{k} frame {r}:{c}: the chest point {x, y} is on the helmet'
 json.dump({'stride_px': stride_px, 'frame_width': W, 'frame_height': H, 'float_size': [FW, FH], 'poses': POSES,
-           'chest': anchors}, open('sprites/ida.json', 'w'), indent=1)
+           'chest': anchors, 'head': heads}, open('sprites/ida.json', 'w'), indent=1)
 
 # ── the people on the launch, and Sully (poses_people3.png, the same simple, bold drawing as Ida) ─────────────
 TEO_H, ODILE_H = 80, 60                       # Teo standing; Odile sitting, hat to heel
@@ -454,6 +688,97 @@ sc, _, _ = S.cells(sully, anchor='feet', pad=1)
 save([sc[0], sc[1]], 'sully', frame_rate=2)
 save([sc[2]], 'sully_charge', frame_rate=0)
 save([sc[3]], 'sully_point', frame_rate=0)
+
+
+def turn_helmet(cell, shift=6, lift=1):
+    """Sully kneeling at the charge with his helmet turned toward the sound of her hammer (Ida is on his left). The
+    helmet's band (its green copper, one helmet tall from its top, a pixel round it) is mirrored where it sits, so the
+    hose swings behind; then the faceplate (round 9: mirroring alone moved almost nothing, the helmet is nearly
+    symmetric) is lifted off, the hole filled with the helmet's own lit green, and set back `shift` pixels toward her
+    and `lift` up: his window looks left and a little up from the crate. The body, hands and crate stay as drawn."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    green = a & (g > r + 15) & (g > b - 10)
+    ys, _ = np.nonzero(green)
+    y0 = int(ys.min()) - 1
+    y1 = y0 + 22
+    band = green[y0:y1]
+    xs = np.nonzero(band.any(axis=0))[0]
+    x0, x1 = int(xs.min()) - 1, int(xs.max()) + 2
+    out = cell.copy()
+    out[y0:y1, x0:x1] = cell[y0:y1, x0:x1][:, ::-1]
+    # the faceplate: the round window in the middle of the helmet's front (the band's middle column, a little below
+    # its middle row; measured by eye on the charge frame: 5.6 pixels round in a 34-pixel helmet)
+    cx, cy = (x0 + x1) / 2, y0 + 0.52 * (y1 - y0)
+    rad = 0.17 * (x1 - x0)
+    print(f"  sully_turn: faceplate at {cx:.1f},{cy:.1f} r {rad:.1f}, helmet x {x0}..{x1} y {y0}..{y1}")
+    H_, W_ = a.shape
+    yy, xx = np.mgrid[0:H_, 0:W_]
+    disc = ((xx + 0.5 - cx) ** 2 + (yy + 0.5 - cy) ** 2) <= rad * rad
+    hel = green.copy()
+    hel[:y0] = hel[y1:] = False
+    tones = out[hel & ~disc][..., :3]
+    tones = tones[tones[:, 1].astype(int) > tones[:, 2].astype(int) + 8]     # the copper's greens (no port glass)
+    tones = tones[np.argsort(tones.astype(int).sum(1))]
+    res = out.copy()
+    on = disc & (out[..., 3] > 0)
+    oy = np.nonzero(on)[0]
+    for y, x in zip(*np.nonzero(on)):      # the dome lit from above: a lighter green at the top, darker below
+        k = (y - oy.min()) / max(1, oy.max() - oy.min())
+        res[y, x, :3] = tones[int(len(tones) * (0.85 - 0.4 * k))]
+    for y, x in zip(*np.nonzero(on)):
+        if 0 <= y - lift < H_ and 0 <= x - shift < W_:
+            res[y - lift, x - shift] = out[y, x]
+    return res
+
+
+SULLY_TURN = turn_helmet(sc[2])
+save([SULLY_TURN], 'sully_turn', frame_rate=0)
+
+# His answer on the plates (round 9: it was only a sound): two frames, the hammer lifted in his free hand and the hammer
+# down on the plate beside the crate, from the turned frame (he taps looking at her). The cell grows the same on both
+# sides and at the top, so his feet point stays put. The climax plays it as a `sprite.sequence` timed from the Morse
+# for W-H-O (scripts/morse.py), frame 1 a dot's tap and frame 2 (the same picture) a dash's, each with its sound.
+OUTL, WOOD, WOOD_D = (20, 22, 34), (114, 80, 81), (74, 48, 46)
+STEEL, STEEL_L = (110, 120, 119), (144, 148, 149)
+
+
+def sully_tap(cell, pad=8):
+    """[lifted, down, down] from the turned frame. His free hand (the right one, over the crate's far corner, at
+    HAND in the charge frame) rises four pixels with the hammer's handle standing up out of the fist and its head
+    across the top; then the fist is back where it was drawn and the hammer points down past the crate's corner
+    onto the plate."""
+    c = np.pad(cell, ((pad, 0), (pad, pad), (0, 0)))
+    x0, x1, y0, y1 = (v + pad for v in HAND)
+
+    def put(img, pts, x, y):
+        for dx, dy, col in pts:
+            if 0 <= y + dy < img.shape[0] and 0 <= x + dx < img.shape[1]:
+                img[y + dy, x + dx] = (*col, 255)
+
+    up = c.copy()
+    hand = c[y0:y1, x0:x1].copy()
+    m = hand[..., 3] > 0
+    up[y0:y1, x0:x1][m] = 0
+    up[y0 - 4:y1 - 4, x0:x1][m] = hand[m]
+    fx, fy = x0 + 5, y0 - 4                          # the top of the lifted fist: the handle stands up out of it
+    lifted = [(dx, -dy, WOOD if dx == 0 else WOOD_D) for dy in range(1, 6) for dx in (0, 1)]
+    lifted += [(dx, dy, OUTL) for dx in range(-3, 6) for dy in (-9, -6)] + [(dx, dy, OUTL) for dx in (-3, 5) for dy in (-8, -7)]
+    lifted += [(dx, -8, STEEL_L) for dx in range(-2, 5)] + [(dx, -7, STEEL) for dx in range(-2, 5)]
+    put(up, lifted, fx, fy)
+    hit = c.copy()
+    fx, fy = x1 - 1, y1 - 3                          # the fist's lower front: the handle runs down and out from it
+    down = [(1, 1, WOOD), (2, 2, WOOD), (3, 3, WOOD), (2, 1, WOOD_D), (3, 2, WOOD_D), (4, 3, WOOD_D)]
+    head = [(x, y) for x in range(3, 8) for y in range(4, 7)]
+    down += [(x, y, OUTL) for x in range(2, 9) for y in range(3, 8) if (x, y) not in head and (x, y) not in
+             ((2, 3), (3, 3), (4, 3), (8, 3), (2, 7), (8, 7))]
+    down += [(x, 4, STEEL_L) for x in range(5, 8)] + [(x, y, STEEL) for x in range(3, 8) for y in (5, 6)] + [(3, 4, STEEL), (4, 4, STEEL)]
+    put(hit, down, fx, fy)
+    return [up, hit, hit]
+
+
+HAND = (40, 49, 66, 73)       # his free hand's box in the charge frame (x0, x1, y0, y1), measured on the sheet
+save(sully_tap(SULLY_TURN), 'sully_tap', frame_rate=0)
 
 # ── the sea's creatures ─────────────────────────────────────────────────────────────────────────────────────────
 sl_rgb, sl = figures('sprites/raw/sea_life.png', 1500, row_height=260, group=3)
@@ -535,6 +860,85 @@ for k in range(SINK_FRAMES):
         cell[wl - 1, xs[::3], :3] = (150, 172, 204)
     frames.append(cell)
 save(frames, 'liner_dark', frame_rate=6)
+
+# ── the finale on the launch (finale_people.png, Dec 20 2026, one Gemini call: prompts/finale_people.txt, refs the
+# launch painting and poses_people3.png): Ida with her helmet off (standing, and her hand on her breastplate), Odile
+# with her hands to her mouth, and Sully bareheaded in his boat (cap on, cap in hand). Gemini drew them twice the
+# game's size on a coarser grid, so each is read at the step that makes it its height here (step_for()).
+F_RGB, FS = figures('sprites/raw/finale_people.png', 1200, row_height=300, pure=True, group=4)
+assert len(FS) == 5, len(FS)
+BARE_H = HERO_H - 9                               # her bare head stands lower than the helmet's dome
+k_bare = step_for(FS[0:2], BARE_H)
+bare = [read(F_RGB, FS[i], k_bare) for i in (0, 1)]
+bc, _, _ = S.cells(bare, anchor='feet', pad=1)
+save([bc[0]], 'ida_bare', frame_rate=0)
+save([bc[1]], 'ida_bare_hand', frame_rate=0)
+# Odile's hands to her mouth: read at the sitting Odile's height (both sheets cut her skirt at their bottom edge,
+# which rests flat on the deck), so the swap keeps her size
+k_ol = step_for([FS[2]], ODILE_H)
+save([S.crop_to_content(read(F_RGB, FS[2], k_ol))], 'odile_listen', frame_rate=0)
+SULLY_BOAT_H = 34                                 # Sully standing in his launch, cap to soles, a boat's length off
+k_sb = step_for(FS[3:5], SULLY_BOAT_H)
+sb = [read(F_RGB, FS[i], k_sb) for i in (3, 4)]
+# The Corbetts' launch (boats.png, the black one), turned to face left (it comes in from the right, to her), its smoke
+# gone (the engine is off: it drifts in), cut at its waterline like the liner so it sits IN the sea, and Sully standing
+# at its stern, his legs below the gunwale hidden by the hull.
+BOAT_W = 120
+boat = S.mirror(read(bt_rgb, bt[3], w(bt[3]) / BOAT_W))
+al = boat[..., 3] > 0
+al &= ~(boat[..., :3].astype(int).min(2) > 150)   # the white puffs over the funnel, then every speck off the boat
+boat[~al] = 0
+lab_b, n_b = ndimage.label(al)
+boat[lab_b != 1 + int(np.argmax(ndimage.sum(al, lab_b, range(1, n_b + 1))))] = 0
+boat = S.crop_to_content(boat)
+bys = np.nonzero((boat[..., 3] > 0).any(1))[0]
+hull_top = int(np.nonzero((boat[..., 3] > 0).sum(1) > boat.shape[1] * 0.8)[0][0])    # the gunwale: the first full row
+BOAT_WL = bys[-1] - max(2, (bys[-1] - hull_top) // 3)
+
+
+def in_boat(fig):
+    """The boat with Sully standing aft (on its right, the stern), his feet a few rows under the gunwale."""
+    sink = 9                                      # rows of him hidden behind the hull
+    fh, fw = fig.shape[:2]
+    pad = max(0, fh - (hull_top + sink))
+    out = np.zeros((boat.shape[0] + pad, boat.shape[1], 4), np.uint8)
+    x = boat.shape[1] - fw - 6
+    feet = pad + hull_top + sink                  # his soles' row, under the gunwale
+    out[feet - fh:feet, x:x + fw][fig[..., 3] > 0] = fig[fig[..., 3] > 0]
+    hull = boat.copy()
+    hull[:hull_top] = 0                           # the hull (gunwale and below) in front of his legs
+    cabin = boat.copy()
+    cabin[hull_top:] = 0                          # the funnel and cabin behind him
+    under = out[pad:pad + boat.shape[0]]
+    m = (cabin[..., 3] > 0) & (under[..., 3] == 0)
+    under[m] = cabin[m]
+    m = hull[..., 3] > 0
+    under[m] = hull[m]
+    cell = out[:pad + BOAT_WL + 1].copy()
+    xs = np.nonzero(cell[-1, :, 3] > 0)[0]
+    for xx in xs[::2]:
+        cell[-1, xx, :3] = (150, 120, 150)        # the sunset sea lapping along the waterline
+    return cell
+
+
+boats_s = [in_boat(f) for f in sb]
+bh = max(c.shape[0] for c in boats_s)
+boats_s = [np.concatenate([np.zeros((bh - c.shape[0],) + c.shape[1:], np.uint8), c]) for c in boats_s]
+save([boats_s[0]], 'sully_boat', frame_rate=0)
+save([boats_s[1]], 'sully_boat_cap', frame_rate=0)
+# ── talking mouths for the people who speak on screen (the owner, Dec 20 2026): drawn by code on each sheet's own
+# grid from one mouth point per column (the row under the moustache or the lip line, measured at 8-24x), no new
+# pictures. Teo's second column bobs down 2 px; odile_doll is odile one pixel left; Sully's face is about 5 px.
+S.drawn_mouth_overlay('sprites/teo.png', 40, 77, 2, [(11, 20), (11, 22)], width=3, shapes=3, out='sprites/teo_mouth.png')
+S.drawn_mouth_overlay('sprites/odile.png', 34, 59, 1, [(15, 18)], width=3, shapes=3, out='sprites/odile_mouth.png')
+S.drawn_mouth_overlay('sprites/odile_doll.png', 34, 59, 1, [(14, 18)], width=3, shapes=3,
+                      out='sprites/odile_doll_mouth.png')
+S.drawn_mouth_overlay('sprites/odile_listen.png', 30, 59, 1, [(14, 18)], width=3, shapes=3,
+                      out='sprites/odile_listen_mouth.png')
+S.drawn_mouth_overlay('sprites/sully_boat_cap.png', 113, 51, 1, [(103, 23)], width=2, shapes=2,
+                      out='sprites/sully_boat_cap_mouth.png')
+S.drawn_mouth_overlay('sprites/sully_boat.png', 113, 51, 1, [(103, 22)], width=2, shapes=2,
+                      out='sprites/sully_boat_mouth.png')
 # ── icons ───────────────────────────────────────────────────────────────────────────────────────────────────────
 NAMES_A = ['hammer', 'knife', 'photograph', 'clamp', 'lamp', 'pomme', 'store_key', 'crowbar',
            'spanner', 'lard', 'ledger_page', 'oilskin']
@@ -588,4 +992,13 @@ FISH_PAL = {'y': (250, 214, 64), 'o': (236, 140, 40), 'k': (30, 30, 46), 'w': (2
 FISH = [['..yy...', '.yyyyk.', 'oyywyyy', '.yyyyk.', '..yy...'],
         ['.yy....', 'oyyyyk.', '.yywyyy', 'oyyyyk.', '.yy....']]
 save([pix(f, FISH_PAL) for f in FISH], 'fish', frame_rate=4)
+
+# Anton's cylinder turning on the Edison in the finale (round 7): a brown wax cylinder on the machine's mandrel, its
+# highlight shifting one way and back as it turns and the reproducer's needle glinting, laid over the painting's
+# phonograph (low pixels 305-316, rows 124-129; `finale_spots.CYLINDER`). Shown from "This is Anton Marchand" to the
+# end of his last words (`cylinder_playing`).
+CYL_PAL = {'k': (44, 26, 22), 'b': (112, 64, 38), 't': (150, 92, 52), 'h': (236, 180, 112), 'g': (255, 236, 176)}
+CYL = [['.........g..', 'kkkkkkkkkkkk', 'kttthtttttkk', 'kbbbhhbbbbbk', 'kbbbbhbbbbbk', 'kkkkkkkkkkkk'],
+       ['............', 'kkkkkkkkkkkk', 'ktttttttthtk', 'kbbbbbbbhhbk', 'kbbbbbbbbhbk', 'kkkkkkkkkkkk']]
+save([pix(f, CYL_PAL) for f in CYL], 'edison_cylinder', frame_rate=3)
 print(f'sprites: Ida {W}x{H} (stride {stride_px}), float {FW}x{FH}, poses {POSES}')

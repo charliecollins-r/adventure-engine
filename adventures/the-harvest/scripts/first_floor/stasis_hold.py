@@ -28,6 +28,7 @@ act1_stasis_hold = {
     "name": "Stasis Hold",
     "objects": [
         "broken_pod",
+        "pod_shard",
         "pod_drainage_channel",
         "occupied_pods",
         "platform_gap",
@@ -120,6 +121,13 @@ act1_cataloguer_closeup = {
 
 # ── objects (their ids are listed in the views above, in that order) ────────────────────────────────────────────────────
 
+SHARD_TAKE = [
+    M("I snap a curved shard off the broken edge: some alien composite, light and razor-sharp. A crude tool, but a tool.", voice="audio/voice/pod_shard_hand.mp3"),
+    ADD("pod_glass_shard"),
+    SF("pod_glass_taken"),
+    ANIM("broken_pod"),
+]
+
 broken_pod = obj("broken_pod", "Your Broken Pod",
     "The pod I woke in. Cracked glass, amber fluid pooling beneath.",
     110, 470, 100, 150, state="open", visual={"color": "#2a4a3a", "label": "Pod", "animation": "glimmer"},
@@ -130,16 +138,27 @@ broken_pod = obj("broken_pod", "Your Broken Pod",
             START_HIDING,
         ], when=[NEAR("hunter_patrol")]),
         I("look", M("The pod hangs open and drained, my outline pressed into the residue, arms crossed like a pharaoh. A specimen tag dangles from the frame.", voice="audio/voice/your_pod_look.mp3"), when=[ST("broken_pod", "open")]),
-        I("hand", [
-            M("I snap a curved shard off the broken edge: some alien composite, light and razor-sharp. A crude tool, but a tool.", voice="audio/voice/pod_shard_hand.mp3"),
-            ADD("pod_glass_shard"),
-            SF("pod_glass_taken"),
-            ANIM("broken_pod"),
-        ], when=[ST("broken_pod", "open"), NHAS("pod_glass_shard")]),
+        I("hand", SHARD_TAKE, when=[ST("broken_pod", "open"), NHAS("pod_glass_shard")]),
         I("talk", M("\"How long was I in there?\" The pod answers with a drip.", voice="audio/voice/pod_talk.mp3")),
         I("move", M("I give the pod a shove. It's fused to the wall, which is more than can be said for my nerves.", voice="audio/voice/pod_move.mp3")),
         I("use_item", M("Pour it back? It took me long enough to get out of the stuff.", voice=VO("st_pod_use_vial")), item="stasis_fluid_vial"),
     ])
+
+# The shard itself, hanging from the pod's upper lip where the glass broke: the first thing worth taking, shown as a
+# glinting pickup (owner, Dec 19 2026: the first must-have item is a sprite that plainly reads as one, never only a
+# Hand on something bigger). The item's own icon turned point-down (build_pod_shard.py); a Hand on it or on the pod
+# snaps it off (the same voiced line), and it is gone once taken (visible_when, so no new state for the proof).
+pod_shard = obj("pod_shard", "Shard of Pod Glass",
+    "A curved shard of my pod's glass, cracked half off the broken rim.",
+    141, 519, 27, 24, visual={"color": "#6ac0b8", "label": "Shard", "animation": "glimmer"},
+    walk_to=(170, 684, "left"),
+    sprite=sprite_file("sprites/pod_shard.png", columns=4, frame_rate=1.2, scale=0.115, hit_min=40),
+    visible_when=[NF("pod_glass_taken")],
+    interactions=[
+        I("look", M("A curved fang of my pod's glass, cracked half off the rim and catching the light. That edge would cut.")),
+        I("hand", SHARD_TAKE, when=[NHAS("pod_glass_shard")]),
+        I("talk", M("\"How long was I in there?\" The pod answers with a drip.", voice="audio/voice/pod_talk.mp3")),
+    ], look_range=135)
 
 pod_drainage_channel = obj("pod_drainage_channel", "Drainage Channel",
     "A channel beneath the pods where spilled stasis fluid collects.",
@@ -294,7 +313,7 @@ def TALLY_WRONG(label, oid, x, y, room, recount, after, when):
 def TALLY_TALK(room, oid, x, y, choices, first=None, met=None):
     """Talk to one of the Tallys: the first time in this room it opens with `first` (lines; `met` instead once it has
     named itself somewhere else), then the questions; later Talks go straight to them."""
-    dlg = DLG(TALLY_PROMPT, [*choices, CH("Never mind.", [])])
+    dlg = DLG(TALLY_PROMPT, [*choices, CH("Never mind.", [], leave=True)], return_=True)   # a conversation: back after each answer
     seen = f"tally_{room}_met"
     def opener(lines):   # one beat a line, each once the last has been read, then the questions
         beats, wait = [], None
@@ -421,7 +440,7 @@ stasis_curator = obj("stasis_curator", "The Curator",
     "Tall, thin and patient, across the gap. It hasn't seen me. I hope.",
     752, 482, 60, 150, visible=False, color="#2a2a3a", label="Curator", walk_to=False,
     shadow={"offset_x": 0, "offset_y": 2, "opacity": 0.6, "width": 40, "height": 8},
-    sprite=sprite_file("sprites/curator.png", columns=13, frame_rate=2, scale=0.22, flip=True, filter="brightness(0.82) sepia(0.25) hue-rotate(60deg) saturate(0.85)", fade_out=1),
+    sprite=sprite_file("sprites/curator.png", columns=13, frame_rate=2, scale=0.22, flip=True, filter="brightness(0.82) sepia(0.25) hue-rotate(60deg) saturate(0.85)", fade_in=1.2, fade_out=1),   # it steps out of the dark (pop-in lint)
     interactions=[
         I("look", M("Don't look at it. Don't look at it. ...I looked at it.", voice=VO("st_curator_look"))),
         I("talk", M("Absolutely not.", voice=VO("st_curator_talk"))),
@@ -511,6 +530,7 @@ specimen_data_plates = obj("specimen_data_plates", "Specimen Displays",
 VIEWS = [act1_stasis_hold, act1_cataloguer_closeup]
 OBJECTS = [
     broken_pod,
+    pod_shard,
     pod_drainage_channel,
     occupied_pods,
     platform_gap,

@@ -1,0 +1,29 @@
+// Wearable anchors on the figure (the Marguerite's round 7: the lamp's chest point sat on her faceplate on every prone
+// swim frame, measured on the upright figure and never again when the swim sheet was redrawn). A worn item's
+// `wearable.anchor` is drawn on that named point of every frame of each sprite set that gives it; this warns on a
+// point off the figure (outside its frame, or nothing drawn within 2 pixels), on one within 6 pixels of the set's
+// `head` point (a worn thing that isn't a hat, on the face; `metadata.lint.wearable_anchor`: {item: why} accepts one
+// worn on the head on purpose), and on a point list whose shape isn't the sheet's rows x
+// columns (a stale sidecar: the sheet was redrawn). The pictures are read by tools/lint/wearable_anchor.py. Re-measure
+// the points from the frames in the script that draws the sheet (advkit.sprites.save_sheet(..., anchors=...)).
+import { spawnSync } from 'child_process';
+import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
+
+const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'wearable_anchor.py');
+const WHAT = {
+  off: 'falls off the figure on',
+  head: 'sits on the head (within 6 px of its `head` point) on',
+  stale: 'does not match its sheet:',
+};
+
+export function check(s, ctx = {}) {
+  if (!ctx.file) return [];
+  if (!(s.items || []).some((i) => i?.wearable?.anchor)) return [];
+  const r = spawnSync('python3', [SCRIPT, ctx.file, '--json'], { encoding: 'utf8', maxBuffer: 8 * 2 ** 20 });
+  if (r.status !== 0 || r.error) return r.error?.code === 'ENOENT' ? [] : [`wearable anchor: could not read the sheets (${(r.stderr || '').trim().split('\n').pop()})`];
+  let found;
+  try { found = JSON.parse(r.stdout); } catch { return []; }
+  return found.map((f) => `wearable anchor: ${f.anchor} point of sprite set ${f.set} (worn by ${f.items}) ${WHAT[f.kind]} ${f.detail}. ` +
+    'Measure the point again from the frames in the script that draws the sheet');
+}

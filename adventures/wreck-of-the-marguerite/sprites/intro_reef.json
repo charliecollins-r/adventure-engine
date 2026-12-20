@@ -1,0 +1,9 @@
+{
+  "file": "sprites/intro_reef.png",
+  "frame_width": 44,
+  "frame_height": 9,
+  "columns": 3,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

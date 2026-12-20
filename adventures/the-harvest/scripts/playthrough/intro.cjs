@@ -1,4 +1,5 @@
-// Browser test: the opening. Play starts on the playable spacewalk (setting.prologue), with no cinematic before it: the
+// Browser test: the opening. A narrated lead-in (setting.intro_scenes, about 25 s) cuts into the playable spacewalk
+// (setting.prologue) on its own first frame: the
 // camera eases out from his helmet (view enter_camera) during Control's radio line and the pilot's answer, the tutorial teaching the verbs (right-click, MOVE to drift, HAND the panel,
 // LOOK inside), the abduction cutscene (setting.cutscenes, play_cutscene), then the wake-up in the Stasis Hold with the
 // rest of the tips. Also: skipping at once and from the spacewalk both land in the Stasis Hold and wake up.
@@ -46,9 +47,14 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
   {
     const p = await page(b);
     await p.goto(PLAY);
-    check(await waitFor(p, () => window.__engine?.currentViewId === 'intro_spacewalk', 3000), 'the game starts on the spacewalk');
-    check(!(await p.$('[data-intro-cinematic]')), 'no opening cinematic (the pilot is the game\'s own sprite from the first frame)');
-    check(await waitFor(p, () => /start|moving/.test(document.querySelector('[data-enter-camera]')?.dataset.enterCamera ?? ''), 2000), 'the camera starts close and eases out');
+    // the narrated lead-in (setting.intro_scenes, about 25 s): Earth at night, the Outrider at LUMEN-7, the stars
+    check(await waitFor(p, () => !!document.querySelector('[data-intro-cinematic]'), 5000), 'the narrated lead-in plays first');
+    check(await waitFor(p, () => /Four hundred kilometres above everyone he knows/.test(document.querySelector('[data-intro-cinematic]')?.innerText ?? ''), 8000), 'the narrator opens it: who and where');
+    check(!!(await p.$('[data-skip-intro]')), 'the lead-in can be skipped');
+    check(await waitFor(p, () => /went quiet nine days ago/.test(document.querySelector('[data-intro-cinematic]')?.innerText ?? ''), 20000), 'the narrator names the silent relay');
+    check(await waitFor(p, () => /just gone out/.test(document.querySelector('[data-intro-cinematic]')?.innerText ?? ''), 20000), 'a few stars go out, and nobody is watching');
+    check(await waitFor(p, () => !document.querySelector('[data-intro-cinematic]') && window.__engine?.currentViewId === 'intro_spacewalk', 15000), 'then the game cuts to the spacewalk');
+    check(await waitFor(p, () => /start|moving/.test(document.querySelector('[data-enter-camera]')?.dataset.enterCamera ?? ''), 2000), 'the camera starts close on his helmet (the lead-in\'s last frame) and eases out');
     check(!!(await p.$('[data-fullscreen]')) && !!(await p.$('[data-hud-menu]')), 'full-screen play with the same controls from the first frame');
     await p.waitForTimeout(3500);
     const early = await p.evaluate(() => window.__audioSources());
@@ -134,12 +140,14 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
     await p.close();
   }
 
-  // ── Skip at once: straight to the wake-up, with the verb tips ──
+  // ── Skip at once: the lead-in lands in the playable spacewalk; its own skip goes on to the wake-up, with the verb tips ──
   {
     const p = await page(b);
     await p.goto(PLAY); await p.waitForSelector('[data-skip-intro]'); await p.waitForTimeout(1500); await p.click('[data-skip-intro]');
-    check(await waitFor(p, () => window.__engine?.currentViewId === 'act1_stasis_hold' && !document.querySelector('[data-intro-cinematic]'), 4000), 'skip at once: the Stasis Hold');
-    check(!(await p.$('[data-skip-prologue]')), 'no prologue after skipping');
+    check(await waitFor(p, () => window.__engine?.currentViewId === 'intro_spacewalk' && !document.querySelector('[data-intro-cinematic]'), 6000), 'skip at once: the spacewalk (the prologue plays)');
+    check(!!(await p.waitForSelector('[data-skip-prologue]', { timeout: 6000 }).catch(() => null)), "the prologue's own skip button is there");
+    await p.click('[data-skip-prologue]');
+    check(await waitFor(p, () => window.__engine?.currentViewId === 'act1_stasis_hold', 8000), "the prologue's skip: the Stasis Hold");
     check(await waitFor(p, () => document.querySelector('[data-verb-nudge]')?.dataset.verbNudge === 'shown', 40000), 'the right-click nudge shows for a player who skipped, once he is up');
     check(await waitFor(p, () => Number(document.querySelector('[data-verb-nudge]')?.dataset.nudgeCalls) >= 1, 10000), 'ignored for 8 s, the nudge calls for attention');
     await p.close();
@@ -149,7 +157,7 @@ const tip = (p) => p.evaluate(() => document.querySelector('[data-tutorial-step]
   {
     const p = await page(b);
     await p.goto(PLAY);
-    await waitFor(p, () => window.__engine?.currentViewId === 'intro_spacewalk', 5000); await p.waitForTimeout(1500);
+    await waitFor(p, () => !document.querySelector('[data-intro-cinematic]') && window.__engine?.currentViewId === 'intro_spacewalk', 45000); await p.waitForTimeout(1500);
     await p.click('[data-skip-prologue]');
     await p.waitForTimeout(800);
     check((await view(p)) === 'act1_stasis_hold', 'Skip intro on the spacewalk: the Stasis Hold');

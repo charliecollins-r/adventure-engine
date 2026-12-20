@@ -64,7 +64,7 @@ meta = load('sprites/wren.json')
 # ── setting and the hero ─────────────────────────────────────────────────────────────────────────────────────────
 d['setting']['pixel_art'] = {'width': 480, 'height': 270}
 STRIDE = meta['stride_px'] * 2.0                    # the planted foot's travel per step, in units at scale 2
-PACE = walk.numbers(STRIDE, columns=4, seconds_across=8.5)
+PACE = walk.numbers(STRIDE, columns=4, seconds_across=7.05)   # 136 units/s (owner, Dec 19 2026: "a little bit faster"; was 8.5 s, 113)
 ch = d['character']
 idle_set = sheet('hero_idle', talk='talk')
 walk_set = sheet('hero_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE)
@@ -224,7 +224,8 @@ m = d['metadata']
 m['credits'] = ("Story and art direction by the game's author. Redrawn as 480x270 VGA pixel art (Dec 16 2026): "
                 "the rooms, Wren, Cinder, the items, the poses, the open doors and the win picture drawn with Gemini. "
                 "The hearth fire, the room life, every sound and the music made by code for this game (tools/advkit, "
-                "tools/sfx.py, tools/chiptune.py).")
+                "tools/sfx.py, tools/chiptune.py). The opening is read by David, the platform narrator (ElevenLabs); "
+                "everyone else speaks in subtitles.")
 fit = m.setdefault('lint', {}).setdefault('pose_fit', {})
 for oid in list(fit):
     fit[oid] = ("kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head "

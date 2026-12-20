@@ -11,13 +11,13 @@
       "frame_width": 102,
       "frame_height": 105,
       "hand_dx": 97,
-      "hand_dy": 91
+      "hand_dy": 84
     },
     "high": {
       "frame_width": 89,
       "frame_height": 105,
       "hand_dx": 84,
-      "hand_dy": 161
+      "hand_dy": 156
     }
   },
   "plate_box": [

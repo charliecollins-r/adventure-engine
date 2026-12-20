@@ -24,6 +24,8 @@ def _engine_root():
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import numpy as np
 import sfx, chiptune
+sys.path.insert(0, HERE)
+import morse
 
 A = os.path.join(SCN, 'audio')
 os.makedirs(os.path.join(A, 'steps'), exist_ok=True)
@@ -95,6 +97,19 @@ def taps(pattern, unit=0.16):
             continue
         parts.append((tap(1.0, 1.2 if c == 'L' else 0.5) * (1.0 if c == 'L' else 0.8), t0, 1.0))
         t0 += unit * (4 if c == 'L' else 2)
+    return mix(t0 + 1.2, *parts)
+
+
+MORSE_UNIT = 0.1    # build_adventure.py's MORSE_UNIT: the hammer pose and these taps keep the same time
+
+
+def morse_taps(word, unit=MORSE_UNIT):
+    """A word in Morse on the hull (scripts/morse.py), each mark a tap_short or tap_long where the pose strikes."""
+    parts, t0 = [], 0.0
+    for kind, n in morse.timeline(word):
+        if kind in ('dot', 'dash'):
+            parts.append((tap(1.0, 1.2 if kind == 'dash' else 0.5) * (1.0 if kind == 'dash' else 0.8), t0, 1.0))
+        t0 += unit * n
     return mix(t0 + 1.2, *parts)
 
 
@@ -197,7 +212,7 @@ def boot_step(variant):
 # the effects, each where it happens
 FX = [
     ('funnel_bell', wet(bell(), 2400), -18), ('tap', wet(taps('SSS'), 2600), -19),
-    ('tap_who', wet(taps('SLL S'), 2600), -19), ('tap_name', wet(taps('LLL SS'), 2600), -19),
+    ('tap_name', wet(morse_taps('MARCHAND'), 2600), -19),     # her answer, when she can't stand and strike
     ('tap_long', wet(tap(1.0, 1.2), 2600), -19), ('tap_short', wet(tap(1.0, 0.5), 2600), -19),
     ('clamp', wet(sfx.clank(1.2), 2000), -19), ('clang', wet(sfx.clank(0.7, 1.2), 1600), -18),
     ('cut', rasp_cut(), -20), ('hiss', hiss(), -21), ('helmet_hiss', wet(hiss(1.8), 4000), -21),
@@ -209,16 +224,27 @@ FX = [
                                                                    (sfx.clunk(0.8), 1.8, 0.8)), 1600), -18),
     ('safe_open', wet(mix(2.2, (sfx.snap(0.3), 0, 0.7), (sfx.snap(0.3), 0.18, 0.7), (creak(1.6, 120, 6), 0.5, 0.9)),
                       2000), -19),
+    # the tenants (round 7): a creature darting off in a burst of bubbles, and claws skittering on iron
+    ('blub', wet(bubbles(0.9, 16, 21, 220, 900), 1400), -21), ('skitter', wet(sfx.knock(6, 0.055, 2.6), 3000), -22),
 ]
 for name, x, lufs in FX:
     sfx.save(x, os.path.join(A, f'{name}.mp3'), lufs=lufs)
+
+# the leak (music_variants while `leak` holds: the music drops out under it): a thin, wavering whistle at the
+# coupling over a steady hiss and a stream of bubbles, heard through the helmet; an 8 s loop
+LK = 8.0
+tt = sfx.t(LK)
+wob = 2150 + 60 * np.sin(2 * np.pi * tt / 2.0) + 25 * np.sin(2 * np.pi * tt * 5.3)
+whistle = np.sin(2 * np.pi * np.cumsum(wob) / SR) * (0.55 + 0.25 * np.sin(2 * np.pi * tt / 1.0) ** 2)
+leak = sfx.norm(0.35 * whistle + 0.6 * sfx.noise(LK, 2500, 8000) + 0.5 * bubbles(LK, 6, 41))
+sfx.save(wet(leak, 6000), os.path.join(A, 'leak_whistle.mp3'), lufs=-24, loop=True)
 
 # the chimes (setting.sounds)
 sfx.save(sfx.chime(), os.path.join(A, 'item_pickup.mp3'), lufs=-18)
 sfx.save(sfx.chime((987.8, 1318.5, 1568.0), gap=0.07), os.path.join(A, 'combine.mp3'), lufs=-18)
 sfx.save(sfx.brass([523.3, 659.3, 784.0]), os.path.join(A, 'score.mp3'), lufs=-18)
 sfx.save(sfx.brass([392.0, 523.3, 659.3, 784.0, 1046.5], step=0.16, hold=1.2), os.path.join(A, 'win.mp3'), lufs=-18)
-sfx.save(sfx.brass([440.0, 392.0, 349.2, 293.7], step=0.22, hold=0.9, vib=0.02), os.path.join(A, 'death.mp3'), lufs=-18)
+sfx.save(sfx.death_sting([440.0, 392.0, 349.2, 293.7]), os.path.join(A, 'death.mp3'), lufs=-18)
 
 for i in range(1, 5):
     sfx.save_short(boot_step(i), os.path.join(A, 'steps', f'boot_{i}.mp3'), lufs=-24)

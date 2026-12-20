@@ -1,5 +1,5 @@
 {
-  "phase": "Panel round 5 (eleven personas): 8.35 (yellow, 6 of 11 ready); floors, falls in place and a swimming cover in; waiting on the owner's voices and theme",
+  "phase": "Panel round 6 running (Dec 20, eleven personas, two-player co-op, the opening frame by frame), on the hourly loop until 9.0. Round 5 was 8.35. Since: every line voiced (882 of 882), all 18 rooms' hotspots audited, the boiler ladder and catwalk ledge, death poses and David narrating every death card, the opening rewritten, Ida faster, keypad digits shown as typed; proof exhaustive (4 segments, 0 soft-locked).",
   "grid": "480x270",
   "steps": [
     {
@@ -132,5 +132,9 @@
       "count": 1,
       "cost": "owner's recording"
     }
-  ]
+  ],
+  "to_nine": {
+    "text": "Voices are done. Agent: panel round 6 and its fixes, then the living-world batch (a scenic view or two, a passer-by), within the shared $4 Gemini cap. Owner: a recorded theme if the panel asks for one.",
+    "gemini_usd": 0.0
+  }
 }

@@ -17,6 +17,10 @@
     "label": "Give me the tools."
   },
   {
+    "do": "choose",
+    "label": "I'm going down."
+  },
+  {
     "do": "interact",
     "obj": "odile",
     "verb": "talk"
@@ -26,13 +30,12 @@
     "label": "What did your mother remember?"
   },
   {
-    "do": "interact",
-    "obj": "odile",
-    "verb": "talk"
+    "do": "choose",
+    "label": "Can I take the photograph?"
   },
   {
     "do": "choose",
-    "label": "Can I take the photograph?"
+    "label": "I'll be careful."
   },
   {
     "do": "interact",
@@ -71,7 +74,14 @@
   },
   {
     "do": "note",
-    "text": "The promenade: boots off, the ghost net, the porthole"
+    "text": "The promenade: boots off where she stands (off to the left, not the middle), the ghost net, the porthole"
+  },
+  {
+    "do": "walk",
+    "to": [
+      300,
+      650
+    ]
   },
   {
     "do": "interact",
@@ -110,12 +120,7 @@
   },
   {
     "do": "interact",
-    "obj": "skylight",
-    "verb": "hand"
-  },
-  {
-    "do": "interact",
-    "obj": "ida",
+    "obj": "hall_porthole",
     "verb": "hand"
   },
   {
@@ -133,11 +138,6 @@
     "do": "interact",
     "obj": "funnel_to_promenade",
     "verb": "move"
-  },
-  {
-    "do": "interact",
-    "obj": "ida",
-    "verb": "hand"
   },
   {
     "do": "interact",
@@ -209,12 +209,7 @@
   },
   {
     "do": "interact",
-    "obj": "skylight",
-    "verb": "hand"
-  },
-  {
-    "do": "interact",
-    "obj": "ida",
+    "obj": "hall_porthole",
     "verb": "hand"
   },
   {
@@ -237,11 +232,6 @@
     "do": "interact",
     "obj": "bow_to_promenade",
     "verb": "move"
-  },
-  {
-    "do": "interact",
-    "obj": "ida",
-    "verb": "hand"
   },
   {
     "do": "interact",
@@ -404,8 +394,8 @@
   },
   {
     "do": "interact",
-    "obj": "ida",
-    "verb": "hand"
+    "obj": "boiler_ladder",
+    "verb": "move"
   },
   {
     "do": "interact",
@@ -429,6 +419,11 @@
     "obj": "tin_obj",
     "verb": "use_item",
     "item": "oilskin"
+  },
+  {
+    "do": "interact",
+    "obj": "ledge_down",
+    "verb": "move"
   },
   {
     "do": "note",
@@ -461,12 +456,7 @@
   },
   {
     "do": "interact",
-    "obj": "skylight",
-    "verb": "hand"
-  },
-  {
-    "do": "interact",
-    "obj": "ida",
+    "obj": "hall_porthole",
     "verb": "hand"
   },
   {
@@ -483,17 +473,11 @@
     "do": "interact",
     "obj": "stern_hull",
     "verb": "use_item",
-    "item": "hammer"
-  },
-  {
-    "do": "closewidget",
-    "within": 9000
-  },
-  {
-    "do": "interact",
-    "obj": "stern_hull",
-    "verb": "use_item",
     "item": "morse_card"
+  },
+  {
+    "do": "rhythm",
+    "within": 9000
   },
   {
     "do": "note",

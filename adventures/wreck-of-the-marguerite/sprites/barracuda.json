@@ -1,0 +1,9 @@
+{
+  "file": "sprites/barracuda.png",
+  "frame_width": 72,
+  "frame_height": 8,
+  "columns": 82,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

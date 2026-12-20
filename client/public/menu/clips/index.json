@@ -28,29 +28,33 @@
         "pattern 1",
         "Gateway puzzle"
       ],
-      "what": "No item needed and no condition: the first click is already a small win.",
+      "what": "An easy first win with nothing needed first: stand the wet matches on the hot stove and they steam dry.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 1,
         "glyph": "door",
         "rows": [
           [
-            "Look at the shelf"
+            "wet matches on the stove"
           ]
         ],
-        "end": "Something to try",
+        "end": "dry matches",
         "alt": false
       },
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Grandpa's Attic",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Toy soldiers and a spinning top. The soldiers are guarding noth…\",\n      \"voice\": \"audio/voice/b5_toy_shelf_look_2.mp3\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wet_matches\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"wet_matches\" },\n    { \"type\": \"show_object\", \"object\": \"matches_wet_prop\" },\n    { \"type\": \"show_object\", \"object\": \"matches_spot\" },\n    … 1 more\n  ]\n}",
         "note": false,
-        "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+      },
+      "webm": "/menu/clips/p_1.webm",
+      "mp4": "/menu/clips/p_1.mp4",
+      "poster": "/menu/clips/p_1.webp",
+      "look": "p_1"
     },
     {
       "key": "p_2",
@@ -62,9 +66,9 @@
         "pattern 2",
         "Dependency chain"
       ],
-      "what": "Each answer opens the next question: the key comes out of the crack, the key opens the chest, the chest holds the drawing.",
+      "what": "Each answer opens the next question: the magnet on its string fishes the key out of the crack, the key opens the chest, the chest holds the drawing.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 2,
@@ -84,10 +88,14 @@
       "showcase": "Tilly and the Attic Door",
       "room": "Grandpa's Attic",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"little_key\",\n  \"when\": [{ \"type\": \"object_state\", \"object\": \"toy_chest\", \"state\": \"locked\" }],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.3, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": false\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"magnet_on_string\",\n  \"when\": [\n    {\n      \"type\": \"object_state\",\n      \"object\": \"floor_crack\",\n      \"state\": \"key_inside\"\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"at_voice\": 4.7, \"effects\": […] },\n        { \"wait\": 0.25, \"effects\": […] },\n  …",
         "note": false,
         "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+      },
+      "webm": "/menu/clips/p_2.webm",
+      "mp4": "/menu/clips/p_2.mp4",
+      "poster": "/menu/clips/p_2.webp",
+      "look": "p_2"
     },
     {
       "key": "p_3",
@@ -99,33 +107,39 @@
         "pattern 3",
         "The fork"
       ],
-      "what": "Two jobs that can be done in either order, and the lamp only answers once both are done (two conditions in one when).",
+      "what": "Three needs open at once, met in any order: the heron's toll, a dreamer to sing, and a cure for the Moon's hiccups (here, a ladle of warm honey).",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 3,
         "glyph": "fork",
         "rows": [
           [
-            "trim the wick",
-            "fit it"
+            "the heron's toll"
           ],
           [
-            "fill the oil"
+            "a dreamer to sing"
+          ],
+          [
+            "cure the hiccups"
           ]
         ],
-        "end": "light the lamp",
+        "end": "the Rising Song",
         "alt": false
       },
-      "adventure": "halfmoon-ledge",
-      "showcase": "The Light at Halfmoon Ledge",
-      "room": "The Lamp Room",
+      "adventure": "moon-in-the-millpond",
+      "showcase": "The Moon Fell in the Millpond",
+      "room": "The Millpond",
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"when\": [\n    { \"type\": \"flag_is\", \"flag\": \"wick_fitted\", \"value\": \"true\" },\n    { \"type\": \"flag_is\", \"flag\": \"lamp_filled\", \"value\": \"true\" }\n  ],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"New wick, trimmed square, the font full to the brim. All it wan…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"honey_ladle\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"honey_ladle\" },\n    { \"type\": \"set_flag\", \"flag\": \"hiccups_cured\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"cured\", \"points\": 3 },\n    … 1 more\n  ]\n}",
         "note": false,
-        "from": "The Light at Halfmoon Ledge · The Lamp Room"
-      }
+        "from": "The Moon Fell in the Millpond · The Millpond"
+      },
+      "webm": "/menu/clips/p_3.webm",
+      "mp4": "/menu/clips/p_3.mp4",
+      "poster": "/menu/clips/p_3.webp",
+      "look": "p_3"
     },
     {
       "key": "p_4",
@@ -137,31 +151,36 @@
         "pattern 4",
         "Progressive reveal"
       ],
-      "what": "Each solved step shows more of the room: show_object brings out what was hidden.",
+      "what": "Look again once you know more: after the warm milk, the same Look at the hoard finds the frosty dent (a Look gated on a flag).",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 4,
         "glyph": "eye",
         "rows": [
           [
-            "open the chest",
-            "show the drawing",
-            "read its colours"
+            "the milk is warm"
+          ],
+          [
+            "look at the hoard again"
           ]
         ],
-        "end": "more of the room",
+        "end": "she swallowed it",
         "alt": false
       },
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Grandpa's Attic",
+      "adventure": "wren-and-the-frozen-flame",
+      "showcase": "Wren and the Frozen Flame",
+      "room": "The Den",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"little_key\",\n  \"when\": [{ \"type\": \"object_state\", \"object\": \"toy_chest\", \"state\": \"locked\" }],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.3, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": false\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"stone_missing\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [{ \"effects\": […] }, { \"wait\": 8.1, \"effects\": […] }],\n      \"in_view\": true\n    }\n  ]\n}",
         "note": false,
-        "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+        "from": "Wren and the Frozen Flame · The Den"
+      },
+      "webm": "/menu/clips/p_4.webm",
+      "mp4": "/menu/clips/p_4.mp4",
+      "poster": "/menu/clips/p_4.webp",
+      "look": "p_4"
     },
     {
       "key": "p_5",
@@ -173,31 +192,35 @@
         "pattern 5",
         "False summit"
       ],
-      "what": "The way out opens onto one more obstacle; advance_phase moves the story to its next stage at that moment.",
+      "what": "The way through opens onto one more problem: the store key gives a spanner, the spanner slips, and the bolts want grease first.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 5,
         "glyph": "summit",
         "rows": [
           [
-            "cut the mesh",
-            "almost free"
+            "the store key",
+            "a spanner",
+            "seized: grease first"
           ]
         ],
-        "end": "painted shut: one more",
+        "end": "the boiler room",
         "alt": false
       },
-      "adventure": null,
-      "showcase": "Example",
-      "room": "a short example",
+      "adventure": "wreck-of-the-marguerite",
+      "showcase": "The Wreck of the Marguerite",
+      "room": "The Engine Room",
       "snippet": {
-        "text": "[\n  {\n    \"verb\": \"use_item\",\n    \"item\": \"wire_cutters\",\n    \"then\": [\n      { \"type\": \"set_state\", \"object\": \"window\", \"state\": \"mesh_cut\" },\n      { \"type\": \"advance_phase\", \"phase\": \"almost_free\" }\n    ]\n  },\n  {\n    \"verb\": \"move\",\n    \"when\": [{ \"type\": \"phase_is\", \"phase\": \"almost_free\" }],\n    \"then\": [\n      {\n        \"type\": \"message\",\n        \"text\": \"The frame is painted shut. I need something to pry it.\"\n      }\n  …",
-        "note": true,
-        "from": "An example (no game uses it yet)"
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"spanner\",\n  \"when\": [\n    {\n      \"type\": \"object_state\",\n      \"object\": \"boiler_hatch\",\n      \"state\": \"default\"\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"The spanner slips on rust and my arms nearly come off. They wan…\",\n      \"voice\": \"audio/voice/ida_8fd6f821.mp3\"\n    }\n  ]\n}",
+        "note": false,
+        "from": "The Wreck of the Marguerite · The Engine Room"
       },
-      "example": true
+      "webm": "/menu/clips/p_5.webm",
+      "mp4": "/menu/clips/p_5.mp4",
+      "poster": "/menu/clips/p_5.webp",
+      "look": "p_5"
     },
     {
       "key": "p_6",
@@ -209,33 +232,36 @@
         "pattern 6",
         "Dual-purpose item"
       ],
-      "what": "One item, two uses: it opens a drawer, and looking at it gives the safe its code.",
+      "what": "One thing, two very different uses: the wick scissors trim the great lamp up top, and they slit the pasted fold in the Board's book.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 6,
         "glyph": "key",
         "rows": [
           [
-            "the key"
+            "the scissors on the book"
           ],
           [
-            "its stamp: 302"
+            "the scissors on the wick"
           ]
         ],
-        "end": "a drawer and a safe",
+        "end": "the key, and the lamp",
         "alt": false
       },
-      "adventure": null,
-      "showcase": "Example",
-      "room": "a short example",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"id\": \"key\",\n  \"name\": \"Little Key\",\n  \"examine\": [\n    {\n      \"verb\": \"look\",\n      \"then\": [\n        { \"type\": \"message\", \"text\": \"Stamped on the bow: 302.\" },\n        { \"type\": \"set_flag\", \"flag\": \"saw_302\" }\n      ]\n    }\n  ]\n}",
-        "note": true,
-        "from": "An example (no game uses it yet)"
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"add_item\", \"item\": \"oil_key\" },\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"key\", \"points\": 4 },\n    … 1 more\n  ]\n}",
+        "note": false,
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
-      "example": true
+      "webm": "/menu/clips/p_6.webm",
+      "mp4": "/menu/clips/p_6.mp4",
+      "poster": "/menu/clips/p_6.webp",
+      "look": "p_6"
     },
     {
       "key": "p_7",
@@ -247,31 +273,35 @@
         "pattern 7",
         "Nested secret"
       ],
-      "what": "One thing unfolds in layers: transform_item turns the same item into the next version of itself.",
+      "what": "A secret inside a secret: the key from the floor crack opens the toy chest, and the chest holds Grandpa's drawing.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 7,
         "glyph": "nest",
         "rows": [
           [
-            "a bucket",
-            "a water bucket",
-            "a minnow bucket"
+            "a key down a crack",
+            "the chest it opens",
+            "the drawing inside"
           ]
         ],
-        "end": "the heron's toll",
+        "end": "the lock's colours",
         "alt": false
       },
-      "adventure": "moon-in-the-millpond",
-      "showcase": "The Moon Fell in the Millpond",
-      "room": "The Millpond",
+      "adventure": "tilly-and-the-attic-door",
+      "showcase": "Tilly and the Attic Door",
+      "room": "Grandpa's Attic",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"bucket\",\n  \"then\": [\n    {\n      \"type\": \"conditional_effect\",\n      \"when\": [{ \"type\": \"flag_is\", \"flag\": \"cap_on\", \"value\": \"true\" }],\n      \"then\": [{ \"type\": \"play_pose\", \"steps\": […], \"also\": […], \"then\": […] }],\n      \"else\": [{ \"type\": \"play_pose\", \"steps\": […], \"also\": […], \"then\": […] }]\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"little_key\",\n  \"when\": [{ \"type\": \"object_state\", \"object\": \"toy_chest\", \"state\": \"locked\" }],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.3, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": false\n    }\n  ]\n}",
         "note": false,
-        "from": "The Moon Fell in the Millpond · The Millpond"
-      }
+        "from": "Tilly and the Attic Door · Grandpa's Attic"
+      },
+      "webm": "/menu/clips/p_7.webm",
+      "mp4": "/menu/clips/p_7.mp4",
+      "poster": "/menu/clips/p_7.webp",
+      "look": "p_7"
     },
     {
       "key": "p_8",
@@ -285,7 +315,7 @@
       ],
       "what": "Nothing in the hand opens it, only knowing the answer: the lock takes the colours at any time.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 8,
@@ -300,12 +330,16 @@
       },
       "adventure": "tilly-and-the-attic-door",
       "showcase": "Tilly and the Attic Door",
-      "room": "the whole game",
+      "room": "Grandpa's Attic",
       "snippet": {
         "text": "{\n  \"id\": \"color_lock\",\n  \"widget_type\": \"keypad\",\n  \"solution\": [\"Red\", \"Yellow\", \"Blue\", … 1 more]\n}",
         "note": false,
         "from": "Tilly and the Attic Door"
-      }
+      },
+      "webm": "/menu/clips/open_widget.webm",
+      "mp4": "/menu/clips/open_widget.mp4",
+      "poster": "/menu/clips/open_widget.webp",
+      "look": "open_widget"
     },
     {
       "key": "p_9",
@@ -317,36 +351,33 @@
         "pattern 9",
         "Revelation tool"
       ],
-      "what": "A tool that shows what was hidden: every object with a secret answers use_item with it.",
+      "what": "A light that shows what the dark hid: held at the cave's black opening, the torch flame leans in on a draft, so there is another way out.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 9,
         "glyph": "torch",
         "rows": [
           [
-            "UV lamp on the poster"
-          ],
-          [
-            "on the desk"
-          ],
-          [
-            "on the wall"
+            "the torch at the opening"
           ]
         ],
-        "end": "a hidden layer",
+        "end": "the draft shows a way out",
         "alt": false
       },
-      "adventure": null,
-      "showcase": "Example",
-      "room": "a short example",
+      "adventure": "follow-the-water",
+      "showcase": "Follow the Water",
+      "room": "The Cave Mouth",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"uv_flashlight\",\n  \"when\": [{ \"type\": \"object_state\", \"object\": \"poster\", \"state\": \"hanging\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Under the UV light, invisible ink glows: '7-4-1-9'\"\n    },\n    { \"type\": \"set_flag\", \"flag\": \"found_uv_code\" }\n  ]\n}",
-        "note": true,
-        "from": "An example (no game uses it yet)"
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"torch\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"object\": \"passage_torch\", \"seconds\": 2.4 }]\n    },\n    {\n      \"type\": \"message\",\n      \"text\": \"I hold the torch at the opening. The flame bends inward, toward…\",\n      \"voice\": \"audio/voice/nell_0cb9f606.mp3\"\n    }\n  ]\n}",
+        "note": false,
+        "from": "Follow the Water · The Cave Mouth"
       },
-      "example": true
+      "webm": "/menu/clips/p_9.webm",
+      "mp4": "/menu/clips/p_9.mp4",
+      "poster": "/menu/clips/p_9.webp",
+      "look": "p_9"
     },
     {
       "key": "p_10",
@@ -358,32 +389,36 @@
         "pattern 10",
         "Cross-reference"
       ],
-      "what": "Two clues from two places make the answer; nothing in the JSON joins them but the player.",
+      "what": "Two clues from two places make the answer: the den's plaques say who hatched when, the cabinet's note says eldest first.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 10,
         "glyph": "pages",
         "rows": [
           [
-            "clue one"
+            "the plaques: who hatched when"
           ],
           [
-            "clue two"
+            "the note: eldest first"
           ]
         ],
-        "end": "the safe",
+        "end": "the egg lock",
         "alt": false
       },
-      "adventure": "wreck-of-the-marguerite",
-      "showcase": "The Wreck of the Marguerite",
-      "room": "the whole game",
+      "adventure": "wren-and-the-frozen-flame",
+      "showcase": "Wren and the Frozen Flame",
+      "room": "Oda's Workshop",
       "snippet": {
-        "text": "{ \"id\": \"safe_lock\", \"widget_type\": \"keypad\", \"solution\": \"71888\" }",
+        "text": "{\n  \"id\": \"herb_lock\",\n  \"widget_type\": \"keypad\",\n  \"prompt\": \"Four painted eggs: red, green, gold, blue. Oda's note: \\\"Eggs in…\",\n  \"solution\": [\"green\", \"blue\", \"gold\", … 1 more]\n}",
         "note": false,
-        "from": "The Wreck of the Marguerite"
-      }
+        "from": "Wren and the Frozen Flame"
+      },
+      "webm": "/menu/clips/p_10.webm",
+      "mp4": "/menu/clips/p_10.mp4",
+      "poster": "/menu/clips/p_10.webp",
+      "look": "p_10"
     },
     {
       "key": "p_11",
@@ -433,31 +468,36 @@
         "pattern 12",
         "Evidence gamble"
       ],
-      "what": "Solving leaves a trace: the flag it sets is what the danger checks next time.",
+      "what": "Take a risk to learn more: three steps into the crack with the torch, the flame shrinks and her head goes light. A dead end, learnt with a fright (go further and it kills).",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 12,
         "glyph": "dice",
         "rows": [
           [
-            "open the safe",
-            "leave it open?"
+            "three steps into the crack"
+          ],
+          [
+            "the flame shrinks: dead air"
           ]
         ],
-        "end": "someone notices",
+        "end": "now you know",
         "alt": false
       },
-      "adventure": null,
-      "showcase": "Example",
-      "room": "a short example",
+      "adventure": "follow-the-water",
+      "showcase": "Follow the Water",
+      "room": "The Cave Mouth",
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"object_state\", \"object\": \"safe\", \"state\": \"open\" }],\n  \"then\": [\n    { \"type\": \"add_item\", \"item\": \"ledger\" },\n    { \"type\": \"set_flag\", \"flag\": \"safe_left_open\" }\n  ]\n}",
-        "note": true,
-        "from": "An example (no game uses it yet)"
+        "text": "{\n  \"verb\": \"move\",\n  \"when\": [\n    { \"type\": \"has_item\", \"item\": \"torch\" },\n    { \"type\": \"flag_not\", \"flag\": \"crack_warned\", \"value\": \"true\" }\n  ],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"crack_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I take three steps in. The flame stands up straight and shrinks…\",\n      \"voice\": \"audio/voice/nell_64c47602.mp3\"\n    }\n  ]\n}",
+        "note": false,
+        "from": "Follow the Water · The Cave Mouth"
       },
-      "example": true
+      "webm": "/menu/clips/p_12.webm",
+      "mp4": "/menu/clips/p_12.mp4",
+      "poster": "/menu/clips/p_12.webp",
+      "look": "p_12"
     },
     {
       "key": "p_13",
@@ -469,31 +509,34 @@
         "pattern 13",
         "Distraction window"
       ],
-      "what": "Lure the danger away, then move while it is gone: pursuer_divert sends the hunter off.",
+      "what": "Lure the guard away, then move: Commodore takes nothing from a hand, but a warm kipper in his dish brings him down off the wick box.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 13,
         "glyph": "lure",
         "rows": [
           [
-            "the call-stone",
-            "the Curator goes",
-            "move now"
+            "warm the kipper",
+            "he leaps down to eat"
           ]
         ],
-        "end": "the office",
+        "end": "take the wick box",
         "alt": false
       },
-      "adventure": "the-harvest",
-      "showcase": "The Harvest",
-      "room": "Over the Curator's Office",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"call_stone\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"core_curator_away\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [{ \"effects\": […] }, … 1 more],\n      \"in_view\": true\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"kipper\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"kipper\" },\n    { \"type\": \"set_flag\", \"flag\": \"cat_fed\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"cat\", \"points\": 2 },\n    … 1 more\n  ]\n}",
         "note": false,
-        "from": "The Harvest · Over the Curator's Office"
-      }
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+      },
+      "webm": "/menu/clips/chain.webm",
+      "mp4": "/menu/clips/chain.mp4",
+      "poster": "/menu/clips/chain.webp",
+      "look": "chain"
     },
     {
       "key": "p_14",
@@ -522,7 +565,7 @@
       },
       "adventure": "halfmoon-ledge",
       "showcase": "The Light at Halfmoon Ledge",
-      "room": "the whole game",
+      "room": "The Keeper's Room",
       "snippet": {
         "text": "{\n  \"events\": [\n    {\n      \"id\": \"schooner_1\",\n      \"trigger\": { \"type\": \"all_of\", \"conditions\": [{…}, {…}] },\n      \"one_shot\": true,\n      \"effects\": [{ \"type\": \"set_flag\", \"flag\": \"schooner_1\", \"value\": \"true\" }]\n    },\n    {\n      \"id\": \"schooner_2\",\n      \"trigger\": { \"type\": \"all_of\", \"conditions\": [{…}, {…}] },\n      \"one_shot\": true,\n      \"effects\": [{ \"type\": \"set_flag\", \"flag\": \"schooner_2\", \"value\": \"true\" }]\n    }\n  ]\n}",
         "note": false,
@@ -545,7 +588,7 @@
       ],
       "what": "The obvious move works but costs dearly, and it is fairly warned first: the first try warns, the second kills.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 15,
@@ -568,7 +611,11 @@
         "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I have the cap off before I see the flame under my hand. Fillin…\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
-      }
+      },
+      "webm": "/menu/clips/p_15.webm",
+      "mp4": "/menu/clips/p_15.mp4",
+      "poster": "/menu/clips/p_15.webp",
+      "look": "p_15"
     },
     {
       "key": "p_16",
@@ -580,33 +627,34 @@
         "pattern 16",
         "Sound masking"
       ],
-      "what": "Something louder covers you: while its flag holds, the same act costs less noise.",
+      "what": "Move while something louder covers you: Preacher flushes, the pipes bang, and under the racket Gus saws the grille.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 16,
         "glyph": "note",
         "rows": [
           [
-            "radio on: quiet"
-          ],
-          [
-            "radio off: loud"
+            "Preacher flushes",
+            "saw under the racket"
           ]
         ],
-        "end": "the drawer forced",
-        "alt": true
+        "end": "the bolts cut",
+        "alt": false
       },
-      "adventure": null,
-      "showcase": "Example",
-      "room": "a short example",
+      "adventure": "blackmarsh",
+      "showcase": "Blackmarsh Supermax",
+      "room": "Cell D-14, Night",
       "snippet": {
-        "text": "[\n  {\n    \"verb\": \"hand\",\n    \"when\": [{ \"type\": \"flag_is\", \"flag\": \"radio_playing\" }],\n    \"then\": [\n      {\n        \"type\": \"message\",\n        \"text\": \"The radio covers the crack of the drawer.\"\n      },\n      { \"type\": \"add_noise\", \"amount\": 8 }\n    ]\n  },\n  { \"verb\": \"hand\", \"then\": [{ \"type\": \"add_noise\", \"amount\": 35 }] }\n]",
-        "note": true,
-        "from": "An example (no game uses it yet)"
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wrapped_blade\",\n  \"when\": [\n    { \"type\": \"object_state\", \"object\": \"vent_grille\", \"state\": \"bolted\" },\n    { \"type\": \"flag_is\", \"flag\": \"cover\", \"value\": \"true\" }\n  ],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.5, \"after_voice\": true, \"effects\": […] },\n        { \"wait\": 1.2, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": false\n    }\n  …",
+        "note": false,
+        "from": "Blackmarsh Supermax · Cell D-14"
       },
-      "example": true
+      "webm": "/menu/clips/p_16.webm",
+      "mp4": "/menu/clips/p_16.mp4",
+      "poster": "/menu/clips/p_16.webp",
+      "look": "p_16"
     },
     {
       "key": "p_17",
@@ -654,29 +702,33 @@
         "pattern 18",
         "Red herring"
       ],
-      "what": "A try that fails with a reason: the answer says what is still missing.",
+      "what": "A shiny thing that leads nowhere: Oda's bee smoker sits right by the hive, burned out, and there is no fire in the barn to light it.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 18,
         "glyph": "fish",
         "rows": [
           [
-            "the magnet alone"
+            "the bee smoker: burned out"
           ]
         ],
-        "end": "it teaches what's missing",
+        "end": "no fire to light it",
         "alt": false
       },
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Grandpa's Attic",
+      "adventure": "wren-and-the-frozen-flame",
+      "showcase": "Wren and the Frozen Flame",
+      "room": "The Warm House",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"magnet\",\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"The magnet can't reach. If only it was on a long string...\",\n      \"voice\": \"audio/voice/floor_crack_6.mp3\"\n    },\n    { \"type\": \"set_flag\", \"flag\": \"magnet_tried_crack\", \"value\": \"true\" }\n  ]\n}",
+        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Burned out. Just ash and that one sad wisp. Not enough to calm…\"\n    }\n  ]\n}",
         "note": false,
-        "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+        "from": "Wren and the Frozen Flame · The Warm House"
+      },
+      "webm": "/menu/clips/p_18.webm",
+      "mp4": "/menu/clips/p_18.mp4",
+      "poster": "/menu/clips/p_18.webp",
+      "look": "p_18"
     },
     {
       "key": "p_19",
@@ -688,39 +740,36 @@
         "pattern 19",
         "Emergent combination"
       ],
-      "what": "Two odd things make a useful third: a combination with its own line.",
+      "what": "Two odd things make a useful third: a combination joins the mortar and the fire-pepper, with its own line.",
       "doc": "design-patterns",
-      "kind": "demo",
-      "demo": "combine",
+      "kind": "clip",
+      "demo": "pattern",
       "data": {
-        "line": "I thread the strap through the hook's eyelet, cinch it and haul with all my weight. It holds: a grappling line."
+        "n": 19,
+        "glyph": "spark",
+        "rows": [
+          [
+            "a mortar"
+          ],
+          [
+            "a fire-pepper"
+          ]
+        ],
+        "end": "a peppered mortar",
+        "alt": false
       },
-      "adventure": "the-harvest",
-      "showcase": "The Harvest",
-      "room": "the whole game",
+      "adventure": "wren-and-the-frozen-flame",
+      "showcase": "Wren and the Frozen Flame",
+      "room": "Oda's Workshop",
       "snippet": {
-        "text": "{\n  \"items\": [\"restraint_strap\", \"carcass_hook\"],\n  \"result\": \"grappling_line\",\n  \"consumes\": true,\n  \"message\": \"I thread the strap through the hook's eyelet, cinch it and haul…\",\n  \"voice\": \"audio/voice/combo_grappling_line.mp3\"\n}",
+        "text": "{\n  \"items\": [\"mortar\", \"fire_pepper\"],\n  \"result\": \"pepper_mortar\",\n  \"consumes\": true,\n  \"message\": \"I drop the fire-pepper in and grind. My eyes are watering alrea…\",\n  \"then\": [{ \"type\": \"play_sound\", \"sound\": \"audio/grind.mp3\" }]\n}",
         "note": false,
-        "from": "The Harvest"
+        "from": "Wren and the Frozen Flame"
       },
-      "icons": [
-        {
-          "id": "restraint_strap",
-          "name": "Restraint Strap",
-          "src": "/adventures/the-harvest/items/restraint_strap.png"
-        },
-        {
-          "id": "carcass_hook",
-          "name": "Carcass Hook",
-          "src": "/adventures/the-harvest/items/carcass_hook.png"
-        },
-        {
-          "id": "grappling_line",
-          "name": "Grappling Line",
-          "src": "/adventures/the-harvest/items/grappling_line.png"
-        }
-      ],
-      "look": "combinations"
+      "webm": "/menu/clips/p_19.webm",
+      "mp4": "/menu/clips/p_19.mp4",
+      "poster": "/menu/clips/p_19.webp",
+      "look": "p_19"
     },
     {
       "key": "p_20",
@@ -732,33 +781,36 @@
         "pattern 20",
         "Multi-path solution"
       ],
-      "what": "More than one way through: each item is its own interaction, with its own cost.",
+      "what": "More than one way through: the jammed drawer opens with the scalpel or with a shard of pod glass, each its own use_item.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 20,
         "glyph": "paths",
         "rows": [
           [
-            "the key"
+            "the scalpel"
           ],
           [
-            "the crowbar"
+            "a shard of pod glass"
           ]
         ],
-        "end": "the cabinet open",
+        "end": "the drawer open",
         "alt": true
       },
-      "adventure": null,
-      "showcase": "Example",
-      "room": "a short example",
+      "adventure": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Security Hub",
       "snippet": {
-        "text": "[\n  {\n    \"verb\": \"use_item\",\n    \"item\": \"key\",\n    \"then\": [{ \"type\": \"set_state\", \"object\": \"cabinet\", \"state\": \"open\" }]\n  },\n  {\n    \"verb\": \"use_item\",\n    \"item\": \"crowbar\",\n    \"then\": [\n      { \"type\": \"set_state\", \"object\": \"cabinet\", \"state\": \"open\" },\n      { \"type\": \"add_noise\", \"amount\": 30 }\n    ]\n  }\n]",
-        "note": true,
-        "from": "An example (no game uses it yet)"
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"surgical_probe\",\n  \"when\": [{ \"type\": \"not_has_item\", \"item\": \"containment_key_card\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"I slide the scalpel into the gap and lean on it. The drawer's r…\",\n      \"voice\": \"audio/voice/sh_drawer_pry.mp3\"\n    },\n    { \"type\": \"add_item\", \"item\": \"containment_key_card\" },\n    {\n      \"type\": \"set_flag\",\n      \"flag\": \"containment_key_obtained\",\n      \"value\": \"true\"\n    },\n    … 1 more\n  …",
+        "note": false,
+        "from": "The Harvest · Security Hub"
       },
-      "example": true
+      "webm": "/menu/clips/p_20.webm",
+      "mp4": "/menu/clips/p_20.mp4",
+      "poster": "/menu/clips/p_20.webp",
+      "look": "p_20"
     },
     {
       "key": "p_21",
@@ -770,30 +822,34 @@
         "pattern 21",
         "Rule subversion"
       ],
-      "what": "Break the rule instead of keeping it: change what the lock reads.",
+      "what": "Break the rule the game taught you: smoke needs fire, and there is none, but a sneezing dragon makes smoke without it. Catch it in a jar.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 21,
         "glyph": "moon",
         "rows": [
           [
-            "set the clock to midnight"
+            "no fire for the smoker",
+            "catch her sneeze"
           ]
         ],
-        "end": "the midnight door opens",
+        "end": "a jar of smoke",
         "alt": false
       },
-      "adventure": null,
-      "showcase": "Example",
-      "room": "a short example",
+      "adventure": "wren-and-the-frozen-flame",
+      "showcase": "Wren and the Frozen Flame",
+      "room": "The Den",
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"object_state\", \"object\": \"wall_clock\", \"state\": \"default\" }],\n  \"then\": [\n    { \"type\": \"set_state\", \"object\": \"wall_clock\", \"state\": \"midnight\" },\n    { \"type\": \"message\", \"text\": \"Something clicks in the walls.\" }\n  ]\n}",
-        "note": true,
-        "from": "An example (no game uses it yet)"
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"empty_jar\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        { \"object\": \"pose_jar_1\", \"seconds\": 1.2 },\n        {\n          \"object\": \"pose_jar_2\",\n          \"seconds\": 0.8,\n          \"sound\": \"audio/sneeze.mp3\"\n        },\n        { \"object\": \"pose_jar_3\", \"seconds\": 1 },\n        … 1 more\n      ],\n      \"then\": [\n  …",
+        "note": false,
+        "from": "Wren and the Frozen Flame · The Den"
       },
-      "example": true
+      "webm": "/menu/clips/p_21.webm",
+      "mp4": "/menu/clips/p_21.mp4",
+      "poster": "/menu/clips/p_21.webp",
+      "look": "p_21"
     },
     {
       "key": "p_22",
@@ -805,33 +861,36 @@
         "pattern 22",
         "Machine world"
       ],
-      "what": "Devices with no instructions: the master switch reads every dial's state.",
+      "what": "A machine with no manual: the great lamp wants trimming, a wick, oil and a match, in its own order, and a wrong step is answered with what it still lacks.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 22,
         "glyph": "gear",
         "rows": [
           [
-            "dial A"
-          ],
-          [
-            "dial B"
+            "trim",
+            "a new wick",
+            "oil",
+            "a match"
           ]
         ],
-        "end": "the master switch",
+        "end": "the lamp burns",
         "alt": false
       },
-      "adventure": null,
-      "showcase": "Example",
-      "room": "a short example",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Lamp Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [\n    {\n      \"type\": \"all_of\",\n      \"conditions\": [\n        { \"type\": \"object_state\", \"object\": \"dial_a\", \"state\": \"3\" },\n        { \"type\": \"object_state\", \"object\": \"dial_b\", \"state\": \"7\" }\n      ]\n    }\n  ],\n  \"then\": [{ \"type\": \"set_state\", \"object\": \"vent\", \"state\": \"open\" }]\n}",
-        "note": true,
-        "from": "An example (no game uses it yet)"
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"oil_can_full\" },\n    { \"type\": \"add_score\", \"id\": \"fill\", \"points\": 1 },\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"sprite_set\": \"pour\", \"seconds\": 2, \"sound\": \"audio/pour.mp3\" }],\n      \"facing\": \"left\",\n      \"then\": [\n        { \"type\": \"set_flag\", \"flag\": \"lamp_filled\", \"value\": \"true\" },\n        {\n          \"type\": \"message\",\n          \"text\": \"The font takes the whole can and asks for nothing more.\"\n        }\n      ]\n  …",
+        "note": false,
+        "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },
-      "example": true
+      "webm": "/menu/clips/p_22.webm",
+      "mp4": "/menu/clips/p_22.mp4",
+      "poster": "/menu/clips/p_22.webp",
+      "look": "p_22"
     },
     {
       "key": "p_23",
@@ -881,9 +940,9 @@
         "pattern 24",
         "Perspective alignment"
       ],
-      "what": "See it from the right spot: where she stands on the floor (a zone) says how big things look.",
+      "what": "See it from the right spot: from the front of the lane the far apple looks cherry-sized, so she pinches it (where she stands, a floor zone, says how big things look).",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 24,
@@ -893,17 +952,21 @@
             "stand where it looks small"
           ]
         ],
-        "end": "post the letter",
+        "end": "pinch the apple",
         "alt": false
       },
       "adventure": "as-big-as-it-looks",
       "showcase": "As Big as It Looks",
-      "room": "Mr. Little's Door",
+      "room": "The Lane",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"letter\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"dot_size\", \"value\": \"big\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[359, 617]],\n      \"from_here\": true,\n      \"facing\": \"right\",\n      \"then\": [\n        {\n          \"type\": \"play_pose\",\n          \"sprite_set\": \"pinch\",\n          \"seconds\": 1.4,\n          \"facing\": \"right\"\n        },\n  …",
+        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"dot_size\", \"value\": \"big\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[521, 703]],\n      \"from_here\": true,\n      \"facing\": \"right\",\n      \"then\": [\n        {\n          \"type\": \"play_pose\",\n          \"sprite_set\": \"pinch\",\n          \"seconds\": 1.4,\n          \"facing\": \"right\"\n        },\n        { \"type\": \"add_item\", \"item\": \"apple\" },\n  …",
         "note": false,
-        "from": "As Big as It Looks · Mr. Little's Door"
-      }
+        "from": "As Big as It Looks · The Lane"
+      },
+      "webm": "/menu/clips/p_24.webm",
+      "mp4": "/menu/clips/p_24.mp4",
+      "poster": "/menu/clips/p_24.webp",
+      "look": "p_24"
     },
     {
       "key": "p_25",
@@ -953,30 +1016,34 @@
         "pattern 26",
         "The accomplice"
       ],
-      "what": "Someone who helps if you help them: talk and use_item on the person carry the exchange.",
+      "what": "Someone who helps if you help them: Sir Gideon takes his toll in minnows and writes his receipt with a feather, the very thing the next step needs.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 26,
         "glyph": "pair",
         "rows": [
           [
-            "a kite to Preacher",
-            "his answer"
+            "a minnow for his toll",
+            "his receipt: a feather"
           ]
         ],
-        "end": "the plan",
+        "end": "the dreamer's sneeze",
         "alt": false
       },
-      "adventure": "blackmarsh",
-      "showcase": "Blackmarsh Supermax",
-      "room": "Yard Cage",
+      "adventure": "moon-in-the-millpond",
+      "showcase": "The Moon Fell in the Millpond",
+      "room": "The Millpond",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"kite\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"met_preacher\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"\\\"That's my own hand. You've got the Good Book. Count.\\\"\",\n      \"speaker\": \"Preacher\",\n      \"voice\": \"audio/voice/b4_pr_hand.mp3\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"minnow_bucket\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"toll_paid\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"transform_item\",\n      \"item\": \"minnow_bucket\",\n      \"into\": \"bucket\"\n    },\n    { \"type\": \"add_item\", \"item\": \"heron_feather\" },\n    { \"type\": \"set_flag\", \"flag\": \"toll_paid\", \"value\": \"true\" },\n    … 1 more\n  ]\n}",
         "note": false,
-        "from": "Blackmarsh Supermax · Yard Cage"
-      }
+        "from": "The Moon Fell in the Millpond · The Millpond"
+      },
+      "webm": "/menu/clips/p_26.webm",
+      "mp4": "/menu/clips/p_26.mp4",
+      "poster": "/menu/clips/p_26.webp",
+      "look": "p_26"
     },
     {
       "key": "p_27",
@@ -1024,16 +1091,17 @@
         "pattern 28",
         "Camouflage"
       ],
-      "what": "Hide by blending in: what the guards see looks like nothing has changed.",
+      "what": "Hide by blending in: a dummy under the blanket breathes for him, so the 2 a.m. count sees a sleeping man while Gus crawls into the wall.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 28,
         "glyph": "mask",
         "rows": [
           [
-            "a dummy in the bunk"
+            "a dummy in the bunk",
+            "into the wall"
           ]
         ],
         "end": "the count goes by",
@@ -1043,10 +1111,14 @@
       "showcase": "Blackmarsh Supermax",
       "room": "Cell D-14, Night",
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"He's got my hair. Well, somebody's hair. He'll do.\",\n      \"voice\": \"audio/voice/c_dummy_in_bunk_1.mp3\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [\n    { \"type\": \"object_state\", \"object\": \"vent_grille\", \"state\": \"open\" },\n    { \"type\": \"object_state\", \"object\": \"bunk\", \"state\": \"dummy\" }\n  ],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"I look back at the bunk. The dummy's breathing. Well, it isn't,…\",\n      \"voice\": \"audio/voice/c_vent_grille_10.mp3\"\n    },\n    { \"type\": \"start_hiding\", \"object\": \"gus_crawl\" },\n    { \"type\": \"show_object\", \"object\": \"gus_crawl\" },\n    … 1 more\n  ]\n}",
         "note": false,
-        "from": "Blackmarsh Supermax · Cell D-14, Night"
-      }
+        "from": "Blackmarsh Supermax · Cell D-14"
+      },
+      "webm": "/menu/clips/p_28.webm",
+      "mp4": "/menu/clips/p_28.mp4",
+      "poster": "/menu/clips/p_28.webp",
+      "look": "p_28"
     },
     {
       "key": "p_29",
@@ -1058,30 +1130,33 @@
         "pattern 29",
         "The echo"
       ],
-      "what": "What you do here changes something in another room; the player has to go and see.",
+      "what": "What you do here changes something there: the duct's lever grinds down, its light turns amber, and far to the west the Gas Chamber's seal opens.",
       "doc": "design-patterns",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "pattern",
       "data": {
         "n": 29,
         "glyph": "ripples",
         "rows": [
           [
-            "a valve here"
+            "pull the lever here"
           ]
         ],
-        "end": "a tap running there",
+        "end": "a seal opens far away",
         "alt": false
       },
-      "adventure": null,
-      "showcase": "Example",
-      "room": "a short example",
+      "adventure": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "The Lever Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"object_state\", \"object\": \"pipe_valve\", \"state\": \"closed\" }],\n  \"then\": [\n    { \"type\": \"set_state\", \"object\": \"pipe_valve\", \"state\": \"open\" },\n    {\n      \"type\": \"set_state\",\n      \"object\": \"bathroom_faucet\",\n      \"state\": \"running\"\n    }\n  ]\n}",
-        "note": true,
-        "from": "An example (no game uses it yet)"
+        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"od_plate_open\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"I hang my weight on the lever. It grinds down, the light turns…\"\n    },\n    { \"type\": \"set_flag\", \"flag\": \"od_lever_pulled\", \"value\": \"true\" },\n    { \"type\": \"play_sound\", \"sound\": \"lever\" },\n    … 1 more\n  ]\n}",
+        "note": false,
+        "from": "The Harvest · The Lever Room"
       },
-      "example": true
+      "webm": "/menu/clips/p_29.webm",
+      "mp4": "/menu/clips/p_29.mp4",
+      "poster": "/menu/clips/p_29.webp",
+      "look": "p_29"
     },
     {
       "key": "p_30",
@@ -1130,23 +1205,27 @@
       "doc": "atomic-conditions",
       "sub": "A remembered fact is true.",
       "what": "A remembered fact is true.",
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Inside the Toy Chest",
-      "kind": "demo",
+      "adventure": "as-big-as-it-looks",
+      "showcase": "As Big as It Looks",
+      "room": "The Lane",
+      "kind": "clip",
       "demo": "cond",
       "data": {
-        "cond": "flag_is drawing_seen",
+        "cond": "flag_is dot_size = big",
         "verb": "hand",
-        "obj": "Grandpa's Drawing",
-        "yes": "I unpin Grandpa's drawing.",
-        "no": "I unpin Grandpa's drawing. Four balloons in a row, just like the buttons on his lock! I'll take it with me."
+        "obj": "Red apple",
+        "yes": "I shut one eye, line it up between finger and thumb, and pinch. It's in my hand. A whole apple, apple-sized.",
+        "no": "I jump. My hand gets nowhere near it: up close, the apple is six of me up the tree. From the front of the lane it looked like a cherry by my thumb."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"drawing_seen\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.4, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": false\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"dot_size\", \"value\": \"big\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[521, 703]],\n      \"from_here\": true,\n      \"facing\": \"right\",\n      \"then\": [\n        {\n          \"type\": \"play_pose\",\n          \"sprite_set\": \"pinch\",\n          \"seconds\": 1.4,\n          \"facing\": \"right\"\n        },\n        { \"type\": \"add_item\", \"item\": \"apple\" },\n  …",
         "note": false,
-        "from": "Tilly and the Attic Door · Inside the Toy Chest"
-      }
+        "from": "As Big as It Looks · The Lane"
+      },
+      "webm": "/menu/clips/p_24.webm",
+      "mp4": "/menu/clips/p_24.mp4",
+      "poster": "/menu/clips/p_24.webp",
+      "look": "p_24"
     },
     {
       "key": "c_flag_not",
@@ -1158,23 +1237,27 @@
       "doc": "atomic-conditions",
       "sub": "A remembered fact is not true.",
       "what": "A remembered fact is not true.",
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Grandpa's Attic",
-      "kind": "demo",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
+      "kind": "clip",
       "demo": "cond",
       "data": {
-        "cond": "flag_not raisin_eaten",
-        "verb": "hand",
-        "obj": "Crack in the Floor",
-        "yes": "Ooh, a raisin! Finders keepers... crunch. ...Uh-oh. That was a very old raisin.",
-        "no": "No more raisins for me. Yuck!"
+        "cond": "flag_not key_found",
+        "verb": "use_item",
+        "obj": "Green Book",
+        "yes": "Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept.",
+        "no": "I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut again. Fifteen is about fire; that one's on the butt."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"raisin_eaten\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"after_voice\": true, \"effects\": […] },\n        { \"wait\": 1.2, \"effects\": […] }\n      ],\n      \"in_view\": false\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [{ \"type\": \"add_item\", \"item\": \"oil_key\" }, … 3 more]\n}",
         "note": false,
-        "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+      },
+      "webm": "/menu/clips/p_6.webm",
+      "mp4": "/menu/clips/p_6.mp4",
+      "poster": "/menu/clips/p_6.webp",
+      "look": "p_6"
     },
     {
       "key": "c_object_state",
@@ -1189,20 +1272,24 @@
       "adventure": "tilly-and-the-attic-door",
       "showcase": "Tilly and the Attic Door",
       "room": "Grandpa's Attic",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "cond",
       "data": {
-        "cond": "object_state round_door = locked",
-        "verb": "look",
-        "obj": "Round Door",
-        "yes": "Grandpa's puzzle lock! Eight round buttons. I have to press four of them in the right order.",
-        "no": "The door is open! I can smell the cocoa from here."
+        "cond": "object_state toy_chest = locked",
+        "verb": "use_item",
+        "obj": "Toy Chest",
+        "yes": "Star key, star lock. Click! The lid pops open.",
+        "no": null
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"object_state\", \"object\": \"round_door\", \"state\": \"locked\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Grandpa's puzzle lock! Eight round buttons. I have to press fou…\",\n      \"voice\": \"audio/voice/round_door_1.mp3\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"little_key\",\n  \"when\": [{ \"type\": \"object_state\", \"object\": \"toy_chest\", \"state\": \"locked\" }],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.3, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": false\n    }\n  ]\n}",
         "note": false,
         "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+      },
+      "webm": "/menu/clips/p_7.webm",
+      "mp4": "/menu/clips/p_7.mp4",
+      "poster": "/menu/clips/p_7.webp",
+      "look": "p_7"
     },
     {
       "key": "c_has_item",
@@ -1214,23 +1301,27 @@
       "doc": "atomic-conditions",
       "sub": "The player carries an item.",
       "what": "The player carries an item.",
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Inside the Toy Chest",
-      "kind": "demo",
+      "adventure": "follow-the-water",
+      "showcase": "Follow the Water",
+      "room": "The Cave Mouth",
+      "kind": "clip",
       "demo": "cond",
       "data": {
-        "cond": "has_item grandpas_drawing",
-        "verb": "look",
-        "obj": "Grandpa's Drawing",
-        "yes": "Just stars on the lid now. Grandpa's drawing is in my Items!",
-        "no": "Grandpa drew our round door with four balloons floating over it, all in a row. Like the buttons on his lock!"
+        "cond": "has_item torch",
+        "verb": "move",
+        "obj": "Narrow crack",
+        "yes": "I take three steps in. The flame stands up straight and shrinks, and my head goes light. Dead air, dead end. I back out and breathe.",
+        "no": "Into a crack in the dark? Not without a light."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"has_item\", \"item\": \"grandpas_drawing\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Just stars on the lid now. Grandpa's drawing is in my Items!\",\n      \"voice\": \"audio/voice/drawing_lid_look.mp3\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"move\",\n  \"when\": [{ \"type\": \"has_item\", \"item\": \"torch\" }, … 1 more],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"crack_warned\", \"value\": \"true\" },\n    … 1 more\n  ]\n}",
         "note": false,
-        "from": "Tilly and the Attic Door · Inside the Toy Chest"
-      }
+        "from": "Follow the Water · The Cave Mouth"
+      },
+      "webm": "/menu/clips/p_12.webm",
+      "mp4": "/menu/clips/p_12.mp4",
+      "poster": "/menu/clips/p_12.webp",
+      "look": "p_12"
     },
     {
       "key": "c_not_has_item",
@@ -1242,23 +1333,27 @@
       "doc": "atomic-conditions",
       "sub": "The player doesn't carry it.",
       "what": "The player doesn't carry it.",
-      "adventure": "halfmoon-ledge",
-      "showcase": "The Light at Halfmoon Ledge",
-      "room": "The Keeper's Room",
-      "kind": "demo",
+      "adventure": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Security Hub",
+      "kind": "clip",
       "demo": "cond",
       "data": {
-        "cond": "not_has_item dry_matches",
-        "verb": "hand",
-        "obj": "Stove",
-        "yes": "Dry matches. One strike's all I'll need, and I've got a dozen.",
-        "no": "Hot. I knew it was hot. I touched it anyway."
+        "cond": "not_has_item containment_key_card",
+        "verb": "use_item",
+        "obj": "Security Drawer",
+        "yes": "I slide the scalpel into the gap and lean on it. The drawer's rails give with a wet crack, and it lurches open. A key card pulses like a heartbeat: circuitry in compressed cartilage. Somewhere on this ship there's a slot with this symbol on it.",
+        "no": null
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [\n    … 1 before,\n    { \"type\": \"not_has_item\", \"item\": \"dry_matches\" },\n    … 1 more\n  ],\n  \"then\": [{ \"type\": \"add_item\", \"item\": \"dry_matches\" }, … 5 more]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"surgical_probe\",\n  \"when\": [{ \"type\": \"not_has_item\", \"item\": \"containment_key_card\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"I slide the scalpel into the gap and lean on it. The drawer's r…\",\n      \"voice\": \"audio/voice/sh_drawer_pry.mp3\"\n    },\n    … 4 more\n  ]\n}",
         "note": false,
-        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
-      }
+        "from": "The Harvest · Security Hub"
+      },
+      "webm": "/menu/clips/p_20.webm",
+      "mp4": "/menu/clips/p_20.mp4",
+      "poster": "/menu/clips/p_20.webp",
+      "look": "p_20"
     },
     {
       "key": "c_item_count",
@@ -1283,7 +1378,7 @@
         "no": "Teo, there's a grouper in the forward doorway the size of a piano."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [{ \"type\": \"item_count\", \"count\": 9 }, … 1 more],\n  \"then\": [\n    { \"type\": \"message\", \"text\": \"Teo, the bag's getting heavy.\" },\n    … 2 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [{ \"type\": \"item_count\", \"count\": 9 }, … 1 more],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.5, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": true\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }
@@ -1311,7 +1406,7 @@
         "no": "Twenty-one years down, and I'm the first visitor. My breath roars in the helmet like the sea in a shell."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"view_is\", \"view\": \"launch\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Canvas, rubber, brass and lead: a hundred and sixty pounds of d…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"view_is\", \"view\": \"launch\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Canvas, rubber, brass and lead: a hundred and sixty pounds of d…\",\n      \"voice\": \"audio/voice/ida_23a8a8f8.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }
@@ -1326,22 +1421,22 @@
       "doc": "atomic-conditions",
       "sub": "The player is anywhere but this room.",
       "what": "The player is anywhere but this room.",
-      "adventure": "the-harvest",
-      "showcase": "The Harvest",
+      "adventure": "wreck-of-the-marguerite",
+      "showcase": "The Wreck of the Marguerite",
       "room": "the whole game",
       "kind": "demo",
       "demo": "cond",
       "data": {
-        "cond": "not_in_view intro_spacewalk",
+        "cond": "not_in_view launch",
         "verb": null,
         "obj": null,
-        "yes": "Hand picks things up and works them. Try the specimen tag hanging from your pod.",
+        "yes": null,
         "no": null
       },
       "snippet": {
-        "text": "{\n  \"text\": \"Hand picks things up and works them. Try the specimen tag hangi…\",\n  \"done_when\": \"item_taken\",\n  \"when\": [{ \"type\": \"not_in_view\", \"view\": \"intro_spacewalk\" }, … 1 more]\n}",
+        "text": "{\n  \"id\": \"moray_asleep\",\n  \"trigger\": {\n    \"type\": \"any_of\",\n    \"conditions\": [… 1 before, { \"type\": \"not_in_view\", \"view\": \"launch\" }]\n  },\n  \"one_shot\": true,\n  \"effects\": [\n    { \"type\": \"set_flag\", \"flag\": \"moray_door\", \"value\": \"false\" },\n    { \"type\": \"set_flag\", \"flag\": \"moray_warned\", \"value\": \"false\" }\n  ]\n}",
         "note": false,
-        "from": "The Harvest"
+        "from": "The Wreck of the Marguerite"
       }
     },
     {
@@ -1367,7 +1462,7 @@
         "no": "Teo, the bag's getting heavy."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [{ \"type\": \"phase_is\", \"phase\": \"dusk\" }, … 1 more],\n  \"then\": [\n    { \"type\": \"message\", \"text\": \"Teo, they've set it. What do I do?\" },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [{ \"type\": \"phase_is\", \"phase\": \"dusk\" }, … 1 more],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.5, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": true\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }
@@ -1423,7 +1518,7 @@
         "no": "Bartholomew's hoard is gone from the chandelier: he'll be keeping what's left closer to his chin."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"object_visible\", \"object\": \"grouper_roost\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"The great chandelier, crusted with coral and still sparkling. S…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"object_visible\", \"object\": \"grouper_roost\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"The great chandelier, crusted with coral and still sparkling. S…\",\n      \"voice\": \"audio/voice/ida_7a4e479a.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · The Ballroom"
       }
@@ -1451,7 +1546,7 @@
         "no": "The great chandelier, crusted with coral and still sparkling. A fish could live in it."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"object_hidden\", \"object\": \"grouper_roost\" }, … 1 more],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Bartholomew's hoard is gone from the chandelier: he'll be keepi…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [{ \"type\": \"object_hidden\", \"object\": \"grouper_roost\" }, … 1 more],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Bartholomew's hoard is gone from the chandelier: he'll be keepi…\",\n      \"voice\": \"audio/voice/ida_86d712a7.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · The Ballroom"
       }
@@ -1670,14 +1765,14 @@
       "kind": "demo",
       "demo": "cond",
       "data": {
-        "cond": "meter_below energy 2",
+        "cond": "meter_below energy",
         "verb": "move",
         "obj": "Strangler fig",
         "yes": "Not with my legs like this. I need to eat something first.",
         "no": "Up the inside of the lattice, root over root. My arms will remember this tomorrow."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"move\",\n  \"when\": [{ \"type\": \"meter_below\", \"meter\": \"energy\", \"value\": 2 }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Not with my legs like this. I need to eat something first.\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"move\",\n  \"when\": [{ \"type\": \"meter_below\", \"meter\": \"energy\", \"threshold\": 2 }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Not with my legs like this. I need to eat something first.\",\n      \"voice\": \"audio/voice/nell_eeabe31f.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "Follow the Water · The Strangler Fig"
       }
@@ -1746,7 +1841,7 @@
         "no": "Teo, I've found it. A cylinder, in a tin, dry."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [… 1 before, { \"type\": \"checkpoint_is\", \"value\": \"deep\" }],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Teo, I'm in the deep. The pump's labouring.\"\n    },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [… 1 before, { \"type\": \"checkpoint_is\", \"value\": \"deep\" }],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.5, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": true\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }
@@ -1878,24 +1973,28 @@
       "doc": "effect-types",
       "sub": "Remember something: a named fact for later.",
       "what": "Remember something: a named fact for later.",
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Grandpa's Attic",
-      "kind": "demo",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
+      "kind": "clip",
       "demo": "fx",
       "data": {
         "type": "set_flag",
-        "verb": "hand",
-        "obj": "Round Door",
-        "item": null,
-        "args": "flag: \"walking_out\", value: \"true\"",
-        "line": null
+        "verb": "use_item",
+        "obj": "Green Book",
+        "item": "Wick Scissors",
+        "args": "flag: \"key_found\", value: \"true\"",
+        "line": "Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    … 1 before,\n    { \"type\": \"set_flag\", \"flag\": \"walking_out\", \"value\": \"true\" },\n    … 3 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    … 1 before,\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    … 2 more\n  ]\n}",
         "note": false,
-        "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+      },
+      "webm": "/menu/clips/p_6.webm",
+      "mp4": "/menu/clips/p_6.mp4",
+      "poster": "/menu/clips/p_6.webp",
+      "look": "p_6"
     },
     {
       "key": "e_set_state",
@@ -1992,24 +2091,28 @@
       "doc": "effect-types",
       "sub": "Take an item away: used up, or given.",
       "what": "Take an item away: used up, or given.",
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Grandpa's Attic",
-      "kind": "demo",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Lamp Room",
+      "kind": "clip",
       "demo": "fx",
       "data": {
         "type": "remove_item",
         "verb": "use_item",
-        "obj": "Crack in the Floor",
-        "item": "Magnet on a String",
-        "args": "item: \"magnet_on_string\"",
-        "line": "I lower the magnet down the crack... wiggle, wiggle... CLINK! I caught a little brass key!"
+        "obj": "The Lamp",
+        "item": "Full Oil Can",
+        "args": "item: \"oil_can_full\"",
+        "line": "The font takes the whole can and asks for nothing more."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"magnet_on_string\",\n  \"when\": [\n    {\n      \"type\": \"object_state\",\n      \"object\": \"floor_crack\",\n      \"state\": \"key_inside\"\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [{ \"effects\": […] }, … 4 more],\n      \"in_view\": false\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [{ \"type\": \"remove_item\", \"item\": \"oil_can_full\" }, … 2 more]\n}",
         "note": false,
-        "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+        "from": "The Light at Halfmoon Ledge · The Lamp Room"
+      },
+      "webm": "/menu/clips/p_22.webm",
+      "mp4": "/menu/clips/p_22.mp4",
+      "poster": "/menu/clips/p_22.webp",
+      "look": "p_22"
     },
     {
       "key": "e_transform_item",
@@ -2024,21 +2127,25 @@
       "adventure": "moon-in-the-millpond",
       "showcase": "The Moon Fell in the Millpond",
       "room": "The Millpond",
-      "kind": "demo",
+      "kind": "clip",
       "demo": "fx",
       "data": {
         "type": "transform_item",
         "verb": "use_item",
-        "obj": "Shallows",
-        "item": "Bucket",
-        "args": "item: \"bucket\", into: \"water_bucket\"",
-        "line": "A bucket of pond water, full of moonlight."
+        "obj": "Sir Gideon",
+        "item": "Minnow in a Bucket",
+        "args": "item: \"minnow_bucket\", into: \"bucket\"",
+        "line": "Toll received: one fish. Your receipt, madam. The Moon is released from salvage."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"bucket\",\n  \"then\": [\n    {\n      \"type\": \"conditional_effect\",\n      \"when\": [{ \"type\": \"flag_is\", \"flag\": \"cap_on\", \"value\": \"true\" }],\n      \"then\": [{ \"type\": \"play_pose\", \"steps\": […], \"also\": […], \"then\": […] }],\n      \"else\": [{ \"type\": \"play_pose\", \"steps\": […], \"also\": […], \"then\": […] }]\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"minnow_bucket\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"toll_paid\", \"value\": \"true\" }],\n  \"then\": [\n    {\n      \"type\": \"transform_item\",\n      \"item\": \"minnow_bucket\",\n      \"into\": \"bucket\"\n    },\n    … 5 more\n  ]\n}",
         "note": false,
         "from": "The Moon Fell in the Millpond · The Millpond"
-      }
+      },
+      "webm": "/menu/clips/p_26.webm",
+      "mp4": "/menu/clips/p_26.mp4",
+      "poster": "/menu/clips/p_26.webp",
+      "look": "p_26"
     },
     {
       "key": "e_equip_item",
@@ -2076,24 +2183,28 @@
       "doc": "effect-types",
       "sub": "Make something appear in a room.",
       "what": "Make something appear in a room.",
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Grandpa's Attic",
-      "kind": "demo",
+      "adventure": "wreck-of-the-marguerite",
+      "showcase": "The Wreck of the Marguerite",
+      "room": "The Engine Room",
+      "kind": "clip",
       "demo": "fx",
       "data": {
         "type": "show_object",
-        "verb": "hand",
-        "obj": "Toy Shelf",
-        "item": null,
-        "args": "object: \"top_spin\"",
-        "line": "I spin the top. Wheee! Okay, back to work."
+        "verb": "use_item",
+        "obj": "Round hatch",
+        "item": "Spanner",
+        "args": "object: \"hatch_open\"",
+        "line": "I brace my boots and lean. The first bolt shrieks, gives, turns. Then the next, and the next. The hatch swings in on the dark."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [… 2 before, { \"type\": \"show_object\", \"object\": \"top_spin\" }, … 1 more]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"spanner\",\n  \"when\": [\n    {\n      \"type\": \"object_state\",\n      \"object\": \"boiler_hatch\",\n      \"state\": \"greased\"\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        {\n          \"object\": \"boiler_hatch_spanner\",\n          \"seconds\": 1.4,\n  …",
         "note": false,
-        "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+        "from": "The Wreck of the Marguerite · The Engine Room"
+      },
+      "webm": "/menu/clips/p_5.webm",
+      "mp4": "/menu/clips/p_5.mp4",
+      "poster": "/menu/clips/p_5.webp",
+      "look": "p_5"
     },
     {
       "key": "e_hide_object",
@@ -2105,24 +2216,28 @@
       "doc": "effect-types",
       "sub": "Make something disappear.",
       "what": "Make something disappear.",
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Grandpa's Attic",
-      "kind": "demo",
+      "adventure": "as-big-as-it-looks",
+      "showcase": "As Big as It Looks",
+      "room": "The Lane",
+      "kind": "clip",
       "demo": "fx",
       "data": {
         "type": "hide_object",
         "verb": "hand",
-        "obj": "Round Door",
+        "obj": "Red apple",
         "item": null,
-        "args": "object: \"biscuit_loaf\"",
-        "line": null
+        "args": "object: \"apple\"",
+        "line": "I shut one eye, line it up between finger and thumb, and pinch. It's in my hand. A whole apple, apple-sized."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    … 3 before,\n    { \"type\": \"hide_object\", \"object\": \"biscuit_loaf\" },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [{ \"type\": \"flag_is\", \"flag\": \"dot_size\", \"value\": \"big\" }],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[521, 703]],\n      \"from_here\": true,\n      \"facing\": \"right\",\n      \"then\": [… 2 before, { \"type\": \"hide_object\", \"object\": \"apple\" }, … 3 more]\n    }\n  ]\n}",
         "note": false,
-        "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+        "from": "As Big as It Looks · The Lane"
+      },
+      "webm": "/menu/clips/p_24.webm",
+      "mp4": "/menu/clips/p_24.mp4",
+      "poster": "/menu/clips/p_24.webp",
+      "look": "p_24"
     },
     {
       "key": "e_move_object",
@@ -2158,24 +2273,28 @@
       "doc": "effect-types",
       "sub": "Make an object glimmer, pulse, or stop.",
       "what": "Make an object glimmer, pulse, or stop.",
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Grandpa's Attic",
-      "kind": "demo",
+      "adventure": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "Security Hub",
+      "kind": "clip",
       "demo": "fx",
       "data": {
         "type": "set_animation",
-        "verb": "hand",
-        "obj": "Toy Shelf",
-        "item": null,
-        "args": "object: \"toy_shelf\", value: \"\"",
-        "line": "I take the magnet. It tries to grab my hair clip!"
+        "verb": "use_item",
+        "obj": "Security Drawer",
+        "item": "Surgical Scalpel",
+        "args": "object: \"key_card_drawer\", value: \"\"",
+        "line": "I slide the scalpel into the gap and lean on it. The drawer's rails give with a wet crack, and it lurches open. A key card pulses like a heartbeat: circuitry in compressed cartilage. Somewhere on this ship there's a slot with this symbol on it."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [\n    {\n      \"type\": \"object_state\",\n      \"object\": \"toy_shelf\",\n      \"state\": \"has_magnet\"\n    }\n  ],\n  \"then\": [\n    … 3 before,\n    { \"type\": \"set_animation\", \"object\": \"toy_shelf\", \"value\": \"\" }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"surgical_probe\",\n  \"when\": [{ \"type\": \"not_has_item\", \"item\": \"containment_key_card\" }],\n  \"then\": [\n    … 4 before,\n    { \"type\": \"set_animation\", \"object\": \"key_card_drawer\", \"value\": \"\" }\n  ]\n}",
         "note": false,
-        "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+        "from": "The Harvest · Security Hub"
+      },
+      "webm": "/menu/clips/p_20.webm",
+      "mp4": "/menu/clips/p_20.mp4",
+      "poster": "/menu/clips/p_20.webp",
+      "look": "p_20"
     },
     {
       "key": "e_play_animation",
@@ -2390,7 +2509,7 @@
         "line": "That's for Odile, not me. Here."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"pomme\",\n  \"then\": [\n    … 8 before,\n    { \"type\": \"advance_phase\", \"phase\": \"afternoon\" },\n    … 2 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"pomme\",\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [{ \"effects\": […] }, … 3 more],\n      \"in_view\": true\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }
@@ -2441,24 +2560,28 @@
       "doc": "effect-types",
       "sub": "Wait a few seconds, then do something.",
       "what": "Wait a few seconds, then do something.",
-      "adventure": "tilly-and-the-attic-door",
-      "showcase": "Tilly and the Attic Door",
-      "room": "Grandpa's Attic",
-      "kind": "demo",
+      "adventure": "halfmoon-ledge",
+      "showcase": "The Light at Halfmoon Ledge",
+      "room": "The Keeper's Room",
+      "kind": "clip",
       "demo": "fx",
       "data": {
         "type": "delay_then",
-        "verb": "hand",
-        "obj": "Toy Shelf",
-        "item": null,
-        "args": "seconds: 1.6",
-        "line": "I spin the top. Wheee! Okay, back to work."
+        "verb": "use_item",
+        "obj": "Stove",
+        "item": "Wet Matches",
+        "args": "seconds: 14",
+        "line": "I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    … 3 before,\n    {\n      \"type\": \"delay_then\",\n      \"seconds\": 1.6,\n      \"effects\": [{ \"type\": \"hide_object\", \"object\": \"top_spin\" }]\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wet_matches\",\n  \"then\": [\n    … 5 before,\n    {\n      \"type\": \"delay_then\",\n      \"seconds\": 14,\n      \"effects\": [\n        { \"type\": \"set_flag\", \"flag\": \"matches_dry\", \"value\": \"true\" },\n        { \"type\": \"hide_object\", \"object\": \"matches_wet_prop\" },\n        { \"type\": \"show_object\", \"object\": \"matches_prop\" },\n        … 2 more\n      ]\n    }\n  ]\n}",
         "note": false,
-        "from": "Tilly and the Attic Door · Grandpa's Attic"
-      }
+        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+      },
+      "webm": "/menu/clips/p_1.webm",
+      "mp4": "/menu/clips/p_1.mp4",
+      "poster": "/menu/clips/p_1.webp",
+      "look": "p_1"
     },
     {
       "key": "e_sequence",
@@ -2757,22 +2880,26 @@
       "what": "Come out of hiding.",
       "adventure": "blackmarsh",
       "showcase": "Blackmarsh Supermax",
-      "room": "Cell D-14",
-      "kind": "demo",
+      "room": "Cell D-14, Night",
+      "kind": "clip",
       "demo": "fx",
       "data": {
         "type": "stop_hiding",
-        "verb": "hand",
-        "obj": "Cell Door",
-        "item": null,
+        "verb": "use_item",
+        "obj": "Floor Grille",
+        "item": "Wrapped Blade",
         "args": "",
-        "line": "\"Shower, Mulvaney. Hands through the slot.\""
+        "line": "Preacher flushes. Flushes again. The pipes bang like a steel band, and under the racket I saw. Flush, saw, flush, saw."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"when\": [\n    { \"type\": \"flag_is\", \"flag\": \"time\", \"value\": \"morning\" },\n    { \"type\": \"flag_is\", \"flag\": \"sched\", \"value\": \"showers\" },\n    … 1 more\n  ],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [… 2 before, { \"wait\": 0.4, \"after_voice\": true, \"effects\": […] }],\n      \"in_view\": false\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wrapped_blade\",\n  \"when\": [\n    { \"type\": \"object_state\", \"object\": \"vent_grille\", \"state\": \"bolted\" },\n    { \"type\": \"flag_is\", \"flag\": \"cover\", \"value\": \"true\" }\n  ],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [… 2 before, { \"wait\": 1.2, \"after_voice\": true, \"effects\": […] }],\n      \"in_view\": false\n    }\n  ]\n}",
         "note": false,
         "from": "Blackmarsh Supermax · Cell D-14"
-      }
+      },
+      "webm": "/menu/clips/p_16.webm",
+      "mp4": "/menu/clips/p_16.mp4",
+      "poster": "/menu/clips/p_16.webp",
+      "look": "p_16"
     },
     {
       "key": "e_meter_add",
@@ -2836,10 +2963,10 @@
         "obj": "Nell",
         "item": "Boiled water",
         "args": "meter: \"water\", value: \"max\"",
-        "line": "Boiled, cooled, and the best water I've ever had. The tube's empty again, and still good for another."
+        "line": "Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water now, wherever I am. That's one thing I can stop worrying about."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"tube_boiled\",\n  \"then\": [\n    … 2 before,\n    { \"type\": \"meter_set\", \"meter\": \"water\", \"value\": \"max\" },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"tube_boiled\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"water_solved\", \"value\": \"true\" }],\n  \"then\": [\n    … 3 before,\n    { \"type\": \"meter_set\", \"meter\": \"water\", \"value\": \"max\" },\n    … 1 more\n  ]\n}",
         "note": false,
         "from": "Follow the Water · The Crash"
       }
@@ -3360,21 +3487,23 @@
       "key": "rhythm",
       "family": "more",
       "group": "Puzzles",
-      "kind": "still",
+      "kind": "clip",
       "keys": [
         "rhythm"
       ],
       "title": "Answer in time",
       "what": "A rhythm widget plays a phrase of long and short beats; the player answers it in time with the mouse or Space.",
-      "adventure": "the-harvest",
-      "showcase": "The Harvest",
-      "room": "act1_v6_court_queen",
+      "adventure": "moon-in-the-millpond",
+      "showcase": "The Moon Fell in the Millpond",
+      "room": "The Millpond",
       "doc": "rhythm-widget",
       "snippet": {
-        "text": "{\n  \"id\": \"v6_queen_audience\",\n  \"widget_type\": \"rhythm\",\n  \"presentation\": \"overlay\",\n  \"config\": {\n    \"title\": \"She Who Breathes For Us\",\n    \"prompt\": \"She breathes a phrase. Answer it: hold for a long breath, tap f…\",\n    \"phrases\": [\"LSL\", \"SLSS\", \"LSSLS\"],\n    \"extra_phrases\": [{ \"when\": [{…}], \"pattern\": \"LLSSLS\" }],\n    \"beat_ms\": 650,\n    \"long_ms\": 300,\n    \"max_errors\": 3,\n    \"slow_after\": 3,\n    \"slow_factor\": 1.5,\n    \"hint_when\": [{ \"type\": \"flag_is\", \"flag\": \"keth_path\", \"value\": \"ally\" }],\n    \"long_sound\": \"breath_long\",\n    \"short_sound\": \"breath_short\"\n  …",
+        "text": "{\n  \"id\": \"rising_song\",\n  \"widget_type\": \"rhythm\",\n  \"presentation\": \"overlay\",\n  \"config\": {\n    \"title\": \"The Rising Song\",\n    \"prompt\": \"The Moon hums a phrase. Hum it back: hold for a long note, tap…\",\n    \"phrases\": [\"LSS\", \"SLSL\", \"LLSS\"],\n    \"beat_ms\": 650,\n    \"long_ms\": 300,\n    \"max_errors\": 9,\n    \"slow_after\": 1,\n    \"slow_factor\": 1.4,\n    \"hint_when\": [{ \"type\": \"flag_is\", \"flag\": \"heard_tune\", \"value\": \"true\" }],\n    \"lines\": {\n      \"start\": \"Listen\",\n      \"call\": \"The Moon hums...\",\n  …",
         "note": false,
-        "from": "The Harvest"
+        "from": "The Moon Fell in the Millpond"
       },
+      "webm": "/menu/clips/rhythm.webm",
+      "mp4": "/menu/clips/rhythm.mp4",
       "poster": "/menu/clips/rhythm.webp"
     },
     {

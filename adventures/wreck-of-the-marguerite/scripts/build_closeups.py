@@ -4,7 +4,8 @@ never left to a picture model).
 
 Each is a 480x270 picture on the game's grid: the room behind it (a crop of backgrounds/source/<room>_low.png, doubled
 with hard pixels and dimmed), with the thing itself in front, its words set in a hard-edged pixel font (no smoothing),
-then drawn 4x as closeups/<id>.webp. closeups/ledger_ref.png is the purser's note alone, shown above the safe's dials
+then drawn 4x as closeups/<id>.webp. closeups/morse_ref.png is the Morse card alone (the hull's tapping puzzle's
+reference); closeups/ledger_ref.png is the purser's note alone, shown above the safe's dials
 once the page is in Ida's bag.
 
     closeup_bow_plate   the builder's plate: the Line, established 1888
@@ -173,6 +174,9 @@ for i, (ch, code) in enumerate(MORSE.items()):
             d.rectangle((cx, y + 6, cx + 10, y + 8), fill=INK); cx += 14
 text(d, (240, 248), "A dash is three dots long.  CQD: all stations, distress.", 9, (110, 40, 30), 'mm')
 save(im, 'closeup_morse')
+# the card alone, held up to her glass beside the hull's tapping puzzle when she taps with it in hand (the morse
+# widget's `reference`, round 6): the card cut from the close-up, drawn back 2x
+im.convert('RGB').crop((58, 12, 422, 258)).resize((728, 492), Image.NEAREST).save('closeups/morse_ref.png')
 
 # ── the message spike ───────────────────────────────────────────────────────────────────────────────────────────
 im = backdrop('wireless', (330, 50))

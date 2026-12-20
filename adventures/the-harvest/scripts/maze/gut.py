@@ -56,14 +56,17 @@ def at(x, y, facing):
 _ANSWER = {"message", "random_message", "show_dialogue", "play_sound", "sequence", "visual_cue", "camera_zoom", "play_animation"}
 
 
-def ASK(label, then, when=None):
+def ASK(label, then, when=None, ends=False, leave=False):
     """A dialogue choice the pilot says out loud, then the answer (CH's shape: his words and every deed in the first
-    beat, the words and sounds after). Unvoiced for now, so the answer waits on the reading time, not after_voice."""
+    beat, the words and sounds after). Unvoiced for now, so the answer waits on the reading time, not after_voice.
+    In a conversation that comes back (DLG(..., return_=True)): ends=True closes it after this answer, leave=True makes
+    this the way out (Esc picks it)."""
     words = label.strip().strip('"\u201c\u201d')
     state = [e for e in then if e.get("type") not in _ANSWER]
     answer = [e for e in then if e.get("type") in _ANSWER]
     beats = [BEAT(M(words), *state)] + ([BEAT(*answer, wait=0.3)] if answer else [])
-    return {"label": label, "then": [SEQ(*beats)], **({"when": list(when)} if when else {})}
+    return {"label": label, "then": [SEQ(*beats)], **({"when": list(when)} if when else {}),
+            **({"ends": True} if ends else {}), **({"leave": True} if leave else {})}
 
 
 # the four rooms on one painted frame (a round green floor between two pipe elbows): the hero grows toward us
@@ -179,8 +182,8 @@ vera_talk = DLG("\"Thirty years,\" she says, thin as paper. \"The Choir threw me
         M("With stiff fingers she works the patch off her old suit and presses it into my hand."),
         M("\"Halloran. Life support. Take my name home. Tell them I kept the air clean to the end.\"")],
         when=[NF("gut_patch_taken")]),
-    ASK('"I\'ll come back."', [M("\"I'll be here,\" she says. \"I'm not going anywhere.\" Then, drier: \"That was a joke.\"")]),
-])
+    ASK('"I\'ll come back."', [M("\"I'll be here,\" she says. \"I'm not going anywhere.\" Then, drier: \"That was a joke.\"")], leave=True),
+], return_=True)   # a conversation: her questions come back after each answer until he says goodbye (owner, Dec 19 2026)
 
 gut_vera = obj("gut_vera", "Vera Halloran", "A woman grown into the wall, breathing slits glowing round her.",
     350, 150, 260, 330, walk_to=(480, 560, "up"), interactions=[
@@ -388,8 +391,8 @@ arch_talk = DLG("The Archivist turns its blind head toward me. Its whole body is
                                                 "And I can't give it up. I can't.\" Crying, then footsteps going away down a duct.")]),
     ASK('"Play me anything."', [M("Static, then, crisp and impossible: \"Outrider, this is Relay Control, do you read?\" "
                                  "My own call sign, in a voice from home. It heard that once, through the hull. It kept it.")]),
-    ASK('"Never mind."', [M("Nothing more. It has played what it wanted to.")]),
-])
+    ASK('"Never mind."', [M("Nothing more. It has played what it wanted to.")], leave=True),
+], return_=True)
 
 gut_archivist = obj("gut_archivist", "The Archivist", "A vast, blind grub that remembers everything it hears.", 290, 110, 440, 420,
     interactions=[
@@ -517,11 +520,12 @@ PUZZLE_WIDGETS.append({
 PROMISE = DLG("\"They burn my young with the Heart, and through the Root they drink your world,\" breathes through the chamber. "
               "\"Carry my egg past the Heart, to the Root. Promise it.\"", [
     ASK('"I promise."', [SF("gut_promised"), SCORE("gut_promised", 3),
-                         M("I mean it. She can tell. The brood climb down her sides and touch my boots, one after another, like a receipt.")]),
+                         M("I mean it. She can tell. The brood climb down her sides and touch my boots, one after another, like a receipt.")],
+        ends=True),
     ASK('"What is the Root?"', [M("\"A nerve as thick as a hill, in the Core. Every beam the Choir drop on a world drinks through it. "
                                  "My young could sicken it, if they could reach it. They cannot pass the Heart.\" Then, again: \"Promise it.\"")]),
-    ASK('"Not yet."', [M("\"Then not yet,\" she breathes. \"I have waited three hundred cycles. I can wait for you.\"")]),
-])
+    ASK('"Not yet."', [M("\"Then not yet,\" she breathes. \"I have waited three hundred cycles. I can wait for you.\"")], leave=True),
+], return_=True)
 
 gut_queen = obj("gut_queen", "She Who Breathes For Us", "The Queen: vast and pale, fed by her brood.", 290, 240, 470, 320,
     walk_to=(480, 628, "up"), interactions=[

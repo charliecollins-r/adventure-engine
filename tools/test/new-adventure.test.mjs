@@ -37,14 +37,15 @@ test('new-adventure: the plain scaffold validates with no errors, a placeholder 
   assert.match(readFileSync(join(out, 'scaf-young', 'design.md'), 'utf8'), /## Deaths\n\nNone, ever: this game is for young players/);
 });
 
-test('new-adventure --template showcase: only the hover loop fails the showcase checklist', { timeout: 180000 }, () => {
+test('new-adventure --template showcase: only the hover loop and the opening (the builder\'s to make) fail the showcase checklist', { timeout: 180000 }, () => {
   log = '';
   const out = mkdtempSync(join(tmpdir(), 'scaf-show-'));
   run(['tools/new-adventure.mjs', 'scaf-show', '--title', 'Scaf Show', '--template', 'showcase', '--out-dir', out]);
   const report = run(['tools/validate-adventure.mjs', join(out, 'scaf-show', 'adventure.json'), '--showcase']);
   assert.match(report, /^0 error\(s\)/m, report.slice(-2000));
   const fails = [...report.matchAll(/checklist: \d+ item\(s\) fail: (.*)/g)].map((m) => m[1]);
-  assert.deepEqual(fails, ['A hover loop for the card'], `${log.slice(-4000)}\n${report.slice(-1500)}`);
+  // the opening is the builder's (its story, its pictures): since round 11 a missing one fails --strict
+  assert.deepEqual(fails, ['A narrated animated opening; A hover loop for the card'], `${log.slice(-4000)}\n${report.slice(-1500)}`);
   // what the template is meant to show a builder: catch-alls that can be recorded, paper grain, a win card that
   // remembers how it was played and is said in turn
   const sc = JSON.parse(readFileSync(join(out, 'scaf-show', 'adventure.json'), 'utf8'));

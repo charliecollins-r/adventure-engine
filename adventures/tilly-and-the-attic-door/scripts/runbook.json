@@ -404,6 +404,43 @@
    "result": "Drop the take into this chat (or name the ElevenLabs flow); the agent cuts it at the take's word timings with tools/advkit/voice.py and writes each catch-all as {text, voice} in build_adventure.py's setting.fallbacks."
   },
   {
+   "id": "narrator",
+   "kind": "voice",
+   "speaker": "narrator",
+   "title": "The narrator's opening and closing lines",
+   "why": "The opening cinematic's four lines of back story and the win card's last line are read by the platform's one narrator, the voice that opens and closes every adventure (owner, Dec 19 2026). They show as captions until recorded; they are part of the shared narrator batch, so record them with it.",
+   "voice": "The platform narrator: ElevenLabs library voice \"Older Joe\" (voice id qxePw1S1QmBgjlU3GIy5), warm and gentle here: a bedtime story for a seven-year-old",
+   "model": "Eleven v4",
+   "lines": [
+    {
+     "clip": "intro_narr_01",
+     "cue": "warm, gentle storyteller, unhurried",
+     "text": "A rainy evening at Grandpa's house."
+    },
+    {
+     "clip": "intro_narr_02",
+     "cue": "warm, gentle storyteller, unhurried",
+     "text": "All week, Tilly has wondered what is behind the little round door in the attic."
+    },
+    {
+     "clip": "intro_narr_03",
+     "cue": "warm, gentle storyteller, unhurried, a little playful on the Click",
+     "text": "Click! Grandpa locks the round door and creaks off downstairs."
+    },
+    {
+     "clip": "intro_narr_04",
+     "cue": "warm, gentle storyteller, unhurried, handing the story over",
+     "text": "Now it's just Tilly, Biscuit, and the rain."
+    },
+    {
+     "clip": "win_narr",
+     "cue": "warm, gentle storyteller, a goodnight smile",
+     "text": "And that is how Tilly opened the round door. The cocoa was still warm."
+    }
+   ],
+   "result": "Download each take as audio/voice/<clip>.mp3 (trimmed and mastered to -16 LUFS with tools/advkit/voice.py), then run make.py adventure check: the generator attaches each line to its clip by name (NARR in build_adventure.py)."
+  },
+  {
    "id": "silent_lines",
    "kind": "unvoiced",
    "title": "Her remaining silent lines, in one batch",

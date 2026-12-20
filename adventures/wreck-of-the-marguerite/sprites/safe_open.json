@@ -1,13 +1,13 @@
 {
   "file": "sprites/safe_open.png",
-  "frame_width": 172,
-  "frame_height": 129,
+  "frame_width": 150,
+  "frame_height": 135,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,
   "scale": 2.0,
   "anchor": [
-    752.0,
-    490.7
+    730.0,
+    581.3
   ]
 }

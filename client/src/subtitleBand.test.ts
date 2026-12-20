@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace } from './subtitleBand';
+import { capLines, bandCovers, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, wrappedLineCount } from './subtitleBand';
 
 describe('subtitle band', () => {
   it('keeps the newest lines up to the cap', () => {
@@ -56,3 +56,24 @@ describe('a speaker portrait beside the line', () => {
     expect(portraitPlace(highLeft, 'left', true)).toEqual({ side: 'right', top: true });
   });
 });
+
+describe('wrappedLineCount', () => {
+  it('counts a long line as the lines it wraps to, a short one as one', () => {
+    // a panel 400 px wide, 16 px letters: 50 characters a line
+    expect(wrappedLineCount(['Short.'], 400, 16)).toBe(1);
+    expect(wrappedLineCount(['x'.repeat(50)], 400, 16)).toBe(1);
+    expect(wrappedLineCount(['x'.repeat(51)], 400, 16)).toBe(2);
+    expect(wrappedLineCount(['x'.repeat(130), 'Two.'], 400, 16)).toBe(4);
+    expect(wrappedLineCount([''], 400, 16)).toBe(1);
+  });
+
+  it('moves the band off a hero whose feet a wrapped line covers', () => {
+    // one line's band leaves feet at 0.86 clear; the same words wrapped to three lines cover them
+    const hero = { x: 480, y: 0.86 * 720 };
+    const one = bandTopFraction(1, 16, 540);
+    const three = bandTopFraction(wrappedLineCount(['x'.repeat(140)], 400, 16), 16, 540);
+    expect(bandAvoids(true, one, [], hero)).toBe(false);
+    expect(bandAvoids(true, three, [], hero)).toBe(true);
+  });
+});
+

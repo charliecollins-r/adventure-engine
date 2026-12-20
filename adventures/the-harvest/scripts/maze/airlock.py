@@ -140,6 +140,8 @@ airlock_doors_open = prop("airlock_doors_open", "Open Blast Doors", _DOORS["x"],
                           _spr("sprites/airlock_doors_open.png", scale=_DOORS["scale"], filter=LIT_BY_ITSELF, pass_through=True),
                           visible=False, desc="The blast doors, open on the drop pod.")
 
+WIN_NARRATOR = "He was late home, of course. Dana had warned the cat he would be."
+
 THE_END = WIN(
     "Home Is Down There",
     "The clamps let go and the harvester falls away above me, blind, its Root eaten through. Seven dead marks on my wrist, "
@@ -149,6 +151,9 @@ THE_END = WIN(
         {"when": [HAS("mission_patch")], "text": "Vera Halloran's patch rides in my pocket. Her name gets home, too."},
         {"when": [F("keth_path", "ally"), F("prisoner_freed")], "text": "The Keth-Vari stayed behind, to teach the colony doors."},
         {"when": [HAS("wedding_ring")], "text": "Okafor's ring is on a chain round my neck. Someone has been waiting a long time for it."},
+        # the platform narrator closes the book he opened in the lead-in (owner, Dec 19 2026: the Sierra bookend);
+        # a caption until audio/voice/harvest_win_narr.mp3 is installed
+        {"text": WIN_NARRATOR, "narrator": True, **({"voice": VO("harvest_win_narr")} if VO("harvest_win_narr") else {})},
     ],
 )
 

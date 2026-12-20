@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
-import { heroMouthMoves, type MouthLine } from './talkSignal';
+import { heroMouthMoves, npcMouthNames, speakerAliases, npcTalkSignal, talkSignal, startMouth, type MouthLine } from './talkSignal';
 
 const gus = { name: 'Gus', lip_sync: 'always' as const };
 
@@ -66,5 +66,75 @@ describe('the showcases: nobody else moves the hero\'s mouth', () => {
   it('The Harvest: telepathic and radio lines never move the pilot\'s mouth', () => {
     const r = lines('the-harvest'); if (!r) return;
     for (const l of r.out.filter((x) => x.style === 'telepathic' || x.style === 'radio')) expect(heroMouthMoves(l, r.scn.character)).toBe(false);
+  });
+});
+
+describe('other people talk: a speaker\'s line moves their sprite, never the hero', () => {
+  const nell = { name: 'Nell', lip_sync: 'always' as const };
+  const speakers = {
+    tito: { name: 'The old man', portrait: { image: 'p.png', name: 'The old man' },
+      variants: [{ when: [], portrait: { image: 'p.png', name: 'Don Tito' } }] },
+    boatman: { name: 'The boatman' },
+  };
+  it('names every alias of a setting.speakers entry', () => {
+    expect(speakerAliases('tito', speakers).sort()).toEqual(['don tito', 'the old man', 'tito']);
+    expect(speakerAliases('Don Tito', speakers)).toContain('tito');
+    expect(speakerAliases('Shoes', speakers)).toEqual(['shoes']);
+  });
+  it('a hero line moves nobody else', () => {
+    expect(npcMouthNames({ text: 'Water.' }, nell, speakers)).toBeNull();
+    expect(npcMouthNames({ text: '"Hi."', speaker: 'Nell' }, nell, speakers)).toBeNull();
+  });
+  it("Tito's line moves Tito, quotation marks or not; the hero's mouth stays still", () => {
+    const line = { text: 'Boil it first.', speaker: 'tito' };
+    expect(heroMouthMoves(line, nell)).toBe(false);
+    expect(npcMouthNames(line, nell, speakers)).toContain('don tito');
+    expect(npcMouthNames({ text: 'Hm.', portrait: { name: 'The boatman' } } as MouthLine, nell, speakers)).toContain('boatman');
+  });
+  it('lip_sync false, spoken false, radio and telepathic keep it still', () => {
+    expect(npcMouthNames({ text: '"x"', speaker: 'tito', lip_sync: false }, nell, speakers)).toBeNull();
+    expect(npcMouthNames({ text: 'x', speaker: 'tito', spoken: false }, nell, speakers)).toBeNull();
+    expect(npcMouthNames({ text: 'x', speaker: 'tito', style: 'radio' }, nell, speakers)).toBeNull();
+    expect(npcMouthNames({ text: 'x', speaker: 'tito', style: 'telepathic' }, nell, speakers)).toBeNull();
+    // lip_sync true on someone else's line is the hero's old override: his mouth, not theirs
+    expect(npcMouthNames({ text: 'x', speaker: 'tito', lip_sync: true }, nell, speakers)).toBeNull();
+  });
+  it('a dialogue prompt with a speaker is theirs (as the player walks it: the prompt as the text)', () => {
+    const prompt = { type: 'show_dialogue', prompt: 'You came down the creek?', speaker: 'tito' };
+    expect(npcMouthNames({ ...(prompt as MouthLine), text: prompt.prompt }, nell, speakers)).toContain('tito');
+  });
+  it('the signal: openFor answers only for a sprite naming the speaker', () => {
+    npcTalkSignal.set(speakerAliases('tito', speakers), 0.5);
+    expect(npcTalkSignal.openFor('Don Tito')).toBe(0.5);
+    expect(npcTalkSignal.openFor(['x', 'the old man'])).toBe(0.5);
+    expect(npcTalkSignal.openFor('boatman')).toBeNull();
+    expect(npcTalkSignal.openFor(undefined)).toBeNull();
+    npcTalkSignal.set(null, null);
+    expect(npcTalkSignal.openFor('tito')).toBeNull();
+  });
+  it('startMouth drives the hero signal for his line and only the speaker signal for theirs', () => {
+    const frames: FrameRequestCallback[] = [];
+    const g = globalThis as unknown as Record<string, unknown>;
+    const [raf, caf] = [g.requestAnimationFrame, g.cancelAnimationFrame];
+    g.requestAnimationFrame = (cb: FrameRequestCallback) => { frames.push(cb); return frames.length; };
+    g.cancelAnimationFrame = () => {};
+    try {
+      const audio = Object.assign(new EventTarget(), { paused: false }) as unknown as HTMLAudioElement;
+      const step = () => frames.splice(0).forEach((f) => f(0));
+      const stopHero = startMouth(audio, () => 0.2);
+      step();
+      expect(talkSignal.get()).not.toBeNull();
+      expect(npcTalkSignal.get()).toBeNull();
+      stopHero();
+      expect(talkSignal.get()).toBeNull();
+      const stopTito = startMouth(audio, () => 0.2, speakerAliases('tito', speakers));
+      step();
+      expect(talkSignal.get()).toBeNull();
+      expect(npcTalkSignal.openFor('tito')).toBeGreaterThan(0);
+      expect(npcTalkSignal.openFor('boatman')).toBeNull();
+      audio.dispatchEvent(new Event('ended'));
+      expect(npcTalkSignal.get()).toBeNull();
+      stopTito();
+    } finally { g.requestAnimationFrame = raf; g.cancelAnimationFrame = caf; }
   });
 });

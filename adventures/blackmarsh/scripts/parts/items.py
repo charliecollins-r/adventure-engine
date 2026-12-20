@@ -72,14 +72,14 @@ flags = {f: "false" for f in ["eyes_shut", "shoes_paying", "went_out", "cover", 
          "radio_given", "radio_returned", "knows_debt", "bribed", "signal_sent", "drone_dropped", "sock_got", "tray_kept", "thread_taken",
          "strip_taken", "soap_taken", "pawn_taken", "hair_taken", "mirror_taken", "chase_lit"]}
 flags.update(DAY.flags())   # time and sched (went_out and cover are already in, false)
-flags.update({f: "false" for f in ("yard_met", "crawl_warned", "tank_warned", "escaped", "shoes_heard", "shoes_bye")})
+flags.update({f: "false" for f in ("yard_met", "crawl_warned", "escaped", "shoes_heard", "shoes_bye")})
 flags.update({"chow_privilege": "false", "chow_left": "3", "ate_chow": "false", "spoon_gone": "false", "marker_given": "false"})
 flags.update({f: "false" for f in ("detector_warned", "saw_warned", "light_warned", "cam_warned", "goodbye_said", "dummy_made", "cough_heard")})
 flags.update({f: "false" for f in ("kroll_jab_warned", "reply_book", "padlock_warned", "chase_cover", "called_abel")})
 flags["slip_day"] = "old"   # "new" on the morning the step-down slip comes (its line reads it; set before the lines play)
 flags["kroll_grace"] = "false"   # Kroll lets the first catch on his round go with a warning
 flags["on_the_pipe"] = "false"   # Preacher's first pipe scene, and 20 s after it: the yard call waits (always false in the proof)
-flags.update({f: "false" for f in ("heard_old_cell", "heard_flushing")})   # first-time lines (folded by the proof)
+flags.update({f: "false" for f in ("heard_old_cell", "heard_flushing", "radio_heard", "kroll_paused")})   # first-time lines (folded by the proof)
 flags.update({f: "false" for f in ("reply_read", "grille_known", "tunnels_known", "shakedown_done", "shake_warned", "mirror_stashed",
                                    "letter_written", "letter_sent", "steam_warned")})
 flags.update({f: "false" for f in STASHED.values()})   # the sock behind the bowl during chow (cell.py SOCK_AWAY / SOCK_BACK)

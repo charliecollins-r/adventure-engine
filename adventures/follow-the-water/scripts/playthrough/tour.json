@@ -7,7 +7,36 @@
         "view": "crash"
       }
     ],
-    "wait": 1500
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "machete_tin"
+      ]
+    }
+  },
+  {
+    "name": "crash-take-machete",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "machete_tin",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 4000,
+    "expect": {
+      "hidden": [
+        "machete_tin"
+      ],
+      "line": "buckle it on"
+    }
   },
   {
     "name": "crash-kneel-at-fire",
@@ -34,6 +63,26 @@
     "capture": "on_expect",
     "expect": {
       "pose": "fire_pit_kneel"
+    }
+  },
+  {
+    "name": "crash-tinder-laid",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      },
+      {
+        "type": "set_state",
+        "object": "fire_pit",
+        "state": "laid"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "pit_tinder"
+      ]
     }
   },
   {
@@ -227,7 +276,8 @@
       }
     ],
     "wait_for": "dialogue",
-    "wait": 800
+    "wait": 800,
+    "wait_for_ms": 20000
   },
   {
     "name": "trail-line-tied",
@@ -958,15 +1008,23 @@
     "effects": [
       {
         "type": "set_view",
-        "view": "aguada"
+        "view": "ruin"
       }
     ],
-    "wait": 1500,
+    "wait": 2500,
     "expect": {
       "visible": [
         "croc"
-      ]
-    }
+      ],
+      "line": "has eyes"
+    },
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ruin_to_aguada",
+        "verb": "move"
+      }
+    ]
   },
   {
     "name": "aguada-bank-look",
@@ -989,7 +1047,7 @@
     }
   },
   {
-    "name": "aguada-croc-warning",
+    "name": "aguada-croc-burst",
     "effects": [
       {
         "type": "set_view",
@@ -1004,11 +1062,10 @@
       }
     ],
     "clicks": true,
-    "wait": 2200,
+    "wait": 2900,
     "expect": {
-      "line": "comes for the bank",
-      "visible": [
-        "croc_lunge"
+      "hidden": [
+        "croc"
       ]
     }
   },
@@ -1018,11 +1075,6 @@
       {
         "type": "set_view",
         "view": "aguada"
-      },
-      {
-        "type": "set_flag",
-        "flag": "croc_warned",
-        "value": "true"
       }
     ],
     "steps": [
@@ -1038,6 +1090,433 @@
     "expect": {
       "game_over": "lose",
       "reason": "Water Lily"
+    },
+    "clicks": true
+  },
+  {
+    "name": "aguada-croc-lured",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "pebbles",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 5000,
+    "expect": {
+      "visible": [
+        "croc"
+      ],
+      "line": "V of ripples"
+    }
+  },
+  {
+    "name": "aguada-hill",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "pebbles",
+        "verb": "hand"
+      },
+      {
+        "do": "interact",
+        "obj": "hill_steps",
+        "verb": "move"
+      },
+      {
+        "do": "interact",
+        "obj": "hill_view",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "aguada_hill_sulphur"
+      ],
+      "line": "climb and look"
+    }
+  },
+  {
+    "name": "fig-eat-figs",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 2
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "fallen_figs",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "fallen_figs"
+      ],
+      "line": "pink seeds and honey"
+    }
+  },
+  {
+    "name": "canopy-eat-figs",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "canopy"
+      },
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 2
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "canopy_figs",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "canopy_figs"
+      ],
+      "line": "best breakfast"
+    }
+  },
+  {
+    "name": "falls-eat-nance",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "falls"
+      },
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 2
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "nance",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "nance"
+      ],
+      "line": "spit the stones"
+    }
+  },
+  {
+    "name": "pool-eat-jobos",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "pool"
+      },
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 2
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "jobos",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "jobos"
+      ],
+      "line": "more stone than plum"
+    }
+  },
+  {
+    "name": "ruin-eat-ramon",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "ruin"
+      },
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 2
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "ramon",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "ramon"
+      ],
+      "line": "still feeding people"
+    }
+  },
+  {
+    "name": "hill-eat-cacao",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "aguada_hill"
+      },
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 2
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "cacao",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "cacao"
+      ],
+      "line": "sweet and lemony"
+    }
+  },
+  {
+    "name": "river-eat-anona",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 2
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "anona",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "anona"
+      ],
+      "line": "custard with black seeds"
+    }
+  },
+  {
+    "name": "swath-palmito",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "swath"
+      },
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 2
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "snapped_trees",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "line": "Palmito"
+    }
+  },
+  {
+    "name": "ruin-mushroom-warning",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "ruin"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "mushrooms",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "mushrooms"
+      ],
+      "line": "white ones twice over"
+    }
+  },
+  {
+    "name": "death-mushrooms",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "ruin"
+      },
+      {
+        "type": "set_flag",
+        "flag": "mushroom_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "mushrooms",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Mycology 101"
+    }
+  },
+  {
+    "name": "swath-beads-look",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "swath"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "jumbie_beads",
+        "verb": "look"
+      }
+    ],
+    "clicks": true,
+    "wait": 2500,
+    "expect": {
+      "visible": [
+        "jumbie_beads"
+      ],
+      "line": "rosary peas"
+    }
+  },
+  {
+    "name": "death-jumbie-beads",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "swath"
+      },
+      {
+        "type": "set_flag",
+        "flag": "jumbie_warned",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "jumbie_beads",
+        "verb": "hand"
+      }
+    ],
+    "wait_for": "game_over",
+    "wait_for_ms": 25000,
+    "wait": 500,
+    "expect": {
+      "game_over": "lose",
+      "reason": "Pretty as Beads"
+    }
+  },
+  {
+    "name": "crash-water-solved",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "crash"
+      },
+      {
+        "type": "add_item",
+        "item": "tube_boiled"
+      },
+      {
+        "type": "meter_set",
+        "meter": "water",
+        "amount": 5
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "nell",
+        "verb": "use_item",
+        "item": "tube_boiled"
+      }
+    ],
+    "wait": 3000,
+    "expect": {
+      "line": "stop worrying about"
     }
   }
 ]

@@ -1,0 +1,162 @@
+{
+  "about": "Every picture the agent made for Blackmarsh through the Gemini API (tools/advkit/imagegen.py), in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. The owner's own pictures (backgrounds/raw/, backgrounds/edits/, sprites/raw/ before Dec 19 2026; a redrawn one kept beside it as <name>_original) are not listed. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.5",
+  "total_usd_est": 0.843,
+  "pictures": [
+    {
+      "out": "sprites/raw/chow_tank_v3_raw.png",
+      "prompt": "scripts/prompts/tank_sheet.txt",
+      "refs": [
+        "backgrounds/raw/chow_hall_raw.webp",
+        "sprites/raw/chow_people_v2_raw.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "21:9",
+      "usd_est": 0.067,
+      "use": "Tank sitting (four frames) and standing, the whole man crown to sandals: his bust, his own legs under the table and his portrait (build_props.py tank(), tank_portrait()); owner, Dec 19 2026: 'Tank's legs don't match his body whatsoever'"
+    },
+    {
+      "out": "backgrounds/raw/ending_marsh_raw.webp",
+      "prompt": "scripts/prompts/ending_marsh.txt",
+      "refs": [
+        "backgrounds/raw/yard_original.webp",
+        "backgrounds/raw/refs/river-1f8218329f.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the marsh at first light, redrawn at the rooms' 480x270 pixel size in the house style (the owner's first one was on a coarser 384x216 grid, failing check-pixel-art): the opening's first scene, the marsh ending and the win card; the yard for the game's look, Follow the Water's river for the detail (the yard attached was the one before its Dec 19 2026 redraw, kept as yard_original.webp)"
+    },
+    {
+      "out": "backgrounds/raw/chow_hall_raw.webp",
+      "prompt": "scripts/prompts/chow_hall.txt",
+      "refs": [
+        "backgrounds/raw/chow_hall_raw.webp (the owner's room, as it was: chow_hall_original.webp with the spoon edited out)",
+        "backgrounds/raw/refs/crash-a23bdefb1f.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the chow hall redrawn in Follow the Water's detail on exactly the owner's layout (every object within half a raw pixel: phase correlation per region), the table bare (the spoon is a sprite); owner, Dec 19 2026: 'a little more in the style of Follow the Water in terms of detail'"
+    },
+    {
+      "out": "backgrounds/raw/yard_raw.webp (discarded)",
+      "prompt": "scripts/prompts/yard.txt",
+      "refs": [
+        "backgrounds/raw/yard_original.webp",
+        "backgrounds/raw/refs/crash-a23bdefb1f.png"
+      ],
+      "model": "gemini-2.5-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.039,
+      "use": "a wasted call: made without --model, so imagegen.py's default model drew it 1344x768 with the layout moved (the drain, the wall); remade below with the model the rooms are drawn with. Always pass --model gemini-3.1-flash-image"
+    },
+    {
+      "out": "backgrounds/raw/yard_raw.webp",
+      "prompt": "scripts/prompts/yard.txt",
+      "refs": [
+        "backgrounds/raw/yard_original.webp",
+        "backgrounds/raw/refs/crash-a23bdefb1f.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the yard redrawn in the house style on exactly its old layout (aligned within 0.1 raw px except the far right fence, 0.5): cracked concrete, worn court lines, stains, a damp patch round the drain, weeds and moss along the wall, rust on the posts, mist over the marsh; the old painting stays as the floor's layout (build_floors.py layout)"
+    },
+    {
+      "out": "backgrounds/raw/cell_day_raw.webp",
+      "prompt": "scripts/prompts/cell_day.txt",
+      "refs": [
+        "backgrounds/raw/cell_day_original.webp",
+        "backgrounds/raw/refs/crash-a23bdefb1f.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the cell by day redrawn in the house style on exactly its old layout (aligned within 0.2 raw px): cracked block walls, tally marks, rust on the bunk, sink and door, stains under the grille, a cracked floor, cooler light; a keyhole it drew on the closed food slot is erased in code (build_backgrounds.py ERASE); the old painting stays as the floor's layout and the bunk poses' base"
+    },
+    {
+      "out": "backgrounds/raw/showers_raw.webp",
+      "prompt": "scripts/prompts/showers.txt",
+      "refs": [
+        "backgrounds/raw/showers_original.webp",
+        "backgrounds/raw/refs/crash-a23bdefb1f.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the shower block redrawn in the house style on exactly its old layout (aligned within 0.15 raw px): cracked tiles, rust runs from the fan, pipe and shower head, mould in the grout, rusty bars; the old painting stays as the floor's layout"
+    },
+    {
+      "out": "backgrounds/raw/cell_night_raw.webp (discarded)",
+      "prompt": "scripts/prompts/cell_night.txt (its first version)",
+      "refs": [
+        "backgrounds/raw/cell_night_original.webp",
+        "backgrounds/raw/cell_day_raw.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "discarded: with the old night first it followed the old night's own drift from the day (up to 11 raw px) and scaled the room up to 5 px; re-prompted with the new day first"
+    },
+    {
+      "out": "backgrounds/raw/cell_night_raw.webp",
+      "prompt": "scripts/prompts/cell_night.txt",
+      "refs": [
+        "backgrounds/raw/cell_day_raw.webp",
+        "backgrounds/raw/cell_night_original.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the cell at night: the new day's room with the old night's light (moonlight beam, the light off, the corridor's line under the door), within 3.4 raw px of the day at the right edge (the old night was up to 11 off)"
+    },
+    {
+      "out": "backgrounds/edits/slot_open_edit.webp",
+      "prompt": "scripts/prompts/slot_open_edit.txt",
+      "refs": [
+        "backgrounds/raw/cell_day_raw.webp",
+        "backgrounds/edits/slot_open_edit_original.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the open food slot on the new day cell (state cut food_slot_open_empty, build_state_sprites.py), aligned within 0.14 raw px"
+    },
+    {
+      "out": "backgrounds/edits/grille_open_edit.webp",
+      "prompt": "scripts/prompts/grille_open_edit.txt",
+      "refs": [
+        "backgrounds/raw/cell_night_raw.webp",
+        "backgrounds/edits/grille_open_edit_original.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the grille off and the hole open on the new night cell (state cut grille_open)"
+    },
+    {
+      "out": "backgrounds/edits/dummy_edit.webp",
+      "prompt": "scripts/prompts/dummy_edit.txt",
+      "refs": [
+        "backgrounds/raw/cell_night_raw.webp",
+        "backgrounds/edits/dummy_edit_original.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the dummy asleep in the bunk on the new night cell (state cut dummy_in_bunk)"
+    },
+    {
+      "out": "backgrounds/edits/mirror_gone_edit.webp",
+      "prompt": "scripts/prompts/mirror_gone_edit.txt",
+      "refs": [
+        "backgrounds/raw/showers_raw.webp",
+        "backgrounds/edits/mirror_gone_edit_original.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the mirror gone from the new shower wall, its screw holes left (state cut mirror_gone)"
+    }
+  ]
+}

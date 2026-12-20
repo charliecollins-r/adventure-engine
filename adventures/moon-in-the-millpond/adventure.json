@@ -6,9 +6,9 @@
     "description": "Midnight at the watermill. Tamsin, the miller's apprentice, goes out for kettle water and finds the Moon sitting in the millpond with the hiccups. A pompous heron claims her as salvage, the miller sleeps holding his nightcap on, and only a dreamer may sing the Moon back into the sky.",
     "tagline": "The Moon has fallen into the millpond with the hiccups, and a heron says she's his.",
     "difficulty": "medium",
-    "estimated_minutes": 20,
+    "estimated_minutes": 25,
     "difficulty_rating": 5,
-    "play_time": "15-25 min",
+    "play_time": "20-30 min",
     "tags": [
       "theme: fairy tale",
       "style: pixel art",
@@ -42,11 +42,11 @@
     },
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
-    "made_by": "an AI agent",
-    "made_note": "Everything in this game was made by an AI agent: the story, the puzzles, the words and the code. It drew every picture by writing prompts for Google Gemini (41 calls in all, about $2.35, with the redraw on a finer grid, Tamsin's two new looks and two more screens), cast and recorded the five voiced lines through ElevenLabs (292 credits, the casting included) and made the music and sounds in code. No person drew, wrote, voiced or fixed anything. It took the agent 50 minutes, timed, from the request to the finished, proved and committed two-room game; the bee garden and the mill race were added later, when the owner asked for more to look at.",
+    "made_by": "an AI agent, plus some human love",
+    "made_note": "An AI agent made the story, the puzzles, the words and the code. It drew every picture by writing prompts for Google Gemini (41 calls in all, about $2.35, with the redraw on a finer grid, Tamsin's two new looks and two more screens), cast and recorded five payoff lines through ElevenLabs (292 credits, the casting included) and made the music and sounds in code. Its first two-room version took 50 minutes, timed: a foundation, proved winnable. Then a person played it and steered it: Tamsin redressed until she belonged in her mill, real danger for grown-up players, sleep-talk that no longer gave the puzzles away, and a bee garden and a mill race added for more to look at.",
     "made_prompt": "A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a novel premise, using engine features no other game has shown yet, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (41 calls, about $2.35); the voices of Tamsin, the Moon and Sir Gideon by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (41 calls, about $2.35); the voices of Tamsin, the Moon and Sir Gideon by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles), and David, the platform narrator, reading the opening, the death cards and the win's last word; music and sound made by code (tools/chiptune.py, tools/sfx.py).",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -166,9 +166,230 @@
     },
     "intro_scenes": [
       {
-        "background": "backgrounds/pond.webp",
+        "background": "backgrounds/mill.webp",
+        "fade_in": 2.5,
         "music": "audio/music_pond.mp3",
-        "music_volume": 0.35,
+        "music_volume": 0.3,
+        "ambient_lighting": {
+          "flicker": false,
+          "lights": [
+            {
+              "x": 0.1,
+              "y": 0.7,
+              "radius": 0.3,
+              "color": [
+                255,
+                140,
+                60
+              ],
+              "pulse_speed": 1.0,
+              "pulse_amount": 0.25,
+              "alpha": 0.25,
+              "phase": 0
+            },
+            {
+              "x": 0.27,
+              "y": 0.22,
+              "radius": 0.1,
+              "color": [
+                120,
+                140,
+                220
+              ],
+              "pulse_speed": 0.3,
+              "pulse_amount": 0.1,
+              "alpha": 0.12,
+              "phase": 1.0
+            }
+          ]
+        },
+        "camera": {
+          "from": {
+            "zoom": 1.0
+          },
+          "to": {
+            "zoom": 1.1,
+            "x": -42,
+            "y": -30
+          },
+          "seconds": 11
+        },
+        "sprites": [
+          {
+            "file": "sprites/idle/hearth_coals.png",
+            "frame_width": 40,
+            "frame_height": 12,
+            "columns": 8,
+            "frame_rate": 3,
+            "scale": 2.0,
+            "at": [84.0, 536.0]
+          },
+          {
+            "file": "sprites/idle/hearth_flames.png",
+            "frame_width": 30,
+            "frame_height": 16,
+            "columns": 21,
+            "frame_rate": 7,
+            "scale": 2.0,
+            "at": [90.0, 506.7]
+          },
+          {
+            "file": "sprites/idle/hob_blanket.png",
+            "frame_width": 48,
+            "frame_height": 48,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 2.0,
+            "at": [252.0, 586.7]
+          },
+          {
+            "file": "sprites/miller.png",
+            "frame_width": 72,
+            "frame_height": 77,
+            "columns": 4,
+            "frame_rate": 1,
+            "scale": 2.0,
+            "at": [282, 490],
+            "filter": "brightness(0.55) saturate(0.9)"
+          },
+          {
+            "file": "sprites/intro_tamsin_shadow.png",
+            "frame_width": 60,
+            "frame_height": 10,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 1,
+            "at": [440, 693],
+            "until_cue": "line:2",
+            "fade": 0.01
+          },
+          {
+            "file": "sprites/tamsin_idle.png",
+            "frame_width": 51,
+            "frame_height": 122,
+            "columns": 2,
+            "rows": 3,
+            "row": 1,
+            "scale": 2.0,
+            "frame_rate": 2,
+            "filter": "brightness(0.82) saturate(0.9)",
+            "at": [440, 690],
+            "until_cue": "line:2",
+            "fade": 0.01
+          },
+          {
+            "file": "sprites/intro_tamsin_shadow.png",
+            "frame_width": 60,
+            "frame_height": 10,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 1,
+            "at": [440, 693],
+            "move": {
+              "to": [840, 643],
+              "seconds": 3.57,
+              "delay": 0.4
+            },
+            "cue": "line:2",
+            "delay": -0.4,
+            "until": 3.87
+          },
+          {
+            "file": "sprites/tamsin_walk.png",
+            "frame_width": 51,
+            "frame_height": 122,
+            "columns": 4,
+            "rows": 3,
+            "row": 0,
+            "scale": 2.0,
+            "frame_rate": 4.3,
+            "filter": "brightness(0.82) saturate(0.9)",
+            "at": [440, 690],
+            "move": {
+              "to": [840, 640],
+              "seconds": 3.57,
+              "delay": 0.4
+            },
+            "cue": "line:2",
+            "delay": -0.4,
+            "fade": 0.4,
+            "until": 3.87
+          }
+        ],
+        "sounds": [
+          {
+            "file": "audio/ambient_mill.mp3",
+            "loop": true,
+            "volume": 0.35
+          },
+          {
+            "file": "audio/snore.mp3",
+            "delay": 2.0,
+            "volume": 0.5
+          },
+          {
+            "file": "audio/snore.mp3",
+            "delay": 6.0,
+            "volume": 0.5
+          },
+          {
+            "file": "audio/snore.mp3",
+            "delay": 10.0,
+            "volume": 0.5
+          }
+        ],
+        "effects": [
+          {
+            "type": "sparks",
+            "at": [96, 500],
+            "color": [
+              255,
+              170,
+              80
+            ],
+            "every": 4,
+            "delay": 3.0,
+            "until": 3.3
+          }
+        ],
+        "lines": [
+          {
+            "text": "Hob's watermill, at midnight.",
+            "voice": "audio/voice/intro_narr_01.mp3",
+            "pause": 1.4
+          },
+          {
+            "text": "Mister Hob was asleep by the fire. Tamsin, his apprentice, went out for kettle water.",
+            "voice": "audio/voice/intro_narr_02.mp3",
+            "pause": 0.5
+          }
+        ],
+        "hold": 10.4,
+        "tail": 0.5,
+        "transition": "dissolve",
+        "transition_seconds": 1.6
+      },
+      {
+        "background": "backgrounds/pond.webp",
+        "ambient_lighting": {
+          "flicker": false,
+          "lights": [
+            {
+              "x": 0.29,
+              "y": 0.68,
+              "radius": 0.22,
+              "color": [
+                200,
+                214,
+                255
+              ],
+              "pulse_speed": 0.5,
+              "pulse_amount": 0.15,
+              "alpha": 0.22,
+              "phase": 0
+            }
+          ]
+        },
         "camera": {
           "from": {
             "zoom": 1.3,
@@ -178,7 +399,7 @@
             "zoom": 1.0,
             "y": 0
           },
-          "seconds": 10
+          "seconds": 11
         },
         "sprites": [
           {
@@ -207,12 +428,28 @@
             "scale": 2.0,
             "frame_rate": 2,
             "at": [330, 236],
-            "bob": {
-              "amount": 3,
-              "period": 3
-            },
-            "until": 7.4,
-            "fade": 0.6
+            "until_cue": "line:2",
+            "fade": 0.05
+          },
+          {
+            "file": "sprites/moon.png",
+            "frame_width": 84,
+            "frame_height": 82,
+            "columns": 4,
+            "frames": [
+              0
+            ],
+            "scale": 2.0,
+            "frame_rate": 0,
+            "at": [330, 236],
+            "cue": "line:2",
+            "until": 1.9,
+            "fade": 0.05,
+            "move": {
+              "to": [318, 262],
+              "seconds": 1.7,
+              "delay": 0.2
+            }
           },
           {
             "file": "sprites/moon.png",
@@ -225,14 +462,14 @@
             "scale": 2.0,
             "frame_rate": 0,
             "loop": false,
-            "at": [330, 236],
-            "delay": 7.4,
-            "until": 8.5,
+            "at": [318, 262],
+            "cue": "line:2",
+            "delay": 1.9,
+            "until": 3.0,
             "fade": 0.05,
             "move": {
               "to": [275, 581],
-              "seconds": 1.0999999999999996,
-              "delay": 7.4
+              "seconds": 1.1
             },
             "spin": 260
           },
@@ -300,8 +537,72 @@
             "scale": 2.0,
             "frame_rate": 2,
             "at": [275, 541],
-            "delay": 8.5,
+            "cue": "line:2",
+            "delay": 3.0,
             "fade": 0.15
+          },
+          {
+            "file": "sprites/intro_tamsin_shadow.png",
+            "frame_width": 60,
+            "frame_height": 10,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 1,
+            "at": [842, 551],
+            "move": {
+              "to": [760, 679],
+              "seconds": 1.35
+            },
+            "cue": "line:2",
+            "delay": 4.5,
+            "until": 5.85
+          },
+          {
+            "file": "sprites/tamsin_walk.png",
+            "frame_width": 51,
+            "frame_height": 122,
+            "columns": 4,
+            "rows": 3,
+            "row": 1,
+            "scale": 2.0,
+            "frame_rate": 4.3,
+            "filter": "brightness(0.72) saturate(0.8) hue-rotate(-10deg)",
+            "at": [842, 548],
+            "move": {
+              "to": [760, 676],
+              "seconds": 1.35
+            },
+            "cue": "line:2",
+            "delay": 4.5,
+            "fade": 0.3,
+            "until": 5.85
+          },
+          {
+            "file": "sprites/intro_tamsin_shadow.png",
+            "frame_width": 60,
+            "frame_height": 10,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 1,
+            "at": [760, 679],
+            "cue": "line:2",
+            "delay": 5.85,
+            "fade": 0.01
+          },
+          {
+            "file": "sprites/tamsin_idle.png",
+            "frame_width": 51,
+            "frame_height": 122,
+            "columns": 2,
+            "rows": 3,
+            "row": 0,
+            "scale": 2.0,
+            "frame_rate": 2,
+            "filter": "brightness(0.72) saturate(0.8) hue-rotate(-10deg)",
+            "at": [760, 676],
+            "cue": "line:2",
+            "delay": 5.85,
+            "fade": 0.01
           }
         ],
         "effects": [
@@ -331,60 +632,71 @@
               255
             ],
             "every": 0.05,
-            "delay": 8.5,
-            "until": 9.1
+            "cue": "line:2",
+            "delay": 3.0,
+            "until": 3.6
           },
           {
             "type": "shake",
             "amount": 6,
-            "delay": 8.5,
-            "until": 8.9
+            "cue": "line:2",
+            "delay": 3.0,
+            "until": 3.4
           }
         ],
         "sounds": [
           {
+            "file": "audio/ambient_pond.mp3",
+            "loop": true,
+            "volume": 0.35
+          },
+          {
             "file": "audio/hic.mp3",
-            "delay": 1.5,
+            "delay": 1.2,
             "volume": 0.32
           },
           {
             "file": "audio/hic.mp3",
-            "delay": 3.5,
+            "delay": 3.2,
             "volume": 0.32
           },
           {
             "file": "audio/hic.mp3",
-            "delay": 6.0,
-            "volume": 0.32
-          },
-          {
-            "file": "audio/hic.mp3",
-            "delay": 7.4,
+            "delay": 1.7999999999999998,
+            "cue": "line:2",
             "volume": 0.32
           },
           {
             "file": "audio/sploosh.mp3",
-            "delay": 8.5,
+            "delay": 3.0,
+            "cue": "line:2",
             "volume": 0.45
           },
           {
             "file": "audio/hic.mp3",
-            "delay": 10.1,
+            "delay": 4.4,
+            "cue": "line:2",
             "volume": 0.32
           }
         ],
         "lines": [
           {
-            "text": "Midnight at Hob's watermill. The Moon leans down for a sip from the millpond...",
-            "pause": 2.0
+            "text": "Up over the mill, the Moon had the hiccups.",
+            "voice": "audio/voice/intro_narr_03.mp3",
+            "pause": 0.9
           },
           {
-            "text": "...and in she goes.",
+            "text": "She leaned down for a sip from the millpond...",
+            "voice": "audio/voice/intro_narr_04.mp3",
             "pause": 0.4
+          },
+          {
+            "text": "...and in she went. Which is where Tamsin comes in.",
+            "voice": "audio/voice/intro_narr_05.mp3",
+            "pause": 0.6
           }
         ],
-        "fade_in": 1.5,
-        "hold": 11,
+        "hold": 11.0,
         "tail": 0.8,
         "transition": "cut"
       }
@@ -2483,6 +2795,11 @@
                                 },
                                 {
                                   "text": "Sir Gideon framed his half of the receipt."
+                                },
+                                {
+                                  "text": "And that is how Tamsin Reed sang the Moon back over Hob's watermill. Goodnight, little dreamer.",
+                                  "voice": "audio/voice/win_narr.mp3",
+                                  "narrator": true
                                 }
                               ],
                               "voice": "audio/voice/win.mp3",
@@ -2525,9 +2842,11 @@
                       "text": "I'll be right here. Hic. Where else would I be?",
                       "speaker": "Moon"
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
+              "return": true,
               "speaker": "Moon"
             }
           ]
@@ -2802,6 +3121,20 @@
             "frame": 3
           }
         ],
+        "speaker": "Moon",
+        "talk_overlay": {
+          "file": "sprites/moon_sunk_mouth.png",
+          "frame_width": 5,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 4,
+          "anchor": [
+            [41, 57],
+            [41, 57],
+            [42, 56],
+            [41, 59]
+          ]
+        },
         "frame_sounds": {
           "2": "audio/hic.mp3"
         }
@@ -2927,7 +3260,8 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Deeper Than It Looks",
-                      "reason": "You waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep your clogs for you."
+                      "reason": "You waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep your clogs for you.",
+                      "voice": "audio/voice/death_deeper_than_it_looks.mp3"
                     }
                   ]
                 }
@@ -3368,7 +3702,8 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Contempt of Court",
-                          "reason": "You crossed Sir Gideon twice. He ruled you salvage, flipped you off the bank with one wing and filed you under flotsam. The pond is very deep and very cold, and he has the paperwork."
+                          "reason": "You crossed Sir Gideon twice. He ruled you salvage, flipped you off the bank with one wing and filed you under flotsam. The pond is very deep and very cold, and he has the paperwork.",
+                          "voice": "audio/voice/death_contempt_of_court.mp3"
                         }
                       ]
                     }
@@ -3389,9 +3724,11 @@
                       "text": "Good evening.",
                       "speaker": "Sir Gideon"
                     }
-                  ]
+                  ],
+                  "leave": true
                 }
               ],
+              "return": true,
               "speaker": "Sir Gideon"
             }
           ]
@@ -3474,7 +3811,8 @@
                   "type": "game_over",
                   "result": "lose",
                   "title": "Contempt of Court",
-                  "reason": "You crossed Sir Gideon twice. He ruled you salvage, flipped you off the bank with one wing and filed you under flotsam. The pond is very deep and very cold, and he has the paperwork."
+                  "reason": "You crossed Sir Gideon twice. He ruled you salvage, flipped you off the bank with one wing and filed you under flotsam. The pond is very deep and very cold, and he has the paperwork.",
+                  "voice": "audio/voice/death_contempt_of_court.mp3"
                 }
               ]
             }
@@ -3701,7 +4039,12 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
-        "filter": "brightness(0.55) saturate(0.85)"
+        "filter": "brightness(0.55) saturate(0.85)",
+        "speaker": "Sir Gideon",
+        "talk": {
+          "file": "sprites/heron_talk.png",
+          "rows": 3
+        }
       },
       "name_in_line": "Sir Gideon",
       "talk_range": false
@@ -4179,7 +4522,8 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Safe as Houses",
-                      "reason": "You walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither were you. Mister Hob will say it was safe as houses. Mister Hob's houses all fell down."
+                      "reason": "You walked out on the jetty anyway. Halfway along, the next plank wasn't there, and shortly neither were you. Mister Hob will say it was safe as houses. Mister Hob's houses all fell down.",
+                      "voice": "audio/voice/death_safe_as_houses.mp3"
                     }
                   ]
                 }
@@ -4309,7 +4653,8 @@
                   "type": "game_over",
                   "result": "lose",
                   "title": "Round and Round",
-                  "reason": "You climbed the mill wheel to see over the pond. The wheel saw over it first, carried you once round the top and dropped you in the millrace. Stopped is not the same as tied."
+                  "reason": "You climbed the mill wheel to see over the pond. The wheel saw over it first, carried you once round the top and dropped you in the millrace. Stopped is not the same as tied.",
+                  "voice": "audio/voice/death_round_and_round.mp3"
                 }
               ]
             }
@@ -4601,7 +4946,21 @@
           3
         ],
         "pass_through": true,
-        "filter": "none"
+        "filter": "none",
+        "speaker": "Moon",
+        "talk_overlay": {
+          "file": "sprites/moon_mouth.png",
+          "frame_width": 5,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 4,
+          "anchor": [
+            [41, 57],
+            [41, 57],
+            [42, 56],
+            [41, 59]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -5369,7 +5728,8 @@
                   "type": "game_over",
                   "result": "lose",
                   "title": "Woken at Midnight",
-                  "reason": "You woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was your doing, and locked you in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since."
+                  "reason": "You woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was your doing, and locked you in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since.",
+                  "voice": "audio/voice/death_woken_at_midnight.mp3"
                 }
               ]
             }
@@ -5435,7 +5795,8 @@
                   "type": "game_over",
                   "result": "lose",
                   "title": "Woken at Midnight",
-                  "reason": "You woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was your doing, and locked you in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since."
+                  "reason": "You woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was your doing, and locked you in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since.",
+                  "voice": "audio/voice/death_woken_at_midnight.mp3"
                 }
               ]
             }
@@ -5959,7 +6320,8 @@
                   "type": "game_over",
                   "result": "lose",
                   "title": "Woken at Midnight",
-                  "reason": "You woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was your doing, and locked you in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since."
+                  "reason": "You woke Mister Hob. He came up out of his chair roaring, saw the black window, decided it was your doing, and locked you in the flour loft till morning. By morning the Moon had gone down through the mud to the other side of the world. The nights have been black ever since.",
+                  "voice": "audio/voice/death_woken_at_midnight.mp3"
                 }
               ]
             }
@@ -7980,7 +8342,8 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Put Through the Mill",
-                      "reason": "You tried the footbridge again. It was exactly as slippery as before. The race took you down to the sluice faster than a cart, and the sluice doesn't open for apprentices. Mister Hob found your clogs in the morning. You were in the millpond, keeping the Moon company."
+                      "reason": "You tried the footbridge again. It was exactly as slippery as before. The race took you down to the sluice faster than a cart, and the sluice doesn't open for apprentices. Mister Hob found your clogs in the morning. You were in the millpond, keeping the Moon company.",
+                      "voice": "audio/voice/death_put_through_the_mill.mp3"
                     }
                   ]
                 }
@@ -8576,6 +8939,11 @@
                     },
                     {
                       "text": "Sir Gideon framed his half of the receipt."
+                    },
+                    {
+                      "text": "And that is how Tamsin Reed sang the Moon back over Hob's watermill. Goodnight, little dreamer.",
+                      "voice": "audio/voice/win_narr.mp3",
+                      "narrator": true
                     }
                   ],
                   "voice": "audio/voice/win.mp3",

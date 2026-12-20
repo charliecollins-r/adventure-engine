@@ -28,7 +28,7 @@ from scipy import ndimage
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.pixgrid import grid_of, sample
 
-RAW = 'backgrounds/raw/cell_day_raw.webp'
+RAW = 'backgrounds/raw/cell_day_original.webp'   # the painting the pose edits were made on (the room was redrawn on Dec 19 2026, aligned to a fifth of a cell)
 CROP = (0, 280, 720, 768)        # the bunk crop of the raw painting (build_bunk_refs.py's), room enough to stand beside it
 INDEX = 'sprites/bed_poses.json'
 # how far (cells: up, sideways) past the strong core (his jumpsuit and face) the cut looks for the rest of him. The

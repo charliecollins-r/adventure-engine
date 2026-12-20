@@ -1,0 +1,36 @@
+{
+ "_note": "Dec 19 2026: the platform narrator 'David' (ppLqTilh7rH7fbUVlXsf), Eleven v4, tag [measured storyteller, unhurried, a little wry], one take per line: every death card and the win card's closing line (docs/voice/narrator_batch.json). Installed with python3 ../../tools/advkit/voice.py scripts/narrator_takes.json.",
+ "target_lufs": -16,
+ "takes": [
+  {
+   "take": "audio/voice/source/narrator/death_noreaster.mp3",
+   "clip": "death_noreaster",
+   "text": "Nineteen years on this rock, and you opened a window to a November sea. Nobody out there could have heard you anyway. Light the lamp up top: that's how a keeper shouts."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_flash_point.mp3",
+   "clip": "death_flash_point",
+   "text": "You warmed the oil to make it burn better. It burned better. Kerosene and a hot stove don't mix: the can goes up the stairs, cold."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_topped_up.mp3",
+   "clip": "death_topped_up",
+   "text": "Never fill a lamp that's burning. The Board's book says so on page nine, and you never cut page nine either. The full can is for the lamp up top."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_regulation_fifteen.mp3",
+   "clip": "death_regulation_fifteen",
+   "text": "You struck a match to see the oil better. You saw it very well, for about a second. In Portland, Haskell slept on, proved right."
+  },
+  {
+   "take": "audio/voice/source/narrator/death_over_the_rail.mp3",
+   "clip": "death_over_the_rail",
+   "text": "A keeper on the gallery in a nor'easter is a weathervane with opinions. The light was behind you the whole time, and it was out."
+  },
+  {
+   "take": "audio/voice/source/narrator/win_narr.mp3",
+   "clip": "win_narr",
+   "text": "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing."
+  }
+ ]
+}

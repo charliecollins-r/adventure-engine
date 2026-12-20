@@ -1,27 +1,33 @@
 # The Wreck of the Marguerite — design
 
 **Audience:** grown-up adventure players, King's Quest V level (the owner, Dec 17 2026: tone, difficulty and danger,
-never adult themes or gore). **Danger:** seven ways to die, each fair: the hazard is seen or said first, and the first
-careless try only warns (Teo, Sully or the thing itself); the second kills, on a dry card in Ida's voice that ends on
-what to do instead. The torn plates at the reef (Cut Line), boots off in open water (Up Like a Cork), swimming into the
+never adult themes or gore). **Danger:** nine ways to die, each fair: the hazard is seen or said first, and the first
+careless try only warns (Teo, Sully or the thing itself); the second kills, on a dry card the narrator reads to the
+player ("you") that ends on what to do instead. The torn plates at the reef (Cut Line), boots off in open water (Up Like a Cork), swimming into the
 ghost net (Fouled), the gilt rail hanging by one bracket in the stair hall (Gilt Edge), poking Bartholomew (Bartholomew
 Keeps It), running out of air a second time (Out of Air: Teo pumps her back once), and the Corbetts' firing wire at dusk
-(A Second Sinking); Sully finding her twice on the decks in the afternoon hauls her up (Hauled Up). Checkpoints: the
+(A Second Sinking), the moray under the stern's rudder (The Landlord: walk up to its door and it lunges, short of
+her the first time, and she backs off; walk up again in the same visit and it bites the hose; every visit warns afresh), and the scorpionfish on a crate lid in
+the hold (Not a Rock: a Look shows a lump that blinks; the first reach only warns); Sully finding her twice on the decks in the afternoon hauls her up (Hauled Up). Checkpoints: the
 stair hall, the afternoon, every arrival in the hold, dusk; Undo and the autosave do the rest.
 **Art:** the house style (docs/ART_GUIDE.md → The House Style (Follow the Water)): 1993 VGA pixel art on a 480x270
 grid, `setting.pixel_art` 480x270, sprites at `scale: 2.0`, every picture made by the agent through the Gemini API
 (`tools/advkit/imagegen.py`, cap US$5.00 for the whole game, every call in `scripts/prompts/pictures.json`).
 **Spelling:** en-GB (a Hungarian-born diver trained on English salvage boats, 1922). **Length:** 45-60 minutes.
-**Voice:** none yet (the ElevenLabs balance is about 75 credits): every line is written for takes and shown as a
-subtitle; `metadata.lint.voice_pending` says so. The plan for takes is under "Voice plan" below.
+**Voice:** cast on Dec 19 2026 (Ida "Emese", Teo "Géza", Odile "Nathalie", Anton "Cyril", Sully "Steve", the narrator
+"David" on the opening, the death cards and the win's close; ElevenLabs Eleven v4). 962 of 1,050 lines voiced
+(`python3 tools/advkit/voice.py --report adventure.json`): every line on the winning route and the catch-alls. What
+waits for a batch: the two keepsakes' pickups (accepted as `payoff-voice` 2), the round 7 tenants and the round 8
+lines (Odile's keepsake answer, the tenants' jobs, the conger at the padlock, the coal chute), all captions until then.
 
 ## The owner's brief (condensed)
 
 A beautiful underwater adventure with a shipwreck, "really beautiful, shockingly good and cohesive", with amazing
 colours like the jungle one. Genuinely clever puzzles; every item with a real purpose and context, so the player is
-never lost. 18 screens, about 24 items. A variety of positions for the hero: she starts on the ground (the launch's
+never lost. 19 screens, about 24 items. A variety of positions for the hero: she starts on the ground (the launch's
 deck), goes down; outside and inside; sometimes walking on the bottom in weighted boots, sometimes floating. Every
-adventure opens with a ~10 s animated intro that shows what happened (since Dec 19 2026: 15-20 s, narrated).
+adventure opens with a ~10 s animated intro that shows what happened (since Dec 19 2026: 20-30 s, narrated, several
+scenes; this one is about 28 s, below).
 
 ## Story
 
@@ -52,7 +58,8 @@ says what happened and asks someone to tell his girl he stayed on purpose. Sully
 | **Boots on** (walking) | `idle`, `walk` (a heavy, deliberate diver's walk), `talk` | the room's `walk_area`: the sand, the deck, the wall that is now a floor | anything that needs purchase: prying, turning a spanner, hammering, standing in the deep |
 | **Boots off** (floating) | `float` (her `walk` is `swim`: a slow side-on breaststroke), no footsteps | `walk_area_variants` on the flag `afloat`: the same floor plus the high places (the porthole, the bunk, the roost, the shaft, the air pocket's ledge), `motion: "smooth"` | reaching high things, going up a shaft |
 
-Boots come off and on with two HUD buttons (`setting.actions`: **Boots off**, **Boots on**), which run
+Boots come off and on with one big button bottom left, key **B** (`setting.actions` with `prominent: true` and
+`key: "B"`: **Boots off**, **Boots on**; Dec 19 2026, it used to hide in the top corner), which run
 `unequip_item`/`equip_item` on the `boots` item, set the `afloat` flag and swap the sprite set (`set_character`).
 Teo forbids boots off in open water (a diver who "blows up" rises like a cork): outside, the button only shows on the
 promenade, under the overhang of the hull. Exits that need one mode say so in the other: "I'd bob straight back up:
@@ -62,7 +69,7 @@ pushes.** Inside the boiler room's air pocket she is out of the water and heavy 
 Her lamp is a wearable on a `chest` anchor (`wearable.anchor`, points per frame in every set), drawn on her
 breastplate, lit (a glow light in the dark rooms' `lighting_variants`).
 
-## The map (18 screens)
+## The map (19 screens)
 
 ```
  SURFACE   [launch] ── [descent]
@@ -71,8 +78,8 @@ breastplate, lit (a glow light in the dark rooms' `lighting_variants`).
                         │ porthole (float)
  INSIDE    [ballroom] ── [staircase] ── [dining] ── [galley]
                │          │      │                     │ provisions hatch (boots, lamp)
-           [cabin14]   [music]  shaft up (float)     [hold] ── [engine] ── [boiler]
-                          │      │                              (hatch: spanner)
+           [cabin14]   [music]  shaft up (float)     [hold] ── [engine] ── [boiler] ── [stokehold]
+                          │      │                              (hatch: spanner)   (scenic, round 7)
                        [purser] [wireless] ── [bridge]
 ```
 
@@ -96,21 +103,27 @@ breastplate, lit (a glow light in the dark rooms' `lighting_variants`).
 | `hold` | Crates, a motor car on its side | The crowbar |
 | `engine` | The triple-expansion engine on its side, the engineer's desk, the locked store, the bolted boiler hatch | The store, the hatch |
 | `boiler` | The boilers on their sides, the silver ceiling of trapped air, the ledge, the fallen grating, the tin | The cylinder |
+| `stokehold` | The firemen's stokehold behind the boiler room: coal bunkers, the furnace doors, shovels, the speaking tube to the engine room (scenic, round 7) | A fireman's cap badge, "S. Corbett, 14", a keepsake that gives Sully one more line at sunset; never on the route |
 
 Close-ups (views with `back_label`, no extra screens): the photograph, the deck plan, the ledger, the Morse card, the
 builder's plate, the bridge door's plate, the message spike, the telegraph (`camera_zoom`).
 
 ## The main thread (each step motivated before the player needs it)
 
-1. **Launch.** Odile tells why she came, gives her photograph (her at seven in the door of cabin 14 with Pomme, her
+1. **Launch.** Teo and Odile are conversations: after each answer the questions come back, and the goodbye ("I'm going down.", "I'll be careful.") or Esc leaves. Odile tells why she came, gives her photograph (her at seven in the door of cabin 14 with Pomme, her
    doll) and the one thing her mother remembered: "safe where the fire lives and the sea can't reach". Teo gives the
-   signal hammer (two taps all's well, three haul me up) and the knife, and says he'll send anything she needs down
+   signal hammer (two taps all's well, three haul me up) and the knife (both lie in plain sight on the bench by the
+   ladder: the first foothold, a sprite that reads as something to take; Dec 19 2026), and says he'll send anything she needs down
    the shot line in his basket. Down the ladder.
 2. **Bow: the leak.** A hiss: the hose coupling weeps bubbles and Air falls each move (`meters` Air, `active_when`
    the leak). Talk to the shot line: Teo sends a clamp down in the basket; take it, use it on herself. This teaches the
    meter, the basket and the speaking line.
 3. **Promenade: the way in.** The open porthole is high up and fouled with an old net. Boots off (the new button),
-   float up, cut the net with the knife, float through.
+   float up, cut the net with the knife, float through. Teo has said where boots off is safe (his "What do I need to
+   know?", and on her first arrival here: "Under it you can unclip your boots and float up"). She comes into the stair
+   hall through the one open brass porthole in its back wall (the same porthole seen from inside, open onto lit
+   water, its light across the panelling), drifting down to the floor; going out, she floats up and through it. Her air hose
+   runs out of that porthole, as in every room it runs from the opening she came in by.
 4. **Staircase hub.** The deck plan (close-up) says where things are: cabins forward past the ballroom, the purser off
    the music salon, wireless and bridge up the shaft, the engine and boiler rooms below, reached from the galley's
    provisions hatch. "Where the fire lives" = the boiler room.
@@ -214,25 +227,53 @@ anchor, `object.line` (the shot line, the hose), `move_object` (turtles, the ray
 (the telegraph), `view.foreground`, `view.particles` (bubbles, plankton, sunbeams), `sprite.glow` (the lamp only),
 comms lines (`style: "comms"`), close-ups, `sequence` beats, bonus points, the journal, passwords, `intro_scenes`.
 
-## The opening (intro_scenes, about 18 s; owner, Dec 19 2026)
+## The opening (intro_scenes, about 28 s; owner, Dec 19 2026; re-cut in round 8)
 
-Three shots that dissolve into each other like a film (`transition: "dissolve"`), each with the platform narrator
-(Older Joe, who reads every death card) telling a line of back story: captions until his takes are recorded
-(`intro_narr_01`..`04` in `docs/voice/narrator_batch.json`; `NARR()` in `build_adventure.py` attaches a take once
-`audio/voice/<clip>.mp3` exists).
+Three shots that dissolve into each other like a film (`transition: "dissolve"`), with the platform narrator "David"
+(who reads every death card) telling four lines of back story (`intro_narr_01`..`04`, attached by `NARR()`).
+`node tools/playthrough/intro.cjs wreck-of-the-marguerite` checks it against the scenes (round 8: 29.1 s with page
+overhead; the dissolve to the bow at 8.8 s).
 
 1. Night, 1901 (the reef painting under a dark `shade`, stars twinkling): the liner crosses at speed, every porthole
-   lit, strikes (a crunch and a shake) and goes down by the bow; bubbles rise. *"The Lantern Reef, 1901. The
-   Marguerite took it at full speed, at night."* *"Thirty-one drowned. The inquiry blamed her engineer, who went down
-   with her."*
-2. Dissolve down through the water to her bow on the bottom as she lies now, the camera drifting along it, a turtle
-   going by. *"Twenty-one years on, she still keeps her secrets from the fish."*
+   lit, runs her bow onto the reef's humps (`LINER_X`, a crunch and a shake) and goes down by the bow in about 3.6 s
+   (`SINK_FPS`); the spray where she struck dies with her (the particles' `until`/`fade_out`, `SINK_END`), and the
+   shot dissolves half a second later (round 8: it held 6 s of empty sea). *"The Lantern Reef, 1901. The Marguerite
+   took it at full speed, at night."*
+2. Dissolve down through the water to her bow on the bottom as she lies now, the camera drifting along it for 11 s, a
+   turtle going by. *"Thirty-one drowned. The inquiry blamed her engineer, who went down with her."* *"Twenty-one
+   years on, she still keeps her secrets from the fish."*
 3. Dissolve up to the launch at noon, the camera craning down from the sky to the deck, Teo, Odile and Ida where play
    starts (`landing_sprites()`), then a cut into play. *"Saint Ilse, 1922. Somebody is finally going down to ask her."*
 
 The win card ends on his closing line, under Ida's words (an epilogue part with `narrator: true`, clip `win_narr`):
 *"And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga."*
 
+## Round 8 (Dec 20 2026)
+
+- The climax: she faces Sully from "STOP." on and taps M-A-R-C-H-A-N-D with the hammer raised (her own `hammer_tap`
+  set, `ida_hammer_tap.png`: the pose cell mirrored to face right), the taps on the pose's step, booted at the stern.
+- Three tenants have a job, stateless (they read flags the room has and set nothing): the bridge crab clacks at the log
+  while its page is there, the purser's lobster points its feelers at the ledger (the safe's clue) until its page is
+  taken, and the engine room's conger ducks at the padlock's rattle ("whoever kept that key kept it somewhere safer
+  than a hook").
+- The keepsakes are named before the dive: Odile's answer to "Is there anything of his you'd want?", and the win card
+  without any says "5 keepsakes are still down there, waiting for the next dive."
+- The octopus is drawn in code (`OCTO_ROWS`, build_tenants.py), the hawksbill graded onto a tortoiseshell ramp and moved
+  onto the clear top of the funnel.
+- The stokehold is its own room: one masked edit (`edit_stokehold_own`) turned the boiler room's porthole into a
+  bulkhead doorway (the way back) and its grating into a coal chute (a Look of its own).
+
+
+## Round 9 (Dec 20 2026)
+
+- Sully's side is shown, not told: on "He turns his helmet toward the sound" his helmet turns toward her (`sully_turn`:
+  the helmet mirrored and its faceplate set six pixels toward her and one up), and on "dot dash dash" he answers with
+  his own hammer on the plates (`sully_tap`: lifted, then down, a frame a Morse unit, a tap on each struck frame).
+- Ida strikes M-A-R-C-H-A-N-D side-on on the plating, facing it and Sully (`strike_up`, `strike_mid`, `strike_hit`,
+  from one Gemini sheet, `ida_strike.png`): each mark the blow held for its length with its tap, the hammer half-way
+  between the marks of a letter and raised between letters (`scripts/morse.py`, one table for her, Sully and the
+  sound). The rest of the climax follows the strike (the pose's `then`), so a slow machine never runs it under
+  Sully's next beat. The round 8 `hammer_tap` set (the kneeling pose mirrored) is gone.
 ## Going down and coming up (owner, Dec 19 2026)
 
 The ladder is a played room change: she walks to it, the picture dips to black with the splash, and she comes down

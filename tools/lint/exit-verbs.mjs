@@ -10,6 +10,15 @@ const STORY = new Set(['set_flag', 'add_item', 'remove_item', 'transform_item', 
 const POSE = new Set(['start_hiding', 'play_pose']);
 const NEG = { flag_is: 'flag_not', flag_not: 'flag_is', has_item: 'not_has_item', not_has_item: 'has_item', is_hiding: 'not_hiding', not_hiding: 'is_hiding',
   object_visible: 'object_hidden', object_hidden: 'object_visible' };
+const SAYS = new Set(['message', 'random_message', 'play_sound']);
+/** The effects without first lines said on the way: a conditional_effect whose one condition is flag_not x and whose
+ *  then only sets x and says things (Follow the Water's door into the reservoir: "That pond's too still, …"). */
+const arr = (x) => (Array.isArray(x) ? x : []);
+function stripFirstLines(effects) {
+  return arr(effects).filter((e) => !(e && e.type === 'conditional_effect' && !arr(e.else).length
+    && arr(e.when).length === 1 && e.when[0]?.type === 'flag_not'
+    && arr(e.then).every((x) => SAYS.has(x?.type) || (x?.type === 'set_flag' && x.flag === e.when[0].flag))));
+}
 const sig = (c) => `${c.flag || c.item || c.object || ''}=${c.value ?? 'true'}`;
 
 /** Does Move on this object always get an answer: an unconditional Move, or Moves whose single conditions cover
@@ -62,7 +71,9 @@ export function check(s, ctx = {}) {
       // Move into another room is a way out by definition (the engine's isExit). Hand only when it is plainly a door:
       // a Hand that asks first (show_dialogue) or changes the story (sleeping in a bunk, a guard taking you out) is
       // an action that happens to move you, not a door. So is a Hand played as a pose (crawling into a hole).
-      if (it.verb === 'hand' && deep(it.then).some((e) => e.type === 'show_dialogue' || STORY.has(e.type) || POSE.has(e.type))) continue;
+      // A first line said on the way (a conditional that only sets its own "not yet" flag and says something) is
+      // not a story change: the door is still a door.
+      if (it.verb === 'hand' && deep(stripFirstLines(it.then)).some((e) => e.type === 'show_dialogue' || STORY.has(e.type) || POSE.has(e.type))) continue;
       verbs.add(it.verb);
     }
     if (verbs.size) exits.push({ id: o.id, view: vid, verbs: VERBS.filter((v) => verbs.has(v)).join('+'), always: verbs.has('move') ? moveAlways(o, s, statesOf) : null });

@@ -19,6 +19,18 @@ at scale 2.0), so nothing is resampled and nothing new has to be painted.
                            four unrelated puffs that flickered halfway down the pipe (the panel's round 13).
   sprites/chase_glow.png   the boiler's orange glow breathing on the arch floor, so the dark tunnel shows the way
                            it warns about. 8 frames.
+  sprites/cup_glint.png    a slow glint on the breakfast cup's rim (the first pickup: the player should see it): a
+                           twinkle every four seconds. 16 frames; padded down past the slot sprite's foot so the
+                           depth sort draws it over the tray.
+  sprites/chess_pawn.png   the white bread pawn standing at the front of the chess board, the one Gus pries off
+                           (shown until pawn_taken), so the line's weight is a thing on screen. One frame.
+  sprites/blanket_thread.png the loose thread hanging from the blanket's hem over the mattress edge (shown until
+                           thread_taken). One frame.
+  sprites/cell_roach.png   a cockroach on the cell floor at dusk (round 21: one creature a room), its antennae
+                           twitching. 2 frames, played as a slow sequence.
+  sprites/yard_crow.png    a crow on the razor wire, turning its head. 2 frames.
+  sprites/chase_rat.png    a rat on the tunnel floor, sniffing the draft from the left. 2 frames.
+  sprites/shower_moth.png  a moth circling the shower room's fan. 12 frames (advkit's moth loop).
   sprites/torch_spot.png   the pool of Kroll's torch in the night near miss (the panel's round 10): a pale yellow
                            oval, see-through, two steps of light dithered on the game grid. One frame; the generator
                            walks it from the door across the bunk to the dummy's hair with move_object.
@@ -102,6 +114,63 @@ def door_waiting():
     save([frame(0)] * 6 + [frame(1)] * 2, 'door_waiting', int(x0), int(y0))
 
 
+def pixels(rows, ink):
+    """A small sprite from a character grid: '.' is clear, every other character a colour from `ink`."""
+    f = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                f[y, x] = (*ink[ch], 255)
+    return f
+
+
+def cup_glint():
+    # the cup's rim on the open slot (build_props.py crisp_cup: its right edge at game x 390, row 146)
+    X0, Y0, W, H = 387, 144, 5, 32                       # down to row 175, one under the slot sprite's foot (row 174)
+    ink = {'W': (255, 255, 250), 'p': (210, 220, 228)}
+    small = pixels(["..W.."], ink)
+    big = pixels(["..p..", ".pWp.", "..p.."], ink)
+    def frame(g=None):
+        f = np.zeros((H, W, 4), np.uint8)
+        if g is not None:
+            f[2 - g.shape[0] // 2:2 - g.shape[0] // 2 + g.shape[0], :] = g
+        return f
+    save([frame()] * 13 + [frame(small), frame(big), frame(small)], 'cup_glint', X0, Y0)
+
+
+def chess_pawn():
+    # in front of the board's pieces (they stand on the board's dark edge, row 112; a gap between two at x 239-241)
+    X0, Y0 = 238, 105
+    ink = {'o': (48, 42, 32), 'W': (236, 226, 194), 'l': (196, 180, 140)}
+    save([pixels(["..o..",
+                  ".oWo.",
+                  "oWWlo",
+                  ".oWo.",
+                  ".oWo.",
+                  "oWWlo",
+                  "ooooo"], ink)], 'chess_pawn', X0, Y0)
+
+
+def blanket_thread():
+    # from the folded blanket's hem (its front edge is the dark line at row 198, x 49-121) down over the mattress side
+    # and onto the bunk's frame, right of where Gus's boots lie when he is on the bunk (x 45-90). Pale wool with a dark
+    # shadow beside it: on the gray mattress a gray thread alone disappears.
+    X0, Y0 = 109, 196
+    ink = {'h': (184, 182, 174), 'T': (222, 220, 210), 'd': (40, 40, 46)}
+    save([pixels(["..hh...",
+                  ".hTd...",
+                  "..Td...",
+                  "..Td...",
+                  "...Td..",
+                  "...Td..",
+                  "..Td...",
+                  "..Td...",
+                  "...Td..",
+                  "...Td..",
+                  "...TTd.",
+                  "....dd."], ink)], 'blanket_thread', X0, Y0)
+
+
 # ── the showers ──
 def shower_drip():
     # from the shower head's face (game about x 238, y 52; the pipe runs straight down under it to the push button
@@ -130,6 +199,62 @@ def glow():
     save(idle_loop('glow', (W, H), frames=8), 'chase_glow', X0, Y0)
 
 
+# ── one small creature a room (the panel's round 21: "the rooms are empty of life"), drawn on the game grid, each
+# facing right (the generator flips a runner with move_object facing). Stateless in the game: advkit's creature().
+def roach():
+    ink = {'b': (58, 36, 22), 'B': (104, 66, 36), 'h': (36, 24, 14), 'l': (26, 20, 14)}
+    f0 = ["......l.",
+          "..bbbb.l",
+          ".bBBBbh.",
+          "..l.l.l."]
+    f1 = [".....l.l",
+          "..bbbbl.",
+          ".bBBBbh.",
+          ".l.l.l.."]
+    save([pixels(f0, ink), pixels(f1, ink)], 'cell_roach', 196, 259)
+
+
+def crow():
+    ink = {'k': (26, 26, 34), 'K': (64, 70, 92), 'W': (214, 214, 224), 'b': (74, 74, 80), 'l': (44, 44, 44)}
+    body = ["..kkkkk..",
+            ".kkKKkk..",
+            "kkkKKkk..",
+            "kk.kkkk..",
+            "....kk...",
+            "....ll..."]
+    f0 = ["....kkk..",
+          "...kkWkb.",
+          "...kkkkbb"] + body
+    f1 = ["..kkk....",
+          ".bkWkk...",
+          "bbkkkk..."] + body
+    save([pixels(f0, ink), pixels(f1, ink)], 'yard_crow', 346, 121)
+
+
+def rat():
+    ink = {'g': (74, 68, 66), 'G': (110, 102, 96), 'e': (156, 112, 112), 'n': (204, 142, 142), 'k': (16, 14, 14),
+           't': (132, 102, 98), 'l': (54, 48, 46)}
+    f0 = ["..........e...",
+          ".....gggggee..",
+          "...ggGGGGggkg.",
+          "t.gGGGGGGggggn",
+          ".tggggggggg...",
+          "...l..l..l.l.."]
+    f1 = ["..........e..n",
+          ".....gggggeegn",
+          "...ggGGGGggkg.",
+          "t.gGGGGGGgggg.",
+          ".tggggggggg...",
+          "...l..l..l.l.."]
+    save([pixels(f0, ink), pixels(f1, ink)], 'chase_rat', 233, 225)
+
+
+def shower_moth():
+    # round the shower room's fan (its blades' sprite centre at about game x 52, y 41)
+    X0, Y0, W, H = 32, 26, 40, 30
+    save(idle_loop('moth', (W, H), centre=(20, 15), radius=(16, 11), frames=12), 'shower_moth', X0, Y0)
+
+
 def torch_spot():
     """Kroll's torch on the floor and the bunk: an oval of warm light, a brighter core inside a dimmer rim, the rim's
     edge checkered on the game grid (no soft resampled edge). Its own colour: drawn with filter "none" in the night
@@ -148,6 +273,13 @@ def torch_spot():
 
 if __name__ == '__main__':
     torch_spot()
+    roach()
+    crow()
+    rat()
+    shower_moth()
+    cup_glint()
+    chess_pawn()
+    blanket_thread()
     dust()
     moth()
     door_gap()

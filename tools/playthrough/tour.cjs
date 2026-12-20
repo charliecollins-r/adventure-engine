@@ -18,7 +18,8 @@
 //   being said or waits its turn, then for the end card ([data-game-over]) before the shot: full screen holds the card
 //   back until the last line has been read, so an ending told in several voiced lines takes as long as its voices),
 //   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
-//   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" } (checked at the moment
+//   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_", "sprite_set": "float" }
+//   (checked at the moment
 //   of the shot: the line on screen in the subtitles, and said by this stop, not left over from the load; the objects
 //   shown or not; the game over and its line; how many heroes are drawn: the character unless he hides, plus every
 //   pose of his that shows (start_hiding objects, play_pose steps, and visible objects whose id matches hero_match,
@@ -33,7 +34,7 @@
 //   "dark": true (the frame is meant to be near black: a dark room before the light),
 //   "clicks": true (play the stop's steps through the player's own clicks, as play.cjs does: he walks to his stand
 //   spot and into look/talk range first, so the shot shows him where a player would see him; not with capture
-//   "on_expect"),
+//   "on_expect"; a {"do": "walk", "to": [x, y]} step walks him there as a click on the floor),
 //   "score_ok": true (a win card may show a score of 0; otherwise a scored game's win card at 0 is a step error),
 //   "phase_on_enter": true (run an advance_phase in the stop's effects as the game does, its on_enter lines and all; by
 //   default a stop's phase is set first and silently, since a state's phase is where the game is, not a change seen
@@ -41,7 +42,10 @@
 //   "code_banner": true (show the banner of a password the stop's state has reached; by default it counts as shown
 //   when the player got there, as a phase does: a code reached by the stop's steps still shows),
 //   "fade": true (keep the room's fade up from black and the opening's wake: the tour hides the one and waits out the
-//   other before any stop, settle 0 excepted) }
+//   other before any stop, settle 0 excepted),
+//   "film": true | seconds | {"every": s, "max": s} (after the steps, a frame every 2 s or `every` s, written as
+//   <name>_film_01.png…, with the subtitles on screen logged in index.md, until the game comes to rest or `max` s
+//   (default 90): a climax or a finale filmed beat by beat; then the stop's own wait, expect and shot as usual) }
 // The tour hides the room's fade up from black (its state jumps aren't arrivals; "fade": true keeps it, and the shot
 // then waits it out), and a frame under 3% mean brightness is a step error unless the stop is marked "dark"
 // (Blackmarsh's round 12 tour shot fifteen stops mid-fade, as near-black squares).
@@ -62,6 +66,10 @@ const USAGE = 'usage: node tools/playthrough/tour.cjs <adventure-id> <out-dir> [
 const kindOf = (stop) => stop.kind || (/(?:^|[-_\d])(death|pose|win)(?=$|[-_])/.exec(stop.name || '') || [])[1] || null;
 /** The checks a stop of that kind should carry. */
 const NEEDS = { death: '"game_over": "lose" (and "reason")', win: '"game_over": "win"', pose: '"pose" and "heroes": 1' };
+
+/** A stop's "film": true (a frame every 2 s, up to 90 s), a number (every that many seconds) or {every, max}. */
+const filmOf = (f) => ({ every: Math.max(0.5, Number(typeof f === 'object' ? f.every : f === true ? 2 : f) || 2),
+  max: Math.max(1, Number(typeof f === 'object' ? f.max : 0) || 90) });
 
 /** Why the element a selector names is not drawn in the picture now ('' if it is): missing, outside the window,
  *  no size, hidden, or see-through (its opacity, times its parents', under 0.1). */
@@ -189,7 +197,8 @@ async function main(argv) {
     if (!page.url().startsWith(base)) await page.goto(base);   // localStorage needs the game's origin
     await page.evaluate(([k, off]) => { try { off ? localStorage.setItem(k, '1') : localStorage.removeItem(k); } catch { /* */ } },
       [`kq-tips-off:${id}`, !stop.tips]).catch(() => {});
-    await load(page, base, id, stop.patrols, stop.settle ?? opts.settle);
+    // the intro cinematic is skipped (a 20 s opening outlasts the wait for the wake); "fade": true plays it, wake and all
+    await load(page, base, id, stop.patrols, stop.settle ?? opts.settle, stop.fade ? '' : 'skipIntro');
     // a stop's state jumps rooms at once, and the game's fade up from black (GameView's room-fade-in, on a timer the
     // paused clock holds) is not a real arrival: hidden, so no shot is a black square (Blackmarsh's round 12 tour shot
     // fifteen stops mid-fade); "fade": true keeps it for a stop about the fade itself
@@ -257,7 +266,8 @@ async function main(argv) {
             const d = e.getDialogue();
             const i = d ? d.choices.findIndex((c) => c.label.toLowerCase().includes(s.label.toLowerCase())) : -1;
             if (i >= 0) e.selectDialogueChoice(i); else bad.push(`no choice containing "${s.label}"`);
-          } else bad.push(`unknown step "do": ${JSON.stringify(s.do)}`);
+          } else if (s.do === 'walk') bad.push('a walk step needs "clicks": true');
+          else bad.push(`unknown step "do": ${JSON.stringify(s.do)}`);
         } catch (err) { bad.push(String(err)); }
       }
       window.__playPending && window.__playPending();   // the voices start with their lines, as after a click
@@ -282,6 +292,8 @@ async function main(argv) {
           if (st.do === 'combine') { const res = w.__playerCombine(st.a, st.b); return res && res.success === false ? `${st.a} and ${st.b} don't combine` : null; }
           if (st.do === 'examine') { w.__playerExamine(st.item); return null; }
           if (st.do === 'back') { w.__playerBack(); return null; }
+          // a walk to a spot on the floor, as a player's click there (a floor zone that sets a flag: the Marguerite's moray)
+          if (st.do === 'walk') return w.__playerWalk && w.__playerWalk(st.to[0], st.to[1]) ? null : `the walk to ${st.to} was refused`;
           if (st.do === 'choose') {
             const d = e.getDialogue(); const i = d ? d.choices.findIndex((c) => c.label.toLowerCase().includes(st.label.toLowerCase())) : -1;
             if (i < 0) return `no choice containing "${st.label}"`;
@@ -304,6 +316,29 @@ async function main(argv) {
     for (const w of [].concat(stop.wait_for || [])) {
       const why = await waitDrawn(page, w, stop.wait_for_ms ?? 10000, stepped);
       if (why) r.bad.push(`wait_for ${w}: ${why}`);
+    }
+    if (stop.film) {
+      // "film": a frame every few seconds of a moment that plays out (a climax, a finale), its captions logged, until
+      // the game is at rest (no line said or waiting, no timed work, no voice) or the film's cap; then the stop's shot
+      const { every, max } = filmOf(stop.film);
+      if (stepped) r.bad.push('film: not with capture "on_expect" (the film needs the game running)');
+      else {
+        const frames = [];
+        const t0 = Date.now();
+        for (let n = 1; ; n++) {
+          const f = `${stop.name}_film_${String(n).padStart(2, '0')}.png`;
+          await page.screenshot({ path: path.join(out, f) });
+          const at = ((Date.now() - t0) / 1000).toFixed(1);
+          frames.push(`${f} (${at} s)${(await subsNow()) ? `: "${(await subsNow()).slice(0, 90)}"` : ''}`);
+          const busy = await page.evaluate(() => {
+            const e = window.__engine;
+            return !!(e && ((e.isTalking && e.isTalking()) || (e.getQueuedLines && e.getQueuedLines().length) || e.isBusy({ lines: false })));
+          }).catch(() => false);
+          if (!busy || Date.now() - t0 >= max * 1000) break;
+          await page.waitForTimeout(every * 1000);
+        }
+        index.push(`- **${stop.name}** film, ${frames.length} frame(s) every ${every} s:`, ...frames.map((x) => `  - ${x}`));
+      }
     }
     if (stop.until_end_card) {
       // The card waits for the ending's last line to be read, so first wait while a voice is still playing (or a line
@@ -346,6 +381,11 @@ async function main(argv) {
         else if (x.game_over === 'win' && !over.won) miss.push(`a death, not the win: ${over.title || ''} ${String(over.text || '').slice(0, 60)}`);
         else if (x.game_over === 'lose' && over.won) miss.push('the win, not a death');
         else if (x.reason && !String(over.text || '').includes(x.reason) && !String(over.title || '').includes(x.reason)) miss.push(`the end line is not "${x.reason}" (it is "${String(over.text || '').slice(0, 60)}")`);
+      }
+      // sprite_set: the set the hero is drawn in at the shot (a stop afloat must show her floating, not standing)
+      if (x.sprite_set) {
+        const set = e.getCharacterPlacement() && e.getCharacterPlacement().sprite_set;
+        if (set !== x.sprite_set) miss.push(`the hero is drawn in "${set}", expected "${x.sprite_set}"`);
       }
       if (x.heroes !== undefined) {
         const re = (x.hero_match || heroMatch) ? new RegExp(x.hero_match || heroMatch) : null;

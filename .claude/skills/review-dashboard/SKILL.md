@@ -1,6 +1,6 @@
 ---
 name: review-dashboard
-description: Run the nine-persona review panel on every game component (the showcase adventures The Harvest, Tilly and the Attic Door, Blackmarsh, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across adventures, or "where are we".
+description: Run the six-reviewer review panel on every game component (the showcase adventures The Harvest, Tilly and the Attic Door, Blackmarsh, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across adventures, or "where are we".
 ---
 
 # Review dashboard
@@ -8,7 +8,7 @@ description: Run the nine-persona review panel on every game component (the show
 The owner wants to see, at a glance, how close each showcase adventure is to their completion bar, and what to work on
 next. This skill runs the review panel on each adventure, saves the results as data, and refreshes one dashboard.
 
-**The completion bar (green):** every one of the nine personas says "ready for a human" **and every persona scores 9
+**The completion bar (green):** every one of the six reviewers says "ready for a human" **and every reviewer scores 9
 or more** out of 10 (owner, Dec 10 2026: "9+ before I show anyone beyond my wife"; the showcases will be judged
 harshly by anti-AI players, so the bar is high and the AI Skeptic is on the panel). Yellow: playable, but every persona
 below 9 or not ready is held back only by something the owner must supply (a picture, a recording). Red: anything
@@ -17,7 +17,7 @@ else (an agent fix still open, or a persona not ready for a reason the agent can
 **Two gates before people play it (owner, Dec 16 2026).** Every adventure that goes into the menu, new or
 community, gets panel rounds (fixing between them) until it clears the first gate; no one tells the owner it is
 ready before then.
-1. **First look: the panel's average is 8.0 or more** (the mean of the nine scores). Only then does the owner play it
+1. **First look: the panel's average is 8.0 or more** (the mean of the six scores). Only then does the owner play it
    for the first time. Report the average at the top of every round.
 2. **Release beyond the owner's circle: as close to 9 as the work allows,** on the green bar above. Until then the
    adventure is shown only to the owner, their partner and friends.
@@ -60,22 +60,33 @@ it, the AI Skeptic whether it looks like a stock AI template (generic copy, mism
 
 ## 3. Run the panel
 
-Eleven sub-agents in parallel, each with fresh eyes and only the material above (method: the agent guide,
-`.claude/skills/adventure-builder/SKILL.md`, "The Review Panel"):
+**Six reviewers** (owner, Dec 20 2026: twelve overlapped and cost twice the time; consolidated "without sacrificing
+quality"). Each is one sub-agent with fresh eyes and only the material above (method: the agent guide,
+`.claude/skills/adventure-builder/SKILL.md`, "The Review Panel"). A reviewer that folds in older personas runs every
+one of their checklists below as its lenses and says in its verdict which lens holds its score down; nothing those
+personas caught is dropped.
 
-| Persona | Judges |
-| --- | --- |
-| `critic` | Is it actually good: story, characters, writing, humour, pacing, the ending. No grade inflation. |
-| `veteran` | Puzzle logic and fairness, clues before the need, deaths warned first, every obvious action answered. |
-| `casual` | The first five minutes, knowing what to do next, hints, frustration, would they come back. |
-| `builder` | Does it showcase the engine, is the package clean, could they build something like it, what tools are missing. |
-| `art_sound` | One consistent look, animation, sound in every room, loudness, placeholders, and above all whether every sprite looks natural in its space (scale, perspective, contact with the floor, light, occlusion). Be extra critical (owner, Dec 2026) about sprites overlapping each other or the hero, sprites hard to see against their painting, and proportions against the hero and the room. Music is an angle too (owner, Dec 2026): where a recorded score would make the most impact (a main theme, the finale, the win, an emotional scene, short stingers on discoveries), and where silence or a room bed serves better; chiptune stand-ins count as placeholders. Sprites and music the game still needs are listed as owner asks with their complete prompts (a music prompt: mood, instruments, tempo, length, loop or not, where it plays). |
-| `agent` | An AI agent judging how easy this would be to build first try from one prompt and a few pictures and sounds: gaps in the docs, mistakes the tools don't catch, engine/schema/advkit changes that would make the next adventure easier. See "The AI Agent persona" below. |
-| `skeptic` | An AI Skeptic: a player and critic who distrusts AI-made games and hunts for reasons to dismiss this one (art, writing and voice tells, padding, sloppiness, no point of view), and names what feels hand-made. See "The AI Skeptic persona" below. |
-| `designer` | A professional video game designer: the player's journey as a designed experience. Setup and payoff (is every goal, item and action motivated before or as the player does it), the engagement curve (a new idea, reveal, laugh or reward every few minutes, no dead stretches), onboarding and difficulty ramp, the core loop, player agency and feedback, and whether the end pays off what the start promised. See "The Game Designer persona" below. |
-| `director` | A film director: the game as a piece of screen storytelling. Composition and staging of every shot (framing, where the eye goes, the hero's size and place in frame, depth), the setting established before the action, scene transitions and rhythm, performances and timing of the voices, music and sound as score, and the emotional arc from the first shot to the last. See "The Film Director persona" below. |
-| `polish` | A pixel-polish lead (a QA lead for art and motion) who checks every frame of every screen at 100% and 200%: each sprite's feet on the painted floor (no float, no sinking), contact shadows, scale against depth and the hero, occlusion and draw order (in front of / behind the right things), light and palette match, keying fringes and stray pixels, pixel grid crispness, poses lining up frame to frame with the walk, every transition and room change played, life on every screen (something moving or breathing in each room), hotspots matching the painting, UI and subtitles never covering what matters, typos. See "The Polish Lead persona" below. |
-| `streamer` | A Steam reviewer and streamer playing it live in front of a skeptical chat after reading "made by an AI agent": the first ten minutes as a show, every clip-able flaw the chat would mock, whether they'd keep playing, refund-equivalent moments in a free game, and the one-line review they'd write. See "The Streamer persona" below. |
+| Reviewer | Folds in | Judges |
+| --- | --- | --- |
+| `critic` | Critic, AI Skeptic, Streamer | Is it actually good (story, characters, writing, humour, pacing, the ending; no grade inflation), and would a player who distrusts AI-made games, or a streamer's skeptical chat after "made by an AI agent", find reasons to dismiss it: art, writing and voice tells, padding, sloppiness, no point of view, every clip-able flaw, refund-equivalent moments, and what feels hand-made. Lenses: "The AI Skeptic persona", "The Streamer persona". |
+| `player` | Casual, Adventure Veteran | The first ten to fifteen minutes (knowing what to do next, hints, frustration, would they come back) and puzzle logic and fairness (clues before the need, deaths warned first, every obvious action answered). |
+| `designer` | Game Designer, World Builder | The player's journey as a designed experience (setup and payoff, the engagement curve, onboarding and difficulty, the core loop, agency and feedback, whether the end pays off the start) and the living world (agent guide, Ground Rule 25): each room's balance and purpose, life on every screen, creatures that answer, small characters with one purpose, threats on the clock. It drives the world's growth: its improvements include the costed batch of new rooms, creature interactions and life for static scenes. Lenses: "The Game Designer persona", "The World Builder persona". |
+| `director` | Film Director, Art and Sound | Screen storytelling (composition and staging of every shot, the setting before the action, transitions and rhythm, voice performance and timing, the emotional arc) and the look and sound: one consistent style, animation, sound in every room, loudness, placeholders, music (where a recorded score would land hardest; chiptune stand-ins are placeholders), and whether every sprite looks natural in its space (scale, perspective, contact, light, occlusion, legibility against the painting, proportions to the hero). Sprites and music still needed are owner asks with complete prompts (a music prompt: mood, instruments, tempo, length, loop or not, where it plays). Lens: "The Film Director persona". |
+| `polish` | Polish Lead | Every frame of every screen at 100% and 200%: feet on the painted floor, contact shadows, scale against depth, occlusion and draw order, light and palette match, keying fringes and stray pixels, grid crispness, poses lining up with the walk, every transition played, life on every screen, hotspots matching the painting, UI never covering what matters, typos. Kept on its own: it catches what the others don't. Lens: "The Polish Lead persona". |
+| `builder` | Builder, AI Agent | Does it showcase the engine, is the package clean, could a builder build something like it, what tools are missing, and how close an AI agent with one prompt and a few pictures and sounds would get to a 9 first try: gaps in the docs, mistakes the tools don't catch, engine, schema, advkit or validator changes that would make the next adventure easier. Lens: "The AI Agent persona". |
+
+**Keep it cheap without losing anything** (owner, Dec 20 2026):
+- **Gather the material once per round** (section 2) into one folder, and hand every reviewer the same folder. No
+  reviewer re-runs the playthrough, tour or dumps; a reviewer that needs one more look (a 200% crop, a filmed beat)
+  takes just that.
+- **Re-reviews only where needed.** After a fix round, re-review only the reviewers under the goal (9.5 for Follow the
+  Water and the Marguerite, 9 elsewhere) or whose area the fixes touched; the others carry their last score and
+  verdict forward, marked `"carried": true` with the round it came from. A full panel at least every third round.
+- **Cards, not essays.** Every improvement is a card (below); verdicts stay one line; no reviewer restates the material.
+- Rounds before Dec 20 2026 were scored by up to twelve personas; the first six-reviewer round is the new baseline
+  (`reviews/<id>/round-N.json` keeps `"panel": 6`).
+
+The detailed checklists the six run as lenses:
 
 ### The Polish Lead persona
 
@@ -101,9 +112,24 @@ the screenshot (`role: "now"`), the exact object or frame, and the fix:
   poses, a rope climb), mirrored for left; the card's still and hover loop show the same line.
 - **Pose starts:** a pose set's first frame against the frame before it (his idle or float at that facing): same spot,
   same size, same facing, feet on the ground row.
+- **Talking mouths:** everyone seen speaking moves their mouth on their own voiced lines (the hero, and every person
+  drawn in the room, the opening, cutscenes and win staging included: a sprite with `speaker` and a `talk_overlay`),
+  and only theirs (no mouth moving on someone else's line); a mid-line frame at 200% reads as a mouth on the grid.
+  The validator's `npc-mouth` warnings list the still ones (agent guide, Ground Rule 26).
 
 `score` answers: "would a picky player find nothing to screenshot and mock?" A 9 means a full pass at 200% found
 nothing a player would notice.
+
+### The World Builder persona
+
+The `world` persona (added Dec 20 2026, the owner's ask) holds the game to the living-world principles of the old King's Quest games, the agent guide's Ground Rule 25, and **drives the features that follow from them**: it is where new rooms, creatures and life are proposed, so the world grows on purpose instead of by accident. From the room map, the tour of every room in every state, the playthrough (minute by minute) and the script dump, it judges:
+
+- **Balance and purpose, room by room.** A table with one row per room: what the room is for (clue, joke, danger, vista, payoff, a puzzle step), what can be done there, what lives in it, and how long a player spends in it. A room with no job is a finding (give it one or cut it); a room doing too many jobs, or a long run of puzzle rooms with no breather, is a finding too.
+- **Life on every screen.** Something moving or reacting in each room, and creatures that answer when looked at, touched, talked to or offered something (a quiet answer is enough), never a still painting with hotspots on it.
+- **Room to grow.** Where the world feels small or a stretch feels thin: a scenic screen between two puzzle rooms (mostly visual, with one clue or a detail worth a Look, preferably something to do), a small character with one purpose, an optional trade for points, an animal to meet, or a threat on the clock. Prefer new rooms with interaction over more lines in old ones; prefer giving existing static scenes life over adding nothing.
+- **No bloat.** Every addition it proposes names its job (clue, joke, danger, vista, payoff), never gates the win, keeps the no-soft-lock proof whole, and carries its cost: pictures (about $0.07 each), a sprite sheet, voiced lines (credits), and the agent time.
+
+`score` answers: "does this feel like a world worth wandering, where every screen earns its place?" Its improvements are ready-to-build cards: what and where (the room, or the new room between which two), its job, what the player does there, the sprites, lines and sounds it needs, its cost, and whether it needs the owner. They are added in a batch after the panel settles (new content resets the review), then proved and reviewed.
 
 ### The Streamer persona
 
@@ -272,13 +298,13 @@ Write `reviews/<id>/latest.json`, and copy it to `reviews/<id>/<YYYY-MM-DD>.json
   "round": 1,
   "status": "red",
   "why": "Two or three sentences: what holds it back from green.",
-  "personas": [ ...the nine persona objects above, in the order critic, veteran, casual, builder, art_sound, agent, skeptic, designer, director... ],
+  "personas": [ ...the six reviewer objects above, in the order critic, player, designer, director, polish, builder... ],
   "next": [ "The three highest-value improvements across all personas, best first" ],
   "owner_asks": [ "Each thing only the owner can supply, as a complete runbook step" ]
 }
 ```
 
-`status` follows the completion bar: green when all nine are `ready` and every persona's `score` is 9 or more,
+`status` follows the completion bar: green when all six are `ready` and every persona's `score` is 9 or more,
 yellow when the only blockers (a persona not ready or under 9) have `needs_owner`, red otherwise. Commit the reviews with a one-line summary of the scores.
 After a round's fixes land, write each fix a future game could repeat into the agent guide's First-Try Checklist (or
 the section it belongs in) and log the round at the top of `docs/HISTORY.md`, so the next adventure starts from it.
@@ -308,7 +334,7 @@ Writes to an existing row need its `version` (read it first). The page itself (`
 the owner asks for a different view. It shows:
 
 - a status light per adventure (green, yellow, red) with its `why`;
-- a column per adventure: each of the nine personas' score against the bar (9 for every persona), its potential, its verdict;
+- a column per adventure: each of the six reviewers' score against the bar (9 for every persona), its potential, its verdict;
 - the improvements for the chosen adventure and round, biggest `gain` first, filterable by reviewer, by who does it
   and by status: each a one-line row (reviewer, title, gain, effort, Needs you or Agent, status) that expands into
   its card: summary, where, the fix, how it looks now, and for owner asks a numbered "Do this" (the pictures to

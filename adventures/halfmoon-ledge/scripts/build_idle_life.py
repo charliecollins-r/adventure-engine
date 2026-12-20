@@ -13,9 +13,13 @@ The keeper's room (backgrounds/source/room_low.png):
 The watch room halfway up (backgrounds/source/watch_room_low.png):
   w_schooner_light* the schooner stages in its arched window;
   well_glow         the stove's light coming up the stairwell, breathing
+  baro_needle       the barometer's needle, the painted one, trembling a pixel off true as the gusts hit
+  crate_moth        a moth batting at the spare chimneys in the crate (the dead one in the oil can's brother)
 
 The gallery outside (backgrounds/source/gallery_low.png):
   g_schooner_light* the schooner stages out over the sea; ledge_spray, the surf breaking white on the ledge
+  g_gulls           two gulls hanging on the wind in the open sky by the lantern, wings working, going nowhere
+                    (15- and 11-pixel spans with dark wingtips; they answer a Look)
 
 The lamp room (backgrounds/source/lamp_low.png):
   up_schooner_*     the same schooner stages in the left-hand pane, so she is coming on whichever room he is in
@@ -94,7 +98,8 @@ INK = {'H': (16, 14, 22, 255), 'D': (126, 94, 58, 255), 'M': (84, 90, 108, 255),
        'Y': (236, 206, 132, 255), 'y': (184, 150, 92, 255),
        # the lamp room's own drawings: brass, a cotton wick, a flame
        'k': (30, 24, 22, 255), 'c': (70, 52, 40, 255), 'w': (226, 218, 196, 255), 'v': (170, 160, 140, 255),
-       'f': (255, 236, 170, 255), 'o': (255, 186, 84, 255), 'r': (214, 110, 40, 255)}
+       'f': (255, 236, 170, 255), 'o': (255, 186, 84, 255), 'r': (214, 110, 40, 255),
+       'F': (255, 252, 236, 255)}   # the flame's near-white core: the hottest pixels on the screen (round 15)
 
 def draw(rows):
     """A tiny picture from rows of letters (INK; '.' is clear), one letter a game pixel."""
@@ -253,12 +258,15 @@ def burner_clean():
 WICK = ['....',  # the new wick, flat cotton standing a pixel proud of the burner, in the stub's place
         '.ww.',
         'wvvw']
-FLAME = [['.....f.....', '....ffo....', '....fff....', '...ffffo...', '...fffoo...', '...offor...', '....oor....',
-          '....kww....'],
-         ['....f......', '....ff.....', '...fffo....', '...ffffo...', '...fffoo...', '...offor...', '....oor....',
-          '....kww....'],
-         ['......f....', '.....ff....', '....offf...', '...offff...', '...offoo...', '...offor...', '....oor....',
-          '....kww....']]
+# Round 15: the flame read as a pale blob no brighter than the lit glass. Now a near-white core (F) three cells wide at
+# its belly, yellow round it, a one-cell orange rim, and the lens's glass held a value step under it (lens_lit's cap), so
+# the flame is the single brightest spot in the lamp room. Three frames: upright, leaning left, leaning right.
+FLAME = [['.....o.....', '.....fo....', '....ofo....', '....fFfo...', '...ofFFfo..', '..ofFFFfo..', '..ofFFFfo..',
+          '...ofFFfo..', '....ofFfo..', '....oorr...', '....kww....'],
+         ['....o......', '....fo.....', '...ofo.....', '...ofFfo...', '...ofFFfo..', '..ofFFFfo..', '..ofFFFfo..',
+          '...ofFFfo..', '....ofFfo..', '....oorr...', '....kww....'],
+         ['......o....', '.....of....', '.....ofo...', '....ofFfo..', '...ofFFfo..', '..ofFFFfo..', '..ofFFFfo..',
+          '...ofFFfo..', '....ofFfo..', '....oorr...', '....kww....']]
 def wick_new():
     x0, y0, x1, y1 = STUB_BOX
     f = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
@@ -279,15 +287,24 @@ def lamp_fire():
     return out
 
 LENS_BOX = (200, 26, 300, 160)       # the lens and its open door
+# the lens's own outline in the box (its domed prisms, then its body and open door), so the window glass and the rain
+# streaks behind the dome are not lit with it (round 14: sprite.glow ringed them, a warm outline round the rain)
+LENS_SHAPE = [(29, 0), (54, 0), (79, 54), (100, 56), (100, 134), (0, 134), (0, 56), (3, 50)]
 def lens_lit(frames=10):
-    """The lens catching the flame: every glass pixel (cool and bright) warmed toward lamp-gold, and a brighter band
-    turning across the prisms, so the lens reads as lit and turning. Brass and the frame stay as painted."""
+    """The lens catching the flame: every glass pixel (cool and bright) inside the lens's outline warmed toward
+    lamp-gold, and a brighter band turning across the prisms, so the lens reads as lit and turning. Brass and the
+    frame stay as painted."""
+    from PIL import Image, ImageDraw
     lo = np.asarray(sprites.load_rgb(UPPER)).astype(float)
     x0, y0, x1, y1 = LENS_BOX
     crop = lo[y0:y1, x0:x1]
     lum = crop.mean(2)
-    glass = (np.maximum(crop[..., 1], crop[..., 2]) > crop[..., 0] + 12) & (lum > 60)   # the pale green-blue glass
+    shape = Image.new('L', (x1 - x0, y1 - y0), 0)
+    ImageDraw.Draw(shape).polygon(LENS_SHAPE, fill=255)
+    glass = ((np.maximum(crop[..., 1], crop[..., 2]) > crop[..., 0] + 12) & (lum > 60)   # the pale green-blue glass
+             & (np.asarray(shape) > 0))
     gold = np.array([255, 238, 170.0])
+    cap = gold - 24                                       # a value step under the flame's yellow (round 15)
     h, w = glass.shape
     xs = np.arange(w)[None, :].repeat(h, 0)
     out = []
@@ -295,7 +312,7 @@ def lens_lit(frames=10):
         cx = -10 + (w + 20) * i / frames
         band = np.clip(1 - np.abs(xs - cx) / 9.0, 0, 1)
         k = (0.78 + 0.2 * band)[..., None]                    # glass full of light, not tinted: the climax must read
-        rgb = crop * (1 - k) + gold * k * (0.72 + 0.28 * lum[..., None] / 255)
+        rgb = np.minimum(crop * (1 - k) + gold * k * (0.72 + 0.28 * lum[..., None] / 255), cap)
         f = np.zeros((h, w, 4), np.uint8)
         f[glass, :3] = np.clip(np.round(rgb[glass] / 8) * 8, 0, 255).astype(np.uint8)   # palette steps, not a gradient
         f[glass, 3] = 255
@@ -309,10 +326,87 @@ WATCH = os.path.join(SCN, 'backgrounds', 'source', 'watch_room_low.png')
 STAGES_WATCH = {0: (146, 114), 1: (144, 115), 2: (143, 115), 3: (139, 113)}   # in its arched window, on its horizon
 WELL_BOX = (323, 212, 452, 258)       # the stairwell in the floor, lit from the stove two floors down
 
+NEEDLE_BOX = (270, 84, 279, 100)      # the barometer's dial round its needle (the needle is column 274, rows 86-98)
+def needle(gusts=(4, 6, 13)):
+    """The painted needle, and on a gust its top three pixels a column right (the bottom half stays on its hub): the
+    dial face under the old top is the face's own colour beside it. Mostly still; it shivers on the gust frames."""
+    lo = np.asarray(sprites.load_rgb(WATCH)).astype(np.uint8)
+    x0, y0, x1, y1 = NEEDLE_BOX
+    still = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    still[..., :3] = lo[y0:y1, x0:x1]
+    still[..., 3] = 255
+    shiver = still.copy()
+    nx = 274 - x0
+    for y in range(86, 89):
+        shiver[y - y0, nx, :3] = lo[y, 272]          # the face beside the needle
+        shiver[y - y0, nx + 1, :3] = lo[y, 274]      # the needle's own dark, a column right
+    return [shiver if i in gusts else still for i in range(18)]
+
+MOTH_BOX = (266, 146, 300, 166)       # over the spare chimneys' mouths in the crate (tops at about y 159)
+MOTH_PATH = [(10, 11), (12, 9), (15, 10), (18, 13), (17, 15), (14, 16), (12, 14), (9, 12), (12, 11), (16, 12),
+             (19, 15), (16, 16), (13, 15), (11, 13)]          # a jittery loop, bumping the glass at the bottom of each pass
+MOTH = ((222, 212, 184, 255), (150, 140, 118, 255))   # pale, so it reads against the dark wall
+def moth():
+    """A moth two pixels wide, its wings open and shut on alternate frames, batting round the chimneys."""
+    x0, y0, x1, y1 = MOTH_BOX
+    out = []
+    for i, (x, y) in enumerate(MOTH_PATH):
+        f = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+        f[y, x] = MOTH[0]
+        if i % 2 == 0:
+            f[y, x + 1] = MOTH[0]; f[y - 1, x - 1] = MOTH[1]; f[y - 1, x + 2] = MOTH[1]   # wings up
+        else:
+            f[y, x + 1] = MOTH[1]                                                       # wings shut
+        out.append(f)
+    return out
+
 # ── the gallery, outside (backgrounds/source/gallery_low.png) ────────────────────────────────────────────────────
 GALLERY = os.path.join(SCN, 'backgrounds', 'source', 'gallery_low.png')
 STAGES_GAL = {0: (230, 132), 1: (228, 133), 2: (227, 133), 3: (223, 126)}      # out over the open sea, past the rail
 SPRAY_BOX = (330, 136, 480, 172)      # the sea breaking white on Halfmoon Ledge
+# Round 11: the first gulls were five-pixel flecks the size of the rain; these are drawn at a 15- and an 11-pixel span
+# with dark wingtips, in the open sky on the lantern's side of the rail where nothing else moves (the schooner's
+# stages ride lower, at y 126-133), and the box is 20 game pixels (40 units) tall, so the Look is easy to hit.
+GULLS_BOX = (268, 82, 312, 102)       # x0, y0, x1, y1: open sky between the door's frame and the far rail post
+INK.update({'W': (226, 232, 238, 255), 'g': (140, 148, 162, 255), 'K': (30, 34, 44, 255)})
+GULL = [['K.............K',                                               # wings up (body on row 4)
+         'KW...........WK',
+         '.WW.........WW.',
+         '..WWW.....WWW..',
+         '....WWgWgWW....',
+         '......WKW......',
+         '...............'],
+        ['...............',                                               # level, the tips dipped a pixel
+         '...............',                                               # (round 12: a straight line read as rain)
+         '...............',
+         '...............',
+         '.WWWWWgWgWWWWW.',
+         'K.....WKW.....K',
+         '...............'],
+        ['...............',                                               # wings down
+         '...............',
+         '...............',
+         '...............',
+         '...WWWgWgWWW...',
+         '.WWW..WKW..WWW.',
+         'KK...........KK']]
+GULL_FAR = [['K.........K', '.W.......W.', '..WW...WW..', '....WgW....', '.....K.....', '...........'],
+            ['...........', '...........', '...........', '.WWWWgWWWW.', 'K....K....K', '...........'],
+            ['...........', '...........', '...........', '..WWWgWWW..', '.W...K...W.', 'K.........K']]
+def gulls():
+    """Two gulls hanging on the gale in place: wings working (up, level, down, level), each lifted and dropped a pixel
+    by the gusts, the far one smaller, higher and a beat behind."""
+    x0, y0, x1, y1 = GULLS_BOX
+    out = []
+    for i in range(8):
+        f = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+        for rows, (gx, gy), lag in ((GULL, (2, 8), 0), (GULL_FAR, (29, 2), 1)):
+            b = draw(rows[(0, 1, 2, 1)[(i + lag) % 4]])
+            dy = (0, 0, 1, 1, 1, 0, -1, -1)[(i + 3 * lag) % 8]
+            f[gy + dy:gy + dy + b.shape[0], gx:gx + b.shape[1]] = np.where(b[..., 3:] > 0, b,
+                                                                          f[gy + dy:gy + dy + b.shape[0], gx:gx + b.shape[1]])
+        out.append(f)
+    return out
 
 out = {}
 save('stove_fire', 'Stove fire', sprites.pulse(LOW, STOVE_BOX, frames=8, amount=0.3, tint=(255, 170, 90),
@@ -330,6 +424,9 @@ for n in range(4):
          lantern() if not n else stage(n), STAGES_GAL[n], 3, 'gallery')
 save('well_glow', 'Stairwell glow', sprites.pulse(WATCH, WELL_BOX, frames=8, amount=0.16, tint=(255, 170, 90),
                                                  threshold=150), WELL_BOX, 4, 'watch_room')
+save('baro_needle', 'Barometer needle', needle(), NEEDLE_BOX, 6, 'watch_room')
+save('crate_moth', 'A moth', moth(), MOTH_BOX, 8, 'watch_room')
+save('g_gulls', 'Gulls', gulls(), GULLS_BOX, 4, 'gallery')
 save('ledge_spray', 'Surf on the ledge', sprites.pulse(GALLERY, SPRAY_BOX, frames=10, amount=0.4,
                                                       tint=(236, 248, 255), threshold=150), SPRAY_BOX, 5, 'gallery')
 save('up_ship_away_3', 'The schooner going about', away(AWAY_3, (15, 12)), STAGES_UP[3], 2, 'lamp_room')

@@ -1,0 +1,9 @@
+{
+  "file": "sprites/kingfisher_dive.png",
+  "frame_width": 9,
+  "frame_height": 108,
+  "columns": 60,
+  "rows": 1,
+  "frame_rate": 10,
+  "scale": 2.0
+}

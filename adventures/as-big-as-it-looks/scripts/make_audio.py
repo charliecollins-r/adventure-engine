@@ -122,6 +122,7 @@ def save(x, name, lufs=-18):
 save(sfx.chime(), 'item_pickup')
 save(sfx.chime((987.8, 1318.5, 1568.0), gap=0.07), 'combine')
 save(sfx.brass([587.3, 740.0, 880.0]), 'score')
+save(sfx.death_sting(), 'death')   # the platform's death sting (tools/sounds/death_sting.mp3)
 save(sfx.brass([523.3, 659.3, 784.0, 1046.5, 1318.5], step=0.15, hold=1.2), 'win')
 save(pinch(), 'pinch')
 sfx.save_short(pop(), os.path.join(A, 'acorn_pop.mp3'), lufs=-18)   # 0.35 s: too short for the plain measure

@@ -1,0 +1,9 @@
+{
+  "file": "sprites/angelfish.png",
+  "frame_width": 75,
+  "frame_height": 10,
+  "columns": 66,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0
+}

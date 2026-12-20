@@ -486,3 +486,37 @@ def test_stamp_speakers_on_prompts_and_random_lines():
                       "a": {"file": "audio/voice/a.mp3", "parts": [{"voice": "shoes"}]}}}
     assert voice.stamp_speakers({"x": [dlg, rnd]}, cues, {"dunleavy": "Dunleavy", "shoes": "Shoes", "gus": None}) == 2
     assert dlg["speaker"] == "Dunleavy" and rnd["speaker"] == "Shoes"
+
+
+def test_report_counts_combinations_and_catch_alls():
+    """A stuck player's wrong tries are lines too (Halfmoon round 17: the report said "0 not" with 16 silent): a
+    combination's message, and the catch-alls in setting, view and object fallbacks and an item's own fallback.
+    One with {item} or {object} in it is a caption by design, counted apart."""
+    from advkit import voice as v
+    scn = {"setting": {"fallbacks": {"use_item": ["The {item} won't help there.", "Not tonight."],
+                                     "hand": [{"text": "That stays.", "voice": "audio/voice/stays.mp3"}],
+                                     "empty": {"look": ["Granite."]}}},
+           "items": [{"id": "key", "fallback": ["The key's not for the {object}."]},
+                     {"id": "can", "fallback": [{"text": "It comes with me.", "voice": "audio/voice/can.mp3"}]}],
+           "views": [{"id": "room", "fallbacks": {"talk": [{"text": "Nobody there."}]}}],
+           "objects": [{"id": "cat", "fallbacks": {"use_item": ["He ignores the {Item}."]}}],
+           "combinations": [{"items": ["a", "b"], "result": "a", "message": "A full set of nothing."},
+                            {"items": ["a", "c"], "result": "a", "message": "It goes in dry.",
+                             "voice": "audio/voice/dry.mp3"}]}
+    vmap = {"That stays.": "audio/voice/stays.mp3", "It comes with me.": "audio/voice/can.mp3",
+            "It goes in dry.": "audio/voice/dry.mp3", "Granite.": "audio/voice/granite.mp3"}
+    r = v.report(scn, vmap)
+    assert (r["voiced"], r["unvoiced"], r["templated"]) == (3, 4, 3)
+    assert r["silent"] == {"combination": 1, "catch-all": 3}
+    assert r["unused"] == ["audio/voice/granite.mp3"]            # the combination's clip is used, not "unused"
+    assert [x["text"] for x in r["could_attach"]] == ["Granite."]
+    out = []
+    v.print_report(r, log=out.append)
+    assert "3 lines voiced, 4 not" in out[0]
+    assert any("3 catch-alls, 1 combination line " in l for l in out)
+    assert any("captions by design: 3 catch-all lines" in l for l in out)
+    # a game with none of them prints what it always did
+    quiet = v.report({"objects": [{"interactions": [{"then": [{"type": "message", "text": "Hello."}]}]}]}, {})
+    out = []
+    v.print_report(quiet, log=out.append)
+    assert len(out) == 1 and quiet["silent"] == {} and quiet["templated"] == 0

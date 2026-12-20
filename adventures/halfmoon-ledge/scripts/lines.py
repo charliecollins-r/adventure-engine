@@ -3,8 +3,9 @@ stand-in murmur for any that has no recording yet (audio/voice/standin/<clip>.mp
 paced the same either way), and scripts/voice_takes.json holds the recorded takes. Reword a line here and its
 recording (attached by exact text, audio/voice/voices.json) goes silent until a new take is installed.
 
-Only these lines are voiced (a budget of about 500 ElevenLabs credits): the opening, the key, the cat and the win.
-Every other line is read on screen.
+These are the lines staged by clip name. Since Dec 20 2026 every one of Amos's lines is voiced (recast as "Grampa
+Werthers - Old & Cranky", scripts/voice_takes.json), not only these; the catch-alls with {item}/{object} in them stay
+captions.
 """
 STANDIN_DIR = 'audio/voice/standin'
 

@@ -16,6 +16,10 @@ For an adventure with `setting.pixel_art` ({width, height}: the picture in game 
     colours there; a tightly trimmed figure shows its outline). A sprite that touches an edge on purpose (it enters
     from off screen, sits at the screen's edge, or is a bust cut by a counter in front) lists the edges in
     `sprite.edge_ok`, e.g. ["right"] or ["top", "left", "right"]; the engine ignores the field.
+  - every sprite sheet for art drawn coarser than the game's grid (a warning): its smallest run of one opaque colour
+    is 2 game pixels or more both across and down, everywhere on the sheet, so a small drawing was scaled up for a
+    bigger version (ART_GUIDE -> Pixel-Art Games: code-drawn sprites are drawn at k=1). A sheet coarse on purpose is
+    listed in `metadata.lint.coarse_sprites` ({file: reason}).
 A picture that was averaged, resampled by a non-whole factor or installed straight from a soft Gemini edit fails.
 Exit 1 when anything fails. Headless browsers hide GPU blur, so this, not a screenshot, is the proof
 (docs/ART_GUIDE.md -> Pixel-Art Games). Needs Pillow and NumPy.
@@ -23,6 +27,8 @@ Exit 1 when anything fails. Headless browsers hide GPU blur, so this, not a scre
 import json
 import os
 import sys
+
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from advkit import pixgrid as P  # noqa: E402
@@ -49,6 +55,28 @@ def cut_edges(img, fw, fh, n, px=1, min_run=6, outline=90):
     return found
 
 
+def min_run(img, axis):
+    """The shortest run of one opaque colour along `axis` (1 = across, 0 = down), in sheet pixels; 0 if nothing is
+    opaque. Runs end at a colour change, a see-through pixel or the sheet's edge."""
+    a = img if axis == 1 else img.transpose(1, 0, 2)
+    best = 0
+    for row in a:
+        op = row[:, 3] > 0
+        if not op.any():
+            continue
+        change = np.ones(len(row) + 1, bool)
+        change[1:-1] = (row[1:] != row[:-1]).any(1) | (op[1:] != op[:-1])
+        edges = np.flatnonzero(change)
+        starts, lens = edges[:-1], np.diff(edges)
+        lens = lens[op[starts]]
+        if len(lens):
+            m = int(lens.min())
+            best = m if not best else min(best, m)
+            if best == 1:
+                return 1
+    return best
+
+
 def main(argv):
     args = [a for a in argv[1:] if not a.startswith("--")]
     if not args:
@@ -69,6 +97,9 @@ def main(argv):
     # a small character the game grid can't hold, drawn finer on purpose: file -> sheet px per game px (ART_GUIDE ->
     # Pixel-Art Games); its blocks are judged on its own pixel, not the game's
     fine = ((s.get("metadata") or {}).get("lint") or {}).get("fine_sprites") or {}
+    # sheets drawn coarser than the grid on purpose: file -> the reason
+    coarse_ok = ((s.get("metadata") or {}).get("lint") or {}).get("coarse_sprites") or {}
+    coarse = []
     bad = []
 
     def report(ok, what):
@@ -127,6 +158,13 @@ def main(argv):
             report(share >= least and (soft == 0 or glow),
                    f"{file} (scale {sc}): {share:.1%} of its {p}x{p} blocks flat, "
                    + ("see-through on purpose (a light or a shade)" if glow else f"{soft} soft-edged pixel(s)"))
+            if file not in coarse_ok and file not in coarse:
+                rx, ry = min_run(img, 1), min_run(img, 0)
+                if rx >= 2 * p and ry >= 2 * p:
+                    coarse.append(file)
+                    print(f"warn  {file}: drawn coarser than the grid (its smallest run of one colour is {rx // p}x{ry // p} "
+                          f"game pixels): a small drawing scaled up? Draw it at one cell per game pixel, or list it in "
+                          f"metadata.lint.coarse_sprites with the reason")
     cut = []
     for file, (fw, fh, n, ok, px) in sorted(frames.items()):
         full = os.path.join(root, file)
@@ -137,6 +175,8 @@ def main(argv):
             cut.append(file)
             print(f"warn  {file}: frame(s) {', '.join(map(str, which))} cut off at the {edge} edge (fill colours on the frame's "
                   f"edge, not an outline); widen the cell, or list \"{edge}\" in sprite.edge_ok if it touches on purpose")
+    if coarse:
+        print(f"\n{len(coarse)} sprite sheet(s) drawn coarser than the grid (warnings)")
     if cut:
         print(f"\n{len(set(cut))} sprite sheet(s) look cut off at a frame edge (warnings)")
     print(f"\n{len(bad)} picture(s) fail" if bad else "\nevery picture is drawn in whole, hard game pixels")

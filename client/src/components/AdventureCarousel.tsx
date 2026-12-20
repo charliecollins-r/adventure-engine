@@ -14,6 +14,8 @@ const VISIBLE = 3;
 const PEEK = 0.42;
 const TURN_MS = 650;
 const AUTO_MS = 6500;
+/** A queued turn (clicked while one was sliding): quicker, so fast clicking keeps up. */
+const FAST_MS = 240;
 const NARROW = '(max-width: 760px), (max-height: 520px)';
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
@@ -53,35 +55,62 @@ export function AdventureCarousel({ children, show }: {
 
   const turning = n > VISIBLE && !narrow;
 
-  const step = useCallback((dir: 1 | -1) => {
-    if (!turning || busy.current) return;
+  // A click while a turn is still sliding is never dropped (owner, Dec 19 2026: "cycle through those on click as fast
+  // as I want"): it is queued, and queued turns run back to back at FAST_MS, so five quick clicks are five turns.
+  const indexRef = useRef(0);
+  indexRef.current = index;
+  const pending = useRef(0);
+  const [turnMs, setTurnMs] = useState(TURN_MS);
+  const runRef = useRef<(dir: 1 | -1, ms: number) => void>(() => {});
+  const done = () => {
+    busy.current = false;
+    const p = pending.current;
+    if (p === 0) { setTurnMs(TURN_MS); return; }
+    const d = p > 0 ? 1 : -1;
+    pending.current = p - d;
+    runRef.current(d, FAST_MS);
+  };
+  runRef.current = (dir, ms) => {
     busy.current = true;
+    setTurnMs(ms);
+    const at = indexRef.current;
+    if (dir === 1) {
+      // the first card leaves to the left, then comes back in faded at the right edge
+      const leaving = mod(at, n);
+      setWrap({ i: leaving, stage: 'out', at: 0 });
+      indexRef.current = at + 1;
+      setIndex(at + 1);
+      later(() => {
+        setWrap({ i: leaving, stage: 'jump', at: n - 1 });
+        requestAnimationFrame(() => requestAnimationFrame(() => { setWrap(null); done(); }));
+      }, ms);
+    } else {
+      // the card at the far right appears just off the left edge, then slides in first
+      const coming = mod(at - 1, n);
+      setWrap({ i: coming, stage: 'jump', at: -1 });
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        indexRef.current = at - 1;
+        setIndex(at - 1);
+        setWrap(null);
+        later(done, ms);
+      }));
+    }
+  };
+
+  const step = useCallback((dir: 1 | -1) => {
+    if (!turning) return;
     if (still) {
       // reduced motion: the cards change places at once, no slide
       setIndex((x) => x + dir);
-      busy.current = false;
       return;
     }
-    if (dir === 1) {
-      // the first card leaves to the left, then comes back in faded at the right edge
-      const leaving = mod(index, n);
-      setWrap({ i: leaving, stage: 'out', at: 0 });
-      setIndex(index + 1);
-      later(() => {
-        setWrap({ i: leaving, stage: 'jump', at: n - 1 });
-        requestAnimationFrame(() => requestAnimationFrame(() => { setWrap(null); busy.current = false; }));
-      }, TURN_MS);
-    } else {
-      // the card at the far right appears just off the left edge, then slides in first
-      const coming = mod(index - 1, n);
-      setWrap({ i: coming, stage: 'jump', at: -1 });
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        setIndex(index - 1);
-        setWrap(null);
-        later(() => { busy.current = false; }, TURN_MS);
-      }));
+    if (busy.current) {
+      // queue it; a change of direction cancels a queued turn the other way
+      pending.current = Math.max(-n, Math.min(n, pending.current + dir));
+      return;
     }
-  }, [turning, still, index, n]);
+    runRef.current(dir, TURN_MS);
+  }, [turning, still, n]);
 
   // turn on its own, unless held (pointer or focus on it), hidden or reduced motion
   useEffect(() => {
@@ -114,7 +143,7 @@ export function AdventureCarousel({ children, show }: {
         if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
         if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
       }}
-      style={{ ['--peek' as string]: PEEK, ['--turn' as string]: `${TURN_MS}ms` } as CSSProperties}>
+      style={{ ['--peek' as string]: PEEK, ['--turn' as string]: `${turnMs}ms` } as CSSProperties}>
       <div className="ae-carousel-view">
         {items.map((child, i) => {
           let slot = mod(i - index, n);

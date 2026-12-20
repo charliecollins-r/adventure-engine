@@ -1,0 +1,13 @@
+{
+  "file": "sprites/nell_poisoned.png",
+  "frame_width": 52,
+  "frame_height": 86,
+  "columns": 10,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "loop": false,
+  "directions": [
+    "right"
+  ]
+}

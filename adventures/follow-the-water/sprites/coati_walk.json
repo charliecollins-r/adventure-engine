@@ -1,0 +1,9 @@
+{
+  "file": "sprites/coati_walk.png",
+  "frame_width": 19,
+  "frame_height": 20,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 6,
+  "scale": 2.0
+}

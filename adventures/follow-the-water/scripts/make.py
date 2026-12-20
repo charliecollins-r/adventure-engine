@@ -2,14 +2,16 @@
 """Follow the Water: rebuild, check, prove and play it in one command .
 
     python3 adventures/follow-the-water/scripts/make.py art              # every picture the ART scripts make, in order
-    python3 adventures/follow-the-water/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py
+    python3 adventures/follow-the-water/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py, make_steps.py
     python3 adventures/follow-the-water/scripts/make.py adventure         # adventure.json from scripts/build_adventure.py, and the cover
-    python3 adventures/follow-the-water/scripts/make.py check            # the validator (0 errors expected)
+    python3 adventures/follow-the-water/scripts/make.py check            # the validator (0 errors expected), and the
+                                                             # tour when the dev server is up (FTW_NO_TOUR=1 skips it)
     python3 adventures/follow-the-water/scripts/make.py check --strict   # also: scripts/README.md names every script, the
                                                              # committed adventure.json matches the script, and
                                                              # RUNBOOK.md matches scripts/runbook.json
     python3 adventures/follow-the-water/scripts/make.py showcase         # the validator's showcase bar and checklist
-    python3 adventures/follow-the-water/scripts/make.py prove            # the soft-lock search to the win (about 16 min, exhaustive)
+    python3 adventures/follow-the-water/scripts/make.py prove            # the soft-lock search to the win, meters held full (about 22 min, exhaustive)
+    python3 adventures/follow-the-water/scripts/make.py prove_meters     # the same with the meters on, in two segments (each caps at 6 M)
     python3 adventures/follow-the-water/scripts/make.py runbook          # the owner's runbook from scripts/runbook.json
     python3 adventures/follow-the-water/scripts/make.py play [dir]       # playthrough, tour, audio facts, every line (dev server running)
     python3 adventures/follow-the-water/scripts/make.py pack             # packages/follow-the-water.zip (options in pack.json)
@@ -44,7 +46,7 @@ def run(cmd, cwd=ROOT):
 
 # The art scripts, in the order their inputs need (each reads what the ones before it write; scripts/README.md has
 # the table): the rooms on their own grid, then the sprites and icons, then the floors traced from their masks.
-ART = ['build_rooms.py', 'build_sprites.py', 'build_floors.py']
+ART = ['build_rooms.py', 'build_sprites.py', 'build_gully.py', 'build_floors.py']
 
 def art():
     for f in ART:
@@ -61,6 +63,7 @@ def audio():
     # left alone), then the stand-in sounds, music and murmurs
     run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'voice.py'), 'scripts/voice_takes.json'], SCN)
     run([sys.executable, os.path.join(SCRIPTS, 'make_audio.py')], SCN)
+    run([sys.executable, os.path.join(SCRIPTS, 'make_steps.py')], SCN)       # her footsteps, by floor
     run([sys.executable, os.path.join(SCRIPTS, 'make_intro_audio.py')], SCN)
 
 def readme_lists_every_script():
@@ -95,6 +98,27 @@ def check(strict=False):
         # stale doc asking for words the game no longer says (Halfmoon round 2): exit 1 on drift
         run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), 'scripts/runbook.json', '--check',
              'RUNBOOK.md'], SCN)
+    tour()
+
+
+def dev_server_up(url='http://localhost:5173/'):
+    import urllib.request
+    try:
+        with urllib.request.urlopen(url, timeout=2) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def tour():
+    # the tour (every stop in scripts/playthrough/tour.json, exit 1 on a page or step error) whenever the dev server is
+    # up: round 12 found the tour red after round 11 moved arrivals (a stop that stood her in the croc's zone), and
+    # nothing had run it. Skipped without a server (CI) or with FTW_NO_TOUR=1.
+    if os.environ.get('FTW_NO_TOUR') or not dev_server_up():
+        print('\nTour skipped (no dev server on :5173, or FTW_NO_TOUR set): run `make.py check` with `npm run dev` up.')
+        return
+    run(['node', 'tools/playthrough/tour.cjs', ID, os.path.join(ROOT, 'playthrough-out', ID, 'tour'),
+         os.path.join(SCRIPTS, 'playthrough', 'tour.json')])
 
 def showcase(strict=False):
     # the showcase bar as warnings and the Showcase Recipe checklist (pass, fail, by eye); the cover video is filmed
@@ -108,7 +132,21 @@ def prove():
     # exhaustive to the win, meters on (Water and Energy are part of the state); 4 GB heap (shared machine). The cap
     # went from 3 M to 6 M on Dec 18 2026 for the five side views: the room is in the state, and with the Water meter
     # every side trip is new states (1.38 M -> 4.45 M, 16 min, peak 2.06 GB)
-    run(['node', '--max-old-space-size=4000', 'tools/softlock-search.mjs', JSON, '--goal', 'win', '--max', '6000000'])
+    # Dec 19 2026: Water went to twenty drops and the whole game passed 6 M states with no win yet, so the proof runs
+    # in two segments at the one milestone (setting.dev_skip 0, safe water: after it the meter stops counting); both
+    # still cap at 6 M, and more milestones don't help (from safe water a goal two moves away caps at 2 M: the space is
+    # free roaming over 15 views times the meters, whatever the goal; panel round 10, Dec 20 2026).
+    # So the exhaustive proof holds the meters full (--ignore-meters: since Dec 20 2026 they keep their starting values,
+    # so the too-tired gates pass): 2.81 M states, 0 soft-locked, a win, about 22 min. Sound here because running low
+    # only ever ends in a collapse she gets up from or a warned death, and food lies on eleven of the fifteen screens.
+    run(['node', '--max-old-space-size=3000', 'tools/softlock-search.mjs', JSON, '--ignore-meters', '--goal', 'win',
+         '--max', '6000000'])
+
+
+def prove_meters():
+    # the meters-on search in its two segments (a lower bound: each caps at 6 M states; 0 soft-locked counted so far)
+    run(['node', '--max-old-space-size=3000', 'tools/softlock-search.mjs', JSON, '--milestones', '--order', 'start,0',
+         '--goal', 'win', '--max', '6000000', '--jobs', '2'])
 
 def play(out=None):
     # the shared harness (tools/playthrough/README.md); the game must be in adventures/ for the dev server to serve it

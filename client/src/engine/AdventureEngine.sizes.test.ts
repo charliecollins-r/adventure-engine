@@ -111,6 +111,19 @@ describe('walk_area.zones: flags for where he stands', () => {
     expect(e.getCharacterPosition()).toMatchObject({ x: 300, y: 640 });
   });
 
+  it('a walk that changes a zone flag runs the events: a danger where he stops, not on his next click', () => {
+    const adv = porch();
+    (adv as unknown as { events: unknown[] }).events = [{
+      id: 'edge', trigger: { type: 'flag_is', flag: 'size', value: 'big' },
+      effects: [{ type: 'game_over', reason: 'Too close to the edge.' }],
+    }];
+    const e = new AdventureEngine(adv);
+    e.setCharacterPosition({ x: 480, y: 350 });          // no zone change: nothing runs
+    expect(e.isGameOver()).toBe(false);
+    e.setCharacterPosition({ x: 480, y: 600 });          // onto the zone: the event runs as he arrives
+    expect(e.isGameOver()).toBe(true);
+  });
+
   it('a Hand is done from its stand spot: the zone flags are the ones he has there', () => {
     const e = new AdventureEngine(porch());
     expect(e.interact('mat', 'hand').messages).toEqual(['big at the mat']);

@@ -26,7 +26,7 @@ __all__ = [
     # conditions
     "F", "NF", "ST", "HAS", "NHAS", "INV", "NOT_IN", "ANY", "ALL", "NEAR", "AFTER", "BEFORE", "PHASE", "SHOWN", "GONE",
     # interactions, objects, items, hints, sprites, lights
-    "I", "U", "WARNED", "same_as", "answers_like", "fallback_pools", "drop_shadowed", "shadows", "obj", "prop", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
+    "I", "U", "WARNED", "same_as", "answers_like", "fallback_pools", "drop_shadowed", "shadows", "obj", "prop", "creature", "item", "combo", "H", "sprite", "sprite_file", "sheet", "light", "depth_at",
     # showcase conventions and checks
     "LINE", "voiced", "THEN", "pocket", "score_total", "check_score", "check_views", "DayLoop", "day_loop",
     "password_from_route",
@@ -269,9 +269,12 @@ def WIN(title, reason, **kw):
     d.update(kw)
     return d
 
-def DLG(prompt, choices, **kw):
-    """show_dialogue: a prompt and a list of CH(...) choices."""
+def DLG(prompt, choices, return_=False, **kw):
+    """show_dialogue: a prompt and a list of CH(...) choices. return_=True: a conversation, whose menu comes back after
+    each answer's words until the player leaves (ADVENTURE_SCHEMA → Dialogue Choices)."""
     d = {"type": "show_dialogue", "prompt": prompt, "choices": list(choices)}
+    if return_:
+        d["return"] = True
     d.update(kw)
     return d
 
@@ -279,8 +282,9 @@ def DLG(prompt, choices, **kw):
 _ANSWER_TYPES = frozenset({"message", "random_message", "show_dialogue", "play_sound", "sequence", "visual_cue",
                            "camera_zoom", "play_animation", "set_animation", "show_closeup", "delay_then"})
 
-def CH(label, then, when=None, say=None, words=None):
-    """One dialogue choice. when= hides it until the conditions hold.
+def CH(label, then, when=None, say=None, words=None, ends=False, leave=False):
+    """One dialogue choice. when= hides it until the conditions hold. In a returning conversation (DLG(..., return_=True)):
+    ends=True closes it after this answer; leave=True makes this the way out (Esc picks it; no generic "Goodbye." added).
 
     A choice is something the hero says. Give say= (his recorded clip, or a voice tag) or words= (what he says, first
     person, when the label isn't it: "[Just nod]" -> "I just nod.") and the choice's `then` becomes a SEQ:
@@ -307,6 +311,10 @@ def CH(label, then, when=None, say=None, words=None):
     d = {"label": label, "then": list(then) if isinstance(then, (list, tuple)) else [then]}
     if when:
         d["when"] = list(when)
+    if ends:
+        d["ends"] = True
+    if leave:
+        d["leave"] = True
     return d
 
 def SOUND(sound):
@@ -652,6 +660,72 @@ def prop(id, name, x, y, spr, visible=True, desc=None, **extra):
          "initial_state": "default", "initially_visible": visible}
     d.update(extra)
     return d
+
+def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter=None, room=None, flee=None, fly=None, size=(30, 30),
+             hide=True, fx=(), stateless=False, enter=None):
+    """A small creature that answers Look, Hand and Talk where the hero stands, and goes off when she reaches for it
+    (Ground Rule 25: a living world; Follow the Water's toucan, coatis and butterflies). Returns a list of objects:
+    the creature, and its runner when it has one.
+
+    at=      its bottom-centre feet (960x720). spr= its resting sprite (`sheet(...)`, pass_through=False and a hit_min
+             so a small animal is clickable; flip=True faces it left). A resting animal that should read as alive
+             gets an idle sheet played as a slow `sequence`, mostly its rest frame (e.g. [0]*30 + [1, 1, 0, 2]).
+    look, hand, talk= its answers: a line (a string, said as a message) or one effect or a list of effects. Each is
+             `in_place`: she answers from where she stands, never walking up a tree to it.
+    flee=    ([(x, y), ...], seconds, facing): the way it goes when she reaches for it (a Hand), hidden at its end
+             unless hide=False. on_enter (a dict, view id -> effects, that the caller adds to each view's on_enter)
+             gets the effects that put it back at `at` the next time she comes in, so a creature leaves no state
+             behind for the soft-lock search beyond the room's own visit.
+    fly=     another sprite (its flying or running sheet), shown at its spot for the run instead of sliding the
+             resting one; it is the `<id>_run` prop.
+    hide=False: a path that ends off the frame and stays shown there, so its visibility never changes (a room where
+             every move counts would otherwise carry a hidden creature as state).
+    room=    the view it lives in (default: its id up to the first underscore).
+    fx=      more effects on the Hand (a sound for one that stays put).
+    stateless=True: the engine's object `leave`/`enter` (ADVENTURE_SCHEMA → Coming and going) instead of effects: the
+             flee is the object's `leave` (on Hand, drawn with `fly`), gone for the rest of the visit and back the next
+             time she comes in, with no hide, show or move in the game's state at all (so nothing for the soft-lock
+             search, no on_enter and no `<id>_run` prop; `hide` doesn't apply). on_enter is not needed.
+    enter=   with stateless=True: ([(x, y), ...], seconds, facing[, sprite]) the way it comes in to `at` each time she
+             enters its room (the points before `at`; sprite= the sheet drawn on the way, default `fly`)."""
+    x, y = at
+    room = room or id.split("_")[0]
+    facing = "left" if spr.get("flip") else "right"
+    line = lambda a: [M(a)] if isinstance(a, str) else ([a] if isinstance(a, dict) else list(a))
+    if stateless:
+        extra = {}
+        if flee:
+            path, secs, way = flee
+            extra["leave"] = {"path": [list(p) for p in path], "seconds": secs, "facing": way, **({"sprite": fly} if fly else {})}
+        if enter:
+            path, secs, way, *rest = enter
+            espr = rest[0] if rest else fly
+            extra["enter"] = {"path": [list(p) for p in path], "seconds": secs, "facing": way, **({"sprite": espr} if espr else {})}
+        return [obj(id, name, desc, x, y, *size, [
+            I("look", line(look), in_place=True),
+            I("hand", [*line(hand), *fx], in_place=True),
+            I("talk", line(talk), in_place=True),
+        ], sprite=spr, look_range=False, walk_to=False, **extra)]
+    if enter:
+        raise ValueError(f"creature {id}: enter= needs stateless=True")
+    if on_enter is None:
+        raise ValueError(f"creature {id}: on_enter= (a dict, view id -> effects) is needed unless stateless=True")
+    away = []
+    if flee:
+        path, secs, way = flee
+        runner = f"{id}_run" if fly else id
+        away = ([HIDE(id), SHOW(runner)] if fly else []) + [MOVE_OBJ(runner, path, secs, facing=way, hide_at_end=hide)]
+        on_enter.setdefault(room, []).extend(
+            [SHOW(id), MOVE_OBJ(id, [at], 0, facing=facing)]
+            + ([HIDE(runner), MOVE_OBJ(runner, [at], 0, facing=facing)] if fly else []))
+    objs = [obj(id, name, desc, x, y, *size, [
+        I("look", line(look), in_place=True),
+        I("hand", [*line(hand), *fx, *away], in_place=True),
+        I("talk", line(talk), in_place=True),
+    ], sprite=spr, look_range=False, walk_to=False)]
+    if fly:
+        objs.append(prop(f"{id}_run", name, x, y, fly, visible=False))
+    return objs
 
 def item(id, name, desc, look, icon=None, icon_file=None, **extra):
     """An inventory item with a Look line (the `examine` interaction). icon= a built-in icon name, icon_file= art."""

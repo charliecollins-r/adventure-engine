@@ -587,13 +587,23 @@ def _hero_arg(h):
     return h
 
 
+def _painting(p, root):
+    """A panel drawn from a painting alone (`"image": "backgrounds/intro_sea.webp"`): an opening or cutscene shot that
+    is no view. Its path stays inside the adventure folder."""
+    path = os.path.realpath(os.path.join(root, p["image"]))
+    if os.path.commonpath([path, os.path.realpath(root)]) != os.path.realpath(root):
+        raise ValueError(f"cover image {p['image']!r} is outside the adventure folder")
+    return Image.open(path).convert("RGB")
+
+
 def build_cover(spec, root=".", out=None):
     """The still: each panel drawn with room_as_played (props in, as the player first sees them) and cut on a slant
     with collage(). Writes spec["still"] (or `out`) under `root` and returns the image."""
     scen = os.path.join(root, spec.get("adventure", "adventure.json"))
     with open(scen, encoding="utf-8") as f:
         adventure = json.load(f)
-    panels = [_panel(room_as_played(adventure, p["view"], state=p.get("state"), hero=_hero_arg(p.get("hero")), root=root), p)
+    panels = [_panel(_painting(p, root) if "image" in p else
+                     room_as_played(adventure, p["view"], state=p.get("state"), hero=_hero_arg(p.get("hero")), root=root), p)
               for p in spec["panels"]]
     out = out or os.path.join(root, spec["still"])
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
@@ -649,14 +659,41 @@ def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=None, pixel
     return [out_base + ".mp4", out_base + ".webm"]
 
 
+# What a filmed painting panel drops from its opening scene: words, sound, the camera's move and the scene's timing.
+_FILM_DROP = ("lines", "camera", "loop", "loop_volume", "sound", "sounds", "music", "music_volume", "music_loop",
+              "transition", "transition_seconds", "fade_in", "title_card", "hold", "tail", "feed")
+
+
+def film_scene(adventure, image, root="."):
+    """The one cinematic scene a painting panel (`image`) is filmed in: the opening's or a cutscene's scene drawn on
+    that painting (its particles, lights and sprites), without its words, sound, camera move or timing, so
+    tools/cover-video.mjs can play it alone and film the shot's life; a painting no scene uses is filmed still.
+    Raises if the painting is outside the adventure folder."""
+    path = os.path.realpath(os.path.join(root, image))
+    if os.path.commonpath([path, os.path.realpath(root)]) != os.path.realpath(root):
+        raise ValueError(f"cover image {image!r} is outside the adventure folder")
+    setting = adventure.get("setting") or {}
+    scenes = list(setting.get("intro_scenes") or [])
+    for cut in (setting.get("cutscenes") or {}).values():
+        scenes += list(cut or [])
+    for sc in scenes:
+        if isinstance(sc, dict) and sc.get("background") == image:
+            return {**{k: v for k, v in sc.items() if k not in _FILM_DROP}, "fade_in": 0.05}
+    return {"background": image, "fade_in": 0.05}
+
+
 def resolved_spec(spec, root="."):
     """The spec plus, per panel, the state it is drawn in (play_state: the view's objects' visibility and states,
-    and the flags), so the filmed game can be put in exactly that state."""
+    and the flags), so the filmed game can be put in exactly that state; a painting panel carries the cinematic
+    scene it is filmed in (film_scene)."""
     with open(os.path.join(root, spec.get("adventure", "adventure.json")), encoding="utf-8") as f:
         adventure = json.load(f)
     out = dict(spec)
     out["panels"] = []
     for p in spec["panels"]:
+        if "image" in p:
+            out["panels"].append({**p, "scene": film_scene(adventure, p["image"], root)})
+            continue
         st = play_state(adventure, p["view"], p.get("state"))
         view = next(v for v in adventure["views"] if v["id"] == p["view"])
         ids = view.get("objects", [])

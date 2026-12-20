@@ -324,7 +324,57 @@ ElevenLabs, Eleven v4. Voice: Tilly: the same ElevenLabs voice as her other line
 
 **Then:** Drop the take into this chat (or name the ElevenLabs flow); the agent cuts it at the take's word timings with tools/advkit/voice.py and writes each catch-all as {text, voice} in build_adventure.py's setting.fallbacks.
 
-## 8. Her remaining silent lines, in one batch
+## 8. The narrator's opening and closing lines
+
+The opening cinematic's four lines of back story and the win card's last line are read by the platform's one narrator, the voice that opens and closes every adventure (owner, Dec 19 2026). They show as captions until recorded; they are part of the shared narrator batch, so record them with it.
+
+**5 lines, one take each. Prompt:**
+
+```text
+ElevenLabs, Eleven v4. Voice: The platform narrator: ElevenLabs library voice "Older Joe" (voice id qxePw1S1QmBgjlU3GIy5), warm and gentle here: a bedtime story for a seven-year-old. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
+
+1. [warm, gentle storyteller, unhurried] A rainy evening at Grandpa's house.
+2. [warm, gentle storyteller, unhurried] All week, Tilly has wondered what is behind the little round door in the attic.
+3. [warm, gentle storyteller, unhurried, a little playful on the Click] Click! Grandpa locks the round door and creaks off downstairs.
+4. [warm, gentle storyteller, unhurried, handing the story over] Now it's just Tilly, Biscuit, and the rain.
+5. [warm, gentle storyteller, a goodnight smile] And that is how Tilly opened the round door. The cocoa was still warm.
+```
+
+**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
+
+```json
+[
+ {
+  "take": "audio/voice/source/narrator/intro_narr_01.mp3",
+  "clip": "intro_narr_01",
+  "text": "A rainy evening at Grandpa's house."
+ },
+ {
+  "take": "audio/voice/source/narrator/intro_narr_02.mp3",
+  "clip": "intro_narr_02",
+  "text": "All week, Tilly has wondered what is behind the little round door in the attic."
+ },
+ {
+  "take": "audio/voice/source/narrator/intro_narr_03.mp3",
+  "clip": "intro_narr_03",
+  "text": "Click! Grandpa locks the round door and creaks off downstairs."
+ },
+ {
+  "take": "audio/voice/source/narrator/intro_narr_04.mp3",
+  "clip": "intro_narr_04",
+  "text": "Now it's just Tilly, Biscuit, and the rain."
+ },
+ {
+  "take": "audio/voice/source/narrator/win_narr.mp3",
+  "clip": "win_narr",
+  "text": "And that is how Tilly opened the round door. The cocoa was still warm."
+ }
+]
+```
+
+**Then:** Download each take as audio/voice/<clip>.mp3 (trimmed and mastered to -16 LUFS with tools/advkit/voice.py), then run make.py adventure check: the generator attaches each line to its clip by name (NARR in build_adventure.py).
+
+## 9. Her remaining silent lines, in one batch
 
 These lines show as subtitles with no voice (off the winning route: second looks, odd item uses, hint nudges). They cost credits, so they wait for the owner's go.
 

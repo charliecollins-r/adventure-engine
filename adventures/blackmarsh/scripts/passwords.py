@@ -48,3 +48,4 @@ def build(adventure):
     route = json.load(open(ROUTE, encoding="utf-8"))
     return [password_from_route(adventure, _until(route, step), pid, title, code, reveal_when=reveal)
             for pid, title, code, step, reveal in CODES]
+

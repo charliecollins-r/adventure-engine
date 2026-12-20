@@ -17,7 +17,12 @@
  * cyan = walk_area floor and walk_to stand points, red fill = blocked areas.
  * Options: --grid (label 960x720 coordinates), --floor '[[x,y],...]' (preview a candidate floor),
  *   --ghosts (draw the player's idle sprite at sample spots across the floor, to check he never
- *   seems to stand on or in front of painted furniture), --clean (no hotspot boxes).
+ *   seems to stand on or in front of painted furniture), --ghost-set <set> (draw the ghosts in another of his sprite
+ *   sets: idle when the view starts him sitting), --clean (no hotspot boxes).
+ *
+ * --walks: ghosts along the engine's own shortest paths (walkable.ts findPath) between every pair of spots he walks
+ *   between in this view (his start, each arrival `at`, each object's walk_to), one every 36 units: the walk lines,
+ *   not only the stops, must keep his drawn figure off anything painted in the foreground (CLAUDE.md rule 16).
  *
  * --pose <id>[,<id>...]: draw each pose sprite (a hidden pass_through object a play_pose shows) as the game would,
  *   its first frame at its anchor, with a half-see-through ghost of the hero standing at the walk_to of every object
@@ -137,7 +142,7 @@ for (const id of view.objects) { const o = objs[id]; const w = o?.walk_to; if (!
 // --ghosts: the player's idle sprite at sample floor points (outline vertices pulled inward + an interior grid).
 if (process.argv.includes('--ghosts') && wa?.floor && s.character) {
   // the view's own sprite set (a spacesuit in orbit), else idle; a set can have its own frame size and scale
-  const ch0 = s.character, set = ch0.sprite_sets[view.character?.sprite_set] || ch0.sprite_sets.idle || Object.values(ch0.sprite_sets)[0];
+  const ch0 = s.character, set = ch0.sprite_sets[opt('--ghost-set') || view.character?.sprite_set] || ch0.sprite_sets.idle || Object.values(ch0.sprite_sets)[0];
   const sheet = await load(join(dirname(file), set.file));
   const dirs = set.directions || ['down']; const row = Math.max(0, dirs.indexOf('down'));
   const sc = (set.scale ?? ch0.scale ?? 1) * (wa.scale ?? 1), fw = set.frame_width ?? ch0.frame_width, fh = set.frame_height ?? ch0.frame_height;
@@ -163,6 +168,44 @@ if (process.argv.includes('--ghosts') && wa?.floor && s.character) {
     g.fillStyle = '#22d3ee'; g.beginPath(); g.arc(x, y * SY, 3, 0, Math.PI * 2); g.fill();
   }
   console.log(`ghosts at ${pts.length} spots`);
+}
+// --walks: ghosts along the shortest paths between the spots he walks between (see the header)
+if (process.argv.includes('--walks') && wa?.floor && s.character) {
+  const { walkGeometry } = await import('./lint/stand-spot.mjs');
+  const geo = walkGeometry();
+  if (!geo) console.log('--walks: esbuild or the client sources are missing; no paths drawn');
+  else {
+    const ch0 = s.character, set = ch0.sprite_sets[opt('--ghost-set') || 'idle'] || Object.values(ch0.sprite_sets)[0];
+    const sheet = await load(join(dirname(file), set.file));
+    const dirs = set.directions || ['down']; const row = Math.max(0, dirs.indexOf('down'));
+    const sc = set.scale ?? ch0.scale ?? 1, fw = set.frame_width ?? ch0.frame_width, fh = set.frame_height ?? ch0.frame_height;
+    const area = { ...wa };
+    const spots = [];
+    if (view.character && 'x' in view.character) spots.push([view.character.x, view.character.y]);
+    const walk = (n) => { if (Array.isArray(n)) n.forEach(walk); else if (n && typeof n === 'object') {
+      if (n.type === 'set_view' && n.view === viewId && n.at) spots.push(Array.isArray(n.at) ? n.at : [n.at.x, n.at.y]);
+      Object.values(n).forEach(walk); } };
+    walk(s.objects); walk(s.meters || []);
+    for (const id of view.objects || []) { const o = objs[id]; if (o?.walk_to && typeof o.walk_to === 'object') spots.push([o.walk_to.x, o.walk_to.y]); }
+    const uniq = [...new Map(spots.map((p) => [p.join(','), geo.nearestFloorPoint(area, { x: p[0], y: p[1] })])).values()];
+    const drawn = [];
+    for (let i = 0; i < uniq.length; i++) for (let j = i + 1; j < uniq.length; j++) {
+      const path = geo.findPath(area, uniq[i], uniq[j]);
+      const len = geo.pathLength(path);
+      for (let d = 0; d <= len; d += 36) {
+        const { pt } = geo.pointAlong(path, d);
+        if (drawn.some((q) => Math.hypot(q.x - pt.x, q.y - pt.y) < 18)) continue;
+        drawn.push(pt);
+      }
+      g.strokeStyle = '#facc15'; g.lineWidth = 1.5; g.beginPath();
+      path.forEach((p, k) => (k ? g.lineTo(p.x, p.y * SY) : g.moveTo(p.x, p.y * SY))); g.stroke();
+    }
+    drawn.sort((a, b) => a.y - b.y);
+    g.save(); g.globalAlpha = 0.6;
+    for (const p of drawn) { const k = sc * geo.depthScaleAt(area, p.y, p.x); g.drawImage(sheet, 0, row * fh, fw, fh, p.x - (fw * k) / 2, p.y * SY - fh * k, fw * k, fh * k); }
+    g.restore();
+    console.log(`walks: ${uniq.length} spots, ${drawn.length} ghosts along their paths`);
+  }
 }
 // --pose: pose sprites over a ghost of the hero where he stands to play them
 if (opt('--pose') && s.character) {

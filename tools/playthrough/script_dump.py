@@ -5,7 +5,7 @@ the script audit: contradictions such as a tag's marks on its back in one line a
 the item x object matrix (tools/lint/item-coverage.mjs): per room, which held item each
 thing answers with a line of its own (Y) and which get only the generic fallback (.).
 
-    python3 tools/playthrough/script_dump.py <adventure-id> <out.md>
+    python3 tools/playthrough/script_dump.py <adventure-id | path/to/adventure.json> <out.md>
 """
 import collections, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -126,7 +126,7 @@ def main(argv):
         for name, sents in fx:
             out.append(f'### {name}')
             out += [f'- {t} ({w})' for w, t in sents] + ['']
-    cv = item_matrix(os.path.join(_scn.ROOT, 'adventures', argv[0], 'adventure.json'))
+    cv = item_matrix(_scn.locate(argv[0])[1])
     if cv:
         out += ['', '## Items × objects', '',
                 f"{cv['covered']} of {cv['pairs']} pairs answer use_item ({round(100 * cv['covered'] / max(1, cv['pairs']))}%). "

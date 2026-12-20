@@ -7,12 +7,18 @@ turned the little round attic door into one of his puzzles, on purpose: whoever 
 He has hidden clues all over the attic. No danger, no deaths: a warm room, a few toys, a friendly first-person voice,
 and a cocoa ending in the kitchen at the bottom of the twisty stairs.
 
-The opening (about 12 s, `setting.intro_scenes`, Dec 16 2026) shows what happened before play, from the attic painting
-and the room's own sprites (no new pictures): the camera starts on the round window in the rain ("A rainy evening at
-Grandpa's house."), pans down to the round door as Grandpa's lock clicks shut and the colour buttons twinkle ("Click!
-Grandpa locks the round door and creaks off downstairs.", his steps creaking away), then pulls back to the whole attic as
-Tilly walks in from the stairs and stops where play starts her. It cuts onto the room, and she says her three intro
-lines, all voiced (the first two hold clicks; the third plays while she can already click).
+The opening (about 22 s, `setting.intro_scenes`; Dec 16 2026, lengthened Dec 19 2026 to the platform's 20-30 s
+narrated intro) shows what happened before play in three shots of the attic painting with the room's own sprites (no
+new pictures), and the platform narrator, warm and gentle, reads four lines of back story (captions wired to
+`audio/voice/intro_narr_01`-`04` until he records them; the runbook's narrator step). Shot 1: close on the round window
+in the rain, drifting down over the patchwork chair to Biscuit asleep on her pouf ("A rainy evening at Grandpa's
+house." / "All week, Tilly has wondered what is behind the little round door in the attic."). A dissolve to shot 2: the
+round door as Grandpa's lock clicks shut and the colour buttons twinkle ("Click! Grandpa locks the round door and creaks
+off downstairs.", his steps creaking away). A cut on the same framing to shot 3: the camera pulls back to the whole
+attic as Tilly walks over from the window and stops where play starts her ("Now it's just Tilly, Biscuit, and the
+rain."). It cuts onto the room, and she says her three intro lines, all voiced (the first two hold clicks; the third
+plays while she can already click). The narrator also closes the win card, on his own line after hers ("And that is how
+Tilly opened the round door. The cocoa was still warm.", `win_narr`).
 
 Difficulty: easy (2/10). 5 to 15 minutes. One smart click (`setting.simple_verbs`): a click handles a thing when it
 answers to a hand, walks through an exit, and otherwise looks. Hints are a ladder: the first press nudges, the next

@@ -610,7 +610,7 @@
    },
    {
     "type": "show_object",
-    "object": "kroll_face"
+    "object": "kroll_day_face"
    }
   ]
  },
@@ -958,6 +958,10 @@
   "expect": {
    "game_over": "lose",
    "reason": "Extended Stay"
+  },
+  "film": {
+   "every": 0.8,
+   "max": 12
   }
  },
  {
@@ -1010,6 +1014,10 @@
   "expect": {
    "game_over": "lose",
    "reason": "Count Off"
+  },
+  "film": {
+   "every": 0.8,
+   "max": 12
   }
  },
  {
@@ -1100,6 +1108,10 @@
   "expect": {
    "game_over": "lose",
    "reason": "Ring of Steel"
+  },
+  "film": {
+   "every": 0.8,
+   "max": 12
   }
  },
  {
@@ -1156,6 +1168,10 @@
   "expect": {
    "game_over": "lose",
    "reason": "Lights Out, Permanently"
+  },
+  "film": {
+   "every": 0.8,
+   "max": 12
   }
  },
  {
@@ -1274,6 +1290,10 @@
   "expect": {
    "game_over": "lose",
    "reason": "Lights, Camera, Lockdown"
+  },
+  "film": {
+   "every": 0.8,
+   "max": 12
   }
  },
  {
@@ -1355,6 +1375,10 @@
   "expect": {
    "game_over": "lose",
    "reason": "Beep Beep"
+  },
+  "film": {
+   "every": 0.8,
+   "max": 12
   }
  },
  {
@@ -1374,11 +1398,6 @@
    {
     "type": "set_view",
     "view": "chow_hall"
-   },
-   {
-    "type": "set_flag",
-    "flag": "tank_warned",
-    "value": "true"
    }
   ],
   "steps": [
@@ -1495,6 +1514,10 @@
   "expect": {
    "game_over": "lose",
    "reason": "Steam Bath"
+  },
+  "film": {
+   "every": 0.8,
+   "max": 12
   }
  },
  {
@@ -1653,6 +1676,10 @@
   "expect": {
    "game_over": "lose",
    "reason": "Echo Chamber"
+  },
+  "film": {
+   "every": 0.8,
+   "max": 12
   }
  },
  {
@@ -2136,6 +2163,10 @@
   "expect": {
    "game_over": "lose",
    "reason": "Bed Check"
+  },
+  "film": {
+   "every": 0.8,
+   "max": 12
   }
  },
  {
@@ -2459,7 +2490,7 @@
   "wait": 3000
  },
  {
-  "name": "r4-tank-near-miss",
+  "name": "chow-tank-stands",
   "effects": [
    {
     "type": "stop_hiding"
@@ -2652,6 +2683,162 @@
     "gus_sit_edge"
    ],
    "heroes": 1
+  }
+ },
+ {
+  "name": "creature-cell-roach",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "evening"
+   },
+   {
+    "type": "set_flag",
+    "flag": "went_out",
+    "value": "true"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "cell_roach",
+    "verb": "look"
+   }
+  ],
+  "wait": 1500,
+  "expect": {
+   "visible": [
+    "cell_roach"
+   ]
+  }
+ },
+ {
+  "name": "creature-yard-crow",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "yard_crow",
+    "verb": "look"
+   }
+  ],
+  "wait": 1500,
+  "expect": {
+   "visible": [
+    "yard_crow"
+   ]
+  }
+ },
+ {
+  "name": "creature-chase-rat",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "set_flag",
+    "flag": "time",
+    "value": "night"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "cell_night"
+   },
+   {
+    "type": "set_flag",
+    "flag": "chase_lit",
+    "value": "true"
+   },
+   {
+    "type": "set_view",
+    "view": "chase"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "chase_rat",
+    "verb": "look"
+   }
+  ],
+  "wait": 1500,
+  "expect": {
+   "visible": [
+    "chase_rat"
+   ]
+  }
+ },
+ {
+  "name": "creature-shower-moth",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "showers"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "shower_moth",
+    "verb": "look"
+   }
+  ],
+  "wait": 1500,
+  "expect": {
+   "visible": [
+    "shower_moth"
+   ]
   }
  }
 ]

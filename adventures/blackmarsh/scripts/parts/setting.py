@@ -8,8 +8,8 @@ from .art import _GENERAL_USE  # noqa: F401
 # ═════════════════════════════════════════════════════════════════════════
 # 5. THE ADVENTURE
 # ═════════════════════════════════════════════════════════════════════════
-# "How it was made", counted from the repo so the card never goes stale: pictures = backgrounds/raw (less
-# chow_hall_raw, which build_backgrounds.py merges) + backgrounds/edits + sprites/raw (less the agents' ref_* sheets);
+# "How it was made", counted from the repo so the card never goes stale: pictures = backgrounds/raw + backgrounds/edits
+# + sprites/raw (less the agents' ref_* sheets and the pictures an agent made, counted on their own line);
 # voiced lines = counted from the built adventure just before it is written (below).
 # Only files git tracks count, so a local scratch file (a mask, an edit in progress) never changes the card and the
 # build is the same on every checkout (CI's drift check).
@@ -20,9 +20,14 @@ def _count_files(rel, skip=lambda n: False):
     import subprocess
     tracked = subprocess.run(['git', 'ls-files', '-z', '--', '.'], cwd=d, capture_output=True, check=True).stdout
     names = [n for n in tracked.decode().split('\0') if n and '/' not in n]
-    return sum(1 for n in names if not n.startswith('.') and os.path.isfile(os.path.join(d, n)) and not skip(n))
-_PICTURES = (_count_files('backgrounds/raw', lambda n: n.startswith('chow_hall_raw')) + _count_files('backgrounds/edits')
-             + _count_files('sprites/raw', lambda n: n.startswith('ref_')))
+    return sum(1 for n in names if n.endswith(('.webp', '.png', '.jpg')) and os.path.isfile(os.path.join(d, n)) and not skip(n))
+# The pictures an agent made through the Gemini API (scripts/prompts/pictures.json, Dec 19 2026 on) are counted apart,
+# so the card says how many of the pictures were the agent's (one line, so the About keeps its six numbers).
+with open(os.path.join(HERE, "prompts", "pictures.json")) as _f:
+    _AGENT_MADE = {os.path.basename(_p["out"]) for _p in json.load(_f)["pictures"] if "(discarded)" not in _p["out"]}
+_AGENT_PICTURES = len(_AGENT_MADE)
+_PICTURES = (_count_files('backgrounds/raw', lambda n: n in _AGENT_MADE) + _count_files('backgrounds/edits', lambda n: n in _AGENT_MADE)
+             + _count_files('sprites/raw', lambda n: n.startswith('ref_') or n in _AGENT_MADE))
 # voices cast = the distinct ElevenLabs voices in scripts/voice_cues.json (Preacher up the pipe and in the yard are one)
 with open(os.path.join(HERE, "voice_cues.json")) as _f:
     _CAST = len({_v["voice_id"] for _v in json.load(_f)["voices"].values()})
@@ -56,7 +61,7 @@ for _oid in ("shoes_face", "dunleavy_waiting", "chow_shoes", "chow_guard", "tank
 # Sprites that reach a frame edge on purpose (tools/check-pixel-art.py warns about any other figure cut off at a
 # frame's top, left or right edge): patches cut from a room's painting, busts and props a frame edge crops on purpose
 EDGE_OK = {
-    "dummy_in_bunk": ["top", "right"], "food_slot_open": ["top", "right"], "grille_open": ["top", "right"],
+    "dummy_in_bunk": ["top", "right"], "food_slot_open": ["top", "right", "left"], "grille_open": ["top", "right"],
     "mirror_gone": ["top", "left", "right"], "spoon_on_table": ["top", "left", "right"],   # patches of the painting
     "face_shoes": ["top", "left", "right"], "face_kroll": ["top", "left", "right"],        # talk patches over a face
     "face_kroll_night": ["top", "left", "right"], "face_dunleavy": ["top", "left", "right"],
@@ -68,7 +73,7 @@ EDGE_OK = {
     "gus_sit_edge": ["right"],                     # the bunk's re-toned edge beside him, not Gus
     "shower_fan": ["left", "right"], "shelf_form": ["top", "left"], "shelf_toilet_paper": ["top", "left", "right"],  # small props with no outline
     "chow_ruiz": ["left", "right"], "chow_tank": ["left", "right"], "chow_tank_stand": ["left", "right"],   # busts behind the table
-    "chow_tank_legs": ["top", "left", "right"], "chow_ruiz_legs": ["top", "left", "right"],   # shins under the table top
+    "chow_tank_legs": ["top", "left", "right"], "chow_tank_stand_legs": ["top", "left", "right"], "chow_ruiz_legs": ["top", "left", "right"],   # shins under the table top
     "marsh_drone": ["top"],                        # its rotor blades are its top row
 }
 for _o in objects:
@@ -88,6 +93,22 @@ TIMES = [
     {"when": [EVENING, F("chow_privilege"), NF("chow_left", "0")], "text": "Evening · Chow: {flag:chow_left} left"},
     *DAY.status_entries(("evening", "night"), tomorrow=True, fallback=True, tomorrow_labels={"yard": "yard", "showers": "showers"}),
 ]
+# The evening names what the night holds before the bunk asks how to spend it (the panel's round 21: "Sleep, and wake
+# up in the night" or "right through to morning" read like a gamble in a game with real deaths), from the flags the
+# hints read: the night before the shakedown the mirror wants stashing, else nothing at night is once-only. The escape
+# night has its own goal ("Out through the wall, tonight") and no day plan (TONIGHT below).
+SHAKEDOWN_NIGHT = [F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")]
+def _tonight(entries):
+    out = []
+    for t in entries:
+        if EVENING in t["when"] and "Tomorrow:" in t["text"]:
+            slot, rest = t["text"].split(" · ", 1)
+            out.append({"when": t["when"] + SHAKEDOWN_NIGHT, "text": f"{slot} · Tonight: stash the mirror · {rest}"})
+            out.append({"when": t["when"], "text": f"{slot} · Tonight: nothing new · {rest}"})
+        else:
+            out.append(t)
+    return out
+TIMES = _tonight(TIMES)
 TONIGHT = [t for t in TIMES if "Tomorrow:" not in t["text"]]   # the escape night: no day plan
 # The middle goals (the panel's round 11): the mirror and Dunleavy's debt can come in either order, so each pair of
 # them has its own line, and each only names what the player has already seen or been told.
@@ -121,8 +142,8 @@ adventure = {
         "tagline": "Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.",
         "cover": "covers/cover_collage.webp",
         "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],   # the hover loop: tools/cover-video.mjs
-        "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
-        "difficulty_rating": 6, "play_time": "45–90 min", "rooms": 4,
+        "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 105,
+        "difficulty_rating": 6, "play_time": "1.5-2 hours", "rooms": 4,
         # what makes it distinct (ADVENTURE_SCHEMA → Tags): chips on its card, later its Steam Workshop tags
         "tags": ["theme: prison break", "style: VGA pixel art", "feature: day loop", "feature: bribes and kites",
                  "feature: hiding", "feature: patrols", "style: voiced cast", "feature: passwords"],
@@ -132,13 +153,13 @@ adventure = {
         "made_stats_title": "By the numbers",
         "made_stats": [
             {"n": "4", "label": "rooms, and a night run"},
-            {"n": str(_PICTURES), "label": "pictures a person made in Gemini"},
+            {"n": str(_PICTURES + _AGENT_PICTURES), "label": f"pictures made in Gemini ({_AGENT_PICTURES} by an agent)"},
             {"n": str(_CAST), "label": "voices a person cast"},
             {"n": "VOICED", "label": "VOICED_LABEL"},
             {"n": "DEATHS", "label": "ways to die"},
             {"n": "MAX_SCORE", "label": "points to earn"},
         ],
-        "made_note": f"A person gave AI agents one prompt, and the agents designed, wrote, built and tested the game from it. The same person made every picture in Gemini from the agents' prompts and picked the keepers, cast the {_CAST_WORD} voices in ElevenLabs, and played it through again and again, sending back notes.",
+        "made_note": f"A person gave AI agents one prompt, and the agents built the foundation from it: the design, the words, the build and the tests. The rest took many rounds with a person, who made the pictures in Gemini from the agents' prompts and picked the keepers (later an agent redrew five rooms and one sheet the same way, from the person's notes), cast the {_CAST_WORD} voices in ElevenLabs, and played it through again and again, sending back notes until it felt right.",
     },
     "setting": {
         "initial_view": "cell",
@@ -267,6 +288,10 @@ adventure = {
         # the first time, he lets it go with a warning, so the rule is learnt before it kills (the fair-hunt rule)
         "on_caught": [IF([NF("kroll_grace")], [SF("kroll_grace"), SOUND("kroll_round"), {"type": "visual_cue", "cue": "red_pulse"},
             M("\"On your feet at two a.m., Mulvaney? In the bunk. Next time it's a write-up, and you won't like what's in it.\"",
-              speaker="Kroll")], [DIE("Bed Check", "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.")])],
+              speaker="Kroll")],
+            # shown (round 21): his torch comes in under the window and sweeps across the empty bunk, the siren
+            [CAUGHT(DIE("Bed Check", "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you."),
+                    STEP_(2.4, *torch_walks(TORCH_IN, 2.2), sound="kroll_round"),
+                    STEP_(1.6, CUE("red_pulse"), sound="siren_distant"))])],
     }],
 }

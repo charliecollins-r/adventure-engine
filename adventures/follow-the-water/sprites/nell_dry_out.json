@@ -1,0 +1,13 @@
+{
+  "file": "sprites/nell_dry_out.png",
+  "frame_width": 218,
+  "frame_height": 104,
+  "columns": 12,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "loop": false,
+  "directions": [
+    "right"
+  ]
+}

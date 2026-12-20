@@ -43,6 +43,8 @@ interface Props {
   playSound: (key: string) => void;
   /** The stage's scale (full screen: the room's zoom); the panel grows with it and still fits the window. Default 1. */
   scale?: number;
+  /** The resolved URL of setup.reference (the clue held up above the beats), if any. */
+  referenceSrc?: string;
   onFinish: (solved: boolean) => void;
 }
 
@@ -57,7 +59,7 @@ const panel: CSSProperties = {
   color: '#f4e8d4', fontFamily: 'Georgia, serif', textAlign: 'center', boxShadow: '0 0 40px rgba(220,140,60,0.15)',
 };
 
-export function RhythmWidget({ setup, playSound, onFinish, scale = 1 }: Props) {
+export function RhythmWidget({ setup, playSound, onFinish, scale = 1, referenceSrc }: Props) {
   const { phrases, beatMs, longMs, maxErrors, hint, config } = setup;
   const lines = rhythmLines(config);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -160,6 +162,10 @@ export function RhythmWidget({ setup, playSound, onFinish, scale = 1 }: Props) {
         <div style={{ fontSize: 15, color: '#ecdcc4', marginBottom: 16, lineHeight: 1.35 }}>
           {config.prompt ?? RHYTHM_DEFAULT_PROMPT}
         </div>
+        {referenceSrc && (
+          <img data-rhythm-reference src={referenceSrc} alt="" style={{ width: 320, maxWidth: '100%', margin: '0 auto 12px', display: 'block',
+            borderRadius: 4, boxShadow: '0 3px 10px rgba(0,0,0,0.45)', imageRendering: 'pixelated', pointerEvents: 'none' }} />
+        )}
         <div style={{ fontSize: 13, color: '#d0b898', marginBottom: 10 }}>Phrase {phrase + 1} of {phrases.length}</div>
         <div style={{ display: 'flex', gap: 10, justifyContent: 'center', margin: '10px 0 16px' }}>{[...pattern].map(beatDot)}</div>
         <div style={{ minHeight: 22, fontSize: 16, color: stage === 'answer' ? '#ffe0a0' : '#e0c49c' }} data-rhythm-stage={stage}>

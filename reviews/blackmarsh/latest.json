@@ -1,1232 +1,437 @@
 {
   "adventure": "blackmarsh",
-  "title": "Blackmarsh",
-  "date": "2026-12-19",
-  "commit": "e2e5d55",
-  "round": 20,
+  "title": "Blackmarsh Supermax",
+  "date": "2026-12-20",
+  "commit": "28dee77",
+  "round": 21,
+  "panel": 6,
   "status": "red",
-  "average": 8.22,
-  "bar": "every persona 9 or more and ready (eleven personas, Dec 17 2026)",
-  "why": "First round with all eleven personas: 8.22 (round 19, seven: 8.13; on the same seven, 8.29). The forced first chow fixed the old setup-after-payoff hole and the animated opening gives the world its establishing shot, so the Designer and Director rose. Red because agent fixes are still open: the climax frame shows Gus inside the opening gate and a padlock still shut after it 'swings open'; Kroll's torch and Preacher's goodbye are told, not staged; the new chow arrives as a wall of narration that contradicts its picture; the 'and and' hint typo, the sock stash and the valve/gauge from round 19 are still open; and all six proof segments are stale. Owner: a recorded theme, the marsh repaint, Tank's portrait, the chow lines' voices, the narrator's death cards.",
+  "bar": "green = all six reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+  "reviewers": "The first six-reviewer panel on Blackmarsh, a full panel and the new baseline (critic, player, designer, director, polish, builder), each running its folded personas' checklists as lenses, on one gathered folder (playthrough-out/blackmarsh-r21): play.cjs 162 route steps to the win with screenshots (0 errors), tour.cjs 67 stops (0 errors), intro.cjs (all checks pass, 36.6 s filmed), script_dump.py, audio_facts.py, voice.py --report, route-check (win, 34 of 34; 208 of 216 route lines voiced), make.py check --strict (passes; 0 errors, every warning accepted; proof 0 of 6 segments proven, all stale), design.md, 200% crops. Round 20 (Dec 19, eleven personas): 8.22.",
+  "average": 8.52,
+  "why": "Red at 8.52, the six-reviewer baseline (round 20, eleven personas: 8.22). Every round-20 agent fix landed (the padlock climax clear of the gate, the first chow and Preacher's goodbye staged, the door window, valve and gauge answered, passwords from the route) and the house-style redraw, Tank's sheet, the narrated opening, visible pickups and moving mouths lift the art and staging. Held back by agent work: all six proof segments are stale, nine of twelve deaths show nothing before their card, the opening runs about 35 s on a long static first shot, and the door-window faces don't read. The owner's: the 8 silent route lines (Tank's Ruiz setup) and the 53 catch-alls after the Dec 30 reset, and a recorded theme. Honest ceiling without the owner: about 8.85-8.9; with the voices and music, about 9.3.",
+  "ceiling": {
+    "without_owner": 8.9,
+    "with_owner": 9.3,
+    "note": "Agent fixes (re-prove, staged deaths, a 30 s opening, readable window faces, a living-world batch drawn in code, the polish set) reach about 8.85-8.9. The rest of the road to 9.5 is the owner's: the route lines and catch-alls voiced after the Dec 30 ElevenLabs reset, a recorded theme and dawn cue, and on a go, Gus's caught and collapse sheet (about $0.07)."
+  },
   "personas": [
     {
       "persona": "critic",
       "score": 8.6,
       "potential": 9.2,
       "ready": false,
-      "verdict": "Still the best-written game on the engine: the book-code kites, Abel's name, the letter to Danny and the white king are a small, tight story with heart, and the new chow hall finally puts Ruiz on stage before he matters. But the finale's best moment is still narrated over a padlock, and the new first chow arrives as a wall of narration that contradicts its own picture ('exactly one free seat' in an empty hall). Not something I'd hand a hostile stranger yet.",
+      "verdict": "Still the best-written game on the engine (the book-code kites, Abel's name, the bread king, 'Same sentence, son. Just a different judge.'), and now it looks the part: one house style across every room and David reading the opening and every card. A skeptic still has screenshots: deaths that are a card over a dim room with Gus just standing, the key Tank lines silent in a 91%-voiced game, a chiptune score and a 35 s opening that sits on one shot (lens: AI Skeptic).",
       "improvements": [
         {
-          "title": "Show Kroll's torch on the dummy at the padlock, don't narrate it",
-          "detail": "The finale's best beat is still two narrated lines over a padlock: 'Right about now, Kroll's torch is walking across my bunk... And stopping.' The art for it exists (cell_night with the dummy, Kroll's torch pass). Under those two voiced lines cut to cell_night for about 4 s (a sequence: fade_to_black, set_view cell_night at the door with the torch sprite sweeping onto the dummy's hair, hold, fade back to chase), then 'Sleep tight yourself, Sergeant.' at the open gate. No new words or pictures.",
-          "gain": 0.25,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The finale's best beat is still two narrated lines over a padlock: 'Right about now, Kroll's torch is walking across my bunk... And stopping.' The art for it exists (cell_night with the dummy, Kroll's torch pass).",
-          "where": "chase, left_gate use_item[wrapped_blade] (scripts/parts/chase.py); cell_night, kroll_round patrol art",
-          "fix": "Under those two voiced lines cut to cell_night for about 4 s (a sequence: fade_to_black, set_view cell_night at the door with the torch sprite sweeping onto the dummy's hair, hold, fade back to chase), then 'Sleep tight yourself, Sergeant.' at the open gate. No new words or pictures.",
-          "attach": [
-            {
-              "label": "Now: told over the padlock",
-              "path": "playthrough-out/bm-r20/tour/chase-padlock-sleep-tight.png",
-              "role": "now"
-            },
-            {
-              "label": "The shot that exists",
-              "path": "playthrough-out/bm-r20/tour/cell-night-kroll-passes.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Stage the first chow's arrival instead of a paragraph of narration",
-          "detail": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'. - Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'.",
-          "where": "showers → cell → chow_hall, forced_chow() (scripts/parts/cell.py, chow.py); play shots 090, 092",
-          "fix": "- Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
-          "attach": [
-            {
-              "label": "Now: the menu over the silent line, no tray, empty stools",
-              "path": "playthrough-out/bm-r20/play/shots/090.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: Gus in the aisle, Tank across the room",
-              "path": "playthrough-out/bm-r20/play/shots/092.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Stage Preacher's goodbye at the pipe, with a pause",
-          "detail": "Preacher's goodbye (Abel's name, 'Tell the river I said hello') is still a menu over Gus standing mid-floor, facing away from the toilet, with the portrait over the bunk. Walk him to the bowl first (the talk-at-bowl pose exists: pose-talk-at-bowl), keep him kneeling there for the whole exchange, and add a 1.5 s silent beat before 'Abel. Name's Abel.' and after 'Tell the river I said hello.' (sequence beats with a wait).",
+          "title": "Stage the deaths: show who catches him before the card",
+          "summary": "Nine of the twelve deaths cut straight from a line to a card over the dimmed room, Gus just standing there: Kroll is never at the door for Ring of Steel, no torch sweeps the empty bunk for Count Off, no camera flares for Lights, Camera, Lockdown, no steam for Steam Bath. Only Food Fight (Tank standing), Extended Stay (Kroll already at the window) and Shakedown show anything.",
+          "where": "scripts/parts/cell.py, yard.py, chase.py, chow_hall.py (each death's game_over); tour stops death-*",
+          "fix": "Put a two- or three-beat sequence before each game_over, with sprites and sounds the game already has (no new pictures):\n- Ring of Steel: slot_clank, then Kroll's face in the window (face_kroll / face_kroll_night), door_bang, then the card.\n- Count Off, Bed Check: the torch spot (torch_spot.png) swept across the bunk, siren_distant.\n- Lights, Camera, Lockdown: camera_servo, the yard camera turned on him, visual_cue red_pulse.\n- Lights Out: visual_cue flicker then fade_to_black with a buzz.\n- Steam Bath: steam_hiss, visual_cue flash to white.\n- Echo Chamber: the saw rasp echoing, Kroll's torch down the hole.\n- Beep Beep: a detector beep, the CO stepping in.\nAdd a tour stop's expect for each, and keep the narrator's card as it is.",
+          "detail": "Nine of the twelve deaths cut straight from a line to a card over the dimmed room, Gus just standing there: Kroll is never at the door for Ring of Steel, no torch sweeps the empty bunk for Count Off, no camera flares for Lights, Camera, Lockdown, no steam for Steam Bath. Only Food Fight (Tank standing), Extended Stay (Kroll already at the window) and Shakedown show anything. Put a two- or three-beat sequence before each game_over, with sprites and sounds the game already has (no new pictures):\n- Ring of Steel: slot_clank, then Kroll's face in the window (face_kroll / face_kroll_night), door_bang, then the card.\n- Count Off, Bed Check: the torch spot (torch_spot.png) swept across the bunk, siren_distant.\n- Lights, Camera, Lockdown: camera_servo, the yard camera turned on him, visual_cue red_pulse.\n- Lights Out: visual_cue flicker then fade_to_black with a buzz.\n- Steam Bath: steam_hiss, visual_cue flash to white.\n- Echo Chamber: the saw rasp echoing, Kroll's torch down the hole.\n- Beep Beep: a detector beep, the CO stepping in.\nAdd a tour stop's expect for each, and keep the narrator's card as it is.",
           "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Preacher's goodbye (Abel's name, 'Tell the river I said hello') is still a menu over Gus standing mid-floor, facing away from the toilet, with the portrait over the bunk.",
-          "where": "cell_night, toilet talk 'Grille's off' (scripts/parts/cell_night.py); play shot 149",
-          "fix": "Walk him to the bowl first (the talk-at-bowl pose exists: pose-talk-at-bowl), keep him kneeling there for the whole exchange, and add a 1.5 s silent beat before 'Abel. Name's Abel.' and after 'Tell the river I said hello.' (sequence beats with a wait).",
-          "attach": [
-            {
-              "label": "Now: a menu mid-floor",
-              "path": "playthrough-out/bm-r20/play/shots/149.png",
-              "role": "now"
-            },
-            {
-              "label": "The pose that exists",
-              "path": "playthrough-out/bm-r20/tour/pose-talk-at-bowl.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Let Preacher's years agree",
-          "detail": "Preacher says D-14 was 'my first six years' and that he softened the grille in his fourth year, 'then they moved me'; Kroll says 'Four years he scratched at that grille.' A careful reader stops on it. The voiced fix is the owner's re-record (round 19 ask 'Settle Preacher's years'); until then reword the unvoiced 'My fourth year in here' to 'My last year in here' so only one number disagrees.",
-          "gain": 0.08,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Preacher says D-14 was 'my first six years' and that he softened the grille in his fourth year, 'then they moved me'; Kroll says 'Four years he scratched at that grille.' A careful reader stops on it.",
-          "where": "toilet talk 'Tell me about this cell' (cell.py); shower Kroll line (showers.py)",
-          "fix": "The voiced fix is the owner's re-record (round 19 ask 'Settle Preacher's years'); until then reword the unvoiced 'My fourth year in here' to 'My last year in here' so only one number disagrees."
-        },
-        {
-          "title": "Re-record two voiced lines that break character",
-          "detail": "Preacher calls Gus 'son' in every line but one: toilet/preacher_yard use_item[reply_kite], '\"Where does any book start, Mulvaney? Count from there.\"' 'Mulvaney' is the guards' word (Kroll and Dunleavy), and the slip blurs who is speaking. Also, the caged light is an incandescent bulb that 'dies with a tick', but the Talk joke is '\"Could you be a little less fluorescent?\" It could not.' Add both to voice batch 6.",
-          "gain": 0.04,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "Preacher once calls Gus 'Mulvaney' like a guard, and a joke calls the cell's bulb fluorescent.",
-          "where": "toilet.use_item[reply_kite], preacher_yard.use_item[reply_kite]; ceiling_light.talk",
-          "fix": "Change the words in the generator and record them in the next batch: Preacher's line in his usual voice and setting, and Gus's line with the same delivery as the rest of his cell lines.",
-          "prompt": "Preacher (same voice and settings as his other takes, a dry old man's patience): \"Where does any book start, son? Count from there.\"  Gus (same voice and settings as his other takes, deadpan): \"Could you be a little less bright?\" It could not.",
-          "prompt_label": "Prompt (ElevenLabs, two takes)",
-          "result": "Install with the usual voice tooling under new clip names; the generator attaches them by exact text."
-        }
-      ],
-      "round": 20,
-      "date": "2026-12-19"
-    },
-    {
-      "persona": "veteran",
-      "score": 8.6,
-      "potential": 9.3,
-      "ready": false,
-      "verdict": "Fair, warned deaths with real Sierra bite and a day loop that never locks you out; the forced chow fixes the old hole where a player could miss the Ruiz route entirely. The small things a puzzle veteran clicks on still fall through: the valve wheel and gauge on the right of the chase, the sock 'hidden' at chow that never leaves Items, a doubled word in the first hint, and an unproven build.",
-      "improvements": [
-        {
-          "title": "Make the chow-hall sock stash real, not just narration",
-          "detail": "Going to chow with the drop, Gus says: \"First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back.\" (scripts/parts/cell.py line 37). But that IF only shows a message: the hacksaw blades, wrapped blade, penlight and map all stay in Items in the chow hall. Using one there gets the room's fallback, \"Not in front of the CO. It stays zipped in my jumpsuit.\", which contradicts what he just said. Nothing ever 'fishes it out' either: back in the cell the blades are simply in hand. Fix: on 'Coming.' with the drop, remove the drop items and set a flag (sock_stashed). In the chow hall, give those items nothing to answer. Then either return them silently on the walk back with one line (\"Back in D-14 I fish the sock out from behind the bowl. Still dry. Mostly.\"), or better, make it the mirror's twin: Hand on the toilet fishes the sock out, with a hint row for it. The mirror stash already teaches that move, so it costs one interaction and pays off the setup.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Gus says he hid the blades behind the toilet before chow, but they're still in his pockets in the chow hall, and the game says they're 'zipped in my jumpsuit'.",
-          "where": "cell_door 'Coming.' choice (scripts/parts/cell.py ~l.37); chow_hall view use_item fallbacks; toilet.hand",
-          "fix": "Remove the drop items when he stashes them and set a flag. Give them back with Hand on the toilet (like the mirror), or on return with one unvoiced line. Add a cell hint row for the stashed sock."
-        },
-        {
-          "title": "Answer the right-hand valve wheel and pressure gauge in the Pipe Chase",
-          "detail": "The tunnel painting has a big pressure gauge on the right wall (about x 830-870, y 185-230) and a valve wheel low on the right pipe (about x 800-850, y 390-430). Neither is a hotspot (checked with preview-hotspots: right_passage ends at x 767, chase_pipes covers only the top centre pipe). The puzzle here IS 'open a valve for noise', so a veteran clicks the most visible wheel first, and the closest to the hero once he walks right. He gets the empty-click line \"Concrete. Painted, unpainted, peeling. It's all concrete in the end.\" in a brick tunnel. Add two small objects: a right_valve that says \"Rusted solid, and it feeds the hot side anyway. The one I want is on the left-hand pipe, stenciled BOILER RETURN.\" and a gauge that reads \"Needle in the red, on the side with the fire. Birdie's NO, in brass.\" Also give the chase, showers and chase_dark their own `fallbacks.empty` (brick, tile, dark) so the cell's 'concrete' line stops following him.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "In the tunnel, the most obvious valve wheel and the gauge do nothing, and clicking them calls the brick 'concrete'.",
-          "where": "chase view: unpainted-hotspot wheel and gauge at the right; setting.fallbacks.empty",
-          "fix": "Add a right_valve and a pressure_gauge object with Look/Hand lines that point to the left-hand BOILER RETURN wheel. Add per-view empty-click lines for the chase, chase_dark and showers."
-        },
-        {
-          "title": "Fix the 'and and' in the first hint",
-          "detail": "The first crafting hint, the one a stuck new player reads, says 'a long thread off the blanket and and a heavy little weight'. Flagged in round 19 and still there. Change to 'Make it from a long thread off the blanket and a heavy little weight from the shelf.' (unvoiced). Add a doubled-word check to the validator's text lints.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The first crafting hint, the one a stuck new player reads, says 'a long thread off the blanket and and a heavy little weight'. Flagged in round 19 and still there.",
-          "where": "cell, hint for the fishing line (scripts/parts/cell.py line 742)",
-          "fix": "Change to 'Make it from a long thread off the blanket and a heavy little weight from the shelf.' (unvoiced). Add a doubled-word check to the validator's text lints."
-        },
-        {
-          "title": "Re-run the soft-lock proof: all six segments are stale",
-          "detail": "`--cache-status` says 0 of 6 segments proven: the forced chow, the walk-backs, the cough move and engine/tool changes all came after the last pass. The game has changed most on its main path since it was proved. Run `make.py prove` detached on a free machine (two queues, 11 GB + 3.5 GB) and commit the cache; until then the card and the dashboard should not call it proven.",
-          "gain": 0.25,
-          "effort": "L",
-          "needs_owner": false,
-          "summary": "`--cache-status` says 0 of 6 segments proven: the forced chow, the walk-backs, the cough move and engine/tool changes all came after the last pass. The game has changed most on its main path since it was proved.",
-          "where": "scripts/make.py prove; scripts/proof-cache.json",
-          "fix": "Run `make.py prove` detached on a free machine (two queues, 11 GB + 3.5 GB) and commit the cache; until then the card and the dashboard should not call it proven."
-        },
-        {
-          "title": "Keep the optional letter hint from overriding the escape hints",
-          "detail": "Hints are last-match. The row {sock_got, !letter_sent} (\"It's the last night, and you can finally write to Danny...\") sits after the dummy row {sock_got, !dummy_made} and the blade row {has hacksaw/wrapped_blade}. So whenever all three apply in the cell outside the evening (e.g. a day-4 morning after skipping the escape), ? sends the player to the optional letter instead of the dummy or blade they need, and says 'last night' in the morning. Move the letter row above the dummy and blade rows, or add !time=morning and dummy_made=true to it. Also, the right_passage Look without the map says the map has 'an X through it', while the map itself says 'NO, underlined twice'. That branch can't be reached (the map is never lost), so either delete it or make it match.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The hint button can send you after the optional letter to Danny instead of what you need for the escape, and calls the morning 'the last night'.",
-          "where": "cell hints order (script_dump.md hint rows ~3681-3699); right_passage.look without map",
-          "fix": "Reorder or gate the letter hint so the required steps win. Make the dead map-less look match the map's 'NO, underlined twice'."
-        },
-        {
-          "title": "Record the hints in a voice (owner's choice)",
-          "detail": "The hint ladder is good, but it's the one big silent, second-person block in a fully voiced game. Pick a voice (the narrator who reads the death cards fits the second person), and the ? button stops breaking the spell.",
-          "gain": 0.1,
           "effort": "M",
-          "needs_owner": true,
-          "summary": "The hints are the only big silent part of the game.",
-          "where": "All view hints and nudges",
-          "fix": "Owner decision on who reads the hints, then one voice batch."
-        }
-      ],
-      "round": 20,
-      "date": "2026-12-19"
-    },
-    {
-      "persona": "casual",
-      "score": 8.5,
-      "potential": 9.2,
-      "ready": false,
-      "verdict": "The bus in the rain and the cell door slamming set it up in ten seconds, the toilet phone is a great first laugh, and I can't miss the chow hall any more. I'd still get stuck talking to the face in the door window, the first hint has a typo, and the chip at the top is tiny.",
-      "improvements": [
-        {
-          "title": "Make Talk on the door window reach whoever is at the glass",
-          "detail": "Verified in the browser at 1280x720 with password kite_read (Day 1 morning, Shoes at the window), Talk verb. Clicks at screen x 1092, 1104, 1124 and 1132 on the window (y 240) all answer 'I fog the glass and draw a little sun in it. Morale.' Only x 1116 opens Shoes's dialogue. shoes_face (and dunleavy_face, dunleavy_waiting, kroll_day_face, kroll_face) is a hotspot 10 units wide at x 835 inside door_window (x 816, 34 wide), and door_window's single talk interaction has no condition. In the picture his face is a few pixels of skin in a slot. A first-time player sees 'a window' and talks to the window. The cell hint ('You need a pencil. Shoes comes by with breakfast; talk to him through the window.') sends him to exactly the click that fails, and the pencil gates the whole order chain. The same trap catches Talk to Dunleavy at the glass on the bribe morning. door_window's Look already branches on who is there ('Through the wired glass: Shoes, grinning...'), so Talk only needs the same branches: when shoes_face is visible, run shoes_face's talk; when dunleavy_waiting, dunleavy_face or kroll_day_face is visible, run theirs. Keep the fog-the-glass joke for an empty window. Also widen the face hotspots to the window's glass (x 816, w 34) so the cursor highlight names the person.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Talking to Shoes through the door window mostly answers with a joke about fogging the glass, because his clickable face is a 10-unit strip.",
-          "where": "cell: door_window talk interaction; shoes_face, dunleavy_waiting, dunleavy_face and kroll_day_face hotspots (scripts/parts/cell.py)",
-          "fix": "Put conditional talk interactions on door_window ahead of the fog line, one for each face that can be at the glass, each forwarding to that person's talk. Size the face hotspots to the glass. Add a route.json or tour step that talks to the window itself, not to shoes_face."
+          "needs_owner": false
         },
         {
-          "title": "Fix the 'and and' in the first hint",
-          "detail": "The first crafting hint, the one a stuck new player reads, says 'a long thread off the blanket and and a heavy little weight'. Flagged in round 19 and still there. Change to 'Make it from a long thread off the blanket and a heavy little weight from the shelf.' (unvoiced). Add a doubled-word check to the validator's text lints.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The first crafting hint, the one a stuck new player reads, says 'a long thread off the blanket and and a heavy little weight'. Flagged in round 19 and still there.",
-          "where": "cell, hint for the fishing line (scripts/parts/cell.py line 742)",
-          "fix": "Change to 'Make it from a long thread off the blanket and a heavy little weight from the shelf.' (unvoiced). Add a doubled-word check to the validator's text lints."
-        },
-        {
-          "title": "Make the next-goal chip easier to read",
-          "detail": "The top-left chip ('Day 1 · Morning · Yard day: knock to go out · Who's coughing next door?') is the best always-know-what-to-do aid in the game. It is set in 13 px at both 1280x720 and 1920x1080 (measured with getComputedStyle), so on a 1080p monitor it's the smallest text on screen. After about 15 s idle it fades to opacity 0 with the rest of the HUD, so the player who is stuck and staring, the one who needs it, sees nothing. Scale it with the picture (about 16-18 px at 1080p) and either keep the goal half visible at rest or bring it back when the ? button is hovered.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The goal line that tells you what to do next is tiny and disappears when you stop moving the mouse.",
-          "where": "Player HUD status chip (setting.status / ScenarioPlayer HUD styles), shared with the other games",
-          "fix": "Raise the chip's font size relative to the stage, and keep it at reduced opacity rather than 0 when idle, or show it while the hint button is hovered. File it with the shared player owner if it is out of this game's scope."
-        },
-        {
-          "title": "Stage the first chow's arrival instead of a paragraph of narration",
-          "detail": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'. - Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'.",
-          "where": "showers → cell → chow_hall, forced_chow() (scripts/parts/cell.py, chow.py); play shots 090, 092",
-          "fix": "- Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
-          "attach": [
-            {
-              "label": "Now: the menu over the silent line, no tray, empty stools",
-              "path": "playthrough-out/bm-r20/play/shots/090.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: Gus in the aisle, Tank across the room",
-              "path": "playthrough-out/bm-r20/play/shots/092.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Read the hints aloud, in a voice that suits second person",
-          "detail": "Every other line is voiced, so the ? button is the one place the game turns into silent help-file text ('Use the fishing line on the gap under the door.'). That is where a casual player feels the seams most. This is already the owner's open choice (narrator, or rewritten for Gus). From a player's chair, the 'Robert' death-card narrator reading them would fit best and needs no rewrites.",
-          "gain": 0.15,
-          "effort": "M",
-          "needs_owner": true,
-          "summary": "The hints are the only silent text in an otherwise fully voiced game.",
-          "where": "All 68 view hints and their nudges",
-          "fix": "The owner decides who reads them, then records them in one batch."
-        }
-      ],
-      "round": 20,
-      "date": "2026-12-19"
-    },
-    {
-      "persona": "builder",
-      "score": 8.4,
-      "potential": 9.2,
-      "ready": false,
-      "verdict": "A clean showcase of the engine's day loop, patrols, hiding, poses, portraits, passwords and voiced epilogue parts, generated from per-room parts with 0 validator errors and four accepted warnings. But the proof is stale on all six segments after the biggest main-path change since it was proved, three passwords hold different items than the route where their code is shown, and the sock stash is still a sentence instead of state.",
-      "improvements": [
-        {
-          "title": "Re-run the soft-lock proof: all six segments are stale",
-          "detail": "`--cache-status` says 0 of 6 segments proven: the forced chow, the walk-backs, the cough move and engine/tool changes all came after the last pass. The game has changed most on its main path since it was proved. Run `make.py prove` detached on a free machine (two queues, 11 GB + 3.5 GB) and commit the cache; until then the card and the dashboard should not call it proven.",
-          "gain": 0.25,
-          "effort": "L",
-          "needs_owner": false,
-          "summary": "`--cache-status` says 0 of 6 segments proven: the forced chow, the walk-backs, the cough move and engine/tool changes all came after the last pass. The game has changed most on its main path since it was proved.",
-          "where": "scripts/make.py prove; scripts/proof-cache.json",
-          "fix": "Run `make.py prove` detached on a free machine (two queues, 11 GB + 3.5 GB) and commit the cache; until then the card and the dashboard should not call it proven."
-        },
-        {
-          "title": "Derive the passwords from the route",
-          "detail": "route-check notes that plan_sent, shower_night and drop_day hold other items than the route where their codes are shown (missing kite, reply_kite, stamp_book; extra toilet_paper, toothpaste, fixed_radio, sheet_strip). A player who enters a code gets a different pocket than the one who earned it. Build each password's effects with password_from_route at the step its code is revealed; make route-check's note a warning under --strict.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "route-check notes that plan_sent, shower_night and drop_day hold other items than the route where their codes are shown (missing kite, reply_kite, stamp_book; extra toilet_paper, toothpaste, fixed_radio, sheet_strip). A player who enters a code gets a different pocket than the one who earned it.",
-          "where": "setting.passwords (scripts/parts/ passwords; advkit.adventure.password_from_route as Tilly uses)",
-          "fix": "Build each password's effects with password_from_route at the step its code is revealed; make route-check's note a warning under --strict."
-        },
-        {
-          "title": "Make the chow-hall sock stash real, not just narration",
-          "detail": "Going to chow with the drop, Gus says: \"First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back.\" (scripts/parts/cell.py line 37). But that IF only shows a message: the hacksaw blades, wrapped blade, penlight and map all stay in Items in the chow hall. Using one there gets the room's fallback, \"Not in front of the CO. It stays zipped in my jumpsuit.\", which contradicts what he just said. Nothing ever 'fishes it out' either: back in the cell the blades are simply in hand. Fix: on 'Coming.' with the drop, remove the drop items and set a flag (sock_stashed). In the chow hall, give those items nothing to answer. Then either return them silently on the walk back with one line (\"Back in D-14 I fish the sock out from behind the bowl. Still dry. Mostly.\"), or better, make it the mirror's twin: Hand on the toilet fishes the sock out, with a hint row for it. The mirror stash already teaches that move, so it costs one interaction and pays off the setup.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Gus says he hid the blades behind the toilet before chow, but they're still in his pockets in the chow hall, and the game says they're 'zipped in my jumpsuit'.",
-          "where": "cell_door 'Coming.' choice (scripts/parts/cell.py ~l.37); chow_hall view use_item fallbacks; toilet.hand",
-          "fix": "Remove the drop items when he stashes them and set a flag. Give them back with Hand on the toilet (like the mirror), or on return with one unvoiced line. Add a cell hint row for the stashed sock."
-        },
-        {
-          "title": "Fix the stale lint acceptance and use {Item} in the people's item answers",
-          "detail": "parts/sound.py line 198 accepts item-coverage 10 because 'the engine lower-cases item names (letter to danny)'. Engine commit 18a8de3 changed that: possessives and all-caps words keep their case, and {Item} gives the name exactly as written. The reason is now false. Each person still has exactly one catch-all for all 33 items (tank: 'Tank chews, swallows, and lets it go by without comment.'; chess_set; left_wall), so the second try repeats word for word. Give the people two or three unvoiced lines that name the item with {Item}. Draft for Ruiz: 'Ruiz looks at the {Item} like it owes him money. \"Not music, D-14.\"' For Tank: '\"Keep your {Item}. I'm eating.\"' Use name_in_line on 'Letter to Danny' so it reads 'the letter to Danny' mid-sentence. Then drop the acceptance, or rewrite its reason to the real one.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "People answer every wrong item with the same single sentence, and the reason the check excuses this is out of date.",
-          "where": "scripts/parts/sound.py PEOPLE_FALLBACKS and metadata.lint.accept['item-coverage']; items.py (danny_letter name_in_line)",
-          "fix": "Add {Item} lines to each person's use_item pool, set name_in_line where a proper noun sits in an item name, and remove or correct the stale acceptance."
-        },
-        {
-          "title": "Make the parts real modules, and move setting code out of sound.py",
-          "detail": "The split into scripts/parts/ is a chain of `from .<previous> import *` across 11 files (2,659 lines). Every part sees every global from the parts before it, and build_scenario.py imports only the last one (`from parts.sound import ...`). A builder can't lift yard.py into a new game, can't run one room on its own, and can't tell where a name comes from. sound.py also holds things that have nothing to do with sound: setting.pixel_art, exit_hints, item_tab_pulse, speakers and portraits, talk_facing, voice attach, the lint acceptances and the card's counts. FEATURES.md then has to send readers to 'parts/sound.py (setting.pixel_art)'. Give each room part a `build(ctx)` function, or at least explicit imports from _kit and shared. Split sound.py into sound.py (beds, music, cues), presentation.py (pixel_art, speakers, talk_facing, HUD) and finish.py (voices, chain_all, lint accept, card counts). If byte-identical output survives the move, it is a pure refactor (make.py check proves no drift).",
-          "gain": 0.15,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The generator is split into files, but they are one long chain of star imports with setting code filed under 'sound', so it is hard to learn from or reuse.",
-          "where": "scenarios/blackmarsh/scripts/parts/*.py, build_scenario.py, FEATURES.md 'Built by' column",
-          "fix": "Use explicit imports or per-part build functions, and split sound.py by topic. Keep the output byte-identical and update the FEATURES.md and scripts/README.md rows that name sound.py."
-        },
-        {
-          "title": "Voice the last silent route line and the catch-alls (owner)",
-          "detail": "--showcase lists 206 of 207 route lines voiced. The silent one is the new 'First the sock goes behind the bowl...' line. It also lists 0 of 47 catch-alls voiced. Both are by-eye rows today. Once the sock line's final words are settled (see the sock fix above), record it with Gus's other lines. Record the general and room catch-alls (setting.fallbacks / view fallbacks as {text, voice}) in the next batch. Then set metadata.lint.route_voiced: true so the row becomes a hard pass.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "On the winning route one line goes silent, and every 'that doesn't work' reply is unvoiced.",
-          "where": "parts/cell.py sock line; setting.fallbacks and views' fallbacks",
-          "fix": "Add these lines to the next voice batch in Gus's voice, then turn on route_voiced.",
-          "prompt": "ElevenLabs, Eleven v4, voice 'Jerry B.' (Gus), one take each, low and dry, a tired lifer talking to himself: \"[quiet, practical] First the sock goes behind the bowl, blades and all. [beat] That arch out there sings at steel. [dry] I'll fish it out when I'm back.\"",
-          "prompt_label": "Prompt (ElevenLabs)",
-          "attach": [],
-          "result": "Save the take into scripts/voice_cues.json's next batch and install it with scripts/install_voice.py, then rebuild with make.py scenario check."
-        }
-      ],
-      "round": 20,
-      "date": "2026-12-19"
-    },
-    {
-      "persona": "art_sound",
-      "score": 8.1,
-      "potential": 9.1,
-      "ready": false,
-      "verdict": "One consistent 480x270 look across the cell, yard, showers, chow hall and chase, people lit and sized for their rooms, stand spots and the open-gate floor fixed, and the new intro rhymes the bus at night with the dawn outfall. The climax still shows Gus shredded behind the gate as it opens, the padlock stays shut after it 'swings open', the marsh is off-grid with dither bands, and the score is chiptune stand-ins.",
-      "improvements": [
-        {
-          "title": "Keep Gus out of the gate's swing when the padlock gives",
-          "detail": "At the climax Gus saws the padlock standing where the open gate leaf is drawn, so the leaf appears over him and he reads as shredded behind the bars while he says 'Sleep tight yourself, Sergeant.' Either give left_gate's saw interaction a stand spot left of the leaf's swing (the spot the tour's chase-gate-open shows him on), or step him there in a traverse before gate_open shows. Add a tour stop on the moment the gate opens with him at the saw spot, and a stand-spot lint case: a sprite shown by the interaction that covers the spot he stands on.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "At the climax Gus saws the padlock standing where the open gate leaf is drawn, so the leaf appears over him and he reads as shredded behind the bars while he says 'Sleep tight yourself, Sergeant.'",
-          "where": "chase, left_gate use_item[wrapped_blade] (scripts/parts/chase.py); gate_open sprite; play shot 161",
-          "fix": "Either give left_gate's saw interaction a stand spot left of the leaf's swing (the spot the tour's chase-gate-open shows him on), or step him there in a traverse before gate_open shows. Add a tour stop on the moment the gate opens with him at the saw spot, and a stand-spot lint case: a sprite shown by the interaction that covers the spot he stands on.",
-          "attach": [
-            {
-              "label": "Now: the climax, Gus behind the opening gate",
-              "path": "playthrough-out/bm-r20/play/shots/161.png",
-              "role": "now"
-            },
-            {
-              "label": "Where he should stand",
-              "path": "playthrough-out/bm-r20/tour/chase-gate-open.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Take the padlock off the hasp when it 'swings open'",
-          "detail": "The line says 'the shackle parts with a clank. The lock swings open on its hasp', but the closed padlock stays drawn on the gate under 'Sleep tight yourself, Sergeant.' and in the open-gate state. Hide the padlock layer (or swap to an open-shackle frame cut from the same sprite in code) in the same beat as padlock_snap plays; check with the words-picture lint by giving the padlock its own object with visible_when on the cut flag.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The line says 'the shackle parts with a clank. The lock swings open on its hasp', but the closed padlock stays drawn on the gate under 'Sleep tight yourself, Sergeant.' and in the open-gate state.",
-          "where": "chase, left_gate / gate_open (scripts/parts/chase.py, build_props.py)",
-          "fix": "Hide the padlock layer (or swap to an open-shackle frame cut from the same sprite in code) in the same beat as padlock_snap plays; check with the words-picture lint by giving the padlock its own object with visible_when on the cut flag.",
-          "attach": [
-            {
-              "label": "Now: padlock still shut after the cut",
-              "path": "playthrough-out/bm-r20/tour/chase-padlock-sleep-tight.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Replace the chiptune stand-ins with one recorded main theme",
-          "detail": "Every room loops a 48-62 s script-made chiptune (audio/music_*.mp3, tools/chiptune.py), and the cell, where most of the game is spent, loops 48 s for half an hour or more. A hostile listener will spot it first. The theme would do most in the cell by day and in the chow hall. Keep the silences round 17 chose (Kroll's 2 a.m. round, the dark pipe), and in the showers the bed and drips could carry the room alone. One recorded piece can be cut into a day version (cell, yard, chow) and a quieter night version, with the dawn cue for the marsh as a second ask (already filed).",
+          "title": "Owner ask (after the Dec 30 reset): voice the silent route lines, then the catch-alls",
+          "summary": "8 of 216 lines on the winning route are silent, and they are the first chow's key lines: the step-down slip, Dunleavy's \"That's not a question, first night\", the hall, and Tank's three lines about Ruiz and the guards on his books, the setup for the whole bribe route. None of the 53 catch-all lines is voiced, so most wrong clicks fall silent in a 91%-voiced game. Two voiced death cards repeat a word three times and five voiced lines say 'maths', 'aluminium', 'jewellery' in an American mouth.",
+          "where": "audio/voice/, scripts/voice_cues.json, scripts/install_voice.py; route lines at route steps 72, 90, 92",
+          "fix": "After the ElevenLabs reset (no credits until Dec 30), with the owner's go on the credits: record the 8 route lines first (about 1,100 characters, roughly 500 credits at 0.45 a character) in the cast voices (Gus: Jerry B.; Tank: Coby; Dunleavy: Rory - New England Male), then the 53 catch-alls in Gus's voice, then re-record the five locale lines in American words and the two death cards with the repeat reworded (David). One take per voice, cut at the word timings; install with scripts/install_voice.py (attached by exact text).",
+          "detail": "8 of 216 lines on the winning route are silent, and they are the first chow's key lines: the step-down slip, Dunleavy's \"That's not a question, first night\", the hall, and Tank's three lines about Ruiz and the guards on his books, the setup for the whole bribe route. None of the 53 catch-all lines is voiced, so most wrong clicks fall silent in a 91%-voiced game. Two voiced death cards repeat a word three times and five voiced lines say 'maths', 'aluminium', 'jewellery' in an American mouth. After the ElevenLabs reset (no credits until Dec 30), with the owner's go on the credits: record the 8 route lines first (about 1,100 characters, roughly 500 credits at 0.45 a character) in the cast voices (Gus: Jerry B.; Tank: Coby; Dunleavy: Rory - New England Male), then the 53 catch-alls in Gus's voice, then re-record the five locale lines in American words and the two death cards with the repeat reworded (David). One take per voice, cut at the word timings; install with scripts/install_voice.py (attached by exact text).",
           "gain": 0.25,
           "effort": "M",
           "needs_owner": true,
-          "summary": "The music is a script-made stand-in that loops every minute.",
-          "where": "audio/music_cell.mp3 (default), music_yard, music_chow; setting.music",
-          "fix": "The owner records or generates one theme. The agent masters it to -22 LUFS as a seamless loop and installs it as music_cell, with a night variant at -26.",
-          "prompt": "Instrumental loop for an early-1990s point-and-click prison-break adventure, heard in a concrete solitary cell for long stretches. Mood: patient, wry, a little hopeful under the grimness: an old man playing chess with a younger one through a wall. Instruments: muted upright bass walking slowly, brushed snare, a dusty electric piano or vibraphone carrying a simple 8-bar melody, a distant harmonica answer every other phrase, a soft room reverb. No vocals, no big drums, nothing heroic. Tempo about 76 BPM, minor key brightening to major on the last 4 bars. Length about 2:30. It must loop seamlessly: end on the same chord and groove it starts on, with no fade-out and no intro hit.",
+          "prompt": "Eleven v4, one take per voice, lines in this order, each on its own line. Gus Mulvaney (voice Jerry B., UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Lines: 1) \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" 2) \"The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.\" 3) \"Plenty of empty stools. Only one where nobody's watching the new guy: across from the biggest man I've ever seen eat.\" 4) \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\" Tank (voice Coby, xknhZSGZGq6U6jduHeE7): huge, slow, mouth half full of cornbread, friendly only because you have manners. Lines: 5) \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" 6) \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" 7) \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\" Officer Dunleavy (voice Rory - New England Male, XHRRg1odihmrQ3xbCGa4): tired, flat, through a steel door. Line: 8) \"That's not a question, first night. Hands through the slot.\"",
+          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
+          "attach": [
+            {
+              "label": "Now: the first chow, where Tank's silent lines play",
+              "path": "../../playthrough-out/blackmarsh-r21/play/shots/094.png",
+              "role": "now"
+            },
+            {
+              "label": "Now: the cell evening the slip arrives (silent narration)",
+              "path": "../../playthrough-out/blackmarsh-r21/play/shots/090.png",
+              "role": "now"
+            }
+          ],
+          "result": "Drop the takes into this chat (or audio/voice/source/); the agent cuts them at the word timings, installs them with scripts/install_voice.py and re-runs the voice report."
+        },
+        {
+          "title": "Cut the opening to 30 s and push in on the bus",
+          "summary": "The opening runs 34.2 s by the validator (36.6 s filmed), over the 20-30 s bar; its first scene holds one static marsh shot for about 22 s while three captions pass, and the bus, the inciting thing, is a sliver about 20 pixels long at mid-frame.",
+          "where": "scripts/parts/intro.py (setting.intro_scenes); metadata.lint.opening_legacy",
+          "fix": "Keep the five recorded narrator lines (David's takes) and cut the holds and gaps between them: scene 1 to about 14 s, the door to about 6 s, the cell to about 8 s. Give scene 1 a slow push toward the causeway (the scene's camera from wide to about 1.6x on the bus) so the bus grows into the frame as the searchlight finds it. Re-film with tools/playthrough/intro.cjs, then drop metadata.lint.opening_legacy so the showcase row passes on its own.",
+          "detail": "The opening runs 34.2 s by the validator (36.6 s filmed), over the 20-30 s bar; its first scene holds one static marsh shot for about 22 s while three captions pass, and the bus, the inciting thing, is a sliver about 20 pixels long at mid-frame. Keep the five recorded narrator lines (David's takes) and cut the holds and gaps between them: scene 1 to about 14 s, the door to about 6 s, the cell to about 8 s. Give scene 1 a slow push toward the causeway (the scene's camera from wide to about 1.6x on the bus) so the bus grows into the frame as the searchlight finds it. Re-film with tools/playthrough/intro.cjs, then drop metadata.lint.opening_legacy so the showcase row passes on its own.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Owner ask: a recorded main theme and a dawn cue",
+          "summary": "Every room plays a tools/chiptune.py stand-in (music_cell, music_night, music_escape, music_dawn: -22 to -26 LUFS loops); the dawn exit into the marsh, the game's one big release, lands on a placeholder.",
+          "where": "audio/music_cell.mp3 (default), audio/music_dawn.mp3 (the marsh), audio/music_escape.mp3 (the chase)",
+          "fix": "Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced.",
+          "detail": "Every room plays a tools/chiptune.py stand-in (music_cell, music_night, music_escape, music_dawn: -22 to -26 LUFS loops); the dawn exit into the marsh, the game's one big release, lands on a placeholder. Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": true,
+          "prompt": "Main theme, about 60 s, seamless loop: a 1990 adventure game's prison theme, played on a small real band: muted upright bass walking slowly, brushed snare, a lonely harmonica or tenor sax carrying a four-bar blues melody that never resolves, a low piano chord on each bar. Tempo about 72 BPM, minor blues, tired but not hopeless; leave space for dialogue (no busy high parts). Dawn cue, about 45 s, plays once then fades: the same melody, now on solo saxophone over a slow swell of strings and a warm organ, rising to a major chord as the sun comes up over a marsh; birds welcome; ends on a long held note.",
           "prompt_label": "Prompt (music)",
           "attach": [
             {
-              "label": "The cell it plays in",
-              "path": "backgrounds/cell_day.webp",
-              "role": "attach"
+              "label": "Where the theme plays: the cell by day",
+              "path": "../../playthrough-out/blackmarsh-r21/tour/cell-evening.png",
+              "role": "now"
             },
             {
-              "label": "The current stand-in, for its length and mood",
-              "path": "audio/music_cell.mp3",
-              "role": "reference"
+              "label": "Where the dawn cue lands: the marsh",
+              "path": "../../playthrough-out/blackmarsh-r21/tour/win-marsh.png",
+              "role": "now"
             }
           ],
-          "result": "Send the file. The agent trims it to a sample-exact loop, masters it to -22 LUFS (advkit.audio.master), installs it as audio/music_cell.mp3 with a quieter night cut as music_night.mp3, and checks it with audio.py --check."
+          "result": "Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md."
         },
         {
-          "title": "Repaint the marsh on the rooms' pixel grid (known ask)",
-          "detail": "The win screen (tour/win-marsh.png, play shot 165) is the only picture that fails check-pixel-art.py: 62.7% flat 4x4 blocks. Its cells are visibly coarser than Gus's, so the hero looks pasted onto a different game at the payoff. The waterline across Gus's thighs is a ragged grey-speckled cut, and the tower has a reflection while Gus has none.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": true,
-          "summary": "The last picture is drawn with bigger pixels than the rest of the game, so Gus looks pasted onto it.",
-          "where": "backgrounds/ending_marsh.webp (and the card pictures made from it)",
-          "fix": "The owner repaints the marsh at the rooms' pixel size from the current composition. The agent re-keys Gus's waterline and adds a darkened, broken reflection under him to match the tower's.",
-          "prompt": "Redraw this dawn marsh scene as real 1990 VGA pixel art at exactly the same pixel size as the prison yard picture attached second: the same small square cells, flat colours with 2-3 shade dithering, black outlines, no smoothing, no gradients, no anti-aliasing. Keep the composition: a rusted outfall pipe on the left pouring into the water among cattails and reeds, a flat still marsh to the horizon, the prison wall and a watchtower with a pale searchlight beam on the right far shore reflected in the water, a peach-to-grey dawn sky. Leave the open water right of centre empty where the man will stand. No people, no living creatures, no drone, no text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini)",
-          "attach": [
-            {
-              "label": "The marsh as it is (composition)",
-              "path": "backgrounds/raw/ending_marsh_raw.webp",
-              "role": "attach"
-            },
-            {
-              "label": "The yard, for the pixel size to match",
-              "path": "backgrounds/yard.webp",
-              "role": "attach"
-            }
-          ],
-          "result": "Save it as backgrounds/raw/ending_marsh_raw.webp. The agent runs build_backgrounds.py and build_marsh.py, then check-pixel-art.py must pass."
-        },
-        {
-          "title": "Give Tank a portrait (known ask)",
-          "detail": "In the chow hall every speaker but Tank gets a framed face beside their words (Ruiz, Shoes, Dunleavy). Tank's lines show only a name tag over a text box (play shot 130: 'Tank' over \"Your neighbor. The old man…\"), which reads as unfinished next to the rest of the cast.",
-          "gain": 0.08,
+          "title": "Keep what feels hand-made",
+          "summary": "For the fixes: the toilet-pipe phone, the Psalms count, 'Sleep tight, Mulvaney' paid off under the valve's roar, the letter to Danny stamped NO SUCH INMATE, and the second-person death cards with their punchlines are what a skeptic admits are authored.",
+          "where": "script (scripts/parts/), the end cards",
+          "fix": "Change none of these lines; stage around them.",
+          "detail": "For the fixes: the toilet-pipe phone, the Psalms count, 'Sleep tight, Mulvaney' paid off under the valve's roar, the letter to Danny stamped NO SUCH INMATE, and the second-person death cards with their punchlines are what a skeptic admits are authored. Change none of these lines; stage around them.",
+          "gain": 0.0,
           "effort": "S",
-          "needs_owner": true,
-          "summary": "Tank is the only speaking character without a portrait.",
-          "where": "setting.speakers (no Tank entry); portraits/",
-          "fix": "The owner makes the portrait in the style of the others. The agent adds it to setting.speakers.",
-          "prompt": "A head-and-shoulders portrait of a huge bald prison inmate with a thick dark-brown beard, heavy brow, small hard eyes and a slightly broken nose, orange prison jumpsuit collar, looking straight at us, unimpressed. Real 1990 VGA pixel art matching the attached portraits exactly: the same framing, pixel size, black outlines, flat shading with 2-3 shade dithering, and the same dark green plank background. Square image. No text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini)",
-          "attach": [
-            {
-              "label": "Tank as he looks in the game",
-              "path": "sprites/chow_tank.png",
-              "role": "attach"
-            },
-            {
-              "label": "Ruiz's portrait (style)",
-              "path": "portraits/ruiz.png",
-              "role": "attach"
-            },
-            {
-              "label": "Dunleavy's portrait (style)",
-              "path": "portraits/dunleavy.png",
-              "role": "attach"
-            }
-          ],
-          "result": "Save it as portraits/tank_raw.png. The agent reads it on its pixel grid (build_people.py), saves portraits/tank.png and adds Tank to setting.speakers."
-        },
-        {
-          "title": "Take the lamp pool off the night floor under the dead bulb",
-          "detail": "cell_night (tour/cell-night.png, cell-night-dummy.png, every night play shot). The game says 'The bulb dies with a tick', but backgrounds/cell_night.webp still has the day lamp's dithered ellipse on the floor: a lighter oval with a checkerboard ring, centred under the dark fixture, about 35-70% across and 77-95% down. Ambient light #2 at (0.48, 0.80, radius 0.30) brightens the same spot, so the oval reads as a spotlight with no source while the only real light is the floodlight stripe and the glow under the door. Agent part: remove or move ambient light #2 (scripts/parts: the cell_night ambient_lighting) and make a magenta mask of the oval. The owner part is the masked repaint below. Don't flatten the oval in code; this is a re-prompt (User Preferences).",
-          "gain": 0.12,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "At night, with the bulb out, there is still a round pool of lamp light on the cell floor.",
-          "where": "backgrounds/cell_night.webp (floor oval under the ceiling fixture); cell_night ambient_lighting light #2",
-          "fix": "The agent drops the ambient light and makes the mask. The owner repaints only the masked oval, and the agent merges it with advkit.edits.merge.",
-          "prompt": "Edit this pixel-art prison cell at night. Repaint ONLY the magenta area of the mask (the oval on the floor in the middle of the cell). The ceiling bulb is OFF: there must be no pool of lamp light and no lighter oval or dithered ring on the floor. Paint plain night concrete floor there, the same deep blue as the floor outside the oval, with the same flat VGA pixel cells, 2-3 shade dithering, the same pixel size and the same black outlines as the rest of the picture. Keep the pale floodlight stripe from the slit window exactly where it is, and keep everything outside the magenta area pixel-for-pixel identical. No people, no living creatures, no text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
-          "attach": [
-            {
-              "label": "The night cell as it is",
-              "path": "backgrounds/cell_night.webp",
-              "role": "attach"
-            },
-            {
-              "label": "The raw night cell (its own pixel grid)",
-              "path": "backgrounds/raw/cell_night_raw.webp",
-              "role": "attach"
-            },
-            {
-              "label": "Mask of the floor oval (the agent makes it first)",
-              "path": "backgrounds/edits/cell_night_pool_mask.png",
-              "role": "attach"
-            }
-          ],
-          "result": "Save it as backgrounds/edits/cell_night_nopool_edit.webp. The agent merges only the masked area with advkit.edits.merge, re-runs check-pixel-art.py and re-shoots the night tour stops."
-        },
-        {
-          "title": "Re-record the twelve death cards in the platform narrator's voice",
-          "detail": "The owner's Dec 18 rule: one narrator, Older Joe, reads every game's death cards. Blackmarsh's twelve are still 'Robert - Measured Thriller Narrator'. The text is ready and unchanged. Record the Blackmarsh rows of the narrator batch when credits reset; the agent installs them with tools/advkit/voice.py and checks loudness.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "The owner's Dec 18 rule: one narrator, Older Joe, reads every game's death cards. Blackmarsh's twelve are still 'Robert - Measured Thriller Narrator'. The text is ready and unchanged.",
-          "where": "docs/voice/narrator_batch.json (Blackmarsh rows); audio/voice/ death clips",
-          "fix": "Record the Blackmarsh rows of the narrator batch when credits reset; the agent installs them with tools/advkit/voice.py and checks loudness.",
-          "prompt": "ElevenLabs, Eleven v4, library voice 'Older Joe' (qxePw1S1QmBgjlU3GIy5), one take per card, a dry, unhurried old narrator with a straight face, as in docs/voice/narrator_batch.json: read each Blackmarsh death card in that file exactly as written, in its order, with the cue given beside it.",
-          "prompt_label": "Prompt (ElevenLabs)",
-          "result": "Drop the takes into the chat; the agent cuts and installs them (voice.py) and re-runs audio.py --check."
+          "needs_owner": false
         }
-      ],
-      "round": 20,
-      "date": "2026-12-19"
+      ]
     },
     {
-      "persona": "agent",
-      "score": 8.0,
-      "potential": 9.0,
+      "persona": "player",
+      "score": 8.7,
+      "potential": 9.1,
       "ready": false,
-      "verdict": "The generator is clean (one file per room, no post-passes, advkit helpers), and the forced-chow work came with a path checker (chow_paths.py). A fresh agent would still repeat this round's misses because nothing catches them: a sprite shown over the spot the hero stands on, a line that contradicts the room's painted counts, doubled words, a dialogue opened over an unfinished line, and passwords that drift from the route.",
+      "verdict": "Fair and warned (the knock, the bunk and the hints always point at the next real step, the forced chow can't be missed, Tank's first-try death was set up on the walk over), and every round-20 hole is closed: the door window, the valve wheel and the gauge answer. Holding it under 9: the day loop asks for a lot of bunk-sleeping between beats, wrong items mostly get a silent generic line, and the proof that it can't lock is stale on every segment (lens: Adventure Veteran).",
       "improvements": [
         {
-          "title": "A stand-spot lint for sprites an interaction shows over the hero",
-          "detail": "The stand-spot lint checks sprites present before a click, not one the click itself shows (gate_open over his saw spot). Also test each show_object/visible_when sprite an interaction reveals against where that interaction leaves him; same threshold as today.",
+          "title": "Re-run the soft-lock proof: all six segments are stale",
+          "summary": "make.py check --strict prints 0 of 6 proof segments proven: every segment is STALE (logic, engine and tool changed since its last pass), after the forced chow, Tank's first-try death, the climax restaging and the passwords from the route.",
+          "where": "scripts/make.py prove; scripts/proof-cache.json (make.py check prints the status)",
+          "fix": "Run `python3 scripts/make.py prove` detached (nohup; two queues, about 3.5 hours with two at a time). It re-proves only the stale segments and records each one in the cache as it passes. Report each segment's states and soft-locked count in design.md and docs/HISTORY.md, and drop the stale-proof line from the card.",
+          "detail": "make.py check --strict prints 0 of 6 proof segments proven: every segment is STALE (logic, engine and tool changed since its last pass), after the forced chow, Tank's first-try death, the climax restaging and the passwords from the route. Run `python3 scripts/make.py prove` detached (nohup; two queues, about 3.5 hours with two at a time). It re-proves only the stale segments and records each one in the cache as it passes. Report each segment's states and soft-locked count in design.md and docs/HISTORY.md, and drop the stale-proof line from the card.",
           "gain": 0.15,
           "effort": "M",
-          "needs_owner": false,
-          "summary": "The stand-spot lint checks sprites present before a click, not one the click itself shows (gate_open over his saw spot).",
-          "where": "tools/lint/stand-spot (validate-adventure.mjs)",
-          "fix": "Also test each show_object/visible_when sprite an interaction reveals against where that interaction leaves him; same threshold as today."
+          "needs_owner": false
         },
         {
-          "title": "A doubled-word and dialogue-over-line check",
-          "detail": "'and and' survived two rounds; the chow menu opens over a silent line still being read. Add a doubled-word lint to the text pass; have play.cjs fail a shot where a dialogue menu is up while a subtitle line is still showing.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "'and and' survived two rounds; the chow menu opens over a silent line still being read.",
-          "where": "tools/validate-adventure.mjs text lints; tools/playthrough/play.cjs overlaps()",
-          "fix": "Add a doubled-word lint to the text pass; have play.cjs fail a shot where a dialogue menu is up while a subtitle line is still showing."
-        },
-        {
-          "title": "Derive the passwords from the route, as Tilly does",
-          "detail": "scripts/passwords.py lists each milestone's points by hand (_MET, _KITE, _PLAN ...). Getting them wrong was a round 17 fix, so this is a known first-try mistake. `node tools/playthrough/route-check.mjs blackmarsh` still notes that plan_sent, shower_night and drop_day hold other items than the route where their code is shown: missing kite/reply_kite, extra toilet_paper/toothpaste/fixed_radio/sheet_strip. advkit.scenario.password_from_route (used by Tilly's build_scenario.py:1090) replays the route through the engine and can't drift. Use it, or at least take the points from it and keep the route-neutral dev_skip state. Make route-check's item note a warning that `make.py check --strict` counts. Also fix the passwords.py docstring: 'build_scenario.py's order' is now parts/setting.py.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Typing a code can hand you items you never had at that point (toothpaste, the fixed radio) and take away ones you did (the kites).",
-          "where": "scenarios/blackmarsh/scripts/passwords.py; tools/playthrough/route-check.mjs; make.py check",
-          "fix": "Build the points (and, where it's route-neutral, the items) from the route with password_from_route, and make a route mismatch fail --strict."
-        },
-        {
-          "title": "Write round 17's lessons into the agent guide, each with its check",
-          "detail": "CLAUDE.md says every mistake goes into .claude/skills/scenario-builder/SKILL.md. A grep finds none of round 17's lessons there: no 'lower-cased name in a catch-all' (name_in_line), no 'a keyed patch must not show a box under a torch or light filter', no 'time words (Day one, tonight) in a fallback of a day-loop game', no 'a line that says an item is left or hidden must move it' (the detector). Add them under 'Writing the Words' and 'Build Scripts: Let Code Line Up the Art', each naming its lint. Two new lints are cheap: (a) `words-state` in tools/lint: a message containing 'leave|behind|hide|stash|hand over|give' plus an item's name, with no remove_item/transform_item in the same interaction; (b) `time-words`: a fallbacks pool string with day/time words in a scenario with a DayLoop counter.",
+          "title": "Owner ask (after the Dec 30 reset): voice the silent route lines, then the catch-alls",
+          "summary": "8 of 216 lines on the winning route are silent, and they are the first chow's key lines: the step-down slip, Dunleavy's \"That's not a question, first night\", the hall, and Tank's three lines about Ruiz and the guards on his books, the setup for the whole bribe route. None of the 53 catch-all lines is voiced, so most wrong clicks fall silent in a 91%-voiced game. Two voiced death cards repeat a word three times and five voiced lines say 'maths', 'aluminium', 'jewellery' in an American mouth.",
+          "where": "audio/voice/, scripts/voice_cues.json, scripts/install_voice.py; route lines at route steps 72, 90, 92",
+          "fix": "After the ElevenLabs reset (no credits until Dec 30), with the owner's go on the credits: record the 8 route lines first (about 1,100 characters, roughly 500 credits at 0.45 a character) in the cast voices (Gus: Jerry B.; Tank: Coby; Dunleavy: Rory - New England Male), then the 53 catch-alls in Gus's voice, then re-record the five locale lines in American words and the two death cards with the repeat reworded (David). One take per voice, cut at the word timings; install with scripts/install_voice.py (attached by exact text).",
+          "detail": "8 of 216 lines on the winning route are silent, and they are the first chow's key lines: the step-down slip, Dunleavy's \"That's not a question, first night\", the hall, and Tank's three lines about Ruiz and the guards on his books, the setup for the whole bribe route. None of the 53 catch-all lines is voiced, so most wrong clicks fall silent in a 91%-voiced game. Two voiced death cards repeat a word three times and five voiced lines say 'maths', 'aluminium', 'jewellery' in an American mouth. After the ElevenLabs reset (no credits until Dec 30), with the owner's go on the credits: record the 8 route lines first (about 1,100 characters, roughly 500 credits at 0.45 a character) in the cast voices (Gus: Jerry B.; Tank: Coby; Dunleavy: Rory - New England Male), then the 53 catch-alls in Gus's voice, then re-record the five locale lines in American words and the two death cards with the repeat reworded (David). One take per voice, cut at the word timings; install with scripts/install_voice.py (attached by exact text).",
           "gain": 0.15,
           "effort": "M",
-          "needs_owner": false,
-          "summary": "The next game built from these docs will repeat this round's mistakes, because none of them were written down or checked.",
-          "where": ".claude/skills/scenario-builder/SKILL.md (Writing the Words; Build Scripts); tools/lint/ (new words-state.mjs, time-words.mjs) + tools/test/lint.test.mjs",
-          "fix": "Add one short paragraph per round 17 fix, naming its check, and add the two lints with tests."
-        },
-        {
-          "title": "Use name_in_line and put {item} back; retire the stale item-coverage accept",
-          "detail": "parts/sound.py metadata.lint.accept['item-coverage'] (count 10) says 'the engine lower-cases item names (\"letter to danny\"), so the lint ... reads them as the generic fallback'. The engine now has `name_in_line` (SCENARIO_SCHEMA items and objects, ScenarioEngine.inLine), but Blackmarsh uses it 0 times. 28 item names have a capital after the first word. Set name_in_line on the ones with proper nouns or odd plurals: danny_letter 'the letter to Danny', reply_kite \"Preacher's answer\", stamp_book 'the book of stamps', hacksaw_blade 'the hacksaw blades'. Then put {item} back into the people's use_item pools (unvoiced ones only), e.g. Tank: '\"Put the {item} away before I eat it too.\"'. Drop the accept. --showcase shows item coverage at 105 of 1861 pairs (6%) and chess_set and left_wall at 0%; the people's 'answers' are invisible to the lint today.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "People answer whatever you show them with a generic line that never names the thing in your hand.",
-          "where": "scripts/parts/items.py (name_in_line), scripts/parts/art.py answers_as pools, scripts/parts/sound.py metadata.lint.accept",
-          "fix": "Add name_in_line on the items that need it, restore {item} in the unvoiced person pools, and delete the item-coverage accept so --strict guards it again."
-        },
-        {
-          "title": "Write this round's lessons into the First-Try Checklist",
-          "detail": "The forced-event lesson (a story beat the player can sleep past), and this round's (a revealed sprite over the stand spot, a narrated arrival that contradicts the picture) are not in the agent guide yet. One line each, with the check that keeps it (chow_paths.py's pattern as an advkit helper for 'forced beats').",
-          "gain": 0.08,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The forced-event lesson (a story beat the player can sleep past), and this round's (a revealed sprite over the stand spot, a narrated arrival that contradicts the picture) are not in the agent guide yet.",
-          "where": ".claude/skills/adventure-builder/SKILL.md, First-Try Checklist",
-          "fix": "One line each, with the check that keeps it (chow_paths.py's pattern as an advkit helper for 'forced beats')."
-        }
-      ],
-      "round": 20,
-      "date": "2026-12-19"
-    },
-    {
-      "persona": "skeptic",
-      "score": 7.8,
-      "potential": 8.9,
-      "ready": false,
-      "verdict": "There is a real author here: Abel's name, the bread king, 'Same sentence, son. Just a different judge.', a death card that tells you to get a man who can flush on command. But the new chow scene hands me screenshots: 'exactly one free seat' in a hall of empty stools, 'Tray in hand' with no tray, a cornbread question shouted across the room, and at the climax the hero dissolving behind the gate while a padlock that 'swung open' hangs shut. Still a typo in the first hint.",
-      "improvements": [
-        {
-          "title": "Stage the first chow's arrival instead of a paragraph of narration",
-          "detail": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'. - Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'.",
-          "where": "showers → cell → chow_hall, forced_chow() (scripts/parts/cell.py, chow.py); play shots 090, 092",
-          "fix": "- Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
+          "needs_owner": true,
+          "prompt": "Eleven v4, one take per voice, lines in this order, each on its own line. Gus Mulvaney (voice Jerry B., UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Lines: 1) \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" 2) \"The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.\" 3) \"Plenty of empty stools. Only one where nobody's watching the new guy: across from the biggest man I've ever seen eat.\" 4) \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\" Tank (voice Coby, xknhZSGZGq6U6jduHeE7): huge, slow, mouth half full of cornbread, friendly only because you have manners. Lines: 5) \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" 6) \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" 7) \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\" Officer Dunleavy (voice Rory - New England Male, XHRRg1odihmrQ3xbCGa4): tired, flat, through a steel door. Line: 8) \"That's not a question, first night. Hands through the slot.\"",
+          "prompt_label": "Prompt (ElevenLabs, Eleven v4)",
           "attach": [
             {
-              "label": "Now: the menu over the silent line, no tray, empty stools",
-              "path": "playthrough-out/bm-r20/play/shots/090.png",
+              "label": "Now: the first chow, where Tank's silent lines play",
+              "path": "../../playthrough-out/blackmarsh-r21/play/shots/094.png",
               "role": "now"
             },
             {
-              "label": "Now: Gus in the aisle, Tank across the room",
-              "path": "playthrough-out/bm-r20/play/shots/092.png",
+              "label": "Now: the cell evening the slip arrives (silent narration)",
+              "path": "../../playthrough-out/blackmarsh-r21/play/shots/090.png",
               "role": "now"
             }
-          ]
+          ],
+          "result": "Drop the takes into this chat (or audio/voice/source/); the agent cuts them at the word timings, installs them with scripts/install_voice.py and re-runs the voice report."
         },
         {
-          "title": "Keep Gus out of the gate's swing when the padlock gives",
-          "detail": "At the climax Gus saws the padlock standing where the open gate leaf is drawn, so the leaf appears over him and he reads as shredded behind the bars while he says 'Sleep tight yourself, Sergeant.' Either give left_gate's saw interaction a stand spot left of the leaf's swing (the spot the tour's chase-gate-open shows him on), or step him there in a traverse before gate_open shows. Add a tour stop on the moment the gate opens with him at the saw spot, and a stand-spot lint case: a sprite shown by the interaction that covers the spot he stands on.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "At the climax Gus saws the padlock standing where the open gate leaf is drawn, so the leaf appears over him and he reads as shredded behind the bars while he says 'Sleep tight yourself, Sergeant.'",
-          "where": "chase, left_gate use_item[wrapped_blade] (scripts/parts/chase.py); gate_open sprite; play shot 161",
-          "fix": "Either give left_gate's saw interaction a stand spot left of the leaf's swing (the spot the tour's chase-gate-open shows him on), or step him there in a traverse before gate_open shows. Add a tour stop on the moment the gate opens with him at the saw spot, and a stand-spot lint case: a sprite shown by the interaction that covers the spot he stands on.",
-          "attach": [
-            {
-              "label": "Now: the climax, Gus behind the opening gate",
-              "path": "playthrough-out/bm-r20/play/shots/161.png",
-              "role": "now"
-            },
-            {
-              "label": "Where he should stand",
-              "path": "playthrough-out/bm-r20/tour/chase-gate-open.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Take the padlock off the hasp when it 'swings open'",
-          "detail": "The line says 'the shackle parts with a clank. The lock swings open on its hasp', but the closed padlock stays drawn on the gate under 'Sleep tight yourself, Sergeant.' and in the open-gate state. Hide the padlock layer (or swap to an open-shackle frame cut from the same sprite in code) in the same beat as padlock_snap plays; check with the words-picture lint by giving the padlock its own object with visible_when on the cut flag.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The line says 'the shackle parts with a clank. The lock swings open on its hasp', but the closed padlock stays drawn on the gate under 'Sleep tight yourself, Sergeant.' and in the open-gate state.",
-          "where": "chase, left_gate / gate_open (scripts/parts/chase.py, build_props.py)",
-          "fix": "Hide the padlock layer (or swap to an open-shackle frame cut from the same sprite in code) in the same beat as padlock_snap plays; check with the words-picture lint by giving the padlock its own object with visible_when on the cut flag.",
-          "attach": [
-            {
-              "label": "Now: padlock still shut after the cut",
-              "path": "playthrough-out/bm-r20/tour/chase-padlock-sleep-tight.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Fix the 'and and' in the first hint",
-          "detail": "The first crafting hint, the one a stuck new player reads, says 'a long thread off the blanket and and a heavy little weight'. Flagged in round 19 and still there. Change to 'Make it from a long thread off the blanket and a heavy little weight from the shelf.' (unvoiced). Add a doubled-word check to the validator's text lints.",
+          "title": "Say what the bunk will skip before he sleeps",
+          "summary": "On a day with nothing left, the hint and the bunk say to sleep, but a player can't tell whether 'Sleep, and wake up in the night' or 'Sleep right through to morning' loses something: the choice reads like a gamble in a game with real deaths.",
+          "where": "bunk and blanket choices (scripts/parts/cell.py)",
+          "fix": "Make the status chip name what the night and the next morning hold ('Tonight: nothing' / 'Tonight: Preacher's cover'), from the same flags the hints read, so the choice is informed. Unvoiced chip text: no takes lost.",
+          "detail": "On a day with nothing left, the hint and the bunk say to sleep, but a player can't tell whether 'Sleep, and wake up in the night' or 'Sleep right through to morning' loses something: the choice reads like a gamble in a game with real deaths. Make the status chip name what the night and the next morning hold ('Tonight: nothing' / 'Tonight: Preacher's cover'), from the same flags the hints read, so the choice is informed. Unvoiced chip text: no takes lost.",
           "gain": 0.1,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "The first crafting hint, the one a stuck new player reads, says 'a long thread off the blanket and and a heavy little weight'. Flagged in round 19 and still there.",
-          "where": "cell, hint for the fishing line (scripts/parts/cell.py line 742)",
-          "fix": "Change to 'Make it from a long thread off the blanket and a heavy little weight from the shelf.' (unvoiced). Add a doubled-word check to the validator's text lints."
-        },
-        {
-          "title": "Settle Preacher's years in D-14",
-          "detail": "Three lines disagree. Preacher (voiced): 'That was my cell you're in, my first six years.' Preacher (voiced): 'My fourth year in here I got the mortar soft round that grille ... Then they moved me next door.' Kroll (voiced, showers): 'Four years he scratched at that grille.' A careful reader sees four against six and reads it as no one keeping track. All three are voiced, so this is an owner ask for the next batch: make the first line 'my first four years', or the second 'My last year in here ...'.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "The game can't agree whether Preacher had the cell for four years or six.",
-          "where": "toilet.talk (Preacher intro, 'Tell me about this cell'), showers Kroll line",
-          "fix": "In the next voice batch, re-record Preacher's intro as 'my first four years' so all three lines agree.",
-          "prompt": "Eleven v4, Preacher's voice, same settings as batch 4: [warm, dry, an old man talking down a pipe] \"That was my cell you're in, my first four years. Mind the grille. I did some work on it. There's old tunnels under us, son.\"",
-          "prompt_label": "Prompt (ElevenLabs)",
-          "attach": [],
-          "result": "Install it with tools/advkit/voice.py over the 'my first six years' line, then change the text in scripts/parts/cell.py to match."
-        },
-        {
-          "title": "Thin out the 'like a man with ...' simile tic",
-          "detail": "Gus reaches for the same simile shape again and again: 'like a man with all the time in the world' (wall), 'like a man with plans' (bunk, grille cut), 'like a man with nothing to hide' (camera warning), and Shoes's 'like a man with weekend plans'. Uniform simile shapes are a known generated-prose fingerprint. All four are voiced, so this goes into the next voice batch. Re-record the camera warning as 'I drop my hand and scratch my ear. Nothing to see here, lens. Wait for it to look at the wall.' and the bunk line as '... lie down, and sleep like a stone with somewhere to be.'",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "Several lines use the same 'like a man with...' comparison.",
-          "where": "left_wall look, bunk (grille back), treeline mirror warning, Shoes's farewell",
-          "fix": "In the next voice batch, re-record two of the four (camera warning, bunk) with different images.",
-          "prompt": "Eleven v4, Gus's voice (Jerry B.), same settings as batch 4: [low, wry, under his breath] \"I raise the mirror, and the camera's lens swings round onto me. I drop my hand and scratch my ear. Nothing to see here, lens. Wait for it to look at the wall.\"",
-          "prompt_label": "Prompt (ElevenLabs)",
-          "attach": [],
-          "result": "Install it with tools/advkit/voice.py for treeline.use_item[steel_mirror] (the camera warning) and change the text in scripts/parts/yard.py to match."
-        },
-        {
-          "title": "Voice the fourteen forced-chow lines",
-          "detail": "The new first chow is the one silent stretch on the winning route (8 of 216 route lines silent, all of them the slip, Dunleavy, the arrival and Tank's Ruiz speech), right after hours of voiced play. One batch, about 1,300 characters (Gus 'Jerry B.', Tank 'Coby', Dunleavy, one take per voice); the agent attaches by exact text.",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "The new first chow is the one silent stretch on the winning route (8 of 216 route lines silent, all of them the slip, Dunleavy, the arrival and Tank's Ruiz speech), right after hours of voiced play.",
-          "where": "chow_hall and cell, forced_chow() lines (scripts/parts/chow.py, cell.py)",
-          "fix": "One batch, about 1,300 characters (Gus 'Jerry B.', Tank 'Coby', Dunleavy, one take per voice); the agent attaches by exact text.",
-          "prompt": "ElevenLabs, Eleven v4, one take per voice, same settings as batch 4. Gus ('Jerry B.', low and dry, a tired man noticing things): \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" [beat] \"The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.\" [beat] \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\"  Dunleavy (his batch-4 voice, tired): \"That's not a question, first night. Hands through the slot.\"  Tank ('Coby', slow, quiet, enormous): \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" [beat] \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" [beat] \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"",
-          "prompt_label": "Prompt (ElevenLabs)",
-          "result": "Drop the takes into the chat; the agent cuts them at the word timings and attaches them by exact text (the 'Tray in hand' line is being reworded first, so it is left out)."
+          "needs_owner": false
         }
-      ],
-      "round": 20,
-      "date": "2026-12-19"
+      ]
     },
     {
       "persona": "designer",
-      "score": 8.4,
-      "potential": 9.2,
+      "score": 8.5,
+      "potential": 9.1,
       "ready": false,
-      "verdict": "The forced first chow fixes the setup-after-payoff hole: Tank now explains Ruiz's markers the evening before the bribe, so the debt overheard in the showers lands on a prepared player. What's left is pacing: the cut and the climax are narrated rather than played, day 2 stacks the radio, showers and chow into one long run of menus, and the sock stash is a sentence.",
+      "verdict": "A tight four-day arc whose setups now come before their payoffs (Tank teaches Ruiz before the debt is overheard) and whose climax is played on screen at the padlock. The engagement curve sags in the middle days of bunk, door and slot, the deaths teach without showing, and the rooms are quiet between beats: few things live on screen that nobody has to click (lens: World Builder).",
       "improvements": [
         {
-          "title": "Show Kroll's torch on the dummy at the padlock, don't narrate it",
-          "detail": "The finale's best beat is still two narrated lines over a padlock: 'Right about now, Kroll's torch is walking across my bunk... And stopping.' The art for it exists (cell_night with the dummy, Kroll's torch pass). Under those two voiced lines cut to cell_night for about 4 s (a sequence: fade_to_black, set_view cell_night at the door with the torch sprite sweeping onto the dummy's hair, hold, fade back to chase), then 'Sleep tight yourself, Sergeant.' at the open gate. No new words or pictures.",
-          "gain": 0.25,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The finale's best beat is still two narrated lines over a padlock: 'Right about now, Kroll's torch is walking across my bunk... And stopping.' The art for it exists (cell_night with the dummy, Kroll's torch pass).",
-          "where": "chase, left_gate use_item[wrapped_blade] (scripts/parts/chase.py); cell_night, kroll_round patrol art",
-          "fix": "Under those two voiced lines cut to cell_night for about 4 s (a sequence: fade_to_black, set_view cell_night at the door with the torch sprite sweeping onto the dummy's hair, hold, fade back to chase), then 'Sleep tight yourself, Sergeant.' at the open gate. No new words or pictures.",
-          "attach": [
-            {
-              "label": "Now: told over the padlock",
-              "path": "playthrough-out/bm-r20/tour/chase-padlock-sleep-tight.png",
-              "role": "now"
-            },
-            {
-              "label": "The shot that exists",
-              "path": "playthrough-out/bm-r20/tour/cell-night-kroll-passes.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Stage the first chow's arrival instead of a paragraph of narration",
-          "detail": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'. - Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'.",
-          "where": "showers → cell → chow_hall, forced_chow() (scripts/parts/cell.py, chow.py); play shots 090, 092",
-          "fix": "- Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
-          "attach": [
-            {
-              "label": "Now: the menu over the silent line, no tray, empty stools",
-              "path": "playthrough-out/bm-r20/play/shots/090.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: Gus in the aisle, Tank across the room",
-              "path": "playthrough-out/bm-r20/play/shots/092.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Give the step-down request a reason before the player writes it",
-          "summary": "\"On the front: OTHER. Request step-down program. Evening chow.\" is offered on the form with no reason unless the player happened to ask Shoes for tier news, so most players will tick it because it's there.",
-          "where": "Cell, request_form + pencil_stub (shot 063-066); toilet.talk \"What's the plan?\" after the debt; shoes_face.talk \"Any news on the tier?\"",
-          "fix": "Shoes's pitch (\"Want out of here evenings? Fill out a request form, step-down program...\") only plays if the player picks \"Any news on the tier?\". The default route (and play log steps 057-066) never hears it, yet writes the request anyway.\n- Put the pitch on Shoes's first morning greeting, unconditionally, after \"What you need?\": \"Want out of here evenings? Fill out a request form, step-down program. Evening chow with real people.\" (the voiced clip exists; only its condition moves).\n- Have Preacher name the place once the debt is known and chow isn't approved (a new branch of \"What's the plan?\"): \"Three hundred to Ruiz. Ruiz holds court in the chow hall, step-down evenings. Put in for it on that form, son. A man learns a lot over cornbread.\"\n- After the showers' \"Three hundred dollars by Friday.\" add Gus: \"Ruiz. Kroll says it like a disease. I'd like to meet the disease.\"",
-          "detail": "Setup and payoff: the whole Ruiz branch hangs on one optional dialogue choice. Today a player can reach the escape without ever knowing why the chow hall exists, and the forced first chow only fires for players who already asked for it. Once the player has heard \"RUIZ\" in the showers, both new lines make the step-down a choice he's motivated to make.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Make the radio fork an informed choice",
-          "summary": "Shoes's radio or Ruiz's marker is the game's one real fork, but on the natural order the radio goes back to Shoes the morning it's fixed, before the player knows Ruiz wants music.",
-          "where": "Cell, Day 2 morning, shoes_face \"Here's your radio. Fixed.\" (shots 076-078); chow_hall ruiz \"Bring me music\"",
-          "fix": "Ruiz's want (\"Bring me music and I'll tear the page out\") is first heard at the chow hall. By then the route has given the radio back (step 078) and the stamps were spent that morning, so the fork is invisible.\n- Seed Ruiz's want early with a Shoes tier-news line on the morning the radio is still broken: \"Ruiz in the chow hall's been asking after anybody with a radio. Man can't sleep in a quiet cell.\"\n- When the radio is fixed (combine cleaned_radio + butter_foil), add one Gus line if he has heard either of Ruiz's lines: \"Shoes wants his music back. Somebody in the chow hall wants it more.\"\n- Keep the existing \"costs the stamps' three points\" warning before handing it to Ruiz. Now the player weighs a friend against a shortcut, which is the point of the branch.",
-          "detail": "Agency: a fork only counts if the player sees both roads before taking one. With the first chow moved to the Day 2 evening (the first card), the radio can still be in hand that evening for a player who fixed it after Shoes left, and these two lines make that a deliberate choice.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Make the chow-hall sock stash real, not just narration",
-          "detail": "Going to chow with the drop, Gus says: \"First the sock goes behind the bowl, blades and all. That arch out there sings at steel. I'll fish it out when I'm back.\" (scripts/parts/cell.py line 37). But that IF only shows a message: the hacksaw blades, wrapped blade, penlight and map all stay in Items in the chow hall. Using one there gets the room's fallback, \"Not in front of the CO. It stays zipped in my jumpsuit.\", which contradicts what he just said. Nothing ever 'fishes it out' either: back in the cell the blades are simply in hand. Fix: on 'Coming.' with the drop, remove the drop items and set a flag (sock_stashed). In the chow hall, give those items nothing to answer. Then either return them silently on the walk back with one line (\"Back in D-14 I fish the sock out from behind the bowl. Still dry. Mostly.\"), or better, make it the mirror's twin: Hand on the toilet fishes the sock out, with a hint row for it. The mirror stash already teaches that move, so it costs one interaction and pays off the setup.",
+          "title": "Grow the world: a small creature with a job in each room",
+          "summary": "The rooms are well drawn but quiet between beats: nothing in the cell, yard, showers or pipe chase lives on its own except the drip, the camera and the drone glimpse. Ground Rule 25 asks for animals and passers-by nobody has to click, each a clue, joke or danger.",
+          "where": "scripts/parts/cell.py, yard.py, showers.py, chase.py; scripts/build_idle_life.py",
+          "fix": "A costed batch, all drawn in code on the 480x270 grid (no Gemini, $0): a cockroach that crosses the cell floor at dusk and answers Look/Hand/Talk in Gus's voice (a joke; Hand sends it under the door); a crow on the yard's razor wire that flies when the drone passes (a vista and a cue to look up); a rat in the pipe chase that runs left toward the river (a second clue to the map's left turn); a moth at the shower block's fan. Each answers where he stands, comes back on the next visit, and is checked in a tour stop. Then re-prove (no puzzle state changes).",
+          "detail": "The rooms are well drawn but quiet between beats: nothing in the cell, yard, showers or pipe chase lives on its own except the drip, the camera and the drone glimpse. Ground Rule 25 asks for animals and passers-by nobody has to click, each a clue, joke or danger. A costed batch, all drawn in code on the 480x270 grid (no Gemini, $0): a cockroach that crosses the cell floor at dusk and answers Look/Hand/Talk in Gus's voice (a joke; Hand sends it under the door); a crow on the yard's razor wire that flies when the drone passes (a vista and a cue to look up); a rat in the pipe chase that runs left toward the river (a second clue to the map's left turn); a moth at the shower block's fan. Each answers where he stands, comes back on the next visit, and is checked in a tour stop. Then re-prove (no puzzle state changes).",
           "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Stage the deaths: show who catches him before the card",
+          "summary": "Nine of the twelve deaths cut straight from a line to a card over the dimmed room, Gus just standing there: Kroll is never at the door for Ring of Steel, no torch sweeps the empty bunk for Count Off, no camera flares for Lights, Camera, Lockdown, no steam for Steam Bath. Only Food Fight (Tank standing), Extended Stay (Kroll already at the window) and Shakedown show anything.",
+          "where": "scripts/parts/cell.py, yard.py, chase.py, chow_hall.py (each death's game_over); tour stops death-*",
+          "fix": "Put a two- or three-beat sequence before each game_over, with sprites and sounds the game already has (no new pictures):\n- Ring of Steel: slot_clank, then Kroll's face in the window (face_kroll / face_kroll_night), door_bang, then the card.\n- Count Off, Bed Check: the torch spot (torch_spot.png) swept across the bunk, siren_distant.\n- Lights, Camera, Lockdown: camera_servo, the yard camera turned on him, visual_cue red_pulse.\n- Lights Out: visual_cue flicker then fade_to_black with a buzz.\n- Steam Bath: steam_hiss, visual_cue flash to white.\n- Echo Chamber: the saw rasp echoing, Kroll's torch down the hole.\n- Beep Beep: a detector beep, the CO stepping in.\nAdd a tour stop's expect for each, and keep the narrator's card as it is.",
+          "detail": "Nine of the twelve deaths cut straight from a line to a card over the dimmed room, Gus just standing there: Kroll is never at the door for Ring of Steel, no torch sweeps the empty bunk for Count Off, no camera flares for Lights, Camera, Lockdown, no steam for Steam Bath. Only Food Fight (Tank standing), Extended Stay (Kroll already at the window) and Shakedown show anything. Put a two- or three-beat sequence before each game_over, with sprites and sounds the game already has (no new pictures):\n- Ring of Steel: slot_clank, then Kroll's face in the window (face_kroll / face_kroll_night), door_bang, then the card.\n- Count Off, Bed Check: the torch spot (torch_spot.png) swept across the bunk, siren_distant.\n- Lights, Camera, Lockdown: camera_servo, the yard camera turned on him, visual_cue red_pulse.\n- Lights Out: visual_cue flicker then fade_to_black with a buzz.\n- Steam Bath: steam_hiss, visual_cue flash to white.\n- Echo Chamber: the saw rasp echoing, Kroll's torch down the hole.\n- Beep Beep: a detector beep, the CO stepping in.\nAdd a tour stop's expect for each, and keep the narrator's card as it is.",
+          "gain": 0.15,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Cut the opening to 30 s and push in on the bus",
+          "summary": "The opening runs 34.2 s by the validator (36.6 s filmed), over the 20-30 s bar; its first scene holds one static marsh shot for about 22 s while three captions pass, and the bus, the inciting thing, is a sliver about 20 pixels long at mid-frame.",
+          "where": "scripts/parts/intro.py (setting.intro_scenes); metadata.lint.opening_legacy",
+          "fix": "Keep the five recorded narrator lines (David's takes) and cut the holds and gaps between them: scene 1 to about 14 s, the door to about 6 s, the cell to about 8 s. Give scene 1 a slow push toward the causeway (the scene's camera from wide to about 1.6x on the bus) so the bus grows into the frame as the searchlight finds it. Re-film with tools/playthrough/intro.cjs, then drop metadata.lint.opening_legacy so the showcase row passes on its own.",
+          "detail": "The opening runs 34.2 s by the validator (36.6 s filmed), over the 20-30 s bar; its first scene holds one static marsh shot for about 22 s while three captions pass, and the bus, the inciting thing, is a sliver about 20 pixels long at mid-frame. Keep the five recorded narrator lines (David's takes) and cut the holds and gaps between them: scene 1 to about 14 s, the door to about 6 s, the cell to about 8 s. Give scene 1 a slow push toward the causeway (the scene's camera from wide to about 1.6x on the bus) so the bus grows into the frame as the searchlight finds it. Re-film with tools/playthrough/intro.cjs, then drop metadata.lint.opening_legacy so the showcase row passes on its own.",
+          "gain": 0.05,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "Gus says he hid the blades behind the toilet before chow, but they're still in his pockets in the chow hall, and the game says they're 'zipped in my jumpsuit'.",
-          "where": "cell_door 'Coming.' choice (scripts/parts/cell.py ~l.37); chow_hall view use_item fallbacks; toilet.hand",
-          "fix": "Remove the drop items when he stashes them and set a flag. Give them back with Hand on the toilet (like the mirror), or on return with one unvoiced line. Add a cell hint row for the stashed sock."
+          "needs_owner": false
+        },
+        {
+          "title": "Give the middle days one surprise each",
+          "summary": "Day 2 and day 3 run on the same loop (door, yard or showers, slot, bunk); the player learns the rhythm by day 2 and nothing breaks it until the drop.",
+          "where": "scripts/parts/cell.py, shared.py (the DayLoop events)",
+          "fix": "One unscripted-feeling beat per middle day from what exists: a shakedown warning whispered down the tier (it already exists as a death's setup: show it), Shoes's radio playing next door once it's fixed, Kroll pausing at the door on a night walk. Each a clue or a laugh, none a new puzzle. Re-prove after.",
+          "detail": "Day 2 and day 3 run on the same loop (door, yard or showers, slot, bunk); the player learns the rhythm by day 2 and nothing breaks it until the drop. One unscripted-feeling beat per middle day from what exists: a shakedown warning whispered down the tier (it already exists as a death's setup: show it), Shoes's radio playing next door once it's fixed, Kroll pausing at the door on a night walk. Each a clue or a laugh, none a new puzzle. Re-prove after.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false
         }
-      ],
-      "round": 20,
-      "date": "2026-12-19"
+      ]
     },
     {
       "persona": "director",
-      "score": 7.9,
-      "potential": 9.0,
+      "score": 8.4,
+      "potential": 9.1,
       "ready": false,
-      "verdict": "The new opening is exactly the establishing shot it lacked: the marsh at night, the searchlight, the bus, the slam, then the cell, and it rhymes with the dawn exit. But the big scenes are still told, not staged: Preacher's goodbye is a menu mid-floor, the near miss and Kroll's torch at the end are paragraphs, and the chow hall arrives as narration with Gus standing in the aisle across the room from the man he's talking to.",
+      "verdict": "The redraw gives the game one look, and the big scenes are now staged: the first chow, Preacher's goodbye at the bowl, the padlock with Gus clear of the gate. Still weak on screen: nine deaths with nothing to see before the card, an opening whose inciting bus is a sliver in a 22 s static shot, and a chiptune score under the dawn release (lens: Art and Sound).",
       "improvements": [
         {
-          "title": "Stage Preacher's goodbye at the pipe, with a pause",
-          "detail": "Preacher's goodbye (Abel's name, 'Tell the river I said hello') is still a menu over Gus standing mid-floor, facing away from the toilet, with the portrait over the bunk. Walk him to the bowl first (the talk-at-bowl pose exists: pose-talk-at-bowl), keep him kneeling there for the whole exchange, and add a 1.5 s silent beat before 'Abel. Name's Abel.' and after 'Tell the river I said hello.' (sequence beats with a wait).",
-          "gain": 0.2,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Preacher's goodbye (Abel's name, 'Tell the river I said hello') is still a menu over Gus standing mid-floor, facing away from the toilet, with the portrait over the bunk.",
-          "where": "cell_night, toilet talk 'Grille's off' (scripts/parts/cell_night.py); play shot 149",
-          "fix": "Walk him to the bowl first (the talk-at-bowl pose exists: pose-talk-at-bowl), keep him kneeling there for the whole exchange, and add a 1.5 s silent beat before 'Abel. Name's Abel.' and after 'Tell the river I said hello.' (sequence beats with a wait).",
-          "attach": [
-            {
-              "label": "Now: a menu mid-floor",
-              "path": "playthrough-out/bm-r20/play/shots/149.png",
-              "role": "now"
-            },
-            {
-              "label": "The pose that exists",
-              "path": "playthrough-out/bm-r20/tour/pose-talk-at-bowl.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Show Kroll's torch on the dummy at the padlock, don't narrate it",
-          "detail": "The finale's best beat is still two narrated lines over a padlock: 'Right about now, Kroll's torch is walking across my bunk... And stopping.' The art for it exists (cell_night with the dummy, Kroll's torch pass). Under those two voiced lines cut to cell_night for about 4 s (a sequence: fade_to_black, set_view cell_night at the door with the torch sprite sweeping onto the dummy's hair, hold, fade back to chase), then 'Sleep tight yourself, Sergeant.' at the open gate. No new words or pictures.",
+          "title": "Stage the deaths: show who catches him before the card",
+          "summary": "Nine of the twelve deaths cut straight from a line to a card over the dimmed room, Gus just standing there: Kroll is never at the door for Ring of Steel, no torch sweeps the empty bunk for Count Off, no camera flares for Lights, Camera, Lockdown, no steam for Steam Bath. Only Food Fight (Tank standing), Extended Stay (Kroll already at the window) and Shakedown show anything.",
+          "where": "scripts/parts/cell.py, yard.py, chase.py, chow_hall.py (each death's game_over); tour stops death-*",
+          "fix": "Put a two- or three-beat sequence before each game_over, with sprites and sounds the game already has (no new pictures):\n- Ring of Steel: slot_clank, then Kroll's face in the window (face_kroll / face_kroll_night), door_bang, then the card.\n- Count Off, Bed Check: the torch spot (torch_spot.png) swept across the bunk, siren_distant.\n- Lights, Camera, Lockdown: camera_servo, the yard camera turned on him, visual_cue red_pulse.\n- Lights Out: visual_cue flicker then fade_to_black with a buzz.\n- Steam Bath: steam_hiss, visual_cue flash to white.\n- Echo Chamber: the saw rasp echoing, Kroll's torch down the hole.\n- Beep Beep: a detector beep, the CO stepping in.\nAdd a tour stop's expect for each, and keep the narrator's card as it is.",
+          "detail": "Nine of the twelve deaths cut straight from a line to a card over the dimmed room, Gus just standing there: Kroll is never at the door for Ring of Steel, no torch sweeps the empty bunk for Count Off, no camera flares for Lights, Camera, Lockdown, no steam for Steam Bath. Only Food Fight (Tank standing), Extended Stay (Kroll already at the window) and Shakedown show anything. Put a two- or three-beat sequence before each game_over, with sprites and sounds the game already has (no new pictures):\n- Ring of Steel: slot_clank, then Kroll's face in the window (face_kroll / face_kroll_night), door_bang, then the card.\n- Count Off, Bed Check: the torch spot (torch_spot.png) swept across the bunk, siren_distant.\n- Lights, Camera, Lockdown: camera_servo, the yard camera turned on him, visual_cue red_pulse.\n- Lights Out: visual_cue flicker then fade_to_black with a buzz.\n- Steam Bath: steam_hiss, visual_cue flash to white.\n- Echo Chamber: the saw rasp echoing, Kroll's torch down the hole.\n- Beep Beep: a detector beep, the CO stepping in.\nAdd a tour stop's expect for each, and keep the narrator's card as it is.",
           "gain": 0.25,
           "effort": "M",
-          "needs_owner": false,
-          "summary": "The finale's best beat is still two narrated lines over a padlock: 'Right about now, Kroll's torch is walking across my bunk... And stopping.' The art for it exists (cell_night with the dummy, Kroll's torch pass).",
-          "where": "chase, left_gate use_item[wrapped_blade] (scripts/parts/chase.py); cell_night, kroll_round patrol art",
-          "fix": "Under those two voiced lines cut to cell_night for about 4 s (a sequence: fade_to_black, set_view cell_night at the door with the torch sprite sweeping onto the dummy's hair, hold, fade back to chase), then 'Sleep tight yourself, Sergeant.' at the open gate. No new words or pictures.",
-          "attach": [
-            {
-              "label": "Now: told over the padlock",
-              "path": "playthrough-out/bm-r20/tour/chase-padlock-sleep-tight.png",
-              "role": "now"
-            },
-            {
-              "label": "The shot that exists",
-              "path": "playthrough-out/bm-r20/tour/cell-night-kroll-passes.png",
-              "role": "now"
-            }
-          ]
+          "needs_owner": false
         },
         {
-          "title": "Stage the first chow's arrival instead of a paragraph of narration",
-          "detail": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'. - Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
-          "gain": 0.3,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'.",
-          "where": "showers → cell → chow_hall, forced_chow() (scripts/parts/cell.py, chow.py); play shots 090, 092",
-          "fix": "- Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
-          "attach": [
-            {
-              "label": "Now: the menu over the silent line, no tray, empty stools",
-              "path": "playthrough-out/bm-r20/play/shots/090.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: Gus in the aisle, Tank across the room",
-              "path": "playthrough-out/bm-r20/play/shots/092.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Show what he says while the cut goes on: hide by the bowl",
-          "detail": "During the near miss the line says 'I flatten myself into the dark beside the bowl', and in the route's shot he stands mid-floor in full floodlight while Kroll's torch passes (the kneel pose shows in the tour's near-miss stop, not on the route's 'Sleep tight' beat). Hold the kneel-by-the-bowl pose (the one the near-miss tour stop shows) through the whole torch beat on every path, and only stand him up on 'I breathe for the first time in a minute.'",
-          "gain": 0.12,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "During the near miss the line says 'I flatten myself into the dark beside the bowl', and in the route's shot he stands mid-floor in full floodlight while Kroll's torch passes (the kneel pose shows in the tour's near-miss stop, not on the route's 'Sleep tight' beat).",
-          "where": "cell_night, vent_grille use_item[wrapped_blade] first cut (scripts/parts/cell_night.py); play shot 143",
-          "fix": "Hold the kneel-by-the-bowl pose (the one the near-miss tour stop shows) through the whole torch beat on every path, and only stand him up on 'I breathe for the first time in a minute.'",
-          "attach": [
-            {
-              "label": "Now: standing in the open",
-              "path": "playthrough-out/bm-r20/play/shots/143.png",
-              "role": "now"
-            },
-            {
-              "label": "The pose that exists",
-              "path": "playthrough-out/bm-r20/tour/cell-night-kroll-near-miss.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Block every conversation face to face",
-          "summary": "In talk scenes Gus stands wherever the click left him: his back to us at the sink while Shoes is at the door, in front of Preacher and hiding him in the yard, and 600 px short of Ruiz in the chow hall.",
-          "where": "cell shoes_face.talk (play shot 057); yard preacher_yard.talk (shot 034: Preacher pinned at the right edge under the item strip, half-blocked by Gus); chow_hall ruiz.talk (shot 129) and the Tank opening (shot 122/r4-tank-near-miss).",
-          "fix": "Give each speaker a stand spot (`walk_to` on the object, facing set) so the two figures share the frame in profile:\n- shoes_face: Gus at the door, about x 770, y 610, facing right, the face in the window beside his.\n- preacher_yard: Gus to Preacher's left at the cage wall, about x 800, y 590, facing right, never between Preacher and the camera; move Preacher's hotspot stand spot so the item strip doesn't cover him.\n- ruiz: Gus at the end of Ruiz's table, about x 790, y 640, facing right. Ruiz says \"Sit, if you have business\", so use `gus_sit_edge` there as a `play_pose` if it fits the stool, else stand him at the table's corner.\n- Tank's forced opening: walk him in from the left door to the stool across from Tank (a `traverse` with `walk_in`) before \"That your cornbread?\", rather than starting him in the middle of the room.\n- Check each spot with preview-hotspots.mjs --stands.",
-          "detail": "The talk_range of 60 gets him near a hotspot but not into a two-shot. Talk scenes are most of this game's screen time, and in almost every one the hero has his back to us or stands in the middle of the room. A director blocks the two-shot first and the dialogue box second.",
+          "title": "Cut the opening to 30 s and push in on the bus",
+          "summary": "The opening runs 34.2 s by the validator (36.6 s filmed), over the 20-30 s bar; its first scene holds one static marsh shot for about 22 s while three captions pass, and the bus, the inciting thing, is a sliver about 20 pixels long at mid-frame.",
+          "where": "scripts/parts/intro.py (setting.intro_scenes); metadata.lint.opening_legacy",
+          "fix": "Keep the five recorded narrator lines (David's takes) and cut the holds and gaps between them: scene 1 to about 14 s, the door to about 6 s, the cell to about 8 s. Give scene 1 a slow push toward the causeway (the scene's camera from wide to about 1.6x on the bus) so the bus grows into the frame as the searchlight finds it. Re-film with tools/playthrough/intro.cjs, then drop metadata.lint.opening_legacy so the showcase row passes on its own.",
+          "detail": "The opening runs 34.2 s by the validator (36.6 s filmed), over the 20-30 s bar; its first scene holds one static marsh shot for about 22 s while three captions pass, and the bus, the inciting thing, is a sliver about 20 pixels long at mid-frame. Keep the five recorded narrator lines (David's takes) and cut the holds and gaps between them: scene 1 to about 14 s, the door to about 6 s, the cell to about 8 s. Give scene 1 a slow push toward the causeway (the scene's camera from wide to about 1.6x on the bus) so the bus grows into the frame as the searchlight finds it. Re-film with tools/playthrough/intro.cjs, then drop metadata.lint.opening_legacy so the showcase row passes on its own.",
           "gain": 0.15,
           "effort": "S",
           "needs_owner": false
         },
         {
-          "title": "A recorded score: the main theme and the dawn",
-          "summary": "All seven music cues are chiptune stand-ins, so the escape and the dawn have no musical lift and the near miss and goodbye have no score to fall silent from.",
-          "where": "audio/music_cell.mp3 (default, cell), audio/music_dawn.mp3 (marsh), and the win jingle.",
-          "fix": "- Owner: record two pieces with the prompt below, a main theme and a dawn cue.\n- Agent: install the theme as the cell and night music, and a stripped-down version (bass and harmonica only) for cell_night. Play the dawn cue once, not looped, from the moment Gus surfaces in the marsh, so it peaks on the bread king, and let it run under the win card instead of the 6.8 s jingle.",
-          "detail": "Music is half the arc in a film. This game has a clear emotional shape (confinement, friendship through a wall, a sacrifice, dawn), and the stand-ins play the same mood all the way through. Two real pieces carry most of it. The theme can come back in the goodbye as silence, which is why the goodbye card above drops the music.",
-          "gain": 0.09,
+          "title": "Owner ask: a recorded main theme and a dawn cue",
+          "summary": "Every room plays a tools/chiptune.py stand-in (music_cell, music_night, music_escape, music_dawn: -22 to -26 LUFS loops); the dawn exit into the marsh, the game's one big release, lands on a placeholder.",
+          "where": "audio/music_cell.mp3 (default), audio/music_dawn.mp3 (the marsh), audio/music_escape.mp3 (the chase)",
+          "fix": "Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced.",
+          "detail": "Every room plays a tools/chiptune.py stand-in (music_cell, music_night, music_escape, music_dawn: -22 to -26 LUFS loops); the dawn exit into the marsh, the game's one big release, lands on a placeholder. Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced.",
+          "gain": 0.15,
           "effort": "M",
           "needs_owner": true,
-          "prompt": "Two pieces for a 1990s-style pixel-art prison-break adventure set in a swampy American supermax. 1) Main theme, 75 bpm, 70-90 s, a seamless loop: solo harmonica melody over an upright bass and brushed snare, a slow, patient blues with dry wit and no self-pity, a little gospel in the chord turns for the old preacher next door; quiet enough to sit under speech. 2) Dawn cue, 45-60 s, not a loop: the same melody, starting on the harmonica alone over a low string pad as the man climbs out of the outfall pipe into the marsh at first light, building gently over 30 s to a warm full statement with the strings and a soft kick drum, then settling into a long held final chord that fades out. No vocals, no lyrics.",
+          "prompt": "Main theme, about 60 s, seamless loop: a 1990 adventure game's prison theme, played on a small real band: muted upright bass walking slowly, brushed snare, a lonely harmonica or tenor sax carrying a four-bar blues melody that never resolves, a low piano chord on each bar. Tempo about 72 BPM, minor blues, tired but not hopeless; leave space for dialogue (no busy high parts). Dawn cue, about 45 s, plays once then fades: the same melody, now on solo saxophone over a slow swell of strings and a warm organ, rising to a major chord as the sun comes up over a marsh; birds welcome; ends on a long held note.",
           "prompt_label": "Prompt (music)",
           "attach": [
             {
-              "label": "Where the dawn cue plays: the marsh",
-              "path": "backgrounds/ending_marsh.webp",
+              "label": "Where the theme plays: the cell by day",
+              "path": "../../playthrough-out/blackmarsh-r21/tour/cell-evening.png",
               "role": "now"
             },
             {
-              "label": "Where the theme plays: the cell",
-              "path": "backgrounds/cell_day.webp",
+              "label": "Where the dawn cue lands: the marsh",
+              "path": "../../playthrough-out/blackmarsh-r21/tour/win-marsh.png",
               "role": "now"
             }
           ],
-          "result": "Drop both files into the chat. The agent masters them (advkit.audio), installs the theme for the cell views and the dawn cue for the marsh and the win card, and checks loudness under the voices."
+          "result": "Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md."
         },
         {
-          "title": "Clean the dither bands out of the last shot",
-          "summary": "The marsh, the last image and the win card's picture, has hard horizontal bands of dither across the top of the sky and the bottom of the water, which read as a scan error in a game that is otherwise on a clean pixel grid.",
-          "where": "marsh / win card (play shot 162, tour win-marsh.png, win-end-card.png): backgrounds/ending_marsh.webp and the card copies.",
-          "fix": "- Owner: repaint the marsh on the rooms' pixel grid with the prompt below.\n- Agent: run check-pixel-art.py on the result, rebuild ending_marsh_card.webp and ending_marsh_card_king.webp from it (build_marsh.py), and re-place gus_king on the new water line.",
-          "detail": "This is already an open owner item, here for the director's reason: it's the frame the whole game ends on, held under four voiced lines and the card. The composition is right. Only the surface needs to be on the grid.",
-          "gain": 0.06,
+          "title": "Make the faces at the door window read",
+          "summary": "When Kroll, Dunleavy or Shoes is at the cell door, the face in the wired-glass window is a smudge of a few game pixels: at 200% it does not read as a face, and the open slot below shows only corridor colour.",
+          "where": "sprites/face_kroll.png, face_dunleavy.png, face_shoes.png (objects in scripts/parts/cell.py); tour stops face-kroll, face-dunleavy",
+          "fix": "The faces are drawn finer than the game reads them: read them again at twice the density (as As Big as It Looks does for Mrs. Quill, metadata.lint.fine_sprites) so the eyes and mouth survive, or frame the window a little wider so the face fills it; then check face-kroll and face-dunleavy at 200%.",
+          "detail": "When Kroll, Dunleavy or Shoes is at the cell door, the face in the wired-glass window is a smudge of a few game pixels: at 200% it does not read as a face, and the open slot below shows only corridor colour. The faces are drawn finer than the game reads them: read them again at twice the density (as As Big as It Looks does for Mrs. Quill, metadata.lint.fine_sprites) so the eyes and mouth survive, or frame the window a little wider so the face fills it; then check face-kroll and face-dunleavy at 200%.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "attach": [
+            {
+              "label": "Now: Kroll at the door window, 200%",
+              "path": "../../playthrough-out/blackmarsh-r21/crops/trio.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "Owner ask (on a go, about $0.07 of Gemini): Gus's caught and collapse frames",
+          "summary": "Gus has only idle and walk sets, so every death and arrest is shown by the world around him; he can't be grabbed, cuffed or knocked flat on screen.",
+          "where": "sprites/ (a new gus_caught.png sheet); character.sprite_sets",
+          "fix": "On the owner's go (about $0.07, one Gemini sheet, the agent can make it): one sheet of four loop:false frames on the 480x270 grid, played where he stands with play_pose sprite_set steps before the card: hands up, cuffed hands behind, knees buckling, flat on the floor.",
+          "detail": "Gus has only idle and walk sets, so every death and arrest is shown by the world around him; he can't be grabbed, cuffed or knocked flat on screen. On the owner's go (about $0.07, one Gemini sheet, the agent can make it): one sheet of four loop:false frames on the 480x270 grid, played where he stands with play_pose sprite_set steps before the card: hands up, cuffed hands behind, knees buckling, flat on the floor.",
+          "gain": 0.1,
           "effort": "S",
           "needs_owner": true,
-          "prompt": "Repaint the attached dawn marsh picture keeping the composition exactly: the rusty outfall pipe in the left foreground with its trickle of water, the reeds and cattails, the still water with the prison's reflection, the prison wall with razor wire and the watchtower with its pale searchlight on the right, and the small black quadcopter drone in the sky above. Change ONLY the rendering: real 1990 VGA pixel art on a 480x270 grid shown at exactly 4x, every pixel a hard 4x4 block, a limited dawn palette of slate blue, peach and reed brown, smooth flat colour areas in the sky and water with dithering only in small transitions, and no horizontal dithered stripes or bands across the sky or the water. Remove the man in the water: the water where he stood is empty. No people, no living creatures; no text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini, edit)",
-          "attach": [
-            {
-              "label": "The marsh now (edit this)",
-              "path": "backgrounds/ending_marsh.webp",
-              "role": "attach"
-            },
-            {
-              "label": "The yard (the pixel grid and edge style to match)",
-              "path": "backgrounds/yard.webp",
-              "role": "attach"
-            }
-          ],
-          "result": "Drop the picture into the chat. The agent checks the grid with check-pixel-art.py, installs it, and rebuilds the two end-card pictures and Gus's placement."
-        }
-      ],
-      "round": 20,
-      "date": "2026-12-19"
-    },
-    {
-      "persona": "polish",
-      "score": 7.9,
-      "potential": 9.0,
-      "ready": false,
-      "verdict": "At 200% most frames hold up: feet on the floor, people lit to their rooms, Shoes behind the sneeze guard, the kneel and saw poses on their spots, the open gate no longer over him once it's open. A picky player still finds the climax frame (Gus inside the gate leaf as it opens), a padlock still shut after the cut, a dialogue menu over an unfinished line, Gus standing in the floodlight while he says he's flattened in the dark, the marsh's dither bands behind the end card, and the 'Gus' name tag appearing on some lines only.",
-      "improvements": [
-        {
-          "title": "Keep Gus out of the gate's swing when the padlock gives",
-          "detail": "At the climax Gus saws the padlock standing where the open gate leaf is drawn, so the leaf appears over him and he reads as shredded behind the bars while he says 'Sleep tight yourself, Sergeant.' Either give left_gate's saw interaction a stand spot left of the leaf's swing (the spot the tour's chase-gate-open shows him on), or step him there in a traverse before gate_open shows. Add a tour stop on the moment the gate opens with him at the saw spot, and a stand-spot lint case: a sprite shown by the interaction that covers the spot he stands on.",
-          "gain": 0.3,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "At the climax Gus saws the padlock standing where the open gate leaf is drawn, so the leaf appears over him and he reads as shredded behind the bars while he says 'Sleep tight yourself, Sergeant.'",
-          "where": "chase, left_gate use_item[wrapped_blade] (scripts/parts/chase.py); gate_open sprite; play shot 161",
-          "fix": "Either give left_gate's saw interaction a stand spot left of the leaf's swing (the spot the tour's chase-gate-open shows him on), or step him there in a traverse before gate_open shows. Add a tour stop on the moment the gate opens with him at the saw spot, and a stand-spot lint case: a sprite shown by the interaction that covers the spot he stands on.",
-          "attach": [
-            {
-              "label": "Now: the climax, Gus behind the opening gate",
-              "path": "playthrough-out/bm-r20/play/shots/161.png",
-              "role": "now"
-            },
-            {
-              "label": "Where he should stand",
-              "path": "playthrough-out/bm-r20/tour/chase-gate-open.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Take the padlock off the hasp when it 'swings open'",
-          "detail": "The line says 'the shackle parts with a clank. The lock swings open on its hasp', but the closed padlock stays drawn on the gate under 'Sleep tight yourself, Sergeant.' and in the open-gate state. Hide the padlock layer (or swap to an open-shackle frame cut from the same sprite in code) in the same beat as padlock_snap plays; check with the words-picture lint by giving the padlock its own object with visible_when on the cut flag.",
-          "gain": 0.15,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "The line says 'the shackle parts with a clank. The lock swings open on its hasp', but the closed padlock stays drawn on the gate under 'Sleep tight yourself, Sergeant.' and in the open-gate state.",
-          "where": "chase, left_gate / gate_open (scripts/parts/chase.py, build_props.py)",
-          "fix": "Hide the padlock layer (or swap to an open-shackle frame cut from the same sprite in code) in the same beat as padlock_snap plays; check with the words-picture lint by giving the padlock its own object with visible_when on the cut flag.",
-          "attach": [
-            {
-              "label": "Now: padlock still shut after the cut",
-              "path": "playthrough-out/bm-r20/tour/chase-padlock-sleep-tight.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Show what he says while the cut goes on: hide by the bowl",
-          "detail": "During the near miss the line says 'I flatten myself into the dark beside the bowl', and in the route's shot he stands mid-floor in full floodlight while Kroll's torch passes (the kneel pose shows in the tour's near-miss stop, not on the route's 'Sleep tight' beat). Hold the kneel-by-the-bowl pose (the one the near-miss tour stop shows) through the whole torch beat on every path, and only stand him up on 'I breathe for the first time in a minute.'",
-          "gain": 0.12,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "During the near miss the line says 'I flatten myself into the dark beside the bowl', and in the route's shot he stands mid-floor in full floodlight while Kroll's torch passes (the kneel pose shows in the tour's near-miss stop, not on the route's 'Sleep tight' beat).",
-          "where": "cell_night, vent_grille use_item[wrapped_blade] first cut (scripts/parts/cell_night.py); play shot 143",
-          "fix": "Hold the kneel-by-the-bowl pose (the one the near-miss tour stop shows) through the whole torch beat on every path, and only stand him up on 'I breathe for the first time in a minute.'",
-          "attach": [
-            {
-              "label": "Now: standing in the open",
-              "path": "playthrough-out/bm-r20/play/shots/143.png",
-              "role": "now"
-            },
-            {
-              "label": "The pose that exists",
-              "path": "playthrough-out/bm-r20/tour/cell-night-kroll-near-miss.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Label Gus's lines the same way everywhere",
-          "detail": "Some of Gus's quoted lines carry a 'Gus' name tag ('\"Sleep tight yourself, Sergeant.\"', '\"Get your own.\"'), most don't, so the tag flickers on and off for the same voice. Pick one rule (no tag for the hero, as the game shows elsewhere) and apply it in stamp_speakers for the hero; a lint for a speaker tagged on some of his lines and not others.",
-          "gain": 0.08,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Some of Gus's quoted lines carry a 'Gus' name tag ('\"Sleep tight yourself, Sergeant.\"', '\"Get your own.\"'), most don't, so the tag flickers on and off for the same voice.",
-          "where": "message.speaker on Gus's quoted lines (advkit.voice.stamp_speakers; 176 lines stamped 'Gus')",
-          "fix": "Pick one rule (no tag for the hero, as the game shows elsewhere) and apply it in stamp_speakers for the hero; a lint for a speaker tagged on some of his lines and not others.",
-          "attach": [
-            {
-              "label": "Tagged",
-              "path": "playthrough-out/bm-r20/tour/chase-padlock-sleep-tight.png",
-              "role": "now"
-            },
-            {
-              "label": "Untagged",
-              "path": "playthrough-out/bm-r20/play/shots/143.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Hold the chow dialogue until the line is read",
-          "detail": "Tank's cornbread menu opens over 'Tray in hand, I look for a seat...' while it is still on screen, so two boxes stack. Open the dialogue in a sequence beat after the line (after_voice; an unvoiced line's reading time).",
-          "gain": 0.08,
-          "effort": "S",
-          "needs_owner": false,
-          "summary": "Tank's cornbread menu opens over 'Tray in hand, I look for a seat...' while it is still on screen, so two boxes stack.",
-          "where": "chow_hall, chow_call event's show_dialogue (scripts/parts/chow.py)",
-          "fix": "Open the dialogue in a sequence beat after the line (after_voice; an unvoiced line's reading time).",
-          "attach": [
-            {
-              "label": "Now",
-              "path": "playthrough-out/bm-r20/play/shots/090.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Repaint the marsh on the rooms' pixel grid (known ask)",
-          "detail": "The win screen (tour/win-marsh.png, play shot 165) is the only picture that fails check-pixel-art.py: 62.7% flat 4x4 blocks. Its cells are visibly coarser than Gus's, so the hero looks pasted onto a different game at the payoff. The waterline across Gus's thighs is a ragged grey-speckled cut, and the tower has a reflection while Gus has none.",
-          "gain": 0.2,
-          "effort": "M",
-          "needs_owner": true,
-          "summary": "The last picture is drawn with bigger pixels than the rest of the game, so Gus looks pasted onto it.",
-          "where": "backgrounds/ending_marsh.webp (and the card pictures made from it)",
-          "fix": "The owner repaints the marsh at the rooms' pixel size from the current composition. The agent re-keys Gus's waterline and adds a darkened, broken reflection under him to match the tower's.",
-          "prompt": "Redraw this dawn marsh scene as real 1990 VGA pixel art at exactly the same pixel size as the prison yard picture attached second: the same small square cells, flat colours with 2-3 shade dithering, black outlines, no smoothing, no gradients, no anti-aliasing. Keep the composition: a rusted outfall pipe on the left pouring into the water among cattails and reeds, a flat still marsh to the horizon, the prison wall and a watchtower with a pale searchlight beam on the right far shore reflected in the water, a peach-to-grey dawn sky. Leave the open water right of centre empty where the man will stand. No people, no living creatures, no drone, no text, no numbers or labels.",
+          "prompt": "Pixel art sprite sheet, the same man as the attached sheet (Gus: forty, short dark hair, stubble, orange prison jumpsuit, white sandals), drawn on exactly the same pixel grid and palette, facing the camera, four frames in one row, evenly spaced on a pure #0000FF background: 1) both hands raised to shoulder height, startled; 2) turned three-quarters, hands cuffed behind his back, head down; 3) knees buckling, one hand reaching for the floor; 4) lying flat on his back on the floor, arms out. Full figure in every frame, no cast shadow, no blue in the figure, no text, no numbers or labels.",
           "prompt_label": "Prompt (Gemini)",
           "attach": [
             {
-              "label": "The marsh as it is (composition)",
-              "path": "backgrounds/raw/ending_marsh_raw.webp",
+              "label": "Gus's idle sheet (the true size and grid)",
+              "path": "sprites/gus_idle.png",
               "role": "attach"
             },
             {
-              "label": "The yard, for the pixel size to match",
-              "path": "backgrounds/yard.webp",
-              "role": "attach"
-            }
-          ],
-          "result": "Save it as backgrounds/raw/ending_marsh_raw.webp. The agent runs build_backgrounds.py and build_marsh.py, then check-pixel-art.py must pass."
-        },
-        {
-          "title": "Take the lamp pool off the night floor under the dead bulb",
-          "detail": "cell_night (tour/cell-night.png, cell-night-dummy.png, every night play shot). The game says 'The bulb dies with a tick', but backgrounds/cell_night.webp still has the day lamp's dithered ellipse on the floor: a lighter oval with a checkerboard ring, centred under the dark fixture, about 35-70% across and 77-95% down. Ambient light #2 at (0.48, 0.80, radius 0.30) brightens the same spot, so the oval reads as a spotlight with no source while the only real light is the floodlight stripe and the glow under the door. Agent part: remove or move ambient light #2 (scripts/parts: the cell_night ambient_lighting) and make a magenta mask of the oval. The owner part is the masked repaint below. Don't flatten the oval in code; this is a re-prompt (User Preferences).",
-          "gain": 0.12,
-          "effort": "S",
-          "needs_owner": true,
-          "summary": "At night, with the bulb out, there is still a round pool of lamp light on the cell floor.",
-          "where": "backgrounds/cell_night.webp (floor oval under the ceiling fixture); cell_night ambient_lighting light #2",
-          "fix": "The agent drops the ambient light and makes the mask. The owner repaints only the masked oval, and the agent merges it with advkit.edits.merge.",
-          "prompt": "Edit this pixel-art prison cell at night. Repaint ONLY the magenta area of the mask (the oval on the floor in the middle of the cell). The ceiling bulb is OFF: there must be no pool of lamp light and no lighter oval or dithered ring on the floor. Paint plain night concrete floor there, the same deep blue as the floor outside the oval, with the same flat VGA pixel cells, 2-3 shade dithering, the same pixel size and the same black outlines as the rest of the picture. Keep the pale floodlight stripe from the slit window exactly where it is, and keep everything outside the magenta area pixel-for-pixel identical. No people, no living creatures, no text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini, Nano Banana edit)",
-          "attach": [
-            {
-              "label": "The night cell as it is",
+              "label": "The night cell he'd be caught in",
               "path": "backgrounds/cell_night.webp",
               "role": "attach"
             },
             {
-              "label": "The raw night cell (its own pixel grid)",
-              "path": "backgrounds/raw/cell_night_raw.webp",
-              "role": "attach"
-            },
-            {
-              "label": "Mask of the floor oval (the agent makes it first)",
-              "path": "backgrounds/edits/cell_night_pool_mask.png",
-              "role": "attach"
+              "label": "Now: Ring of Steel, Gus just standing under the card",
+              "path": "../../playthrough-out/blackmarsh-r21/tour/death-ring-of-steel.png",
+              "role": "now"
             }
           ],
-          "result": "Save it as backgrounds/edits/cell_night_nopool_edit.webp. The agent merges only the masked area with advkit.edits.merge, re-runs check-pixel-art.py and re-shoots the night tour stops."
+          "result": "Say go (the agent makes it through the Gemini API) or drop the sheet into this chat; the agent keys it, sets it as gus_caught and stages the deaths with it."
         }
-      ],
-      "round": 20,
-      "date": "2026-12-19"
+      ]
     },
     {
-      "persona": "streamer",
-      "score": 8.2,
-      "potential": 9.1,
+      "persona": "polish",
+      "score": 8.4,
+      "potential": 8.9,
       "ready": false,
-      "verdict": "Good stream: a moody ten-second cold open, the toilet phone gets a laugh in minute two, the book-code kite is a fun chat puzzle, and the death cards are clip-worthy for the right reasons. Chat would clip three things: the first hint's 'and and', 'exactly one free seat' in an empty cafeteria, and Gus phasing through the gate at the climax. Review: 'A tight little prison break with heart; a couple of sloppy frames near the end. Recommended.'",
+      "verdict": "At 200% most frames hold: feet on the floor, Preacher behind real chain-link, Shoes behind the sneeze guard, the gate's swing clear of him at the padlock, pickups visible on the shelf and the slot. A picky player still finds door-window faces that don't read, chow-hall legs a shade off their bodies, Shoes glowing in the slot and standing Tank's sheet clipped at the top of its frame (lens: Polish Lead).",
       "improvements": [
         {
-          "title": "Keep Gus out of the gate's swing when the padlock gives",
-          "detail": "At the climax Gus saws the padlock standing where the open gate leaf is drawn, so the leaf appears over him and he reads as shredded behind the bars while he says 'Sleep tight yourself, Sergeant.' Either give left_gate's saw interaction a stand spot left of the leaf's swing (the spot the tour's chase-gate-open shows him on), or step him there in a traverse before gate_open shows. Add a tour stop on the moment the gate opens with him at the saw spot, and a stand-spot lint case: a sprite shown by the interaction that covers the spot he stands on.",
-          "gain": 0.3,
+          "title": "Make the faces at the door window read",
+          "summary": "When Kroll, Dunleavy or Shoes is at the cell door, the face in the wired-glass window is a smudge of a few game pixels: at 200% it does not read as a face, and the open slot below shows only corridor colour.",
+          "where": "sprites/face_kroll.png, face_dunleavy.png, face_shoes.png (objects in scripts/parts/cell.py); tour stops face-kroll, face-dunleavy",
+          "fix": "The faces are drawn finer than the game reads them: read them again at twice the density (as As Big as It Looks does for Mrs. Quill, metadata.lint.fine_sprites) so the eyes and mouth survive, or frame the window a little wider so the face fills it; then check face-kroll and face-dunleavy at 200%.",
+          "detail": "When Kroll, Dunleavy or Shoes is at the cell door, the face in the wired-glass window is a smudge of a few game pixels: at 200% it does not read as a face, and the open slot below shows only corridor colour. The faces are drawn finer than the game reads them: read them again at twice the density (as As Big as It Looks does for Mrs. Quill, metadata.lint.fine_sprites) so the eyes and mouth survive, or frame the window a little wider so the face fills it; then check face-kroll and face-dunleavy at 200%.",
+          "gain": 0.15,
           "effort": "S",
           "needs_owner": false,
-          "summary": "At the climax Gus saws the padlock standing where the open gate leaf is drawn, so the leaf appears over him and he reads as shredded behind the bars while he says 'Sleep tight yourself, Sergeant.'",
-          "where": "chase, left_gate use_item[wrapped_blade] (scripts/parts/chase.py); gate_open sprite; play shot 161",
-          "fix": "Either give left_gate's saw interaction a stand spot left of the leaf's swing (the spot the tour's chase-gate-open shows him on), or step him there in a traverse before gate_open shows. Add a tour stop on the moment the gate opens with him at the saw spot, and a stand-spot lint case: a sprite shown by the interaction that covers the spot he stands on.",
           "attach": [
             {
-              "label": "Now: the climax, Gus behind the opening gate",
-              "path": "playthrough-out/bm-r20/play/shots/161.png",
-              "role": "now"
-            },
-            {
-              "label": "Where he should stand",
-              "path": "playthrough-out/bm-r20/tour/chase-gate-open.png",
+              "label": "Now: Kroll at the door window, 200%",
+              "path": "../../playthrough-out/blackmarsh-r21/crops/trio.png",
               "role": "now"
             }
           ]
         },
         {
-          "title": "Stage the first chow's arrival instead of a paragraph of narration",
-          "detail": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'. - Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
-          "gain": 0.3,
-          "effort": "M",
+          "title": "Seat the chow-hall legs and the slot faces in their light",
+          "summary": "The seated legs under the chow tables read browner than the busts above (warm in a cool teal hall), and Shoes in the food slot is 57% brighter than the door round him; both are accepted lint warnings, but at 200% the leg seam shows.",
+          "where": "sprites/chow_tank_legs.png, chow_tank_stand_legs.png, chow_ruiz_legs.png, shoes_in_slot.png; metadata.lint.accept",
+          "fix": "Give the legs the bust's hue at the table shadow's brightness (match the jumpsuit's orange at 0.55 brightness rather than shifting it brown), and Shoes's slot a sprite_filter of about 0.75 brightness; drop their accept count from 7 to 3.",
+          "detail": "The seated legs under the chow tables read browner than the busts above (warm in a cool teal hall), and Shoes in the food slot is 57% brighter than the door round him; both are accepted lint warnings, but at 200% the leg seam shows. Give the legs the bust's hue at the table shadow's brightness (match the jumpsuit's orange at 0.55 brightness rather than shifting it brown), and Shoes's slot a sprite_filter of about 0.75 brightness; drop their accept count from 7 to 3.",
+          "gain": 0.08,
+          "effort": "S",
           "needs_owner": false,
-          "summary": "The forced chow lands as six lines in one go on 'Done. Take me back.' from the showers: the walk back, the slip, Dunleavy, 'That's not a question', the walk to the hall, 'Tray in hand...', and Tank's cornbread menu opens over the last (silent) line. Gus then stands in the aisle with no tray, three metres from Tank, in a hall with a dozen empty stools while the line says there is 'exactly one free in the whole room'.",
-          "where": "showers → cell → chow_hall, forced_chow() (scripts/parts/cell.py, chow.py); play shots 090, 092",
-          "fix": "- Give the slip and Dunleavy's call a beat in the cell (the evening cell, the slot clank, Dunleavy's face at the door window: dunleavy_waiting exists), then the room change.\n- In the hall, walk him in from the door to a stand spot at Tank's table (beside the free stool), facing Tank, before the menu; open the dialogue only after the narration's line ends (after_voice / reading time).\n- Reword 'exactly one free in the whole room' (unvoiced) to what the picture shows: 'Plenty of empty stools. Only one where nobody's looking at me: across from the biggest man I've ever seen eat.' and drop 'Tray in hand' unless a tray item or sprite is shown.",
           "attach": [
             {
-              "label": "Now: the menu over the silent line, no tray, empty stools",
-              "path": "playthrough-out/bm-r20/play/shots/090.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: Gus in the aisle, Tank across the room",
-              "path": "playthrough-out/bm-r20/play/shots/092.png",
+              "label": "Now: Tank and Ruiz at their tables",
+              "path": "../../playthrough-out/blackmarsh-r21/crops/chow_pair.png",
               "role": "now"
             }
           ]
         },
         {
-          "title": "Fix the 'and and' in the first hint",
-          "detail": "The first crafting hint, the one a stuck new player reads, says 'a long thread off the blanket and and a heavy little weight'. Flagged in round 19 and still there. Change to 'Make it from a long thread off the blanket and a heavy little weight from the shelf.' (unvoiced). Add a doubled-word check to the validator's text lints.",
+          "title": "Widen standing Tank's frame so his head isn't clipped",
+          "summary": "check-pixel-art warns that sprites/chow_tank_stand.png frame 0 is cut off at the top edge (fill colours on the frame's edge).",
+          "where": "sprites/chow_tank_stand.png (scripts/build_props.py tank())",
+          "fix": "Give the sheet's cell a few rows of headroom in build_props.py tank() (or list 'top' in sprite.edge_ok if the crop is on purpose) and check chow-tank-stands at 200%.",
+          "detail": "check-pixel-art warns that sprites/chow_tank_stand.png frame 0 is cut off at the top edge (fill colours on the frame's edge). Give the sheet's cell a few rows of headroom in build_props.py tank() (or list 'top' in sprite.edge_ok if the crop is on purpose) and check chow-tank-stands at 200%.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Stage the deaths: show who catches him before the card",
+          "summary": "Nine of the twelve deaths cut straight from a line to a card over the dimmed room, Gus just standing there: Kroll is never at the door for Ring of Steel, no torch sweeps the empty bunk for Count Off, no camera flares for Lights, Camera, Lockdown, no steam for Steam Bath. Only Food Fight (Tank standing), Extended Stay (Kroll already at the window) and Shakedown show anything.",
+          "where": "scripts/parts/cell.py, yard.py, chase.py, chow_hall.py (each death's game_over); tour stops death-*",
+          "fix": "Put a two- or three-beat sequence before each game_over, with sprites and sounds the game already has (no new pictures):\n- Ring of Steel: slot_clank, then Kroll's face in the window (face_kroll / face_kroll_night), door_bang, then the card.\n- Count Off, Bed Check: the torch spot (torch_spot.png) swept across the bunk, siren_distant.\n- Lights, Camera, Lockdown: camera_servo, the yard camera turned on him, visual_cue red_pulse.\n- Lights Out: visual_cue flicker then fade_to_black with a buzz.\n- Steam Bath: steam_hiss, visual_cue flash to white.\n- Echo Chamber: the saw rasp echoing, Kroll's torch down the hole.\n- Beep Beep: a detector beep, the CO stepping in.\nAdd a tour stop's expect for each, and keep the narrator's card as it is.",
+          "detail": "Nine of the twelve deaths cut straight from a line to a card over the dimmed room, Gus just standing there: Kroll is never at the door for Ring of Steel, no torch sweeps the empty bunk for Count Off, no camera flares for Lights, Camera, Lockdown, no steam for Steam Bath. Only Food Fight (Tank standing), Extended Stay (Kroll already at the window) and Shakedown show anything. Put a two- or three-beat sequence before each game_over, with sprites and sounds the game already has (no new pictures):\n- Ring of Steel: slot_clank, then Kroll's face in the window (face_kroll / face_kroll_night), door_bang, then the card.\n- Count Off, Bed Check: the torch spot (torch_spot.png) swept across the bunk, siren_distant.\n- Lights, Camera, Lockdown: camera_servo, the yard camera turned on him, visual_cue red_pulse.\n- Lights Out: visual_cue flicker then fade_to_black with a buzz.\n- Steam Bath: steam_hiss, visual_cue flash to white.\n- Echo Chamber: the saw rasp echoing, Kroll's torch down the hole.\n- Beep Beep: a detector beep, the CO stepping in.\nAdd a tour stop's expect for each, and keep the narrator's card as it is.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.5,
+      "potential": 9.1,
+      "ready": false,
+      "verdict": "A clean showcase: one generator with a part per room and no post-passes, 0 validator errors, check --strict accepting six classes with written reasons, route-check winning 162 steps at 34 of 34, chow_paths proving the chow day, passwords built from the route, every speaker's mouth moving. Holding it down: all six proof segments stale, an opening kept legal only by a legacy accept, and nothing in the tools catches an unstaged death (lens: AI Agent).",
+      "improvements": [
+        {
+          "title": "Re-run the soft-lock proof: all six segments are stale",
+          "summary": "make.py check --strict prints 0 of 6 proof segments proven: every segment is STALE (logic, engine and tool changed since its last pass), after the forced chow, Tank's first-try death, the climax restaging and the passwords from the route.",
+          "where": "scripts/make.py prove; scripts/proof-cache.json (make.py check prints the status)",
+          "fix": "Run `python3 scripts/make.py prove` detached (nohup; two queues, about 3.5 hours with two at a time). It re-proves only the stale segments and records each one in the cache as it passes. Report each segment's states and soft-locked count in design.md and docs/HISTORY.md, and drop the stale-proof line from the card.",
+          "detail": "make.py check --strict prints 0 of 6 proof segments proven: every segment is STALE (logic, engine and tool changed since its last pass), after the forced chow, Tank's first-try death, the climax restaging and the passwords from the route. Run `python3 scripts/make.py prove` detached (nohup; two queues, about 3.5 hours with two at a time). It re-proves only the stale segments and records each one in the cache as it passes. Report each segment's states and soft-locked count in design.md and docs/HISTORY.md, and drop the stale-proof line from the card.",
+          "gain": 0.2,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "Cut the opening to 30 s and push in on the bus",
+          "summary": "The opening runs 34.2 s by the validator (36.6 s filmed), over the 20-30 s bar; its first scene holds one static marsh shot for about 22 s while three captions pass, and the bus, the inciting thing, is a sliver about 20 pixels long at mid-frame.",
+          "where": "scripts/parts/intro.py (setting.intro_scenes); metadata.lint.opening_legacy",
+          "fix": "Keep the five recorded narrator lines (David's takes) and cut the holds and gaps between them: scene 1 to about 14 s, the door to about 6 s, the cell to about 8 s. Give scene 1 a slow push toward the causeway (the scene's camera from wide to about 1.6x on the bus) so the bus grows into the frame as the searchlight finds it. Re-film with tools/playthrough/intro.cjs, then drop metadata.lint.opening_legacy so the showcase row passes on its own.",
+          "detail": "The opening runs 34.2 s by the validator (36.6 s filmed), over the 20-30 s bar; its first scene holds one static marsh shot for about 22 s while three captions pass, and the bus, the inciting thing, is a sliver about 20 pixels long at mid-frame. Keep the five recorded narrator lines (David's takes) and cut the holds and gaps between them: scene 1 to about 14 s, the door to about 6 s, the cell to about 8 s. Give scene 1 a slow push toward the causeway (the scene's camera from wide to about 1.6x on the bus) so the bus grows into the frame as the searchlight finds it. Re-film with tools/playthrough/intro.cjs, then drop metadata.lint.opening_legacy so the showcase row passes on its own.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "A lint for deaths with nothing on screen",
+          "summary": "No tool flagged that nine deaths cut from a line to a card with no sprite, pose, cue or sound in between; an agent following the guide would ship the same.",
+          "where": "tools/lint/ (a new death-staging module), validate-adventure.mjs --showcase",
+          "fix": "Add a --showcase warning: a game_over (not a win) whose own chain shows, plays or poses nothing before it (no play_pose, show_object, set_animation, visual_cue, move_object or play_sound other than the death sting); metadata.lint.death_staging accepts one with a reason. Write it into the agent guide's First-Try Checklist with this game as the example, and test it in tools/test/lint.test.mjs.",
+          "detail": "No tool flagged that nine deaths cut from a line to a card with no sprite, pose, cue or sound in between; an agent following the guide would ship the same. Add a --showcase warning: a game_over (not a win) whose own chain shows, plays or poses nothing before it (no play_pose, show_object, set_animation, visual_cue, move_object or play_sound other than the death sting); metadata.lint.death_staging accepts one with a reason. Write it into the agent guide's First-Try Checklist with this game as the example, and test it in tools/test/lint.test.mjs.",
           "gain": 0.1,
           "effort": "S",
-          "needs_owner": false,
-          "summary": "The first crafting hint, the one a stuck new player reads, says 'a long thread off the blanket and and a heavy little weight'. Flagged in round 19 and still there.",
-          "where": "cell, hint for the fishing line (scripts/parts/cell.py line 742)",
-          "fix": "Change to 'Make it from a long thread off the blanket and a heavy little weight from the shelf.' (unvoiced). Add a doubled-word check to the validator's text lints."
+          "needs_owner": false
         },
         {
-          "title": "Show Kroll's torch on the dummy at the padlock, don't narrate it",
-          "detail": "The finale's best beat is still two narrated lines over a padlock: 'Right about now, Kroll's torch is walking across my bunk... And stopping.' The art for it exists (cell_night with the dummy, Kroll's torch pass). Under those two voiced lines cut to cell_night for about 4 s (a sequence: fade_to_black, set_view cell_night at the door with the torch sprite sweeping onto the dummy's hair, hold, fade back to chase), then 'Sleep tight yourself, Sergeant.' at the open gate. No new words or pictures.",
-          "gain": 0.25,
-          "effort": "M",
-          "needs_owner": false,
-          "summary": "The finale's best beat is still two narrated lines over a padlock: 'Right about now, Kroll's torch is walking across my bunk... And stopping.' The art for it exists (cell_night with the dummy, Kroll's torch pass).",
-          "where": "chase, left_gate use_item[wrapped_blade] (scripts/parts/chase.py); cell_night, kroll_round patrol art",
-          "fix": "Under those two voiced lines cut to cell_night for about 4 s (a sequence: fade_to_black, set_view cell_night at the door with the torch sprite sweeping onto the dummy's hair, hold, fade back to chase), then 'Sleep tight yourself, Sergeant.' at the open gate. No new words or pictures.",
-          "attach": [
-            {
-              "label": "Now: told over the padlock",
-              "path": "playthrough-out/bm-r20/tour/chase-padlock-sleep-tight.png",
-              "role": "now"
-            },
-            {
-              "label": "The shot that exists",
-              "path": "playthrough-out/bm-r20/tour/cell-night-kroll-passes.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "Voice the fourteen forced-chow lines",
-          "detail": "The new first chow is the one silent stretch on the winning route (8 of 216 route lines silent, all of them the slip, Dunleavy, the arrival and Tank's Ruiz speech), right after hours of voiced play. One batch, about 1,300 characters (Gus 'Jerry B.', Tank 'Coby', Dunleavy, one take per voice); the agent attaches by exact text.",
-          "gain": 0.2,
+          "title": "Count a person's own fallbacks in the item-coverage lint",
+          "summary": "item-coverage reports Ruiz 6%, Shoes 10% and the door window 13% because their fallbacks.use_item lines don't use {item}; the accept explains it, but the lint's number is wrong for every game that does this.",
+          "where": "tools/lint/item-coverage.mjs",
+          "fix": "Count an object's own fallbacks.use_item pool as answering every item, with or without {item}; then drop Blackmarsh's item-coverage accept.",
+          "detail": "item-coverage reports Ruiz 6%, Shoes 10% and the door window 13% because their fallbacks.use_item lines don't use {item}; the accept explains it, but the lint's number is wrong for every game that does this. Count an object's own fallbacks.use_item pool as answering every item, with or without {item}; then drop Blackmarsh's item-coverage accept.",
+          "gain": 0.05,
           "effort": "S",
-          "needs_owner": true,
-          "summary": "The new first chow is the one silent stretch on the winning route (8 of 216 route lines silent, all of them the slip, Dunleavy, the arrival and Tank's Ruiz speech), right after hours of voiced play.",
-          "where": "chow_hall and cell, forced_chow() lines (scripts/parts/chow.py, cell.py)",
-          "fix": "One batch, about 1,300 characters (Gus 'Jerry B.', Tank 'Coby', Dunleavy, one take per voice); the agent attaches by exact text.",
-          "prompt": "ElevenLabs, Eleven v4, one take per voice, same settings as batch 4. Gus ('Jerry B.', low and dry, a tired man noticing things): \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" [beat] \"The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.\" [beat] \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\"  Dunleavy (his batch-4 voice, tired): \"That's not a question, first night. Hands through the slot.\"  Tank ('Coby', slow, quiet, enormous): \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" [beat] \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" [beat] \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"",
-          "prompt_label": "Prompt (ElevenLabs)",
-          "result": "Drop the takes into the chat; the agent cuts them at the word timings and attaches them by exact text (the 'Tray in hand' line is being reworded first, so it is left out)."
+          "needs_owner": false
         }
-      ],
-      "round": 20,
-      "date": "2026-12-19"
+      ]
     }
   ],
   "next": [
-    "Keep Gus out of the gate's swing at the padlock, and take the padlock off when it opens (Art and Sound, Polish, Skeptic, Streamer; +0.3, +0.15)",
-    "Stage the first chow's arrival: a beat in the cell for the slip, walk him to Tank's table, the dialogue after the line, words that match the empty hall and no tray (Critic, Designer, Director, Skeptic; +0.3)",
-    "Show Kroll's torch on the dummy under the padlock lines, and stage Preacher's goodbye at the bowl with a pause (Critic, Designer, Director; +0.25, +0.2)",
-    "Agent, small: the 'and and' hint; the sock stash as state; Talk on the door window; the valve wheel and gauge; passwords from the route; Gus kneeling through the torch beat; one speaker-tag rule; then re-run the stale proof.",
-    "Owner: the fourteen chow lines' voices, a recorded main theme and dawn cue, the marsh repaint, Tank's portrait, the death cards in Older Joe's voice, the night floor's lamp pool, the hints' voice."
+    "Agent: re-run the soft-lock proof, all six segments stale (builder, player; about +0.2)",
+    "Agent: stage the nine card-only deaths with sprites, cues and sounds the game already has (critic, designer, director, polish; about +0.2)",
+    "Agent: cut the opening to 30 s and push in on the bus (director, critic, designer, builder; about +0.1)",
+    "Agent: readable door-window faces; a code-drawn creature in each room; the polish set (standing Tank's frame, the legs' light); a death-staging lint",
+    "Owner: after the Dec 30 reset, the 8 silent route lines (about 500 credits) then the 53 catch-alls; a recorded main theme and dawn cue; on a go, Gus's caught sheet (about $0.07 of Gemini)"
   ],
   "owner_asks": [
-    "Re-record two voiced lines that break character (critic).\nPrompt (ElevenLabs, two takes): Preacher (same voice and settings as his other takes, a dry old man's patience): \"Where does any book start, son? Count from there.\"  Gus (same voice and settings as his other takes, deadpan): \"Could you be a little less bright?\" It could not.\nThen: Install with the usual voice tooling under new clip names; the generator attaches them by exact text.",
-    "Record the hints in a voice (owner's choice) (veteran).",
-    "Read the hints aloud, in a voice that suits second person (casual).",
-    "Voice the last silent route line and the catch-alls (owner) (builder).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4, voice 'Jerry B.' (Gus), one take each, low and dry, a tired lifer talking to himself: \"[quiet, practical] First the sock goes behind the bowl, blades and all. [beat] That arch out there sings at steel. [dry] I'll fish it out when I'm back.\"\nThen: Save the take into scripts/voice_cues.json's next batch and install it with scripts/install_voice.py, then rebuild with make.py scenario check.",
-    "Replace the chiptune stand-ins with one recorded main theme (art_sound). Attach, in order: 1) The cell it plays in [backgrounds/cell_day.webp]; 2) The current stand-in, for its length and mood [audio/music_cell.mp3].\nPrompt (music): Instrumental loop for an early-1990s point-and-click prison-break adventure, heard in a concrete solitary cell for long stretches. Mood: patient, wry, a little hopeful under the grimness: an old man playing chess with a younger one through a wall. Instruments: muted upright bass walking slowly, brushed snare, a dusty electric piano or vibraphone carrying a simple 8-bar melody, a distant harmonica answer every other phrase, a soft room reverb. No vocals, no big drums, nothing heroic. Tempo about 76 BPM, minor key brightening to major on the last 4 bars. Length about 2:30. It must loop seamlessly: end on the same chord and groove it starts on, with no fade-out and no intro hit.\nThen: Send the file. The agent trims it to a sample-exact loop, masters it to -22 LUFS (advkit.audio.master), installs it as audio/music_cell.mp3 with a quieter night cut as music_night.mp3, and checks it with audio.py --check.",
-    "Repaint the marsh on the rooms' pixel grid (known ask) (art_sound). Attach, in order: 1) The marsh as it is (composition) [backgrounds/raw/ending_marsh_raw.webp]; 2) The yard, for the pixel size to match [backgrounds/yard.webp].\nPrompt (Gemini): Redraw this dawn marsh scene as real 1990 VGA pixel art at exactly the same pixel size as the prison yard picture attached second: the same small square cells, flat colours with 2-3 shade dithering, black outlines, no smoothing, no gradients, no anti-aliasing. Keep the composition: a rusted outfall pipe on the left pouring into the water among cattails and reeds, a flat still marsh to the horizon, the prison wall and a watchtower with a pale searchlight beam on the right far shore reflected in the water, a peach-to-grey dawn sky. Leave the open water right of centre empty where the man will stand. No people, no living creatures, no drone, no text, no numbers or labels.\nThen: Save it as backgrounds/raw/ending_marsh_raw.webp. The agent runs build_backgrounds.py and build_marsh.py, then check-pixel-art.py must pass.",
-    "Give Tank a portrait (known ask) (art_sound). Attach, in order: 1) Tank as he looks in the game [sprites/chow_tank.png]; 2) Ruiz's portrait (style) [portraits/ruiz.png]; 3) Dunleavy's portrait (style) [portraits/dunleavy.png].\nPrompt (Gemini): A head-and-shoulders portrait of a huge bald prison inmate with a thick dark-brown beard, heavy brow, small hard eyes and a slightly broken nose, orange prison jumpsuit collar, looking straight at us, unimpressed. Real 1990 VGA pixel art matching the attached portraits exactly: the same framing, pixel size, black outlines, flat shading with 2-3 shade dithering, and the same dark green plank background. Square image. No text, no numbers or labels.\nThen: Save it as portraits/tank_raw.png. The agent reads it on its pixel grid (build_people.py), saves portraits/tank.png and adds Tank to setting.speakers.",
-    "Take the lamp pool off the night floor under the dead bulb (art_sound). Attach, in order: 1) The night cell as it is [backgrounds/cell_night.webp]; 2) The raw night cell (its own pixel grid) [backgrounds/raw/cell_night_raw.webp]; 3) Mask of the floor oval (the agent makes it first) [backgrounds/edits/cell_night_pool_mask.png].\nPrompt (Gemini, Nano Banana edit): Edit this pixel-art prison cell at night. Repaint ONLY the magenta area of the mask (the oval on the floor in the middle of the cell). The ceiling bulb is OFF: there must be no pool of lamp light and no lighter oval or dithered ring on the floor. Paint plain night concrete floor there, the same deep blue as the floor outside the oval, with the same flat VGA pixel cells, 2-3 shade dithering, the same pixel size and the same black outlines as the rest of the picture. Keep the pale floodlight stripe from the slit window exactly where it is, and keep everything outside the magenta area pixel-for-pixel identical. No people, no living creatures, no text, no numbers or labels.\nThen: Save it as backgrounds/edits/cell_night_nopool_edit.webp. The agent merges only the masked area with advkit.edits.merge, re-runs check-pixel-art.py and re-shoots the night tour stops.",
-    "Re-record the twelve death cards in the platform narrator's voice (art_sound).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4, library voice 'Older Joe' (qxePw1S1QmBgjlU3GIy5), one take per card, a dry, unhurried old narrator with a straight face, as in docs/voice/narrator_batch.json: read each Blackmarsh death card in that file exactly as written, in its order, with the cue given beside it.\nThen: Drop the takes into the chat; the agent cuts and installs them (voice.py) and re-runs audio.py --check.",
-    "Settle Preacher's years in D-14 (skeptic).\nPrompt (ElevenLabs): Eleven v4, Preacher's voice, same settings as batch 4: [warm, dry, an old man talking down a pipe] \"That was my cell you're in, my first four years. Mind the grille. I did some work on it. There's old tunnels under us, son.\"\nThen: Install it with tools/advkit/voice.py over the 'my first six years' line, then change the text in scripts/parts/cell.py to match.",
-    "Thin out the 'like a man with ...' simile tic (skeptic).\nPrompt (ElevenLabs): Eleven v4, Gus's voice (Jerry B.), same settings as batch 4: [low, wry, under his breath] \"I raise the mirror, and the camera's lens swings round onto me. I drop my hand and scratch my ear. Nothing to see here, lens. Wait for it to look at the wall.\"\nThen: Install it with tools/advkit/voice.py for treeline.use_item[steel_mirror] (the camera warning) and change the text in scripts/parts/yard.py to match.",
-    "Voice the fourteen forced-chow lines (skeptic).\nPrompt (ElevenLabs): ElevenLabs, Eleven v4, one take per voice, same settings as batch 4. Gus ('Jerry B.', low and dry, a tired man noticing things): \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" [beat] \"The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.\" [beat] \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\"  Dunleavy (his batch-4 voice, tired): \"That's not a question, first night. Hands through the slot.\"  Tank ('Coby', slow, quiet, enormous): \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" [beat] \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" [beat] \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"\nThen: Drop the takes into the chat; the agent cuts them at the word timings and attaches them by exact text (the 'Tray in hand' line is being reworded first, so it is left out).",
-    "A recorded score: the main theme and the dawn (director).\nPrompt (music): Two pieces for a 1990s-style pixel-art prison-break adventure set in a swampy American supermax. 1) Main theme, 75 bpm, 70-90 s, a seamless loop: solo harmonica melody over an upright bass and brushed snare, a slow, patient blues with dry wit and no self-pity, a little gospel in the chord turns for the old preacher next door; quiet enough to sit under speech. 2) Dawn cue, 45-60 s, not a loop: the same melody, starting on the harmonica alone over a low string pad as the man climbs out of the outfall pipe into the marsh at first light, building gently over 30 s to a warm full statement with the strings and a soft kick drum, then settling into a long held final chord that fades out. No vocals, no lyrics.\nThen: Drop both files into the chat. The agent masters them (advkit.audio), installs the theme for the cell views and the dawn cue for the marsh and the win card, and checks loudness under the voices.",
-    "Clean the dither bands out of the last shot (director). Attach, in order: 1) The marsh now (edit this) [backgrounds/ending_marsh.webp]; 2) The yard (the pixel grid and edge style to match) [backgrounds/yard.webp].\nPrompt (Gemini, edit): Repaint the attached dawn marsh picture keeping the composition exactly: the rusty outfall pipe in the left foreground with its trickle of water, the reeds and cattails, the still water with the prison's reflection, the prison wall with razor wire and the watchtower with its pale searchlight on the right, and the small black quadcopter drone in the sky above. Change ONLY the rendering: real 1990 VGA pixel art on a 480x270 grid shown at exactly 4x, every pixel a hard 4x4 block, a limited dawn palette of slate blue, peach and reed brown, smooth flat colour areas in the sky and water with dithering only in small transitions, and no horizontal dithered stripes or bands across the sky or the water. Remove the man in the water: the water where he stood is empty. No people, no living creatures; no text, no numbers or labels.\nThen: Drop the picture into the chat. The agent checks the grid with check-pixel-art.py, installs it, and rebuilds the two end-card pictures and Gus's placement."
+    "Owner ask (after the Dec 30 reset): voice the silent route lines, then the catch-alls: After the ElevenLabs reset (no credits until Dec 30), with the owner's go on the credits: record the 8 route lines first (about 1,100 characters, roughly 500 credits at 0.45 a character) in the cast voices (Gus: Jerry B.; Tank: Coby; Dunleavy: Rory - New England Male), then the 53 catch-alls in Gus's voice, then re-record the five locale lines in American words and the two death cards with the repeat reworded (David). One take per voice, cut at the word timings; install with scripts/install_voice.py (attached by exact text). Prompt: Eleven v4, one take per voice, lines in this order, each on its own line. Gus Mulvaney (voice Jerry B., UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Lines: 1) \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" 2) \"The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.\" 3) \"Plenty of empty stools. Only one where nobody's watching the new guy: across from the biggest man I've ever seen eat.\" 4) \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\" Tank (voice Coby, xknhZSGZGq6U6jduHeE7): huge, slow, mouth half full of cornbread, friendly only because you have manners. Lines: 5) \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" 6) \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" 7) \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\" Officer Dunleavy (voice Rory - New England Male, XHRRg1odihmrQ3xbCGa4): tired, flat, through a steel door. Line: 8) \"That's not a question, first night. Hands through the slot.\" Then: Drop the takes into this chat (or audio/voice/source/); the agent cuts them at the word timings, installs them with scripts/install_voice.py and re-runs the voice report.",
+    "Owner ask: a recorded main theme and a dawn cue: Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced. Prompt: Main theme, about 60 s, seamless loop: a 1990 adventure game's prison theme, played on a small real band: muted upright bass walking slowly, brushed snare, a lonely harmonica or tenor sax carrying a four-bar blues melody that never resolves, a low piano chord on each bar. Tempo about 72 BPM, minor blues, tired but not hopeless; leave space for dialogue (no busy high parts). Dawn cue, about 45 s, plays once then fades: the same melody, now on solo saxophone over a slow swell of strings and a warm organ, rising to a major chord as the sun comes up over a marsh; birds welcome; ends on a long held note. Then: Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md.",
+    "Owner ask (on a go, about $0.07 of Gemini): Gus's caught and collapse frames: On the owner's go (about $0.07, one Gemini sheet, the agent can make it): one sheet of four loop:false frames on the 480x270 grid, played where he stands with play_pose sprite_set steps before the card: hands up, cuffed hands behind, knees buckling, flat on the floor. Prompt: Pixel art sprite sheet, the same man as the attached sheet (Gus: forty, short dark hair, stubble, orange prison jumpsuit, white sandals), drawn on exactly the same pixel grid and palette, facing the camera, four frames in one row, evenly spaced on a pure #0000FF background: 1) both hands raised to shoulder height, startled; 2) turned three-quarters, hands cuffed behind his back, head down; 3) knees buckling, one hand reaching for the floor; 4) lying flat on his back on the floor, arms out. Full figure in every frame, no cast shadow, no blue in the figure, no text, no numbers or labels. Then: Say go (the agent makes it through the Gemini API) or drop the sheet into this chat; the agent keys it, sets it as gus_caught and stages the deaths with it."
   ]
 }

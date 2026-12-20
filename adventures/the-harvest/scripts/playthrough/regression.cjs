@@ -114,7 +114,7 @@ const inRoom = (p) => p.evaluate(() => !document.querySelector('[data-intro-cine
         await p.waitForTimeout(1500);
       }
     }
-    if ((await p.evaluate(() => window.__engine?.currentViewId)) !== 'intro_spacewalk') fail('Play did not start the opening'); else ok('main menu: Play starts the opening on the spacewalk');
+    if (!(await p.evaluate(() => !!document.querySelector('[data-intro-cinematic]') || window.__engine?.currentViewId === 'intro_spacewalk'))) fail('Play did not start the opening'); else ok('main menu: Play starts the opening (the narrated lead-in, then the spacewalk)');
     if ((await p.evaluate(() => window.__audioSources())).some((x) => /^menu_(ambience|stargazer)/.test(x))) fail('the menu ambience plays on into the game'); else ok('Play stops the menu ambience');
     await p.click('[data-skip-intro]'); await p.waitForTimeout(1500);
     await p.click('[data-hud-menu]'); await p.waitForTimeout(300);

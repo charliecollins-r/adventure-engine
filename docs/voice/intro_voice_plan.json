@@ -1,0 +1,309 @@
+{
+ "_note": "The intro voice plan (owner, Dec 19 2026: \"voice all of the intros with a new unique voice\"; \"Plan intros voice\"). Every adventure's opening narration (setting.intro_scenes lines, captions already wired to these clip names) read by one new voice designed for the openings. Death cards and win-card closings stay with the platform narrator, Older Joe (narrator_batch.json). Nothing is spent until the owner approves the batch after the Dec 30 2026 credit reset (the batch is over 1,000 credits).",
+ "voice_brief": {
+  "design_prompt": "A warm, unhurried storyteller in his fifties with a low, slightly husky voice and a dry smile in it, American, clear neutral diction (no lisp, no regional quirk), the intimacy of an old radio drama host telling a fireside story to one listener; never theatrical, never a movie-trailer voice. Studio quality, close microphone, no music, no room echo.",
+  "must_differ_from": "Older Joe (qxePw1S1QmBgjlU3GIy5), the death-card narrator: brighter and warmer than his gravel, so the openings and the deaths are two different people.",
+  "test_line": "She threw the switch, and somewhere far below, the river kept its secrets through the thick, rushing dark.",
+  "casting": "Three design previews from the brief on the test line; transcribe each and compare word for word (s, sh, th, r); the owner picks one; save it to the voice library (voice slot 2 of 30)."
+ },
+ "model": "Eleven v4, one take per adventure (its 4-6 lines read in one generation with the scene cues), cut at the word timings with tools/advkit/voice.py, mastered to -16 LUFS, installed under each adventure's audio/voice/ and attached by exact text; never retried.",
+ "cue": "[warm storyteller, unhurried, a smile in it, opening a story]",
+ "estimate": {
+  "lines": 43,
+  "chars": 2467,
+  "design_credits": 500,
+  "credits_likely": 1600,
+  "credits_default_voice": 2470,
+  "credits_cautious": 5430,
+  "total_likely": 2100,
+  "total_cautious": 5930,
+  "usd_per_1000_credits": 0.22,
+  "usd_likely": 0.46,
+  "usd_cautious": 1.3
+ },
+ "steps": [
+  "After the Dec 30 2026 reset: check the balance (account_get_usage) and ask the owner to approve this batch (it is over 1,000 credits at the cautious rate).",
+  "Design: three previews from voice_brief.design_prompt on voice_brief.test_line; transcribe and compare; the owner picks; save the voice.",
+  "Record: one take per adventure, the lines below in order with the cue; nine generations.",
+  "Install: cut at word timings, master, write each game's audio/voice/voices.json, rebuild each adventure (its generator attaches the clips by text), then the validator's loudness pass (advkit/audio.py --check) and a browser look at each opening.",
+  "Update narrator_batch.json (drop the intro lines it carries for Older Joe), CLAUDE.md and the all-adventures page's voiced counts."
+ ],
+ "games": {
+  "follow-the-water": [
+   {
+    "clip": "intro_narr_01",
+    "text": "Flores, in the Petén. March, 1953.",
+    "install_as": "audio/voice/intro_narr_01.mp3",
+    "chars": 34
+   },
+   {
+    "clip": "intro_narr_02",
+    "text": "Twice a week, Nell Ferris flew the mail over the Maya Mountains.",
+    "install_as": "audio/voice/intro_narr_02.mp3",
+    "chars": 64
+   },
+   {
+    "clip": "intro_narr_03",
+    "text": "Two hundred miles of trees. One engine.",
+    "install_as": "audio/voice/intro_narr_03.mp3",
+    "chars": 39
+   },
+   {
+    "clip": "intro_narr_04",
+    "text": "It picked a poor place to quit.",
+    "install_as": "audio/voice/intro_narr_04.mp3",
+    "chars": 31
+   },
+   {
+    "clip": "intro_narr_05",
+    "text": "She walked away from it. Mostly. The rest is up to you.",
+    "install_as": "audio/voice/intro_narr_05.mp3",
+    "chars": 55
+   }
+  ],
+  "wreck-of-the-marguerite": [
+   {
+    "clip": "intro_narr_01",
+    "text": "The Lantern Reef, 1901. The Marguerite took it at full speed, at night.",
+    "install_as": "audio/voice/intro_narr_01.mp3",
+    "chars": 71
+   },
+   {
+    "clip": "intro_narr_02",
+    "text": "Thirty-one drowned. The inquiry blamed her engineer, who went down with her.",
+    "install_as": "audio/voice/intro_narr_02.mp3",
+    "chars": 76
+   },
+   {
+    "clip": "intro_narr_03",
+    "text": "Twenty-one years on, she still keeps her secrets from the fish.",
+    "install_as": "audio/voice/intro_narr_03.mp3",
+    "chars": 63
+   },
+   {
+    "clip": "intro_narr_04",
+    "text": "Saint Ilse, 1922. Somebody is finally going down to ask her.",
+    "install_as": "audio/voice/intro_narr_04.mp3",
+    "chars": 60
+   }
+  ],
+  "blackmarsh": [
+   {
+    "clip": "intro_narr_01",
+    "text": "Blackmarsh Supermax. Four in the morning.",
+    "install_as": "audio/voice/intro_narr_01.mp3",
+    "chars": 41
+   },
+   {
+    "clip": "intro_narr_02",
+    "text": "An asylum in 1911, a prison since, with miles of marsh on every side.",
+    "install_as": "audio/voice/intro_narr_02.mp3",
+    "chars": 69
+   },
+   {
+    "clip": "intro_narr_03",
+    "text": "On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
+    "install_as": "audio/voice/intro_narr_03.mp3",
+    "chars": 82
+   },
+   {
+    "clip": "intro_narr_04",
+    "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
+    "install_as": "audio/voice/intro_narr_04.mp3",
+    "chars": 72
+   },
+   {
+    "clip": "intro_narr_05",
+    "text": "Danny writes every month to say sorry. Gus never writes back.",
+    "install_as": "audio/voice/intro_narr_05.mp3",
+    "chars": 61
+   }
+  ],
+  "as-big-as-it-looks": [
+   {
+    "clip": "intro_narr_01",
+    "text": "The valley of Further, where everybody is exactly as big as they look.",
+    "install_as": "audio/voice/intro_narr_01.mp3",
+    "chars": 70
+   },
+   {
+    "clip": "intro_narr_02",
+    "text": "On the farthest hill lives Mr. Little: a giant, and a very shy one.",
+    "install_as": "audio/voice/intro_narr_02.mp3",
+    "chars": 67
+   },
+   {
+    "clip": "intro_narr_03",
+    "text": "The children wrote to ask him to the fair. Then the wind took their kite.",
+    "install_as": "audio/voice/intro_narr_03.mp3",
+    "chars": 73
+   },
+   {
+    "clip": "intro_narr_04",
+    "text": "Walk away in Further and you shrink. Come back, and you grow.",
+    "install_as": "audio/voice/intro_narr_04.mp3",
+    "chars": 61
+   },
+   {
+    "clip": "intro_narr_05",
+    "text": "Delivering the letter falls to the new postwoman, on her first day.",
+    "install_as": "audio/voice/intro_narr_05.mp3",
+    "chars": 67
+   }
+  ],
+  "halfmoon-ledge": [
+   {
+    "clip": "intro_narr_01",
+    "text": "The coast of Maine, November 1891.",
+    "install_as": "audio/voice/intro_narr_01.mp3",
+    "chars": 34
+   },
+   {
+    "clip": "intro_narr_02",
+    "text": "For nineteen years Amos Pell has kept the light on Halfmoon Ledge, and complained to the Board about it.",
+    "install_as": "audio/voice/intro_narr_02.mp3",
+    "chars": 104
+   },
+   {
+    "clip": "intro_narr_03",
+    "text": "Tonight he dozed off halfway through a complaint.",
+    "install_as": "audio/voice/intro_narr_03.mp3",
+    "chars": 49
+   },
+   {
+    "clip": "intro_narr_04",
+    "text": "The lamp did not wait up for him.",
+    "install_as": "audio/voice/intro_narr_04.mp3",
+    "chars": 33
+   }
+  ],
+  "tilly-and-the-attic-door": [
+   {
+    "clip": "intro_narr_01",
+    "text": "A rainy evening at Grandpa's house.",
+    "install_as": "audio/voice/intro_narr_01.mp3",
+    "chars": 35
+   },
+   {
+    "clip": "intro_narr_02",
+    "text": "All week, Tilly has wondered what is behind the little round door in the attic.",
+    "install_as": "audio/voice/intro_narr_02.mp3",
+    "chars": 79
+   },
+   {
+    "clip": "intro_narr_03",
+    "text": "Click! Grandpa locks the round door and creaks off downstairs.",
+    "install_as": "audio/voice/intro_narr_03.mp3",
+    "chars": 62
+   },
+   {
+    "clip": "intro_narr_04",
+    "text": "Now it's just Tilly, Biscuit, and the rain.",
+    "install_as": "audio/voice/intro_narr_04.mp3",
+    "chars": 43
+   }
+  ],
+  "moon-in-the-millpond": [
+   {
+    "clip": "intro_narr_01",
+    "text": "Hob's watermill, at midnight.",
+    "install_as": "audio/voice/intro_narr_01.mp3",
+    "chars": 29
+   },
+   {
+    "clip": "intro_narr_02",
+    "text": "Mister Hob was asleep by the fire. Tamsin, his apprentice, went out for kettle water.",
+    "install_as": "audio/voice/intro_narr_02.mp3",
+    "chars": 85
+   },
+   {
+    "clip": "intro_narr_03",
+    "text": "Up over the mill, the Moon had the hiccups.",
+    "install_as": "audio/voice/intro_narr_03.mp3",
+    "chars": 43
+   },
+   {
+    "clip": "intro_narr_04",
+    "text": "She leaned down for a sip from the millpond...",
+    "install_as": "audio/voice/intro_narr_04.mp3",
+    "chars": 46
+   },
+   {
+    "clip": "intro_narr_05",
+    "text": "...and in she went. Which is where Tamsin comes in.",
+    "install_as": "audio/voice/intro_narr_05.mp3",
+    "chars": 51
+   }
+  ],
+  "the-harvest": [
+   {
+    "clip": "harvest_intro_narr_01",
+    "text": "High orbit. Four hundred kilometres above everyone he knows.",
+    "install_as": "audio/voice/harvest_intro_narr_01.mp3",
+    "chars": 60
+   },
+   {
+    "clip": "harvest_intro_narr_02",
+    "text": "The Outrider's pilot fixes satellites. Alone, mostly.",
+    "install_as": "audio/voice/harvest_intro_narr_02.mp3",
+    "chars": 53
+   },
+   {
+    "clip": "harvest_intro_narr_03",
+    "text": "LUMEN-7 went quiet nine days ago. Nobody could say why.",
+    "install_as": "audio/voice/harvest_intro_narr_03.mp3",
+    "chars": 55
+   },
+   {
+    "clip": "harvest_intro_narr_04",
+    "text": "So: a house call. Routine. They always are.",
+    "install_as": "audio/voice/harvest_intro_narr_04.mp3",
+    "chars": 43
+   },
+   {
+    "clip": "harvest_intro_narr_05",
+    "text": "Nobody out here watches the stars.",
+    "install_as": "audio/voice/harvest_intro_narr_05.mp3",
+    "chars": 34
+   },
+   {
+    "clip": "harvest_intro_narr_06",
+    "text": "Which is a pity. A few of them have just gone out.",
+    "install_as": "audio/voice/harvest_intro_narr_06.mp3",
+    "chars": 50
+   }
+  ],
+  "wren-and-the-frozen-flame": [
+   {
+    "clip": "intro_narr_01",
+    "text": "Master Oda's dragon farm. A cold night in spring.",
+    "install_as": "audio/voice/intro_narr_01.mp3",
+    "chars": 49
+   },
+   {
+    "clip": "intro_narr_02",
+    "text": "Oda took the grown dragons up to the high meadow, and left her apprentice, Wren, in charge.",
+    "install_as": "audio/voice/intro_narr_02.mp3",
+    "chars": 91
+   },
+   {
+    "clip": "intro_narr_03",
+    "text": "One dragon stayed home: Cinder, the baby. Cinder is the barn's fire.",
+    "install_as": "audio/voice/intro_narr_03.mp3",
+    "chars": 68
+   },
+   {
+    "clip": "intro_narr_04",
+    "text": "Sometime before dawn, the fire went out.",
+    "install_as": "audio/voice/intro_narr_04.mp3",
+    "chars": 40
+   },
+   {
+    "clip": "intro_narr_05",
+    "text": "Wren didn't know yet. She was busy burning the oats. The rest is up to you.",
+    "install_as": "audio/voice/intro_narr_05.mp3",
+    "chars": 75
+   }
+  ]
+ }
+}

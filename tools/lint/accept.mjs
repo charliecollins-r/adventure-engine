@@ -10,6 +10,7 @@
 // on a warning whose class isn't accepted, on a class whose count rose above the accepted one (one more silent choice
 // is a new problem, not the old one), and on a stale entry (no warning of that class any more: remove it). A count
 // that fell is a note: lower it, so it can only ratchet down.
+// An ADVISORY class (below) that isn't accepted is a note too: it never fails --strict.
 //
 // A warning's class: a named rule below, else its leading label ("portraits: …" → portraits, "choice voice: …" →
 // choice-voice), else "other" (accept that only as a last resort). Its count: the number the warning states first
@@ -32,7 +33,12 @@ const RULES = [
 ];
 
 // Classes only the --showcase bar can raise: without --showcase an accepted one is not stale, just not checked.
-export const SHOWCASE_ONLY = new Set(['payoff-voice', 'showcase-checklist', 'showcase', 'item-coverage', 'words-vs-picture']);
+export const SHOWCASE_ONLY = new Set(['payoff-voice', 'showcase-checklist', 'showcase', 'item-coverage', 'words-vs-picture', 'death-staging']);
+
+// Advisory classes: printed like any warning, but under --strict an unaccepted one is a note, not a failure (a new
+// rule's first weeks, until the games it names have been looked at). Accepting one in metadata.lint.accept makes it
+// count like any other class.
+export const ADVISORY = new Set(['partly-covered-hotspot']);
 
 export function classify(w) {
   for (const [rx, cls] of RULES) {
@@ -76,6 +82,7 @@ export function judge(warnings, list, { showcase = false } = {}) {
   const failures = [], notes = [], accepted = [];
   for (const [cls, { count, warnings: ws }] of t) {
     const a = list[cls];
+    if (!a && ADVISORY.has(cls)) { for (const w of ws) notes.push(`advisory [${cls}]: ${w.length > 240 ? w.slice(0, 240) + '…' : w}`); continue; }
     if (!a) { for (const w of ws) failures.push(`unaccepted warning [${cls}]: ${w.length > 240 ? w.slice(0, 240) + '…' : w}`); continue; }
     if (count > a.count) failures.push(`accepted warning "${cls}" rose from ${a.count} to ${count}: fix the new ones (or, if they stand too, raise its count with a reason)`);
     else {

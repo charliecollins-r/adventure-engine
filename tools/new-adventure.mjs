@@ -203,7 +203,7 @@ const adventure = {
 const adventureText = JSON.stringify(adventure, null, 2) + '\n';
 // the showcase card: who made it and from what ask, who it is for, the credits (the stand-ins are made here)
 const showMeta = {
-  ...adventure.metadata, audience, made_by: 'an AI agent', made_prompt: madePrompt, rooms: 1,
+  ...adventure.metadata, audience, made_by: 'an AI agent, plus some human love', made_prompt: madePrompt, rooms: 1,
   credits: 'Stand-in art, sounds, music and voices made by code for this game (tools/advkit, tools/sfx.py, tools/chiptune.py), replaced as the real ones arrive.',
 };
 

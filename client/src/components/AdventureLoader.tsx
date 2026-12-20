@@ -179,10 +179,10 @@ const NUMBER_COLORS = [ACCENT.gold, ACCENT.gold, ACCENT.gold, ACCENT.gold];
 const TOUCH = typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none) and (pointer: coarse)').matches;
 
 /** The two ways to make one. */
-const AGENT_PROMPT = `You are going to help me build a point-and-click adventure for Adventure Engine, step by step. Hold my hand: I may not be technical.
+const AGENT_PROMPT = `You are going to help me build a point-and-click adventure for Adventure Engine, step by step. Hold my hand: I may not be technical. You will get the foundation working fast (rooms, puzzles, the JSON, a version I can win); making it feel right takes my taste and many rounds of me playing it and telling you what feels off, so plan for both.
 
 SETUP
-1. Clone https://github.com/charliecollins-r/adventure-engine (branch main). In .claude/skills/adventure-builder/SKILL.md, read these first, closely: the Ground Rules, "Build order for a showcase" (follow it step by step), The Showcase Recipe (how Tilly and the Attic Door got from one prompt to a finished showcase) and Writing the Words. Chat-only agents start from the Fast path. Keep the rest of the guide as your reference while you work. The Ground Rules are not optional. Never change the engine or the shared tools (client/, desktop/, tools/): everything you write lives in adventures/<my-adventure-id>/, which is all a package carries. If the engine can't do something, find another way with the schema, or note it under "Engine requests" in design.md and tell me. If you can start sub-agents, follow "Work in Parallel: Sub-agents Make It Fast": split the script, art, sound, docs and the review panel across agents (one owner per file) and keep checking for work that has become unblocked. Use .claude/skills/adventure-builder/examples/snowbound-observatory/ as your reference package, and adventures/tilly-and-the-attic-door/ as the example of the finished quality to aim for.
+1. Clone https://github.com/charliecollins-r/adventure-engine (branch main). In .claude/skills/adventure-builder/SKILL.md, read these first, closely: the Ground Rules, "Build order for a showcase" (follow it step by step), The Showcase Recipe (how Tilly and the Attic Door got from one prompt and an agent's first draft to a finished showcase, through many rounds of a person's notes) and Writing the Words. Chat-only agents start from the Fast path. Keep the rest of the guide as your reference while you work. The Ground Rules are not optional. Never change the engine or the shared tools (client/, desktop/, tools/): everything you write lives in adventures/<my-adventure-id>/, which is all a package carries. If the engine can't do something, find another way with the schema, or note it under "Engine requests" in design.md and tell me. If you can start sub-agents, follow "Work in Parallel: Sub-agents Make It Fast": split the script, art, sound, docs and the review panel across agents (one owner per file) and keep checking for work that has become unblocked. Use .claude/skills/adventure-builder/examples/snowbound-observatory/ as your reference package, and adventures/tilly-and-the-attic-door/ as the example of the finished quality to aim for.
 2. Start the engine so I can play as we go: cd client && npm install && npm run dev, then tell me the exact link to open (http://localhost:5173/?play=<my-adventure-id>).
    If you can only chat (no commands, no files): say so, read the guide (.claude/skills/adventure-builder/SKILL.md on GitHub at the address above), and write adventure.json and design.md here in full; I will put them in adventures/<id>/ and run the validator and the soft-lock search for you (node tools/validate-adventure.mjs adventures/<id>/adventure.json --showcase, then node tools/softlock-search.mjs adventures/<id>/adventure.json --goal win), pasting back what they say.
 
@@ -213,7 +213,7 @@ VOICES AND SOUND
 7. Mark which lines matter most (the clues, the solutions, the ending). Follow the option I chose: generate with my connector (test 1-2 lines first, show the cost, one take per line), or hand me a numbered script with file names (audio/voice/<object>_<n>.mp3) and tell me where to drop the files. Master and wire every clip, then let me listen in the game.
 
 FINISH
-8. Film the card's hover loop with node tools/cover-video.mjs adventures/<id> (dev server running), then re-run python3 adventures/<id>/scripts/make.py check showcase prove --strict (every checklist row must pass), then node tools/playthrough/play.cjs <id> <out> (it must win) and tour.cjs, and look at every screenshot yourself. To share it, node tools/pack-adventure.mjs adventures/<id> makes one .zip anyone can play with Load an adventure file on the Play an adventure page. Then run the guide's nine-persona review panel ("The Review Panel") for three rounds, fixing between rounds, and report 🟢/🔴 with each persona's score before you hand it to me. Give me a short walkthrough and tell me what to try next. Keep going until I say it's done.`;
+8. Film the card's hover loop with node tools/cover-video.mjs adventures/<id> (dev server running), then re-run python3 adventures/<id>/scripts/make.py check showcase prove --strict (every checklist row must pass), then node tools/playthrough/play.cjs <id> <out> (it must win) and tour.cjs, and look at every screenshot yourself. To share it, node tools/pack-adventure.mjs adventures/<id> makes one .zip anyone can play with Load an adventure file on the Play an adventure page. Then run the guide's nine-persona review panel ("The Review Panel") for three rounds, fixing between rounds, and report 🟢/🔴 with each persona's score before you hand it to me. Give me a short walkthrough and tell me what to try next. The panel and the checks get it most of the way; it is done when I have played it, we have gone round on what feels off, and I say it's done.`;
 const HAND_TOOLS = [
   'A visual editor: drag hotspots, draw floors, preview sprites',
   'A validator that catches broken references and missing files',
@@ -892,8 +892,8 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     onDrop: (e: React.DragEvent) => { e.preventDefault(); dragDepth.current = 0; setDragging(false); void openFile(e.dataTransfer.files?.[0]); },
   };
 
-  // the order is adventures/manifest.json's, the owner's curated order (Dec 18 2026: Follow the Water, the Marguerite,
-  // Blackmarsh, As Big as It Looks, Halfmoon, Tilly, the Millpond, The Harvest, Wren); a package opened from a file or a fresh stub joins at the end
+  // the order is adventures/manifest.json's, the owner's curated order (Dec 20 2026: Follow the Water, the Marguerite,
+  // Halfmoon, Blackmarsh, Tilly, As Big as It Looks, the Millpond, The Harvest, Wren); a package opened from a file or a fresh stub joins at the end
   const featured = metas[0];
   const others = metas.slice(1);
   // Workshop adventures too, with friends in: a guest's app gets the host's pick from the Workshop (docs/STEAM.md
@@ -901,7 +901,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   const ordered = featured ? [featured, ...others] : metas;
   // the ★ Showcase badge only means something beside adventures that aren't (a package, later the Workshop); round 7
   const badges = metas.some((m) => !m.showcase);
-  // the Build page's example of a real game made from one sentence: the first adventure that shows its prompt
+  // the Build page's example of a real game whose foundation an agent built from one line: the first adventure that shows its prompt
   const fromPrompt = ordered.find((m) => m.madePrompt && m.cover && !m.loading && !m.error);
   // The title theme (MENU_MUSIC), looping under the splash and the menu, faded in; browsers that block autoplay start
   // it on the first click or key. It is allowed past the audio gate (data-menu-audio) and stops when the menu goes
@@ -1311,8 +1311,8 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
                 <div data-build-routes style={buildCols}>
                   <div data-route="agent" style={{ ...styles.panel, ...accentPanel(ACCENT.violet) }}>
                     <div style={{ ...styles.panelHead, ...accentHead(ACCENT.violet) }}>❦ Generate it with your AI agent</div>
-                    <div style={styles.routeTitle}>Start from one sentence</div>
-                    <div style={styles.stepText}>Copy the prompt below into a coding agent. It asks you a few questions, designs the puzzles, writes the JSON and the art prompts, and runs the validator and the soft-lock search on its own work. {fromPrompt ? `${fromPrompt.title} began this way: one sentence (shown with it here), and a playable draft a few minutes later. Making it good took a person several rounds of notes.` : 'Making it good still takes a person: you play it and say what feels off.'}</div>
+                    <div style={styles.routeTitle}>Lay the foundation from one line</div>
+                    <div style={styles.stepText}>Copy the prompt below into a coding agent. It asks you a few questions, designs the puzzles, writes the JSON and the art prompts, and runs the validator and the soft-lock search on its own work. It is a great way to get the foundation working fast. {fromPrompt ? `${fromPrompt.title} began this way, from the line shown with it here; many rounds of a person playing it and sending back notes made it the game it is.` : 'Making it good still takes a person: you play it, say what feels off, and go round again.'}</div>
                     {/* the prompt, collapsed: its first lines (a click opens it whole) and a big Copy button */}
                     <div data-agent-prompt-box style={styles.promptBox}>
                       <button data-agent-prompt data-show-prompt-preview aria-label="Show the full prompt" title="Show the full prompt" style={styles.promptPreview} onClick={() => setPromptOpen(true)}>
@@ -1326,7 +1326,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
                       </div>
                     </div>
                     <div style={styles.stepText}>Paste it into any coding agent that can run commands (Claude Code, for example). It interviews you, plans the story, builds and checks the game, then takes you through the pictures and the voices one at a time.</div>
-                    <div data-build-bring style={styles.stepText}><b style={{ color: '#f0e2b8', fontWeight: 'normal' }}>What you bring:</b> the taste, and the pictures (about 20 to 25 for one room; Gemini is enough). For voices, an ElevenLabs account. Until then it plays on drawn stand-ins and text.</div>
+                    <div data-build-bring style={styles.stepText}><b style={{ color: '#f0e2b8', fontWeight: 'normal' }}>What you bring:</b> the taste and the play-testing, round after round (that is what makes it feel hand-made), and the pictures (about 20 to 25 for one room; Gemini is enough). For voices, an ElevenLabs account. Until then it plays on drawn stand-ins and text.</div>
                     <a data-doc-link style={styles.docLink} href={GH('.claude/skills/adventure-builder/SKILL.md')} target="_blank" rel="noopener">The agent guide →</a>
                   </div>
                   <div data-route="hand" style={{ ...styles.panel, ...accentPanel(ACCENT.teal) }}>
@@ -1354,7 +1354,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
                       <div data-build-real style={styles.realGame}>
                         <div style={{ ...styles.realArt, backgroundImage: `url("${resolveAsset(fromPrompt.id, fromPrompt.cover!)}")` }} />
                         <div style={{ display: 'grid', gap: '6px', alignContent: 'start' }}>
-                          <div style={styles.realKicker}>A real one, from one sentence</div>
+                          <div style={styles.realKicker}>A real one: one line to start, many rounds to finish</div>
                           <div style={styles.realTitle}>{fromPrompt.title}</div>
                           <div style={styles.realPrompt}>“{fromPrompt.madePrompt}”</div>
                           {/* play it, then see what it is made of: its one JSON file and its folder (a builder's first question) */}

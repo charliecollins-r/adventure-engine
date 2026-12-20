@@ -1,0 +1,61 @@
+{
+  "file": "sprites/ida_die_yank.png",
+  "frame_width": 118,
+  "frame_height": 104,
+  "columns": 3,
+  "rows": 3,
+  "frame_rate": 2,
+  "scale": 2.0,
+  "directions": [
+    "right",
+    "down",
+    "up"
+  ],
+  "loop": false,
+  "anchors": {
+    "hose": [
+      [
+        [
+          56,
+          21
+        ],
+        [
+          78,
+          24
+        ],
+        [
+          78,
+          24
+        ]
+      ],
+      [
+        [
+          60,
+          20
+        ],
+        [
+          78,
+          24
+        ],
+        [
+          78,
+          24
+        ]
+      ],
+      [
+        [
+          58,
+          20
+        ],
+        [
+          78,
+          24
+        ],
+        [
+          78,
+          24
+        ]
+      ]
+    ]
+  }
+}

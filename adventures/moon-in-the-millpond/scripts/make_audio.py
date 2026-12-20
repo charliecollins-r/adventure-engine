@@ -206,7 +206,7 @@ sfx.save(sfx.chime(), os.path.join(A, 'item_pickup.mp3'), lufs=-18)
 sfx.save(sfx.chime((987.8, 1318.5, 1568.0), gap=0.07), os.path.join(A, 'combine.mp3'), lufs=-18)
 sfx.save(sfx.chime((1568.0, 2093.0), gap=0.06), os.path.join(A, 'score.mp3'), lufs=-19)
 sfx.save(sfx.brass([392.0, 493.9, 587.3, 784.0, 987.8], step=0.16, hold=1.2), os.path.join(A, 'win.mp3'), lufs=-18)
-sfx.save(sfx.brass([392.0, 349.2, 311.1, 261.6], step=0.22, hold=0.9, vib=0.02), os.path.join(A, 'death.mp3'), lufs=-18)
+sfx.save(sfx.death_sting([392.0, 349.2, 311.1, 261.6]), os.path.join(A, 'death.mp3'), lufs=-18)
 
 # footsteps: damp grass on the bank, boards in the mill; six each so no two in a row sound the same
 for i in range(1, 7):

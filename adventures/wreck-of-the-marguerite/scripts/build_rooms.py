@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
-"""The Wreck of the Marguerite: the eighteen rooms, the opening's sea and the win card, from Gemini's raw pictures to the
+"""The Wreck of the Marguerite: the nineteen rooms, the opening's sea and the win card, from Gemini's raw pictures to the
 game's 480x270 grid.
 
-    backgrounds/raw/<room>.png   each room as Gemini drew it (scripts/prompts/<room>.txt). bow.png was drawn first, from
+    backgrounds/edit_raw/staircase_porthole.png   the stair hall repainted inside a magenta mask
+                                 (backgrounds/edit_masks/, scripts/prompts/edit_staircase_porthole.txt): the glass dome
+                                 gone, one open porthole in the back wall onto the lit sea she came in from (the owner,
+                                 Dec 19 2026). Only the masked cells, the porthole's whole rim and the cells its light
+                                 changed are taken from it, cell for cell on the room's own grid; the rest is the room's.
+    backgrounds/edit_raw/stokehold_own.png   the stokehold repainted inside a magenta mask
+                                 (backgrounds/edit_masks/stokehold_own.png, scripts/prompts/edit_stokehold_own.txt,
+                                 round 8): a bulkhead doorway for the porthole, a coal chute for the grating
+    backgrounds/raw/<room>.png   each room as Gemini drew it (the stokehold, Dec 20 2026, with boiler.png attached instead) (scripts/prompts/<room>.txt). bow.png was drawn first, from
                                  text alone with Blackmarsh's cell (ref_grid_480_blackmarsh.png, a true 480x270 grid)
                                  attached for its pixel size only; every other picture was drawn with bow.png attached
                                  (the win card with launch.png). Gemini 3.1 Flash returns 1376x768: a 2.865-pixel grid.
@@ -28,10 +36,51 @@ from advkit import pixgrid as P
 
 GAME = (480, 270)
 ROOMS = ['launch', 'descent', 'bow', 'promenade', 'funnel', 'stern', 'staircase', 'ballroom', 'dining', 'galley', 'music',
-         'purser', 'cabin14', 'wireless', 'bridge', 'hold', 'engine', 'boiler', 'intro_sea', 'win', 'death_grouper']
+         'purser', 'cabin14', 'wireless', 'bridge', 'hold', 'engine', 'boiler', 'stokehold', 'intro_sea', 'win', 'death_grouper']
 # the distant launch in the launch and win pictures, in game pixels: its columns and the first row of hull to go under
 SETTLE = {'launch': (394, 430, 82), 'win': (391, 425, 82)}
 SINK = 2
+# rooms changed by a masked edit, merged in game pixels: (edit picture, mask, extra ellipses in game pixels to take
+# whole, x0, y0, x1, y1). The edit re-renders every pixel (the stair hall's shaft came back as a beam), so only the
+# repainted area is kept.
+EDITS = {'staircase': ('backgrounds/edit_raw/staircase_porthole.png', 'backgrounds/edit_masks/staircase_porthole.png',
+                       [(130, 87, 206, 175)], (0, 0, 380, 240)),
+         # the boiler room (owner, Dec 19 2026: "I can barely figure out how to get up there"): an iron rung ladder
+         # between the boilers, up through the silver surface to a flat catwalk ledge in the trapped air; the ledge
+         # runs on past the mask's right edge and the ladder's foot below it, so every cell the edit changed inside
+         # the last box is taken too
+         'boiler': ('backgrounds/edit_raw/boiler_ledge.png', 'backgrounds/edit_masks/boiler_ledge.png',
+                    [], (176, 84, 462, 228)),
+         # the stokehold (round 8: it kept the boiler room's porthole and grating, and read as that room re-dressed):
+         # the porthole is a square bulkhead doorway back to the boiler room, its door swung open against the wall,
+         # and the grating a coal chute down from the deck above to the bunkers. The open door and the chute's top
+         # run past the mask, so every cell the edit changed inside those two boxes is taken too
+         'stokehold': ('backgrounds/edit_raw/stokehold_own.png', 'backgrounds/edit_masks/stokehold_own.png',
+                       [], [(10, 60, 116, 230), (215, 8, 300, 130)])}
+# the stair hall (owner, Dec 19 2026: two portholes where neither made sense): one open porthole set in the back wall, the
+# dome gone. Its light falls across the panelling and the carpet outside the mask, so inside the last box (game pixels)
+# every cell the edit changed by more than CHANGED is taken too; cells it only re-rendered stay the room's.
+CHANGED = 60
+
+
+def merge_edit(low, grid, edit, mask, ellipses, changed_in=None):
+    import numpy as np
+    from PIL import Image
+    b = P.fit(P.sample(P.load(os.path.join(SCN, edit)), *grid), GAME)
+    m = np.asarray(Image.open(os.path.join(SCN, mask)).convert('RGB')).astype(int)
+    mag = (m[..., 0] > 240) & (m[..., 1] < 20) & (m[..., 2] > 240)
+    take = np.asarray(Image.fromarray(mag.astype(np.uint8) * 255).resize(GAME, Image.NEAREST)) > 127
+    yy, xx = np.mgrid[:GAME[1], :GAME[0]]
+    for x0, y0, x1, y1 in ellipses:
+        cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+        take |= ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1
+    if changed_in:
+        diff = np.abs(b[..., :3].astype(int) - low[..., :3].astype(int)).sum(2) > CHANGED
+        for x0, y0, x1, y1 in [changed_in] if isinstance(changed_in[0], (int, float)) else changed_in:   # a box, or several
+            take |= diff & (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
+    out = low.copy()
+    out[take] = b[take][..., :low.shape[2]] if b.shape[2] >= low.shape[2] else b[take]
+    return out
 
 
 def hull_to_ceiling(low, cols=(172, 320), keel=50, bottom=120, level=5, keep=0.3):
@@ -79,6 +128,10 @@ for room in ROOMS:
         n = GAME[0] - low.shape[1]
         low = np.pad(low, ((0, 0), (n // 2, n - n // 2)) + ((0, 0),) * (low.ndim - 2), mode='reflect')
     low = P.fit(low, GAME) if room != 'intro_sea' else low
+    if room == 'death_grouper':
+        # the one death card on a full-brightness picture (round 7: the red title and cream words sat over the
+        # chandelier and the bright bow): every game pixel at 55%, so the card reads; still whole cells, no blur
+        low = (low.astype(float) * 0.55).round().astype(low.dtype)
     if room in SETTLE:
         # the Corbetts' launch on the horizon was drawn with its whole hull clear of the sea, keel stripe and all (the
         # owner, Dec 17 2026: boats float above the water). Its bottom rows go under: the game pixels below its
@@ -88,6 +141,27 @@ for room in ROOMS:
         low[wl:wl + 8, x0:x1] = low[wl + SINK:wl + 8 + SINK, x0:x1]
     if room == 'descent':
         low = hull_to_ceiling(low)
+    if room in EDITS and os.path.exists(os.path.join(SCN, EDITS[room][0])):
+        low = merge_edit(low, grid, *EDITS[room])
     P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
-    P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
+    if room != 'win':       # the win picture itself is only a source now: the game shows sunset.webp and win_card.webp
+        P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
     print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')
+    if room == 'win':
+        # The finale's room (view `sunset`): the win picture without the Corbetts' launch on the horizon, so the
+        # launch can come alongside as a sprite (sully_boat, move_object) instead of being said over a speck. Each row
+        # of its box runs from the colour just left of it to the colour just right of it (the sky's glow falls off
+        # from the sun), with the grain of the clear sky and sea just right of it on top, the sun's path untouched.
+        import numpy as np
+        x0, x1, _ = SETTLE['win']
+        a, b = x0 - 4, x1 + 4
+        sun = low.copy()
+        f = low.astype(float)
+        for r in range(56, 94):
+            left, right = f[r, a - 4:a].mean(0), f[r, b:b + 4].mean(0)
+            grain = f[r, a + 44:b + 44] - f[r, a + 44:b + 44].mean(0)
+            t = np.linspace(0, 1, b - a)[:, None]
+            sun[r, a:b] = np.clip(left * (1 - t) + right * t + grain, 0, 255).round().astype(low.dtype)
+        P.save(sun, os.path.join(SCN, 'backgrounds/source/sunset_low.png'))
+        P.save(P.upscale(sun, 4), os.path.join(SCN, 'backgrounds/sunset.webp'))
+        print('sunset: the win picture without the far launch -> backgrounds/sunset.webp')
