@@ -32,6 +32,9 @@ import { EyeOpenTransition } from './EyeOpenTransition';
 import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
+import { captionDue, captionReadingMs, watchCaption } from '../captionTime';
+import { advanceWalk, walkFrame } from '../engine/walkStep';
+import { isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep } from '../verbInput';
 import { PasswordReveal, PasswordScreen, codeLength, wrongCodeLine, type ReachedCode } from './PasswordScreen';
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
@@ -192,9 +195,16 @@ const styles: Record<string, CSSProperties> = {
     fontFamily: 'monospace', fontSize: '13px', padding: '5px 10px', borderRadius: '4px', cursor: 'pointer', backdropFilter: 'blur(2px)',
   },
   fsMenu: {
-    position: 'absolute', top: 44, right: 64, zIndex: 80, minWidth: 190, padding: '12px', borderRadius: '6px',
-    background: 'rgba(10,9,7,0.92)', border: '1px solid rgba(120,100,60,0.5)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)',
+    position: 'absolute', top: 44, right: 64, zIndex: 80, minWidth: 210, padding: '12px', borderRadius: '6px',
+    background: 'rgba(10,9,7,0.94)', border: '1px solid rgba(120,100,60,0.5)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)',
+    maxHeight: 'calc(100% - 56px)', overflowY: 'auto', boxSizing: 'border-box',   // a long menu on a short window scrolls inside itself
   },
+  // the ☰ menu's buttons: light text at 14 px (the old 12 px brown on black read at about 2.9:1)
+  fsMenuButton: {
+    padding: '6px 14px', fontSize: '14px', fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif',
+    color: '#eadfbd', backgroundColor: 'rgba(255,255,255,0.03)', border: '1px solid rgba(170,145,90,0.6)', borderRadius: '4px', cursor: 'pointer',
+  },
+  fsMenuNote: { fontSize: '13px', lineHeight: 1.45, fontFamily: '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif', color: '#d8cba4' },
   fsTray: {
     position: 'absolute', left: 12, bottom: 50, zIndex: 70, maxWidth: 'min(720px, 70%)', borderRadius: '6px',
     background: 'rgba(10,9,7,0.9)', border: '1px solid rgba(120,100,60,0.45)', boxShadow: '0 6px 24px rgba(0,0,0,0.6)', overflow: 'hidden',
@@ -438,6 +448,28 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     return () => { tag.remove(); delete document.body.dataset.pixelArt; };
   }, [adventure.setting.pixel_art]);
   const [hudMenuOpen, setHudMenuOpen] = useState(false);
+  const hudMenuOpenRef = useRef(false);
+  hudMenuOpenRef.current = hudMenuOpen;   // a game of one: the clock (patrols, meters, clock events) waits while the ☰ menu is open
+  const [controlsOpen, setControlsOpen] = useState(false);
+  useEffect(() => { if (!hudMenuOpen) setControlsOpen(false); }, [hudMenuOpen]);
+  // Esc closes the ☰ menu (before anything else reads the key)
+  useEffect(() => {
+    if (!hudMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      setHudMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [hudMenuOpen]);
+  /** A click (or right-click) anywhere but the open ☰ menu and its button closes the menu and does nothing else:
+   *  it never reaches the room, the items or a HUD button under it. */
+  const closeMenuOnOutside = (e: React.MouseEvent) => {
+    if (!hudMenuOpen || (e.target as HTMLElement).closest?.('[data-hud-menu-panel],[data-hud-menu]')) return;
+    e.preventDefault(); e.stopPropagation();
+    setHudMenuOpen(false);
+  };
   // Passwords (setting.passwords): the codes revealed and waiting to be shown, the password screen, and the line that
   // says which code a game started from
   const hasPasswords = passwordList(adventure).length > 0;
@@ -599,7 +631,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const nudgeMode = adventure.setting.verb_nudge !== false
     && (adventure.setting.tutorial?.style === 'nudge' || !(adventure.setting.tutorial?.steps?.length));
   const [verbCycles, setVerbCycles] = useState(0);
-  // The verbs the player has acted with (clicked something with), for the nudge: it stays until all four have been used
+  // The verbs the player has acted with (clicked something with), for the nudge: it goes once he has used two
+  // different verbs or changed verb three times (verbInput.ts verbsLearnt), not only after all four
   const [usedVerbs, setUsedVerbs] = useState<string[]>([]);
   const markVerbUsed = useCallback((v: string) => {
     if (['look', 'move', 'hand', 'talk'].includes(v)) setUsedVerbs((u) => (u.includes(v) ? u : [...u, v]));
@@ -828,12 +861,24 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const onWakeFaded = useCallback(() => setWakeFaded(true), []);
   (window as unknown as Record<string, unknown>).__wakeBlack = wakeBlack;
 
-  // Full screen: lines are subtitles. Nothing to click away; each fades once there has been time to read it.
+  // Full screen: lines are subtitles. Nothing to click away. A voiced line stays as long as its voice (and a short
+  // beat after: a grunt doesn't hold its box, a slow read never loses its words); an unvoiced one, or one whose clip
+  // never sounds (muted, blocked), for its reading time (captionTime.ts).
   const lineKey = fullscreen && !wakeQuiet ? engine.getMessages().join('\n') : '';
   useEffect(() => {
     if (!lineKey) return;
-    const t = window.setTimeout(() => { if (engine.getMessages().join('\n') === lineKey) { engine.dismissMessages(); bump(); } }, Math.max(4500, lineKey.length * 70));
-    return () => clearTimeout(t);
+    const watch = watchCaption(performance.now(), lineKey.length);
+    const t = window.setInterval(() => {
+      const a = voiceRef.current;
+      // these lines' own clip (playPendingSounds marks it), really sounding here, and still being said as the game
+      // counts it (co-op: the host's word that the voice has ended ends the line here too, so the caption leaves
+      // with the host's, whatever this screen's clip, started a moment later, is doing)
+      const sounding = !!a && a.dataset.lineKey === lineKey && !a.paused && !a.ended && a.currentTime > 0 && engine.isTalking();
+      if (!captionDue(watch, performance.now(), sounding)) return;
+      window.clearInterval(t);
+      if (engine.getMessages().join('\n') === lineKey) { engine.dismissMessages(); bump(); }
+    }, 100);
+    return () => window.clearInterval(t);
   }, [lineKey, engine, bump]);
   const cutscene = engine.getCutscene();
   /** A full-screen cinematic is up (the intro or a cutscene): the rooms' sound and the clock wait. */
@@ -1018,7 +1063,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const locked = now.filter((t) => !before.includes(t) && lockTexts.current!.has(t));   // only lines that just appeared
     if (locked.length === 0) return;
     setInputLocked(true);
-    releaseLock(Math.max(4500, locked.join(' ').length * 70));   // the subtitle's own reading time (see lineKey)
+    releaseLock(captionReadingMs(locked.join(' ').length));   // the subtitle's own reading time (see lineKey)
   }, [lockedLineKey, engine, adventure, releaseLock]);
 
   const stopVoice = useCallback(() => {
@@ -1213,7 +1258,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [screenCue]);
   const playPendingSounds = useCallback(() => {
     const sounds = engine.getPendingSounds();
-    for (const s of sounds) playSound(s);
+    for (const s of sounds) {
+      const a = playSound(s);
+      // a line's own voice: its caption stays as long as it sounds (the lineKey effect; captionTime.ts)
+      if (a && voiceRef.current === a) a.dataset.lineKey = engine.getMessages().join('\n');
+    }
     engine.clearPendingSounds();
     const cue = engine.takeScreenCue();
     if (cue) {
@@ -1325,13 +1374,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const step = (now: number) => {
       // Co-op: the host's game keeps the clock for everyone (its steps reach the others as `tick`s, in order with
       // its commands), so a guest's game never moves its own clock, and the host's runs on while its window is hidden,
-      // its journal or code screen open: those are one player's, not the game's
+      // its journal, ☰ menu or code screen open: those are one player's, not the game's
       const sess = coopRef.current;
       const shared = !!sess && sess.isStarted;
       if (shared && sess!.role === 'guest') { last = now; schedule(); return; }
       const dt = Math.min(shared ? 1 : 0.25, Math.max(0, (now - last) / 1000));
       last = now;
-      const paused = (!shared && (document.hidden || journalOpenRef.current || codeScreenOpenRef.current)) || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
+      const paused = (!shared && (document.hidden || journalOpenRef.current || codeScreenOpenRef.current || hudMenuOpenRef.current)) || engine.isGameOver() || !!engine.getDialogue() || !!engine.getActiveWidget() || !!engine.getCloseupImage();
       // setting.clock.hold_for_voice: the clock waits while he is saying something (or a line the player must hear holds the picture)
       if (adventure.setting.clock?.hold_for_voice) {
         const a = voiceRef.current;
@@ -1695,12 +1744,19 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       setPose(null);
       return;
     }
-    const dt = Math.min(0.05, Math.max(0, (now - job.last) / 1000));
-    job.last = now;
+    // By elapsed time (engine/walkStep.ts): the same ground per second at any frame rate. A long frame goes in
+    // sub-steps along the path, each at its own spot's speed (depth), and a stall counts for a quarter second at most.
+    const speedAt = (travelled: number) => {
+      if (job.speed != null) return job.speed;
+      const at = pointAlong(job.path, travelled).pt;
+      return (adventure.character?.walk_speed ?? 150) * depthScaleAt(job.area, at.y, at.x) * (job.area.speed ?? 1);
+    };
     const here = pointAlong(job.path, job.travelled).pt;
-    const speed = job.speed ?? (adventure.character?.walk_speed ?? 150) * depthScaleAt(job.area, here.y, here.x) * (job.area.speed ?? 1);
-    job.travelled += speed * dt;
-    job.walkTime += dt;
+    const step = advanceWalk(job, (now - job.last) / 1000, speedAt, pathLength(job.path));
+    job.last = now;
+    job.travelled = step.travelled;
+    job.walkTime = step.walkTime;
+    const speed = step.speed;
     const steps = job.locked ? null : stepConfig(job.area, job.walkSet);
     const ws = adventure.character?.sprite_sets[job.walkSet];
     const motion = job.area.motion ?? adventure.character?.walk_motion ?? 'paced';
@@ -1709,10 +1765,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     let frame: number | undefined;
     if (synced) {
       // The walk-cycle frame and the footsteps share one clock with the movement.
-      const cols = ws!.columns, phase = job.walkTime * ws!.frame_rate!, frameNo = Math.floor(phase);
-      if (frameNo !== job.lastFrame) {
+      const cols = ws!.columns, phase = job.walkTime * ws!.frame_rate!;
+      // a step sounds as the cycle enters a plant frame; a long frame that skipped one still sounds it, once
+      const { frameNo, changed, step: plant } = walkFrame(job.walkTime, ws!.frame_rate!, cols, job.lastFrame);
+      if (changed) {
         job.lastFrame = frameNo; job.shown = job.travelled;
-        if (steps && frameNo % Math.max(1, Math.round(cols / 2)) === 0) playStep(steps);
+        if (steps && plant) playStep(steps);
       }
       frame = frameNo % cols;
       if (motion === 'stepped') {
@@ -2057,16 +2115,58 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
 
   const VERB_ORDER = simpleVerbs ? ['auto', 'look', 'move', 'hand', 'talk'] : ['look', 'move', 'hand', 'talk'];
 
-  const handleCycleVerb = useCallback(() => {
-    setActiveVerb((prev) => {
-      const idx = VERB_ORDER.indexOf(prev);
-      return VERB_ORDER[(idx + 1) % VERB_ORDER.length];
-    });
-    setSelectedItem(null);
+  const selectedItemRef = useRef<string | null>(null);
+  selectedItemRef.current = selectedItem;
+  /** The verb changed by the player's own hand (right-click, wheel, a number key, the chip): counted for the nudge. */
+  const verbChanged = useCallback(() => {
     setVerbCycles((n) => n + 1);
     // (the verb icon used to flash beside the pointer here; the owner found it noisy: the cursor itself shows the verb)
     tutorialEvent('verb_changed');
   }, [tutorialEvent]);
+  /** Right-click (and the wheel, the verb chip): the next verb, or with `dir` -1 the one before. With an item in hand
+   *  it only puts the item away: the verb stays where it was. */
+  const handleCycleVerb = useCallback((dir: number = 1) => {
+    if (selectedItemRef.current) { setSelectedItem(null); return; }
+    setActiveVerb((prev) => stepVerb(VERB_ORDER, prev, dir < 0 ? -1 : 1));
+    verbChanged();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verbChanged, simpleVerbs]);
+  /** May a key or the wheel change the verb now? Not while a conversation, puzzle, cinematic, the journal, the menu,
+   *  a code, save or cursor screen has the keys, nor once the game is over. */
+  const cursorsOpenRef = useRef(false);
+  cursorsOpenRef.current = cursorsOpen;
+  const activeVerbRef = useRef(activeVerb);
+  activeVerbRef.current = activeVerb;
+  const verbInputOk = useCallback(() => !overlayKeysRef.current && !cursorsOpenRef.current && !engineRef.current.isGameOver(), []);
+  // Keys 1-4 pick a verb outright, in the cycle's order (look, move, hand, talk; with simple_verbs 1 is the smart
+  // verb). Never while typing (a code, a save's name, chat) or while something else has the keys.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target as HTMLElement | null) || !verbInputOk()) return;
+      const verb = verbForKey(VERB_ORDER, e.key, e.code);
+      if (!verb) return;
+      e.preventDefault();
+      setSelectedItem(null);
+      if (activeVerbRef.current !== verb) { setActiveVerb(verb); verbChanged(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [verbInputOk, verbChanged, simpleVerbs]);
+  // The mouse wheel over the picture steps the verb both ways (full-screen play: the framed layout's page scrolls).
+  const wheelState = useRef(newWheelState());
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey || e.metaKey || !verbInputOk()) return;   // ctrl+wheel is the browser's zoom
+      const t = e.target as HTMLElement | null;
+      if (!t?.closest?.('[data-game-view]')) return;
+      const step = wheelVerbStep(wheelState.current, e.deltaY, e.deltaMode, performance.now());
+      if (step) handleCycleVerb(step);
+    };
+    window.addEventListener('wheel', onWheel, { passive: true });
+    return () => window.removeEventListener('wheel', onWheel);
+  }, [fullscreen, verbInputOk, handleCycleVerb]);
 
   /** One item used on another in the items panel: they combine (or say why not). */
   const combineNow = useCallback((a: string, b: string) => {
@@ -3348,33 +3448,37 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {!fullscreen && <MeterGauge meters={engine.getMeters()} unit={hudPx} fullscreen={false} />}
         </div>
   );
+  // The ☰ menu's buttons (full screen): the HUD's readable face at 14 px, well over 4.5:1 on the panel; the framed
+  // (dev) layout keeps its small bar buttons.
+  const menuButton: React.CSSProperties = fullscreen ? styles.fsMenuButton : styles.chromeButton;
+  const menuBorder = fullscreen ? 'rgba(170,145,90,0.6)' : '#2a2018';
   const titleRight = (
         // framed: wrap onto more rows inside the 960 px bar; one row of dev skips used to overflow it,
         // and clicking a button past the edge scrolled the whole page (picture and all) sideways
         <div style={fullscreen ? { display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'stretch' } : { display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: '6px 8px', alignItems: 'center', flex: '1 1 0', minWidth: 0, marginLeft: '12px' }}>
           {!fullscreen && !engine.isGameOver() && !cinematicUp && engine.getActions().map((a) => (
             <button key={a.id} data-action={a.id} title={a.title ?? a.label}
-              style={{ ...styles.chromeButton, color: '#9ad0e0', borderColor: '#2a4a5a', whiteSpace: 'nowrap' }}
+              style={{ ...menuButton, color: '#9ad0e0', borderColor: '#2a4a5a', whiteSpace: 'nowrap' }}
               onClick={() => onActionUI(a.id)}>
               {a.label}
             </button>
           ))}
           {/* saved games (setting.saves, default on): Sierra's Save / Restore */}
           {savesOn(adventure) && !coopGuest && !cinematicUp && !prologueActive && !engine.isGameOver() && (
-            <button data-save-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+            <button data-save-open style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setSaveScreen('save'); }}>
               Save game
             </button>
           )}
           {savesOn(adventure) && !coopGuest && !cinematicUp && !prologueActive && listSaves(adventure.metadata.id).length > 0 && (
-            <button data-restore-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+            <button data-restore-open style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setSaveScreen('restore'); }}>
               Restore game
             </button>
           )}
           {/* co-op (docs/STEAM.md → Part 3): host this game for friends (the desktop app with Steam) */}
           {startCoop && !coop && !cinematicUp && !prologueActive && !engine.isGameOver() && (
-            <button data-coop-start style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+            <button data-coop-start style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => {
                 setHudMenuOpen(false);
                 setCoopStatus({ text: 'Opening a game for friends…', ok: true });
@@ -3386,14 +3490,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           )}
           {/* Cursors (CursorPanel.tsx): the player's cursor set, cosmetic only, in any game (co-op too) */}
           {!cinematicUp && (
-            <button data-cursors-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+            <button data-cursors-open style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setCursorsOpen(true); }}>
               Cursors
             </button>
           )}
           {/* passwords (setting.passwords): the password screen, players' too */}
           {hasPasswords && !coopOn && !cinematicUp && !prologueActive && (
-            <button data-code-open style={fullscreen ? { ...styles.chromeButton, width: '100%' } : { ...styles.chromeButton, whiteSpace: 'nowrap' }}
+            <button data-code-open style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setCodeScreenOpen(true); }}>
               Enter a code
             </button>
@@ -3404,7 +3508,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               key={i}
               data-dev-skip={i}
               title="Testing aid: runs setting.dev_skip"
-              style={fullscreen && !dev.isDev ? { ...styles.chromeButton, width: '100%', color: '#e09030', borderColor: '#5a3a18' } : { ...styles.chromeButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
+              style={fullscreen && !dev.isDev ? { ...menuButton, width: '100%', color: '#e09030', borderColor: '#5a3a18' } : { ...menuButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
               onClick={() => {
                 setHudMenuOpen(false);
                 stopWalk();
@@ -3421,7 +3525,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {/* testing aid (testStarts.ts): every room, and the endings, in one click; not in co-op or a cinematic */}
           {testStarts && !coopOn && !cinematicUp && !prologueActive && (
             <button data-test-starts-open title="Testing aid: start in any room (test-starts.json)"
-              style={fullscreen ? { ...styles.chromeButton, width: '100%', color: '#e09030', borderColor: '#5a3a18' } : { ...styles.chromeButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
+              style={fullscreen ? { ...menuButton, width: '100%', color: '#e09030', borderColor: '#5a3a18' } : { ...menuButton, color: '#e09030', borderColor: '#5a3a18', whiteSpace: 'nowrap' }}
               onClick={() => { setHudMenuOpen(false); setTestStartsOpen(true); }}>
               Test: go to a room…
             </button>
@@ -3429,55 +3533,56 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           {dev.isDev && (
             <button
               style={{
-                ...styles.chromeButton,
-                color: devPanelOpen ? '#44cc66' : '#6a5a3a',
-                borderColor: devPanelOpen ? '#2a6a30' : '#2a2018',
+                ...menuButton,
+                color: devPanelOpen ? '#44cc66' : menuButton.color,
+                borderColor: devPanelOpen ? '#2a6a30' : menuBorder,
               }}
               onClick={() => setDevPanelOpen((d) => !d)}
               onMouseEnter={(e) => { (e.target as HTMLElement).style.borderColor = '#2a6a30'; }}
-              onMouseLeave={(e) => { if (!devPanelOpen) (e.target as HTMLElement).style.borderColor = '#2a2018'; }}
+              onMouseLeave={(e) => { if (!devPanelOpen) (e.target as HTMLElement).style.borderColor = menuBorder; }}
             >
               {devPanelOpen ? 'DEV ON' : 'DEV'}
             </button>
           )}
-          <button
+          {/* the hotspot debug overlay is a builder's tool: only with ?dev or ?debug in the address */}
+          {(dev.isDev || dev.debug) && <button
             style={{
-              ...styles.chromeButton,
-              color: debugMode ? '#e0c040' : '#6a5a3a',
-              borderColor: debugMode ? '#6a5a30' : '#2a2018',
+              ...menuButton,
+              color: debugMode ? '#e0c040' : menuButton.color,
+              borderColor: debugMode ? '#6a5a30' : menuBorder,
             }}
             onClick={() => setDebugMode((d) => !d)}
             onMouseEnter={(e) => {
               (e.target as HTMLElement).style.borderColor = '#6a5a30';
             }}
             onMouseLeave={(e) => {
-              if (!debugMode) (e.target as HTMLElement).style.borderColor = '#2a2018';
+              if (!debugMode) (e.target as HTMLElement).style.borderColor = menuBorder;
             }}
           >
             {debugMode ? 'Debug ON' : 'Debug'}
-          </button>
+          </button>}
           {(adventure.setting.ambient_audio || adventure.views.some(v => v.ambient_audio)) && (
             <button
-              style={styles.chromeButton}
+              style={menuButton}
               onClick={() => setMuted((m) => !m)}
               onMouseEnter={(e) => {
                 (e.target as HTMLElement).style.borderColor = '#6a5a30';
               }}
               onMouseLeave={(e) => {
-                (e.target as HTMLElement).style.borderColor = '#2a2018';
+                (e.target as HTMLElement).style.borderColor = menuBorder;
               }}
             >
               {muted ? 'Unmute' : 'Mute'}
             </button>
           )}
           <button
-            style={styles.chromeButton}
+            style={menuButton}
             onClick={onExit}
             onMouseEnter={(e) => {
               (e.target as HTMLElement).style.borderColor = '#6a5a30';
             }}
             onMouseLeave={(e) => {
-              (e.target as HTMLElement).style.borderColor = '#2a2018';
+              (e.target as HTMLElement).style.borderColor = menuBorder;
             }}
           >
             {exitLabel ?? 'Menu'}
@@ -3567,7 +3672,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         )}
 
         {nudgeMode && (
-          <VerbNudge cycles={verbCycles} visible={nudgeReady && (simpleVerbs ? verbCycles < 3 : usedVerbs.length < 4) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
+          <VerbNudge cycles={verbCycles} onCycle={handleCycleVerb} visible={nudgeReady && !verbsLearnt(usedVerbs.length, verbCycles) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
             && !engine.isGameOver() && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
         )}
         {verbFlash && !simpleVerbs && cursorSet.icons[activeVerb] && createPortal(
@@ -3768,13 +3873,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
 
   if (fullscreen) {
     return (
-      <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}>
+      <div data-fullscreen data-hud-idle={hudIdle && !hudMenuOpen && !inventoryOpen ? '' : undefined} style={styles.fsContainer}
+        onClickCapture={closeMenuOnOutside} onContextMenuCapture={closeMenuOnOutside}>
         <style>{'[data-fullscreen][data-hud-idle] [data-hud-fade] { opacity: 0 !important; transition: opacity 0.8s ease; } [data-hud-fade] { transition: opacity 0.25s ease; } [data-fullscreen][data-hud-idle] [data-hud-dim] { opacity: 0.45; transition: opacity 0.8s ease; } [data-hud-dim] { transition: opacity 0.25s ease; } [data-fullscreen] [data-game-view] { border: none !important; border-radius: 0 !important; }'}</style>
         {/* The bars around the 16:9 picture show a soft, dark blur of the room, so the screen is never boxed in black (pixel-art games keep plain black bars: a blur around hard pixels reads as a smeared frame) */}
         {!cinematicUp && !adventure.setting.pixel_art && engine.getCurrentView().background_file && (
           <div aria-hidden style={{ ...styles.fsAmbient, backgroundImage: `url(${resolveAsset(adventure.metadata.id, engine.getCurrentView().background_file!)})` }} />
         )}
-        <div style={adventure.setting.pixel_art ? { ...styles.fsStage, width: 960 * stageScale } : styles.fsStage} onClickCapture={(e) => { if (hudMenuOpen && !(e.target as HTMLElement).closest('[data-hud-menu-panel],[data-hud-menu]')) setHudMenuOpen(false); }}>
+        <div style={adventure.setting.pixel_art ? { ...styles.fsStage, width: 960 * stageScale } : styles.fsStage}>
           <div data-viewport style={adventure.setting.pixel_art
             // pixel art: CSS zoom lays the picture out at its final size, so the browser draws every game pixel hard;
             // a transform scale is drawn small and then stretched (smoothly) by the GPU on many machines
@@ -3817,15 +3923,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             </div>
           )}
           {hudMenuOpen && (
-            <div data-hud-menu-panel style={styles.fsMenu} onClick={(e) => e.stopPropagation()}>
+            <div data-hud-menu-panel role="menu" aria-label="Game menu" style={styles.fsMenu} onClick={(e) => e.stopPropagation()}>
               <div style={{ ...styles.title, marginBottom: 4 }}>{adventure.metadata.title}</div>
               {(adventure.setting.max_score || engine.getScore() > 0) && (
-                <div style={{ ...styles.score, marginBottom: 6 }} data-score>Score: {engine.getScore()}{adventure.setting.max_score ? ` of ${adventure.setting.max_score}` : ''}</div>
+                <div style={{ ...styles.score, fontSize: '13px', color: '#c8b88a', marginLeft: 0, marginBottom: 6 }} data-score>Score: {engine.getScore()}{adventure.setting.max_score ? ` of ${adventure.setting.max_score}` : ''}</div>
               )}
-              <button data-fullscreen-toggle style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => toggleFullscreen()}>
+              <button data-fullscreen-toggle style={{ ...menuButton, marginTop: 8, width: '100%' }} onClick={() => toggleFullscreen()}>
                 {isFullscreen ? 'Exit full screen (F)' : 'Full screen (F)'}
               </button>
-              <button data-tips-toggle style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => {
+              <button data-tips-toggle style={{ ...menuButton, marginTop: 8, width: '100%' }} onClick={() => {
                 const off = !tipsOff;
                 setTipsOff(off);
                 try { if (off) localStorage.setItem(tipsOffKey, '1'); else localStorage.removeItem(tipsOffKey); } catch { /* no storage: this game only */ }
@@ -3835,26 +3941,40 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 {tipsOff ? 'Tips: off' : 'Tips: on'}
               </button>
               {revealOn && (
-                <button data-reveal-open style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setRevealFlash(Date.now()); }}>
+                <button data-reveal-open style={{ ...menuButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setRevealFlash(Date.now()); }}>
                   Show what I can click (Tab)
                 </button>
               )}
               {journalOn && (
-                <button data-journal-open style={{ ...styles.chromeButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setJournalOpen(true); }}>
+                <button data-journal-open style={{ ...menuButton, marginTop: 8, width: '100%' }} onClick={() => { setHudMenuOpen(false); setJournalOpen(true); }}>
                   Journal (J)
                 </button>
+              )}
+              <button data-controls-toggle aria-expanded={controlsOpen} style={{ ...menuButton, marginTop: 8, width: '100%' }} onClick={() => setControlsOpen((o) => !o)}>
+                Controls
+              </button>
+              {controlsOpen && (
+                <div data-controls-list style={{ ...styles.fsMenuNote, marginTop: 8, maxWidth: 260, display: 'grid', gap: 4 }}>
+                  <div><b>Click</b>: do it with the verb your cursor shows</div>
+                  <div><b>Right-click</b>, the <b>wheel</b>, <b>{simpleVerbs ? '1-5' : '1-4'}</b> or a click on the verb chip: change verb ({simpleVerbs ? 'Auto, ' : ''}Look, Move, Hand, Talk)</div>
+                  <div><b>Right-click</b> with an item in hand: put it away</div>
+                  <div><b>Click</b>, <b>Esc</b>, <b>Space</b> or <b>Enter</b>: skip the line being said</div>
+                  {revealOn && <div>Hold <b>Tab</b>: show what you can click</div>}
+                  <div><b>I</b>: items{journalOn ? <> · <b>J</b>: journal</> : null} · <b>F</b>: full screen</div>
+                  <div><b>Esc</b>: close this menu</div>
+                </div>
               )}
               {hasPasswords && (() => {
                 const got = reachedCodes();
                 return (
                   <div data-codes-list style={{ marginTop: 10, display: 'grid', gap: 4 }}>
-                    <div style={{ fontSize: 10, letterSpacing: 2, textTransform: 'uppercase', color: '#9a8c6c' }}>Codes</div>
+                    <div style={{ fontSize: 11, letterSpacing: 2, textTransform: 'uppercase', color: '#b8aa86' }}>Codes</div>
                     {got.length ? got.map((c) => (
                       <div key={c.id} data-code-reached-item={c.id} style={{ display: 'grid', gap: 1, padding: '4px 6px', border: '1px solid rgba(154,140,108,0.35)', borderRadius: 3 }}>
                         <span style={{ fontFamily: 'ui-monospace, Menlo, monospace', fontSize: 13, letterSpacing: 2, color: '#f0d27a' }}>{c.code}</span>
                         <span style={{ fontSize: 11, color: '#c8b88a' }}>{c.title}</span>
                       </div>
-                    )) : <div style={{ fontSize: 11, color: '#9a8c6c', maxWidth: 200 }}>None yet: the game shows you a code at each milestone.</div>}
+                    )) : <div style={{ fontSize: 12, color: '#b8aa86', maxWidth: 200 }}>None yet: the game shows you a code at each milestone.</div>}
                   </div>
                 );
               })()}

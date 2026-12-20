@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: player feel, the safe set (captions, verbs, the ☰ menu, walking)
+
+From the human-feel audit of the shared player (findings 2, 4, 7-10, 14). Nothing changes what a click on a thing does; no schema key, no new co-op message, nothing new stored.
+
+- **Captions live as long as their voice** (`client/src/captionTime.ts`). The subtitle timer was `max(4.5 s, 70 ms × characters)` whatever the clip's length, so a slow take lost its words early and a three-word answer held its box for 4.5 s. Now a voiced line stays while its clip sounds and leaves 0.5 s after it (floor 1.8 s or 30 ms a character); an unvoiced line, or one whose clip never starts, keeps the reading time. Measured in Halfmoon: a 2.46 s line 3.41 s on screen (was 4.50), the 17.06 s cat line 17.74 s (the old timer cut it at 16.94). The clip is tied to its line on the audio element (`dataset.lineKey`) and counts while `engine.isTalking()` holds, so a co-op guest's caption ends on the host's voice-end word.
+- **More ways to a verb** (`client/src/verbInput.ts`): keys 1-4, the mouse wheel both ways (full-screen play; one notch one verb, a trackpad swipe one verb), a click on the verb chip or the badge. Keys and wheel are ignored while typing or while a dialogue, widget, cinematic, journal, menu, code or save screen is open. Right-click is unchanged, except that **with an item in hand it only puts the item away** (it used to drop the item and advance the verb too).
+- **The right-click badge retires** once two different verbs have been used or the verb has changed three times (it stayed until all four were used).
+- **The ☰ menu**: Esc closes it; a click or right-click outside closes it and does nothing else (it used to act on the room behind); a single player's clock waits while it is open (never in co-op); text 14 px at 6.9:1 or better (was dim gold on glass); Debug only under `?dev` or `?debug`; a **Controls** entry lists the verbs and every key. No volume slider yet.
+- **Walking by elapsed time** (`client/src/engine/walkStep.ts`): each frame was capped at 0.05 s, so under 20 fps he walked in slow motion (about 60% speed at 12 fps, 40% at 8). Now the walk moves by the time that passed in 0.05 s sub-steps (a stall counts as 0.25 s at most), along the exact floor path, and a plant frame skipped by a long frame still sounds its step once. Measured: 113 units/s native, 104 at 12 fps, 114 at 8.
+- **Covered hotspots from 30%** (`tools/lint/covered-hotspot.mjs`): 80% and over is still `covered hotspot`; 30% to under 80% is a new `partly covered hotspot`, advisory (`ADVISORY` in `accept.mjs`: a note under `--strict`, never a failure), because six overlaps in four games would otherwise fail their strict checks. It reports: Follow the Water `far_river` 43% under `rainbow` (falls); the Marguerite `davit` 35% under `hull_tear` (promenade); Halfmoon `up_shelf` 39% under `hatch` and `hook` 73% under `sea_window` (lamp_room); Blackmarsh `tray` 59% under `cell_door` (cell) and `shower_fan` 40% under the `shower_moth` sprite (showers); none in the other five. Not fixed here: each is its game's call.
+- The About panel's play-time cell stays on one line ("1.5-2 hours").
+- Check: `playthrough-out/feel-fixes/check.cjs` (Playwright, Halfmoon): 40 checks. Open for The Harvest's owner: `scripts/playthrough/intro.cjs` still expects the badge to stay until all four verbs are used.
+
 ## Dec 20 2026: Halfmoon Ledge, the recorded score and round 17's fixes
 
 The owner picked the score's direction on a casting page ("a keeper sea-song just to keep it low key", a second piece to break it up). Two 36 s takes made with ElevenLabs Music (about 1,000 credits, spent before this entry; nothing more) became the game's music, and round 17's agent cards landed with no spend (`reviews/halfmoon-ledge/round-17.json`, 9.40).

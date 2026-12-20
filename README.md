@@ -175,7 +175,8 @@ Each adventure folder holds its design doc and the scripts that generate its `ad
 | Input | Does |
 |---|---|
 | Left-click | Act with the current verb: walk, look, take, talk (there are no verb buttons) |
-| Right-click | Cycle the verb: Look, Move, Hand, Talk (the cursor shows which) |
+| Right-click | Cycle the verb: Look, Move, Hand, Talk (the cursor shows which); with an item in hand it only puts the item away |
+| **1**-**4**, the mouse wheel, or a click on the verb chip | Pick a verb another way: 1 Look, 2 Move, 3 Hand, 4 Talk; the wheel steps both ways |
 | An item, then a thing | Use the item on it, or on another item to combine them |
 | The **?** button | A hint: a nudge first, the answer if you ask again |
 | Hold **Tab** or Space | Show everything you can click |
@@ -183,7 +184,7 @@ Each adventure folder holds its design doc and the scripts that generate its `ad
 | **J** | The journal: every line shown, key lines pinned |
 | **F** | Full screen |
 | Click, Esc, Space or Enter | Skip the line being said |
-| ☰ | Score, tips, the journal, **Save game** and **Restore game**, **Enter a code**, the codes you've reached, **Cursors**, and **Menu** |
+| ☰ | Score, tips, the journal, **Controls** (this list), **Save game** and **Restore game**, **Enter a code**, the codes you've reached, **Cursors**, and **Menu**; Esc or a click outside closes it, and the game waits while it is open |
 | After a death | **Undo** the last move, **Restore** a save, restart from the last checkpoint, or start again |
 | **T** (playing together) | Chat with the other players |
 
