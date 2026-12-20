@@ -49,14 +49,19 @@ add(obj("treeline", "Treeline", "Pines and marsh beyond the wall.", 202, 183, 58
     I("use_item", [M("I raise the mirror, and the camera's lens swings round onto me. I drop my hand and scratch my ear like a man with nothing to hide. Wait for it to look at the wall."), SF("cam_warned"),
                     zoom_on((606, 175), 1.6, 0.8), DELAY(2.5, [zoom_on((480, 360), 1, 1.2)])],
       [WATCHING, NF("cam_warned")], item="steel_mirror"),
-    I("use_item", DIE("Lights, Camera, Lockdown", "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away."), [WATCHING], item="steel_mirror"),
+    # shown (round 21): the flash (his mirror pose), the camera pushed in on as its servo whirs, the red pulse and siren
+    I("use_item", CAUGHT(DIE("Lights, Camera, Lockdown", "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away."),
+                         STEP_(1.2, CUE("flash"), obj="gus_mirror"),
+                         STEP_(1.4, zoom_on((606, 175), 1.6, 0.8), sound="camera_servo"),
+                         STEP_(1.6, CUE("red_pulse"), sound="siren_distant")), [WATCHING], item="steel_mirror"),
     # the signal: the drone flies in from the trees, drops the sock on the roof and leaves
     I("use_item", one_hero_pose("gus_mirror", 3) + [
         M("The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny flash, back."),
         zoom_on((520, 245), 1.7, 1.4),
         SF("signal_sent"), SCORE("signal", 3),
         DELAY(2, [M("A buzz like an angry wasp. A black drone skims the razor wire, hangs over the cage, and lets go of something. Thump: a knotted gray sock lands on the mesh roof.", sfx="drone_buzz"),
-                  SHOW("drone_flyin"), SF("drone_dropped"), zoom_on((480, 160), 1.45, 1.2)]),
+                  SHOW("drone_flyin"), SF("drone_dropped"), zoom_on((480, 160), 1.45, 1.2),
+                  MOVE_OBJ("yard_crow", [(780, 260), (900, 150), (1010, 80)], 1.1, facing="right")]),   # the drone puts the crow up
         DELAY(6.2, [HIDE("drone_flyin"), SHOW("sock_on_roof")]),
         DELAY(7.4, [zoom_on((480, 360), 1, 1.4)])], item="steel_mirror"),
 ], walk_to=AT_PINES))

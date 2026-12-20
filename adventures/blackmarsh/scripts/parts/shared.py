@@ -102,15 +102,31 @@ WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedul
 # and at lights out the door is done for the day whether he went out or not (went_out).
 SLEEP_TIGHT = "\"Sleep tight, Mulvaney.\""   # Kroll's words: the first lights out, the torch on the dummy (one clip); Gus pictures them at the gate
 MORNING_OVER = [SS("tray", "eaten"), SF("slip_day", "old"), SF("shoes_paying", "false")]
+LIGHTS_LINE = "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."
+SHAKEDOWN_WHISPER = "Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me."
+# The middle nights each get one thing shown (the panel's round 21: days 2 and 3 run on the same loop): the second night
+# Kroll's keys stop at the door and his face fills the window while Gus lies still (kroll_paused, a first-time flag the
+# proof folds); the night before the shakedown the whisper comes knocking down the pipes, the camera on the door.
+KROLL_PAUSE = "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
+DOOR_GLASS = (832, 290)   # the door window (the faces at SLIT_NIGHT), for a push in
+CENTRE = (480, 360)
 LIGHTS_OUT = [
     *DAY.to("night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false"),
     VIEW("cell_night"), LIE,   # the room comes up with him already lying there
-    M("Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor."),
-    # the first night, Kroll passes the door with the words he says at the end (the motif: the torch on the bunk, the gate)
-    # (the flag is set at the next wake, WAKE: a deed beside the line would run before the talk reads it)
-    IF([NF("heard_sleep_tight")], [M(SLEEP_TIGHT, sfx="kroll_round", speaker="Kroll")]),
-    IF([F("mirror_taken"), NF("shakedown_done")], [
-        M("Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me.")]),
+    # the night before the shakedown (never the first night: the mirror comes from the showers, day 2 at the earliest)
+    IF([F("mirror_taken"), NF("shakedown_done")], [SEQ(
+        BEAT(M(LIGHTS_LINE)),
+        after_said(LIGHTS_LINE, zoom_on(DOOR_GLASS, 1.5, 1.2), M(SHAKEDOWN_WHISPER, sfx="pipe_knock"), gap=0.6),
+        BEAT(zoom_on(CENTRE, 1, 1.2), after_voice=True, wait=0.6), in_view=False)],
+    # the second night: he stops and looks (his face goes again in the last beat, wherever Gus is by then)
+    [IF([F("heard_sleep_tight"), NF("kroll_paused")], [SF("kroll_paused"), SEQ(
+        BEAT(M(LIGHTS_LINE)),
+        after_said(LIGHTS_LINE, SOUND("kroll_round"), SHOW("kroll_face"), M(KROLL_PAUSE), gap=1.0),
+        BEAT(HIDE("kroll_face"), after_voice=True, wait=0.8), in_view=False)],
+     [M(LIGHTS_LINE),
+      # the first night, Kroll passes the door with the words he says at the end (the motif: the torch on the bunk,
+      # the gate) (the flag is set at the next wake, WAKE: a deed beside the line would run before the talk reads it)
+      IF([NF("heard_sleep_tight")], [M(SLEEP_TIGHT, sfx="kroll_round", speaker="Kroll")])])]),
 ]
 
 # A night slept through from the bunk: the evening is over as at lights out, but no night room, no lines; WAKE follows
@@ -188,6 +204,8 @@ WINDOW_FACES = {"dunleavy_face": "Dunleavy", "kroll_face": "Kroll", "kroll_day_f
 def at_window(face, prompt, choices):
     """Shoes's face makes way for a guard's; every answer puts the guard's face away."""
     for ch in choices:
+        if ch["then"] and ch["then"][0].get("type") == "play_pose":
+            continue   # a death shown at the glass (CAUGHT): his face stays in it under the card
         ch["then"] = [HIDE(face)] + ch["then"]
     return [HIDE("shoes_face"), SHOW(face), DLG(prompt, choices, speaker=WINDOW_FACES[face])]
 
@@ -244,8 +262,17 @@ def crawl_in():
     return [M("I look back at the bunk. The dummy's breathing. Well, it isn't, but it looks it. I get down on my belly and crawl into the dark."),
             *one_hero_pose("gus_crawl", 2.2, [enter_chase()])]
 
+COUNT_OFF = DIE("Count Off", "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.")
 def count_off():
-    return DIE("Count Off", "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.")
+    """Shown (round 21): he crawls in (the gus_crawl pose, held in the hole), Kroll's keys and his face at the window,
+    the torch walking up the empty bunk, then the siren."""
+    # the crawl is his hiding pose (as kroll_torch kneels him by the bowl), so it stays in the hole under the card;
+    # the idle steps only time the beats (he isn't drawn while he hides)
+    return [{"type": "start_hiding", "object": "gus_crawl"}, SHOW("gus_crawl"),
+            CAUGHT(COUNT_OFF,
+                   STEP_(2.2),
+                   STEP_(3.0, SHOW("kroll_face"), *torch_walks(TORCH_IN, 2.6), sound="kroll_round"),
+                   STEP_(1.8, CUE("red_pulse"), sound="siren_distant"))]
 
 def crawl_warning(verb, when):
     """One warning before the empty-bunk death: the second try is the death."""
@@ -301,6 +328,36 @@ def kroll_torch():
               M("I breathe for the first time in a minute. Flush. Saw."), after_voice=True, wait=0.5),
         BEAT_(HIDE("gus_kneel_talk"), dict(STOP_HIDING), after_voice=True, wait=0.3), in_view=False)],
         [SOUND("kroll_round"), M("Keys, far down the tier. The count's coming round, and my bunk is empty. Somebody had better be in it when he gets here.")])])]
+
+# ── a death shown before its card ──
+# The panel's round 21: nine of the eleven deaths cut from words straight to the card. Each now plays its catch first,
+# from art and sounds the game already has (no new pictures): a play_pose on Gus where he stands (his idle set, or a
+# pose object step), one step per beat with its sound and its staging, and the card in the pose's `then`. A pose cut
+# short by a click still runs every step's effects and `then`, so the death can't be skipped, only hurried; the
+# soft-lock search runs it all at once, so the proof sees the same death. The validator's `death staging` lint
+# (--showcase) checks every card has something shown or played before it.
+def CAUGHT(die, *steps, facing=None):
+    """play_pose: `steps` (STEP_), then the card `die`; he is held on his last frame under it."""
+    d = {"type": "play_pose", "steps": list(steps), "then": [die]}
+    if facing:
+        d["facing"] = facing
+    return d
+
+def STEP_(seconds, *effects, sound=None, obj=None):
+    """One beat of CAUGHT: his idle set where he stands (or the pose object `obj` in his place) for `seconds`, with
+    `sound` and `effects` as it shows."""
+    st = {"object": obj} if obj else {"sprite_set": "idle"}
+    st["seconds"] = seconds
+    if sound:
+        st["sound"] = sound
+    if effects:
+        st["effects"] = list(effects)
+    return st
+
+def torch_walks(path, seconds):
+    """Kroll's torch pool (torch_spot, the night count's own) set down at the start of `path` and walked along the rest
+    (it may still be wherever the last round left it)."""
+    return [MOVE_OBJ("torch_spot", path[:1], 0), SHOW("torch_spot"), MOVE_OBJ("torch_spot", path[1:], seconds)]
 
 # ═════════════════════════════════════════════════════════════════════════
 # 2. THE ROOMS

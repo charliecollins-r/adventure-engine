@@ -79,7 +79,7 @@ flags.update({f: "false" for f in ("kroll_jab_warned", "reply_book", "padlock_wa
 flags["slip_day"] = "old"   # "new" on the morning the step-down slip comes (its line reads it; set before the lines play)
 flags["kroll_grace"] = "false"   # Kroll lets the first catch on his round go with a warning
 flags["on_the_pipe"] = "false"   # Preacher's first pipe scene, and 20 s after it: the yard call waits (always false in the proof)
-flags.update({f: "false" for f in ("heard_old_cell", "heard_flushing")})   # first-time lines (folded by the proof)
+flags.update({f: "false" for f in ("heard_old_cell", "heard_flushing", "radio_heard", "kroll_paused")})   # first-time lines (folded by the proof)
 flags.update({f: "false" for f in ("reply_read", "grille_known", "tunnels_known", "shakedown_done", "shake_warned", "mirror_stashed",
                                    "letter_written", "letter_sent", "steam_warned")})
 flags.update({f: "false" for f in STASHED.values()})   # the sock behind the bowl during chow (cell.py SOCK_AWAY / SOCK_BACK)

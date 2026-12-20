@@ -1,4 +1,4 @@
-"""The opening cinematic (setting.intro_scenes, about 25 s): how Gus got here, before the wake-up in the cell.
+"""The opening cinematic (setting.intro_scenes, about 30 s): how Gus got here, before the wake-up in the cell.
 
 Part of Blackmarsh's generator (parts/sound.py adds it to the setting). Edit here, never adventure.json.
 
@@ -6,12 +6,14 @@ Part of Blackmarsh's generator (parts/sound.py adds it to the setting). Edit her
      outfall he walks out of at dawn) darkened to night by a `shade`, the tower's searchlight sweeping the water
      (sprites/intro_searchlight.png, turned about the lamp with `spin`) and the prison bus coming along the causeway
      (sprites/intro_bus.png) to the wall, where a gate clangs shut far off. So the ending rhymes with the opening:
-     he arrives on that causeway at night and leaves past the same tower at dawn.
+     he arrives on that causeway at night and leaves past the same tower at dawn. The camera pushes in from the
+     whole marsh to about 1.6x on the causeway's end (`camera`), so the bus grows into the frame as the light finds it.
   2. The cell door's window from inside, at night: the door slams (a shake), a guard walks away down the tier.
   3. The cell as the game starts, Gus lying on the bunk where the opening finds him, then a cut into play.
 
 The platform narrator (owner, Dec 19 2026: 20-30 s, a few lines of back story so nobody goes in cold) reads five dry
-lines over it: the place, who is on the bus, why he's there, and Danny's letters. Each is a caption wired to its clip
+lines over it: the place over the marsh, who is on the bus as the door slams, why he's there and Danny's letters
+over the cell (round 21, Dec 20 2026: cut from about 35 s to 30 by the gaps between the takes, not the takes). Each is a caption wired to its clip
 (audio/voice/intro_narr_0N.mp3, or a take by exact text in voices.json) until the narrator records them. The marsh
 cuts to the door on the slam (a hard cut is the point there); the door window dissolves into the cell.
 
@@ -39,13 +41,19 @@ ROAD_Y = 535 * 720 / 1080
 WALL_X = 1405 / 2
 LAMP = (1755 / 2, 364 * 720 / 1080)
 BUS_FIRST = 460                      # where the bus first shows: the causeway's start, right of the cattails
-BUS_SECS, BUS_LEAD = 10.5, 1.2       # the bus's eased run, started BUS_LEAD s in so it enters already rolling
+BUS_SECS, BUS_LEAD = 9.0, 1.2        # the bus's eased run, started BUS_LEAD s in so it enters already rolling
 BUS_TO = WALL_X - 15                 # its centre when it stops: the headlight's beam on the wall's corner
 _k0 = _ease(BUS_LEAD / BUS_SECS)
 BUS_FROM = round((BUS_FIRST - _k0 * BUS_TO) / (1 - _k0), 1)   # so it shows first at BUS_FIRST, clear of the reeds
 BUS_STOP = BUS_SECS - BUS_LEAD       # seconds into the scene when it stops
 SWEEP = 25.0                         # degrees the searchlight turns before the bus stops (up to along the causeway)
 LIGHT_H = 27 * 2 * 2 / SY            # the searchlight sheet's height in units (27 px at scale 2: 4 canvas px a pixel)
+PUSH = 1.6                           # the camera's zoom on the causeway's end at the scene's close
+# the push's centre: on the bus where it stops, as far right as the zoom allows (480 * (1 - 1/PUSH) = 180 units), so
+# the tower's lamp stays in the frame with it
+PUSH_X = round(min(BUS_TO - 480, 480 * (1 - 1 / PUSH)), 1)
+PUSH_Y = round(ROAD_Y - 360 - 20, 1)  # a little above the road: the wall and the tower over the bus
+GAP = 0.1                            # silence between two takes (the player adds 0.3 s after each clip)
 
 
 def NARR(clip, text, **kw):
@@ -71,7 +79,7 @@ def scenes(landing_sprites=(), landing_lights=()):
         return []
     marsh = {
         "background": "backgrounds/ending_marsh.webp",
-        "fade_in": 1.2,
+        "fade_in": 0.4,
         "loop": "audio/intro_rain.mp3",
         "sound": "audio/intro_bus.mp3",
         "sounds": [{"file": "audio/intro_gate.mp3", "delay": round(BUS_STOP + 0.3, 2)}],
@@ -94,9 +102,11 @@ def scenes(landing_sprites=(), landing_lights=()):
             {**_sheet("intro_bus", 38, 10, 2), "frame_rate": 6, "at": [BUS_FROM, round(ROAD_Y, 1)],
              "move": {"to": [BUS_TO, round(ROAD_Y, 1)], "seconds": BUS_SECS, "delay": -BUS_LEAD}, "fade": 0.5},
         ],
-        # the place as the bus comes on, then who is on it as it reaches the wall
-        "lines": [{**NL[0], "pause": 1.2}, {**NL[1], "pause": 0.5}, {**NL[2], "pause": 0.6}],
-        "hold": round(BUS_STOP + 1.4, 1), "tail": 0.6, "transition": "cut",   # a hard cut on the slam
+        "camera": {"from": {"zoom": 1.0, "x": 0, "y": 0}, "to": {"zoom": PUSH, "x": PUSH_X, "y": PUSH_Y},
+                   "seconds": round(BUS_STOP + 2.5, 1)},
+        # the place as the bus comes on and reaches the wall
+        "lines": [{**NL[0], "pause": 0.4}, {**NL[1], "pause": GAP}],
+        "hold": round(BUS_STOP + 1.4, 1), "tail": 0.2, "transition": "cut",   # a hard cut on the slam
     }
     door = {
         "background": "backgrounds/door_window_night.webp",
@@ -112,9 +122,9 @@ def scenes(landing_sprites=(), landing_lights=()):
             {"x": 0.507, "y": 0.155, "radius": 0.07, "color": [255, 214, 140], "alpha": 0.35, "pulse_speed": 0.9,
              "pulse_amount": 0.3},
         ]},
-        # why he's here, as the guard's steps go off down the tier
-        "lines": [{**NL[3], "pause": 0.9}],
-        "fade_in": 0.05, "hold": 2.8, "tail": 0.5,
+        # who was on the bus, as the guard's steps go off down the tier
+        "lines": [{**NL[2], "pause": 0.15}],
+        "fade_in": 0.05, "tail": 0.2,
         # the door's wired window dissolves into the cell it opens off
         "transition": "dissolve", "transition_seconds": 1.4,
     }
@@ -122,8 +132,9 @@ def scenes(landing_sprites=(), landing_lights=()):
         "background": "backgrounds/cell_day.webp",
         "sprites": list(landing_sprites),
         **({"ambient_lighting": {"lights": list(landing_lights)}} if landing_lights else {}),
-        "lines": [{**NL[4], "pause": 0.6}],
-        "fade_in": 1.0, "hold": 1.8, "tail": 0.6, "transition": "cut",
+        # why he's here, and Danny's letters, over the bunk the game opens on
+        "lines": [{**NL[3], "pause": 0.15}, {**NL[4], "pause": GAP}],
+        "fade_in": 0.3, "tail": 0.3, "transition": "cut",
     }
     return [marsh, door, cell]
 

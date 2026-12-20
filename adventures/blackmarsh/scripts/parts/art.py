@@ -35,7 +35,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
 SLIT_DAY, SLIT_NIGHT = (835, 288), (839, 288)
 for who, name, face, (x, y) in (("dunleavy", "Dunleavy", "face_dunleavy", SLIT_DAY), ("kroll", "Kroll", "face_kroll_night", SLIT_NIGHT), ("kroll_day", "Kroll", "face_kroll", SLIT_DAY)):
     add(obj(f"{who}_face", name, f"{name}, at the door window.", x, y, 10, 123, [], visible=False, color=PERSON,
-            sprite=sp(face, 5, 47, 8, 2, pass_through=True, **mouth(face, name))))
+            sprite=face_sp(face, 8, pass_through=True, **mouth(face, name))))
 
 # Dunleavy waiting to be paid (owner, Dec 5 2026: the stamps were "a pixel thing", and the window looked like Shoes):
 # his own face at the window instead of Shoes's, exactly while he's due (PAY_DUE), his uniform through the open slot,
@@ -60,7 +60,7 @@ add(obj("dunleavy_waiting", "Dunleavy", "Dunleavy, at the door window, waiting t
     *same_as(I("hand", copy.deepcopy(YARD_KNOCK["then"])), "move"),
     *[I("use_item", M("Shoes's radio goes back to Shoes, and it's Dunleavy at the glass this morning. Shoes comes by tomorrow."), item=x)
       for x in ("broken_radio", "cleaned_radio", "fixed_radio")],
-], color=PERSON, sprite=sp("face_dunleavy", 5, 47, 8, 2, hit_min=90, **mouth("face_dunleavy", "Dunleavy")), walk_to=AT_DOOR, visible_when=PAY_DUE))
+], color=PERSON, sprite=face_sp("face_dunleavy", 8, hit_min=90, **mouth("face_dunleavy", "Dunleavy")), walk_to=AT_DOOR, visible_when=PAY_DUE))
 add(obj("dunleavy_waiting_body", "Dunleavy", "Dunleavy, through the food slot.", 832, 466.7, 36, 70, [
     I("look", M("Dunleavy's shirt buttons, through the food slot. He's in no hurry to move along.")),
     *copy.deepcopy(PAYS),

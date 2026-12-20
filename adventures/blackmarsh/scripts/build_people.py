@@ -3,8 +3,9 @@
 
 sprites/preacher.png      Preacher in the next yard cage, hands on the fence: a baked idle loop (still, nod, cough, smile)
 sprites/face_shoes.png    the faces seen through the cell door's slit window, Sierra style: only what the painted slit
-sprites/face_dunleavy.png  shows (5 x 47 game pixels): a sliver of face, an eye and the bridge of the nose, drawn on the
-sprites/face_kroll.png     room's game-pixel grid in the room's own colours and masked exactly to the painted glass
+sprites/face_dunleavy.png  shows (5 x 47 game pixels): a sliver of face, an eye and the bridge of the nose, in the
+sprites/face_kroll.png     room's own colours and masked exactly to the painted glass; read at two sheet pixels a game
+                           pixel since round 21 (10 x 94, drawn at scale 1.0), so a face reads in the slit
 sprites/face_kroll_night.png  Kroll's night round: his sliver in the dark, the flashlight flaring in the slit
 portraits/<who>.png       the talking heads shown beside their lines (message.portrait, show_dialogue.portrait):
                            cut from the same sheet at its own resolution (one cell per pixel), set in the dark tier
@@ -114,9 +115,11 @@ def person(tile):
         if len(xs_): fg[y, xs_[0]:xs_[-1] + 1] = True
     return np.dstack([t, fg * 255]).astype(np.uint8)
 
-def native(path):
-    """A room painting at its game-pixel size (480x270: the files are drawn 4x, so each 4x4 block's centre)."""
-    return np.asarray(Image.open(path).convert('RGB'))[2::4, 2::4].astype(int)
+def native(path, d=1):
+    """A room painting at its game-pixel size (480x270: the files are drawn 4x, so each 4x4 block's centre), or at d
+    sheet pixels a game pixel (d=2: each game pixel as d x d of its own colour, so the glass stays on the room's grid)."""
+    g = np.asarray(Image.open(path).convert('RGB'))[2::4, 2::4].astype(int)
+    return np.repeat(np.repeat(g, d, 0), d, 1)
 
 FACES = 'sprites/raw/faces_raw.webp'
 a = np.asarray(Image.open(FACES).convert('RGB')).astype(int)
@@ -135,22 +138,25 @@ def head_box(p):
     cx = (band * np.arange(al.shape[1])).sum() / band.sum()
     return top, chin, cx
 
-def sliver(tile, at, when, who):
+def sliver(tile, at, when, who, d=1):
     """What the slit shows of a face: the head scaled to HEAD game px, the 4 columns from the near eye to the bridge
-    of the nose, eyes a third of the way down the glass, in the room's own colours, a little greener behind the glass."""
+    of the nose, eyes a third of the way down the glass, in the room's own colours, a little greener behind the glass.
+    d: sheet pixels a game pixel. The day faces are read at d=2 (the panel's round 21: at one pixel a game pixel the
+    slit held an eye and a smear; at twice the density a face reads, like As Big's Mrs. Quill: metadata.lint.fine_sprites)."""
     path, gx, gy, gw, gh, bright = SLIT[when]
-    room = native(path)
+    gx, gy, gw, gh = gx * d, gy * d, gw * d, gh * d
+    room = native(path, d)
     glass = room[gy:gy + gh, gx:gx + gw]
     mask = glass.sum(-1) / 3 >= bright                     # only the painted glass, never its frame
     p = person(tile)
     top, chin, cx = head_box(p)
-    k = HEAD / (chin - top)
+    k = HEAD * d / (chin - top)
     small = cells(p, grid_of(a.astype(np.uint8), 1 / k), (at[0] + 4, at[1] + 4))   # person() trims 4 px off the tile
     rgb, al = small[..., :3].astype(float), small[..., 3] > 0
     size = (small.shape[1], small.shape[0])
     cx_s, top_s = cx * k, top * k
-    eye_y = top_s + 0.42 * HEAD                            # the eyes, about 40% down the head
-    x0 = int(round(cx_s - 4))                              # near eye ... bridge of the nose
+    eye_y = top_s + 0.42 * HEAD * d                        # the eyes, about 40% down the head
+    x0 = int(round(cx_s - 4 * d))                          # near eye ... bridge of the nose
     y0 = int(round(eye_y - gh * 0.30))                     # eyes about 30% down the glass
     out = glass.astype(float).copy()
     face = np.zeros((gh, gw), bool)
@@ -195,9 +201,10 @@ def torch(fr, i):
         if m[y, 2]: f[y, 2, :3] = (240, 240, 220)
     return f
 
+FACE_DENSITY = {'day': 2, 'night': 1}   # Kroll's night sliver stays at the grid: its torch flare is drawn on it
 for who, (y0, y1) in ROWS.items():
     for when in (('day', 'night') if who == 'kroll' else ('day',)):
-        frames = [sliver(a[y0:y1, x0:x1], (y0, x0), when, who) for x0, x1 in COLS]
+        frames = [sliver(a[y0:y1, x0:x1], (y0, x0), when, who, FACE_DENSITY[when]) for x0, x1 in COLS]
         seq = [frames[i] for i in LOOPS[who]]
         if when == 'night':
             seq = [torch(f, i) for i, f in enumerate(seq)]

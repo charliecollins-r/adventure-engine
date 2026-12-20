@@ -40,6 +40,12 @@ def sp(name, w, h, cols=1, fps=0, scale=2.0, **kw):
     sprite pixel per game pixel; the ones cut from the 1920-wide paintings at 0.5)."""
     return sprite(f"sprites/{name}.png", w, h, cols, 1, fps, scale, **kw)
 
+def face_sp(face, cols, **kw):
+    """A face at the door window: the day faces are read at two sheet pixels a game pixel (10 x 94 at scale 1.0, the
+    panel's round 21: a face reads in the slit; metadata.lint.fine_sprites), Kroll's night sliver at the grid."""
+    return sp(face, 5, 47, cols, 2, **kw) if face.endswith("_night") else sp(face, 10, 94, cols, 2, scale=1.0, **kw)
+FINE_FACES = ("face_dunleavy", "face_kroll", "face_shoes")
+
 _MOUTHS = json.load(open(os.path.join(HERE, "mouths.json"), encoding="utf-8"))   # build_mouths.py
 
 

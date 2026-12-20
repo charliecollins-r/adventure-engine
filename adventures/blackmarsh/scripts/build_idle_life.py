@@ -26,6 +26,11 @@ at scale 2.0), so nothing is resampled and nothing new has to be painted.
                            (shown until pawn_taken), so the line's weight is a thing on screen. One frame.
   sprites/blanket_thread.png the loose thread hanging from the blanket's hem over the mattress edge (shown until
                            thread_taken). One frame.
+  sprites/cell_roach.png   a cockroach on the cell floor at dusk (round 21: one creature a room), its antennae
+                           twitching. 2 frames, played as a slow sequence.
+  sprites/yard_crow.png    a crow on the razor wire, turning its head. 2 frames.
+  sprites/chase_rat.png    a rat on the tunnel floor, sniffing the draft from the left. 2 frames.
+  sprites/shower_moth.png  a moth circling the shower room's fan. 12 frames (advkit's moth loop).
   sprites/torch_spot.png   the pool of Kroll's torch in the night near miss (the panel's round 10): a pale yellow
                            oval, see-through, two steps of light dithered on the game grid. One frame; the generator
                            walks it from the door across the bunk to the dummy's hair with move_object.
@@ -194,6 +199,62 @@ def glow():
     save(idle_loop('glow', (W, H), frames=8), 'chase_glow', X0, Y0)
 
 
+# ── one small creature a room (the panel's round 21: "the rooms are empty of life"), drawn on the game grid, each
+# facing right (the generator flips a runner with move_object facing). Stateless in the game: advkit's creature().
+def roach():
+    ink = {'b': (58, 36, 22), 'B': (104, 66, 36), 'h': (36, 24, 14), 'l': (26, 20, 14)}
+    f0 = ["......l.",
+          "..bbbb.l",
+          ".bBBBbh.",
+          "..l.l.l."]
+    f1 = [".....l.l",
+          "..bbbbl.",
+          ".bBBBbh.",
+          ".l.l.l.."]
+    save([pixels(f0, ink), pixels(f1, ink)], 'cell_roach', 196, 259)
+
+
+def crow():
+    ink = {'k': (26, 26, 34), 'K': (64, 70, 92), 'W': (214, 214, 224), 'b': (74, 74, 80), 'l': (44, 44, 44)}
+    body = ["..kkkkk..",
+            ".kkKKkk..",
+            "kkkKKkk..",
+            "kk.kkkk..",
+            "....kk...",
+            "....ll..."]
+    f0 = ["....kkk..",
+          "...kkWkb.",
+          "...kkkkbb"] + body
+    f1 = ["..kkk....",
+          ".bkWkk...",
+          "bbkkkk..."] + body
+    save([pixels(f0, ink), pixels(f1, ink)], 'yard_crow', 346, 121)
+
+
+def rat():
+    ink = {'g': (74, 68, 66), 'G': (110, 102, 96), 'e': (156, 112, 112), 'n': (204, 142, 142), 'k': (16, 14, 14),
+           't': (132, 102, 98), 'l': (54, 48, 46)}
+    f0 = ["..........e...",
+          ".....gggggee..",
+          "...ggGGGGggkg.",
+          "t.gGGGGGGggggn",
+          ".tggggggggg...",
+          "...l..l..l.l.."]
+    f1 = ["..........e..n",
+          ".....gggggeegn",
+          "...ggGGGGggkg.",
+          "t.gGGGGGGgggg.",
+          ".tggggggggg...",
+          "...l..l..l.l.."]
+    save([pixels(f0, ink), pixels(f1, ink)], 'chase_rat', 233, 225)
+
+
+def shower_moth():
+    # round the shower room's fan (its blades' sprite centre at about game x 52, y 41)
+    X0, Y0, W, H = 32, 26, 40, 30
+    save(idle_loop('moth', (W, H), centre=(20, 15), radius=(16, 11), frames=12), 'shower_moth', X0, Y0)
+
+
 def torch_spot():
     """Kroll's torch on the floor and the bunk: an oval of warm light, a brighter core inside a dimmer rim, the rim's
     edge checkered on the game grid (no soft resampled edge). Its own colour: drawn with filter "none" in the night
@@ -212,6 +273,10 @@ def torch_spot():
 
 if __name__ == '__main__':
     torch_spot()
+    roach()
+    crow()
+    rat()
+    shower_moth()
     cup_glint()
     chess_pawn()
     blanket_thread()

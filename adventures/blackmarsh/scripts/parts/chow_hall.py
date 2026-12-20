@@ -5,6 +5,7 @@ from .chase import *  # noqa: F401,F403  (everything the parts before this one d
 
 # ── THE CHOW HALL (step-down: three evening meals) ──────────────────────
 KITCHEN_STEEL = ANY(HAS("steel_spoon"), HAS("pie_tin"))
+CO_STEPS_IN = (712, 520)   # Beep Beep: the CO a step in from his post by the arch (art.py chow_guard, feet at 764, 512)
 add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at the door.", 767, 145, 183, 250, [
     I("look", M("A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel.")),
     # one warning, then the death
@@ -12,7 +13,10 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
         # said in the hall first; the steel is found, or the cell comes up, once his line is said (walk_back, shared.py)
         walk_back("Done. Walk me back.", [], [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
             [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
-            [DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.")])],
+            # shown (round 21): the arch goes off (the red pulse, the alarm), and the CO steps in from his post
+            [CAUGHT(DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it."),
+                    STEP_(1.2, CUE("red_pulse"), sound="siren_distant"),
+                    STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 1.2), sound="cuffs"))])],
             [SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR), M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), copy.deepcopy(SOCK_BACK), *BACK_IN])]),
         CH("Not yet.", [M("\"Bell's soon. Eat.\"", speaker="CO")]),
     ])), "talk", "move"),
@@ -108,7 +112,7 @@ add(obj("tank", "Tank", "A very large man at the left table.", 128, 509.3, 124, 
 # Tank on his feet when told to get his own cornbread (build_props.py tank(): the same sheet as the seated Tank), in
 # his seat's place, the same table edge under him, as the Food Fight card comes up
 add(obj("tank_stand", "Tank", "A very large man, standing.", 127, 509.3, 138, 206, copy.deepcopy(the("tank")["interactions"]),
-        color=PERSON, sprite=sp("chow_tank_stand", 67, 77, **mouth("chow_tank_stand", "Tank")), visible_when=[F("tank_standing")], walk_to=AT_TANK))
+        color=PERSON, sprite=sp("chow_tank_stand", 67, 79, **mouth("chow_tank_stand", "Tank")), visible_when=[F("tank_standing")], walk_to=AT_TANK))
 
 def ruiz_takes_radio():
     return [M("I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."),
@@ -146,8 +150,10 @@ add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155,
 # shown with the man (visible_with), answering like him. Tank's are his own legs, cut from the same figure as his bust
 # (build_props.py tank(), owner, Dec 19 2026: "Tank's legs don't match his body"), sitting and standing; Ruiz's are
 # Gus's shins (build_props.py seated_legs)
-# the legs are in the table's shadow (the redrawn room's navy and teal under the tables, Dec 19 2026)
-UNDER_TABLE = "brightness(0.55) saturate(0.85)"
+# the legs are in the table's shadow (the redrawn room's navy and teal under the tables, Dec 19 2026), in the busts'
+# own orange (round 21 Polish: at saturate 0.85 they read browner than the man above the table; their jumpsuit is
+# drawn deeper, HSV saturation 0.90 against the busts' 0.71-0.77, and 0.75 brings it level at the shadow's brightness)
+UNDER_TABLE = "brightness(0.55) saturate(0.75)"
 for _who, _x, _y, _w, _h in (("tank", 129, 669.3, 57, 36), ("tank_stand", 129, 669.3, 57, 36), ("ruiz", 891, 634.7, 37, 25)):
     add(obj(f"{_who}_legs", the(_who)["name"], f"{the(_who)['name']}'s feet under the table.", _x, _y, _w * 2, round(_h * 2 / 0.75),
             copy.deepcopy(the(_who)["interactions"]), color=PERSON, sprite=sp(f"chow_{_who}_legs", _w, _h, pass_through=True, filter=UNDER_TABLE),

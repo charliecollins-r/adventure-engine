@@ -27,16 +27,17 @@ from advkit.sprites import drawn_mouth_overlay  # noqa: E402
 
 # sheet: (frame width, frame height, [mouth point per distinct drawing, in first-shown order])
 MOUTHS = {
-    'face_dunleavy': (5, 47, [(3, 33)] * 3),       # the door window's slit: under the moustache, by the slit's right edge
-    'face_kroll': (5, 47, [(3, 34)] * 3),
-    'face_shoes': (5, 47, [(3, 30)] * 3),
+    # the door window's slit, read at two sheet pixels a game pixel (build_people.py FACE_DENSITY, round 21)
+    'face_dunleavy': (10, 94, [(6, 66)] * 3),      # under the moustache, by the slit's right edge
+    'face_kroll': (10, 94, [(6, 68)] * 3),
+    'face_shoes': (10, 94, [(6, 60)] * 3),
     'shower_kroll': (34, 133, [(29, 24), (30, 24), (29, 24), (28, 24)]),        # under the moustache
     'shower_dunleavy': (56, 125, [(25, 21), (27, 22)]),                        # in profile by the bar; then to us
     'dunleavy_smoke': (64, 201, [None, (22, 71), (27, 71), (26, 73)]),         # the cigarette at his lips; profile
     'chow_shoes': (56, 46, [(29, 19), (20, 19), None, (29, 20)]),              # the sneeze; the grin opens wider
     'preacher': (41, 108, [(20, 18), None, (23, 19), (21, 18)]),               # the cough
     'chow_tank': (60, 58, [(30, 19), None, (31, 19), None]),                   # the cornbread; the shout
-    'chow_tank_stand': (67, 77, [(33, 19)]),
+    'chow_tank_stand': (67, 79, [(33, 21)]),   # two rows of crown on top (build_props.py crown, round 21)
     'chow_ruiz': (64, 58, [(39, 27)]),                                        # the mouth above the chin, head bent over the paper
 }
 

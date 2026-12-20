@@ -462,6 +462,21 @@ def tank_portrait():
     Image.fromarray(np.where(on[..., None], low, back).astype(np.uint8)).save('portraits/tank.png')
     print('portraits/tank.png: 96x89')
 
+def crown(c, rows=2):
+    """The standing figure's crown closed over (round 21 Polish: Gemini drew him with his scalp on the sheet's top
+    edge, so the standing bust's head ended in a flat cut). Two rows on top, in the figure's own pixels: the top row's
+    skin between two outline pixels, then a shorter run of outline over it. The frame grows by `rows`; the
+    bottom (the table edge) stays where it was."""
+    top = np.nonzero(c[0, :, 3])[0]
+    x0, x1 = top.min(), top.max()
+    ink = c[0, x0 + 1].copy()                            # the dark outline just inside the scalp's grey rim
+    out = np.zeros((c.shape[0] + rows, c.shape[1], 4), np.uint8)
+    out[rows:] = c
+    out[1, x0 + 1] = out[1, x1 - 1] = ink
+    out[1, x0 + 2:x1 - 1] = c[0, x0 + 2:x1 - 1]
+    out[0, x0 + 3:x1 - 2] = ink
+    return out
+
 def tank():
     a, _ = keyed(TANK_SHEET)
     floor = chow_floor()
@@ -506,6 +521,7 @@ def tank():
     print(f'chow_tank_legs: frame {legs.shape[1]}x{legs.shape[0]}, position ({lx * UX}, {sole_row * UY:.1f}), scale 2.0')
     stand = placed(4, TANK_K_STAND)
     (sb,), sbx, stop = bust_of([stand])
+    sb = crown(sb)
     save(sb, 'chow_tank_stand')
     print(f'chow_tank_stand: frame {sb.shape[1]}x{sb.shape[0]}, position ({sbx * UX}, {TANK_EDGE * UY:.1f}), scale 2.0 (crown row {stop})')
     sl_, slx = legs_of(*stand)

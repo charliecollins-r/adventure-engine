@@ -93,6 +93,22 @@ TIMES = [
     {"when": [EVENING, F("chow_privilege"), NF("chow_left", "0")], "text": "Evening · Chow: {flag:chow_left} left"},
     *DAY.status_entries(("evening", "night"), tomorrow=True, fallback=True, tomorrow_labels={"yard": "yard", "showers": "showers"}),
 ]
+# The evening names what the night holds before the bunk asks how to spend it (the panel's round 21: "Sleep, and wake
+# up in the night" or "right through to morning" read like a gamble in a game with real deaths), from the flags the
+# hints read: the night before the shakedown the mirror wants stashing, else nothing at night is once-only. The escape
+# night has its own goal ("Out through the wall, tonight") and no day plan (TONIGHT below).
+SHAKEDOWN_NIGHT = [F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")]
+def _tonight(entries):
+    out = []
+    for t in entries:
+        if EVENING in t["when"] and "Tomorrow:" in t["text"]:
+            slot, rest = t["text"].split(" · ", 1)
+            out.append({"when": t["when"] + SHAKEDOWN_NIGHT, "text": f"{slot} · Tonight: stash the mirror · {rest}"})
+            out.append({"when": t["when"], "text": f"{slot} · Tonight: nothing new · {rest}"})
+        else:
+            out.append(t)
+    return out
+TIMES = _tonight(TIMES)
 TONIGHT = [t for t in TIMES if "Tomorrow:" not in t["text"]]   # the escape night: no day plan
 # The middle goals (the panel's round 11): the mirror and Dunleavy's debt can come in either order, so each pair of
 # them has its own line, and each only names what the player has already seen or been told.
@@ -272,6 +288,10 @@ adventure = {
         # the first time, he lets it go with a warning, so the rule is learnt before it kills (the fair-hunt rule)
         "on_caught": [IF([NF("kroll_grace")], [SF("kroll_grace"), SOUND("kroll_round"), {"type": "visual_cue", "cue": "red_pulse"},
             M("\"On your feet at two a.m., Mulvaney? In the bunk. Next time it's a write-up, and you won't like what's in it.\"",
-              speaker="Kroll")], [DIE("Bed Check", "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.")])],
+              speaker="Kroll")],
+            # shown (round 21): his torch comes in under the window and sweeps across the empty bunk, the siren
+            [CAUGHT(DIE("Bed Check", "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you."),
+                    STEP_(2.4, *torch_walks(TORCH_IN, 2.2), sound="kroll_round"),
+                    STEP_(1.6, CUE("red_pulse"), sound="siren_distant"))])],
     }],
 }

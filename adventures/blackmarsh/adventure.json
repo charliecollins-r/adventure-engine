@@ -47,7 +47,7 @@
       },
       {
         "n": "644",
-        "label": "of 814 different lines voiced (1,584 of 1,864 counting repeats)"
+        "label": "of 828 different lines voiced (1,588 of 1,883 counting repeats)"
       },
       {
         "n": "11",
@@ -65,7 +65,6 @@
         "CO"
       ],
       "hero_talk": "owner: no mouth movement, Gus faces camera (Dec 8 2026)",
-      "opening_legacy": "recorded at about 34 s before the opening row was strict (Dec 20 2026); cut it with its next round",
       "pose_fit": {
         "gus_lie_back": "lying on the bunk: shorter by design; anchored on the bunk, where he lies, not where he stands to get in",
         "gus_bunk_elbow": "propped on an elbow in the bunk: shorter by design",
@@ -75,12 +74,8 @@
       },
       "accept": {
         "sprite-not-lit-like-its-room": {
-          "count": 7,
-          "why": "Gus lying on the bunk (gus_lie_back, gus_lie_side, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged), and Shoes in the food slot stands in the corridor's warm light, brighter than the cell door around the slot; the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow (brightness 0.55); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026)"
-        },
-        "item-coverage": {
-          "count": 12,
-          "why": "the door window counts as a person since Talk on it reaches whoever is at the glass (round 20), and standing Tank's legs as Tank (Dec 19 2026: they answer as he does); every person answers any item in his own voice (fallbacks.use_item), but without {item}: the engine lower-cases item names ('letter to danny'), so the lint, which counts only {item} lines, reads them as the generic fallback (shared request: count an object's own use_item pool)"
+          "count": 6,
+          "why": "Gus lying on the bunk (gus_lie_back, gus_lie_side, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"
         },
         "choice-voice": {
           "count": 2,
@@ -94,6 +89,11 @@
           "count": 3,
           "why": "two voiced death cards say a word three times (tools/lint/end-cards.mjs, Dec 20 2026): 'Extended Stay' repeats 'thought' as its refrain and 'Food Fight' names the cornbread and Tank three times each; rewording them loses the narrator's takes, so they wait for the next voice batch"
         }
+      },
+      "fine_sprites": {
+        "sprites/face_dunleavy.png": 2,
+        "sprites/face_kroll.png": 2,
+        "sprites/face_shoes.png": 2
       },
       "locale": "en-US",
       "covered_hotspot": {
@@ -1428,6 +1428,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "radio_heard",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
             "flag": "radio_returned",
             "value": "true"
           },
@@ -1764,6 +1769,11 @@
           {
             "type": "set_flag",
             "flag": "radio_given",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "radio_heard",
             "value": "true"
           },
           {
@@ -2659,9 +2669,87 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · Signal the pines on a yard day"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · Signal the pines on a yard day"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -2686,7 +2774,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · Signal the pines on a yard day"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · Signal the pines on a yard day"
       },
       {
         "when": [
@@ -3065,9 +3153,77 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · A mirror from the showers, then the pines"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · A mirror from the showers, then the pines"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "bribed",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · A mirror from the showers, then the pines"
       },
       {
         "when": [
@@ -3087,7 +3243,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · A mirror from the showers, then the pines"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · A mirror from the showers, then the pines"
       },
       {
         "when": [
@@ -3698,9 +3854,133 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · Pay Dunleavy at the door, yard morning"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · Pay Dunleavy at the door, yard morning"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · Pay Dunleavy at the door, yard morning"
       },
       {
         "when": [
@@ -3748,7 +4028,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · Pay Dunleavy at the door, yard morning"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · Pay Dunleavy at the door, yard morning"
       },
       {
         "when": [
@@ -4309,9 +4589,97 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · Dunleavy owes $300: find the money"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · Dunleavy owes $300: find the money"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · Dunleavy owes $300: find the money"
       },
       {
         "when": [
@@ -4341,7 +4709,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · Dunleavy owes $300: find the money"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · Dunleavy owes $300: find the money"
       },
       {
         "when": [
@@ -4785,9 +5153,87 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · Find out what Dunleavy wants"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · Find out what Dunleavy wants"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · Find out what Dunleavy wants"
       },
       {
         "when": [
@@ -4812,7 +5258,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · Find out what Dunleavy wants"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · Find out what Dunleavy wants"
       },
       {
         "when": [
@@ -5398,9 +5844,123 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · A shower mirror, and pay Dunleavy at the door"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · A shower mirror, and pay Dunleavy at the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "has_item",
+                "item": "ruiz_marker"
+              },
+              {
+                "type": "all_of",
+                "conditions": [
+                  {
+                    "type": "has_item",
+                    "item": "stamp_book"
+                  },
+                  {
+                    "type": "flag_is",
+                    "flag": "knows_debt",
+                    "value": "true"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · A shower mirror, and pay Dunleavy at the door"
       },
       {
         "when": [
@@ -5443,7 +6003,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · A shower mirror, and pay Dunleavy at the door"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · A shower mirror, and pay Dunleavy at the door"
       },
       {
         "when": [
@@ -5939,9 +6499,87 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · A shower mirror, and $300 for Dunleavy"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · A shower mirror, and $300 for Dunleavy"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "knows_debt",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · A shower mirror, and $300 for Dunleavy"
       },
       {
         "when": [
@@ -5966,7 +6604,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · A shower mirror, and $300 for Dunleavy"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · A shower mirror, and $300 for Dunleavy"
       },
       {
         "when": [
@@ -6345,9 +6983,77 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · A mirror from the showers"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · A mirror from the showers"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · A mirror from the showers"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · A mirror from the showers"
       },
       {
         "when": [
@@ -6367,7 +7073,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · A mirror from the showers"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · A mirror from the showers"
       },
       {
         "when": [
@@ -6726,9 +7432,77 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · Read Preacher's answer"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · Read Preacher's answer"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "order_sent",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · Read Preacher's answer"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "order_sent",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · Read Preacher's answer"
       },
       {
         "when": [
@@ -6748,7 +7522,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · Read Preacher's answer"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · Read Preacher's answer"
       },
       {
         "when": [
@@ -7107,9 +7881,77 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · Write what you need"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · Write what you need"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · Write what you need"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_read",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · Write what you need"
       },
       {
         "when": [
@@ -7129,7 +7971,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · Write what you need"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · Write what you need"
       },
       {
         "when": [
@@ -7488,9 +8330,77 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · Read Preacher's kite"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · Read Preacher's kite"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · Read Preacher's kite"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "kite_received",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · Read Preacher's kite"
       },
       {
         "when": [
@@ -7510,7 +8420,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · Read Preacher's kite"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · Read Preacher's kite"
       },
       {
         "when": [
@@ -7869,9 +8779,77 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · A line under the door"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · A line under the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · A line under the door"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "met_preacher",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · A line under the door"
       },
       {
         "when": [
@@ -7891,7 +8869,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · A line under the door"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · A line under the door"
       },
       {
         "when": [
@@ -8205,9 +9183,67 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers · Who's coughing next door?"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers · Who's coughing next door?"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard · Who's coughing next door?"
       },
       {
         "when": [
@@ -8222,7 +9258,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard · Who's coughing next door?"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard · Who's coughing next door?"
       },
       {
         "when": [
@@ -8516,9 +9552,67 @@
             "type": "flag_is",
             "flag": "sched",
             "value": "yard"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: showers"
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: showers"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "yard"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: showers"
+      },
+      {
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "time",
+            "value": "evening"
+          },
+          {
+            "type": "flag_is",
+            "flag": "sched",
+            "value": "showers"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mirror_taken",
+            "value": "true"
+          },
+          {
+            "type": "flag_not",
+            "flag": "shakedown_done",
+            "value": "true"
+          },
+          {
+            "type": "has_item",
+            "item": "steel_mirror"
+          }
+        ],
+        "text": "Day {flag:day} · Evening · Tonight: stash the mirror · Tomorrow: yard"
       },
       {
         "when": [
@@ -8533,7 +9627,7 @@
             "value": "showers"
           }
         ],
-        "text": "Day {flag:day} · Evening · Tomorrow: yard"
+        "text": "Day {flag:day} · Evening · Tonight: nothing new · Tomorrow: yard"
       },
       {
         "when": [
@@ -8705,13 +9799,13 @@
     "intro_scenes": [
       {
         "background": "backgrounds/ending_marsh.webp",
-        "fade_in": 1.2,
+        "fade_in": 0.4,
         "loop": "audio/intro_rain.mp3",
         "sound": "audio/intro_bus.mp3",
         "sounds": [
           {
             "file": "audio/intro_gate.mp3",
-            "delay": 9.6
+            "delay": 8.1
           }
         ],
         "effects": [
@@ -8792,7 +9886,7 @@
             "opacity": 0.85,
             "at": [877.5, 278.7],
             "rotate": 136,
-            "spin": 2.69,
+            "spin": 3.21,
             "fade": 0.6
           },
           {
@@ -8802,34 +9896,42 @@
             "columns": 2,
             "scale": 2.0,
             "frame_rate": 6,
-            "at": [451.5, 356.7],
+            "at": [448.4, 356.7],
             "move": {
               "to": [687.5, 356.7],
-              "seconds": 10.5,
+              "seconds": 9.0,
               "delay": -1.2
             },
             "fade": 0.5
           }
         ],
+        "camera": {
+          "from": {
+            "zoom": 1.0,
+            "x": 0,
+            "y": 0
+          },
+          "to": {
+            "zoom": 1.6,
+            "x": 180.0,
+            "y": -23.3
+          },
+          "seconds": 10.3
+        },
         "lines": [
           {
             "text": "Blackmarsh Supermax. Four in the morning.",
             "voice": "audio/voice/intro_narr_01.mp3",
-            "pause": 1.2
+            "pause": 0.4
           },
           {
             "text": "An asylum in 1911, a prison since, with miles of marsh on every side.",
             "voice": "audio/voice/intro_narr_02.mp3",
-            "pause": 0.5
-          },
-          {
-            "text": "On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
-            "voice": "audio/voice/intro_narr_03.mp3",
-            "pause": 0.6
+            "pause": 0.1
           }
         ],
-        "hold": 10.7,
-        "tail": 0.6,
+        "hold": 9.2,
+        "tail": 0.2,
         "transition": "cut"
       },
       {
@@ -8892,14 +9994,13 @@
         },
         "lines": [
           {
-            "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
-            "voice": "audio/voice/intro_narr_04.mp3",
-            "pause": 0.9
+            "text": "On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
+            "voice": "audio/voice/intro_narr_03.mp3",
+            "pause": 0.15
           }
         ],
         "fade_in": 0.05,
-        "hold": 2.8,
-        "tail": 0.5,
+        "tail": 0.2,
         "transition": "dissolve",
         "transition_seconds": 1.4
       },
@@ -8977,10 +10078,10 @@
           },
           {
             "file": "sprites/face_shoes.png",
-            "frame_width": 5,
-            "frame_height": 47,
+            "frame_width": 10,
+            "frame_height": 94,
             "columns": 10,
-            "scale": 2.0,
+            "scale": 1.0,
             "frame_rate": 2,
             "at": [835, 288],
             "fade": 0
@@ -9108,14 +10209,18 @@
         },
         "lines": [
           {
+            "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
+            "voice": "audio/voice/intro_narr_04.mp3",
+            "pause": 0.15
+          },
+          {
             "text": "Danny writes every month to say sorry. Gus never writes back.",
             "voice": "audio/voice/intro_narr_05.mp3",
-            "pause": 0.6
+            "pause": 0.1
           }
         ],
-        "fade_in": 1.0,
-        "hold": 1.8,
-        "tail": 0.6,
+        "fade_in": 0.3,
+        "tail": 0.3,
         "transition": "cut"
       }
     ]
@@ -9273,7 +10378,8 @@
         "toilet_paper_roll_art",
         "toothpaste_tube_art",
         "chess_pawn_art",
-        "blanket_thread_art"
+        "blanket_thread_art",
+        "cell_roach"
       ],
       "hints": [
         {
@@ -10148,6 +11254,57 @@
           "nudge": "Your signal lamp's still hidden."
         }
       ],
+      "on_enter": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "radio_returned",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "radio_heard",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "radio_heard",
+              "value": "true"
+            },
+            {
+              "type": "delay_then",
+              "seconds": 2.0,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "Down the tier, faint and tinny, a saxophone. Shoes's radio, working the shift with him. I did that."
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "radio_sax"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "show_object",
+          "object": "cell_roach"
+        },
+        {
+          "type": "move_object",
+          "object": "cell_roach",
+          "path": [
+            [420, 600.0]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        }
+      ],
       "fallbacks": {
         "use_item": [
           "I hold it up to the {object}. Nothing. Give it a month and I'll be showing the furniture my things anyway.",
@@ -10769,7 +11926,8 @@
         "gus_mirror",
         "gus_hook",
         "drone_flyin",
-        "yard_drone"
+        "yard_drone",
+        "yard_crow"
       ],
       "on_enter": [
         {
@@ -10908,6 +12066,19 @@
               ]
             }
           ]
+        },
+        {
+          "type": "show_object",
+          "object": "yard_crow"
+        },
+        {
+          "type": "move_object",
+          "object": "yard_crow",
+          "path": [
+            [701, 346.7]
+          ],
+          "seconds": 0,
+          "facing": "right"
         }
       ],
       "hints": [
@@ -11178,7 +12349,8 @@
         "mop_cart",
         "shower_fan",
         "shower_dunleavy",
-        "shower_kroll"
+        "shower_kroll",
+        "shower_moth"
       ],
       "on_enter": [
         {
@@ -11186,6 +12358,19 @@
           "beats": [
             {
               "effects": [
+                {
+                  "type": "show_object",
+                  "object": "shower_moth"
+                },
+                {
+                  "type": "move_object",
+                  "object": "shower_moth",
+                  "path": [
+                    [104, 149.3]
+                  ],
+                  "seconds": 0,
+                  "facing": "right"
+                },
                 {
                   "type": "conditional_effect",
                   "when": [
@@ -11925,7 +13110,9 @@
         "gate_open",
         "right_passage",
         "right_valve",
-        "pressure_gauge"
+        "pressure_gauge",
+        "chase_torch",
+        "chase_rat"
       ],
       "on_enter": [
         {
@@ -11949,6 +13136,19 @@
               "voice": "audio/voice/r11_17.mp3"
             }
           ]
+        },
+        {
+          "type": "show_object",
+          "object": "chase_rat"
+        },
+        {
+          "type": "move_object",
+          "object": "chase_rat",
+          "path": [
+            [480, 616]
+          ],
+          "seconds": 0,
+          "facing": "right"
         }
       ],
       "hints": [
@@ -12259,6 +13459,8 @@
     "on_the_pipe": "false",
     "heard_old_cell": "false",
     "heard_flushing": "false",
+    "radio_heard": "false",
+    "kroll_paused": "false",
     "reply_read": "false",
     "grille_known": "false",
     "tunnels_known": "false",
@@ -18704,15 +19906,46 @@
                   "label": "Tell him what you really think of him. All of it.",
                   "then": [
                     {
-                      "type": "hide_object",
-                      "object": "kroll_face"
-                    },
-                    {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Extended Stay",
-                      "reason": "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts.",
-                      "voice": "audio/voice/death_extended_stay.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "idle",
+                          "seconds": 1.2,
+                          "sound": "kroll_round",
+                          "effects": [
+                            {
+                              "type": "show_object",
+                              "object": "kroll_face"
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "idle",
+                          "seconds": 1.0,
+                          "sound": "door_bang",
+                          "effects": [
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake"
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "idle",
+                          "seconds": 1.4,
+                          "sound": "cuffs"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Extended Stay",
+                          "reason": "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts.",
+                          "voice": "audio/voice/death_extended_stay.mp3"
+                        }
+                      ],
+                      "facing": "right"
                     }
                   ],
                   "when": [
@@ -21132,7 +22365,12 @@
           ]
         }
       ],
-      "look_range": 190
+      "look_range": 190,
+      "fallbacks": {
+        "use_item": [
+          "I hold it up to the wired glass. Out on the tier, nobody's buying."
+        ]
+      }
     },
     {
       "id": "shoes_face",
@@ -22542,12 +23780,12 @@
       },
       "sprite": {
         "file": "sprites/face_shoes.png",
-        "frame_width": 5,
-        "frame_height": 47,
+        "frame_width": 10,
+        "frame_height": 94,
         "columns": 10,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.0,
+        "scale": 1.0,
         "hit_min": 90,
         "speaker": "Shoes",
         "talk_overlay": {
@@ -22557,16 +23795,16 @@
           "shapes": 3,
           "columns": 10,
           "anchor": [
-            [2, 30],
-            [2, 30],
-            [2, 30],
-            [2, 30],
-            [2, 30],
-            [2, 30],
-            [2, 30],
-            [2, 30],
-            [2, 30],
-            [2, 30]
+            [5, 60],
+            [5, 60],
+            [5, 60],
+            [5, 60],
+            [5, 60],
+            [5, 60],
+            [5, 60],
+            [5, 60],
+            [5, 60],
+            [5, 60]
           ]
         },
         "edge_ok": [
@@ -25016,6 +26254,7 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "filter": "brightness(0.75)",
         "edge_ok": [
           "top",
           "left",
@@ -29438,146 +30677,252 @@
                           "seconds": 3.6,
                           "effects": [
                             {
-                              "type": "sequence",
-                              "beats": [
+                              "type": "set_flag",
+                              "flag": "time",
+                              "value": "night"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "went_out",
+                              "value": "true"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_face"
+                            },
+                            {
+                              "type": "set_state",
+                              "object": "tray",
+                              "state": "eaten"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "shoes_paying",
+                              "value": "false"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "ate_chow",
+                              "value": "false"
+                            },
+                            {
+                              "type": "set_view",
+                              "view": "cell_night"
+                            },
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              }
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
                                 {
-                                  "effects": [
+                                  "type": "flag_is",
+                                  "flag": "mirror_taken",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "shakedown_done",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
                                     {
-                                      "type": "set_flag",
-                                      "flag": "time",
-                                      "value": "night"
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "went_out",
-                                      "value": "true"
-                                    },
-                                    {
-                                      "type": "hide_object",
-                                      "object": "tray"
-                                    },
-                                    {
-                                      "type": "hide_object",
-                                      "object": "shoes_face"
-                                    },
-                                    {
-                                      "type": "set_state",
-                                      "object": "tray",
-                                      "state": "eaten"
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "slip_day",
-                                      "value": "old"
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "shoes_paying",
-                                      "value": "false"
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "ate_chow",
-                                      "value": "false"
-                                    },
-                                    {
-                                      "type": "set_view",
-                                      "view": "cell_night"
-                                    },
-                                    {
-                                      "type": "start_hiding",
-                                      "object": "gus_lie_back",
-                                      "at": {
-                                        "x": 350,
-                                        "y": 660,
-                                        "facing": "down"
-                                      }
-                                    },
-                                    {
-                                      "type": "start_hiding",
-                                      "object": "gus_lie_back",
-                                      "at": {
-                                        "x": 350,
-                                        "y": 660,
-                                        "facing": "down"
-                                      }
-                                    },
-                                    {
-                                      "type": "delay_then",
-                                      "seconds": 2.5,
                                       "effects": [
                                         {
-                                          "type": "set_flag",
-                                          "flag": "eyes_shut",
-                                          "value": "false"
+                                          "type": "message",
+                                          "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
+                                          "voice": "audio/voice/c_bunk_8.mp3"
                                         }
                                       ]
                                     },
                                     {
-                                      "type": "message",
-                                      "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
-                                      "voice": "audio/voice/c_bunk_8.mp3"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "wait": 0.5,
-                                  "after_voice": true,
-                                  "effects": [
-                                    {
-                                      "type": "conditional_effect",
-                                      "when": [
+                                      "wait": 0.6,
+                                      "after_voice": true,
+                                      "effects": [
                                         {
-                                          "type": "flag_not",
-                                          "flag": "heard_sleep_tight",
-                                          "value": "true"
-                                        }
-                                      ],
-                                      "then": [
-                                        {
-                                          "type": "message",
-                                          "text": "\"Sleep tight, Mulvaney.\"",
-                                          "speaker": "Kroll",
-                                          "voice": "audio/voice/c_vent_grille_23.mp3"
+                                          "type": "camera_zoom",
+                                          "focus": [832, 290],
+                                          "zoom": 1.5,
+                                          "seconds": 1.2
                                         },
-                                        {
-                                          "type": "play_sound",
-                                          "sound": "kroll_round"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "wait": 0.5,
-                                  "after_voice": true,
-                                  "effects": [
-                                    {
-                                      "type": "conditional_effect",
-                                      "when": [
-                                        {
-                                          "type": "flag_is",
-                                          "flag": "mirror_taken",
-                                          "value": "true"
-                                        },
-                                        {
-                                          "type": "flag_not",
-                                          "flag": "shakedown_done",
-                                          "value": "true"
-                                        }
-                                      ],
-                                      "then": [
                                         {
                                           "type": "message",
                                           "text": "Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me.",
                                           "voice": "audio/voice/c_bunk_9.mp3"
+                                        },
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "pipe_knock"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.6,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "camera_zoom",
+                                          "focus": [480, 360],
+                                          "zoom": 1,
+                                          "seconds": 1.2
                                         }
                                       ]
                                     }
-                                  ]
+                                  ],
+                                  "in_view": false
                                 }
                               ],
-                              "in_view": true
+                              "else": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "heard_sleep_tight",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "kroll_paused",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "kroll_paused",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
+                                              "voice": "audio/voice/c_bunk_8.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 1.0,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "kroll_round"
+                                            },
+                                            {
+                                              "type": "show_object",
+                                              "object": "kroll_face"
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.8,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "hide_object",
+                                              "object": "kroll_face"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": false
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
+                                              "voice": "audio/voice/c_bunk_8.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.5,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "heard_sleep_tight",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "\"Sleep tight, Mulvaney.\"",
+                                                  "speaker": "Kroll",
+                                                  "voice": "audio/voice/c_vent_grille_23.mp3"
+                                                },
+                                                {
+                                                  "type": "play_sound",
+                                                  "sound": "kroll_round"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 2.5,
+                              "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "eyes_shut",
+                                  "value": "false"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -35592,146 +36937,252 @@
                           "seconds": 3.6,
                           "effects": [
                             {
-                              "type": "sequence",
-                              "beats": [
+                              "type": "set_flag",
+                              "flag": "time",
+                              "value": "night"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "went_out",
+                              "value": "true"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "tray"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shoes_face"
+                            },
+                            {
+                              "type": "set_state",
+                              "object": "tray",
+                              "state": "eaten"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "slip_day",
+                              "value": "old"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "shoes_paying",
+                              "value": "false"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "ate_chow",
+                              "value": "false"
+                            },
+                            {
+                              "type": "set_view",
+                              "view": "cell_night"
+                            },
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              }
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
                                 {
-                                  "effects": [
+                                  "type": "flag_is",
+                                  "flag": "mirror_taken",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "shakedown_done",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "sequence",
+                                  "beats": [
                                     {
-                                      "type": "set_flag",
-                                      "flag": "time",
-                                      "value": "night"
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "went_out",
-                                      "value": "true"
-                                    },
-                                    {
-                                      "type": "hide_object",
-                                      "object": "tray"
-                                    },
-                                    {
-                                      "type": "hide_object",
-                                      "object": "shoes_face"
-                                    },
-                                    {
-                                      "type": "set_state",
-                                      "object": "tray",
-                                      "state": "eaten"
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "slip_day",
-                                      "value": "old"
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "shoes_paying",
-                                      "value": "false"
-                                    },
-                                    {
-                                      "type": "set_flag",
-                                      "flag": "ate_chow",
-                                      "value": "false"
-                                    },
-                                    {
-                                      "type": "set_view",
-                                      "view": "cell_night"
-                                    },
-                                    {
-                                      "type": "start_hiding",
-                                      "object": "gus_lie_back",
-                                      "at": {
-                                        "x": 350,
-                                        "y": 660,
-                                        "facing": "down"
-                                      }
-                                    },
-                                    {
-                                      "type": "start_hiding",
-                                      "object": "gus_lie_back",
-                                      "at": {
-                                        "x": 350,
-                                        "y": 660,
-                                        "facing": "down"
-                                      }
-                                    },
-                                    {
-                                      "type": "delay_then",
-                                      "seconds": 2.5,
                                       "effects": [
                                         {
-                                          "type": "set_flag",
-                                          "flag": "eyes_shut",
-                                          "value": "false"
+                                          "type": "message",
+                                          "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
+                                          "voice": "audio/voice/c_bunk_8.mp3"
                                         }
                                       ]
                                     },
                                     {
-                                      "type": "message",
-                                      "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
-                                      "voice": "audio/voice/c_bunk_8.mp3"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "wait": 0.5,
-                                  "after_voice": true,
-                                  "effects": [
-                                    {
-                                      "type": "conditional_effect",
-                                      "when": [
+                                      "wait": 0.6,
+                                      "after_voice": true,
+                                      "effects": [
                                         {
-                                          "type": "flag_not",
-                                          "flag": "heard_sleep_tight",
-                                          "value": "true"
-                                        }
-                                      ],
-                                      "then": [
-                                        {
-                                          "type": "message",
-                                          "text": "\"Sleep tight, Mulvaney.\"",
-                                          "speaker": "Kroll",
-                                          "voice": "audio/voice/c_vent_grille_23.mp3"
+                                          "type": "camera_zoom",
+                                          "focus": [832, 290],
+                                          "zoom": 1.5,
+                                          "seconds": 1.2
                                         },
-                                        {
-                                          "type": "play_sound",
-                                          "sound": "kroll_round"
-                                        }
-                                      ]
-                                    }
-                                  ]
-                                },
-                                {
-                                  "wait": 0.5,
-                                  "after_voice": true,
-                                  "effects": [
-                                    {
-                                      "type": "conditional_effect",
-                                      "when": [
-                                        {
-                                          "type": "flag_is",
-                                          "flag": "mirror_taken",
-                                          "value": "true"
-                                        },
-                                        {
-                                          "type": "flag_not",
-                                          "flag": "shakedown_done",
-                                          "value": "true"
-                                        }
-                                      ],
-                                      "then": [
                                         {
                                           "type": "message",
                                           "text": "Then a whisper, passed cell to cell down the tier: \"Shakedown at breakfast. Kroll's looking for a mirror.\" Whatever I've got, it had better not be on me.",
                                           "voice": "audio/voice/c_bunk_9.mp3"
+                                        },
+                                        {
+                                          "type": "play_sound",
+                                          "sound": "pipe_knock"
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "wait": 0.6,
+                                      "after_voice": true,
+                                      "effects": [
+                                        {
+                                          "type": "camera_zoom",
+                                          "focus": [480, 360],
+                                          "zoom": 1,
+                                          "seconds": 1.2
                                         }
                                       ]
                                     }
-                                  ]
+                                  ],
+                                  "in_view": false
                                 }
                               ],
-                              "in_view": true
+                              "else": [
+                                {
+                                  "type": "conditional_effect",
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
+                                      "flag": "heard_sleep_tight",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "kroll_paused",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "kroll_paused",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
+                                              "voice": "audio/voice/c_bunk_8.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 1.0,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "play_sound",
+                                              "sound": "kroll_round"
+                                            },
+                                            {
+                                              "type": "show_object",
+                                              "object": "kroll_face"
+                                            },
+                                            {
+                                              "type": "message",
+                                              "text": "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.8,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "hide_object",
+                                              "object": "kroll_face"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": false
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "Lights out. The bulb dies with a tick, and the floodlight outside draws one cold stripe across the floor.",
+                                              "voice": "audio/voice/c_bunk_8.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.5,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "conditional_effect",
+                                              "when": [
+                                                {
+                                                  "type": "flag_not",
+                                                  "flag": "heard_sleep_tight",
+                                                  "value": "true"
+                                                }
+                                              ],
+                                              "then": [
+                                                {
+                                                  "type": "message",
+                                                  "text": "\"Sleep tight, Mulvaney.\"",
+                                                  "speaker": "Kroll",
+                                                  "voice": "audio/voice/c_vent_grille_23.mp3"
+                                                },
+                                                {
+                                                  "type": "play_sound",
+                                                  "sound": "kroll_round"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            {
+                              "type": "start_hiding",
+                              "object": "gus_lie_back",
+                              "at": {
+                                "x": 350,
+                                "y": 660,
+                                "facing": "down"
+                              }
+                            },
+                            {
+                              "type": "delay_then",
+                              "seconds": 2.5,
+                              "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "eyes_shut",
+                                  "value": "false"
+                                }
+                              ]
                             }
                           ]
                         }
@@ -41723,11 +43174,75 @@
           ],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Count Off",
-              "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
-              "voice": "audio/voice/death_count_off.mp3"
+              "type": "start_hiding",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "idle",
+                  "seconds": 2.2
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 3.0,
+                  "sound": "kroll_round",
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "kroll_face"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "torch_spot",
+                      "path": [
+                        [740, 690]
+                      ],
+                      "seconds": 0
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "torch_spot"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "torch_spot",
+                      "path": [
+                        [560, 668],
+                        [430, 640],
+                        [340, 540],
+                        [318, 423]
+                      ],
+                      "seconds": 2.6
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.8,
+                  "sound": "siren_distant",
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Count Off",
+                  "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
+                  "voice": "audio/voice/death_count_off.mp3"
+                }
+              ]
             }
           ]
         },
@@ -41834,11 +43349,75 @@
           ],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Count Off",
-              "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
-              "voice": "audio/voice/death_count_off.mp3"
+              "type": "start_hiding",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "idle",
+                  "seconds": 2.2
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 3.0,
+                  "sound": "kroll_round",
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "kroll_face"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "torch_spot",
+                      "path": [
+                        [740, 690]
+                      ],
+                      "seconds": 0
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "torch_spot"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "torch_spot",
+                      "path": [
+                        [560, 668],
+                        [430, 640],
+                        [340, 540],
+                        [318, 423]
+                      ],
+                      "seconds": 2.6
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.8,
+                  "sound": "siren_distant",
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Count Off",
+                  "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
+                  "voice": "audio/voice/death_count_off.mp3"
+                }
+              ]
             }
           ]
         },
@@ -42368,11 +43947,43 @@
           ],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Ring of Steel",
-              "reason": "One stroke of a hacksaw on a steel bolt at 1 a.m. rings down the tier like a dropped tray. Sergeant Kroll was at your door before the second. Get somebody to make a racket first: a man who can flush on command, for instance.",
-              "voice": "audio/voice/death_ring_of_steel.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "gus_saw",
+                  "seconds": 1.2,
+                  "sound": "saw_rasp"
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.4,
+                  "sound": "slot_clank",
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "kroll_face"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse"
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.2,
+                  "sound": "door_clunk"
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Ring of Steel",
+                  "reason": "One stroke of a hacksaw on a steel bolt at 1 a.m. rings down the tier like a dropped tray. Sergeant Kroll was at your door before the second. Get somebody to make a racket first: a man who can flush on command, for instance.",
+                  "voice": "audio/voice/death_ring_of_steel.mp3"
+                }
+              ]
             }
           ]
         },
@@ -42536,11 +44147,75 @@
           "when": [],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Count Off",
-              "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
-              "voice": "audio/voice/death_count_off.mp3"
+              "type": "start_hiding",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "idle",
+                  "seconds": 2.2
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 3.0,
+                  "sound": "kroll_round",
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "kroll_face"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "torch_spot",
+                      "path": [
+                        [740, 690]
+                      ],
+                      "seconds": 0
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "torch_spot"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "torch_spot",
+                      "path": [
+                        [560, 668],
+                        [430, 640],
+                        [340, 540],
+                        [318, 423]
+                      ],
+                      "seconds": 2.6
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.8,
+                  "sound": "siren_distant",
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Count Off",
+                  "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
+                  "voice": "audio/voice/death_count_off.mp3"
+                }
+              ]
             }
           ]
         },
@@ -42631,11 +44306,75 @@
           "when": [],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Count Off",
-              "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
-              "voice": "audio/voice/death_count_off.mp3"
+              "type": "start_hiding",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "show_object",
+              "object": "gus_crawl"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "idle",
+                  "seconds": 2.2
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 3.0,
+                  "sound": "kroll_round",
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "kroll_face"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "torch_spot",
+                      "path": [
+                        [740, 690]
+                      ],
+                      "seconds": 0
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "torch_spot"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "torch_spot",
+                      "path": [
+                        [560, 668],
+                        [430, 640],
+                        [340, 540],
+                        [318, 423]
+                      ],
+                      "seconds": 2.6
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.8,
+                  "sound": "siren_distant",
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Count Off",
+                  "reason": "You crawled into the wall and left an empty bunk behind you. The 2 a.m. count found it in four seconds, and the sirens found you in four minutes. Leave someone in bed: someone with soap for a face and hair from the drain.",
+                  "voice": "audio/voice/death_count_off.mp3"
+                }
+              ]
             }
           ]
         },
@@ -45225,11 +46964,56 @@
           "when": [],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Lights Out, Permanently",
-              "reason": "You poked a bent spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.",
-              "voice": "audio/voice/death_lights_out_permanently_ceiling_light.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "idle",
+                  "seconds": 0.5,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake"
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "flicker"
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.9,
+                      "hold": 3,
+                      "fade_back": 0.6
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Lights Out, Permanently",
+                  "reason": "You poked a bent spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.",
+                  "voice": "audio/voice/death_lights_out_permanently_ceiling_light.mp3"
+                }
+              ],
+              "facing": "up"
             }
           ]
         },
@@ -45262,11 +47046,56 @@
           "when": [],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Lights Out, Permanently",
-              "reason": "You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.",
-              "voice": "audio/voice/death_lights_out_permanently_2.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "idle",
+                  "seconds": 0.5,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake"
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "flicker"
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.9,
+                      "hold": 3,
+                      "fade_back": 0.6
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Lights Out, Permanently",
+                  "reason": "You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone.",
+                  "voice": "audio/voice/death_lights_out_permanently_2.mp3"
+                }
+              ],
+              "facing": "up"
             }
           ]
         }
@@ -46718,11 +48547,52 @@
           ],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Lights, Camera, Lockdown",
-              "reason": "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away.",
-              "voice": "audio/voice/death_lights_camera_lockdown.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "gus_mirror",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash"
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.4,
+                  "sound": "camera_servo",
+                  "effects": [
+                    {
+                      "type": "camera_zoom",
+                      "focus": [606, 175],
+                      "zoom": 1.6,
+                      "seconds": 0.8
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.6,
+                  "sound": "siren_distant",
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Lights, Camera, Lockdown",
+                  "reason": "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away.",
+                  "voice": "audio/voice/death_lights_camera_lockdown.mp3"
+                }
+              ]
             }
           ]
         },
@@ -46800,6 +48670,17 @@
                   "focus": [480, 160],
                   "zoom": 1.45,
                   "seconds": 1.2
+                },
+                {
+                  "type": "move_object",
+                  "object": "yard_crow",
+                  "path": [
+                    [780, 260],
+                    [900, 150],
+                    [1010, 80]
+                  ],
+                  "seconds": 1.1,
+                  "facing": "right"
                 }
               ]
             },
@@ -50154,6 +52035,38 @@
       ]
     },
     {
+      "id": "chase_torch",
+      "name": "Torchlight",
+      "description": "",
+      "position": {
+        "x": 160,
+        "y": 640
+      },
+      "size": {
+        "width": 72,
+        "height": 37
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Torchlight"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/torch_spot.png",
+        "frame_width": 36,
+        "frame_height": 14,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "layer": "front"
+    },
+    {
       "id": "chase_hole",
       "name": "Way Back",
       "description": "The hole back into my cell.",
@@ -51846,11 +53759,58 @@
           ],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Echo Chamber",
-              "reason": "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it.",
-              "voice": "audio/voice/death_echo_chamber.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.0,
+                  "sound": "saw_rasp"
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.1,
+                  "sound": "saw_rasp"
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 2.6,
+                  "sound": "kroll_round",
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "chase_torch"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "chase_torch",
+                      "path": [
+                        [300, 662],
+                        [470, 652]
+                      ],
+                      "seconds": 2.2
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Echo Chamber",
+                  "reason": "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it.",
+                  "voice": "audio/voice/death_echo_chamber.mp3"
+                }
+              ]
             }
           ]
         },
@@ -52264,11 +54224,51 @@
           "when": [],
           "then": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Steam Bath",
-              "reason": "You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river.",
-              "voice": "audio/voice/death_steam_bath.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "idle",
+                  "seconds": 0.9,
+                  "sound": "steam_hiss"
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.0,
+                  "sound": "valve_roar",
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake"
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "color": [
+                        255,
+                        244,
+                        230
+                      ],
+                      "seconds": 1.4
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Steam Bath",
+                  "reason": "You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river.",
+                  "voice": "audio/voice/death_steam_bath.mp3"
+                }
+              ],
+              "facing": "right"
             }
           ]
         },
@@ -52492,11 +54492,44 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Beep Beep",
-                                      "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/death_beep_beep.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.2,
+                                          "sound": "siren_distant",
+                                          "effects": [
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "red_pulse"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs",
+                                          "effects": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "chow_guard",
+                                              "path": [
+                                                [712, 520]
+                                              ],
+                                              "seconds": 1.2
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Beep Beep",
+                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -52802,11 +54835,44 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Beep Beep",
-                                      "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/death_beep_beep.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.2,
+                                          "sound": "siren_distant",
+                                          "effects": [
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "red_pulse"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs",
+                                          "effects": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "chow_guard",
+                                              "path": [
+                                                [712, 520]
+                                              ],
+                                              "seconds": 1.2
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Beep Beep",
+                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -53112,11 +55178,44 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Beep Beep",
-                                      "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/death_beep_beep.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.2,
+                                          "sound": "siren_distant",
+                                          "effects": [
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "red_pulse"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs",
+                                          "effects": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "chow_guard",
+                                              "path": [
+                                                [712, 520]
+                                              ],
+                                              "seconds": 1.2
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Beep Beep",
+                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -54543,7 +56642,7 @@
       "sprite": {
         "file": "sprites/chow_tank_stand.png",
         "frame_width": 67,
-        "frame_height": 77,
+        "frame_height": 79,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -54556,7 +56655,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [32, 19]
+            [32, 21]
           ]
         },
         "edge_ok": [
@@ -55407,7 +57506,7 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "brightness(0.55) saturate(0.85)",
+        "filter": "brightness(0.55) saturate(0.75)",
         "edge_ok": [
           "top",
           "left",
@@ -55726,14 +57825,19 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "brightness(0.55) saturate(0.85)",
+        "filter": "brightness(0.55) saturate(0.75)",
         "edge_ok": [
           "top",
           "left",
           "right"
         ]
       },
-      "visible_with": "tank_stand"
+      "visible_with": "tank_stand",
+      "fallbacks": {
+        "use_item": [
+          "Tank chews, swallows, and lets it go by without comment."
+        ]
+      }
     },
     {
       "id": "ruiz_legs",
@@ -56237,7 +58341,7 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "brightness(0.55) saturate(0.85)",
+        "filter": "brightness(0.55) saturate(0.75)",
         "edge_ok": [
           "top",
           "left",
@@ -56996,12 +59100,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/face_dunleavy.png",
-        "frame_width": 5,
-        "frame_height": 47,
+        "frame_width": 10,
+        "frame_height": 94,
         "columns": 8,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.0,
+        "scale": 1.0,
         "pass_through": true,
         "speaker": "Dunleavy",
         "talk_overlay": {
@@ -57011,14 +59115,14 @@
           "shapes": 3,
           "columns": 8,
           "anchor": [
-            [2, 33],
-            [2, 33],
-            [2, 33],
-            [2, 33],
-            [2, 33],
-            [2, 33],
-            [2, 33],
-            [2, 33]
+            [5, 66],
+            [5, 66],
+            [5, 66],
+            [5, 66],
+            [5, 66],
+            [5, 66],
+            [5, 66],
+            [5, 66]
           ]
         },
         "edge_ok": [
@@ -57100,12 +59204,12 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/face_kroll.png",
-        "frame_width": 5,
-        "frame_height": 47,
+        "frame_width": 10,
+        "frame_height": 94,
         "columns": 8,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.0,
+        "scale": 1.0,
         "pass_through": true,
         "speaker": "Kroll",
         "talk_overlay": {
@@ -57115,14 +59219,14 @@
           "shapes": 3,
           "columns": 8,
           "anchor": [
-            [2, 34],
-            [2, 34],
-            [2, 34],
-            [2, 34],
-            [2, 34],
-            [2, 34],
-            [2, 34],
-            [2, 34]
+            [5, 68],
+            [5, 68],
+            [5, 68],
+            [5, 68],
+            [5, 68],
+            [5, 68],
+            [5, 68],
+            [5, 68]
           ]
         },
         "edge_ok": [
@@ -58528,12 +60632,12 @@
       },
       "sprite": {
         "file": "sprites/face_dunleavy.png",
-        "frame_width": 5,
-        "frame_height": 47,
+        "frame_width": 10,
+        "frame_height": 94,
         "columns": 8,
         "rows": 1,
         "frame_rate": 2,
-        "scale": 2.0,
+        "scale": 1.0,
         "hit_min": 90,
         "speaker": "Dunleavy",
         "talk_overlay": {
@@ -58543,14 +60647,14 @@
           "shapes": 3,
           "columns": 8,
           "anchor": [
-            [2, 33],
-            [2, 33],
-            [2, 33],
-            [2, 33],
-            [2, 33],
-            [2, 33],
-            [2, 33],
-            [2, 33]
+            [5, 66],
+            [5, 66],
+            [5, 66],
+            [5, 66],
+            [5, 66],
+            [5, 66],
+            [5, 66],
+            [5, 66]
           ]
         },
         "edge_ok": [
@@ -60610,11 +62714,44 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Beep Beep",
-                                      "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/death_beep_beep.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.2,
+                                          "sound": "siren_distant",
+                                          "effects": [
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "red_pulse"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs",
+                                          "effects": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "chow_guard",
+                                              "path": [
+                                                [712, 520]
+                                              ],
+                                              "seconds": 1.2
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Beep Beep",
+                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -60920,11 +63057,44 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Beep Beep",
-                                      "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/death_beep_beep.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.2,
+                                          "sound": "siren_distant",
+                                          "effects": [
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "red_pulse"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs",
+                                          "effects": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "chow_guard",
+                                              "path": [
+                                                [712, 520]
+                                              ],
+                                              "seconds": 1.2
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Beep Beep",
+                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -61230,11 +63400,44 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Beep Beep",
-                                      "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                      "voice": "audio/voice/death_beep_beep.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.2,
+                                          "sound": "siren_distant",
+                                          "effects": [
+                                            {
+                                              "type": "visual_cue",
+                                              "cue": "red_pulse"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "sprite_set": "idle",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs",
+                                          "effects": [
+                                            {
+                                              "type": "move_object",
+                                              "object": "chow_guard",
+                                              "path": [
+                                                [712, 520]
+                                              ],
+                                              "seconds": 1.2
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Beep Beep",
+                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -63558,6 +65761,388 @@
           "I keep my hands where Kroll can see them. It's the only thing he likes about me."
         ]
       }
+    },
+    {
+      "id": "cell_roach",
+      "name": "Cockroach",
+      "description": "A cockroach on the floor.",
+      "position": {
+        "x": 420,
+        "y": 600.0
+      },
+      "size": {
+        "width": 24,
+        "height": 16
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Cockroach"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A cockroach the size of my thumb, out for its evening walk. It has the run of the place. Lucky it."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I reach for it, and it's under the door like it has a pass. The only thing in here that comes and goes."
+            },
+            {
+              "type": "move_object",
+              "object": "cell_roach",
+              "path": [
+                [560, 690],
+                [830, 668],
+                [990, 670]
+              ],
+              "seconds": 1.6,
+              "facing": "right"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Evening.\" It waves an antenna at me. Friendlier than Kroll."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/cell_roach.png",
+        "frame_width": 8,
+        "frame_height": 4,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 30,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      "look_range": false,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "time",
+          "value": "evening"
+        }
+      ]
+    },
+    {
+      "id": "yard_crow",
+      "name": "Crow",
+      "description": "A crow on the razor wire.",
+      "position": {
+        "x": 701,
+        "y": 346.7
+      },
+      "size": {
+        "width": 30,
+        "height": 30
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Crow"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A crow on the razor wire, picking its feet up one at a time. It sits on that wire like it pays rent."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I wave an arm. It drops off the wire and flaps away over the marsh. The easy way out."
+            },
+            {
+              "type": "move_object",
+              "object": "yard_crow",
+              "path": [
+                [780, 260],
+                [900, 150],
+                [1010, 80]
+              ],
+              "seconds": 1.1,
+              "facing": "right"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Caw.\" Not a word back. Even the birds in here know to keep their mouths shut."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/yard_crow.png",
+        "frame_width": 9,
+        "frame_height": 9,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 30,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "look_range": false
+    },
+    {
+      "id": "chase_rat",
+      "name": "Rat",
+      "description": "A rat on the tunnel floor.",
+      "position": {
+        "x": 480,
+        "y": 616
+      },
+      "size": {
+        "width": 30,
+        "height": 30
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Rat"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A rat, sleek and wet, sniffing the draft from the left. Rats always know where the water is."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's off before my hand moves: left along the wall, toward the cold draft. Toward the river."
+            },
+            {
+              "type": "move_object",
+              "object": "chase_rat",
+              "path": [
+                [300, 650],
+                [120, 684],
+                [-60, 692]
+              ],
+              "seconds": 1.3,
+              "facing": "left"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Which way's out?\" No answer, but its nose stays pointed at the left-hand gate."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/chase_rat.png",
+        "frame_width": 14,
+        "frame_height": 6,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 30,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ]
+      },
+      "look_range": false
+    },
+    {
+      "id": "shower_moth",
+      "name": "Moth",
+      "description": "A moth at the fan.",
+      "position": {
+        "x": 104,
+        "y": 149.3
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Moth"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A moth batting at the fan, round and round. That makes two of us in here going nowhere."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I flap a hand at it. It drifts off over the stall and up into the steam."
+            },
+            {
+              "type": "move_object",
+              "object": "shower_moth",
+              "path": [
+                [40, 60],
+                [-60, -20]
+              ],
+              "seconds": 1.2,
+              "facing": "left"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Go toward the light, buddy.\" It goes toward the fan instead."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/shower_moth.png",
+        "frame_width": 40,
+        "frame_height": 30,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 30
+      },
+      "look_range": false
     }
   ],
   "events": [
@@ -64652,11 +67237,59 @@
           ],
           "else": [
             {
-              "type": "game_over",
-              "result": "lose",
-              "title": "Bed Check",
-              "reason": "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.",
-              "voice": "audio/voice/death_bed_check.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "idle",
+                  "seconds": 2.4,
+                  "sound": "kroll_round",
+                  "effects": [
+                    {
+                      "type": "move_object",
+                      "object": "torch_spot",
+                      "path": [
+                        [740, 690]
+                      ],
+                      "seconds": 0
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "torch_spot"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "torch_spot",
+                      "path": [
+                        [560, 668],
+                        [430, 640],
+                        [340, 540],
+                        [318, 423]
+                      ],
+                      "seconds": 2.2
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "idle",
+                  "seconds": 1.6,
+                  "sound": "siren_distant",
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "red_pulse"
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "game_over",
+                  "result": "lose",
+                  "title": "Bed Check",
+                  "reason": "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you.",
+                  "voice": "audio/voice/death_bed_check.mp3"
+                }
+              ]
             }
           ]
         }

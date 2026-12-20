@@ -106,8 +106,12 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
         # one near miss first, like every other death (the panel's round 8)
         CH("Tell him what you really think of him.", [M("\"Nothing, Sergeant.\"", speaker="Gus"), DELAY(0.1, [M("\"That's what I thought.\"", sfx="kroll_round")]),
             SF("kroll_jab_warned")], [NF("kroll_jab_warned")]),
-        CH("Tell him what you really think of him. All of it.", [DIE("Extended Stay",
-            "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts.")], [F("kroll_jab_warned")]),
+        # shown (round 21): Kroll's face back at the glass, the door bangs open, the cuffs, then the card
+        CH("Tell him what you really think of him. All of it.", [CAUGHT(DIE("Extended Stay",
+            "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts."),
+            STEP_(1.2, SHOW("kroll_face"), sound="kroll_round"),
+            STEP_(1.0, CUE("shake"), sound="door_bang"),
+            STEP_(1.4, sound="cuffs"), facing="right")], [F("kroll_jab_warned")]),
     ]), [NIGHT]),
     I("hand", M("I bang on the door. Somewhere down the tier, Kroll laughs. I stop banging.", sfx="door_bang"), [NIGHT]),
     I("hand", M("Nobody's opening that door again till the morning count."), [F("went_out")]),
@@ -179,7 +183,7 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
     I("use_item", M("\"Still dead, man. Them contacts are green as a frog.\"", sfx="slot_clank"), item="broken_radio"),
     I("use_item", [M("\"Getting there? It still don't play.\"", sfx="slot_clank"), M("That snapped tab, then.")], item="cleaned_radio"),
     I("hand", M("I wave. He waves back with a ladle.", sfx="pipe_knock")),   # his ladle taps the glass
-], visible=True, color=PERSON, sprite=sp("face_shoes", 5, 47, 10, 2, hit_min=60, **mouth("face_shoes", "Shoes")), walk_to=AT_DOOR,
+], visible=True, color=PERSON, sprite=face_sp("face_shoes", 10, hit_min=60, **mouth("face_shoes", "Shoes")), walk_to=AT_DOOR,
     visible_when=[NOT_PAY_DUE]))   # Dunleavy's face takes the window while he's due to be paid (dunleavy_waiting)
 
 # the slot sits in the middle of the door: at the hours the door opens, a Hand on it is a knock on the door
@@ -214,7 +218,8 @@ add(obj("tray", "Breakfast Tray", "A gray plastic tray on the open slot.", 730, 
 # while his face is at the window, while the slot is open with breakfast in it (visible_with, visible_when).
 add(obj("shoes_body", "Shoes", "Shoes's belt buckle, through the food slot.", 832, 466.7, 36, 70, [
     I("look", M("Shoes's belt buckle, at slot height. That's the whole view, most mornings.")),
-], color=PERSON, sprite=sp("shoes_in_slot", 18, 53, pass_through=True), visible_with="shoes_face",
+# in the slot's own shade (round 21 Polish: lit as the corridor he was 57% brighter than the door around the slot)
+], color=PERSON, sprite=sp("shoes_in_slot", 18, 53, pass_through=True, filter="brightness(0.75)"), visible_with="shoes_face",
     visible_when=[ST("tray", "full")]))
 # A slow glint on the cup's rim (build_idle_life.py cup_glint), shown exactly while the tray is: the cup is the first
 # thing the player needs, small at the room's right edge.
@@ -576,7 +581,11 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
     # one warning, then the death: the saw rings without Preacher's cover
     I("use_item", [M("I set the teeth on a bolt and draw once. It rings like a dinner bell. I freeze. Down the tier, a chair scrapes... then nothing.", sfx="saw_rasp"),
                    M("I need something louder than this saw. Preacher's pipes."), SF("saw_warned")], [SAWING, NF("saw_warned")], item="wrapped_blade"),
-    I("use_item", DIE("Ring of Steel", "One stroke of a hacksaw on a steel bolt at 1 a.m. rings down the tier like a dropped tray. Sergeant Kroll was at your door before the second. Get somebody to make a racket first: a man who can flush on command, for instance."), [SAWING], item="wrapped_blade"),
+    # shown (round 21): the one stroke (his saw pose), then the slot bangs and Kroll's face fills the window, the door
+    I("use_item", CAUGHT(DIE("Ring of Steel", "One stroke of a hacksaw on a steel bolt at 1 a.m. rings down the tier like a dropped tray. Sergeant Kroll was at your door before the second. Get somebody to make a racket first: a man who can flush on command, for instance."),
+                         STEP_(1.2, obj="gus_saw", sound="saw_rasp"),
+                         STEP_(1.4, SHOW("kroll_face"), CUE("red_pulse"), sound="slot_clank"),
+                         STEP_(1.2, sound="door_clunk")), [SAWING], item="wrapped_blade"),
     I("use_item", M("It's already cut."), item="wrapped_blade"),
     I("use_item", M("The spork bends against the bolts like it's apologizing."), item="bent_spork"),
     I("use_item", M("The mortar's already soft. Preacher saw to that. It's the bolts that need cutting."), item="steel_spoon"),
@@ -743,14 +752,19 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
     I("use_item", M("No screws to turn. Whoever hung this one did it properly."), item="bent_spork"),
 ]))
 
+# shown (round 21): a white flash at the cage, the shake, the tier's lights flickering out, and the dark
+LIGHTS_OUT_STEPS = (STEP_(0.5, CUE("flash"), CUE("shake")), STEP_(1.1, CUE("flicker")),
+                    STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6)))
 add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 61, [
     I("look", M("A bulb in a cage. Live wires run in behind it. Live wires and wet hands: pass.")),
     I("hand", M("Hot. And caged. And wired to a building that would love to electrocute me.")),
     I("talk", M("\"Could you be a little less fluorescent?\" It could not.")),
     wet_fingers_warning("bent_spork"),
-    I("use_item", DIE("Lights Out, Permanently", "You poked a bent spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone."), item="bent_spork"),
+    I("use_item", CAUGHT(DIE("Lights Out, Permanently", "You poked a bent spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone."),
+                         *LIGHTS_OUT_STEPS, facing="up"), item="bent_spork"),
     wet_fingers_warning("spork"),
-    I("use_item", DIE("Lights Out, Permanently", "You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone."), item="spork"),
+    I("use_item", CAUGHT(DIE("Lights Out, Permanently", "You poked a spork into a live light fitting with wet hands. The whole tier went dark, and so did you. Leave the wiring alone."),
+                         *LIGHTS_OUT_STEPS, facing="up"), item="spork"),
 ]))
 
 add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180, [
@@ -853,6 +867,10 @@ V["cell"] = view("cell", "Cell D-14", None, START,
     H("Yard day, and Dunleavy's paid. Fish the mirror out from behind the toilet first, then out to the yard.", [MORNING, YARD_DAY, NOT_OUT, F("bribed"), NF("sock_got"), F("mirror_stashed")],
       "Your signal lamp's still hidden."),
 ])
+# a middle day's surprise (the panel's round 21): once Shoes has his radio back, the next time Gus comes into the cell a
+# saxophone drifts down the tier (radio_heard, a first-time flag the proof folds)
+RADIO_LINE = "Down the tier, faint and tinny, a saxophone. Shoes's radio, working the shift with him. I did that."
+V["cell"]["on_enter"] = [IF([F("radio_returned"), NF("radio_heard")], [SF("radio_heard"), DELAY(2.0, [M(RADIO_LINE, sfx="radio_sax")])])]
 V["cell_night"] = view("cell_night", "Cell D-14, Night", None, START,
     ["door_gap_light", "cell_dust"] + CELL_OBJS + SHELF_ART + PICKUP_ART + ["dummy_in_bunk", "grille_hole", "torch_spot"], hints=[
     H("Night. Kroll walks the tier. When you hear his keys, be in your bunk, or leave someone there.", nudge="Night. The toilet's your phone, and the bunk sleeps you to morning."),
