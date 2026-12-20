@@ -2232,10 +2232,13 @@ adventure = {
         'made_note': ("An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every "
                       "picture (made through the Gemini API), and the music and sounds in code. Then a person played "
                       "it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to "
-                      "the bottom, how a fall looks. The agent fixed each one, round after round."),
+                      "the bottom, how a fall looks. The agent fixed each one, round after round. A person chose every "
+                      "voice from casting pages, one character at a time."),
         'rooms': 18,
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
+                    "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py). "
+                    "Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), "
+                    "from ElevenLabs, cast by a person."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
     },
