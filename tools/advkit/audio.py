@@ -14,6 +14,8 @@ gets its level while it plays, not -inf or -70 (EBU R128 gates on 400 ms blocks,
 block measures as near silence).
 
 Seamless music loops: `seamless_loop(src, dst, bpm, beats)` (below), `loop_point`, `make_loop`, `seam_steps`.
+Tone: `eq(x, sr, low_shelf, bell)` (zero-phase) and `small_speaker(path)`: music read through a 200 Hz high-pass;
+`--check` warns when a piece loses more than SMALL_SPEAKER_GAP (10 dB) there (mostly bass: unheard on a phone).
 
 CLI: python3 tools/advkit/audio.py <file>...                prints each file's loudness (LUFS) and true peak (dBTP)
      python3 tools/advkit/audio.py --check <adventure.json> [--views PREFIX] [--exclude PREFIX[,PREFIX]]
@@ -99,6 +101,44 @@ def lufs(path, short=None, min_secs=2.4):
 def peak(path):
     """True peak in dBTP."""
     return _probe(path)[1]
+
+
+# A phone, a laptop or a TV's own speakers play next to nothing under about 200 Hz. A piece of music whose tune lives
+# down there (Halfmoon's first sea-song loop: 93% of its energy at 60-125 Hz) reads right in LUFS and is all but
+# silent on them: -23 LUFS whole, -40 through a 200 Hz high-pass.
+SMALL_SPEAKER_HZ = 200
+SMALL_SPEAKER_GAP = 10.0     # dB: the check warns when music loses more than this through the high-pass
+
+
+def small_speaker(path, hz=SMALL_SPEAKER_HZ):
+    """Integrated loudness in LUFS as a small speaker plays it: through a 24 dB/octave high-pass at `hz`. Compare
+    with lufs(path): a gap over SMALL_SPEAKER_GAP means the piece is mostly bass."""
+    out = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-af",
+                          f"highpass=f={hz}:p=2,highpass=f={hz}:p=2,ebur128", "-f", "null", "-"],
+                         capture_output=True, text=True).stderr
+    i = re.findall(r"I:\s+(-?[\d.]+|-inf) LUFS", out)
+    return float(i[-1]) if i else float("-inf")
+
+
+def eq(x, sr, low_shelf=None, bell=None):
+    """Samples `x` (frames, or frames x channels) with a zero-phase tone curve: `low_shelf` (hz, dB) turns
+    everything under about `hz` by `dB` (a smooth 12 dB/octave knee), `bell` (hz, dB, octaves) lifts or cuts a band
+    `octaves` wide round `hz`. Done on the whole piece in the frequency domain, so nothing rings, pumps or shifts in
+    time; use it on a take BEFORE cutting its loop (the piece's own ends are then inside the crossfade)."""
+    import numpy as np
+    x = np.asarray(x, dtype=np.float64)
+    f = np.fft.rfftfreq(x.shape[0], 1.0 / sr)
+    db = np.zeros_like(f)
+    if low_shelf:
+        hz, g = low_shelf
+        db += g / (1.0 + (f / hz) ** 2)
+    if bell:
+        hz, g, octs = bell
+        db += g * np.exp(-0.5 * (np.log2(np.maximum(f, 1.0) / hz) / (octs / 2.0)) ** 2)
+    gain = 10 ** (db / 20.0)
+    if x.ndim == 1:
+        return np.fft.irfft(np.fft.rfft(x) * gain, n=x.shape[0])
+    return np.fft.irfft(np.fft.rfft(x, axis=0) * gain[:, None], n=x.shape[0], axis=0)
 
 
 def master(src, dst, lufs_target=-18.0, limit=0.84, channels=1, bitrate="128k", tol=0.4, tries=4, short=None):
@@ -411,9 +451,11 @@ def sounds_by_role(scn, views=None, exclude=None):
     return out
 
 
-def check(adventure_path, log=print, views=None, exclude=None):
+def check(adventure_path, log=print, views=None, exclude=None, warnings=None):
     """Measure every sound the adventure plays (in the rooms in scope: `views`/`exclude`, view id prefixes) against
-    TARGETS, as heard. Returns the list of problems (empty: all in)."""
+    TARGETS, as heard. Returns the list of problems (empty: all in). With a `warnings` list, each piece of music is
+    also read as a small speaker plays it (small_speaker) and one that is mostly bass is added to the list: a
+    warning, never a problem."""
     import json
     import math
     root = os.path.dirname(os.path.abspath(adventure_path))
@@ -432,6 +474,18 @@ def check(adventure_path, log=print, views=None, exclude=None):
         log(f"{'  ' if ok else '!!'} {role:9} {heard:6.1f} heard ({file_l:6.1f} LUFS at {vol:g})  {path}")
         if not ok:
             bad.append(f"{path}: {role} heard at {heard:.1f}, outside {lo} to {hi} (file {file_l:.1f} LUFS, played at {vol:g})")
+        if role == "music" and warnings is not None:
+            small = small_speaker(full)
+            if file_l - small > SMALL_SPEAKER_GAP:
+                log(f"   warning: mostly bass: {small:.1f} LUFS through a {SMALL_SPEAKER_HZ} Hz high-pass, "
+                    f"{file_l - small:.1f} dB under the whole piece")
+                warnings.append(f"{path}: music is mostly bass: {small:.1f} LUFS through a {SMALL_SPEAKER_HZ} Hz "
+                                f"high-pass against {file_l:.1f} whole ({file_l - small:.1f} dB down, heard about "
+                                f"{small + 20 * math.log10(max(vol, 1e-6)):.1f}): a phone or laptop speaker plays "
+                                f"almost none of it. Lift the tune (advkit.audio.eq) or pick a take with it in the mids")
+            else:
+                log(f"   small speaker: {small:.1f} LUFS through a {SMALL_SPEAKER_HZ} Hz high-pass "
+                    f"({file_l - small:.1f} dB under the whole piece)")
     return bad
 
 
@@ -439,8 +493,11 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["--check"]:
         a = sys.argv[3:]
         opt = lambda k: [p for i, x in enumerate(a[:-1]) if x == k for p in a[i + 1].split(",") if p]
-        problems = check(sys.argv[2], views=opt("--views"), exclude=opt("--exclude"))
+        warns = []
+        problems = check(sys.argv[2], views=opt("--views"), exclude=opt("--exclude"), warnings=warns)
         print(f"\n{len(problems)} sound(s) off the loudness table" + ("" if not problems else ":\n  " + "\n  ".join(problems)))
+        if warns:
+            print(f"{len(warns)} warning(s) (not counted):\n  " + "\n  ".join(warns))
         sys.exit(1 if problems else 0)
     for f in sys.argv[1:]:
         print(f"{f}: {lufs(f):.1f} LUFS, peak {peak(f):.1f} dBTP")

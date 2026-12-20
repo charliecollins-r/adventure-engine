@@ -132,5 +132,59 @@ class Loop(unittest.TestCase):
         with self.assertRaises(ValueError):
             audio.loop_point(x, sr, bpm, 40)                    # past the end
 
+class SmallSpeaker(unittest.TestCase):
+    """Music read as a phone or laptop plays it (a 200 Hz high-pass), and the tone curve that lifts a tune out of
+    the bass."""
+
+    def _piece(self, d, name, bass, mid):
+        import numpy as np
+        sr = 44100
+        t = np.arange(sr * 4) / sr
+        x = bass * np.sin(2 * np.pi * 90 * t) + mid * np.sin(2 * np.pi * 660 * t)
+        out = os.path.join(d, name)
+        audio.master_array(x, sr, out, -23)
+        return out
+
+    def test_a_bass_piece_reads_far_lower_through_the_high_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            bassy = self._piece(d, "bassy.wav", 1.0, 0.02)
+            tune = self._piece(d, "tune.wav", 0.3, 0.3)
+            self.assertGreater(audio.lufs(bassy) - audio.small_speaker(bassy), audio.SMALL_SPEAKER_GAP)
+            self.assertLess(audio.lufs(tune) - audio.small_speaker(tune), 6)
+
+    def test_eq_turns_the_bass_down_and_keeps_time(self):
+        import numpy as np
+        sr = 44100
+        t = np.arange(sr * 2) / sr
+        low, mid = np.sin(2 * np.pi * 80 * t), np.sin(2 * np.pi * 600 * t)
+        x = np.stack([low + mid, low + mid], axis=1)
+        y = audio.eq(x, sr, low_shelf=(200, -18), bell=(600, 6, 4))
+        self.assertEqual(y.shape, x.shape)
+        spec = lambda a, hz: np.abs(np.fft.rfft(a[:, 0]))[int(hz * 2)]       # 2 s: bins are 0.5 Hz
+        self.assertAlmostEqual(20 * np.log10(spec(y, 80) / spec(x, 80)), -18 / (1 + (80 / 200) ** 2) + 6 * np.exp(-0.5 * (np.log2(80 / 600) / 2) ** 2), delta=0.3)
+        self.assertAlmostEqual(20 * np.log10(spec(y, 600) / spec(x, 600)), 6 - 18 / 10, delta=0.3)
+        # zero-phase: the mid tone's peaks stay where they were
+        self.assertGreater(np.corrcoef(y[:, 0] - 0, low * 10 ** (-15.4 / 20) + mid * 10 ** (4.2 / 20))[0, 1], 0.99)
+        mono = audio.eq(low + mid, sr, low_shelf=(200, -18))
+        self.assertEqual(mono.shape, (sr * 2,))
+
+    def test_check_warns_on_mostly_bass_music_without_failing(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            self._piece(d, "bassy.mp3", 1.0, 0.02)
+            self._piece(d, "tune.mp3", 0.3, 0.3)
+            adv = os.path.join(d, "adventure.json")
+            with open(adv, "w") as f:
+                json.dump({"setting": {"music": "bassy.mp3", "music_volume": 0.3,
+                                       "music_variants": [{"when": [], "music": "tune.mp3"}]}, "views": []}, f)
+            warns = []
+            problems = audio.check(adv, log=lambda *_: None, warnings=warns)
+            self.assertEqual(problems, [])                                   # a warning, never off the table
+            self.assertEqual(len(warns), 1)
+            self.assertIn("bassy.mp3", warns[0])
+            self.assertIn("mostly bass", warns[0])
+            self.assertEqual(audio.check(adv, log=lambda *_: None), [])      # no list: not measured at all
+
+
 if __name__ == "__main__":
     unittest.main()

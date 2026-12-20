@@ -4,7 +4,8 @@
 // screen once, in the scenes' order (the time each first shows is printed); every sound a scene names (its `sound`,
 // `loop`, `music` and `sounds`) plays, and a sound named by scenes in a row plays once (a sound replayed on a scene
 // change is a bug); every narrator take plays once; nothing of the game plays under it (the room's music, the
-// opening's own voiced lines); it lasts 20-30 s, or up to the `max_seconds` an owner granted
+// opening's own voiced lines; the game's theme named by a scene as its `music` is the opening's own, handed to the
+// room, and must not start a second time as play begins); it lasts 20-30 s, or up to the `max_seconds` an owner granted
 // (metadata.lint.opening; metadata.lint.opening_legacy allows 40), plus 2 s of page overhead; it lands in
 // setting.initial_view. A second load presses Escape: the intro goes at once and lands in the same room.
 //
@@ -37,9 +38,14 @@ function expectations(adv) {
   const gameSounds = new Set([adv.setting?.music, ...(adv.setting?.music_variants || []).map((m) => m.music || m.file)]
     .filter(Boolean).map(base));
   for (const m of JSON.stringify(adv.phases?.[0]?.on_enter || []).matchAll(/"voice":"([^"]+)"/g)) gameSounds.add(base(m[1]));
+  // music a scene names is the opening's own, also when it is the game's theme (setting.music played from the first
+  // scene and handed to the room: one piece from the opening into play). It is not "the game under the intro"; it
+  // must only not start a second time as the room takes it over.
+  const handed = new Set(scenes.map((s) => base(s.music)).filter((f) => f && gameSounds.has(f)));
+  for (const f of handed) gameSounds.delete(f);
   const lint = adv.metadata?.lint || {};
   const max = Number(lint.opening?.max_seconds) || (lint.opening_legacy ? 40 : 30);
-  return { scenes, lines, runs, gameSounds, max, landing: adv.setting?.initial_view || null };
+  return { scenes, lines, runs, gameSounds, handed, max, landing: adv.setting?.initial_view || null };
 }
 
 async function main(argv) {
@@ -106,6 +112,14 @@ async function main(argv) {
     check(secs >= 19 && secs <= want.max + 2, `the intro lasts ${secs.toFixed(1)} s (20-${want.max}, plus page overhead)`);
     const view = await p.evaluate(() => window.__engine && window.__engine.currentViewId);
     if (want.landing) check(view === want.landing, `it lands in ${want.landing} (${view})`);
+    if (want.handed.size) {
+      await p.waitForTimeout(1500);
+      const all = await p.evaluate(() => window.__plays.map((x) => x.src));
+      for (const f of want.handed) {
+        const n = all.filter((x) => x === f).length;
+        check(n === want.runs.get(f), `the theme ${f} is handed from the opening to the room, not started again (${n} start${n === 1 ? '' : 's'})`);
+      }
+    }
     await p.waitForTimeout(600);
     await p.screenshot({ path: path.join(out, 'intro_game.png') });
     await p.close();

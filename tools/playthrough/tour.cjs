@@ -12,11 +12,14 @@
 //   "steps": [ ...play.cjs-style interact/combine/choose/examine steps run after ... ], "wait": ms before the shot,
 //   "until": ["camera_sweep", "watching"] (advance the game clock until that cycle is in that phase),
 //   "settle": ms after load before the state is set (0 catches the opening itself),
+//   "opening": true (the stop shoots the opening while it plays: by default every stop waits, after the settle, until
+//   the opening's lines, poses and walks are done, skipping the lines as a player's Space does),
 //   "patrols": true (load with patrols on), "tips": true (keep the first-play tips on; off by default, since every
 //   stop is a fresh game that is handed its items at once), "advance": seconds to run the game clock first,
 //   "until_end_card": true or seconds (wait, up to 90 s or that many in all, while a voice still plays or a line is
 //   being said or waits its turn, then for the end card ([data-game-over]) before the shot: full screen holds the card
 //   back until the last line has been read, so an ending told in several voiced lines takes as long as its voices),
+//   (an expect may also say "in_front": [["cat_eating", "chair"]]: where the two sprites overlap, the first is on top)
 //   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
 //   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_", "sprite_set": "float" }
 //   (checked at the moment
@@ -171,6 +174,7 @@ async function main(argv) {
   const { title, dir } = adventureInfo(id);
   const adventure = JSON.parse(fs.readFileSync(path.join(dir, 'adventure.json'), 'utf8'));
   const skips = [].concat(adventure.setting?.dev_skip || []);
+  let openingRests;   // undefined until a stop has waited for the opening; false: it never rests, don't wait again
   const sprited = new Set((adventure.objects || []).filter((o) => o.sprite).map((o) => o.id));
   fs.mkdirSync(out, { recursive: true });
 
@@ -208,6 +212,18 @@ async function main(argv) {
     if (!stop.fade && !(stop.settle === 0)) {
       await page.waitForFunction(() => !document.querySelector('[data-eye-open], [data-wake-hold]'), null, { timeout: 15000 })
         .catch(() => warnings.push(`${stop.name}: the opening's wake was still on screen after 15 s`));
+    }
+    // a spoken or staged opening (lines said in turn with input locked, a wake pose, a walk-in) is still playing after
+    // the settle. A stop that looks or clicks would act while it runs, which no player can; a stop that jumps to a
+    // state drops the opening's timed work but not the pose it had reached: either way the shot shows the hero still
+    // in the opening's pose (Halfmoon's round 18: Amos asleep at the table under a later line, and waking in his
+    // chair with the cat already fed). So every stop first lets the opening come to rest, skipping its lines as a
+    // player's Space does (the poses and walks still take their time). A stop that shoots the opening itself says
+    // "settle": 0, "fade": true or "opening": true. An opening that never rests (a looping delay) is waited for once.
+    if (!stop.fade && stop.settle !== 0 && !stop.opening && openingRests !== false) {
+      const rested = await idle(page, { maxMs: 25000, onPoll: () => page.keyboard.press('Space').catch(() => {}) });
+      if (!rested && openingRests === undefined) warnings.push(`${stop.name}: the opening had not come to rest after 25 s; stops are shot without waiting for it`);
+      openingRests = rested;
     }
     const subsNow = () => page.evaluate(() => [...document.querySelectorAll('[data-subtitle-style]')].map((n) => n.innerText).join(' ').replace(/\s+/g, ' ')).catch(() => '');
     const before = await subsNow();   // a line already on screen from the load can't count as this stop's
@@ -401,6 +417,24 @@ async function main(argv) {
       for (const oid of [ex.pose, ...(ex.visible || [])].filter((x) => x && sprited.has(x))) {
         const why = await drawn(page, `[data-frame][data-object-id="${oid}"], [data-sprite-object="${oid}"]`);
         if (why) miss.push(`expect: ${oid} is shown by the engine but not drawn in the picture (${why})`);
+      }
+      // in_front: [[a, b], …]: where sprite a's and sprite b's boxes overlap, a is the one drawn on top (the browser's
+      // own answer, elementsFromPoint), so a chair can't be drawn over the cat eating beside it
+      for (const [a, b] of ex.in_front || []) {
+        const why = await page.evaluate(([a, b]) => {
+          const el = (id) => document.querySelector(`[data-frame][data-object-id="${id}"], [data-sprite-object="${id}"]`);
+          const A = el(a), B = el(b);
+          if (!A || !B) return `${!A ? a : b} is not drawn`;
+          const ra = A.getBoundingClientRect(), rb = B.getBoundingClientRect();
+          const x0 = Math.max(ra.left, rb.left), x1 = Math.min(ra.right, rb.right), y0 = Math.max(ra.top, rb.top), y1 = Math.min(ra.bottom, rb.bottom);
+          if (x1 <= x0 || y1 <= y0) return null;   // they don't overlap: nothing to be behind
+          const saved = [A, B].map((n) => n.style.pointerEvents);
+          A.style.pointerEvents = B.style.pointerEvents = 'auto';
+          const first = document.elementsFromPoint((x0 + x1) / 2, (y0 + y1) / 2).find((n) => n === A || n === B || A.contains(n) || B.contains(n));
+          [A, B].forEach((n, i) => { n.style.pointerEvents = saved[i]; });
+          return first && (first === A || A.contains(first)) ? null : `${b} is drawn over ${a}`;
+        }, [a, b]);
+        if (why) miss.push(`expect: in_front: ${why}`);
       }
       return miss;
     };

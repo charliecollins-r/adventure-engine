@@ -105,7 +105,7 @@ const stepViews = new Set();
 let stepEnds = [];
 {
   const apply = e.applyEffects;
-  e.applyEffects = function (effects) {
+  e.applyEffects = function (effects, ...rest) {
     for (const x of effects || []) {
       if (!x || typeof x !== 'object') continue;
       if (x.type === 'game_over') stepEnds.push(x);
@@ -113,7 +113,7 @@ let stepEnds = [];
       if (x.type === 'show_dialogue' && x.prompt) said.push({ step: stepNow, text: x.prompt, voice: x.voice || null });
       if (x.type === 'game_over' && x.reason) said.push({ step: stepNow, text: x.reason, voice: x.voice || (x.epilogue || []).find((p) => p?.voice)?.voice || null });
     }
-    const r = apply.call(this, effects);
+    const r = apply.call(this, effects, ...rest);
     stepViews.add(this.getCurrentView().id);
     return r;
   };
