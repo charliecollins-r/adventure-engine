@@ -1849,3 +1849,33 @@ test('wearable-anchor: a worn point on the face, off the figure or of a stale sh
   s.metadata = { lint: { wearable_anchor: { lamp: 'worn on the helmet on purpose' } } };
   assert.deepEqual(run(), []);
 });
+
+test('design opening (opt-in): design.md says the opening the game plays', async () => {
+  const { check, compare, stated, openingSection } = await import('../lint/design-opening.mjs');
+  const sc = clone(BASE);
+  sc.setting = { ...(sc.setting || {}), intro_scenes: [
+    { background: 'a.webp', lines: [{ text: 'One.' }, { text: 'Two.' }], transition: 'dissolve' },
+    { background: 'b.webp', lines: [{ text: 'Three.' }], transition: 'cut' }] };
+  const good = '# X\n\n## Story\nfour scenes of plot\n\n## The intro (about 12 s)\n\nTwo scenes and three lines:\n\n1. **A**\n2. **B**\n';
+  assert.deepEqual(stated(openingSection(good)), { scenes: 2, listed: 2, lines: 3, seconds: 12 });
+  assert.deepEqual(compare(good, sc), []);                 // "four scenes" under Story is not the opening's
+  const stale = good.replace('Two scenes and three lines', 'three scenes joined by dissolves and five lines')
+    .replace('about 12 s', 'about 40 s');
+  const bad = compare(stale, sc);
+  assert.equal(bad.length, 3, bad.join('\n'));
+  assert.ok(bad.some((m) => /says 3 scenes, setting\.intro_scenes has 2/.test(m)));
+  assert.ok(bad.some((m) => /says 5 lines, the scenes have 3/.test(m)));
+  assert.ok(bad.some((m) => /says about 40 s, the opening runs about/.test(m)));
+  // the check itself: off unless opted in; reads design.md beside the file
+  const dir = mkdtempSync(join(tmpdir(), 'design-opening-'));
+  writeFileSync(join(dir, 'design.md'), stale);
+  const file = join(dir, 'adventure.json');
+  assert.deepEqual(check(sc, { file }), []);
+  sc.metadata = { ...(sc.metadata || {}), lint: { design_opening: true } };
+  const ws = check(sc, { file });
+  assert.equal(ws.length, 1);
+  assert.ok(ws[0].startsWith('design opening: design.md is out of step'), ws[0]);
+  writeFileSync(join(dir, 'design.md'), good);
+  assert.deepEqual(check(sc, { file }), []);
+  assert.ok(compare('# X\n## Story\n', sc)[0].includes('no "## …" section'));
+});
