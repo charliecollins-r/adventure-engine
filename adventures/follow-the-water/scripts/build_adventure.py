@@ -294,12 +294,66 @@ def top_lines(o):
     return o
 
 
-CRITTER_NAMES = {'morpho': 'Blue morpho', 'sulphur': 'Yellow butterfly', 'frog': 'Tree frog'}
+# ── the forest's small life (round 12, the World Builder: "the same butterflies in fourteen rooms, and nothing small
+# answers a click"): every creature answers Look, Hand and Talk in its own words, in place (she doesn't walk up a tree
+# to it), and most go off when she reaches for them: a move_object out of the picture, hidden at its end, and back where
+# it was the next time she comes in (the view's on_enter: ON_ENTER below). Each one has a job: a clue (the toucan's and
+# the howlers' water, the kingfisher's falls), a joke, a vista or a warning (the vulture). Nothing on the way to the win
+# reads them, so they add no state to the proof. Their words are captions until a voice batch (voice_pending: hero).
+ON_ENTER = {}
 
 
-def life(room, *spots):
-    """Small life drawn in code (build_sprites.py): butterflies resting on the flowers, a tree frog that blinks."""
-    return [prop(f'{room}_{kind}', CRITTER_NAMES[kind], x, y, S(kind, pass_through=True)) for kind, x, y in spots]
+def creature(id, name, desc, kind, at, look, hand, talk, flee=None, fly=None, hit=26, size=(30, 30), **spr):
+    """A creature that answers. `flee`: the path it takes when she reaches for it ([(x, y), ...], seconds, facing),
+    hidden at its end and put back by the room's on_enter; `fly`: another sprite (its flying or running sheet) shown at
+    its spot for the run instead of sliding its resting one."""
+    x, y = at
+    room = 'aguada_hill' if id.startswith('aguada_hill') else id.split('_')[0]
+    facing = 'left' if spr.get('flip') else 'right'
+    away = []
+    if flee:
+        path, secs, way = flee
+        runner = f'{id}_run' if fly else id
+        away = ([HIDE(id), SHOW(runner)] if fly else []) + [MOVE_OBJ(runner, path, secs, facing=way, hide_at_end=True)]
+        ON_ENTER.setdefault(room, []).extend(
+            [SHOW(id), MOVE_OBJ(id, [at], 0, facing=facing)]
+            + ([HIDE(runner), MOVE_OBJ(runner, [at], 0, facing=facing)] if fly else []))
+    objs = [obj(id, name, desc, x, y, *size, [
+        I('look', SAY(look), in_place=True),
+        I('hand', [SAY(hand), *away], in_place=True),
+        I('talk', SAY(talk), in_place=True),
+    ], sprite=S(kind, pass_through=False, hit_min=hit, **spr), look_range=False, walk_to=False)]
+    if fly:
+        objs.append(prop(f'{id}_run', name, x, y, S(fly, pass_through=True, **({'flip': True} if spr.get('flip') else {})),
+                         visible=False))
+    return objs
+
+
+def flutter(at, up=-1):
+    """A butterfly's way off: up and away out of the top of the picture, zigzagging."""
+    x, y = at
+    return ([(x + 30 * up, y - 60), (x - 10 * up, y - 130), (x + 50 * up, y - 220), (x + 40 * up, -40)], 2.2,
+            'right' if up > 0 else 'left')
+
+
+def hop(at, dx=-40):
+    """A frog's way off: two hops into the leaves."""
+    x, y = at
+    return ([(x + dx / 2, y - 14), (x + dx, y + 4)], 0.5, 'right' if dx > 0 else 'left')
+
+
+MORPHO = ('morpho', 'Blue morpho', 'A big blue butterfly.')
+SULPHUR = ('sulphur', 'Yellow butterfly', 'A yellow butterfly.')
+FROG = ('frog', 'Tree frog', 'A little red-eyed tree frog.')
+
+
+def butterfly(room, kind, at, look, hand, talk, up=-1):
+    k, name, desc = kind
+    return creature(f'{room}_{k}', name, desc, k, at, look, hand, talk, flee=flutter(at, up), size=(24, 16))
+
+
+def frog(room, at, look, hand, talk, dx=-40):
+    return creature(f'{room}_frog', FROG[1], FROG[2], 'frog', at, look, hand, talk, flee=hop(at, dx), size=(20, 14))
 
 
 def pose_prop(id, name, at, set_name, side='r'):
@@ -1586,26 +1640,178 @@ river_objs += [
 ]
 
 LIFE = {
-    'crash': life('crash', ('morpho', 590, 292), ('sulphur', 802, 318)),
-    'creek': life('creek', ('morpho', 592, 285), ('frog', 205, 332)),
-    'falls': life('falls', ('morpho', 588, 292), ('sulphur', 742, 590)),
-    'fig': life('fig', ('morpho', 300, 378), ('sulphur', 800, 318)),
-    'trail': life('trail', ('morpho', 510, 280), ('sulphur', 790, 318)),
-    'ridge': life('ridge', ('sulphur', 760, 420), ('morpho', 300, 520)),
-    'cave': life('cave', ('frog', 690, 440), ('morpho', 790, 312)),
-    'river': life('river', ('morpho', 632, 278), ('frog', 162, 440)),
-    'pool': life('pool', ('morpho', 128, 292), ('frog', 300, 548), ('sulphur', 884, 240)),     # on the orchids
-    'swath': life('swath', ('sulphur', 800, 322), ('morpho', 292, 188)),                   # on the wing's fabric
-    'chicle': life('chicle', ('morpho', 588, 300), ('sulphur', 490, 482)),                 # at a sap bag
-    'ruin': life('ruin', ('sulphur', 790, 318), ('morpho', 194, 262)),                     # on the stela's head
-    'aguada': life('aguada', ('morpho', 806, 318), ('frog', 778, 478)),
+    # the crash: a hummingbird at the red heliconia (a joke)
+    'crash': creature('crash_hummingbird', 'Hummingbird', 'A green hummingbird at the red flowers.', 'hummingbird',
+                      (128, 548),
+                      "A hummingbird working the red heliconia, a green spark on a wire. Something in this clearing "
+                      "still flies better than the Cub.",
+                      "It's gone before my hand is up, at a speed I'd have liked on the way down.",
+                      "Sorry about the noise this morning. It hangs there, unimpressed, then goes back to the flowers.",
+                      flee=([(90, 500), (40, 420), (-30, 380)], 0.7, 'left'), hit=22, size=(20, 16)),
+    'creek': [*butterfly('creek', MORPHO, (592, 285),
+                         "A blue morpho, blue as a gas flame. Wings shut, it's a dead brown leaf; open, you could see "
+                         "it from the air.",
+                         "I reach and it's off, flicking up through the bamboo like a struck match.",
+                         "Stay put. I'm not after you; I'm after the water."),
+              *frog('creek', (205, 332),
+                    "A tree frog with red eyes and orange feet, stuck to the leaf like a stamp. Frogs mean water "
+                    "close by. I'd noticed.",
+                    "It sticks to my finger for a second, thinks better of it, and hops off into the leaves.",
+                    "It has the look of a frog that has heard it all before.")],
+    # the falls: the kingfisher's dive shows where the water goes (below), and a sulphur in the spray
+    'falls': butterfly('falls', SULPHUR, (742, 590),
+                       "A yellow butterfly drinking off the wet rock in the spray. Butterflies puddle where there's "
+                       "water. There's plenty here.",
+                       "Off it goes, out over the edge. Which is more than I'm doing.",
+                       "Mind the edge. Advice I'm taking myself.", up=1),
+    'fig': butterfly('fig', SULPHUR, (800, 318),
+                     "A yellow butterfly sunning on the leaves: the only thing at this fig not trying to rob me.",
+                     "It loops away up the trunk, high over the monkey's head.",
+                     "If you see a little silver mirror up there, it's mine."),
+    'trail': butterfly('trail', SULPHUR, (790, 318),
+                       "A yellow butterfly on the old man's thatch, sipping at the damp. They come for the salt "
+                       "where people live.",
+                       "It lifts off in a yellow flutter and goes round the shelter.",
+                       "Tell him I'm coming back. It doesn't."),
+    'cave': frog('cave', (690, 440),
+                 "A frog on the wet rock at the cave's mouth. Even it won't go further in without a light.",
+                 "It hops back into the ferns, away from the dark. Sensible frog.",
+                 "After you. No? Thought not.", dx=40),
+    'river': frog('river', (162, 440),
+                  "A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't "
+                  "lick.",
+                  "It plops into the river and goes off downstream, the lucky thing.",
+                  "If you see a boat, wave."),
+    'pool': [*butterfly('pool', MORPHO, (128, 292),
+                        "A blue morpho over the spring, flashing on and off as it flaps: blue, brown, blue. Like a "
+                        "signal lamp with a loose wire.",
+                        "It flickers away over the water and is gone into the green.",
+                        "Show me how you do that flash. I've a mirror and nobody to aim it at."),
+             *frog('pool', (300, 548),
+                   "A frog sitting where the cold water spills out of the pool. The best seat in the house.",
+                   "It's off the stone and into the outflow with a plop.",
+                   "Don't get up. It doesn't.")],
+    'aguada': [*butterfly('aguada', MORPHO, (806, 318),
+                          "A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly.",
+                          "It goes off over the reeds, well clear of the pond.",
+                          "Keep away from the edge. Both of us.", up=1),
+               *frog('aguada', (778, 478),
+                     "A frog on the reeds, very still. Everything here is very still. I don't like it.",
+                     "It plops into the pond. Nothing else moves. Good.",
+                     "Anything big down there? It isn't saying.")],
 }
+hill_objs += butterfly('aguada_hill', SULPHUR, (312, 364),
+                       "A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile.",
+                       "It drifts off over the terrace's edge and down toward the water.",
+                       "You can fly over the pond. Show-off.")
+
+# the big ones: one creature with a job in each room that had none (the World Builder's list, round 12)
+# the canopy (a clue): a toucan on the branch beside her, looking west to the river
+canopy_objs += creature('canopy_toucan', 'Toucan', 'A toucan on the branch.', 'toucan', (746, 566),
+                        "A keel-billed toucan on the branch beside me, beak like a painted banana. It keeps turning "
+                        "that beak west, to the silver line in the trees. Even the birds know where the water is.",
+                        "It hops twice along the branch, decides I'm not fruit, and flaps off west toward the river.",
+                        "Which way's the river? It points that beak west. Show-off.",
+                        flee=([(700, 540), (520, 380), (220, 240), (-60, 200)], 2.6, 'left'), fly='toucan_fly', flip=True,
+                        size=(56, 52))
+# the ridge (a clue): howlers in the dead pines, roaring as she comes up (the roar frame plays its sound)
+HOWLER_ROAR = {'1': 'audio/howler_roar.mp3'} if have('audio/howler_roar.mp3') else {}
+ridge_objs += [
+    *creature('ridge_howler', 'Howler monkeys', 'Two black howler monkeys up in the dead pines.', 'howler', (463, 330),
+              "Howler monkeys in the dead pines, roaring at me like lions with colds. Howlers live in big trees, and "
+              "the big trees grow down where the water is.",
+              "They're up a dead tree, and I'd rather they stayed there.",
+              "I roar back. They roar louder. Fair enough: it's their ridge.",
+              sequence=[1, 1, 1, 1] + [0] * 40, frame_sounds=HOWLER_ROAR, size=(28, 40)),
+    *creature('ridge_howler2', 'Howler monkeys', 'A black howler monkey up in a dead pine.', 'howler', (752, 64),
+              "Another one up the tall snag, keeping watch. They roar to tell the next troop where they are. All of "
+              "them down the slope, where it's green.",
+              "Forty feet up a dead pine. It can keep its ridge.",
+              "Shh. It roars at me anyway.",
+              sequence=[0] * 22 + [1, 1, 1, 1] + [0] * 18, flip=True, size=(28, 40)),
+]
+# the chicle grove (a joke): an agouti stealing the fallen zapotes, gone when she stoops for one (AGOUTI_RUN below)
+chicle_objs += creature('chicle_agouti', 'Agouti', 'A chestnut agouti by the fallen fruit.', 'agouti', (378, 548),
+                        "An agouti, a sort of rabbit-sized guinea pig, stealing the chiclero's fallen zapotes. We're "
+                        "in the same line of work.",
+                        "One step toward it and it's off into the ferns with a zapote in its teeth.",
+                        "Save some for me. It doesn't.",
+                        flee=([(300, 545), (150, 530), (-60, 520)], 1.1, 'left'), fly='agouti_run', flip=True, size=(46, 22))
+# the ruin (life): two coatis, tails up, walk in across the back of the plaza each time she comes, and root by the stair
+RUIN_COATIS = [('ruin_coati', (520, 482), 4.0), ('ruin_coati2', (602, 478), 4.6)]
+ruin_objs += [o for cid, at, _ in RUIN_COATIS for o in creature(
+    cid, 'Coatis', 'Two coatis rooting at the foot of the stair, tails straight up.', 'coati', at,
+    "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own "
+    "the place. They probably do.",
+    "They trot off up the stair with their tails up, offended.",
+    "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.",
+    flee=([(at[0] - 20, 400), (at[0] - 30, 250), (at[0] - 10, 150)], 2.4, 'left'), fly='coati_walk', flip=True,
+    size=(40, 40))]
+for cid, at, secs in RUIN_COATIS:      # every visit they walk in from the east, tails up, and stop to root
+    ON_ENTER.setdefault('ruin', []).extend([HIDE(cid), SHOW(f'{cid}_run'), MOVE_OBJ(f'{cid}_run', [(1010, at[1] - 6)], 0, facing='left'),
+                                           MOVE_OBJ(f'{cid}_run', [at], secs, facing='left', hide_at_end=True,
+                                                    then=[SHOW(cid)])])
+# the spring pool (a joke): a peccary pair at the far edge (the jobos' Look names "the pigs")
+pool_objs += [o for pid, at, fl in (('pool_peccary', (752, 506), False), ('pool_peccary2', (806, 512), True))
+              for o in creature(
+    pid, 'Peccaries', 'Two collared peccaries at the far edge of the pool.', 'peccary', at,
+    "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat "
+    "from here.",
+    "I clap. They clack their teeth at me and trot off into the roots. Points to them.",
+    "Leave me a jobo or two. They don't look up. That's a no.",
+    flee=([(at[0] + 60, at[1] - 30), (at[0] + 220, at[1] - 70)], 1.6, 'right'), fly='peccary_trot', flip=fl,
+    size=(36, 26))]
+# the river (a vista): two egrets fishing the shallows, gone when the fire catches (EGRETS_OFF, the driftwood)
+RIVER_EGRETS = [('river_egret', (500, 432)), ('river_egret2', (630, 420))]
+river_objs += [o for eid, at in RIVER_EGRETS for o in (
+    obj(eid, 'Egrets', 'Two white egrets fishing in the shallows.', at[0], at[1], 26, 44, [
+        I('look', SAY("Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to "
+                      "see a boat, and the first to go if I make a fuss."), in_place=True),
+        I('hand', SAY("Not across that water, I'm not."), in_place=True),
+        I('talk', SAY("Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a "
+                      "yes."), in_place=True),
+    ], sprite=S('egret', pass_through=False, hit_min=26), look_range=False, walk_to=False,
+        visible_when=[ANY(drift_bare, drift_laid)]),
+    prop(f'{eid}_run', 'Egret', *at, S('egret_fly', pass_through=True), visible=False))]
+EGRETS_OFF = [e for i, (eid, (x, y)) in enumerate(RIVER_EGRETS) for e in (
+    SHOW(f'{eid}_run'), MOVE_OBJ(f'{eid}_run', [(x + 40, y - 70), (x + 160 + 40 * i, y - 190), (1010, 120 - 30 * i)],
+                                 3.2 + 0.4 * i, facing='right', hide_at_end=True))]
+# the falls (a clue): a kingfisher on the lip, diving straight down the falls into the pool below and coming back up
+# (one tall pass-through sheet, build_sprites.py); a plain hotspot at its perch takes the clicks
+falls_objs += [
+    prop('falls_kingfisher_dive', 'Kingfisher', 404, 716, S('kingfisher_dive', pass_through=True)),
+    obj('falls_kingfisher', 'Kingfisher', 'A kingfisher on the lip of the falls.', 388, 420, 32, 32, [
+        I('look', SAY("A kingfisher on the lip of the falls. Every so often it drops straight down the water into the "
+                      "pool below and comes up with a fish. The water goes on down there, and so must I."),
+          in_place=True),
+        I('hand', SAY("It's on the lip of a fifty-foot drop. So, no."), in_place=True),
+        I('talk', SAY("Take me with you. It dives without me."), in_place=True),
+    ], look_range=False, walk_to=False),
+]
+# the swath (a warning and a joke): a vulture on the snapped tops, patient; a Hand sends it up, and it lands again
+swath_objs += creature('swath_vulture', 'Vulture', 'A black vulture on a snapped tree top.', 'vulture_perch', (655, 254),
+                       "A vulture on the snapped tops, looking me over like a menu. Dry season, a crashed plane, a "
+                       "woman with no water: he's done the sums. I'll keep my bamboo full.",
+                       "Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are.",
+                       "Not today. He looks unconvinced.",
+                       flee=([(700, 180), (820, 90), (1020, 40)], 2.4, 'right'), fly='vulture_fly', size=(30, 40))
+# the egrets lift off the bar as the fire catches (both ways of lighting it), and the agouti bolts when she stoops for
+# a zapote (it slides off on its resting frame if she reaches for the fruit first; already gone, nothing shows)
+for o in river_objs:
+    if o['id'] == 'driftwood':
+        for it in o['interactions']:
+            if any(e.get('type') == 'show_object' and e.get('object') == 'signal_fire' for e in it['then']):
+                it['then'] += EGRETS_OFF
+for o in chicle_objs:
+    if o['id'] == 'zapote':
+        for it in o['interactions']:
+            if it['verb'] == 'hand':
+                it['then'].append(MOVE_OBJ('chicle_agouti', [(250, 540), (-60, 520)], 0.9, facing='left',
+                                           hide_at_end=True))
 for room, objs in (('crash', crash_objs), ('creek', creek_objs), ('falls', falls_objs), ('fig', fig_objs),
-                   ('trail', trail_objs), ('ridge', ridge_objs), ('cave', cave_objs), ('river', river_objs),
-                   ('pool', pool_objs), ('swath', swath_objs), ('chicle', chicle_objs), ('ruin', ruin_objs),
+                   ('trail', trail_objs), ('cave', cave_objs), ('river', river_objs), ('pool', pool_objs),
                    ('aguada', aguada_objs)):
     objs += LIFE[room]
-hill_objs += life('aguada_hill', ('sulphur', 312, 364), ('morpho', 792, 334))     # on the flowers at the terrace edge
 
 objects = [nell, *crash_objs, *creek_objs, *falls_objs, *fig_objs, *canopy_objs, *trail_objs, *ridge_objs,
            *cave_objs, *river_objs, *pool_objs, *swath_objs, *chicle_objs, *ruin_objs, *aguada_objs,
@@ -1853,7 +2059,7 @@ def _mountains_scene():
 INTRO_CRASH, _valley = _plane_scene()
 # the crash room as the player first finds it, for the intro's last shot (owner, Dec 19 2026: the cut into the room
 # must not flicker): the same sprites at their spots (the lane and its fallen tops, the machete's glint, the two
-# butterflies), the room's own light and its cowling smoke, so the hand-over is one picture
+# hummingbird), the room's own light and its cowling smoke, so the hand-over is one picture
 CRASH_LIGHT = {'flicker': False, 'lights': [light(0.42, 0.25, 0.25, [255, 230, 160], 0.2, 0.1, 0.12),
                                            # daylight at the foot of the lane, past the fallen tops (round 10)
                                            light(0.625, 0.99, 0.11, [255, 236, 170], 0.15, 0.05, 0.16, phase=1.3)]}
@@ -1873,7 +2079,7 @@ def _stage(objs, ids):
     return out
 
 
-CRASH_BACK = _stage(crash_objs, ['crash_path', 'crash_morpho', 'crash_sulphur'])     # the floor's, then behind her
+CRASH_BACK = _stage(crash_objs, ['crash_path', 'crash_hummingbird'])     # the floor's, then behind her
 CRASH_FRONT = _stage(crash_objs, ['machete_tin', 'lane_brush'])                       # nearer the camera than she is
 
 INTRO = [
@@ -2066,6 +2272,8 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True):
     v['hints'] = hs[:1] + [H_MACHETE] + hs[1:]
     if extra:
         v.update(extra)
+    if ON_ENTER.get(id):                                  # the creatures back where they were
+        v['on_enter'] = v.get('on_enter', []) + ON_ENTER[id]
     return v
 
 

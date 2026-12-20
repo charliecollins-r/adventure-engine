@@ -1,0 +1,9 @@
+{
+  "file": "sprites/egret_fly.png",
+  "frame_width": 18,
+  "frame_height": 10,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0
+}

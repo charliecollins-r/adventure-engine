@@ -701,22 +701,13 @@
             "at": [600, 720]
           },
           {
-            "file": "sprites/morpho.png",
-            "frame_width": 11,
-            "frame_height": 7,
-            "columns": 8,
-            "frame_rate": 5,
+            "file": "sprites/hummingbird.png",
+            "frame_width": 9,
+            "frame_height": 8,
+            "columns": 2,
+            "frame_rate": 8,
             "scale": 2.0,
-            "at": [590, 292]
-          },
-          {
-            "file": "sprites/sulphur.png",
-            "frame_width": 11,
-            "frame_height": 7,
-            "columns": 8,
-            "frame_rate": 5,
-            "scale": 2.0,
-            "at": [802, 318]
+            "at": [128, 548]
           },
           {
             "file": "sprites/nell_shadow.png",
@@ -945,8 +936,7 @@
         "crash_to_swath",
         "crash_path",
         "lane_brush",
-        "crash_morpho",
-        "crash_sulphur",
+        "crash_hummingbird",
         "nell",
         "fire_pit_kneel",
         "lane_brush_chop_up",
@@ -1285,6 +1275,21 @@
             ]
           }
         }
+      ],
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "crash_hummingbird"
+        },
+        {
+          "type": "move_object",
+          "object": "crash_hummingbird",
+          "path": [
+            [128, 548]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        }
       ]
     },
     {
@@ -1477,6 +1482,34 @@
           }
         ]
       },
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "creek_morpho"
+        },
+        {
+          "type": "move_object",
+          "object": "creek_morpho",
+          "path": [
+            [592, 285]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        },
+        {
+          "type": "show_object",
+          "object": "creek_frog"
+        },
+        {
+          "type": "move_object",
+          "object": "creek_frog",
+          "path": [
+            [205, 332]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        }
+      ],
       "ambient_audio": "audio/ambient_creek.mp3"
     },
     {
@@ -1490,7 +1523,8 @@
         "rainbow",
         "falls_to_creek",
         "nance",
-        "falls_morpho",
+        "falls_kingfisher_dive",
+        "falls_kingfisher",
         "falls_sulphur",
         "nell"
       ],
@@ -1581,6 +1615,21 @@
           }
         ]
       },
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "falls_sulphur"
+        },
+        {
+          "type": "move_object",
+          "object": "falls_sulphur",
+          "path": [
+            [742, 590]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        }
+      ],
       "ambient_audio": "audio/ambient_falls.mp3"
     },
     {
@@ -1604,7 +1653,6 @@
         "fig_to_crash",
         "fig_to_ruin",
         "fallen_figs",
-        "fig_morpho",
         "fig_sulphur",
         "nell",
         "lianas_chop_up",
@@ -1758,7 +1806,22 @@
             "alpha": 0.12
           }
         ]
-      }
+      },
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "fig_sulphur"
+        },
+        {
+          "type": "move_object",
+          "object": "fig_sulphur",
+          "path": [
+            [800, 318]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        }
+      ]
     },
     {
       "id": "canopy",
@@ -1772,7 +1835,9 @@
         "camp_smoke",
         "cub_below",
         "far_falls",
-        "canopy_figs"
+        "canopy_figs",
+        "canopy_toucan",
+        "canopy_toucan_run"
       ],
       "particles": [
         {
@@ -1823,7 +1888,35 @@
         "zoom": 1.04,
         "seconds": 18,
         "pan": [-10, 4]
-      }
+      },
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "canopy_toucan"
+        },
+        {
+          "type": "move_object",
+          "object": "canopy_toucan",
+          "path": [
+            [746, 566]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        },
+        {
+          "type": "hide_object",
+          "object": "canopy_toucan_run"
+        },
+        {
+          "type": "move_object",
+          "object": "canopy_toucan_run",
+          "path": [
+            [746, 566]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        }
+      ]
     },
     {
       "id": "trail",
@@ -1842,7 +1935,6 @@
         "far_trail",
         "trail_to_crash",
         "trail_to_chicle",
-        "trail_morpho",
         "trail_sulphur",
         "nell"
       ],
@@ -2104,6 +2196,21 @@
           ],
           "baseline": 553
         }
+      ],
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "trail_sulphur"
+        },
+        {
+          "type": "move_object",
+          "object": "trail_sulphur",
+          "path": [
+            [790, 318]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        }
       ]
     },
     {
@@ -2118,8 +2225,8 @@
         "valley",
         "ridge_to_cave",
         "ridge_to_trail",
-        "ridge_sulphur",
-        "ridge_morpho",
+        "ridge_howler",
+        "ridge_howler2",
         "nell",
         "stump_chop_up",
         "stump_chop_down"
@@ -2290,7 +2397,6 @@
         "stalactites",
         "cave_to_ridge",
         "cave_frog",
-        "cave_morpho",
         "nell",
         "crack_torch",
         "passage_torch"
@@ -2454,6 +2560,21 @@
           }
         }
       ],
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "cave_frog"
+        },
+        {
+          "type": "move_object",
+          "object": "cave_frog",
+          "path": [
+            [690, 440]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        }
+      ],
       "ambient_audio": "audio/ambient_cave.mp3"
     },
     {
@@ -2473,7 +2594,10 @@
         "launch_wave",
         "overhang",
         "anona",
-        "river_morpho",
+        "river_egret",
+        "river_egret_run",
+        "river_egret2",
+        "river_egret2_run",
         "river_frog",
         "nell",
         "cane_chop_up",
@@ -2815,6 +2939,21 @@
           }
         }
       ],
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "river_frog"
+        },
+        {
+          "type": "move_object",
+          "object": "river_frog",
+          "path": [
+            [162, 440]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        }
+      ],
       "ambient_audio": "audio/ambient_river.mp3"
     },
     {
@@ -2832,9 +2971,12 @@
         "pool_outflow",
         "pool_to_creek",
         "jobos",
+        "pool_peccary",
+        "pool_peccary_run",
+        "pool_peccary2",
+        "pool_peccary2_run",
         "pool_morpho",
         "pool_frog",
-        "pool_sulphur",
         "nell"
       ],
       "character": {
@@ -2995,6 +3137,86 @@
           }
         ]
       },
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "pool_morpho"
+        },
+        {
+          "type": "move_object",
+          "object": "pool_morpho",
+          "path": [
+            [128, 292]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        },
+        {
+          "type": "show_object",
+          "object": "pool_frog"
+        },
+        {
+          "type": "move_object",
+          "object": "pool_frog",
+          "path": [
+            [300, 548]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        },
+        {
+          "type": "show_object",
+          "object": "pool_peccary"
+        },
+        {
+          "type": "move_object",
+          "object": "pool_peccary",
+          "path": [
+            [752, 506]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        },
+        {
+          "type": "hide_object",
+          "object": "pool_peccary_run"
+        },
+        {
+          "type": "move_object",
+          "object": "pool_peccary_run",
+          "path": [
+            [752, 506]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        },
+        {
+          "type": "show_object",
+          "object": "pool_peccary2"
+        },
+        {
+          "type": "move_object",
+          "object": "pool_peccary2",
+          "path": [
+            [806, 512]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        },
+        {
+          "type": "hide_object",
+          "object": "pool_peccary2_run"
+        },
+        {
+          "type": "move_object",
+          "object": "pool_peccary2_run",
+          "path": [
+            [806, 512]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        }
+      ],
       "ambient_audio": "audio/ambient_creek.mp3"
     },
     {
@@ -3011,8 +3233,8 @@
         "swath_to_crash",
         "mail_sack",
         "jumbie_beads",
-        "swath_sulphur",
-        "swath_morpho",
+        "swath_vulture",
+        "swath_vulture_run",
         "nell"
       ],
       "character": {
@@ -3135,6 +3357,34 @@
           }
         ]
       },
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "swath_vulture"
+        },
+        {
+          "type": "move_object",
+          "object": "swath_vulture",
+          "path": [
+            [655, 254]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        },
+        {
+          "type": "hide_object",
+          "object": "swath_vulture_run"
+        },
+        {
+          "type": "move_object",
+          "object": "swath_vulture_run",
+          "path": [
+            [655, 254]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        }
+      ],
       "ambient_audio": "audio/ambient_swath.mp3"
     },
     {
@@ -3149,8 +3399,8 @@
         "cauldron",
         "zapote",
         "chicle_to_trail",
-        "chicle_morpho",
-        "chicle_sulphur",
+        "chicle_agouti",
+        "chicle_agouti_run",
         "nell"
       ],
       "character": {
@@ -3319,6 +3569,34 @@
           }
         ]
       },
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "chicle_agouti"
+        },
+        {
+          "type": "move_object",
+          "object": "chicle_agouti",
+          "path": [
+            [378, 548]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        },
+        {
+          "type": "hide_object",
+          "object": "chicle_agouti_run"
+        },
+        {
+          "type": "move_object",
+          "object": "chicle_agouti_run",
+          "path": [
+            [378, 548]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        }
+      ],
       "ambient_audio": "audio/ambient_chicle.mp3"
     },
     {
@@ -3337,8 +3615,10 @@
         "ruin_to_aguada",
         "ramon",
         "mushrooms",
-        "ruin_sulphur",
-        "ruin_morpho",
+        "ruin_coati",
+        "ruin_coati_run",
+        "ruin_coati2",
+        "ruin_coati2_run",
         "nell"
       ],
       "character": {
@@ -3487,6 +3767,126 @@
           }
         ]
       },
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "ruin_coati"
+        },
+        {
+          "type": "move_object",
+          "object": "ruin_coati",
+          "path": [
+            [520, 482]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        },
+        {
+          "type": "hide_object",
+          "object": "ruin_coati_run"
+        },
+        {
+          "type": "move_object",
+          "object": "ruin_coati_run",
+          "path": [
+            [520, 482]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        },
+        {
+          "type": "show_object",
+          "object": "ruin_coati2"
+        },
+        {
+          "type": "move_object",
+          "object": "ruin_coati2",
+          "path": [
+            [602, 478]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        },
+        {
+          "type": "hide_object",
+          "object": "ruin_coati2_run"
+        },
+        {
+          "type": "move_object",
+          "object": "ruin_coati2_run",
+          "path": [
+            [602, 478]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        },
+        {
+          "type": "hide_object",
+          "object": "ruin_coati"
+        },
+        {
+          "type": "show_object",
+          "object": "ruin_coati_run"
+        },
+        {
+          "type": "move_object",
+          "object": "ruin_coati_run",
+          "path": [
+            [1010, 476]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        },
+        {
+          "type": "move_object",
+          "object": "ruin_coati_run",
+          "path": [
+            [520, 482]
+          ],
+          "seconds": 4.0,
+          "facing": "left",
+          "hide_at_end": true,
+          "then": [
+            {
+              "type": "show_object",
+              "object": "ruin_coati"
+            }
+          ]
+        },
+        {
+          "type": "hide_object",
+          "object": "ruin_coati2"
+        },
+        {
+          "type": "show_object",
+          "object": "ruin_coati2_run"
+        },
+        {
+          "type": "move_object",
+          "object": "ruin_coati2_run",
+          "path": [
+            [1010, 472]
+          ],
+          "seconds": 0,
+          "facing": "left"
+        },
+        {
+          "type": "move_object",
+          "object": "ruin_coati2_run",
+          "path": [
+            [602, 478]
+          ],
+          "seconds": 4.6,
+          "facing": "left",
+          "hide_at_end": true,
+          "then": [
+            {
+              "type": "show_object",
+              "object": "ruin_coati2"
+            }
+          ]
+        }
+      ],
       "ambient_audio": "audio/ambient_ruin.mp3"
     },
     {
@@ -3663,6 +4063,34 @@
           }
         ]
       },
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "aguada_morpho"
+        },
+        {
+          "type": "move_object",
+          "object": "aguada_morpho",
+          "path": [
+            [806, 318]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        },
+        {
+          "type": "show_object",
+          "object": "aguada_frog"
+        },
+        {
+          "type": "move_object",
+          "object": "aguada_frog",
+          "path": [
+            [778, 478]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        }
+      ],
       "ambient_audio": "audio/ambient_aguada.mp3"
     },
     {
@@ -3677,7 +4105,6 @@
         "hill_down",
         "cacao",
         "aguada_hill_sulphur",
-        "aguada_hill_morpho",
         "nell"
       ],
       "character": {
@@ -3803,6 +4230,21 @@
           }
         ]
       },
+      "on_enter": [
+        {
+          "type": "show_object",
+          "object": "aguada_hill_sulphur"
+        },
+        {
+          "type": "move_object",
+          "object": "aguada_hill_sulphur",
+          "path": [
+            [312, 364]
+          ],
+          "seconds": 0,
+          "facing": "right"
+        }
+      ],
       "ambient_audio": "audio/ambient_swath.mp3"
     }
   ],
@@ -5760,62 +6202,83 @@
       ]
     },
     {
-      "id": "crash_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
+      "id": "crash_hummingbird",
+      "name": "Hummingbird",
+      "description": "A green hummingbird at the red flowers.",
       "position": {
-        "x": 590,
-        "y": 292
+        "x": 128,
+        "y": 548
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 20,
+        "height": 16
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/morpho.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Hummingbird"
       },
       "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "crash_sulphur",
-      "name": "Yellow butterfly",
-      "description": "Yellow butterfly.",
-      "position": {
-        "x": 802,
-        "y": 318
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A hummingbird working the red heliconia, a green spark on a wire. Something in this clearing still flies better than the Cub."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's gone before my hand is up, at a speed I'd have liked on the way down."
+            },
+            {
+              "type": "move_object",
+              "object": "crash_hummingbird",
+              "path": [
+                [90, 500],
+                [40, 420],
+                [-30, 380]
+              ],
+              "seconds": 0.7,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sorry about the noise this morning. It hangs there, unimpressed, then goes back to the flowers."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
-        "file": "sprites/sulphur.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
+        "file": "sprites/hummingbird.png",
+        "frame_width": 9,
+        "frame_height": 8,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 5,
+        "frame_rate": 8,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 22
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "creek_water",
@@ -6496,19 +6959,70 @@
     {
       "id": "creek_morpho",
       "name": "Blue morpho",
-      "description": "Blue morpho.",
+      "description": "A big blue butterfly.",
       "position": {
         "x": 592,
         "y": 285
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 24,
+        "height": 16
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Blue morpho"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A blue morpho, blue as a gas flame. Wings shut, it's a dead brown leaf; open, you could see it from the air."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I reach and it's off, flicking up through the bamboo like a struck match."
+            },
+            {
+              "type": "move_object",
+              "object": "creek_morpho",
+              "path": [
+                [562, 225],
+                [602, 155],
+                [542, 65],
+                [552, -40]
+              ],
+              "seconds": 2.2,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Stay put. I'm not after you; I'm after the water."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/morpho.png",
         "frame_width": 11,
@@ -6517,27 +7031,76 @@
         "rows": 1,
         "frame_rate": 5,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "creek_frog",
       "name": "Tree frog",
-      "description": "Tree frog.",
+      "description": "A little red-eyed tree frog.",
       "position": {
         "x": 205,
         "y": 332
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 20,
+        "height": 14
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Tree frog"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A tree frog with red eyes and orange feet, stuck to the leaf like a stamp. Frogs mean water close by. I'd noticed."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It sticks to my finger for a second, thinks better of it, and hops off into the leaves."
+            },
+            {
+              "type": "move_object",
+              "object": "creek_frog",
+              "path": [
+                [185.0, 318],
+                [165, 336]
+              ],
+              "seconds": 0.5,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It has the look of a frog that has heard it all before."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/frog.png",
         "frame_width": 9,
@@ -6546,10 +7109,10 @@
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "far_river",
@@ -6958,12 +7521,12 @@
       "look_range": false
     },
     {
-      "id": "falls_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
+      "id": "falls_kingfisher_dive",
+      "name": "Kingfisher",
+      "description": "Kingfisher.",
       "position": {
-        "x": 588,
-        "y": 292
+        "x": 404,
+        "y": 716
       },
       "size": {
         "width": 10,
@@ -6974,12 +7537,12 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/morpho.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
+        "file": "sprites/kingfisher_dive.png",
+        "frame_width": 9,
+        "frame_height": 108,
+        "columns": 60,
         "rows": 1,
-        "frame_rate": 5,
+        "frame_rate": 10,
         "scale": 2.0,
         "pass_through": true
       },
@@ -6987,21 +7550,128 @@
       "initially_visible": true
     },
     {
+      "id": "falls_kingfisher",
+      "name": "Kingfisher",
+      "description": "A kingfisher on the lip of the falls.",
+      "position": {
+        "x": 388,
+        "y": 420
+      },
+      "size": {
+        "width": 32,
+        "height": 32
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Kingfisher"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A kingfisher on the lip of the falls. Every so often it drops straight down the water into the pool below and comes up with a fish. The water goes on down there, and so must I."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's on the lip of a fifty-foot drop. So, no."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Take me with you. It dives without me."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "look_range": false
+    },
+    {
       "id": "falls_sulphur",
       "name": "Yellow butterfly",
-      "description": "Yellow butterfly.",
+      "description": "A yellow butterfly.",
       "position": {
         "x": 742,
         "y": 590
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 24,
+        "height": 16
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Yellow butterfly"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A yellow butterfly drinking off the wet rock in the spray. Butterflies puddle where there's water. There's plenty here."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Off it goes, out over the edge. Which is more than I'm doing."
+            },
+            {
+              "type": "move_object",
+              "object": "falls_sulphur",
+              "path": [
+                [772, 530],
+                [732, 460],
+                [792, 370],
+                [782, -40]
+              ],
+              "seconds": 2.2,
+              "facing": "right",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Mind the edge. Advice I'm taking myself."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/sulphur.png",
         "frame_width": 11,
@@ -7010,10 +7680,10 @@
         "rows": 1,
         "frame_rate": 5,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "fig_tree",
@@ -8277,50 +8947,72 @@
       "look_range": false
     },
     {
-      "id": "fig_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
-      "position": {
-        "x": 300,
-        "y": 378
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/morpho.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
       "id": "fig_sulphur",
       "name": "Yellow butterfly",
-      "description": "Yellow butterfly.",
+      "description": "A yellow butterfly.",
       "position": {
         "x": 800,
         "y": 318
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 24,
+        "height": 16
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Yellow butterfly"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A yellow butterfly sunning on the leaves: the only thing at this fig not trying to rob me."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It loops away up the trunk, high over the monkey's head."
+            },
+            {
+              "type": "move_object",
+              "object": "fig_sulphur",
+              "path": [
+                [770, 258],
+                [810, 188],
+                [750, 98],
+                [760, -40]
+              ],
+              "seconds": 2.2,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "If you see a little silver mirror up there, it's mine."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/sulphur.png",
         "frame_width": 11,
@@ -8329,10 +9021,10 @@
         "rows": 1,
         "frame_rate": 5,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "sun",
@@ -8625,6 +9317,125 @@
         "pass_through": false
       },
       "look_range": false
+    },
+    {
+      "id": "canopy_toucan",
+      "name": "Toucan",
+      "description": "A toucan on the branch.",
+      "position": {
+        "x": 746,
+        "y": 566
+      },
+      "size": {
+        "width": 56,
+        "height": 52
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Toucan"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A keel-billed toucan on the branch beside me, beak like a painted banana. It keeps turning that beak west, to the silver line in the trees. Even the birds know where the water is."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It hops twice along the branch, decides I'm not fruit, and flaps off west toward the river."
+            },
+            {
+              "type": "hide_object",
+              "object": "canopy_toucan"
+            },
+            {
+              "type": "show_object",
+              "object": "canopy_toucan_run"
+            },
+            {
+              "type": "move_object",
+              "object": "canopy_toucan_run",
+              "path": [
+                [700, 540],
+                [520, 380],
+                [220, 240],
+                [-60, 200]
+              ],
+              "seconds": 2.6,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Which way's the river? It points that beak west. Show-off."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/toucan.png",
+        "frame_width": 28,
+        "frame_height": 26,
+        "columns": 10,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 26,
+        "flip": true
+      },
+      "look_range": false
+    },
+    {
+      "id": "canopy_toucan_run",
+      "name": "Toucan",
+      "description": "Toucan.",
+      "position": {
+        "x": 746,
+        "y": 566
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/toucan_fly.png",
+        "frame_width": 28,
+        "frame_height": 26,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "tito",
@@ -11441,50 +12252,72 @@
       }
     },
     {
-      "id": "trail_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
-      "position": {
-        "x": 510,
-        "y": 280
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/morpho.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
       "id": "trail_sulphur",
       "name": "Yellow butterfly",
-      "description": "Yellow butterfly.",
+      "description": "A yellow butterfly.",
       "position": {
         "x": 790,
         "y": 318
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 24,
+        "height": 16
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Yellow butterfly"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A yellow butterfly on the old man's thatch, sipping at the damp. They come for the salt where people live."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It lifts off in a yellow flutter and goes round the shelter."
+            },
+            {
+              "type": "move_object",
+              "object": "trail_sulphur",
+              "path": [
+                [760, 258],
+                [800, 188],
+                [740, 98],
+                [750, -40]
+              ],
+              "seconds": 2.2,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Tell him I'm coming back. It doesn't."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/sulphur.png",
         "frame_width": 11,
@@ -11493,10 +12326,10 @@
         "rows": 1,
         "frame_rate": 5,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "stump",
@@ -12227,62 +13060,234 @@
       }
     },
     {
-      "id": "ridge_sulphur",
-      "name": "Yellow butterfly",
-      "description": "Yellow butterfly.",
+      "id": "ridge_howler",
+      "name": "Howler monkeys",
+      "description": "Two black howler monkeys up in the dead pines.",
       "position": {
-        "x": 760,
-        "y": 420
+        "x": 463,
+        "y": 330
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 28,
+        "height": 40
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/sulphur.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Howler monkeys"
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Howler monkeys in the dead pines, roaring at me like lions with colds. Howlers live in big trees, and the big trees grow down where the water is."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "They're up a dead tree, and I'd rather they stayed there."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I roar back. They roar louder. Fair enough: it's their ridge."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/howler.png",
+        "frame_width": 19,
+        "frame_height": 23,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 26,
+        "sequence": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "frame_sounds": {
+          "1": "audio/howler_roar.mp3"
+        }
+      },
+      "look_range": false
     },
     {
-      "id": "ridge_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
+      "id": "ridge_howler2",
+      "name": "Howler monkeys",
+      "description": "A black howler monkey up in a dead pine.",
       "position": {
-        "x": 300,
-        "y": 520
+        "x": 752,
+        "y": 64
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 28,
+        "height": 40
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/morpho.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Howler monkeys"
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Another one up the tall snag, keeping watch. They roar to tell the next troop where they are. All of them down the slope, where it's green."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Forty feet up a dead pine. It can keep its ridge."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shh. It roars at me anyway."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/howler.png",
+        "frame_width": 19,
+        "frame_height": 23,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 26,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "flip": true
+      },
+      "look_range": false
     },
     {
       "id": "passage",
@@ -13125,19 +14130,68 @@
     {
       "id": "cave_frog",
       "name": "Tree frog",
-      "description": "Tree frog.",
+      "description": "A little red-eyed tree frog.",
       "position": {
         "x": 690,
         "y": 440
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 20,
+        "height": 14
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Tree frog"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A frog on the wet rock at the cave's mouth. Even it won't go further in without a light."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It hops back into the ferns, away from the dark. Sensible frog."
+            },
+            {
+              "type": "move_object",
+              "object": "cave_frog",
+              "path": [
+                [710.0, 426],
+                [730, 444]
+              ],
+              "seconds": 0.5,
+              "facing": "right",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "After you. No? Thought not."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/frog.png",
         "frame_width": 9,
@@ -13146,39 +14200,10 @@
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "cave_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
-      "position": {
-        "x": 790,
-        "y": 312
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/morpho.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "snake",
@@ -14216,6 +15241,38 @@
                       "type": "add_score",
                       "id": "signal_fire",
                       "points": 2
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "river_egret_run"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "river_egret_run",
+                      "path": [
+                        [540, 362],
+                        [660, 242],
+                        [1010, 120]
+                      ],
+                      "seconds": 3.2,
+                      "facing": "right",
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "river_egret2_run"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "river_egret2_run",
+                      "path": [
+                        [670, 350],
+                        [830, 230],
+                        [1010, 90]
+                      ],
+                      "seconds": 3.6,
+                      "facing": "right",
+                      "hide_at_end": true
                     }
                   ]
                 }
@@ -14298,6 +15355,38 @@
                       "type": "add_score",
                       "id": "signal_fire",
                       "points": 2
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "river_egret_run"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "river_egret_run",
+                      "path": [
+                        [540, 362],
+                        [660, 242],
+                        [1010, 120]
+                      ],
+                      "seconds": 3.2,
+                      "facing": "right",
+                      "hide_at_end": true
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "river_egret2_run"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "river_egret2_run",
+                      "path": [
+                        [670, 350],
+                        [830, 230],
+                        [1010, 90]
+                      ],
+                      "seconds": 3.6,
+                      "facing": "right",
+                      "hide_at_end": true
                     }
                   ]
                 }
@@ -15502,12 +16591,96 @@
       "look_range": false
     },
     {
-      "id": "river_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
+      "id": "river_egret",
+      "name": "Egrets",
+      "description": "Two white egrets fishing in the shallows.",
       "position": {
-        "x": 632,
-        "y": 278
+        "x": 500,
+        "y": 432
+      },
+      "size": {
+        "width": 26,
+        "height": 44
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Egrets"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not across that water, I'm not."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/egret.png",
+        "frame_width": 13,
+        "frame_height": 22,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 26
+      },
+      "look_range": false,
+      "visible_when": [
+        {
+          "type": "any_of",
+          "conditions": [
+            {
+              "type": "object_state",
+              "object": "driftwood",
+              "state": "bare"
+            },
+            {
+              "type": "object_state",
+              "object": "driftwood",
+              "state": "laid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "river_egret_run",
+      "name": "Egret",
+      "description": "Egret.",
+      "position": {
+        "x": 500,
+        "y": 432
       },
       "size": {
         "width": 10,
@@ -15518,25 +16691,109 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/morpho.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
+        "file": "sprites/egret_fly.png",
+        "frame_width": 18,
+        "frame_height": 10,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 5,
+        "frame_rate": 8,
         "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": false
     },
     {
-      "id": "river_frog",
-      "name": "Tree frog",
-      "description": "Tree frog.",
+      "id": "river_egret2",
+      "name": "Egrets",
+      "description": "Two white egrets fishing in the shallows.",
       "position": {
-        "x": 162,
-        "y": 440
+        "x": 630,
+        "y": 420
+      },
+      "size": {
+        "width": 26,
+        "height": 44
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Egrets"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not across that water, I'm not."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/egret.png",
+        "frame_width": 13,
+        "frame_height": 22,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 26
+      },
+      "look_range": false,
+      "visible_when": [
+        {
+          "type": "any_of",
+          "conditions": [
+            {
+              "type": "object_state",
+              "object": "driftwood",
+              "state": "bare"
+            },
+            {
+              "type": "object_state",
+              "object": "driftwood",
+              "state": "laid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "river_egret2_run",
+      "name": "Egret",
+      "description": "Egret.",
+      "position": {
+        "x": 630,
+        "y": 420
       },
       "size": {
         "width": 10,
@@ -15546,6 +16803,84 @@
         "color": "transparent",
         "label": ""
       },
+      "sprite": {
+        "file": "sprites/egret_fly.png",
+        "frame_width": 18,
+        "frame_height": 10,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "river_frog",
+      "name": "Tree frog",
+      "description": "A little red-eyed tree frog.",
+      "position": {
+        "x": 162,
+        "y": 440
+      },
+      "size": {
+        "width": 20,
+        "height": 14
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Tree frog"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't lick."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It plops into the river and goes off downstream, the lucky thing."
+            },
+            {
+              "type": "move_object",
+              "object": "river_frog",
+              "path": [
+                [142.0, 426],
+                [122, 444]
+              ],
+              "seconds": 0.5,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "If you see a boat, wave."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/frog.png",
         "frame_width": 9,
@@ -15554,10 +16889,10 @@
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "spring_pool",
@@ -16074,12 +17409,99 @@
       "look_range": false
     },
     {
-      "id": "pool_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
+      "id": "pool_peccary",
+      "name": "Peccaries",
+      "description": "Two collared peccaries at the far edge of the pool.",
       "position": {
-        "x": 128,
-        "y": 292
+        "x": 752,
+        "y": 506
+      },
+      "size": {
+        "width": 36,
+        "height": 26
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Peccaries"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them."
+            },
+            {
+              "type": "hide_object",
+              "object": "pool_peccary"
+            },
+            {
+              "type": "show_object",
+              "object": "pool_peccary_run"
+            },
+            {
+              "type": "move_object",
+              "object": "pool_peccary_run",
+              "path": [
+                [812, 476],
+                [972, 436]
+              ],
+              "seconds": 1.6,
+              "facing": "right",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Leave me a jobo or two. They don't look up. That's a no."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/peccary.png",
+        "frame_width": 17,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 26,
+        "flip": false
+      },
+      "look_range": false
+    },
+    {
+      "id": "pool_peccary_run",
+      "name": "Peccaries",
+      "description": "Peccaries.",
+      "position": {
+        "x": 752,
+        "y": 506
       },
       "size": {
         "width": 10,
@@ -16089,6 +17511,203 @@
         "color": "transparent",
         "label": ""
       },
+      "sprite": {
+        "file": "sprites/peccary_trot.png",
+        "frame_width": 17,
+        "frame_height": 12,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pool_peccary2",
+      "name": "Peccaries",
+      "description": "Two collared peccaries at the far edge of the pool.",
+      "position": {
+        "x": 806,
+        "y": 512
+      },
+      "size": {
+        "width": 36,
+        "height": 26
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Peccaries"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them."
+            },
+            {
+              "type": "hide_object",
+              "object": "pool_peccary2"
+            },
+            {
+              "type": "show_object",
+              "object": "pool_peccary2_run"
+            },
+            {
+              "type": "move_object",
+              "object": "pool_peccary2_run",
+              "path": [
+                [866, 482],
+                [1026, 442]
+              ],
+              "seconds": 1.6,
+              "facing": "right",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Leave me a jobo or two. They don't look up. That's a no."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/peccary.png",
+        "frame_width": 17,
+        "frame_height": 12,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 26,
+        "flip": true
+      },
+      "look_range": false
+    },
+    {
+      "id": "pool_peccary2_run",
+      "name": "Peccaries",
+      "description": "Peccaries.",
+      "position": {
+        "x": 806,
+        "y": 512
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/peccary_trot.png",
+        "frame_width": 17,
+        "frame_height": 12,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pool_morpho",
+      "name": "Blue morpho",
+      "description": "A big blue butterfly.",
+      "position": {
+        "x": 128,
+        "y": 292
+      },
+      "size": {
+        "width": 24,
+        "height": 16
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Blue morpho"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A blue morpho over the spring, flashing on and off as it flaps: blue, brown, blue. Like a signal lamp with a loose wire."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It flickers away over the water and is gone into the green."
+            },
+            {
+              "type": "move_object",
+              "object": "pool_morpho",
+              "path": [
+                [98, 232],
+                [138, 162],
+                [78, 72],
+                [88, -40]
+              ],
+              "seconds": 2.2,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Show me how you do that flash. I've a mirror and nobody to aim it at."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/morpho.png",
         "frame_width": 11,
@@ -16097,27 +17716,76 @@
         "rows": 1,
         "frame_rate": 5,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "pool_frog",
       "name": "Tree frog",
-      "description": "Tree frog.",
+      "description": "A little red-eyed tree frog.",
       "position": {
         "x": 300,
         "y": 548
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 20,
+        "height": 14
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Tree frog"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A frog sitting where the cold water spills out of the pool. The best seat in the house."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's off the stone and into the outflow with a plop."
+            },
+            {
+              "type": "move_object",
+              "object": "pool_frog",
+              "path": [
+                [280.0, 534],
+                [260, 552]
+              ],
+              "seconds": 0.5,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Don't get up. It doesn't."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/frog.png",
         "frame_width": 9,
@@ -16126,39 +17794,10 @@
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "pool_sulphur",
-      "name": "Yellow butterfly",
-      "description": "Yellow butterfly.",
-      "position": {
-        "x": 884,
-        "y": 240
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/sulphur.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "wing_fabric",
@@ -16765,41 +18404,99 @@
       "look_range": false
     },
     {
-      "id": "swath_sulphur",
-      "name": "Yellow butterfly",
-      "description": "Yellow butterfly.",
+      "id": "swath_vulture",
+      "name": "Vulture",
+      "description": "A black vulture on a snapped tree top.",
       "position": {
-        "x": 800,
-        "y": 322
+        "x": 655,
+        "y": 254
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 30,
+        "height": 40
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/sulphur.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Vulture"
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A vulture on the snapped tops, looking me over like a menu. Dry season, a crashed plane, a woman with no water: he's done the sums. I'll keep my bamboo full."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are."
+            },
+            {
+              "type": "hide_object",
+              "object": "swath_vulture"
+            },
+            {
+              "type": "show_object",
+              "object": "swath_vulture_run"
+            },
+            {
+              "type": "move_object",
+              "object": "swath_vulture_run",
+              "path": [
+                [700, 180],
+                [820, 90],
+                [1020, 40]
+              ],
+              "seconds": 2.4,
+              "facing": "right",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not today. He looks unconvinced."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/vulture_perch.png",
+        "frame_width": 12,
+        "frame_height": 18,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 26
+      },
+      "look_range": false
     },
     {
-      "id": "swath_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
+      "id": "swath_vulture_run",
+      "name": "Vulture",
+      "description": "Vulture.",
       "position": {
-        "x": 292,
-        "y": 188
+        "x": 655,
+        "y": 254
       },
       "size": {
         "width": 10,
@@ -16810,17 +18507,17 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/morpho.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
+        "file": "sprites/vulture_fly.png",
+        "frame_width": 20,
+        "frame_height": 25,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 5,
+        "frame_rate": 4,
         "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": false
     },
     {
       "id": "chicle_trees",
@@ -17196,6 +18893,17 @@
               "type": "set_flag",
               "flag": "ate_zapote",
               "value": "true"
+            },
+            {
+              "type": "move_object",
+              "object": "chicle_agouti",
+              "path": [
+                [250, 540],
+                [-60, 520]
+              ],
+              "seconds": 0.9,
+              "facing": "left",
+              "hide_at_end": true
             }
           ]
         },
@@ -17229,6 +18937,17 @@
               "type": "set_flag",
               "flag": "ate_zapote",
               "value": "true"
+            },
+            {
+              "type": "move_object",
+              "object": "chicle_agouti",
+              "path": [
+                [250, 540],
+                [-60, 520]
+              ],
+              "seconds": 0.9,
+              "facing": "left",
+              "hide_at_end": true
             }
           ]
         },
@@ -17250,6 +18969,17 @@
               "type": "message",
               "text": "Another one, brown-sugar sweet. My legs come back to me.",
               "voice": "audio/voice/nell_27616856.mp3"
+            },
+            {
+              "type": "move_object",
+              "object": "chicle_agouti",
+              "path": [
+                [250, 540],
+                [-60, 520]
+              ],
+              "seconds": 0.9,
+              "facing": "left",
+              "hide_at_end": true
             }
           ]
         },
@@ -17355,41 +19085,100 @@
       }
     },
     {
-      "id": "chicle_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
+      "id": "chicle_agouti",
+      "name": "Agouti",
+      "description": "A chestnut agouti by the fallen fruit.",
       "position": {
-        "x": 588,
-        "y": 300
+        "x": 378,
+        "y": 548
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 46,
+        "height": 22
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/morpho.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Agouti"
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "An agouti, a sort of rabbit-sized guinea pig, stealing the chiclero's fallen zapotes. We're in the same line of work."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "One step toward it and it's off into the ferns with a zapote in its teeth."
+            },
+            {
+              "type": "hide_object",
+              "object": "chicle_agouti"
+            },
+            {
+              "type": "show_object",
+              "object": "chicle_agouti_run"
+            },
+            {
+              "type": "move_object",
+              "object": "chicle_agouti_run",
+              "path": [
+                [300, 545],
+                [150, 530],
+                [-60, 520]
+              ],
+              "seconds": 1.1,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Save some for me. It doesn't."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/agouti.png",
+        "frame_width": 23,
+        "frame_height": 11,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 26,
+        "flip": true
+      },
+      "look_range": false
     },
     {
-      "id": "chicle_sulphur",
-      "name": "Yellow butterfly",
-      "description": "Yellow butterfly.",
+      "id": "chicle_agouti_run",
+      "name": "Agouti",
+      "description": "Agouti.",
       "position": {
-        "x": 490,
-        "y": 482
+        "x": 378,
+        "y": 548
       },
       "size": {
         "width": 10,
@@ -17400,17 +19189,18 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/sulphur.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
+        "file": "sprites/agouti_run.png",
+        "frame_width": 23,
+        "frame_height": 11,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 5,
+        "frame_rate": 10,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "flip": true
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": false
     },
     {
       "id": "stair",
@@ -18500,41 +20290,100 @@
       "look_range": false
     },
     {
-      "id": "ruin_sulphur",
-      "name": "Yellow butterfly",
-      "description": "Yellow butterfly.",
+      "id": "ruin_coati",
+      "name": "Coatis",
+      "description": "Two coatis rooting at the foot of the stair, tails straight up.",
       "position": {
-        "x": 790,
-        "y": 318
+        "x": 520,
+        "y": 482
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 40,
+        "height": 40
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/sulphur.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Coatis"
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "They trot off up the stair with their tails up, offended."
+            },
+            {
+              "type": "hide_object",
+              "object": "ruin_coati"
+            },
+            {
+              "type": "show_object",
+              "object": "ruin_coati_run"
+            },
+            {
+              "type": "move_object",
+              "object": "ruin_coati_run",
+              "path": [
+                [500, 400],
+                [490, 250],
+                [510, 150]
+              ],
+              "seconds": 2.4,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/coati.png",
+        "frame_width": 19,
+        "frame_height": 20,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 26,
+        "flip": true
+      },
+      "look_range": false
     },
     {
-      "id": "ruin_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
+      "id": "ruin_coati_run",
+      "name": "Coatis",
+      "description": "Coatis.",
       "position": {
-        "x": 194,
-        "y": 262
+        "x": 520,
+        "y": 482
       },
       "size": {
         "width": 10,
@@ -18545,17 +20394,136 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/morpho.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
+        "file": "sprites/coati_walk.png",
+        "frame_width": 19,
+        "frame_height": 20,
+        "columns": 4,
         "rows": 1,
-        "frame_rate": 5,
+        "frame_rate": 6,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "flip": true
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": false
+    },
+    {
+      "id": "ruin_coati2",
+      "name": "Coatis",
+      "description": "Two coatis rooting at the foot of the stair, tails straight up.",
+      "position": {
+        "x": 602,
+        "y": 478
+      },
+      "size": {
+        "width": 40,
+        "height": 40
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Coatis"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "They trot off up the stair with their tails up, offended."
+            },
+            {
+              "type": "hide_object",
+              "object": "ruin_coati2"
+            },
+            {
+              "type": "show_object",
+              "object": "ruin_coati2_run"
+            },
+            {
+              "type": "move_object",
+              "object": "ruin_coati2_run",
+              "path": [
+                [582, 400],
+                [572, 250],
+                [592, 150]
+              ],
+              "seconds": 2.4,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
+      "sprite": {
+        "file": "sprites/coati.png",
+        "frame_width": 19,
+        "frame_height": 20,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false,
+        "hit_min": 26,
+        "flip": true
+      },
+      "look_range": false
+    },
+    {
+      "id": "ruin_coati2_run",
+      "name": "Coatis",
+      "description": "Coatis.",
+      "position": {
+        "x": 602,
+        "y": 478
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/coati_walk.png",
+        "frame_width": 19,
+        "frame_height": 20,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "aguada_water",
@@ -19428,19 +21396,70 @@
     {
       "id": "aguada_morpho",
       "name": "Blue morpho",
-      "description": "Blue morpho.",
+      "description": "A big blue butterfly.",
       "position": {
         "x": 806,
         "y": 318
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 24,
+        "height": 16
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Blue morpho"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It goes off over the reeds, well clear of the pond."
+            },
+            {
+              "type": "move_object",
+              "object": "aguada_morpho",
+              "path": [
+                [836, 258],
+                [796, 188],
+                [856, 98],
+                [846, -40]
+              ],
+              "seconds": 2.2,
+              "facing": "right",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Keep away from the edge. Both of us."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/morpho.png",
         "frame_width": 11,
@@ -19449,27 +21468,76 @@
         "rows": 1,
         "frame_rate": 5,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "aguada_frog",
       "name": "Tree frog",
-      "description": "Tree frog.",
+      "description": "A little red-eyed tree frog.",
       "position": {
         "x": 778,
         "y": 478
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 20,
+        "height": 14
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Tree frog"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A frog on the reeds, very still. Everything here is very still. I don't like it."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It plops into the pond. Nothing else moves. Good."
+            },
+            {
+              "type": "move_object",
+              "object": "aguada_frog",
+              "path": [
+                [758.0, 464],
+                [738, 482]
+              ],
+              "seconds": 0.5,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Anything big down there? It isn't saying."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/frog.png",
         "frame_width": 9,
@@ -19478,10 +21546,10 @@
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "hill_view",
@@ -19795,19 +21863,70 @@
     {
       "id": "aguada_hill_sulphur",
       "name": "Yellow butterfly",
-      "description": "Yellow butterfly.",
+      "description": "A yellow butterfly.",
       "position": {
         "x": 312,
         "y": 364
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 24,
+        "height": 16
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Yellow butterfly"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It drifts off over the terrace's edge and down toward the water."
+            },
+            {
+              "type": "move_object",
+              "object": "aguada_hill_sulphur",
+              "path": [
+                [282, 304],
+                [322, 234],
+                [262, 144],
+                [272, -40]
+              ],
+              "seconds": 2.2,
+              "facing": "left",
+              "hide_at_end": true
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "You can fly over the pond. Show-off."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/sulphur.png",
         "frame_width": 11,
@@ -19816,39 +21935,10 @@
         "rows": 1,
         "frame_rate": 5,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 26
       },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "aguada_hill_morpho",
-      "name": "Blue morpho",
-      "description": "Blue morpho.",
-      "position": {
-        "x": 792,
-        "y": 334
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/morpho.png",
-        "frame_width": 11,
-        "frame_height": 7,
-        "columns": 8,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "fire_pit_kneel",

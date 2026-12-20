@@ -1279,6 +1279,107 @@ DRY += [[lie], [lie, (GLIDE, 64, 70)], [lie, (GLIDE, 52, 52)], [lie, (FLAP, 44, 
         [lie, (LAND, 38, 3)], [lie, (PERCH, 36, 0)], [lie, (PERCH, 36, 0)]]
 stage(DRY, 'nell_dry_out', 3)
 
+# ── the forest's creatures with a job (round 12, the World Builder: "one creature with a job in each quiet room"):
+# one Gemini sheet (prompts/creatures.txt, $0.067, first try), fourteen figures in two rows, every one facing RIGHT
+# (the engine's own way: move_object's "left" mirrors it), each read on the sheet's own grid at its size in the game
+# (game pixels tall, a set read at one step so its frames match): a toucan on the canopy branch, a kingfisher at the
+# falls, egrets on the river, a hummingbird at the crash's heliconia, a vulture on the swath's snapped tops, howlers on
+# the ridge, an agouti in the chicle grove, coatis in the ruin, peccaries at the spring pool
+cr_rgb, cr = figures('sprites/raw/creatures.png', 800)
+assert len(cr) == 15, len(cr)
+_cy = lambda p: (p[0][0].start + p[0][0].stop) / 2
+_top = sorted((p for p in cr if _cy(p) < 330), key=lambda p: p[0][1].start)
+_bot = sorted((p for p in cr if _cy(p) >= 330), key=lambda p: p[0][1].start)
+CR = dict(zip(['toucan', 'toucan_hop', 'kingfisher', 'kingfisher_dive', 'egret', 'hummingbird', 'vulture_perch'], _top))
+CR.update(zip(['howler', 'howler_roar', 'agouti', 'coati_b', 'agouti_run', 'coati_c', 'coati_a', 'peccary'], _bot))
+assert len(CR) == 15
+
+
+def creature(names, tall, of=None):
+    """Read `names` at one step: `of` (default the first) comes out `tall` game pixels high."""
+    step = h(CR[of or names[0]]) / tall
+    return [read(cr_rgb, CR[n], step) for n in names]
+
+
+def feet_pad(cells, w=None, hgt=None):
+    """Cells on one canvas, bottom-centre aligned (their feet on the frame's foot, centred)."""
+    w = w or max(c.shape[1] for c in cells)
+    hgt = hgt or max(c.shape[0] for c in cells)
+    out = []
+    for c in cells:
+        a = np.zeros((hgt, w, 4), np.uint8)
+        S.paste(a, c, (w - c.shape[1]) // 2, hgt - c.shape[0])
+        out.append(a)
+    return out
+
+
+def bob(cell, up=1):
+    """The same cell lifted `up` pixels (a hover, a trot's bounce): one row of air below it."""
+    a = np.zeros_like(cell)
+    a[:-up] = cell[up:]
+    return a
+
+
+TOUCAN, TOUCAN_HOP = feet_pad(creature(['toucan', 'toucan_hop'], 26))
+save([TOUCAN] * 9 + [bob(TOUCAN)], 'toucan', frame_rate=4)                 # it shifts its weight now and then
+save([TOUCAN_HOP, bob(TOUCAN_HOP, 2)], 'toucan_fly', frame_rate=6)
+HOWL, ROAR = feet_pad(creature(['howler', 'howler_roar'], 20))
+save([HOWL, ROAR], 'howler', frame_rate=4)                                  # sprite.sequence picks when it roars
+AGOUTI, AGOUTI_RUN = feet_pad(creature(['agouti', 'agouti_run'], 11))
+save([AGOUTI], 'agouti', frame_rate=0)
+save([AGOUTI_RUN, bob(AGOUTI_RUN)], 'agouti_run', frame_rate=10)
+COATI = feet_pad(creature(['coati_a', 'coati_b', 'coati_c'], 20))
+save([COATI[0]], 'coati', frame_rate=0)
+save([COATI[1], COATI[0], COATI[2], COATI[0]], 'coati_walk', frame_rate=6)
+PECCARY, = creature(['peccary'], 12)
+save([PECCARY], 'peccary', frame_rate=0)
+save([PECCARY, bob(PECCARY)], 'peccary_trot', frame_rate=8)
+EGRET, = creature(['egret'], 22)
+save([EGRET] * 7 + [bob(EGRET)], 'egret', frame_rate=2)
+HUMMER, = creature(['hummingbird'], 8)
+save([HUMMER, bob(HUMMER)], 'hummingbird', frame_rate=8)                    # hovering at the flower
+VULTURE, = creature(['vulture_perch'], 18)
+save([VULTURE], 'vulture_perch', frame_rate=0)
+save(feet_pad([read(vu_rgb, vu[0], h(vu[3]) / 14), read(vu_rgb, vu[1], h(vu[3]) / 14)]), 'vulture_fly', frame_rate=4)  # the dry-out's vulture, at the perched one's size
+
+# the egrets lifting off the bar when the fire catches: a white egret in flight, wings up and down, neck folded and
+# legs trailing, drawn here one cell per game pixel (the sheet has none in flight)
+EGRET_FLY = [['......GG........', '.......GGG......', '........GgG.....', '.........GGG....',
+              'kk..GGGGGGGGGYY.', '..kkgGGGGGGg....', '................', '................'],
+             ['................', '................', '................', 'kk..GGGGGGGGGYY.',
+              '..kkgGGGGGGGg...', '........GgG.....', '.......GGG......', '......GG........']]
+
+
+def outlined(rows, pal):
+    a = pix(rows, pal)
+    a = np.pad(a, ((1, 1), (1, 1), (0, 0)))
+    al = a[..., 3] > 0
+    ring = ndimage.binary_dilation(al) & ~al
+    a[ring] = (*OUTLINE, 255)
+    return a
+
+
+save([outlined(f, {'k': OUTLINE, 'G': (240, 240, 232), 'g': (190, 200, 206), 'Y': (232, 190, 60)}) for f in EGRET_FLY],
+     'egret_fly', frame_rate=8)
+
+# the kingfisher at the falls: perched on the lip for four seconds, then straight down the falls head first and out
+# of sight, then back up, the whole loop on one tall sheet (pass_through: a plain hotspot at the perch takes clicks)
+KF, KF_DIVE = creature(['kingfisher', 'kingfisher_dive'], 9)
+KF_RISE = KF_DIVE[::-1].copy()                                               # the dive the other way: shooting back up
+KF_W, KF_H = max(KF.shape[1], KF_DIVE.shape[1]) + 2, 108
+
+
+def kf_at(cell, down):
+    a = np.zeros((KF_H, KF_W, 4), np.uint8)
+    if down is not None:
+        S.paste(a, cell, (KF_W - cell.shape[1]) // 2, min(KF_H - cell.shape[0], KF.shape[0] - cell.shape[0] + down))
+    return a
+
+
+KF_LOOP = ([kf_at(KF, 0)] * 40 + [kf_at(KF_DIVE, d) for d in (2, 14, 34, 62, 96)] + [kf_at(KF, None)] * 12
+           + [kf_at(KF_RISE, d) for d in (54, 18)] + [kf_at(KF, 0)])
+save(KF_LOOP, 'kingfisher_dive', frame_rate=10)
+
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'poses': POSES,
         'hands': HANDS, 'torch': TORCH,
         'tito': [TW, TH], 'capuchin': [CW, CH], 'launch': [LW, LH]}

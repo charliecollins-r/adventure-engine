@@ -1,0 +1,9 @@
+{
+  "file": "sprites/agouti_run.png",
+  "frame_width": 23,
+  "frame_height": 11,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 10,
+  "scale": 2.0
+}

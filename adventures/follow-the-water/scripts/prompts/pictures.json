@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 3.677,
+ "total_usd_est": 3.744,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -603,6 +603,17 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the opening's second scene: the Cub over the Maya Mountains, ridge after ridge to the horizon, so the narration has room to breathe (owner, Dec 19 2026: no clump of lines in the last scene) (480x270; 2.865-px grid, first try)"
+  },
+  {
+   "out": "sprites/raw/creatures.png",
+   "prompt": "scripts/prompts/creatures.txt",
+   "refs": [
+    "backgrounds/raw/crash.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the living world (panel round 12): a toucan, a kingfisher perched and diving, an egret, a hummingbird, a vulture, howler monkeys sitting and roaring, an agouti, coatis and a peccary on one sheet, read at each creature's own size by build_sprites.py (first try; 15 figures, all facing right though asked for left: the reads flip them)"
   }
  ],
  "rejected": [

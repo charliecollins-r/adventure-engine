@@ -1,0 +1,9 @@
+{
+  "file": "sprites/peccary_trot.png",
+  "frame_width": 17,
+  "frame_height": 12,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0
+}

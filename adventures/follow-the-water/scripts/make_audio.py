@@ -419,8 +419,21 @@ def scramble(secs=0.9):
     return sfx.norm(0.5 * scrape + crumbs + 0.8 * thump)
 
 
+def howler_roar(secs=1.6):
+    """The ridge's howlers close by (their roar frame plays it): two deep barking swells, rough and throaty."""
+    out = np.zeros(int(secs * SR))
+    for t0, d in ((0.0, 0.8), (0.7, 0.9)):
+        k = sfx.t(d)
+        f = 95 + 35 * np.sin(np.pi * k / d)
+        s = sfx.band(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) + 0.6 * sfx.noise(d, 90, 1800), 90, 1600)
+        s *= np.sin(np.pi * k / d) ** 1.5 * (0.8 + 0.2 * np.sin(2 * np.pi * 9 * k))
+        i = int(t0 * SR)
+        out[i:i + len(s)] += s[:len(out) - i]
+    return sfx.norm(out)
+
+
 for name, x, lufs in [('gully_squelch', squelch(), -20), ('gully_creak', creak(), -22), ('gully_wade', wade(), -21),
-                      ('gully_scramble', scramble(), -20)]:
+                      ('gully_scramble', scramble(), -20), ('howler_roar', howler_roar(), -21)]:
     sfx.save(x, os.path.join(A, f'{name}.mp3'), lufs=lufs)
 
 print(f"wrote audio/: effects, chimes, leaf steps, 9 beds, the stone tumble, music_jungle ({s1:.1f} s), music_cave ({s2:.1f} s), "
