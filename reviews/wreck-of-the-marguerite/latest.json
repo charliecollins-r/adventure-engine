@@ -1,569 +1,337 @@
 {
- "scenario": "wreck-of-the-marguerite",
- "adventure": "wreck-of-the-marguerite",
- "title": "The Wreck of the Marguerite",
- "date": "2026-12-20",
- "commit": "99582b6",
- "round": 7,
- "status": "red",
- "bar": "green = all twelve personas ready and every score 9 or more; the push goal is a 9.5 average; first look for the owner at an average of 8.0",
- "reviewers": "one reviewer playing the twelve personas in turn (the World Builder joining): play.cjs (109 of 109 steps, win 37/37, 0 page errors) and play.cjs --mouse (109 of 109 steps with the real mouse, win 37/37, no covered hotspot), the 61-stop tour read at full size (0 step errors; 14 afloat stops built by set_flag show her upright, read as tour drift, not game state), the opening measured in the browser (27.7 s, four narrator lines at 0.5/7.6/14.6/20.3 s, every sound timed) and the finale filmed every 1.75 s from the last step to the card (arrival 4.1 s, Anton 20.7-48 s, Sully 58 s, card 70.1 s), 200% crops of the swim, the stern, the safe and the launch, validate --showcase (0 errors, 3 accepted warnings, 21 pass / 6 by eye), voice.py --report (933 of 935), audio.py --check (0 off the table), script_dump, audio_facts and design.md",
- "average": 8.77,
- "why": "Average 8.77 (up from 8.59 on eleven; 6 of 12 ready, three at 9.0 or more). Round 6's fixes landed and read: the finale has its people, the Morse puzzle is fair, the opening is 28 s, the swim is prone. Agent work still open: the stern climax shows Sully's surrender before its words, Teo mimes the pump at the Edison, the lamp sits on her faceplate on every swim, the hose flies through the deep rooms, and the world's creatures answer nothing. The owner's part: a recorded theme and finale cue, and about 140 credits for five silent lines.",
- "personas": [
-  {
-   "persona": "critic",
-   "score": 9.0,
-   "potential": 9.4,
-   "ready": true,
-   "verdict": "The ending now plays among its people: Ida bareheaded, Odile's hands to her mouth on 'Tell my Odile', Sully in his boat with his cap off. It is the best-written finish on the platform. What still costs it is the climax at the stern, where Sully has already given in before Ida has finished telling us he froze.",
-   "improvements": [
+  "scenario": "wreck-of-the-marguerite",
+  "adventure": "wreck-of-the-marguerite",
+  "title": "The Wreck of the Marguerite",
+  "date": "2026-12-20",
+  "commit": "ba8b087",
+  "round": 8,
+  "panel": 6,
+  "status": "red",
+  "bar": "green = all six reviewers ready and every score 9 or more; the push goal is a 9.5 average; first look for the owner at an average of 8.0",
+  "reviewers": "six reviewers (critic, player, designer, director, polish, builder), each running its folded personas as lenses, on one shared folder (playthrough-out/marg-r8/): play.cjs (103 of 103 steps, win 37/37, 0 route or page errors), the 65-stop tour (0 step or page errors), the opening filmed every 1.5 s (27.9 s, four narrator lines at 0.7/7.9/14.8/20.8 s, each sound once), the stern climax and the sunset finale filmed from the 'sealed' code (climax beats at 0/7.2/17.5/26.6/37/42 s; card 73 s after the shot line), 200% crops of the strike, the tenants, the turtle and the hoses, validate --showcase (0 errors, 6 warnings all accepted, the checklist passing with 6 by eye), route-check (103 steps, wins), voice.py --report (962 voiced, 79 not), script_dump, audio_facts (70 unvoiced unique lines) and design.md. First six-reviewer round: the new baseline.",
+  "average": 8.93,
+  "why": "Average 8.93 on the new six-reviewer baseline (round 7: 8.77 on twelve); 2 of 6 ready (player 9.2, designer 9.0). Round 7's fixes all landed and read on screen: the stern beats at their marks, Teo at the Edison, the lamp off her faceplate, the hose on the floor, a tenant in every room, the porthole in one click. Agent work still open: Ida idle in her own climax beat, the strike sinking short of its reef with empty sea after, a muddy turtle, the stokehold's reused frame, stale code banners. The owner's part: a recorded theme and finale cue, and about 2,900 credits for the 70 caption-only lines round 7 added.",
+  "personas": [
     {
-     "title": "Stage the stern climax beat by beat, not all at once",
-     "summary": "At the moment of the climax the state jumps ahead of the words: the instant the Morse is solved the charge vanishes and Sully is already standing, pointing up the line, while Ida is still saying 'Sully's hand freezes on the charge. He turns his helmet toward the sound.' His W-H-O on the plates, the long pause and 'lifts the charge off her plates like something asleep' are told over a man who has already done it.",
-     "where": "puzzle_widgets morse and morse_card on_solve (and stern_hull use_item morse_card after three tries) in scripts/build_adventure.py: hide_object charge, hide_object sully_charge and show_object sully_point run before the sequence's first beat; play shot 102.png shows Sully pointing under the 'freezes' line",
-     "fix": "Move the swap into the beats: beat 1 (STOP) keeps sully_charge and turns his helmet (a one-frame 'sully_turn' sprite cut from his kneel sheet, or flip); beat 2 plays a short tap on the plates (sully_charge with a hammer frame, tap_who.mp3 on it); beat 4 hides charge and sully_charge and shows sully_point only after 'A long time, nothing' (a move_object of the charge crate up out of frame along the Corbetts' line sells 'lifts it off her plates'). Same order in all three on_solve copies; one helper in the generator so they can't drift.",
-     "gain": 0.2,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "At the moment of the climax the state jumps ahead of the words: the instant the Morse is solved the charge vanishes and Sully is already standing, pointing up the line, while Ida is still saying 'Sully's hand freezes on the charge. He turns his helmet toward the sound.' His W-H-O on the plates, the long pause and 'lifts the charge off her plates like something asleep' are told over a man who has already done it. Fix: Move the swap into the beats: beat 1 (STOP) keeps sully_charge and turns his helmet (a one-frame 'sully_turn' sprite cut from his kneel sheet, or flip); beat 2 plays a short tap on the plates (sully_charge with a hammer frame, tap_who.mp3 on it); beat 4 hides charge and sully_charge and shows sully_point only after 'A long time, nothing' (a move_object of the charge crate up out of frame along the Corbetts' line sells 'lifts it off her plates'). Same order in all three on_solve copies; one helper in the generator so they can't drift."
+      "persona": "critic",
+      "score": 8.8,
+      "potential": 9.4,
+      "ready": false,
+      "verdict": "The best-written finish on the platform now plays as written: Sully turns on 'He turns', the crate rises on 'Then Sully lifts', Teo winds the Edison and Odile's hands go to her mouth. The AI Skeptic lens holds it under 9: round 7's new life is all silent captions in a voiced game, Ida stands idle through the one beat that is hers, and the stokehold reads as the boiler room re-dressed.",
+      "improvements": [
+        {
+          "title": "Ida taps her answer on screen, facing Sully",
+          "summary": "The stern climax now plays Sully's side beat by beat, but Ida's own beat is still told, not shown: on 'I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D' she stands front-on with her arms at her sides while tap_name.mp3 plays, and she faces the camera, not Sully, for the whole 45 s exchange. The one deed the player did is the one the picture skips.",
+          "where": "MORSE_SEQ in scripts/build_adventure.py (the tap_name beat: only SFX + SAY); filmed playthrough-out/marg-r8/film/stern_018-024",
+          "fix": "In the tap_name beat play her hammer pose where she stands (play_pose with a sprite_set step, the afternoon taps' set used by pose-stern-hammer), the taps on its strike frames (at_frame), and turn her toward the hull and Sully (set_character facing right) at the start of MORSE_SEQ; back to idle on 'Ida? The Corbetts are hauling'.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The stern climax now plays Sully's side beat by beat, but Ida's own beat is still told, not shown: on 'I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D' she stands front-on with her arms at her sides while tap_name.mp3 plays, and she faces the camera, not Sully, for the whole 45 s exchange. The one deed the player did is the one the picture skips. Fix: In the tap_name beat play her hammer pose where she stands (play_pose with a sprite_set step, the afternoon taps' set used by pose-stern-hammer), the taps on its strike frames (at_frame), and turn her toward the hull and Sully (set_character facing right) at the start of MORSE_SEQ; back to idle on 'Ida? The Corbetts are hauling'."
+        },
+        {
+          "title": "Voice the 70 caption-only lines (round 7's tenants, turtle and stokehold)",
+          "summary": "Round 7 added the game's warmest new writing (eight tenants, the hawksbill, the stokehold and both keepsakes, Sully's badge line) and every word of it is a silent caption in a game where the other 962 lines are voiced. A player who clicks a crab hears nothing for the first time in an hour; it reads as unfinished, and a skeptic clips it.",
+          "where": "audio_facts.md 'Lines with no voice clip' (70 unique, 6,441 characters); voice.py --report 962 voiced, 79 not; stokehold 61/77, funnel 60/71",
+          "fix": "Record them in the cast voices (owner's credits).",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "detail": "Round 7 added the game's warmest new writing (eight tenants, the hawksbill, the stokehold and both keepsakes, Sully's badge line) and every word of it is a silent caption in a game where the other 962 lines are voiced. A player who clicks a crab hears nothing for the first time in an hour; it reads as unfinished, and a skeptic clips it. Fix: Record them in the cast voices (owner's credits).",
+          "prompt": "Owner ask (credits): approve about 2,900 ElevenLabs credits (Eleven v4, about 0.45 a character with a tag) for the 70 lines that are captions in an otherwise fully voiced game: 63 of them are round 7's new content (the eight tenants' Look/Hand/Talk/item answers and the hawksbill's, all in Ida's voice 'Emese'; the stokehold's 16 lines and both keepsakes' pickups in Ida's voice; Sully's cap-badge line at sunset in 'Steve'), plus Teo's Morse retry ('Géza') and three item combinations. Every line with its source is listed in playthrough-out/marg-r8/audio_facts.md under 'Lines with no voice clip' (6,441 characters). One take each, installed with tools/advkit/voice.py.",
+          "attach": [],
+          "result": "Say yes after the Dec 30 credit reset (or a top-up) and the agent records, installs and re-checks them (voice.py --report should read 1,041 of 1,041).",
+          "kind": "voice"
+        },
+        {
+          "title": "Make the stokehold its own room, not a re-dressed boiler room",
+          "summary": "The new nineteenth screen keeps the boiler room's whole frame: the same oval porthole at left, the same wall lamp, the same boiler dome and, top right, the boiler room's grating and ladder going nowhere. Seen one after the other it reads as the boiler room with furnace doors pasted in, the reuse a skeptic looks for.",
+          "where": "backgrounds/stokehold (build_rooms.py); tour stops stokehold.png vs boiler.png",
+          "fix": "One masked Gemini edit of the stokehold (about $0.067, when spending resumes; agent's own budget): replace the grating and ladder with a coal chute and bunker doors, the porthole with riveted plating and a gauge board, keep the furnaces, shovels and speaking tube where their hotspots are; merge with advkit.edits and re-prove the floor.",
+          "gain": 0.08,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "The new nineteenth screen keeps the boiler room's whole frame: the same oval porthole at left, the same wall lamp, the same boiler dome and, top right, the boiler room's grating and ladder going nowhere. Seen one after the other it reads as the boiler room with furnace doors pasted in, the reuse a skeptic looks for. Fix: One masked Gemini edit of the stokehold (about $0.067, when spending resumes; agent's own budget): replace the grating and ladder with a coal chute and bunker doors, the porthole with riveted plating and a gauge board, keep the furnaces, shovels and speaking tube where their hotspots are; merge with advkit.edits and re-prove the floor."
+        },
+        {
+          "title": "The strike: hit the rocks, then dissolve sooner",
+          "summary": "The night shot reads now, but the liner goes under about 200 px short of the new reef humps (she sinks in open water, then the rocks sit alone), and from 8 to 14 s the shot is empty sea with her white spray squares still floating where she was, over 'Thirty-one drowned'. A streamer's chat calls it a loading screen.",
+          "where": "setting.intro_scenes scene 1 (build_adventure.py intro, build_intro_reef.py); filmed playthrough-out/marg-r8/intro/intro_04-09",
+          "fix": "End her run on the humps (her move's last point at the reef's x, the bow on the rocks before the tilt), let the spray emitter stop as she goes under (its region or lifetime ends with her), and bring the dissolve to the wreck in about 3 s earlier (hold ~5.5 s); keep the 4 narrator lines on their marks (the opening stays 20-30 s).",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The night shot reads now, but the liner goes under about 200 px short of the new reef humps (she sinks in open water, then the rocks sit alone), and from 8 to 14 s the shot is empty sea with her white spray squares still floating where she was, over 'Thirty-one drowned'. A streamer's chat calls it a loading screen. Fix: End her run on the humps (her move's last point at the reef's x, the bow on the rocks before the tilt), let the spray emitter stop as she goes under (its region or lifetime ends with her), and bring the dissolve to the wreck in about 3 s earlier (hold ~5.5 s); keep the 4 narrator lines on their marks (the opening stays 20-30 s)."
+        }
+      ]
     },
     {
-     "title": "Teo at the Edison and the cylinder turning in the finale",
-     "summary": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge.",
-     "where": "view sunset: teo_sunset (his pump sheet reused), the phonograph in the painting, corbett launch move_object; finale frames f_012-f_034 (beats 2-10)",
-     "fix": "Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water.",
-     "gain": 0.1,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge. Fix: Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water."
+      "persona": "player",
+      "score": 9.2,
+      "potential": 9.5,
+      "ready": true,
+      "verdict": "Fair and readable from Teo's first line to the card: the porthole in one click takes the drudge out of the middle hour, every death warns, the Morse card sits beside the beats. What I'd still notice: the crab and the turtle go quiet when everyone else speaks, and the keepsakes are news only on the win card.",
+      "improvements": [
+        {
+          "title": "Say the keepsakes exist before the win card does",
+          "summary": "Five optional keepsakes (watch, locket, log page, the button, the badge) are found only by curiosity, and the first time the game says they exist is the win card: 'There were 5 keepsakes down there, if you'd looked.' After an hour that lands as a scold rather than an invitation to replay.",
+          "where": "setting.bonus_none in build_adventure.py; the launch's dialogue with Odile",
+          "fix": "One line from Odile on the launch before the dive ('If you see anything of his, anything at all, I'd treasure it'), and a Teo line on the line at dusk if none is held; reword bonus_none to an invitation ('Five keepsakes are still down there for the next dive').",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Five optional keepsakes (watch, locket, log page, the button, the badge) are found only by curiosity, and the first time the game says they exist is the win card: 'There were 5 keepsakes down there, if you'd looked.' After an hour that lands as a scold rather than an invitation to replay. Fix: One line from Odile on the launch before the dive ('If you see anything of his, anything at all, I'd treasure it'), and a Teo line on the line at dusk if none is held; reword bonus_none to an invitation ('Five keepsakes are still down there for the next dive')."
+        },
+        {
+          "title": "Voice the 70 caption-only lines (round 7's tenants, turtle and stokehold)",
+          "summary": "Round 7 added the game's warmest new writing (eight tenants, the hawksbill, the stokehold and both keepsakes, Sully's badge line) and every word of it is a silent caption in a game where the other 962 lines are voiced. A player who clicks a crab hears nothing for the first time in an hour; it reads as unfinished, and a skeptic clips it.",
+          "where": "audio_facts.md 'Lines with no voice clip' (70 unique, 6,441 characters); voice.py --report 962 voiced, 79 not; stokehold 61/77, funnel 60/71",
+          "fix": "Record them in the cast voices (owner's credits).",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "detail": "Round 7 added the game's warmest new writing (eight tenants, the hawksbill, the stokehold and both keepsakes, Sully's badge line) and every word of it is a silent caption in a game where the other 962 lines are voiced. A player who clicks a crab hears nothing for the first time in an hour; it reads as unfinished, and a skeptic clips it. Fix: Record them in the cast voices (owner's credits).",
+          "prompt": "Owner ask (credits): approve about 2,900 ElevenLabs credits (Eleven v4, about 0.45 a character with a tag) for the 70 lines that are captions in an otherwise fully voiced game: 63 of them are round 7's new content (the eight tenants' Look/Hand/Talk/item answers and the hawksbill's, all in Ida's voice 'Emese'; the stokehold's 16 lines and both keepsakes' pickups in Ida's voice; Sully's cap-badge line at sunset in 'Steve'), plus Teo's Morse retry ('Géza') and three item combinations. Every line with its source is listed in playthrough-out/marg-r8/audio_facts.md under 'Lines with no voice clip' (6,441 characters). One take each, installed with tools/advkit/voice.py.",
+          "attach": [],
+          "result": "Say yes after the Dec 30 credit reset (or a top-up) and the agent records, installs and re-checks them (voice.py --report should read 1,041 of 1,041).",
+          "kind": "voice"
+        },
+        {
+          "title": "Make the hawksbill and the octopus read",
+          "summary": "The hawksbill is the only tenant with a trade, and on the funnel it is filtered to dark olive and half behind the coral clump: at 100% it reads as weed (the descent's turtle, unfiltered on open blue, reads at once). The galley's octopus is a 23x19 red blob on the black range that reads as a crab.",
+          "where": "reef_turtle (funnel, sprite at 470,345, the view's sprite_filter), tenant_octopus (galley); crops playthrough-out/marg-r8/crop_turtle.png, crop_tenants2.png",
+          "fix": "Give reef_turtle its own lighter filter (or 'none' plus a soft shade) and move it a little left onto the clear top of the funnel, so the shell plates and flippers show against the hull; redraw the octopus's rest frame in code with two or three curled arms over the range's edge and a pale mantle, so it reads by silhouette.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The hawksbill is the only tenant with a trade, and on the funnel it is filtered to dark olive and half behind the coral clump: at 100% it reads as weed (the descent's turtle, unfiltered on open blue, reads at once). The galley's octopus is a 23x19 red blob on the black range that reads as a crab. Fix: Give reef_turtle its own lighter filter (or 'none' plus a soft shade) and move it a little left onto the clear top of the funnel, so the shell plates and flippers show against the hull; redraw the octopus's rest frame in code with two or three curled arms over the range's edge and a pale mantle, so it reads by silhouette."
+        }
+      ]
     },
     {
-     "title": "Voice the five lines still silent (owner: about 140 credits)",
-     "summary": "Five lines have no take: Teo's 'Ida. Hold the card up again and I'll count every one with you.', Ida's 'Garbled. Sully keeps working. Again, on Teo's count.' (both on a failed Morse try, so many players hear them at the climax), and three item-combination answers (the Morse card on the hammer, the oilskin on the sealed cylinder, the photograph on Pomme). In a fully voiced game a silent line at the climax stands out.",
-     "where": "puzzle_widgets morse_card on_fail; combinations morse_card+hammer, oilskin+sealed_cylinder, photograph+pomme (audio facts: 'Lines with no voice clip')",
-     "fix": "Owner: approve about 140 ElevenLabs credits (75 are left). The agent records the five takes in the cast voices (Teo Géza, Ida Emese), one take each, and installs them with tools/advkit/voice.py.",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": true,
-     "detail": "Five lines have no take: Teo's 'Ida. Hold the card up again and I'll count every one with you.', Ida's 'Garbled. Sully keeps working. Again, on Teo's count.' (both on a failed Morse try, so many players hear them at the climax), and three item-combination answers (the Morse card on the hammer, the oilskin on the sealed cylinder, the photograph on Pomme). In a fully voiced game a silent line at the climax stands out. Fix: Owner: approve about 140 ElevenLabs credits (75 are left). The agent records the five takes in the cast voices (Teo Géza, Ida Emese), one take each, and installs them with tools/advkit/voice.py.",
-     "prompt": "Owner ask (credits): approve about 140 ElevenLabs credits for five lines: two Morse retries (Teo, Ida) and three item-combination answers (Ida), recorded in the cast voices with one take each.",
-     "result": "Say yes (after the credit reset or a top-up) and the agent records and installs them."
+      "persona": "designer",
+      "score": 9.0,
+      "potential": 9.5,
+      "ready": true,
+      "verdict": "Setup and payoff stay the game's spine, and the world grew the right way: a tenant in every interior, a turtle trade that pays off on the win card, a scenic stokehold whose badge gives Sully one more line. The World Builder lens holds it at 9: seven of eight tenants only react, and the reef's outside rooms still have nothing with a job.",
+      "improvements": [
+        {
+          "title": "Give two or three tenants a job, not only a reaction",
+          "summary": "Every interior has a tenant now and each answers in its own words, which fixed round 7's wallpaper complaint. But seven of the eight do the same thing (play a reaction, rest): none is a clue, a second route or a danger. The hawksbill shows what a job looks like (a trade, a keepsake, a payoff at sunset).",
+          "where": "build_tenants.py, the tenants' interactions in build_adventure.py",
+          "fix": "Use what is there, no new pictures: the purser's lobster sits on the pigeonhole with the 'Deposit Cabin 14' envelope and backs off it on a Hand (a second pointer to Pomme's envelope); the engine room's conger watches the store cage and ducks when she tries the padlock without the key (a nudge to the key); the bridge crab clacks at the log on the chart table. Keep them stateless (play_animation only) so the proof stays the same size.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Every interior has a tenant now and each answers in its own words, which fixed round 7's wallpaper complaint. But seven of the eight do the same thing (play a reaction, rest): none is a clue, a second route or a danger. The hawksbill shows what a job looks like (a trade, a keepsake, a payoff at sunset). Fix: Use what is there, no new pictures: the purser's lobster sits on the pigeonhole with the 'Deposit Cabin 14' envelope and backs off it on a Hand (a second pointer to Pomme's envelope); the engine room's conger watches the store cage and ducks when she tries the padlock without the key (a nudge to the key); the bridge crab clacks at the log on the chart table. Keep them stateless (play_animation only) so the proof stays the same size."
+        },
+        {
+          "title": "Say the keepsakes exist before the win card does",
+          "summary": "Five optional keepsakes (watch, locket, log page, the button, the badge) are found only by curiosity, and the first time the game says they exist is the win card: 'There were 5 keepsakes down there, if you'd looked.' After an hour that lands as a scold rather than an invitation to replay.",
+          "where": "setting.bonus_none in build_adventure.py; the launch's dialogue with Odile",
+          "fix": "One line from Odile on the launch before the dive ('If you see anything of his, anything at all, I'd treasure it'), and a Teo line on the line at dusk if none is held; reword bonus_none to an invitation ('Five keepsakes are still down there for the next dive').",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Five optional keepsakes (watch, locket, log page, the button, the badge) are found only by curiosity, and the first time the game says they exist is the win card: 'There were 5 keepsakes down there, if you'd looked.' After an hour that lands as a scold rather than an invitation to replay. Fix: One line from Odile on the launch before the dive ('If you see anything of his, anything at all, I'd treasure it'), and a Teo line on the line at dusk if none is held; reword bonus_none to an invitation ('Five keepsakes are still down there for the next dive')."
+        },
+        {
+          "title": "Make the stokehold its own room, not a re-dressed boiler room",
+          "summary": "The new nineteenth screen keeps the boiler room's whole frame: the same oval porthole at left, the same wall lamp, the same boiler dome and, top right, the boiler room's grating and ladder going nowhere. Seen one after the other it reads as the boiler room with furnace doors pasted in, the reuse a skeptic looks for.",
+          "where": "backgrounds/stokehold (build_rooms.py); tour stops stokehold.png vs boiler.png",
+          "fix": "One masked Gemini edit of the stokehold (about $0.067, when spending resumes; agent's own budget): replace the grating and ladder with a coal chute and bunker doors, the porthole with riveted plating and a gauge board, keep the furnaces, shovels and speaking tube where their hotspots are; merge with advkit.edits and re-prove the floor.",
+          "gain": 0.08,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "The new nineteenth screen keeps the boiler room's whole frame: the same oval porthole at left, the same wall lamp, the same boiler dome and, top right, the boiler room's grating and ladder going nowhere. Seen one after the other it reads as the boiler room with furnace doors pasted in, the reuse a skeptic looks for. Fix: One masked Gemini edit of the stokehold (about $0.067, when spending resumes; agent's own budget): replace the grating and ladder with a coal chute and bunker doors, the porthole with riveted plating and a gauge board, keep the furnaces, shovels and speaking tube where their hotspots are; merge with advkit.edits and re-prove the floor."
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.8,
+      "potential": 9.4,
+      "ready": false,
+      "verdict": "The finale is a real scene now (Teo at the Edison, the camera easing back as the launch comes in, Sully whole in frame) and the stern plays at its marks. Held back by Ida standing front-on and idle while she says she taps, a strike that sinks short of its reef with six seconds of empty sea after, a muddy turtle, and the chiptune score under the best scene on the platform.",
+      "improvements": [
+        {
+          "title": "Ida taps her answer on screen, facing Sully",
+          "summary": "The stern climax now plays Sully's side beat by beat, but Ida's own beat is still told, not shown: on 'I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D' she stands front-on with her arms at her sides while tap_name.mp3 plays, and she faces the camera, not Sully, for the whole 45 s exchange. The one deed the player did is the one the picture skips.",
+          "where": "MORSE_SEQ in scripts/build_adventure.py (the tap_name beat: only SFX + SAY); filmed playthrough-out/marg-r8/film/stern_018-024",
+          "fix": "In the tap_name beat play her hammer pose where she stands (play_pose with a sprite_set step, the afternoon taps' set used by pose-stern-hammer), the taps on its strike frames (at_frame), and turn her toward the hull and Sully (set_character facing right) at the start of MORSE_SEQ; back to idle on 'Ida? The Corbetts are hauling'.",
+          "gain": 0.15,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The stern climax now plays Sully's side beat by beat, but Ida's own beat is still told, not shown: on 'I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D' she stands front-on with her arms at her sides while tap_name.mp3 plays, and she faces the camera, not Sully, for the whole 45 s exchange. The one deed the player did is the one the picture skips. Fix: In the tap_name beat play her hammer pose where she stands (play_pose with a sprite_set step, the afternoon taps' set used by pose-stern-hammer), the taps on its strike frames (at_frame), and turn her toward the hull and Sully (set_character facing right) at the start of MORSE_SEQ; back to idle on 'Ida? The Corbetts are hauling'."
+        },
+        {
+          "title": "The strike: hit the rocks, then dissolve sooner",
+          "summary": "The night shot reads now, but the liner goes under about 200 px short of the new reef humps (she sinks in open water, then the rocks sit alone), and from 8 to 14 s the shot is empty sea with her white spray squares still floating where she was, over 'Thirty-one drowned'. A streamer's chat calls it a loading screen.",
+          "where": "setting.intro_scenes scene 1 (build_adventure.py intro, build_intro_reef.py); filmed playthrough-out/marg-r8/intro/intro_04-09",
+          "fix": "End her run on the humps (her move's last point at the reef's x, the bow on the rocks before the tilt), let the spray emitter stop as she goes under (its region or lifetime ends with her), and bring the dissolve to the wreck in about 3 s earlier (hold ~5.5 s); keep the 4 narrator lines on their marks (the opening stays 20-30 s).",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The night shot reads now, but the liner goes under about 200 px short of the new reef humps (she sinks in open water, then the rocks sit alone), and from 8 to 14 s the shot is empty sea with her white spray squares still floating where she was, over 'Thirty-one drowned'. A streamer's chat calls it a loading screen. Fix: End her run on the humps (her move's last point at the reef's x, the bow on the rocks before the tilt), let the spray emitter stop as she goes under (its region or lifetime ends with her), and bring the dissolve to the wreck in about 3 s earlier (hold ~5.5 s); keep the 4 narrator lines on their marks (the opening stays 20-30 s)."
+        },
+        {
+          "title": "A recorded main theme and a finale cue",
+          "summary": "The score is still the chiptune stand-in (music_reef 34 s loop, music_launch 17 s), and the sunset finale, the best scene on the platform, plays Anton's voice over the same launch loop as the morning.",
+          "where": "audio/music_reef.mp3, audio/music_launch.mp3 (setting.music, music_variants)",
+          "fix": "A recorded theme and finale cue (owner).",
+          "gain": 0.25,
+          "effort": "S",
+          "needs_owner": true,
+          "detail": "The score is still the chiptune stand-in (music_reef 34 s loop, music_launch 17 s), and the sunset finale, the best scene on the platform, plays Anton's voice over the same launch loop as the morning. Fix: A recorded theme and finale cue (owner).",
+          "prompt": "Main theme (plays on the reef and in the wreck): warm, curious, a little melancholy; cello and harp over soft marimba, brushed pulse, a distant tuba for the deep; 72 bpm; 90 s seamless loop, no fade. Finale cue (the sunset on Teo's launch, under Anton's phonograph voice): quiet piano and cello, rubato, sparse enough to sit under a spoken voice for 50 s, swelling when the voice stops and Sully takes off his cap; 80 s, ends on a held major chord, no loop.",
+          "attach": [],
+          "result": "Save them as adventures/wreck-of-the-marguerite/audio/music_reef.mp3 and audio/music_finale.mp3 and tell the agent: it masters them (advkit.audio, the music target), wires the finale cue to the sunset view in build_adventure.py and credits them in audio/CREDITS.md.",
+          "kind": "music"
+        },
+        {
+          "title": "Make the hawksbill and the octopus read",
+          "summary": "The hawksbill is the only tenant with a trade, and on the funnel it is filtered to dark olive and half behind the coral clump: at 100% it reads as weed (the descent's turtle, unfiltered on open blue, reads at once). The galley's octopus is a 23x19 red blob on the black range that reads as a crab.",
+          "where": "reef_turtle (funnel, sprite at 470,345, the view's sprite_filter), tenant_octopus (galley); crops playthrough-out/marg-r8/crop_turtle.png, crop_tenants2.png",
+          "fix": "Give reef_turtle its own lighter filter (or 'none' plus a soft shade) and move it a little left onto the clear top of the funnel, so the shell plates and flippers show against the hull; redraw the octopus's rest frame in code with two or three curled arms over the range's edge and a pale mantle, so it reads by silhouette.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The hawksbill is the only tenant with a trade, and on the funnel it is filtered to dark olive and half behind the coral clump: at 100% it reads as weed (the descent's turtle, unfiltered on open blue, reads at once). The galley's octopus is a 23x19 red blob on the black range that reads as a crab. Fix: Give reef_turtle its own lighter filter (or 'none' plus a soft shade) and move it a little left onto the clear top of the funnel, so the shell plates and flippers show against the hull; redraw the octopus's rest frame in code with two or three curled arms over the range's edge and a pale mantle, so it reads by silhouette."
+        },
+        {
+          "title": "Voice the 70 caption-only lines (round 7's tenants, turtle and stokehold)",
+          "summary": "Round 7 added the game's warmest new writing (eight tenants, the hawksbill, the stokehold and both keepsakes, Sully's badge line) and every word of it is a silent caption in a game where the other 962 lines are voiced. A player who clicks a crab hears nothing for the first time in an hour; it reads as unfinished, and a skeptic clips it.",
+          "where": "audio_facts.md 'Lines with no voice clip' (70 unique, 6,441 characters); voice.py --report 962 voiced, 79 not; stokehold 61/77, funnel 60/71",
+          "fix": "Record them in the cast voices (owner's credits).",
+          "gain": 0.2,
+          "effort": "S",
+          "needs_owner": true,
+          "detail": "Round 7 added the game's warmest new writing (eight tenants, the hawksbill, the stokehold and both keepsakes, Sully's badge line) and every word of it is a silent caption in a game where the other 962 lines are voiced. A player who clicks a crab hears nothing for the first time in an hour; it reads as unfinished, and a skeptic clips it. Fix: Record them in the cast voices (owner's credits).",
+          "prompt": "Owner ask (credits): approve about 2,900 ElevenLabs credits (Eleven v4, about 0.45 a character with a tag) for the 70 lines that are captions in an otherwise fully voiced game: 63 of them are round 7's new content (the eight tenants' Look/Hand/Talk/item answers and the hawksbill's, all in Ida's voice 'Emese'; the stokehold's 16 lines and both keepsakes' pickups in Ida's voice; Sully's cap-badge line at sunset in 'Steve'), plus Teo's Morse retry ('Géza') and three item combinations. Every line with its source is listed in playthrough-out/marg-r8/audio_facts.md under 'Lines with no voice clip' (6,441 characters). One take each, installed with tools/advkit/voice.py.",
+          "attach": [],
+          "result": "Say yes after the Dec 30 credit reset (or a top-up) and the agent records, installs and re-checks them (voice.py --report should read 1,041 of 1,041).",
+          "kind": "voice"
+        }
+      ]
+    },
+    {
+      "persona": "polish",
+      "score": 8.9,
+      "potential": 9.4,
+      "ready": false,
+      "verdict": "Round 7's 200% faults are gone: the lamp sits on her breastplate on every prone frame, the hose lies on the floor below decks and climbs the ladder with her, the open safe ends on its own outline. Left at 200%: the hawksbill filtered to olive mud behind the coral, the octopus a red blob, spray squares hanging over empty sea in the opening, the boiler room's grating left in the stokehold, and a stale code banner over the climax when started from a code.",
+      "improvements": [
+        {
+          "title": "Make the hawksbill and the octopus read",
+          "summary": "The hawksbill is the only tenant with a trade, and on the funnel it is filtered to dark olive and half behind the coral clump: at 100% it reads as weed (the descent's turtle, unfiltered on open blue, reads at once). The galley's octopus is a 23x19 red blob on the black range that reads as a crab.",
+          "where": "reef_turtle (funnel, sprite at 470,345, the view's sprite_filter), tenant_octopus (galley); crops playthrough-out/marg-r8/crop_turtle.png, crop_tenants2.png",
+          "fix": "Give reef_turtle its own lighter filter (or 'none' plus a soft shade) and move it a little left onto the clear top of the funnel, so the shell plates and flippers show against the hull; redraw the octopus's rest frame in code with two or three curled arms over the range's edge and a pale mantle, so it reads by silhouette.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The hawksbill is the only tenant with a trade, and on the funnel it is filtered to dark olive and half behind the coral clump: at 100% it reads as weed (the descent's turtle, unfiltered on open blue, reads at once). The galley's octopus is a 23x19 red blob on the black range that reads as a crab. Fix: Give reef_turtle its own lighter filter (or 'none' plus a soft shade) and move it a little left onto the clear top of the funnel, so the shell plates and flippers show against the hull; redraw the octopus's rest frame in code with two or three curled arms over the range's edge and a pale mantle, so it reads by silhouette."
+        },
+        {
+          "title": "The strike: hit the rocks, then dissolve sooner",
+          "summary": "The night shot reads now, but the liner goes under about 200 px short of the new reef humps (she sinks in open water, then the rocks sit alone), and from 8 to 14 s the shot is empty sea with her white spray squares still floating where she was, over 'Thirty-one drowned'. A streamer's chat calls it a loading screen.",
+          "where": "setting.intro_scenes scene 1 (build_adventure.py intro, build_intro_reef.py); filmed playthrough-out/marg-r8/intro/intro_04-09",
+          "fix": "End her run on the humps (her move's last point at the reef's x, the bow on the rocks before the tilt), let the spray emitter stop as she goes under (its region or lifetime ends with her), and bring the dissolve to the wreck in about 3 s earlier (hold ~5.5 s); keep the 4 narrator lines on their marks (the opening stays 20-30 s).",
+          "gain": 0.12,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The night shot reads now, but the liner goes under about 200 px short of the new reef humps (she sinks in open water, then the rocks sit alone), and from 8 to 14 s the shot is empty sea with her white spray squares still floating where she was, over 'Thirty-one drowned'. A streamer's chat calls it a loading screen. Fix: End her run on the humps (her move's last point at the reef's x, the bow on the rocks before the tilt), let the spray emitter stop as she goes under (its region or lifetime ends with her), and bring the dissolve to the wreck in about 3 s earlier (hold ~5.5 s); keep the 4 narrator lines on their marks (the opening stays 20-30 s)."
+        },
+        {
+          "title": "A code start shows earlier codes' banners mid-game",
+          "summary": "Started from the 'sealed' code, the 'Inside the Marguerite, through the porthole' reveal banner (PORTHOLE, 'Write it down') pops up over the stern climax, three seconds after the Morse is solved: the earlier milestone's reveal_when becomes true at the first rest and nothing marked it reached. Any player who types a code sees a stale banner at the worst moment.",
+          "where": "client engine startFromPassword / passwords.ts reached list; seen in playthrough-out/marg-r8/film/stern_003_3.1.png",
+          "fix": "When a game starts from a password, mark that password and every password whose reveal_when already holds in the start state as reached (no banner); a test in passwords.test.ts. Shared engine code: route to the engine owner.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Started from the 'sealed' code, the 'Inside the Marguerite, through the porthole' reveal banner (PORTHOLE, 'Write it down') pops up over the stern climax, three seconds after the Morse is solved: the earlier milestone's reveal_when becomes true at the first rest and nothing marked it reached. Any player who types a code sees a stale banner at the worst moment. Fix: When a game starts from a password, mark that password and every password whose reveal_when already holds in the start state as reached (no banner); a test in passwords.test.ts. Shared engine code: route to the engine owner."
+        },
+        {
+          "title": "Make the stokehold its own room, not a re-dressed boiler room",
+          "summary": "The new nineteenth screen keeps the boiler room's whole frame: the same oval porthole at left, the same wall lamp, the same boiler dome and, top right, the boiler room's grating and ladder going nowhere. Seen one after the other it reads as the boiler room with furnace doors pasted in, the reuse a skeptic looks for.",
+          "where": "backgrounds/stokehold (build_rooms.py); tour stops stokehold.png vs boiler.png",
+          "fix": "One masked Gemini edit of the stokehold (about $0.067, when spending resumes; agent's own budget): replace the grating and ladder with a coal chute and bunker doors, the porthole with riveted plating and a gauge board, keep the furnaces, shovels and speaking tube where their hotspots are; merge with advkit.edits and re-prove the floor.",
+          "gain": 0.08,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "The new nineteenth screen keeps the boiler room's whole frame: the same oval porthole at left, the same wall lamp, the same boiler dome and, top right, the boiler room's grating and ladder going nowhere. Seen one after the other it reads as the boiler room with furnace doors pasted in, the reuse a skeptic looks for. Fix: One masked Gemini edit of the stokehold (about $0.067, when spending resumes; agent's own budget): replace the grating and ladder with a coal chute and bunker doors, the porthole with riveted plating and a gauge board, keep the furnaces, shovels and speaking tube where their hotspots are; merge with advkit.edits and re-prove the floor."
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 8.9,
+      "potential": 9.4,
+      "ready": false,
+      "verdict": "Nineteen rooms from one generator, every floor proved, and round 7 turned its fixes into platform features (tether via and rest, voice marks with at_voice, the wearable-anchor and deed-before-words lints). The AI Agent lens holds it under 9: a sound still counts as a deed, so an idle hero in a told beat passes; a code start shows stale banners; the opening and climax still need hand-written film scripts; design.md says the game has no voices.",
+      "improvements": [
+        {
+          "title": "Tools: a told deed with only a sound still passes",
+          "summary": "pose_props counts a sound as the deed (round 7's change for the afternoon taps), so Ida 'tapping M-A-R-C-H-A-N-D' while she stands idle passed every check; deed-before-words only looks at shows and hides.",
+          "where": "tools/lint (pose-props / deed-before-words); MORSE_SEQ",
+          "fix": "Warn when a hero line in the first person names a hand deed (tap, swing, pry, wind, lift) and the beat or action has a sound but no pose or animation on the hero in view; accept by object in metadata.lint. A First-Try Checklist line.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "pose_props counts a sound as the deed (round 7's change for the afternoon taps), so Ida 'tapping M-A-R-C-H-A-N-D' while she stands idle passed every check; deed-before-words only looks at shows and hides. Fix: Warn when a hero line in the first person names a hand deed (tap, swing, pry, wind, lift) and the beat or action has a sound but no pose or animation on the hero in view; accept by object in metadata.lint. A First-Try Checklist line."
+        },
+        {
+          "title": "A code start shows earlier codes' banners mid-game",
+          "summary": "Started from the 'sealed' code, the 'Inside the Marguerite, through the porthole' reveal banner (PORTHOLE, 'Write it down') pops up over the stern climax, three seconds after the Morse is solved: the earlier milestone's reveal_when becomes true at the first rest and nothing marked it reached. Any player who types a code sees a stale banner at the worst moment.",
+          "where": "client engine startFromPassword / passwords.ts reached list; seen in playthrough-out/marg-r8/film/stern_003_3.1.png",
+          "fix": "When a game starts from a password, mark that password and every password whose reveal_when already holds in the start state as reached (no banner); a test in passwords.test.ts. Shared engine code: route to the engine owner.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Started from the 'sealed' code, the 'Inside the Marguerite, through the porthole' reveal banner (PORTHOLE, 'Write it down') pops up over the stern climax, three seconds after the Morse is solved: the earlier milestone's reveal_when becomes true at the first rest and nothing marked it reached. Any player who types a code sees a stale banner at the worst moment. Fix: When a game starts from a password, mark that password and every password whose reveal_when already holds in the start state as reached (no banner); a test in passwords.test.ts. Shared engine code: route to the engine owner."
+        },
+        {
+          "title": "Tools: one opening check and a beat film for every game",
+          "summary": "Only Follow the Water has an opening check (intro.cjs, hard-wired to its crash room), and the tour can't film a sequence, so every panel films the opening and the climax by hand (this round wrote throwaway scripts for both).",
+          "where": "adventures/follow-the-water/scripts/playthrough/intro.cjs; tools/playthrough/tour.cjs",
+          "fix": "Move intro.cjs to tools/playthrough/intro.cjs reading any adventure's intro_scenes (captions on time, each sound once, 20-30 s or the lint's max, the first room), and give tour.json a stop kind 'film' (every N s until rest, captions logged) for climaxes and finales.",
+          "gain": 0.05,
+          "effort": "M",
+          "needs_owner": false,
+          "detail": "Only Follow the Water has an opening check (intro.cjs, hard-wired to its crash room), and the tour can't film a sequence, so every panel films the opening and the climax by hand (this round wrote throwaway scripts for both). Fix: Move intro.cjs to tools/playthrough/intro.cjs reading any adventure's intro_scenes (captions on time, each sound once, 20-30 s or the lint's max, the first room), and give tour.json a stop kind 'film' (every N s until rest, captions logged) for climaxes and finales."
+        },
+        {
+          "title": "Docs drift: design.md and CLAUDE.md say old facts",
+          "summary": "design.md still says 'Voice: none yet (the ElevenLabs balance is about 75 credits)' and 'a ~10 s animated intro' (the game is 92% voiced, the opening 28 s); CLAUDE.md's table gives seven deaths where design.md and the tour have nine (the moray and the scorpionfish). An agent reading them cold plans the wrong work.",
+          "where": "adventures/wreck-of-the-marguerite/design.md (Voice, brief); CLAUDE.md Adventures table",
+          "fix": "Update design.md's Voice section (cast, 962 of 1,041 voiced, what waits) and the opening line, and the deaths count in CLAUDE.md and README if it is there.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "design.md still says 'Voice: none yet (the ElevenLabs balance is about 75 credits)' and 'a ~10 s animated intro' (the game is 92% voiced, the opening 28 s); CLAUDE.md's table gives seven deaths where design.md and the tour have nine (the moray and the scorpionfish). An agent reading them cold plans the wrong work. Fix: Update design.md's Voice section (cast, 962 of 1,041 voiced, what waits) and the opening line, and the deaths count in CLAUDE.md and README if it is there."
+        }
+      ]
     }
-   ]
-  },
-  {
-   "persona": "veteran",
-   "score": 9.1,
-   "potential": 9.4,
-   "ready": true,
-   "verdict": "Fair from first to last: two documents give the safe's number, every death warns first, and the Morse card now shows beside the tapping with Teo counting only after three misses. Nothing on the route needs a guess. The rest is polish.",
-   "improvements": [
+  ],
+  "next": [
+    "Ida taps M-A-R-C-H-A-N-D on screen (her hammer pose on the tap_name beat) and faces Sully through the climax",
+    "The opening's strike: sink on the reef humps, stop the spray with her, dissolve to the wreck about 3 s sooner",
+    "Make the hawksbill and the octopus read (the turtle's own filter, off the coral; the octopus's arms in code), then give two or three tenants a job"
+  ],
+  "owner_asks": [
     {
-     "title": "Stage the stern climax beat by beat, not all at once",
-     "summary": "At the moment of the climax the state jumps ahead of the words: the instant the Morse is solved the charge vanishes and Sully is already standing, pointing up the line, while Ida is still saying 'Sully's hand freezes on the charge. He turns his helmet toward the sound.' His W-H-O on the plates, the long pause and 'lifts the charge off her plates like something asleep' are told over a man who has already done it.",
-     "where": "puzzle_widgets morse and morse_card on_solve (and stern_hull use_item morse_card after three tries) in scripts/build_adventure.py: hide_object charge, hide_object sully_charge and show_object sully_point run before the sequence's first beat; play shot 102.png shows Sully pointing under the 'freezes' line",
-     "fix": "Move the swap into the beats: beat 1 (STOP) keeps sully_charge and turns his helmet (a one-frame 'sully_turn' sprite cut from his kneel sheet, or flip); beat 2 plays a short tap on the plates (sully_charge with a hammer frame, tap_who.mp3 on it); beat 4 hides charge and sully_charge and shows sully_point only after 'A long time, nothing' (a move_object of the charge crate up out of frame along the Corbetts' line sells 'lifts it off her plates'). Same order in all three on_solve copies; one helper in the generator so they can't drift.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "At the moment of the climax the state jumps ahead of the words: the instant the Morse is solved the charge vanishes and Sully is already standing, pointing up the line, while Ida is still saying 'Sully's hand freezes on the charge. He turns his helmet toward the sound.' His W-H-O on the plates, the long pause and 'lifts the charge off her plates like something asleep' are told over a man who has already done it. Fix: Move the swap into the beats: beat 1 (STOP) keeps sully_charge and turns his helmet (a one-frame 'sully_turn' sprite cut from his kneel sheet, or flip); beat 2 plays a short tap on the plates (sully_charge with a hammer frame, tap_who.mp3 on it); beat 4 hides charge and sully_charge and shows sully_point only after 'A long time, nothing' (a move_object of the charge crate up out of frame along the Corbetts' line sells 'lifts it off her plates'). Same order in all three on_solve copies; one helper in the generator so they can't drift."
+      "title": "A recorded main theme and a finale cue",
+      "kind": "music",
+      "pictures": [],
+      "prompt": "Main theme (plays on the reef and in the wreck): warm, curious, a little melancholy; cello and harp over soft marimba, brushed pulse, a distant tuba for the deep; 72 bpm; 90 s seamless loop, no fade. Finale cue (the sunset on Teo's launch, under Anton's phonograph voice): quiet piano and cello, rubato, sparse enough to sit under a spoken voice for 50 s, swelling when the voice stops and Sully takes off his cap; 80 s, ends on a held major chord, no loop.",
+      "result": "Save them as adventures/wreck-of-the-marguerite/audio/music_reef.mp3 and audio/music_finale.mp3 and tell the agent: it masters them (advkit.audio, the music target), wires the finale cue to the sunset view in build_adventure.py and credits them in audio/CREDITS.md."
     },
     {
-     "title": "Voice the five lines still silent (owner: about 140 credits)",
-     "summary": "Five lines have no take: Teo's 'Ida. Hold the card up again and I'll count every one with you.', Ida's 'Garbled. Sully keeps working. Again, on Teo's count.' (both on a failed Morse try, so many players hear them at the climax), and three item-combination answers (the Morse card on the hammer, the oilskin on the sealed cylinder, the photograph on Pomme). In a fully voiced game a silent line at the climax stands out.",
-     "where": "puzzle_widgets morse_card on_fail; combinations morse_card+hammer, oilskin+sealed_cylinder, photograph+pomme (audio facts: 'Lines with no voice clip')",
-     "fix": "Owner: approve about 140 ElevenLabs credits (75 are left). The agent records the five takes in the cast voices (Teo Géza, Ida Emese), one take each, and installs them with tools/advkit/voice.py.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": true,
-     "detail": "Five lines have no take: Teo's 'Ida. Hold the card up again and I'll count every one with you.', Ida's 'Garbled. Sully keeps working. Again, on Teo's count.' (both on a failed Morse try, so many players hear them at the climax), and three item-combination answers (the Morse card on the hammer, the oilskin on the sealed cylinder, the photograph on Pomme). In a fully voiced game a silent line at the climax stands out. Fix: Owner: approve about 140 ElevenLabs credits (75 are left). The agent records the five takes in the cast voices (Teo Géza, Ida Emese), one take each, and installs them with tools/advkit/voice.py.",
-     "prompt": "Owner ask (credits): approve about 140 ElevenLabs credits for five lines: two Morse retries (Teo, Ida) and three item-combination answers (Ida), recorded in the cast voices with one take each.",
-     "result": "Say yes (after the credit reset or a top-up) and the agent records and installs them."
-    },
-    {
-     "title": "Reach the tour's afloat stops through the route, not by setting flags",
-     "summary": "Fourteen tour stops set `afloat` with a set_flag and never swap the sprite set, so they show Ida standing upright on the floor with the button reading 'Boots on' (ballroom, cabin 14, dining, galley, music, purser, wireless, bridge, the stair hall's deck plan, promenade-net-cut); boiler-tin shows her back on the floor after the pry; pose-stern-hammer shows the widget, not a pose. The panel reads states no player can see, which hid nothing this round but will hide something next round.",
-     "where": "scripts/playthrough/tour.json (stops built by setting flags); the CLAUDE.md gotcha 'Tour stops are reached through the route's steps'",
-     "fix": "Build each stop from the route's own steps up to that point (tour.cjs `route_until`, or the test-starts snapshots, which carry characterOverride), or add `set_character float` wherever a stop sets afloat; rename pose-stern-hammer or give it the hammer pose; give each afloat stop an `expect.sprite_set: float` so a drift fails the tour.",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Fourteen tour stops set `afloat` with a set_flag and never swap the sprite set, so they show Ida standing upright on the floor with the button reading 'Boots on' (ballroom, cabin 14, dining, galley, music, purser, wireless, bridge, the stair hall's deck plan, promenade-net-cut); boiler-tin shows her back on the floor after the pry; pose-stern-hammer shows the widget, not a pose. The panel reads states no player can see, which hid nothing this round but will hide something next round. Fix: Build each stop from the route's own steps up to that point (tour.cjs `route_until`, or the test-starts snapshots, which carry characterOverride), or add `set_character float` wherever a stop sets afloat; rename pose-stern-hammer or give it the hammer pose; give each afloat stop an `expect.sprite_set: float` so a drift fails the tour."
+      "title": "Approve about 2,900 ElevenLabs credits for the 70 caption-only lines",
+      "kind": "voice",
+      "pictures": [],
+      "prompt": "Owner ask (credits): approve about 2,900 ElevenLabs credits (Eleven v4, about 0.45 a character with a tag) for the 70 lines that are captions in an otherwise fully voiced game: 63 of them are round 7's new content (the eight tenants' Look/Hand/Talk/item answers and the hawksbill's, all in Ida's voice 'Emese'; the stokehold's 16 lines and both keepsakes' pickups in Ida's voice; Sully's cap-badge line at sunset in 'Steve'), plus Teo's Morse retry ('Géza') and three item combinations. Every line with its source is listed in playthrough-out/marg-r8/audio_facts.md under 'Lines with no voice clip' (6,441 characters). One take each, installed with tools/advkit/voice.py.",
+      "result": "Say yes after the Dec 30 credit reset (or a top-up) and the agent records, installs and re-checks them (voice.py --report should read 1,041 of 1,041)."
     }
-   ]
-  },
-  {
-   "persona": "casual",
-   "score": 9.0,
-   "potential": 9.3,
-   "ready": true,
-   "verdict": "The opening gets out of the way at 28 seconds, Teo tells me the bag and the boots the moment I land, and I always know whose voice to ask. My only grumble is the walking back and forth with the boots on and off to reach the basket.",
-   "improvements": [
-    {
-     "title": "Voice the five lines still silent (owner: about 140 credits)",
-     "summary": "Five lines have no take: Teo's 'Ida. Hold the card up again and I'll count every one with you.', Ida's 'Garbled. Sully keeps working. Again, on Teo's count.' (both on a failed Morse try, so many players hear them at the climax), and three item-combination answers (the Morse card on the hammer, the oilskin on the sealed cylinder, the photograph on Pomme). In a fully voiced game a silent line at the climax stands out.",
-     "where": "puzzle_widgets morse_card on_fail; combinations morse_card+hammer, oilskin+sealed_cylinder, photograph+pomme (audio facts: 'Lines with no voice clip')",
-     "fix": "Owner: approve about 140 ElevenLabs credits (75 are left). The agent records the five takes in the cast voices (Teo Géza, Ida Emese), one take each, and installs them with tools/advkit/voice.py.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": true,
-     "detail": "Five lines have no take: Teo's 'Ida. Hold the card up again and I'll count every one with you.', Ida's 'Garbled. Sully keeps working. Again, on Teo's count.' (both on a failed Morse try, so many players hear them at the climax), and three item-combination answers (the Morse card on the hammer, the oilskin on the sealed cylinder, the photograph on Pomme). In a fully voiced game a silent line at the climax stands out. Fix: Owner: approve about 140 ElevenLabs credits (75 are left). The agent records the five takes in the cast voices (Teo Géza, Ida Emese), one take each, and installs them with tools/advkit/voice.py.",
-     "prompt": "Owner ask (credits): approve about 140 ElevenLabs credits for five lines: two Morse retries (Teo, Ida) and three item-combination answers (Ida), recorded in the cast voices with one take each.",
-     "result": "Say yes (after the credit reset or a top-up) and the agent records and installs them."
-    },
-    {
-     "title": "Fewer boots trips on the basket runs",
-     "summary": "The route goes back out through the porthole to the bow four times (clamp, Pomme, lamp, and out at dusk), each trip two boots toggles and two rooms each way; it is the one stretch a casual player calls a chore.",
-     "where": "promenade/staircase porthole exits; the bow's basket line (route steps 025-032, 046-053, 096-100)",
-     "fix": "Let the porthole take her through in either mode (a boots toggle played as part of the exit, as the boiler ladder already does: `boiler_boots`), so a click on the porthole from the stair hall or the promenade does the toggle and the swim in one action.",
-     "gain": 0.15,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The route goes back out through the porthole to the bow four times (clamp, Pomme, lamp, and out at dusk), each trip two boots toggles and two rooms each way; it is the one stretch a casual player calls a chore. Fix: Let the porthole take her through in either mode (a boots toggle played as part of the exit, as the boiler ladder already does: `boiler_boots`), so a click on the porthole from the stair hall or the promenade does the toggle and the swim in one action."
-    },
-    {
-     "title": "Show the strike in the opening, and make the night read as night",
-     "summary": "The liner sails a dusk-lit sea (pink clouds, a lit horizon) while the narrator says 'at night', then simply sparkles out with a thud; from about 8 to 13 s the shot is empty sea with a few sparkles before the dissolve. The disaster the whole game turns on is never seen.",
-     "where": "setting.intro_scenes scene 1 (intro_night): the ship sprite, its path and the crash cue; intro frames intro_04-06",
-     "fix": "Grade scene 1 to night (sprite_filter or a darker lighting variant), add a breaker line or a dark reef silhouette where she strikes, tilt the ship and sink it along a path over 3 s (move_object with a rotation frame, or two drawn frames), and cut the dissolve to the wreck 2 s earlier.",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The liner sails a dusk-lit sea (pink clouds, a lit horizon) while the narrator says 'at night', then simply sparkles out with a thud; from about 8 to 13 s the shot is empty sea with a few sparkles before the dissolve. The disaster the whole game turns on is never seen. Fix: Grade scene 1 to night (sprite_filter or a darker lighting variant), add a breaker line or a dark reef silhouette where she strikes, tilt the ship and sink it along a path over 3 s (move_object with a rotation frame, or two drawn frames), and cut the dissolve to the wreck 2 s earlier."
-    }
-   ]
-  },
-  {
-   "persona": "builder",
-   "score": 8.9,
-   "potential": 9.3,
-   "ready": true,
-   "verdict": "Eighteen rooms from one generator, every floor proved, every line voiced from a declared cast, a rhythm widget with its own reference card. What lets a builder down is the review material itself: a tour that sets flags a player can't have, an audio report that calls 33 recorded catch-alls unused, and a stale SHARED_EDITS.md in the folder.",
-   "improvements": [
-    {
-     "title": "Reach the tour's afloat stops through the route, not by setting flags",
-     "summary": "Fourteen tour stops set `afloat` with a set_flag and never swap the sprite set, so they show Ida standing upright on the floor with the button reading 'Boots on' (ballroom, cabin 14, dining, galley, music, purser, wireless, bridge, the stair hall's deck plan, promenade-net-cut); boiler-tin shows her back on the floor after the pry; pose-stern-hammer shows the widget, not a pose. The panel reads states no player can see, which hid nothing this round but will hide something next round.",
-     "where": "scripts/playthrough/tour.json (stops built by setting flags); the CLAUDE.md gotcha 'Tour stops are reached through the route's steps'",
-     "fix": "Build each stop from the route's own steps up to that point (tour.cjs `route_until`, or the test-starts snapshots, which carry characterOverride), or add `set_character float` wherever a stop sets afloat; rename pose-stern-hammer or give it the hammer pose; give each afloat stop an `expect.sprite_set: float` so a drift fails the tour.",
-     "gain": 0.15,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Fourteen tour stops set `afloat` with a set_flag and never swap the sprite set, so they show Ida standing upright on the floor with the button reading 'Boots on' (ballroom, cabin 14, dining, galley, music, purser, wireless, bridge, the stair hall's deck plan, promenade-net-cut); boiler-tin shows her back on the floor after the pry; pose-stern-hammer shows the widget, not a pose. The panel reads states no player can see, which hid nothing this round but will hide something next round. Fix: Build each stop from the route's own steps up to that point (tour.cjs `route_until`, or the test-starts snapshots, which carry characterOverride), or add `set_character float` wherever a stop sets afloat; rename pose-stern-hammer or give it the hammer pose; give each afloat stop an `expect.sprite_set: float` so a drift fails the tour."
-    },
-    {
-     "title": "audio_facts.py reads {text, voice} fallbacks; clear the stale files",
-     "summary": "The audio facts list the 33 recorded catch-alls as 'voice clips on disk not used by any line' and say the fallbacks are unvoiced, while voice.py --report counts them: the two tools disagree. The folder still ships SHARED_EDITS.md, which says the game has no voices and 33 pictures, and there is no audio/CREDITS.md for the recorded voices.",
-     "where": "tools/playthrough/audio_facts.py (fallback reading); adventures/wreck-of-the-marguerite/SHARED_EDITS.md; audio/CREDITS.md",
-     "fix": "Teach audio_facts.py the {text, voice} fallback shape (setting, view, object and item fallbacks) with a test; delete SHARED_EDITS.md (its rows landed long ago); write audio/CREDITS.md (the cast voices and David from ElevenLabs, music and effects by tools/chiptune.py and tools/sfx.py, the death sting).",
-     "gain": 0.15,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The audio facts list the 33 recorded catch-alls as 'voice clips on disk not used by any line' and say the fallbacks are unvoiced, while voice.py --report counts them: the two tools disagree. The folder still ships SHARED_EDITS.md, which says the game has no voices and 33 pictures, and there is no audio/CREDITS.md for the recorded voices. Fix: Teach audio_facts.py the {text, voice} fallback shape (setting, view, object and item fallbacks) with a test; delete SHARED_EDITS.md (its rows landed long ago); write audio/CREDITS.md (the cast voices and David from ElevenLabs, music and effects by tools/chiptune.py and tools/sfx.py, the death sting)."
-    },
-    {
-     "title": "A lint for deeds that run before the words that describe them",
-     "summary": "The validator's deed-before-pose check only looks beside play_pose and traverse; the climax's show/hide sat beside a `sequence` whose first line says the thing hasn't happened yet, and nothing caught it. The same class (a state change shown under a line that describes the moment before it) is a top panel find on several games.",
-     "where": "tools/lint/ (new rule next to deed-before-pose), .claude/skills/adventure-builder/SKILL.md First-Try Checklist",
-     "fix": "Warn when an effect list shows or hides an object (or sets a picture-read flag) and also starts a sequence whose later beat's line names that object or person, unless the deed is inside that beat; add the line to the First-Try Checklist: 'what a beat describes happens in that beat'.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The validator's deed-before-pose check only looks beside play_pose and traverse; the climax's show/hide sat beside a `sequence` whose first line says the thing hasn't happened yet, and nothing caught it. The same class (a state change shown under a line that describes the moment before it) is a top panel find on several games. Fix: Warn when an effect list shows or hides an object (or sets a picture-read flag) and also starts a sequence whose later beat's line names that object or person, unless the deed is inside that beat; add the line to the First-Try Checklist: 'what a beat describes happens in that beat'."
-    }
-   ]
-  },
-  {
-   "persona": "art_sound",
-   "score": 8.6,
-   "potential": 9.3,
-   "ready": false,
-   "verdict": "One look across eighteen rooms and a level cast (-16.1 to -17.4 LUFS heard, nothing off the table). Holding it back: the chiptune score, the lamp drawn over her face on every swim, the hose flying through the deep rooms, and the Corbetts' launch sitting on the sea with a dotted fringe at its waterline.",
-   "improvements": [
-    {
-     "title": "A recorded theme and a finale cue (owner)",
-     "summary": "All four music tracks (reef, deep, dusk, launch) and the win jingle are tools/chiptune.py stand-ins; the finale plays Anton's cylinder over a room bed. With every line recorded, the chiptune score is the last placeholder a listener hears, and the first thing a skeptic names.",
-     "where": "audio/music_reef.mp3, music_deep.mp3, music_dusk.mp3, music_launch.mp3, win.mp3 (scripts/make_audio.py)",
-     "fix": "Owner: record or commission a main theme (also the reef loop) and a 60-90 s finale cue under the cylinder and the win card; the agent masters and installs them file by file.",
-     "gain": 0.3,
-     "effort": "L",
-     "needs_owner": true,
-     "detail": "Owner ask (music). (1) Main theme / reef loop: warm, curious, a little melancholy; 1920s Caribbean salvage diving; solo cello and harp over soft marimba and a slow brushed pulse, distant tuba for the wreck's weight; 72 bpm; 90 s seamless loop; plays on the reef and the decks. (2) Finale, the cylinder: very quiet piano and cello, rubato, no percussion, near-silent under the phonograph voice, swelling when it stops; 80 s, not a loop, ends on a held major chord for the win card. Save as audio/music_reef.mp3 and audio/music_finale.mp3; the agent masters them (advkit.audio) and wires the finale cue to the sunset view.",
-     "prompt": "Main theme: warm, curious, melancholy; cello and harp over soft marimba, brushed pulse, distant tuba; 72 bpm; 90 s seamless loop. Finale: quiet piano and cello, rubato, under a phonograph voice, swelling when it stops; 80 s, ends on a held major chord.",
-     "prompt_label": "Prompt (music)",
-     "result": "Save as audio/music_reef.mp3 and audio/music_finale.mp3 in adventures/wreck-of-the-marguerite/ and tell the agent: it masters them and wires the finale cue to the sunset view."
-    },
-    {
-     "title": "The lamp sits on her faceplate whenever she swims",
-     "summary": "On every prone float and swim frame the electric lamp's glow is drawn over the helmet's window: a bright yellow-white block where her face should be (stair hall, wireless room, every interior swim after the lamp arrives). The chest anchor was measured for the old upright float sheet and never re-measured for the new prone row.",
-     "where": "sprites/ida_float.png and its sidecar anchors (the 'chest' points of the float and swim sets), the lamp wearable; play shots 055.png and 096.png at 200%",
-     "fix": "Re-measure the chest anchor on each prone frame (the breastplate is under the helmet, toward the ground, on the side-on body) in build_sprites.py, or hide the wearable on prone sets (`wearable.hide_on`/per-set anchor null) and keep only its glow light; check both facings at 200%.",
-     "gain": 0.15,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "On every prone float and swim frame the electric lamp's glow is drawn over the helmet's window: a bright yellow-white block where her face should be (stair hall, wireless room, every interior swim after the lamp arrives). The chest anchor was measured for the old upright float sheet and never re-measured for the new prone row. Fix: Re-measure the chest anchor on each prone frame (the breastplate is under the helmet, toward the ground, on the side-on body) in build_sprites.py, or hide the wearable on prone sets (`wearable.hide_on`/per-set anchor null) and keep only its glow light; check both facings at 200%."
-    },
-    {
-     "title": "The hose still flies through the air in the deep rooms",
-     "summary": "Round 6 laid the hose on the floor in nine rooms, but in the hold it runs at chest height straight through the crate and the car's wheel to her back, in the engine room a straight diagonal crosses the grating and goes through the open store cage, and in the boiler room it cuts across the whole room from the porthole to the ledge.",
-     "where": "views hold, engine, boiler: HOSE_FROM and sag in scripts/build_adventure.py; tour pose-hold-kneel.png, pose-engine-store.png, pose-boiler-pry.png",
-     "fix": "Give the three deep rooms the same treatment: start the hose low on the edge she came in by (the ladder foot in the hold, the doorway sill in the engine room, the hatch rim in the boiler room), sag it to the floor, and add a waypoint so it runs round the crate and the cage door; in the boiler room let it rise up the ladder rather than across open water.",
-     "gain": 0.15,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Round 6 laid the hose on the floor in nine rooms, but in the hold it runs at chest height straight through the crate and the car's wheel to her back, in the engine room a straight diagonal crosses the grating and goes through the open store cage, and in the boiler room it cuts across the whole room from the porthole to the ledge. Fix: Give the three deep rooms the same treatment: start the hose low on the edge she came in by (the ladder foot in the hold, the doorway sill in the engine room, the hatch rim in the boiler room), sag it to the floor, and add a waypoint so it runs round the crate and the cage door; in the boiler room let it rise up the ladder rather than across open water."
-    },
-    {
-     "title": "Teo at the Edison and the cylinder turning in the finale",
-     "summary": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge.",
-     "where": "view sunset: teo_sunset (his pump sheet reused), the phonograph in the painting, corbett launch move_object; finale frames f_012-f_034 (beats 2-10)",
-     "fix": "Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water.",
-     "gain": 0.1,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge. Fix: Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water."
-    }
-   ]
-  },
-  {
-   "persona": "agent",
-   "score": 8.7,
-   "potential": 9.1,
-   "ready": false,
-   "verdict": "A builder agent could reproduce this from the guide, and round 6 closed both tools that lied (the intro timing, the voice count). This round's misses are the tools' blind spots: a deed shown before its line, a wearable anchor left from an old sheet, a tour built by setting flags, and an audio report that can't read voiced fallbacks.",
-   "improvements": [
-    {
-     "title": "A lint for deeds that run before the words that describe them",
-     "summary": "The validator's deed-before-pose check only looks beside play_pose and traverse; the climax's show/hide sat beside a `sequence` whose first line says the thing hasn't happened yet, and nothing caught it. The same class (a state change shown under a line that describes the moment before it) is a top panel find on several games.",
-     "where": "tools/lint/ (new rule next to deed-before-pose), .claude/skills/adventure-builder/SKILL.md First-Try Checklist",
-     "fix": "Warn when an effect list shows or hides an object (or sets a picture-read flag) and also starts a sequence whose later beat's line names that object or person, unless the deed is inside that beat; add the line to the First-Try Checklist: 'what a beat describes happens in that beat'.",
-     "gain": 0.15,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The validator's deed-before-pose check only looks beside play_pose and traverse; the climax's show/hide sat beside a `sequence` whose first line says the thing hasn't happened yet, and nothing caught it. The same class (a state change shown under a line that describes the moment before it) is a top panel find on several games. Fix: Warn when an effect list shows or hides an object (or sets a picture-read flag) and also starts a sequence whose later beat's line names that object or person, unless the deed is inside that beat; add the line to the First-Try Checklist: 'what a beat describes happens in that beat'."
-    },
-    {
-     "title": "Check wearable anchors whenever a sprite sheet is redrawn",
-     "summary": "Swapping the float sheet for the prone row kept the old chest anchors, so the lamp landed on her face; nothing in the toolchain compares a wearable's anchor against the opaque body on each frame.",
-     "where": "tools/lint (sprite sidecars), tools/advkit/anchors.py",
-     "fix": "Validator warning: a wearable anchor that falls outside the frame's opaque pixels, or on the head band of a set marked prone/side; advkit.anchors re-measures named points when a sheet's checksum changes and refuses a stale sidecar.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Swapping the float sheet for the prone row kept the old chest anchors, so the lamp landed on her face; nothing in the toolchain compares a wearable's anchor against the opaque body on each frame. Fix: Validator warning: a wearable anchor that falls outside the frame's opaque pixels, or on the head band of a set marked prone/side; advkit.anchors re-measures named points when a sheet's checksum changes and refuses a stale sidecar."
-    },
-    {
-     "title": "Reach the tour's afloat stops through the route, not by setting flags",
-     "summary": "Fourteen tour stops set `afloat` with a set_flag and never swap the sprite set, so they show Ida standing upright on the floor with the button reading 'Boots on' (ballroom, cabin 14, dining, galley, music, purser, wireless, bridge, the stair hall's deck plan, promenade-net-cut); boiler-tin shows her back on the floor after the pry; pose-stern-hammer shows the widget, not a pose. The panel reads states no player can see, which hid nothing this round but will hide something next round.",
-     "where": "scripts/playthrough/tour.json (stops built by setting flags); the CLAUDE.md gotcha 'Tour stops are reached through the route's steps'",
-     "fix": "Build each stop from the route's own steps up to that point (tour.cjs `route_until`, or the test-starts snapshots, which carry characterOverride), or add `set_character float` wherever a stop sets afloat; rename pose-stern-hammer or give it the hammer pose; give each afloat stop an `expect.sprite_set: float` so a drift fails the tour.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Fourteen tour stops set `afloat` with a set_flag and never swap the sprite set, so they show Ida standing upright on the floor with the button reading 'Boots on' (ballroom, cabin 14, dining, galley, music, purser, wireless, bridge, the stair hall's deck plan, promenade-net-cut); boiler-tin shows her back on the floor after the pry; pose-stern-hammer shows the widget, not a pose. The panel reads states no player can see, which hid nothing this round but will hide something next round. Fix: Build each stop from the route's own steps up to that point (tour.cjs `route_until`, or the test-starts snapshots, which carry characterOverride), or add `set_character float` wherever a stop sets afloat; rename pose-stern-hammer or give it the hammer pose; give each afloat stop an `expect.sprite_set: float` so a drift fails the tour."
-    },
-    {
-     "title": "audio_facts.py reads {text, voice} fallbacks; clear the stale files",
-     "summary": "The audio facts list the 33 recorded catch-alls as 'voice clips on disk not used by any line' and say the fallbacks are unvoiced, while voice.py --report counts them: the two tools disagree. The folder still ships SHARED_EDITS.md, which says the game has no voices and 33 pictures, and there is no audio/CREDITS.md for the recorded voices.",
-     "where": "tools/playthrough/audio_facts.py (fallback reading); adventures/wreck-of-the-marguerite/SHARED_EDITS.md; audio/CREDITS.md",
-     "fix": "Teach audio_facts.py the {text, voice} fallback shape (setting, view, object and item fallbacks) with a test; delete SHARED_EDITS.md (its rows landed long ago); write audio/CREDITS.md (the cast voices and David from ElevenLabs, music and effects by tools/chiptune.py and tools/sfx.py, the death sting).",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The audio facts list the 33 recorded catch-alls as 'voice clips on disk not used by any line' and say the fallbacks are unvoiced, while voice.py --report counts them: the two tools disagree. The folder still ships SHARED_EDITS.md, which says the game has no voices and 33 pictures, and there is no audio/CREDITS.md for the recorded voices. Fix: Teach audio_facts.py the {text, voice} fallback shape (setting, view, object and item fallbacks) with a test; delete SHARED_EDITS.md (its rows landed long ago); write audio/CREDITS.md (the cast voices and David from ElevenLabs, music and effects by tools/chiptune.py and tools/sfx.py, the death sting)."
-    }
-   ]
-  },
-  {
-   "persona": "skeptic",
-   "score": 8.5,
-   "potential": 9.1,
-   "ready": false,
-   "verdict": "The voices and the Sully thread still read as authored, and the finale finally has people in it. What I'd screenshot now: Teo cranking thin air while the line says he winds the phonograph, Sully already pointing while she tells us he froze, the same two fish in every room, and the chiptune.",
-   "improvements": [
-    {
-     "title": "A recorded theme and a finale cue (owner)",
-     "summary": "All four music tracks (reef, deep, dusk, launch) and the win jingle are tools/chiptune.py stand-ins; the finale plays Anton's cylinder over a room bed. With every line recorded, the chiptune score is the last placeholder a listener hears, and the first thing a skeptic names.",
-     "where": "audio/music_reef.mp3, music_deep.mp3, music_dusk.mp3, music_launch.mp3, win.mp3 (scripts/make_audio.py)",
-     "fix": "Owner: record or commission a main theme (also the reef loop) and a 60-90 s finale cue under the cylinder and the win card; the agent masters and installs them file by file.",
-     "gain": 0.2,
-     "effort": "L",
-     "needs_owner": true,
-     "detail": "Owner ask (music). (1) Main theme / reef loop: warm, curious, a little melancholy; 1920s Caribbean salvage diving; solo cello and harp over soft marimba and a slow brushed pulse, distant tuba for the wreck's weight; 72 bpm; 90 s seamless loop; plays on the reef and the decks. (2) Finale, the cylinder: very quiet piano and cello, rubato, no percussion, near-silent under the phonograph voice, swelling when it stops; 80 s, not a loop, ends on a held major chord for the win card. Save as audio/music_reef.mp3 and audio/music_finale.mp3; the agent masters them (advkit.audio) and wires the finale cue to the sunset view.",
-     "prompt": "Main theme: warm, curious, melancholy; cello and harp over soft marimba, brushed pulse, distant tuba; 72 bpm; 90 s seamless loop. Finale: quiet piano and cello, rubato, under a phonograph voice, swelling when it stops; 80 s, ends on a held major chord.",
-     "prompt_label": "Prompt (music)",
-     "result": "Save as audio/music_reef.mp3 and audio/music_finale.mp3 in adventures/wreck-of-the-marguerite/ and tell the agent: it masters them and wires the finale cue to the sunset view."
-    },
-    {
-     "title": "Teo at the Edison and the cylinder turning in the finale",
-     "summary": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge.",
-     "where": "view sunset: teo_sunset (his pump sheet reused), the phonograph in the painting, corbett launch move_object; finale frames f_012-f_034 (beats 2-10)",
-     "fix": "Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water.",
-     "gain": 0.15,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge. Fix: Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water."
-    },
-    {
-     "title": "Stage the stern climax beat by beat, not all at once",
-     "summary": "At the moment of the climax the state jumps ahead of the words: the instant the Morse is solved the charge vanishes and Sully is already standing, pointing up the line, while Ida is still saying 'Sully's hand freezes on the charge. He turns his helmet toward the sound.' His W-H-O on the plates, the long pause and 'lifts the charge off her plates like something asleep' are told over a man who has already done it.",
-     "where": "puzzle_widgets morse and morse_card on_solve (and stern_hull use_item morse_card after three tries) in scripts/build_adventure.py: hide_object charge, hide_object sully_charge and show_object sully_point run before the sequence's first beat; play shot 102.png shows Sully pointing under the 'freezes' line",
-     "fix": "Move the swap into the beats: beat 1 (STOP) keeps sully_charge and turns his helmet (a one-frame 'sully_turn' sprite cut from his kneel sheet, or flip); beat 2 plays a short tap on the plates (sully_charge with a hammer frame, tap_who.mp3 on it); beat 4 hides charge and sully_charge and shows sully_point only after 'A long time, nothing' (a move_object of the charge crate up out of frame along the Corbetts' line sells 'lifts it off her plates'). Same order in all three on_solve copies; one helper in the generator so they can't drift.",
-     "gain": 0.15,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "At the moment of the climax the state jumps ahead of the words: the instant the Morse is solved the charge vanishes and Sully is already standing, pointing up the line, while Ida is still saying 'Sully's hand freezes on the charge. He turns his helmet toward the sound.' His W-H-O on the plates, the long pause and 'lifts the charge off her plates like something asleep' are told over a man who has already done it. Fix: Move the swap into the beats: beat 1 (STOP) keeps sully_charge and turns his helmet (a one-frame 'sully_turn' sprite cut from his kneel sheet, or flip); beat 2 plays a short tap on the plates (sully_charge with a hammer frame, tap_who.mp3 on it); beat 4 hides charge and sully_charge and shows sully_point only after 'A long time, nothing' (a move_object of the charge crate up out of frame along the Corbetts' line sells 'lifts it off her plates'). Same order in all three on_solve copies; one helper in the generator so they can't drift."
-    },
-    {
-     "title": "Give each interior its own creature, and let creatures answer",
-     "summary": "Every interior room's life is the same pair of generic fish sprites (cabin14_fish_0/1, dining_fish_1, galley_fish_1...), and every creature in the game (fish, turtles, the ray, jellies, barracuda) is pass-through and answers nothing. A wreck is the best home on the reef; the rooms should each have a tenant worth a Look.",
-     "where": "the *_fish_* and other creature objects in all eighteen views (scripts/build_adventure.py, the idle-life section)",
-     "fix": "One tenant per interior, chosen for the room: a hermit crab in a teacup (dining), an octopus among the copper pans (galley), a cuttlefish over the piano keys (music), a lobster in the pigeonholes (purser), a crab on the wheel (bridge), eels in the engine's cylinders, a pufferfish at the boiler room's surface. Each answers a Look (one line), a Hand (a small reaction: it hides, inks, snaps) and the hammer or knife. Make their reactions sounds and sprite frames first; lines need takes (owner credits). Cost: one Gemini sheet for seven creatures, about $0.07; 14-21 short lines, about 400-600 credits.",
-     "gain": 0.1,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Every interior room's life is the same pair of generic fish sprites (cabin14_fish_0/1, dining_fish_1, galley_fish_1...), and every creature in the game (fish, turtles, the ray, jellies, barracuda) is pass-through and answers nothing. A wreck is the best home on the reef; the rooms should each have a tenant worth a Look. Fix: One tenant per interior, chosen for the room: a hermit crab in a teacup (dining), an octopus among the copper pans (galley), a cuttlefish over the piano keys (music), a lobster in the pigeonholes (purser), a crab on the wheel (bridge), eels in the engine's cylinders, a pufferfish at the boiler room's surface. Each answers a Look (one line), a Hand (a small reaction: it hides, inks, snaps) and the hammer or knife. Make their reactions sounds and sprite frames first; lines need takes (owner credits). Cost: one Gemini sheet for seven creatures, about $0.07; 14-21 short lines, about 400-600 credits."
-    }
-   ]
-  },
-  {
-   "persona": "designer",
-   "score": 9.0,
-   "potential": 9.4,
-   "ready": true,
-   "verdict": "Setup and payoff are the game's strength (Pomme's secret, 'where the fire lives', the card from the wireless room), and the climax is now the player's to do, with a fair net under it. The beat after it gives the payoff away early: the result is on screen before the exchange that earns it.",
-   "improvements": [
-    {
-     "title": "Stage the stern climax beat by beat, not all at once",
-     "summary": "At the moment of the climax the state jumps ahead of the words: the instant the Morse is solved the charge vanishes and Sully is already standing, pointing up the line, while Ida is still saying 'Sully's hand freezes on the charge. He turns his helmet toward the sound.' His W-H-O on the plates, the long pause and 'lifts the charge off her plates like something asleep' are told over a man who has already done it.",
-     "where": "puzzle_widgets morse and morse_card on_solve (and stern_hull use_item morse_card after three tries) in scripts/build_adventure.py: hide_object charge, hide_object sully_charge and show_object sully_point run before the sequence's first beat; play shot 102.png shows Sully pointing under the 'freezes' line",
-     "fix": "Move the swap into the beats: beat 1 (STOP) keeps sully_charge and turns his helmet (a one-frame 'sully_turn' sprite cut from his kneel sheet, or flip); beat 2 plays a short tap on the plates (sully_charge with a hammer frame, tap_who.mp3 on it); beat 4 hides charge and sully_charge and shows sully_point only after 'A long time, nothing' (a move_object of the charge crate up out of frame along the Corbetts' line sells 'lifts it off her plates'). Same order in all three on_solve copies; one helper in the generator so they can't drift.",
-     "gain": 0.2,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "At the moment of the climax the state jumps ahead of the words: the instant the Morse is solved the charge vanishes and Sully is already standing, pointing up the line, while Ida is still saying 'Sully's hand freezes on the charge. He turns his helmet toward the sound.' His W-H-O on the plates, the long pause and 'lifts the charge off her plates like something asleep' are told over a man who has already done it. Fix: Move the swap into the beats: beat 1 (STOP) keeps sully_charge and turns his helmet (a one-frame 'sully_turn' sprite cut from his kneel sheet, or flip); beat 2 plays a short tap on the plates (sully_charge with a hammer frame, tap_who.mp3 on it); beat 4 hides charge and sully_charge and shows sully_point only after 'A long time, nothing' (a move_object of the charge crate up out of frame along the Corbetts' line sells 'lifts it off her plates'). Same order in all three on_solve copies; one helper in the generator so they can't drift."
-    },
-    {
-     "title": "Fewer boots trips on the basket runs",
-     "summary": "Four basket runs through the porthole, each with two boots toggles, flatten the middle hour's pace.",
-     "where": "promenade/staircase porthole exits; route steps 025-032, 046-053, 096-100",
-     "fix": "Fold the boots toggle into the porthole exit (as the boiler ladder does) so the trip is one click each way.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Four basket runs through the porthole, each with two boots toggles, flatten the middle hour's pace. Fix: Fold the boots toggle into the porthole exit (as the boiler ladder does) so the trip is one click each way."
-    },
-    {
-     "title": "A new scenic room: the stokehold, where Sully was pulled out",
-     "summary": "The story's best thread (Anton went back for the stokers; Sully was the boy he pulled out) has no place on the map: the boiler room is reached and left for the tin. A stokehold off the boiler room would be a vista and a payoff without gating the win.",
-     "where": "new view 'stokehold' east of boiler (a door in the boiler room's far wall), scripts/build_adventure.py",
-     "fix": "A mostly scenic room: the coal bunkers on their sides, shovels still in their rack, the speaking tube to the bridge hanging open (a Look says it is the tube Anton refused the order on). One optional find: a cabin boy's cap badge stamped 'S. Corbett, 14' (a bonus keepsake, max_bonus 4) that, carried to the finale, gives Sully one more line and an epilogue part. Never on the route, inside the deep's air cost, so it is a choice. Cost: one picture (about $0.07), a floor mask, 6-8 lines (about 300-400 credits), a re-proof of the deep segment.",
-     "gain": 0.1,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "The story's best thread (Anton went back for the stokers; Sully was the boy he pulled out) has no place on the map: the boiler room is reached and left for the tin. A stokehold off the boiler room would be a vista and a payoff without gating the win. Fix: A mostly scenic room: the coal bunkers on their sides, shovels still in their rack, the speaking tube to the bridge hanging open (a Look says it is the tube Anton refused the order on). One optional find: a cabin boy's cap badge stamped 'S. Corbett, 14' (a bonus keepsake, max_bonus 4) that, carried to the finale, gives Sully one more line and an epilogue part. Never on the route, inside the deep's air cost, so it is a choice. Cost: one picture (about $0.07), a floor mask, 6-8 lines (about 300-400 credits), a re-proof of the deep segment."
-    }
-   ]
-  },
-  {
-   "persona": "director",
-   "score": 8.7,
-   "potential": 9.3,
-   "ready": false,
-   "verdict": "The finale is a scene now and the performances are right. Two shots still undercut themselves: the stern plays its resolution before its build, and in the sunset Teo stands mid-deck miming the pump while the line puts him at the Edison. The opening's strike is a sparkle on an empty dusk sea, not a sinking at night.",
-   "improvements": [
-    {
-     "title": "Stage the stern climax beat by beat, not all at once",
-     "summary": "At the moment of the climax the state jumps ahead of the words: the instant the Morse is solved the charge vanishes and Sully is already standing, pointing up the line, while Ida is still saying 'Sully's hand freezes on the charge. He turns his helmet toward the sound.' His W-H-O on the plates, the long pause and 'lifts the charge off her plates like something asleep' are told over a man who has already done it.",
-     "where": "puzzle_widgets morse and morse_card on_solve (and stern_hull use_item morse_card after three tries) in scripts/build_adventure.py: hide_object charge, hide_object sully_charge and show_object sully_point run before the sequence's first beat; play shot 102.png shows Sully pointing under the 'freezes' line",
-     "fix": "Move the swap into the beats: beat 1 (STOP) keeps sully_charge and turns his helmet (a one-frame 'sully_turn' sprite cut from his kneel sheet, or flip); beat 2 plays a short tap on the plates (sully_charge with a hammer frame, tap_who.mp3 on it); beat 4 hides charge and sully_charge and shows sully_point only after 'A long time, nothing' (a move_object of the charge crate up out of frame along the Corbetts' line sells 'lifts it off her plates'). Same order in all three on_solve copies; one helper in the generator so they can't drift.",
-     "gain": 0.25,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "At the moment of the climax the state jumps ahead of the words: the instant the Morse is solved the charge vanishes and Sully is already standing, pointing up the line, while Ida is still saying 'Sully's hand freezes on the charge. He turns his helmet toward the sound.' His W-H-O on the plates, the long pause and 'lifts the charge off her plates like something asleep' are told over a man who has already done it. Fix: Move the swap into the beats: beat 1 (STOP) keeps sully_charge and turns his helmet (a one-frame 'sully_turn' sprite cut from his kneel sheet, or flip); beat 2 plays a short tap on the plates (sully_charge with a hammer frame, tap_who.mp3 on it); beat 4 hides charge and sully_charge and shows sully_point only after 'A long time, nothing' (a move_object of the charge crate up out of frame along the Corbetts' line sells 'lifts it off her plates'). Same order in all three on_solve copies; one helper in the generator so they can't drift."
-    },
-    {
-     "title": "Teo at the Edison and the cylinder turning in the finale",
-     "summary": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge.",
-     "where": "view sunset: teo_sunset (his pump sheet reused), the phonograph in the painting, corbett launch move_object; finale frames f_012-f_034 (beats 2-10)",
-     "fix": "Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water.",
-     "gain": 0.2,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge. Fix: Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water."
-    },
-    {
-     "title": "Show the strike in the opening, and make the night read as night",
-     "summary": "The liner sails a dusk-lit sea (pink clouds, a lit horizon) while the narrator says 'at night', then simply sparkles out with a thud; from about 8 to 13 s the shot is empty sea with a few sparkles before the dissolve. The disaster the whole game turns on is never seen.",
-     "where": "setting.intro_scenes scene 1 (intro_night): the ship sprite, its path and the crash cue; intro frames intro_04-06",
-     "fix": "Grade scene 1 to night (sprite_filter or a darker lighting variant), add a breaker line or a dark reef silhouette where she strikes, tilt the ship and sink it along a path over 3 s (move_object with a rotation frame, or two drawn frames), and cut the dissolve to the wreck 2 s earlier.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The liner sails a dusk-lit sea (pink clouds, a lit horizon) while the narrator says 'at night', then simply sparkles out with a thud; from about 8 to 13 s the shot is empty sea with a few sparkles before the dissolve. The disaster the whole game turns on is never seen. Fix: Grade scene 1 to night (sprite_filter or a darker lighting variant), add a breaker line or a dark reef silhouette where she strikes, tilt the ship and sink it along a path over 3 s (move_object with a rotation frame, or two drawn frames), and cut the dissolve to the wreck 2 s earlier."
-    }
-   ]
-  },
-  {
-   "persona": "polish",
-   "score": 8.5,
-   "potential": 9.2,
-   "ready": false,
-   "verdict": "Feet on the floors, stand spots beside things, the prone swim clicks on her body, and play --mouse wins. At 200%: the lamp sits on her faceplate on every swim, the hose crosses mid-air in the hold, engine and boiler rooms, the open safe sits in a visible box, the launch's waterline has a dotted fringe, and one death card is unreadable on its bright picture.",
-   "improvements": [
-    {
-     "title": "The lamp sits on her faceplate whenever she swims",
-     "summary": "On every prone float and swim frame the electric lamp's glow is drawn over the helmet's window: a bright yellow-white block where her face should be (stair hall, wireless room, every interior swim after the lamp arrives). The chest anchor was measured for the old upright float sheet and never re-measured for the new prone row.",
-     "where": "sprites/ida_float.png and its sidecar anchors (the 'chest' points of the float and swim sets), the lamp wearable; play shots 055.png and 096.png at 200%",
-     "fix": "Re-measure the chest anchor on each prone frame (the breastplate is under the helmet, toward the ground, on the side-on body) in build_sprites.py, or hide the wearable on prone sets (`wearable.hide_on`/per-set anchor null) and keep only its glow light; check both facings at 200%.",
-     "gain": 0.2,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "On every prone float and swim frame the electric lamp's glow is drawn over the helmet's window: a bright yellow-white block where her face should be (stair hall, wireless room, every interior swim after the lamp arrives). The chest anchor was measured for the old upright float sheet and never re-measured for the new prone row. Fix: Re-measure the chest anchor on each prone frame (the breastplate is under the helmet, toward the ground, on the side-on body) in build_sprites.py, or hide the wearable on prone sets (`wearable.hide_on`/per-set anchor null) and keep only its glow light; check both facings at 200%."
-    },
-    {
-     "title": "The hose still flies through the air in the deep rooms",
-     "summary": "Round 6 laid the hose on the floor in nine rooms, but in the hold it runs at chest height straight through the crate and the car's wheel to her back, in the engine room a straight diagonal crosses the grating and goes through the open store cage, and in the boiler room it cuts across the whole room from the porthole to the ledge.",
-     "where": "views hold, engine, boiler: HOSE_FROM and sag in scripts/build_adventure.py; tour pose-hold-kneel.png, pose-engine-store.png, pose-boiler-pry.png",
-     "fix": "Give the three deep rooms the same treatment: start the hose low on the edge she came in by (the ladder foot in the hold, the doorway sill in the engine room, the hatch rim in the boiler room), sag it to the floor, and add a waypoint so it runs round the crate and the cage door; in the boiler room let it rise up the ladder rather than across open water.",
-     "gain": 0.2,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Round 6 laid the hose on the floor in nine rooms, but in the hold it runs at chest height straight through the crate and the car's wheel to her back, in the engine room a straight diagonal crosses the grating and goes through the open store cage, and in the boiler room it cuts across the whole room from the porthole to the ledge. Fix: Give the three deep rooms the same treatment: start the hose low on the edge she came in by (the ladder foot in the hold, the doorway sill in the engine room, the hatch rim in the boiler room), sag it to the floor, and add a waypoint so it runs round the crate and the cage door; in the boiler room let it rise up the ladder rather than across open water."
-    },
-    {
-     "title": "The open safe sits in a visible box",
-     "summary": "The open-safe overlay is cut as a rectangle of the painting: at 200% the coral below and right of the safe changes abruptly along a straight line where the overlay ends.",
-     "where": "the safe_open sprite in the purser's office; tour purser-safe-open.png",
-     "fix": "Mask the overlay to the safe's own outline (the door, the shelves, the frame) with advkit.edits so the painting's coral shows round it, or feather the edit into the painting along the coral.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "The open-safe overlay is cut as a rectangle of the painting: at 200% the coral below and right of the safe changes abruptly along a straight line where the overlay ends. Fix: Mask the overlay to the safe's own outline (the door, the shelves, the frame) with advkit.edits so the painting's coral shows round it, or feather the edit into the painting along the coral."
-    },
-    {
-     "title": "Dim the grouper's death picture under its card",
-     "summary": "Bartholomew Keeps It is the one death card on a full-brightness picture: the red title and cream words sit over the chandelier and the bright ballroom and are hard to read, unlike every other card.",
-     "where": "game_over image for the grouper death (ballroom); tour death-grouper.png",
-     "fix": "Darken the card's picture the way the other cards dim the room (the end screen's scrim), or set the image's own brightness down 50% in the build.",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Bartholomew Keeps It is the one death card on a full-brightness picture: the red title and cream words sit over the chandelier and the bright ballroom and are hard to read, unlike every other card. Fix: Darken the card's picture the way the other cards dim the room (the end screen's scrim), or set the image's own brightness down 50% in the build."
-    },
-    {
-     "title": "Teo at the Edison and the cylinder turning in the finale",
-     "summary": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge.",
-     "where": "view sunset: teo_sunset (his pump sheet reused), the phonograph in the painting, corbett launch move_object; finale frames f_012-f_034 (beats 2-10)",
-     "fix": "Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water.",
-     "gain": 0.1,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge. Fix: Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water."
-    }
-   ]
-  },
-  {
-   "persona": "streamer",
-   "score": 8.9,
-   "potential": 9.3,
-   "ready": true,
-   "verdict": "Chat loved the grouper, the moray's door and Anton's voice, and nobody laughed at the ending this time. The clips they would make: 'her lamp IS her face' on every swim, and Teo cranking nothing at sunset.",
-   "improvements": [
-    {
-     "title": "The lamp sits on her faceplate whenever she swims",
-     "summary": "On every prone float and swim frame the electric lamp's glow is drawn over the helmet's window: a bright yellow-white block where her face should be (stair hall, wireless room, every interior swim after the lamp arrives). The chest anchor was measured for the old upright float sheet and never re-measured for the new prone row.",
-     "where": "sprites/ida_float.png and its sidecar anchors (the 'chest' points of the float and swim sets), the lamp wearable; play shots 055.png and 096.png at 200%",
-     "fix": "Re-measure the chest anchor on each prone frame (the breastplate is under the helmet, toward the ground, on the side-on body) in build_sprites.py, or hide the wearable on prone sets (`wearable.hide_on`/per-set anchor null) and keep only its glow light; check both facings at 200%.",
-     "gain": 0.15,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "On every prone float and swim frame the electric lamp's glow is drawn over the helmet's window: a bright yellow-white block where her face should be (stair hall, wireless room, every interior swim after the lamp arrives). The chest anchor was measured for the old upright float sheet and never re-measured for the new prone row. Fix: Re-measure the chest anchor on each prone frame (the breastplate is under the helmet, toward the ground, on the side-on body) in build_sprites.py, or hide the wearable on prone sets (`wearable.hide_on`/per-set anchor null) and keep only its glow light; check both facings at 200%."
-    },
-    {
-     "title": "Teo at the Edison and the cylinder turning in the finale",
-     "summary": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge.",
-     "where": "view sunset: teo_sunset (his pump sheet reused), the phonograph in the painting, corbett launch move_object; finale frames f_012-f_034 (beats 2-10)",
-     "fix": "Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water.",
-     "gain": 0.15,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "The finale now has its people, but Teo stands mid-deck making his pump-handle motion at nothing while the line says he 'winds the cylinder onto his old Edison'; the phonograph sits alone at the back and nothing on it moves while Anton speaks for 30 seconds. Sully's launch slides in at the far right edge with Sully a small figure half at the frame's edge. Fix: Place teo_sunset beside the phonograph (about x 690, y 470 in sunset) facing it, his crank arm on the Edison's handle, and add a 2-frame sprite over the phonograph (the cylinder's highlight shifting, a needle glint) that runs from beat 3 to the end of beat 5 (visible_when on a 'cylinder_playing' flag). End the launch's path about 120 units further left so Sully stands fully in frame, and put a sea band in front of its hull (the Halfmoon lesson) instead of a flat bottom on top of the water."
-    },
-    {
-     "title": "A recorded theme and a finale cue (owner)",
-     "summary": "All four music tracks (reef, deep, dusk, launch) and the win jingle are tools/chiptune.py stand-ins; the finale plays Anton's cylinder over a room bed. With every line recorded, the chiptune score is the last placeholder a listener hears, and the first thing a skeptic names.",
-     "where": "audio/music_reef.mp3, music_deep.mp3, music_dusk.mp3, music_launch.mp3, win.mp3 (scripts/make_audio.py)",
-     "fix": "Owner: record or commission a main theme (also the reef loop) and a 60-90 s finale cue under the cylinder and the win card; the agent masters and installs them file by file.",
-     "gain": 0.1,
-     "effort": "L",
-     "needs_owner": true,
-     "detail": "Owner ask (music). (1) Main theme / reef loop: warm, curious, a little melancholy; 1920s Caribbean salvage diving; solo cello and harp over soft marimba and a slow brushed pulse, distant tuba for the wreck's weight; 72 bpm; 90 s seamless loop; plays on the reef and the decks. (2) Finale, the cylinder: very quiet piano and cello, rubato, no percussion, near-silent under the phonograph voice, swelling when it stops; 80 s, not a loop, ends on a held major chord for the win card. Save as audio/music_reef.mp3 and audio/music_finale.mp3; the agent masters them (advkit.audio) and wires the finale cue to the sunset view.",
-     "prompt": "Main theme: warm, curious, melancholy; cello and harp over soft marimba, brushed pulse, distant tuba; 72 bpm; 90 s seamless loop. Finale: quiet piano and cello, rubato, under a phonograph voice, swelling when it stops; 80 s, ends on a held major chord.",
-     "prompt_label": "Prompt (music)",
-     "result": "Save as audio/music_reef.mp3 and audio/music_finale.mp3 in adventures/wreck-of-the-marguerite/ and tell the agent: it masters them and wires the finale cue to the sunset view."
-    }
-   ]
-  },
-  {
-   "persona": "world",
-   "score": 8.3,
-   "potential": 9.1,
-   "ready": false,
-   "verdict": "Eighteen rooms, every one with a job (a clue, a tool, a danger or a payoff), and something swimming in each. But the life is wallpaper: the same two generic fish in every interior, and not one creature on the reef answers a Look. The story's richest place, the stokehold Anton went back to, isn't on the map.",
-   "improvements": [
-    {
-     "title": "Give each interior its own creature, and let creatures answer",
-     "summary": "Every interior room's life is the same pair of generic fish sprites (cabin14_fish_0/1, dining_fish_1, galley_fish_1...), and every creature in the game (fish, turtles, the ray, jellies, barracuda) is pass-through and answers nothing. A wreck is the best home on the reef; the rooms should each have a tenant worth a Look.",
-     "where": "the *_fish_* and other creature objects in all eighteen views (scripts/build_adventure.py, the idle-life section)",
-     "fix": "One tenant per interior, chosen for the room: a hermit crab in a teacup (dining), an octopus among the copper pans (galley), a cuttlefish over the piano keys (music), a lobster in the pigeonholes (purser), a crab on the wheel (bridge), eels in the engine's cylinders, a pufferfish at the boiler room's surface. Each answers a Look (one line), a Hand (a small reaction: it hides, inks, snaps) and the hammer or knife. Make their reactions sounds and sprite frames first; lines need takes (owner credits). Cost: one Gemini sheet for seven creatures, about $0.07; 14-21 short lines, about 400-600 credits.",
-     "gain": 0.4,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "Every interior room's life is the same pair of generic fish sprites (cabin14_fish_0/1, dining_fish_1, galley_fish_1...), and every creature in the game (fish, turtles, the ray, jellies, barracuda) is pass-through and answers nothing. A wreck is the best home on the reef; the rooms should each have a tenant worth a Look. Fix: One tenant per interior, chosen for the room: a hermit crab in a teacup (dining), an octopus among the copper pans (galley), a cuttlefish over the piano keys (music), a lobster in the pigeonholes (purser), a crab on the wheel (bridge), eels in the engine's cylinders, a pufferfish at the boiler room's surface. Each answers a Look (one line), a Hand (a small reaction: it hides, inks, snaps) and the hammer or knife. Make their reactions sounds and sprite frames first; lines need takes (owner credits). Cost: one Gemini sheet for seven creatures, about $0.07; 14-21 short lines, about 400-600 credits."
-    },
-    {
-     "title": "A new scenic room: the stokehold, where Sully was pulled out",
-     "summary": "The story's best thread (Anton went back for the stokers; Sully was the boy he pulled out) has no place on the map: the boiler room is reached and left for the tin. A stokehold off the boiler room would be a vista and a payoff without gating the win.",
-     "where": "new view 'stokehold' east of boiler (a door in the boiler room's far wall), scripts/build_adventure.py",
-     "fix": "A mostly scenic room: the coal bunkers on their sides, shovels still in their rack, the speaking tube to the bridge hanging open (a Look says it is the tube Anton refused the order on). One optional find: a cabin boy's cap badge stamped 'S. Corbett, 14' (a bonus keepsake, max_bonus 4) that, carried to the finale, gives Sully one more line and an epilogue part. Never on the route, inside the deep's air cost, so it is a choice. Cost: one picture (about $0.07), a floor mask, 6-8 lines (about 300-400 credits), a re-proof of the deep segment.",
-     "gain": 0.3,
-     "effort": "M",
-     "needs_owner": false,
-     "detail": "The story's best thread (Anton went back for the stokers; Sully was the boy he pulled out) has no place on the map: the boiler room is reached and left for the tin. A stokehold off the boiler room would be a vista and a payoff without gating the win. Fix: A mostly scenic room: the coal bunkers on their sides, shovels still in their rack, the speaking tube to the bridge hanging open (a Look says it is the tube Anton refused the order on). One optional find: a cabin boy's cap badge stamped 'S. Corbett, 14' (a bonus keepsake, max_bonus 4) that, carried to the finale, gives Sully one more line and an epilogue part. Never on the route, inside the deep's air cost, so it is a choice. Cost: one picture (about $0.07), a floor mask, 6-8 lines (about 300-400 credits), a re-proof of the deep segment."
-    },
-    {
-     "title": "A small character with one purpose on the reef",
-     "summary": "Outside, the only other person is Sully, and only in the afternoon; the reef has no small character, trade or optional reward between the bow and the stern.",
-     "where": "views bow, funnel, stern (scripts/build_adventure.py)",
-     "fix": "An old hawksbill turtle that roosts on the fallen funnel and nibbles at the hose: a Hand nudges it off (a frame and a bubble sound), and the dining room's spoon, offered, sends it nosing in the sand where it turns up a brass uniform button stamped with the Line's crest, Anton's (a bonus keepsake, never on the route). One sprite sheet (about $0.07), two or three lines (about 100 credits).",
-     "gain": 0.1,
-     "effort": "S",
-     "needs_owner": false,
-     "detail": "Outside, the only other person is Sully, and only in the afternoon; the reef has no small character, trade or optional reward between the bow and the stern. Fix: An old hawksbill turtle that roosts on the fallen funnel and nibbles at the hose: a Hand nudges it off (a frame and a bubble sound), and the dining room's spoon, offered, sends it nosing in the sand where it turns up a brass uniform button stamped with the Line's crest, Anton's (a bonus keepsake, never on the route). One sprite sheet (about $0.07), two or three lines (about 100 credits)."
-    }
-   ]
-  }
- ],
- "next": [
-  "Stage the stern climax beat by beat: the charge and Sully's swap move from before the sequence into its beats (turn on STOP, his tap on W-H-O, the lift after 'A long time, nothing')",
-  "Put Teo at the Edison with the cylinder turning, Sully fully in frame and his launch in the sea, in the sunset finale",
-  "Re-measure the lamp's chest anchor on the prone float and swim frames (it sits on her faceplate), and lay the hose on the floor in the hold, engine and boiler rooms"
- ],
- "owner_asks": [
-  {
-   "title": "A recorded main theme and a finale cue",
-   "kind": "music",
-   "pictures": [],
-   "prompt": "Main theme: warm, curious, melancholy; cello and harp over soft marimba, brushed pulse, distant tuba; 72 bpm; 90 s seamless loop. Finale: quiet piano and cello, rubato, under a phonograph voice, swelling when it stops; 80 s, ends on a held major chord.",
-   "result": "Save as audio/music_reef.mp3 and audio/music_finale.mp3 in adventures/wreck-of-the-marguerite/ and tell the agent: it masters them (advkit.audio) and wires the finale cue to the sunset view."
-  },
-  {
-   "title": "Approve about 140 ElevenLabs credits for the five silent lines",
-   "kind": "voice",
-   "pictures": [],
-   "prompt": "Owner ask (credits): approve about 140 ElevenLabs credits (75 are left) for five lines: Teo's and Ida's Morse retry lines and three item-combination answers in Ida's voice, one take each in the cast voices (Géza, Emese), installed with tools/advkit/voice.py.",
-   "result": "Say yes after the credit reset or a top-up and the agent records and installs them."
-  }
- ]
+  ]
 }
