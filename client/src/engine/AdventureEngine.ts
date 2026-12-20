@@ -637,10 +637,10 @@ export class AdventureEngine {
   }
   /** Once a faster pose's last step is over, it ends when the line being said has finished, or at the latest when
    *  the pose would have ended at full length (`left` seconds): a death card never cuts in on the hero's line sooner. */
-  private afterLine(left: number, fn: () => void): void {
-    if (left <= 0 || !this.isTalking()) { fn(); return; }
-    const wait = Math.min(0.1, left);
-    this.later(wait, () => this.afterLine(left - wait, fn));
+  private afterLine(left: number, fn: () => void, until = Date.now() + left * 1000): void {
+    const ms = until - Date.now();
+    if (ms <= 0 || !this.isTalking()) { fn(); return; }
+    this.later(Math.min(0.1, ms / 1000), () => this.afterLine(0, fn, until));
   }
 
   /** A hero-set pose ends (a walk, a physical action, a room change, a hiding): he is back in his own look. */
