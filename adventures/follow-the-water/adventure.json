@@ -10,9 +10,9 @@
     "description": "March 1953. Mail pilot Nell Ferris puts her Piper Cub into the canopy of a nameless valley in the Maya Mountains. Nobody knows where she came down. She has a machete, an empty lighter, and an Air Force survival course in her head: water, fire, get found. Fifteen screens of jungle, a chicle tapper, a thieving capuchin, a river somewhere downhill, and plenty of ways to die on the way to it.",
     "tagline": "Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.",
     "difficulty": "medium",
-    "estimated_minutes": 25,
+    "estimated_minutes": 50,
     "difficulty_rating": 5,
-    "play_time": "20-30 min",
+    "play_time": "40-60 min",
     "tags": [
       "theme: jungle survival",
       "theme: 1950s aviation",
@@ -1292,21 +1292,6 @@
             ]
           }
         }
-      ],
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "crash_hummingbird"
-        },
-        {
-          "type": "move_object",
-          "object": "crash_hummingbird",
-          "path": [
-            [149, 603]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        }
       ]
     },
     {
@@ -1499,34 +1484,6 @@
           }
         ]
       },
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "creek_morpho"
-        },
-        {
-          "type": "move_object",
-          "object": "creek_morpho",
-          "path": [
-            [592, 285]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        },
-        {
-          "type": "show_object",
-          "object": "creek_frog"
-        },
-        {
-          "type": "move_object",
-          "object": "creek_frog",
-          "path": [
-            [205, 332]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        }
-      ],
       "ambient_audio": "audio/ambient_creek.mp3"
     },
     {
@@ -1568,7 +1525,18 @@
           [687, 549],
           [702, 540],
           [749, 538]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/stone_step_1.mp3",
+            "audio/steps/stone_step_2.mp3",
+            "audio/steps/stone_step_3.mp3",
+            "audio/steps/stone_step_4.mp3",
+            "audio/steps/stone_step_5.mp3",
+            "audio/steps/stone_step_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "particles": [
         {
@@ -1632,21 +1600,6 @@
           }
         ]
       },
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "falls_sulphur"
-        },
-        {
-          "type": "move_object",
-          "object": "falls_sulphur",
-          "path": [
-            [742, 590]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        }
-      ],
       "ambient_audio": "audio/ambient_falls.mp3"
     },
     {
@@ -1823,22 +1776,7 @@
             "alpha": 0.12
           }
         ]
-      },
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "fig_sulphur"
-        },
-        {
-          "type": "move_object",
-          "object": "fig_sulphur",
-          "path": [
-            [800, 318]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        }
-      ]
+      }
     },
     {
       "id": "canopy",
@@ -1853,8 +1791,7 @@
         "cub_below",
         "far_falls",
         "canopy_figs",
-        "canopy_toucan",
-        "canopy_toucan_run"
+        "canopy_toucan"
       ],
       "particles": [
         {
@@ -1905,35 +1842,7 @@
         "zoom": 1.04,
         "seconds": 18,
         "pan": [-10, 4]
-      },
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "canopy_toucan"
-        },
-        {
-          "type": "move_object",
-          "object": "canopy_toucan",
-          "path": [
-            [746, 566]
-          ],
-          "seconds": 0,
-          "facing": "left"
-        },
-        {
-          "type": "hide_object",
-          "object": "canopy_toucan_run"
-        },
-        {
-          "type": "move_object",
-          "object": "canopy_toucan_run",
-          "path": [
-            [746, 566]
-          ],
-          "seconds": 0,
-          "facing": "left"
-        }
-      ]
+      }
     },
     {
       "id": "trail",
@@ -2212,21 +2121,6 @@
             [592, 553]
           ],
           "baseline": 553
-        }
-      ],
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "trail_sulphur"
-        },
-        {
-          "type": "move_object",
-          "object": "trail_sulphur",
-          "path": [
-            [790, 318]
-          ],
-          "seconds": 0,
-          "facing": "right"
         }
       ]
     },
@@ -2588,21 +2482,6 @@
               }
             ]
           }
-        }
-      ],
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "cave_frog"
-        },
-        {
-          "type": "move_object",
-          "object": "cave_frog",
-          "path": [
-            [690, 440]
-          ],
-          "seconds": 0,
-          "facing": "right"
         }
       ],
       "ambient_audio": "audio/ambient_cave.mp3"
@@ -2982,21 +2861,6 @@
           }
         }
       ],
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "river_frog"
-        },
-        {
-          "type": "move_object",
-          "object": "river_frog",
-          "path": [
-            [162, 440]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        }
-      ],
       "ambient_audio": "audio/ambient_river.mp3"
     },
     {
@@ -3015,9 +2879,7 @@
         "pool_to_creek",
         "jobos",
         "pool_peccary",
-        "pool_peccary_run",
         "pool_peccary2",
-        "pool_peccary2_run",
         "pool_morpho",
         "pool_frog",
         "nell"
@@ -3191,86 +3053,6 @@
           }
         ]
       },
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "pool_morpho"
-        },
-        {
-          "type": "move_object",
-          "object": "pool_morpho",
-          "path": [
-            [128, 292]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        },
-        {
-          "type": "show_object",
-          "object": "pool_frog"
-        },
-        {
-          "type": "move_object",
-          "object": "pool_frog",
-          "path": [
-            [300, 548]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        },
-        {
-          "type": "show_object",
-          "object": "pool_peccary"
-        },
-        {
-          "type": "move_object",
-          "object": "pool_peccary",
-          "path": [
-            [690, 560]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        },
-        {
-          "type": "hide_object",
-          "object": "pool_peccary_run"
-        },
-        {
-          "type": "move_object",
-          "object": "pool_peccary_run",
-          "path": [
-            [690, 560]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        },
-        {
-          "type": "show_object",
-          "object": "pool_peccary2"
-        },
-        {
-          "type": "move_object",
-          "object": "pool_peccary2",
-          "path": [
-            [722, 541]
-          ],
-          "seconds": 0,
-          "facing": "left"
-        },
-        {
-          "type": "hide_object",
-          "object": "pool_peccary2_run"
-        },
-        {
-          "type": "move_object",
-          "object": "pool_peccary2_run",
-          "path": [
-            [722, 541]
-          ],
-          "seconds": 0,
-          "facing": "left"
-        }
-      ],
       "ambient_audio": "audio/ambient_creek.mp3"
     },
     {
@@ -3288,7 +3070,6 @@
         "mail_sack",
         "jumbie_beads",
         "swath_vulture",
-        "swath_vulture_run",
         "swath_ants",
         "nell"
       ],
@@ -3412,34 +3193,6 @@
           }
         ]
       },
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "swath_vulture"
-        },
-        {
-          "type": "move_object",
-          "object": "swath_vulture",
-          "path": [
-            [655, 254]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        },
-        {
-          "type": "hide_object",
-          "object": "swath_vulture_run"
-        },
-        {
-          "type": "move_object",
-          "object": "swath_vulture_run",
-          "path": [
-            [655, 254]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        }
-      ],
       "ambient_audio": "audio/ambient_swath.mp3"
     },
     {
@@ -3672,9 +3425,7 @@
         "ramon",
         "mushrooms",
         "ruin_coati",
-        "ruin_coati_run",
         "ruin_coati2",
-        "ruin_coati2_run",
         "nell"
       ],
       "character": {
@@ -3834,126 +3585,6 @@
           }
         ]
       },
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "ruin_coati"
-        },
-        {
-          "type": "move_object",
-          "object": "ruin_coati",
-          "path": [
-            [520, 482]
-          ],
-          "seconds": 0,
-          "facing": "left"
-        },
-        {
-          "type": "hide_object",
-          "object": "ruin_coati_run"
-        },
-        {
-          "type": "move_object",
-          "object": "ruin_coati_run",
-          "path": [
-            [520, 482]
-          ],
-          "seconds": 0,
-          "facing": "left"
-        },
-        {
-          "type": "show_object",
-          "object": "ruin_coati2"
-        },
-        {
-          "type": "move_object",
-          "object": "ruin_coati2",
-          "path": [
-            [602, 478]
-          ],
-          "seconds": 0,
-          "facing": "left"
-        },
-        {
-          "type": "hide_object",
-          "object": "ruin_coati2_run"
-        },
-        {
-          "type": "move_object",
-          "object": "ruin_coati2_run",
-          "path": [
-            [602, 478]
-          ],
-          "seconds": 0,
-          "facing": "left"
-        },
-        {
-          "type": "hide_object",
-          "object": "ruin_coati"
-        },
-        {
-          "type": "show_object",
-          "object": "ruin_coati_run"
-        },
-        {
-          "type": "move_object",
-          "object": "ruin_coati_run",
-          "path": [
-            [1010, 476]
-          ],
-          "seconds": 0,
-          "facing": "left"
-        },
-        {
-          "type": "move_object",
-          "object": "ruin_coati_run",
-          "path": [
-            [520, 482]
-          ],
-          "seconds": 4.0,
-          "facing": "left",
-          "hide_at_end": true,
-          "then": [
-            {
-              "type": "show_object",
-              "object": "ruin_coati"
-            }
-          ]
-        },
-        {
-          "type": "hide_object",
-          "object": "ruin_coati2"
-        },
-        {
-          "type": "show_object",
-          "object": "ruin_coati2_run"
-        },
-        {
-          "type": "move_object",
-          "object": "ruin_coati2_run",
-          "path": [
-            [1010, 472]
-          ],
-          "seconds": 0,
-          "facing": "left"
-        },
-        {
-          "type": "move_object",
-          "object": "ruin_coati2_run",
-          "path": [
-            [602, 478]
-          ],
-          "seconds": 4.6,
-          "facing": "left",
-          "hide_at_end": true,
-          "then": [
-            {
-              "type": "show_object",
-              "object": "ruin_coati2"
-            }
-          ]
-        }
-      ],
       "ambient_audio": "audio/ambient_ruin.mp3"
     },
     {
@@ -4130,21 +3761,6 @@
           }
         ]
       },
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "aguada_morpho"
-        },
-        {
-          "type": "move_object",
-          "object": "aguada_morpho",
-          "path": [
-            [806, 318]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        }
-      ],
       "ambient_audio": "audio/ambient_aguada.mp3"
     },
     {
@@ -4296,21 +3912,6 @@
           }
         ]
       },
-      "on_enter": [
-        {
-          "type": "show_object",
-          "object": "aguada_hill_sulphur"
-        },
-        {
-          "type": "move_object",
-          "object": "aguada_hill_sulphur",
-          "path": [
-            [312, 364]
-          ],
-          "seconds": 0,
-          "facing": "right"
-        }
-      ],
       "ambient_audio": "audio/ambient_swath.mp3"
     }
   ],
@@ -6304,18 +5905,6 @@
             {
               "type": "message",
               "text": "It's gone before my hand is up, at a speed I'd have liked on the way down."
-            },
-            {
-              "type": "move_object",
-              "object": "crash_hummingbird",
-              "path": [
-                [110, 540],
-                [60, 470],
-                [-40, 420]
-              ],
-              "seconds": 0.7,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -6344,7 +5933,16 @@
         "pass_through": false,
         "hit_min": 22
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [110, 540],
+          [60, 470],
+          [-40, 420]
+        ],
+        "seconds": 0.7,
+        "facing": "left"
+      }
     },
     {
       "id": "creek_water",
@@ -7059,19 +6657,6 @@
             {
               "type": "message",
               "text": "I reach and it's off, flicking up through the bamboo like a struck match."
-            },
-            {
-              "type": "move_object",
-              "object": "creek_morpho",
-              "path": [
-                [562, 225],
-                [602, 155],
-                [542, 65],
-                [552, -40]
-              ],
-              "seconds": 2.2,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -7100,7 +6685,17 @@
         "pass_through": false,
         "hit_min": 26
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [562, 225],
+          [602, 155],
+          [542, 65],
+          [552, -40]
+        ],
+        "seconds": 2.2,
+        "facing": "left"
+      }
     },
     {
       "id": "creek_frog",
@@ -7139,17 +6734,6 @@
             {
               "type": "message",
               "text": "It sticks to my finger for a second, thinks better of it, and hops off into the leaves."
-            },
-            {
-              "type": "move_object",
-              "object": "creek_frog",
-              "path": [
-                [185.0, 318],
-                [165, 336]
-              ],
-              "seconds": 0.5,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -7178,7 +6762,15 @@
         "pass_through": false,
         "hit_min": 26
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [185.0, 318],
+          [165, 336]
+        ],
+        "seconds": 0.5,
+        "facing": "left"
+      }
     },
     {
       "id": "far_river",
@@ -7708,19 +7300,6 @@
             {
               "type": "message",
               "text": "Off it goes, out over the edge. Which is more than I'm doing."
-            },
-            {
-              "type": "move_object",
-              "object": "falls_sulphur",
-              "path": [
-                [772, 530],
-                [732, 460],
-                [792, 370],
-                [782, -40]
-              ],
-              "seconds": 2.2,
-              "facing": "right",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -7749,7 +7328,17 @@
         "pass_through": false,
         "hit_min": 26
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [772, 530],
+          [732, 460],
+          [792, 370],
+          [782, -40]
+        ],
+        "seconds": 2.2,
+        "facing": "right"
+      }
     },
     {
       "id": "fig_tree",
@@ -9049,19 +8638,6 @@
             {
               "type": "message",
               "text": "It loops away up the trunk, high over the monkey's head."
-            },
-            {
-              "type": "move_object",
-              "object": "fig_sulphur",
-              "path": [
-                [770, 258],
-                [810, 188],
-                [750, 98],
-                [760, -40]
-              ],
-              "seconds": 2.2,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -9090,7 +8666,17 @@
         "pass_through": false,
         "hit_min": 26
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [770, 258],
+          [810, 188],
+          [750, 98],
+          [760, -40]
+        ],
+        "seconds": 2.2,
+        "facing": "left"
+      }
     },
     {
       "id": "sun",
@@ -9421,27 +9007,6 @@
             {
               "type": "message",
               "text": "It hops twice along the branch, decides I'm not fruit, and flaps off west toward the river."
-            },
-            {
-              "type": "hide_object",
-              "object": "canopy_toucan"
-            },
-            {
-              "type": "show_object",
-              "object": "canopy_toucan_run"
-            },
-            {
-              "type": "move_object",
-              "object": "canopy_toucan_run",
-              "path": [
-                [700, 540],
-                [520, 380],
-                [220, 240],
-                [-60, 200]
-              ],
-              "seconds": 2.6,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -9471,37 +9036,28 @@
         "hit_min": 26,
         "flip": true
       },
-      "look_range": false
-    },
-    {
-      "id": "canopy_toucan_run",
-      "name": "Toucan",
-      "description": "Toucan.",
-      "position": {
-        "x": 746,
-        "y": 566
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/toucan_fly.png",
-        "frame_width": 28,
-        "frame_height": 28,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 6,
-        "scale": 2.0,
-        "pass_through": true,
-        "flip": true
-      },
-      "initial_state": "default",
-      "initially_visible": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [700, 540],
+          [520, 380],
+          [220, 240],
+          [-60, 200]
+        ],
+        "seconds": 2.6,
+        "facing": "left",
+        "sprite": {
+          "file": "sprites/toucan_fly.png",
+          "frame_width": 28,
+          "frame_height": 28,
+          "columns": 2,
+          "rows": 1,
+          "frame_rate": 6,
+          "scale": 2.0,
+          "pass_through": true,
+          "flip": true
+        }
+      }
     },
     {
       "id": "tito",
@@ -12432,19 +11988,6 @@
             {
               "type": "message",
               "text": "It lifts off in a yellow flutter and goes round the shelter."
-            },
-            {
-              "type": "move_object",
-              "object": "trail_sulphur",
-              "path": [
-                [760, 258],
-                [800, 188],
-                [740, 98],
-                [750, -40]
-              ],
-              "seconds": 2.2,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -12473,7 +12016,17 @@
         "pass_through": false,
         "hit_min": 26
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [760, 258],
+          [800, 188],
+          [740, 98],
+          [750, -40]
+        ],
+        "seconds": 2.2,
+        "facing": "left"
+      }
     },
     {
       "id": "stump",
@@ -14316,17 +13869,6 @@
             {
               "type": "message",
               "text": "It hops back into the ferns, away from the dark. Sensible frog."
-            },
-            {
-              "type": "move_object",
-              "object": "cave_frog",
-              "path": [
-                [710.0, 426],
-                [730, 444]
-              ],
-              "seconds": 0.5,
-              "facing": "right",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -14355,7 +13897,15 @@
         "pass_through": false,
         "hit_min": 26
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [710.0, 426],
+          [730, 444]
+        ],
+        "seconds": 0.5,
+        "facing": "right"
+      }
     },
     {
       "id": "cave_bat_loop",
@@ -17265,17 +16815,6 @@
             {
               "type": "message",
               "text": "It plops into the river and goes off downstream, the lucky thing."
-            },
-            {
-              "type": "move_object",
-              "object": "river_frog",
-              "path": [
-                [142.0, 426],
-                [122, 444]
-              ],
-              "seconds": 0.5,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -17304,7 +16843,15 @@
         "pass_through": false,
         "hit_min": 26
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [142.0, 426],
+          [122, 444]
+        ],
+        "seconds": 0.5,
+        "facing": "left"
+      }
     },
     {
       "id": "spring_pool",
@@ -17830,12 +17377,12 @@
       "name": "Peccaries",
       "description": "Two collared peccaries at the far edge of the pool.",
       "position": {
-        "x": 690,
-        "y": 560
+        "x": 668,
+        "y": 563
       },
       "size": {
-        "width": 36,
-        "height": 26
+        "width": 52,
+        "height": 40
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -17862,27 +17409,6 @@
             {
               "type": "message",
               "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them."
-            },
-            {
-              "type": "hide_object",
-              "object": "pool_peccary"
-            },
-            {
-              "type": "show_object",
-              "object": "pool_peccary_run"
-            },
-            {
-              "type": "move_object",
-              "object": "pool_peccary_run",
-              "path": [
-                [730, 530],
-                [780, 514],
-                [880, 498],
-                [1000, 490]
-              ],
-              "seconds": 1.8,
-              "facing": "right",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -17902,8 +17428,8 @@
       "walk_to": false,
       "sprite": {
         "file": "sprites/peccary.png",
-        "frame_width": 17,
-        "frame_height": 13,
+        "frame_width": 28,
+        "frame_height": 21,
         "columns": 2,
         "rows": 1,
         "frame_rate": 4,
@@ -17939,45 +17465,29 @@
         ]
       },
       "look_range": false,
+      "leave": {
+        "path": [
+          [730, 530],
+          [780, 514],
+          [880, 498],
+          [1000, 490]
+        ],
+        "seconds": 1.8,
+        "facing": "right",
+        "sprite": {
+          "file": "sprites/peccary_trot.png",
+          "frame_width": 28,
+          "frame_height": 21,
+          "columns": 2,
+          "rows": 1,
+          "frame_rate": 8,
+          "scale": 2.0,
+          "pass_through": true
+        }
+      },
       "shadow": {
-        "width": 30,
-        "height": 5,
-        "color": "rgba(18,24,14,0.7)",
-        "opacity": 0.6,
-        "offset_y": -1
-      }
-    },
-    {
-      "id": "pool_peccary_run",
-      "name": "Peccaries",
-      "description": "Peccaries.",
-      "position": {
-        "x": 690,
-        "y": 560
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/peccary_trot.png",
-        "frame_width": 17,
-        "frame_height": 13,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 8,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "shadow": {
-        "width": 30,
-        "height": 5,
+        "width": 46,
+        "height": 6,
         "color": "rgba(18,24,14,0.7)",
         "opacity": 0.6,
         "offset_y": -1
@@ -17988,12 +17498,12 @@
       "name": "Peccaries",
       "description": "Two collared peccaries at the far edge of the pool.",
       "position": {
-        "x": 722,
-        "y": 541
+        "x": 724,
+        "y": 549
       },
       "size": {
-        "width": 36,
-        "height": 26
+        "width": 52,
+        "height": 40
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -18020,27 +17530,6 @@
             {
               "type": "message",
               "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them."
-            },
-            {
-              "type": "hide_object",
-              "object": "pool_peccary2"
-            },
-            {
-              "type": "show_object",
-              "object": "pool_peccary2_run"
-            },
-            {
-              "type": "move_object",
-              "object": "pool_peccary2_run",
-              "path": [
-                [730, 530],
-                [780, 514],
-                [880, 498],
-                [1000, 490]
-              ],
-              "seconds": 1.8,
-              "facing": "right",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -18060,8 +17549,8 @@
       "walk_to": false,
       "sprite": {
         "file": "sprites/peccary.png",
-        "frame_width": 17,
-        "frame_height": 13,
+        "frame_width": 28,
+        "frame_height": 21,
         "columns": 2,
         "rows": 1,
         "frame_rate": 4,
@@ -18097,46 +17586,30 @@
         ]
       },
       "look_range": false,
+      "leave": {
+        "path": [
+          [730, 530],
+          [780, 514],
+          [880, 498],
+          [1000, 490]
+        ],
+        "seconds": 1.8,
+        "facing": "right",
+        "sprite": {
+          "file": "sprites/peccary_trot.png",
+          "frame_width": 28,
+          "frame_height": 21,
+          "columns": 2,
+          "rows": 1,
+          "frame_rate": 8,
+          "scale": 2.0,
+          "pass_through": true,
+          "flip": true
+        }
+      },
       "shadow": {
-        "width": 30,
-        "height": 5,
-        "color": "rgba(18,24,14,0.7)",
-        "opacity": 0.6,
-        "offset_y": -1
-      }
-    },
-    {
-      "id": "pool_peccary2_run",
-      "name": "Peccaries",
-      "description": "Peccaries.",
-      "position": {
-        "x": 722,
-        "y": 541
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/peccary_trot.png",
-        "frame_width": 17,
-        "frame_height": 13,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 8,
-        "scale": 2.0,
-        "pass_through": true,
-        "flip": true
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "shadow": {
-        "width": 30,
-        "height": 5,
+        "width": 46,
+        "height": 6,
         "color": "rgba(18,24,14,0.7)",
         "opacity": 0.6,
         "offset_y": -1
@@ -18179,19 +17652,6 @@
             {
               "type": "message",
               "text": "It flickers away over the water and is gone into the green."
-            },
-            {
-              "type": "move_object",
-              "object": "pool_morpho",
-              "path": [
-                [98, 232],
-                [138, 162],
-                [78, 72],
-                [88, -40]
-              ],
-              "seconds": 2.2,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -18220,7 +17680,17 @@
         "pass_through": false,
         "hit_min": 26
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [98, 232],
+          [138, 162],
+          [78, 72],
+          [88, -40]
+        ],
+        "seconds": 2.2,
+        "facing": "left"
+      }
     },
     {
       "id": "pool_frog",
@@ -18259,17 +17729,6 @@
             {
               "type": "message",
               "text": "It's off the stone and into the outflow with a plop."
-            },
-            {
-              "type": "move_object",
-              "object": "pool_frog",
-              "path": [
-                [280.0, 534],
-                [260, 552]
-              ],
-              "seconds": 0.5,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -18298,7 +17757,15 @@
         "pass_through": false,
         "hit_min": 26
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [280.0, 534],
+          [260, 552]
+        ],
+        "seconds": 0.5,
+        "facing": "left"
+      }
     },
     {
       "id": "wing_fabric",
@@ -18941,26 +18408,6 @@
             {
               "type": "message",
               "text": "Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are."
-            },
-            {
-              "type": "hide_object",
-              "object": "swath_vulture"
-            },
-            {
-              "type": "show_object",
-              "object": "swath_vulture_run"
-            },
-            {
-              "type": "move_object",
-              "object": "swath_vulture_run",
-              "path": [
-                [700, 180],
-                [820, 90],
-                [1020, 40]
-              ],
-              "seconds": 2.4,
-              "facing": "right",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -19029,36 +18476,26 @@
           2
         ]
       },
-      "look_range": false
-    },
-    {
-      "id": "swath_vulture_run",
-      "name": "Vulture",
-      "description": "Vulture.",
-      "position": {
-        "x": 655,
-        "y": 254
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/vulture_fly.png",
-        "frame_width": 20,
-        "frame_height": 25,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [700, 180],
+          [820, 90],
+          [1020, 40]
+        ],
+        "seconds": 2.4,
+        "facing": "right",
+        "sprite": {
+          "file": "sprites/vulture_fly.png",
+          "frame_width": 20,
+          "frame_height": 25,
+          "columns": 2,
+          "rows": 1,
+          "frame_rate": 4,
+          "scale": 2.0,
+          "pass_through": true
+        }
+      }
     },
     {
       "id": "swath_ants",
@@ -19120,8 +18557,8 @@
       "walk_to": false,
       "sprite": {
         "file": "sprites/ants.png",
-        "frame_width": 68,
-        "frame_height": 23,
+        "frame_width": 48,
+        "frame_height": 19,
         "columns": 14,
         "rows": 1,
         "frame_rate": 5,
@@ -21068,26 +20505,6 @@
             {
               "type": "message",
               "text": "They trot off up the stair with their tails up, offended."
-            },
-            {
-              "type": "hide_object",
-              "object": "ruin_coati"
-            },
-            {
-              "type": "show_object",
-              "object": "ruin_coati_run"
-            },
-            {
-              "type": "move_object",
-              "object": "ruin_coati_run",
-              "path": [
-                [500, 400],
-                [490, 250],
-                [510, 150]
-              ],
-              "seconds": 2.4,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -21157,37 +20574,45 @@
           2
         ]
       },
-      "look_range": false
-    },
-    {
-      "id": "ruin_coati_run",
-      "name": "Coatis",
-      "description": "Coatis.",
-      "position": {
-        "x": 520,
-        "y": 482
+      "look_range": false,
+      "leave": {
+        "path": [
+          [500, 400],
+          [490, 250],
+          [510, 150]
+        ],
+        "seconds": 2.4,
+        "facing": "left",
+        "sprite": {
+          "file": "sprites/coati_walk.png",
+          "frame_width": 19,
+          "frame_height": 20,
+          "columns": 4,
+          "rows": 1,
+          "frame_rate": 6,
+          "scale": 2.0,
+          "pass_through": true,
+          "flip": true
+        }
       },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/coati_walk.png",
-        "frame_width": 19,
-        "frame_height": 20,
-        "columns": 4,
-        "rows": 1,
-        "frame_rate": 6,
-        "scale": 2.0,
-        "pass_through": true,
-        "flip": true
-      },
-      "initial_state": "default",
-      "initially_visible": false
+      "enter": {
+        "path": [
+          [1010, 476]
+        ],
+        "seconds": 4.0,
+        "facing": "left",
+        "sprite": {
+          "file": "sprites/coati_walk.png",
+          "frame_width": 19,
+          "frame_height": 20,
+          "columns": 4,
+          "rows": 1,
+          "frame_rate": 6,
+          "scale": 2.0,
+          "pass_through": true,
+          "flip": true
+        }
+      }
     },
     {
       "id": "ruin_coati2",
@@ -21226,26 +20651,6 @@
             {
               "type": "message",
               "text": "They trot off up the stair with their tails up, offended."
-            },
-            {
-              "type": "hide_object",
-              "object": "ruin_coati2"
-            },
-            {
-              "type": "show_object",
-              "object": "ruin_coati2_run"
-            },
-            {
-              "type": "move_object",
-              "object": "ruin_coati2_run",
-              "path": [
-                [582, 400],
-                [572, 250],
-                [592, 150]
-              ],
-              "seconds": 2.4,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -21315,37 +20720,45 @@
           0
         ]
       },
-      "look_range": false
-    },
-    {
-      "id": "ruin_coati2_run",
-      "name": "Coatis",
-      "description": "Coatis.",
-      "position": {
-        "x": 602,
-        "y": 478
+      "look_range": false,
+      "leave": {
+        "path": [
+          [582, 400],
+          [572, 250],
+          [592, 150]
+        ],
+        "seconds": 2.4,
+        "facing": "left",
+        "sprite": {
+          "file": "sprites/coati_walk.png",
+          "frame_width": 19,
+          "frame_height": 20,
+          "columns": 4,
+          "rows": 1,
+          "frame_rate": 6,
+          "scale": 2.0,
+          "pass_through": true,
+          "flip": true
+        }
       },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/coati_walk.png",
-        "frame_width": 19,
-        "frame_height": 20,
-        "columns": 4,
-        "rows": 1,
-        "frame_rate": 6,
-        "scale": 2.0,
-        "pass_through": true,
-        "flip": true
-      },
-      "initial_state": "default",
-      "initially_visible": false
+      "enter": {
+        "path": [
+          [1010, 472]
+        ],
+        "seconds": 4.6,
+        "facing": "left",
+        "sprite": {
+          "file": "sprites/coati_walk.png",
+          "frame_width": 19,
+          "frame_height": 20,
+          "columns": 4,
+          "rows": 1,
+          "frame_rate": 6,
+          "scale": 2.0,
+          "pass_through": true,
+          "flip": true
+        }
+      }
     },
     {
       "id": "aguada_water",
@@ -22252,18 +21665,6 @@
             {
               "type": "message",
               "text": "It goes off over the reeds, well clear of the pond."
-            },
-            {
-              "type": "move_object",
-              "object": "aguada_morpho",
-              "path": [
-                [836, 258],
-                [796, 188],
-                [856, 98],
-                [846, -40]
-              ],
-              "seconds": 2.2,
-              "facing": "right"
             }
           ],
           "in_place": true
@@ -22292,7 +21693,17 @@
         "pass_through": false,
         "hit_min": 26
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [836, 258],
+          [796, 188],
+          [856, 98],
+          [846, -40]
+        ],
+        "seconds": 2.2,
+        "facing": "right"
+      }
     },
     {
       "id": "aguada_frog",
@@ -22711,19 +22122,6 @@
             {
               "type": "message",
               "text": "It drifts off over the terrace's edge and down toward the water."
-            },
-            {
-              "type": "move_object",
-              "object": "aguada_hill_sulphur",
-              "path": [
-                [282, 304],
-                [322, 234],
-                [262, 144],
-                [272, -40]
-              ],
-              "seconds": 2.2,
-              "facing": "left",
-              "hide_at_end": true
             }
           ],
           "in_place": true
@@ -22752,7 +22150,17 @@
         "pass_through": false,
         "hit_min": 26
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [282, 304],
+          [322, 234],
+          [262, 144],
+          [272, -40]
+        ],
+        "seconds": 2.2,
+        "facing": "left"
+      }
     },
     {
       "id": "aguada_hill_anole",

@@ -118,7 +118,8 @@ STEPS = [f'audio/steps/leaf_step_{i}.mp3' for i in range(1, 7)]
 # footsteps by floor (round 14, the Director and Polish Lead: leaf litter on the river's gravel, the pool's sand and
 # the ruin's paving): each of these views plays its own set (walk_area.footsteps; make_steps.py makes them), the
 # rest the leaf litter (character.footsteps)
-FLOOR_STEPS = {'river': 'gravel', 'pool': 'sand', 'ruin': 'stone', 'cave': 'stone', 'aguada_hill': 'stone'}
+FLOOR_STEPS = {'river': 'gravel', 'pool': 'sand', 'ruin': 'stone', 'cave': 'stone', 'aguada_hill': 'stone',
+               'falls': 'stone'}   # round 15: the falls' bare wet rock ledge, from the trail to the lip
 
 
 def floor_steps(kind):
@@ -319,21 +320,25 @@ def top_lines(o):
 
 # ── the forest's small life (round 12, the World Builder: "the same butterflies in fourteen rooms, and nothing small
 # answers a click"): every creature answers Look, Hand and Talk in its own words, in place (she doesn't walk up a tree
-# to it), and most go off when she reaches for them: a move_object out of the picture, hidden at its end, and back where
-# it was the next time she comes in (the view's on_enter: ON_ENTER below). Each one has a job: a clue (the toucan's and
-# the howlers' water, the kingfisher's falls), a joke, a vista or a warning (the vulture). Nothing on the way to the win
-# reads them, so they add no state to the proof (the reservoir's two change none at all: there every move counts). Their words are captions until a voice batch (voice_pending: hero).
+# to it), and most go off when she reaches for them. Round 15 (the Builder): the going is the engine's object `leave`
+# (ADVENTURE_SCHEMA → Coming and going), drawn out of the picture and back where it was the next time she comes in, with
+# nothing in the game's state, and the ruin's coatis walk in with `enter`; so they add no state to the proof at all. Only
+# the agouti keeps the effects (the zapote's Hand sends it off too: ON_ENTER below puts it back). Each one has a job: a
+# clue (the toucan's and the howlers' water, the kingfisher's falls), a joke, a vista or a warning (the vulture). Their words are captions until a voice batch (voice_pending: hero).
 ON_ENTER = {}
 
 
-def creature(id, name, desc, kind, at, look, hand, talk, flee=None, fly=None, hit=26, size=(30, 30), hide=True, fx=(), **spr):
+def creature(id, name, desc, kind, at, look, hand, talk, flee=None, fly=None, hit=26, size=(30, 30), hide=True, fx=(),
+             stateless=True, enter=None, **spr):
     """advkit.adventure.creature with this game's sheets: `kind` and `fly` name sheets in sprites/ (the resting one
     clickable with a `hit_min` pad, the runner pass-through), and the reservoir's hill creatures live in aguada_hill.
-    `spr` passes on to the resting sheet (flip=True, sequence=[...], frame_sounds=...)."""
+    stateless (the default): its going is the object's `leave` and its coming `enter`, no state; stateless=False: the
+    old effects with ON_ENTER (the agouti). `spr` passes on to the resting sheet (flip=True, sequence=[...], ...)."""
     flip = {'flip': True} if spr.get('flip') else {}
     return kit.creature(id, name, desc, at, look, hand, talk, S(kind, pass_through=False, hit_min=hit, **spr),
-                        on_enter=ON_ENTER, room='aguada_hill' if id.startswith('aguada_hill') else None, flee=flee,
-                        fly=S(fly, pass_through=True, **flip) if fly else None, size=size, hide=hide, fx=fx)
+                        on_enter=None if stateless else ON_ENTER, room='aguada_hill' if id.startswith('aguada_hill') else None,
+                        flee=flee, fly=S(fly, pass_through=True, **flip) if fly else None, size=size, hide=hide, fx=fx,
+                        stateless=stateless, enter=enter)
 
 
 def flutter(at, up=-1):
@@ -1729,9 +1734,9 @@ LIFE = {
     'aguada': [*butterfly('aguada', MORPHO, (806, 318),
                           "A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly.",
                           "It goes off over the reeds, well clear of the pond.",
-                          "Keep away from the edge. Both of us.", up=1, hide=False),   # out of the top, still shown
-               # the reservoir counts every move (the crocodile), so its creatures change no state: the morpho flies
-               # out of the frame without being hidden, and the frog stays put
+                          "Keep away from the edge. Both of us.", up=1),
+               # the reservoir counts every move (the crocodile), so its creatures change no state: the morpho's going
+               # is the engine's `leave` (no state), and the frog stays put
                *frog('aguada', (778, 478),
                      "A frog on the reeds, very still. Everything here is very still. I don't like it.",
                      "It peeps at me and shuffles round on its reed to face the water instead. Not going in either, then.",
@@ -1784,7 +1789,8 @@ chicle_objs += creature('chicle_agouti', 'Agouti', 'A chestnut agouti by the fal
                         "One step toward it and it's off into the ferns with a zapote in its teeth.",
                         "Save some for me. It doesn't.",
                         flee=([(300, 545), (150, 530), (-60, 520)], 1.1, 'left'), fly='agouti_run', flip=True, size=(46, 22),
-                        sequence=[0] * 14 + [1, 0, 1, 1, 0, 1] + [0] * 10)          # round 13: it nibbles
+                        sequence=[0] * 14 + [1, 0, 1, 1, 0, 1] + [0] * 10,           # round 13: it nibbles
+                        stateless=False)       # the zapote's Hand sends it off too, so its going is the effects
 # round 13: a sulphur resting on the red flowers behind the cauldron, opening and shutting its wings (stateless)
 chicle_objs += creature('chicle_sulphur', SULPHUR[1], SULPHUR[2], 'sulphur', (591, 299),
                         "A yellow butterfly on the red flowers, opening and shutting its wings, slow as a fan in a "
@@ -1795,26 +1801,24 @@ chicle_objs += creature('chicle_sulphur', SULPHUR[1], SULPHUR[2], 'sulphur', (59
 # the ruin (life): two coatis, tails up, walk in across the back of the plaza each time she comes, and root by the stair
 RUIN_COATIS = [('ruin_coati', (520, 482), 4.0, [0] * 16 + [1, 1, 1, 0, 1, 1, 1] + [0] * 12 + [2, 0, 2]),
                ('ruin_coati2', (602, 478), 4.6, [0] * 7 + [2, 0, 2] + [0] * 14 + [1, 1, 0, 1, 1] + [0] * 9)]
-ruin_objs += [o for cid, at, _, seq in RUIN_COATIS for o in creature(
+ruin_objs += [o for cid, at, secs, seq in RUIN_COATIS for o in creature(
     cid, 'Coatis', 'Two coatis rooting at the foot of the stair, tails straight up.', 'coati', at,
     "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own "
     "the place. They probably do.",
     "They trot off up the stair with their tails up, offended.",
     "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.",
     flee=([(at[0] - 20, 400), (at[0] - 30, 250), (at[0] - 10, 150)], 2.4, 'left'), fly='coati_walk', flip=True,
-    size=(40, 40), sequence=seq)]                         # round 13: rooting (the snout down a row) and a tail flick
-for cid, at, secs, _ in RUIN_COATIS:      # every visit they walk in from the east, tails up, and stop to root
-    ON_ENTER.setdefault('ruin', []).extend([HIDE(cid), SHOW(f'{cid}_run'), MOVE_OBJ(f'{cid}_run', [(1010, at[1] - 6)], 0, facing='left'),
-                                           MOVE_OBJ(f'{cid}_run', [at], secs, facing='left', hide_at_end=True,
-                                                    then=[SHOW(cid)])])
+    size=(40, 40), sequence=seq,                          # round 13: rooting (the snout down a row) and a tail flick
+    enter=([(1010, at[1] - 6)], secs, 'left'))]           # every visit they walk in from the east, tails up (`enter`)
 # the spring pool (a joke): a peccary pair at the far edge (the jobos' Look names "the pigs"), rooting (their idle frame:
 # the snout down). Round 13 moved them off the moss rock; round 14 (the Polish Lead: "on the waterline, without
 # shadows"): both stand on the dry white sand below the foam band, left of the rock and behind the tip of her floor
 # (painting pixels (345, 210) and (361, 203)), each with a contact shadow like hers, and they trot off up the sand strip
-# between the water and the rock to the roots
-POOL_PECCARIES = (('pool_peccary', (690, 560), False, [0] * 10 + [1, 1, 1, 0, 1, 1] + [0] * 8),
-                  ('pool_peccary2', (722, 541), True, [0] * 4 + [1, 1, 0, 1, 1, 1] + [0] * 14))
-PECCARY_SHADOW = {'width': 30, 'height': 5, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.6, 'offset_y': -1}
+# between the water and the rock to the roots. Round 15: read at their real size (about 30% of her height), the
+# pair spread out (at 56 units wide they stood in each other) and the second a row off the foam, behind her floor's tip
+POOL_PECCARIES = (('pool_peccary', (668, 563), False, [0] * 10 + [1, 1, 1, 0, 1, 1] + [0] * 8),
+                  ('pool_peccary2', (724, 549), True, [0] * 4 + [1, 1, 0, 1, 1, 1] + [0] * 14))
+PECCARY_SHADOW = {'width': 46, 'height': 6, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.6, 'offset_y': -1}
 pool_objs += [{**o, 'shadow': PECCARY_SHADOW} for pid, at, fl, seq in POOL_PECCARIES
               for o in creature(
     pid, 'Peccaries', 'Two collared peccaries at the far edge of the pool.', 'peccary', at,
@@ -1823,7 +1827,7 @@ pool_objs += [{**o, 'shadow': PECCARY_SHADOW} for pid, at, fl, seq in POOL_PECCA
     "I clap. They clack their teeth at me and trot off into the roots. Points to them.",
     "Leave me a jobo or two. They don't look up. That's a no.",
     flee=([(730, 530), (780, 514), (880, 498), (1000, 490)], 1.8, 'right'), fly='peccary_trot', flip=fl,
-    size=(36, 26), sequence=seq)]
+    size=(52, 40), sequence=seq)]                         # round 15: read at 20 game pixels tall (build_sprites.py)
 # the river (a vista): two egrets fishing the shallows, gone when the fire catches (EGRETS_OFF, the driftwood)
 RIVER_EGRETS = [('river_egret', (500, 432)), ('river_egret2', (630, 420))]
 river_objs += [o for eid, at in RIVER_EGRETS for o in (
@@ -2491,9 +2495,9 @@ adventure = {
                         "of ways to die on the way to it."),
         'tagline': "Water, fire, get found: a crash in the jungle, solved the way survival schools teach it.",
         'difficulty': 'medium',
-        'estimated_minutes': 25,
+        'estimated_minutes': 50,
         'difficulty_rating': 5,
-        'play_time': '20-30 min',
+        'play_time': '40-60 min',
         'tags': ['theme: jungle survival', 'theme: 1950s aviation', 'style: pixel art', 'feature: survival meters',
                  'feature: open world', 'feature: rope crossing', 'feature: dialogue', 'feature: particles',
                  'feature: camera drift', 'feature: fair deaths'],

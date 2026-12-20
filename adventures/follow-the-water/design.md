@@ -4,7 +4,7 @@
 warned or seen first, never on the way to winning; no gore. **Art:** low-resolution 1990 VGA
 pixel art at the 1993 density, `setting.pixel_art` 480x270, sprites at `scale: 2.0` (the owner raised it from 320x180
 on Dec 16 2026: "a bit too janky"), every picture made by the agent through the Gemini API
-(`tools/advkit/imagegen.py`, budget US$5.00 for the whole game). **Spelling:** en-US. **Length:** 20-30 minutes,
+(`tools/advkit/imagegen.py`, budget US$5.00 for the whole game). **Spelling:** en-US. **Length:** 40-60 minutes on a first play (the direct route replayed with its voices is 18.7 min),
 difficulty about 5 of 10: the jungle can kill you, fairly.
 
 ## The owner's brief (condensed)
@@ -196,8 +196,8 @@ loose steps and the crocodile in the old pond, and points her to the fallen frui
 
 ## Score
 
-21 points (the snake 1, machete 1, fire 3, boiled water 2, mirror back 3, hand line 2, torch 2, through the cave 2, signal fire 2,
-white smoke 1, the flash 2) and twelve bonus **Albrook lessons** (asides that teach a real trick: leeches, the shelter,
+22 points (the snake 1, machete 1, fire 3, boiled water 2, mirror back 3, hand line 2, torch 2, through the cave 2, signal fire 2,
+white smoke 1, the flash 2, the mail sack 1) and twelve bonus **Albrook lessons** (asides that teach a real trick: leeches, the shelter,
 the sun, the falls, the vine; since Dec 18 2026 the spring, the wing fabric, the sapodilla fruit; since round 7, Dec 19
 2026, the stela and the reservoir's bank; the view north and the altar on the terrace across the reservoir, Dec 19
 2026) as `bonus: true` points.
@@ -330,7 +330,8 @@ for every deed (chop, fire catch, boil, splash, monkey chatter, horn, launch eng
 ## Voices (ElevenLabs, Eleven v4)
 
 The first pass (Dec 16 2026, 1,238 credits) was a placeholder cast; on Dec 19 2026 the owner cast the game from a
-casting page (2-3 candidates per speaker, each reading that character's real lines) and every line was recorded:
+casting page (2-3 candidates per speaker, each reading that character's real lines) and every line it had then was
+recorded (lines written since are captions until their takes: 686 of 774 lines voiced on Dec 20 2026):
 **Nell** "Jessica Anne Bogart", **Don Tito** "Paul Urbina", **the boatman** "Pedro", and the platform narrator
 **David** (the opening, every death card and the win card's close). One generation per take, never retried, cut at
 the take's word timings and installed by `tools/advkit/voice.py` at -16 LUFS (attached by exact text from

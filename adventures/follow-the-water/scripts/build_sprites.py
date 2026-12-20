@@ -1457,8 +1457,13 @@ COATI = feet_pad(creature(['coati_a', 'coati_b', 'coati_c'], 20))
 save([COATI[0], nudge(COATI[0], (13, 9, 19, 15), dy=1), nudge(COATI[0], (0, 0, 4, 6), dx=1)], 'coati',
      frame_rate=4)                                                           # the snout down to root; the tail tip
 save([COATI[1], COATI[0], COATI[2], COATI[0]], 'coati_walk', frame_rate=6)
-PECCARY, = headroom(creature(['peccary'], 12))
-save([PECCARY, nudge(PECCARY, (13, 1, 17, 9), dy=1)], 'peccary', frame_rate=4)   # rooting: the snout down a row
+# round 15 (the Designer: "piglets or big rats"): read at a coarser step, 20 game pixels tall (was 12), so each stands
+# about 30% of Nell's height at its depth, as a collared peccary stands to a grown woman; still whole pixels, no picture
+PECCARY_TALL = 20
+PECCARY, = headroom(creature(['peccary'], PECCARY_TALL))
+_pw = PECCARY.shape[1]
+save([PECCARY, nudge(PECCARY, (_pw * 13 // 18, 1, _pw * 17 // 18 + 1, PECCARY_TALL * 3 // 4), dy=1)], 'peccary',
+     frame_rate=4)                                                           # rooting: the snout (its front) down a row
 save([PECCARY, bob(PECCARY)], 'peccary_trot', frame_rate=8)
 EGRET, = headroom(creature(['egret'], 22))
 save([EGRET] * 7 + [bob(EGRET)], 'egret', frame_rate=2)
@@ -1526,14 +1531,16 @@ BAT = [['...k.k...', '...BBB...', '..BbbbB..', '..BbbbB..', '..BbbbB..', '..Bbbb
         '...b.b...'],
        ['...k.k...', '...BBB...', '..BbbbB..', '..BbbbB..', '..BbbbB..', '..BbbbB..', '...BbB...', '...bbe...',
         '...b.b...']]
-# in flight, 15 wide: wings up, spread, down; the body and the wings' lit leading edge warm against the black mouth
-BAT_FLY_PIX = {'k': (40, 32, 30), 'W': (112, 80, 62), 'w': (164, 122, 88), 'b': (176, 134, 96)}
-BAT_FLY = [['w.............w', 'Ww...........wW', '.WWw..k.k..wWW.', '..WWWWbbbWWWW..', '.....bbbbb.....',
-            '......bbb......', '...............'],
-           ['......k.k......', '.....bbbbb.....', 'wwwwwwbbbwwwwww', '.WWWWWbbbWWWWW.', '..W.W..b..W.W..',
-            '...............', '...............'],
-           ['......k.k......', '.....bbbbb.....', '....wWbbbWw....', '...wWW.b.WWw...', '..wWW.....WWw..',
-            '.wW.........Ww.', '...............']]
+# in flight, 14 wide (round 15, the Critic and Polish Lead: "a tan boomerang"): a dark brown-black membrane with a
+# scalloped trailing edge, the torch lighting only the wings' leading edges, two ear pixels and a 2x3 body; wings up,
+# spread, down
+BAT_FLY_PIX = {'k': (24, 18, 18), 'B': (70, 52, 44), 'M': (54, 40, 38), 'L': (156, 116, 82)}
+BAT_FLY = [['L............L', 'ML..........LM', '.ML..k..k..LM.', '..MLLkBBkLLM..', '...MMMBBMMM...',
+            '....M.BB.M....', '..............'],
+           ['..............', '.....k..k.....', 'LLLLLkBBkLLLLL', '.MMMMMBBMMMMM.', '..M.MMBBMM.M..',
+            '..............', '..............'],
+           ['.....k..k.....', '....LkBBkL....', '...LMMBBMML...', '..LMM.BB.MML..', '.LMM......MML.',
+            '.M.M......M.M.', '..............']]
 BAT_AT, BAT_W, BAT_H, BAT_ROOST = (200, 80), 80, 40, (34, 0)   # the canvas over the arch; the roost: painting (234, 80)
 
 
@@ -1559,7 +1566,7 @@ def bat_loop():
     path += [(39, 13), (38, 6)]                                     # back up to the lip
     for i, (cx, cy) in enumerate(path):
         cell = fly[2] if i < 2 else flap[i % 4]
-        frames.append(at(cell, cx - 7, cy - 3))
+        frames.append(at(cell, cx - 7, cy - 3))          # 14 wide: the body's two columns on cx - 1, cx
     return frames
 
 
@@ -1568,25 +1575,42 @@ save(BAT_FRAMES, 'bat', frame_rate=10, anchor=anchor_of(*BAT_AT, BAT_W, BAT_H))
 print('bat loop at painting pixel', BAT_AT, 'canvas', BAT_W, 'x', BAT_H, len(BAT_FRAMES), 'frames')
 
 
-ANT, LEAF, LEAF_LIT, STEM = (34, 24, 20, 255), (112, 176, 52, 255), (168, 218, 84, 255), (58, 96, 30, 255)
-# a leaf scrap held up like a sail over an ant at (0, 0) (its left pixel): (dx, dy, colour), dy up from the ant
-SCRAP = [(1, 4, LEAF_LIT), (2, 4, LEAF_LIT), (0, 3, LEAF_LIT), (1, 3, LEAF), (2, 3, LEAF), (3, 3, LEAF),
-         (0, 2, LEAF), (1, 2, LEAF), (2, 2, LEAF), (1, 1, STEM)]
+ANT, ANT_HEAD = (20, 14, 12, 255), (44, 30, 24, 255)
+# a leaf scrap held up like a sail over an ant at (0, 0) (its left pixel): (dx, dy, shade), dy up from the ant; the
+# shades are the swath painting's own leaf greens (leaf_greens(), round 15: the old hot lime was brighter than any
+# green in the room)
+SCRAP = [(1, 4, 'lit'), (2, 4, 'lit'), (0, 3, 'lit'), (1, 3, 'mid'), (2, 3, 'mid'), (3, 3, 'mid'),
+         (0, 2, 'mid'), (1, 2, 'mid'), (2, 2, 'mid'), (1, 1, 'stem')]
 
 
-def ant_file(painting, x0, x1, gap=7):
+def leaf_greens(rgb):
+    """The painting's own leaf greens: its green pixels (g well over r and b) by brightness, the lit one at the 97th
+    percentile, the mid at the 80th and the stalk at the 35th (each an actual pixel colour of the room: the sunlit
+    fern tops, so a scrap reads against the log's brown)."""
+    px = rgb.reshape(-1, 3)
+    g = px[(px[:, 1] > px[:, 0] + 20) & (px[:, 1] > px[:, 2] + 20)]
+    order = g[np.argsort(g.sum(1), kind='stable')]
+    pick = lambda q: (*(int(v) for v in order[min(len(order) - 1, int(q * len(order)))]), 255)
+    return {'lit': pick(0.97), 'mid': pick(0.8), 'stem': pick(0.35)}
+
+
+def ant_file(painting, x0, x1, gap=7, smooth=6):
     """Leafcutter ants walking left along the top edge of a log in `painting` (480x270), from x1 to x0: the edge is
-    the first log-brown pixel down each column, the ants walk four rows below it (on the lit side, so their leaves
-    are against wood, not the ferns behind), every `gap` pixels, one step a frame. Every other ant carries a scrap of
-    leaf 4 x 3 pixels with a lit top and a stalk (SCRAP: round 14, the scraps are what reads), so the loop is 2 * `gap`
-    frames (each ant keeps its leaf). Returns the frames and the canvas's top-left in painting pixels."""
+    the first log-brown pixel down each column, smoothed (the median over `smooth` columns each side, round 15: a
+    splinter at the broken end lifted the first scrap onto the fern behind), the ants walk five rows below it (the
+    scrap's top a row under the edge, so every leaf is against wood), every `gap` pixels, one step a frame. Every ant
+    is a dark three-pixel body (head lighter); every other one carries a scrap of leaf 4 x 3 pixels with a lit top and a stalk in the
+    painting's own greens (SCRAP, leaf_greens()), so the loop is 2 * `gap` frames (each ant keeps its leaf). Returns
+    the frames and the canvas's top-left in painting pixels."""
     rgb = np.asarray(Image.open(painting).convert('RGB')).astype(int)
-    top = {}
-    for x in range(x0, x1 + 1):
+    greens = leaf_greens(rgb)
+    raw = {}
+    for x in range(x0 - smooth, x1 + smooth + 1):
         col = rgb[145:180, x]                    # below the snapped tops behind it
-        top[x] = 145 + next(y for y, (r, g, b) in enumerate(col) if r > g + 15 and r > 110)
+        raw[x] = 145 + next(y for y, (r, g, b) in enumerate(col) if r > g + 15 and r > 110)
+    top = {x: int(np.median([raw[i] for i in range(x - smooth, x + smooth + 1)])) for x in range(x0, x1 + 1)}
     y0 = min(top.values())
-    hgt = max(top.values()) + 5 - y0
+    hgt = max(top.values()) + 6 - y0
     out = []
     for f in range(2 * gap):
         c = np.zeros((hgt, x1 - x0 + 4, 4), np.uint8)
@@ -1594,18 +1618,21 @@ def ant_file(painting, x0, x1, gap=7):
             x = x0 + k * gap - f                             # ant k, one pixel left a frame
             if not x0 <= x < x1:
                 continue
-            y = top[x] + 4 - y0                              # on the log's lit side, leaf and all against wood
-            c[y, x - x0] = c[y, x - x0 + 1] = ANT
+            y = top[x] + 5 - y0                              # on the log's lit side, the scrap's top a row under the edge
+            c[y, x - x0] = ANT_HEAD                          # walking left: the head first
+            c[y, x - x0 + 1] = c[y, x - x0 + 2] = ANT
             if k % 2 == 0:
-                for dx, dy, col in SCRAP:
+                for dx, dy, shade in SCRAP:
                     if 0 <= y - dy:
-                        c[y - dy, x - x0 + dx] = col
+                        c[y - dy, x - x0 + dx] = greens[shade]
         out.append(c)
     return out, (x0, y0)
 
 
-# round 14: the file runs 2.6 times as far (painting x 298-362, the log's whole lit top left of the trunk behind it)
-ANTS, ANTS_AT = ant_file('backgrounds/source/swath_low.png', 298, 362)
+# round 14: the file runs 2.6 times as far along the log's lit top left of the trunk behind it; round 15 (the Polish
+# Lead: "the first scrap sits on the fern"): painting x 308-352, clear of the broken end's splinters and the trunk's
+# foot, where the fern shows above the edge
+ANTS, ANTS_AT = ant_file('backgrounds/source/swath_low.png', 308, 352)
 save(ANTS, 'ants', frame_rate=5, anchor=anchor_of(*ANTS_AT, ANTS[0].shape[1], ANTS[0].shape[0]))
 print('ants at painting pixel', ANTS_AT, 'canvas', ANTS[0].shape[1], 'x', ANTS[0].shape[0])
 
