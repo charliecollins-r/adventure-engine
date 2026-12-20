@@ -567,6 +567,7 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 The claude.ai artifact links below are private to the owner's account; they don't open for anyone else, so never put them in public-facing docs such as README.md.
 
 - **All adventures progress** (one non-scrolling row per adventure: room map, panel average and each reviewer against 9.0, voiced %, build steps, what is open; owner, Dec 19 2026; refresh with `python3 tools/all-progress.py <dir>`, upload the JSON and point the `adv` dataset at it after any change to an adventure's progress or panel): https://claude.ai/artifact/U83w1mCFYTn8QMCRUZHXH8
+- **Panel push to 9.0** (mobile-friendly; Follow the Water and the Marguerite: each one's panel average against 9.0, every reviewer's latest score, the current round's fixes with their status and the latest activity; owner, Dec 20 2026: kept current at every step of the hourly panel loop, the owner's one place for progress): https://claude.ai/artifact/RBicBrBFLZgspeductkHYa
 - **Adventure Progress dashboard** (live; the single source of truth for asks and ideas; one tile per **game component**: the three adventures and the menu and splash screen): https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR
 - Agent guide: `.claude/skills/adventure-builder/SKILL.md`; review panel: `.claude/skills/review-dashboard/SKILL.md`.
 - The Harvest:
