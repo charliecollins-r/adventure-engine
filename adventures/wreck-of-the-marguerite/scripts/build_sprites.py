@@ -179,10 +179,31 @@ def hose(cell):
 HELMET_PX = 20      # the helmet's height in frame pixels, measured on the idle frames
 
 
-def hoses(rows):
-    """One hose point per frame, rows of them (the anchors shape: one list per row)."""
+def hoses(rows, at=None):
+    """One hose point per frame, rows of them (the anchors shape: one list per row); `at` picks the point."""
     rows = [list(r) for r in rows] if isinstance(rows[0], (list, tuple)) else [list(rows)]
-    return {'hose': [[hose(c) for c in r] for r in rows]}
+    return {'hose': [[(at or hose)(c) for c in r] for r in rows]}
+
+
+def hose_back(cell):
+    """Where the hose clips on a prone frame (side-on facing right): the back of the helmet, its top toward her
+    shoulders. A prone diver's fitting points up and back; at the helmet's middle the line, coming in from in front
+    of her when she faces it, looked tied to her outstretched glove (Dec 20 2026, the stair hall facing left)."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    copper = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
+    lab, n = ndimage.label(copper)
+    keep = np.isin(lab, 1 + np.nonzero(ndimage.sum(copper, lab, range(1, n + 1)) >= 30)[0])
+    ys, xs = np.nonzero(keep)
+    band = ys < ys.min() + HELMET_PX
+    hx, w = xs[band].mean(), xs[band].max() - xs[band].min()
+    return [int(round(hx - 0.25 * w)), int(ys.min() + 2)]
+
+
+def hoses_prone(rows, upright=0):
+    """hoses() for prone rows: the back of the helmet (hose_back), the first `upright` frames of each row by hose()."""
+    rows = [list(r) for r in rows] if isinstance(rows[0], (list, tuple)) else [list(rows)]
+    return {'hose': [[hose(c) if i < upright else hose_back(c) for i, c in enumerate(r)] for r in rows]}
 
 
 def chest(cell):
@@ -349,26 +370,93 @@ def in_float_cell(cell, raise_px=0, toward=1.0):
     return out
 
 
-stand = all_cells[0]                                           # her idle frame toward us
-rise = (FH - 1 - HOVER - int(np.nonzero(fcells[0][..., 3].any(1))[0][0])) \
-    - (H - 1 - int(np.nonzero(stand[..., 3].any(1))[0][0]))    # how far her helmet climbs before the float takes over
-rise = max(rise, 0)
-steps = sorted({round(rise * k / 4) for k in range(5)})
-LIFT = [in_float_cell(stand, raise_px=r, toward=k / max(1, len(steps) - 1)) for k, r in enumerate(steps)] \
-    + [in_float_cell(fcells[0], raise_px=h) for h in (1, 3)] + [fcells[0]]
-LIFT = [LIFT] * 3                                              # toward us whatever way she faced (play_pose facing)
-save(LIFT, 'ida_lift', frame_rate=6, directions=['right', 'down', 'up'], loop=False, anchors=hoses(LIFT))
-SETTLE = [row[::-1] for row in LIFT]
-save(SETTLE, 'ida_settle', frame_rate=6, directions=['right', 'down', 'up'], loop=False, anchors=hoses(SETTLE))
 S1, S2, S3, S4 = fcells[2:6]
-# afloat and still, side-on she holds the glide (the stroke the swim starts from, so a start or stop never pops)
-FLOAT = [[S1, S1], [fcells[0], fcells[1]], [fcells[0], fcells[1]]]
-# six frames, 1.2 s a stroke: the glide holds half of it, then the pull, the kick drawn up and the recovery are quick
-# (an even count, as every walk cycle here)
-SWIM = [[S1, S1, S1, S2, S3, S4], [fcells[0]] * 3 + [fcells[1]] * 3, [fcells[0]] * 3 + [fcells[1]] * 3]
+
+
+def copper_w(cell):
+    """How wide her helmet is in a frame: the biggest piece of copper (the helmet, or helmet and breastplate)."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    cop = a & (r > 140) & (r - b > 70) & (g > 60) & (g < r - 20)
+    lab, n = ndimage.label(cop)
+    big = lab == 1 + int(np.argmax(ndimage.sum(cop, lab, range(1, n + 1))))
+    xs = np.nonzero(big)[1]
+    return int(xs.max() - xs.min() + 1)
+
+
+# Afloat she is always the prone swim, side-on (owner, Dec 20 2026: no floating upright). ida_float.png (laid out by
+# layout_guide.py float) draws the tip forward from upright to the glide, a copy of the glide, and three prone
+# moments: both hands up at the hose coupling (the leak clamp), fouled in the net, yanked ahead by the near hand. It
+# was drawn bigger than its guide: read so its glide's helmet is as wide as the glide's own (S1).
+FL_RGB, FLP = figures('sprites/raw/ida_float.png', 1200, row_height=380, pure=True, group=4)
+assert len(FLP) == 6, len(FLP)
+k_fl = GRID * copper_w(read(FL_RGB, FLP[2], GRID)) / copper_w(S1)
+TIP1, TIP2, _, REACH_F, NET_F, YANK_F = [read(FL_RGB, p, k_fl) for p in FLP]
+
+
+def on_hose(cell, w=None, hgt=None):
+    """A frame in a float-shaped cell (w x hgt, padded round the float cell so its feet point, the bottom centre,
+    is the float's), its helmet on the float's hose point: the tether's end never moves between frames."""
+    w, hgt = w or FW, hgt or FH
+    tx, ty = HOSE_AT[0] + (w - FW) // 2, HOSE_AT[1] + (hgt - FH)
+    hx, hy = hose(cell)
+    ys, xs = np.nonzero(cell[..., 3] > 0)
+    dx, dy = tx - hx, ty - hy
+    assert xs.min() + dx >= 0 and xs.max() + dx < w and ys.min() + dy >= 0 and ys.max() + dy < hgt, (dx, dy, w, hgt)
+    out = np.zeros((hgt, w, 4), cell.dtype)
+    out[ys + dy, xs + dx] = cell[ys, xs]
+    return out
+
+
+# the lift (boots off): her side idle rises until its helmet meets the float's hose point, tips forward through the
+# two drawn frames and lies out in the glide the float holds; the settle (boots on) is the same frames backwards.
+# One row, side-on (left mirrored), so it starts and ends the way she faces.
+stand = all_cells[2]                                           # her idle frame side-on
+rise = max(hose(in_float_cell(stand))[1] - HOSE_AT[1], 0)      # how far her helmet climbs to the hose point
+steps = sorted({round(rise * k / 4) for k in range(5)})
+LIFT = [[in_float_cell(stand, raise_px=r, toward=k / max(1, len(steps) - 1)) for k, r in enumerate(steps)]
+        + [on_hose(TIP1), on_hose(TIP2), S1]]
+save(LIFT, 'ida_lift', frame_rate=6, directions=['right'], loop=False, anchors=hoses_prone(LIFT, len(steps)))
+SETTLE = [row[::-1] for row in LIFT]
+save(SETTLE, 'ida_settle', frame_rate=6, directions=['right'], loop=False,
+     anchors={'hose': [hoses_prone(LIFT, len(steps))['hose'][0][::-1]]})
+
+
+def body_box(row):
+    """The opaque union over a row's frames, in frame pixels: the set's click box (sprite set `hitbox`)."""
+    ys, xs = np.nonzero(np.any([c[..., 3] > 0 for c in row], axis=0))
+    return {'x': int(xs.min()), 'y': int(ys.min()), 'width': int(xs.max() - xs.min() + 1),
+            'height': int(ys.max() - ys.min() + 1)}
+
+
+def body_shadow(box):
+    """A faint shadow tucked just under the prone body (screen pixels from the feet point, the set's scale): afloat
+    there is no floor point under her body, and the old shadow sat a body length below it."""
+    return {'width': 150, 'height': 10, 'offset_x': round((box['x'] + box['width'] / 2 - FW / 2) * SCALE),
+            'offset_y': -round((FH - (box['y'] + box['height'])) * SCALE) + 6,
+            'color': 'rgba(10,30,50,0.55)', 'opacity': 0.35}
+
+
+# afloat and still she holds the glide (the stroke the swim starts from, so a start or stop never pops); six frames,
+# 1.2 s a stroke: the glide holds half of it, then the pull, the kick drawn up and the recovery are quick (an even
+# count, as every walk cycle here). Swimming toward or away from us is side-on too (the engine picks left or right).
+FLOAT = [[S1, S1]]
+SWIM = [[S1, S1, S1, S2, S3, S4]]
 SWIM_FPS = 5
-save(FLOAT, 'ida_float', frame_rate=1, directions=['right', 'down', 'up'], anchors=hoses(FLOAT))
-save(SWIM, 'ida_swim', frame_rate=SWIM_FPS, directions=['right', 'down', 'up'], anchors=hoses(SWIM))
+fb, sb = body_box(FLOAT[0]), body_box(SWIM[0])
+save(FLOAT, 'ida_float', frame_rate=1, directions=['right'], anchors=hoses_prone(FLOAT), hitbox=fb,
+     shadow=body_shadow(fb))
+save(SWIM, 'ida_swim', frame_rate=SWIM_FPS, directions=['right'], anchors=hoses_prone(SWIM), hitbox=sb,
+     shadow=body_shadow(sb))
+# the prone moments afloat, each from the glide: the leak clamp (hands to the coupling, held) and her two deaths
+# afloat (fouled in the net, yanked ahead), in one cell padded round the float's so the net's cords fit
+PW_F, PH_F = FW + 60, FH + 20
+GLIDE_P = on_hose(S1, PW_F, PH_F)
+save([[GLIDE_P, on_hose(REACH_F, PW_F, PH_F)]], 'ida_reach_float', frame_rate=0, directions=['right'], loop=False,
+     anchors=hoses_prone([[GLIDE_P, on_hose(REACH_F, PW_F, PH_F)]]))
+for name, f in (('net', NET_F), ('yank', YANK_F)):
+    row = [GLIDE_P, on_hose(f, PW_F, PH_F), on_hose(f, PW_F, PH_F)]
+    save([row], f'ida_die_{name}_float', frame_rate=2, directions=['right'], loop=False, anchors=hoses_prone([row]))
 
 # collapsing where she stands (the deaths, play_pose sprite_set): standing, slumped on her knees, face down on the
 # bottom; afloat, she sinks from the float to her knees and down. One cell size for all, feet at the bottom centre,
@@ -389,8 +477,9 @@ def into(c, w, hgt):
     return np.pad(c, ((hgt - c.shape[0], 0), ((w - c.shape[1]) // 2, (w - c.shape[1] + 1) // 2), (0, 0)))
 
 
-SINK = [[into(f, GW, GH), into(kneel_c, GW, GH), into(lying_c, GW, GH)] for f in (S1, fcells[0], fcells[0])]
-save(SINK, 'ida_sink', frame_rate=2.5, directions=['right', 'down', 'up'], loop=False, anchors=hoses(SINK))
+SINK = [[into(S1, GW, GH), into(kneel_c, GW, GH), into(lying_c, GW, GH)]]   # from the glide she was in
+save(SINK, 'ida_sink', frame_rate=2.5, directions=['right'], loop=False,
+     anchors={'hose': [[hose_back(SINK[0][0])] + [hose(c) for c in SINK[0][1:]]]})
 
 POSES = {}
 for name in ('kneel', 'pry', 'hammer', 'reach', 'rope', 'spanner'):

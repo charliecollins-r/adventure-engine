@@ -167,7 +167,14 @@ def DIE_POSE(name, card, booted_only=True, lead=()):
                                             'seconds': round(meta['columns'] / meta['frame_rate'] + 0.6, 2)}],
             'then': [card]}
     if not booted_only:
-        return [*lead, pose]
+        # afloat she is prone (owner, Dec 20 2026: no floating upright): the set's prone twin, from the glide
+        fl = f'sprites/ida_die_{name}_float.json'
+        if not os.path.exists(os.path.join(SCN, fl)):
+            return [*lead, pose]
+        fmeta = json.load(open(os.path.join(SCN, fl)))
+        fpose = {**pose, 'steps': [{'sprite_set': f'die_{name}_float',
+                                    'seconds': round(fmeta['columns'] / fmeta['frame_rate'] + 0.6, 2)}]}
+        return [*lead, IF([BOOTED], [pose], [fpose])]
     return [*lead, IF([BOOTED], [pose], [GO_DOWN(card)])]
 
 
@@ -208,7 +215,10 @@ character = {
         'idle': hero_set('ida_idle'),
         'walk': hero_set('ida_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE),
         # one bob period for floating and swimming (three strokes), so starting or stopping a swim never jumps her:
-        # both bobs run on the document's clock, in step, and only their height differs
+        # both bobs run on the document's clock, in step, and only their height differs. Afloat she is always the
+        # prone swim, side-on (owner, Dec 20 2026): one row each, and the sidecars carry the click box and the
+        # shadow build_sprites.py measured on the body (`hitbox`, `shadow`), so a click just under her body reaches
+        # what is there instead of her, and her shadow lies under her, not a body length below
         'float': {**hero_set('ida_float'), 'walk': 'swim', 'bob': {'amount': 3, 'period': 2.4}},
         'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}},
         'rope': {**S('ida_rope', directions=['right']), 'bob': {'amount': 2, 'period': 0.9}},   # feet-anchored: a path point is her boots; the bob is each hand-over-hand pull
@@ -220,10 +230,12 @@ character = {
         'lift': S('ida_lift'),
         # both hands up at the back of the helmet: the clamp on the hose coupling, played on her where she stands
         'reach': S('ida_reach', directions=['down']),   # one row: every facing draws it (left mirrored)
+        'reach_float': S('ida_reach_float'),            # afloat: the same reach, lying prone in the water
         'settle': S('ida_settle'),
         # a one-off reaction before each death card (ida_deaths.png, Dec 19 2026): from her idle frame into the
         # moment, held on its last frame under the card; and two figures carried off (up like a cork, hauled up)
         **{f'die_{n}': S(f'ida_die_{n}') for n in DIE_SETS},
+        **{f'die_{n}_float': S(f'ida_die_{n}_float') for n in ('net', 'yank')},   # the two deaths that can come afloat
         'cork': S('ida_cork'), 'hauled': S('ida_hauled'),
     },
     'frame_width': IDA['frame_width'], 'frame_height': IDA['frame_height'], 'scale': 2.0,
@@ -244,10 +256,11 @@ FLOAT_ROOMS = [r for r in INSIDE if r != 'boiler'] + ['promenade']
 AFLOAT, BOOTED = F('afloat'), NF('afloat')
 IN_ANY = lambda rooms: ANY(*[INV(r) for r in rooms])
 
-# the lift and the settle play toward us, at their sheets' own pace, then she is herself (afloat or booted) again
+# the lift and the settle play side-on the way she faces (the lift: up off the floor, tipping forward into the
+# glide; the settle: the same backwards), at their sheets' own pace, then she is herself (afloat or booted) again
 def LIFT(set_name, then=None):
     meta = json.load(open(os.path.join(SCN, f'sprites/ida_{set_name}.json')))
-    d = {'type': 'play_pose', 'facing': 'down',
+    d = {'type': 'play_pose',
          'steps': [{'sprite_set': set_name, 'seconds': round((meta['columns'] + 1) / meta['frame_rate'], 2)}]}   # + a beat on the last
     return {**d, 'then': then} if then else d
 
@@ -255,7 +268,7 @@ def LIFT(set_name, then=None):
 # Boots off and on happen where she stands, anywhere on the floor (owner, Dec 19 2026): she rises in place, and
 # settles straight down onto the standing floor below her (traverse `to_floor`), never walked across the room. Each
 # switch first puts the new floor in force, so the drift is to that floor; already on it, there is no drift.
-TO_FLOOR = {'type': 'traverse', 'to_floor': True, 'sprite_set': 'float', 'facing': 'down'}
+TO_FLOOR = {'type': 'traverse', 'to_floor': True, 'sprite_set': 'float'}     # prone, the way she faces
 BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), LIFT('lift', then=[TO_FLOOR]),
              IF([NF('floated_once')], [SF('floated_once'),
                 SAY("I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. "
@@ -298,9 +311,14 @@ BOOTS_STAY = "The ladder's the way up in here. Boots stay on."
 
 # the leak's fix: both hands up behind the helmet to the coupling (her reach sheet, played on her where she stands);
 # the Leaking hose item (its bubbles drawn on her hose point) goes with the whistle
-LEAK_FIX = [{'type': 'play_pose', 'steps': [{'sprite_set': 'reach', 'seconds': 1.6, 'sound': 'audio/clamp.mp3',
-                                             'effects': [REM('clamp'), REM('leak'), SF('leak', 'false'),
-                                                         SCORE('leak_fixed', 2)]}]},
+def _reach(sset):
+    return {'type': 'play_pose', 'steps': [{'sprite_set': sset, 'seconds': 1.6, 'sound': 'audio/clamp.mp3',
+                                            'effects': [REM('clamp'), REM('leak'), SF('leak', 'false'),
+                                                        SCORE('leak_fixed', 2)]}]}
+
+
+# afloat she reaches back lying prone (reach_float), never standing up in the water
+LEAK_FIX = [IF([BOOTED], [_reach('reach')], [_reach('reach_float')]),
             SAY("I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. "
                 "Air comes clean and cool again.")]
 ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
@@ -2249,7 +2267,9 @@ adventure = {
                                              "the chandelier when she next comes into the ballroom"},
                  'accept': {
                      'sprite-not-lit-like-its-room': {'count': 3, 'why': "Ida's copper helmet and the grouper are warm "
-                                                      "in cool water on purpose; a hue filter turns the copper teal"}},
+                                                      "in cool water on purpose; a hue filter turns the copper teal"},
+                     'showcase': {'count': 1, 'why': "the sunset is the finale: every line locks input from the climb "
+                                  "to the win card, so there is nothing to hint"}},
                  'pose_fit': {'motor_car_kneel': 'a kneel, cropped to the figure',
                               'boiler_hatch_kneel': 'a kneel, cropped to the figure'},
                  'hero_talk': "Her face is behind a brass faceplate: she speaks through the helmet and the "

@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.858,
- "count": 46,
+ "total_usd_est": 2.925,
+ "count": 47,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -578,6 +578,20 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "finale_people"
+  },
+  {
+   "at": "2026-12-20T03:06:18Z",
+   "out": "sprites/raw/sprites/raw/ida_float.png",
+   "prompt": "scripts/prompts/ida_float.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/ref_layout_float.png",
+    "sprites/raw/ida_sheet3.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Ida afloat, side-on (Dec 20 2026: floating is always the prone swim): the tip forward from upright to the glide (two frames, the lift and the settle), and prone the hands to the hose coupling (the leak clamp), fouled in the net and yanked ahead (her deaths afloat), read by build_sprites.py"
   }
  ]
 }

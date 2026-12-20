@@ -210,9 +210,26 @@ def deaths_sheet():
     return g.save('ref_layout_deaths.png')
 
 
+def float_sheet():
+    """16:9, three to a row (Dec 20 2026: floating is always the prone swim, the owner's word): row 1 the tip forward
+    from floating upright in her socks to the glide (leaning a third of the way, two thirds, then the glide itself, so
+    the frames match it); row 2 afloat and prone: both hands up behind the helmet at the hose coupling (the leak clamp),
+    fouled in the net, and yanked forward by the near hand."""
+    g = G(480, 270)
+    g.side(80, 112, (-6, -2, -14, -8), (40, 50, 30, 40), lean=30)                   # tipping: a third of the way
+    g.side(240, 104, (-40, -36, -50, -44), (80, 90, 70, 84), lean=62)               # two thirds: nearly flat
+    swimmer(g, 400, 80, STROKE[0])                                                  # the glide
+    swimmer(g, 80, 210, ((-80, -150), (-70, -140), (178, 180), (182, 180)))         # hands up to the hose coupling
+    swimmer(g, 240, 210, ((-90, -60), (150, 170), (150, 120), (205, 230)))          # fouled: near arm up, fighting
+    swimmer(g, 400, 210, ((-2, -2), (150, 160), (192, 205), (168, 150)))            # yanked ahead by the near hand
+    return g.save('ref_layout_float.png')
+
+
 if __name__ == '__main__':
     import sys
     if sys.argv[1:] == ['deaths']:
         print(deaths_sheet())
+    elif sys.argv[1:] == ['float']:
+        print(float_sheet())
     else:
         print(ida_sheet(), poses_sheet(), deaths_sheet())

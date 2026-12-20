@@ -35,6 +35,10 @@
         "sprite-not-lit-like-its-room": {
           "count": 3,
           "why": "Ida's copper helmet and the grouper are warm in cool water on purpose; a hue filter turns the copper teal"
+        },
+        "showcase": {
+          "count": 1,
+          "why": "the sunset is the finale: every line locks input from the climb to the win card, so there is nothing to hint"
         }
       },
       "pose_fit": {
@@ -588,19 +592,17 @@
           },
           {
             "type": "play_pose",
-            "facing": "down",
             "steps": [
               {
                 "sprite_set": "lift",
-                "seconds": 0.83
+                "seconds": 1.17
               }
             ],
             "then": [
               {
                 "type": "traverse",
                 "to_floor": true,
-                "sprite_set": "float",
-                "facing": "down"
+                "sprite_set": "float"
               }
             ]
           },
@@ -782,15 +784,13 @@
             "type": "traverse",
             "to_floor": true,
             "sprite_set": "float",
-            "facing": "down",
             "then": [
               {
                 "type": "play_pose",
-                "facing": "down",
                 "steps": [
                   {
                     "sprite_set": "settle",
-                    "seconds": 0.83
+                    "seconds": 1.17
                   }
                 ],
                 "then": [
@@ -7849,30 +7849,74 @@
       "message": "",
       "then": [
         {
-          "type": "play_pose",
-          "steps": [
+          "type": "conditional_effect",
+          "when": [
             {
-              "sprite_set": "reach",
-              "seconds": 1.6,
-              "sound": "audio/clamp.mp3",
-              "effects": [
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
                 {
-                  "type": "remove_item",
-                  "item": "clamp"
-                },
+                  "sprite_set": "reach",
+                  "seconds": 1.6,
+                  "sound": "audio/clamp.mp3",
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "clamp"
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "leak"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "leak",
+                      "value": "false"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "leak_fixed",
+                      "points": 2
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "else": [
+            {
+              "type": "play_pose",
+              "steps": [
                 {
-                  "type": "remove_item",
-                  "item": "leak"
-                },
-                {
-                  "type": "set_flag",
-                  "flag": "leak",
-                  "value": "false"
-                },
-                {
-                  "type": "add_score",
-                  "id": "leak_fixed",
-                  "points": 2
+                  "sprite_set": "reach_float",
+                  "seconds": 1.6,
+                  "sound": "audio/clamp.mp3",
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "clamp"
+                    },
+                    {
+                      "type": "remove_item",
+                      "item": "leak"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "leak",
+                      "value": "false"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "leak_fixed",
+                      "points": 2
+                    }
+                  ]
                 }
               ]
             }
@@ -8424,30 +8468,74 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "conditional_effect",
+              "when": [
                 {
-                  "sprite_set": "reach",
-                  "seconds": 1.6,
-                  "sound": "audio/clamp.mp3",
-                  "effects": [
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "type": "remove_item",
-                      "item": "clamp"
-                    },
+                      "sprite_set": "reach",
+                      "seconds": 1.6,
+                      "sound": "audio/clamp.mp3",
+                      "effects": [
+                        {
+                          "type": "remove_item",
+                          "item": "clamp"
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "leak"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "leak",
+                          "value": "false"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "leak_fixed",
+                          "points": 2
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "type": "remove_item",
-                      "item": "leak"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "leak",
-                      "value": "false"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "leak_fixed",
-                      "points": 2
+                      "sprite_set": "reach_float",
+                      "seconds": 1.6,
+                      "sound": "audio/clamp.mp3",
+                      "effects": [
+                        {
+                          "type": "remove_item",
+                          "item": "clamp"
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "leak"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "leak",
+                          "value": "false"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "leak_fixed",
+                          "points": 2
+                        }
+                      ]
                     }
                   ]
                 }
@@ -8583,19 +8671,17 @@
             },
             {
               "type": "play_pose",
-              "facing": "down",
               "steps": [
                 {
                   "sprite_set": "lift",
-                  "seconds": 0.83
+                  "seconds": 1.17
                 }
               ],
               "then": [
                 {
                   "type": "traverse",
                   "to_floor": true,
-                  "sprite_set": "float",
-                  "facing": "down"
+                  "sprite_set": "float"
                 }
               ]
             },
@@ -8771,15 +8857,13 @@
               "type": "traverse",
               "to_floor": true,
               "sprite_set": "float",
-              "facing": "down",
               "then": [
                 {
                   "type": "play_pose",
-                  "facing": "down",
                   "steps": [
                     {
                       "sprite_set": "settle",
-                      "seconds": 0.83
+                      "seconds": 1.17
                     }
                   ],
                   "then": [
@@ -12406,11 +12490,10 @@
             },
             {
               "type": "play_pose",
-              "facing": "down",
               "steps": [
                 {
                   "sprite_set": "lift",
-                  "seconds": 0.83
+                  "seconds": 1.17
                 }
               ],
               "then": [
@@ -12476,11 +12559,10 @@
             },
             {
               "type": "play_pose",
-              "facing": "down",
               "steps": [
                 {
                   "sprite_set": "lift",
-                  "seconds": 0.83
+                  "seconds": 1.17
                 }
               ],
               "then": [
@@ -12563,21 +12645,54 @@
                   "seconds": 0.5
                 },
                 {
-                  "type": "play_pose",
-                  "steps": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "sprite_set": "die_net",
-                      "seconds": 2.6
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
                     }
                   ],
                   "then": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Fouled",
-                      "reason": "You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
-                      "sound": "audio/death.mp3",
-                      "voice": "audio/voice/narrator_7bce169b.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "die_net",
+                          "seconds": 2.6
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Fouled",
+                          "reason": "You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+                          "sound": "audio/death.mp3",
+                          "voice": "audio/voice/narrator_7bce169b.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "die_net_float",
+                          "seconds": 2.1
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Fouled",
+                          "reason": "You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+                          "sound": "audio/death.mp3",
+                          "voice": "audio/voice/narrator_7bce169b.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -12632,21 +12747,54 @@
                   "seconds": 0.5
                 },
                 {
-                  "type": "play_pose",
-                  "steps": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "sprite_set": "die_net",
-                      "seconds": 2.6
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
                     }
                   ],
                   "then": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Fouled",
-                      "reason": "You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
-                      "sound": "audio/death.mp3",
-                      "voice": "audio/voice/narrator_7bce169b.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "die_net",
+                          "seconds": 2.6
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Fouled",
+                          "reason": "You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+                          "sound": "audio/death.mp3",
+                          "voice": "audio/voice/narrator_7bce169b.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "die_net_float",
+                          "seconds": 2.1
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Fouled",
+                          "reason": "You push into the net again. It takes your hose, then your arm, then your helmet, and the more you fight the more it holds. A ghost net fishes on its own for years; today it caught a diver. Cut a net, never swim through one.",
+                          "sound": "audio/death.mp3",
+                          "voice": "audio/voice/narrator_7bce169b.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -15741,22 +15889,56 @@
                   "seconds": 0.8
                 },
                 {
-                  "type": "play_pose",
-                  "steps": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "sprite_set": "die_yank",
-                      "seconds": 2.1
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
                     }
                   ],
                   "then": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Bartholomew Keeps It",
-                      "reason": "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                      "sound": "audio/death.mp3",
-                      "image": "backgrounds/death_grouper.webp",
-                      "voice": "audio/voice/narrator_77763b9d.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "die_yank",
+                          "seconds": 2.1
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp",
+                          "voice": "audio/voice/narrator_77763b9d.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "die_yank_float",
+                          "seconds": 2.1
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp",
+                          "voice": "audio/voice/narrator_77763b9d.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -15815,22 +15997,56 @@
                   "seconds": 0.8
                 },
                 {
-                  "type": "play_pose",
-                  "steps": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "sprite_set": "die_yank",
-                      "seconds": 2.1
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
                     }
                   ],
                   "then": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Bartholomew Keeps It",
-                      "reason": "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                      "sound": "audio/death.mp3",
-                      "image": "backgrounds/death_grouper.webp",
-                      "voice": "audio/voice/narrator_77763b9d.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "die_yank",
+                          "seconds": 2.1
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp",
+                          "voice": "audio/voice/narrator_77763b9d.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "die_yank_float",
+                          "seconds": 2.1
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp",
+                          "voice": "audio/voice/narrator_77763b9d.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -16004,22 +16220,56 @@
                   "seconds": 0.8
                 },
                 {
-                  "type": "play_pose",
-                  "steps": [
+                  "type": "conditional_effect",
+                  "when": [
                     {
-                      "sprite_set": "die_yank",
-                      "seconds": 2.1
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
                     }
                   ],
                   "then": [
                     {
-                      "type": "game_over",
-                      "result": "lose",
-                      "title": "Bartholomew Keeps It",
-                      "reason": "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
-                      "sound": "audio/death.mp3",
-                      "image": "backgrounds/death_grouper.webp",
-                      "voice": "audio/voice/narrator_77763b9d.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "die_yank",
+                          "seconds": 2.1
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp",
+                          "voice": "audio/voice/narrator_77763b9d.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "die_yank_float",
+                          "seconds": 2.1
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "game_over",
+                          "result": "lose",
+                          "title": "Bartholomew Keeps It",
+                          "reason": "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish the size of a piano: make him curious, and let him leave on his own.",
+                          "sound": "audio/death.mp3",
+                          "image": "backgrounds/death_grouper.webp",
+                          "voice": "audio/voice/narrator_77763b9d.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -23062,43 +23312,39 @@
         "frame_width": 162,
         "frame_height": 98,
         "columns": 2,
-        "rows": 3,
+        "rows": 1,
         "frame_rate": 1,
         "scale": 2.0,
         "directions": [
-          "right",
-          "down",
-          "up"
+          "right"
         ],
         "anchors": {
           "hose": [
             [
-              [81, 13],
-              [81, 13]
-            ],
-            [
-              [81, 13],
-              [81, 12]
-            ],
-            [
-              [81, 13],
-              [81, 12]
+              [77, 6],
+              [77, 6]
             ]
           ],
           "chest": [
             [
               [77, 20],
               [77, 20]
-            ],
-            [
-              [79, 34],
-              [79, 33]
-            ],
-            [
-              [79, 34],
-              [79, 33]
             ]
           ]
+        },
+        "hitbox": {
+          "x": 2,
+          "y": 3,
+          "width": 106,
+          "height": 49
+        },
+        "shadow": {
+          "width": 150,
+          "height": 10,
+          "offset_x": -52,
+          "offset_y": -86,
+          "color": "rgba(10,30,50,0.55)",
+          "opacity": 0.35
         },
         "walk": "swim",
         "bob": {
@@ -23111,39 +23357,21 @@
         "frame_width": 162,
         "frame_height": 98,
         "columns": 6,
-        "rows": 3,
+        "rows": 1,
         "frame_rate": 5,
         "scale": 2.0,
         "directions": [
-          "right",
-          "down",
-          "up"
+          "right"
         ],
         "anchors": {
           "hose": [
             [
-              [81, 13],
-              [81, 13],
-              [81, 13],
-              [81, 13],
-              [81, 13],
-              [81, 13]
-            ],
-            [
-              [81, 13],
-              [81, 13],
-              [81, 13],
-              [81, 12],
-              [81, 12],
-              [81, 12]
-            ],
-            [
-              [81, 13],
-              [81, 13],
-              [81, 13],
-              [81, 12],
-              [81, 12],
-              [81, 12]
+              [77, 6],
+              [77, 6],
+              [77, 6],
+              [76, 6],
+              [76, 6],
+              [77, 6]
             ]
           ],
           "chest": [
@@ -23154,24 +23382,22 @@
               [67, 24],
               [66, 24],
               [72, 22]
-            ],
-            [
-              [79, 34],
-              [79, 34],
-              [79, 34],
-              [79, 33],
-              [79, 33],
-              [79, 33]
-            ],
-            [
-              [79, 34],
-              [79, 34],
-              [79, 34],
-              [79, 33],
-              [79, 33],
-              [79, 33]
             ]
           ]
+        },
+        "hitbox": {
+          "x": 2,
+          "y": 3,
+          "width": 106,
+          "height": 59
+        },
+        "shadow": {
+          "width": 150,
+          "height": 10,
+          "offset_x": -52,
+          "offset_y": -66,
+          "color": "rgba(10,30,50,0.55)",
+          "opacity": 0.35
         },
         "bob": {
           "amount": 2,
@@ -23240,29 +23466,17 @@
         "frame_width": 162,
         "frame_height": 98,
         "columns": 3,
-        "rows": 3,
+        "rows": 1,
         "frame_rate": 2.5,
         "scale": 2.0,
         "directions": [
-          "right",
-          "down",
-          "up"
+          "right"
         ],
         "loop": false,
         "anchors": {
           "hose": [
             [
-              [81, 13],
-              [103, 32],
-              [126, 80]
-            ],
-            [
-              [81, 13],
-              [103, 32],
-              [126, 80]
-            ],
-            [
-              [81, 13],
+              [77, 6],
               [103, 32],
               [126, 80]
             ]
@@ -23273,35 +23487,23 @@
         "file": "sprites/ida_lift.png",
         "frame_width": 162,
         "frame_height": 98,
-        "columns": 4,
-        "rows": 3,
+        "columns": 6,
+        "rows": 1,
         "frame_rate": 6,
         "scale": 2.0,
         "directions": [
-          "right",
-          "down",
-          "up"
+          "right"
         ],
         "loop": false,
         "anchors": {
           "hose": [
             [
-              [82, 14],
-              [81, 17],
-              [81, 15],
-              [81, 13]
-            ],
-            [
-              [82, 14],
-              [81, 17],
-              [81, 15],
-              [81, 13]
-            ],
-            [
-              [82, 14],
-              [81, 17],
-              [81, 15],
-              [81, 13]
+              [77, 15],
+              [79, 14],
+              [81, 13],
+              [76, 6],
+              [76, 6],
+              [77, 6]
             ]
           ]
         }
@@ -23325,39 +23527,48 @@
           "down"
         ]
       },
-      "settle": {
-        "file": "sprites/ida_settle.png",
-        "frame_width": 162,
-        "frame_height": 98,
-        "columns": 4,
-        "rows": 3,
-        "frame_rate": 6,
+      "reach_float": {
+        "file": "sprites/ida_reach_float.png",
+        "frame_width": 222,
+        "frame_height": 118,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
         "scale": 2.0,
         "directions": [
-          "right",
-          "down",
-          "up"
+          "right"
         ],
         "loop": false,
         "anchors": {
           "hose": [
             [
-              [81, 13],
-              [81, 15],
-              [81, 17],
-              [82, 14]
-            ],
+              [107, 26],
+              [106, 25]
+            ]
+          ]
+        }
+      },
+      "settle": {
+        "file": "sprites/ida_settle.png",
+        "frame_width": 162,
+        "frame_height": 98,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "anchors": {
+          "hose": [
             [
+              [77, 6],
+              [76, 6],
+              [76, 6],
               [81, 13],
-              [81, 15],
-              [81, 17],
-              [82, 14]
-            ],
-            [
-              [81, 13],
-              [81, 15],
-              [81, 17],
-              [82, 14]
+              [79, 14],
+              [77, 15]
             ]
           ]
         }
@@ -23657,6 +23868,50 @@
               [60, 25],
               [81, 38],
               [104, 86]
+            ]
+          ]
+        }
+      },
+      "die_net_float": {
+        "file": "sprites/ida_die_net_float.png",
+        "frame_width": 222,
+        "frame_height": 118,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "anchors": {
+          "hose": [
+            [
+              [107, 26],
+              [105, 26],
+              [105, 26]
+            ]
+          ]
+        }
+      },
+      "die_yank_float": {
+        "file": "sprites/ida_die_yank_float.png",
+        "frame_width": 222,
+        "frame_height": 118,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "anchors": {
+          "hose": [
+            [
+              [107, 26],
+              [107, 26],
+              [107, 26]
             ]
           ]
         }
