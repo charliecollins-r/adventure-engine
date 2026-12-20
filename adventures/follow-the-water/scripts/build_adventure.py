@@ -300,14 +300,17 @@ def top_lines(o):
 # to it), and most go off when she reaches for them: a move_object out of the picture, hidden at its end, and back where
 # it was the next time she comes in (the view's on_enter: ON_ENTER below). Each one has a job: a clue (the toucan's and
 # the howlers' water, the kingfisher's falls), a joke, a vista or a warning (the vulture). Nothing on the way to the win
-# reads them, so they add no state to the proof. Their words are captions until a voice batch (voice_pending: hero).
+# reads them, so they add no state to the proof (the reservoir's two change none at all: there every move counts). Their words are captions until a voice batch (voice_pending: hero).
 ON_ENTER = {}
 
 
-def creature(id, name, desc, kind, at, look, hand, talk, flee=None, fly=None, hit=26, size=(30, 30), **spr):
+def creature(id, name, desc, kind, at, look, hand, talk, flee=None, fly=None, hit=26, size=(30, 30), hide=True, fx=(), **spr):
     """A creature that answers. `flee`: the path it takes when she reaches for it ([(x, y), ...], seconds, facing),
     hidden at its end and put back by the room's on_enter; `fly`: another sprite (its flying or running sheet) shown at
-    its spot for the run instead of sliding its resting one."""
+    its spot for the run instead of sliding its resting one. `hide=False`: it flies out of the picture and stays shown
+    there (a path that ends off the frame), so its visibility never changes: in a room where every move counts (the
+    reservoir's crocodile), a hidden creature is state the proof would carry everywhere after. `fx`: more effects on a
+    Hand (a sound for one that stays put, so the click is heard as well as read)."""
     x, y = at
     room = 'aguada_hill' if id.startswith('aguada_hill') else id.split('_')[0]
     facing = 'left' if spr.get('flip') else 'right'
@@ -315,13 +318,14 @@ def creature(id, name, desc, kind, at, look, hand, talk, flee=None, fly=None, hi
     if flee:
         path, secs, way = flee
         runner = f'{id}_run' if fly else id
-        away = ([HIDE(id), SHOW(runner)] if fly else []) + [MOVE_OBJ(runner, path, secs, facing=way, hide_at_end=True)]
+        away = ([HIDE(id), SHOW(runner)] if fly else []) + [MOVE_OBJ(runner, path, secs, facing=way,
+                                                                     **({'hide_at_end': True} if hide else {}))]
         ON_ENTER.setdefault(room, []).extend(
             [SHOW(id), MOVE_OBJ(id, [at], 0, facing=facing)]
             + ([HIDE(runner), MOVE_OBJ(runner, [at], 0, facing=facing)] if fly else []))
     objs = [obj(id, name, desc, x, y, *size, [
         I('look', SAY(look), in_place=True),
-        I('hand', [SAY(hand), *away], in_place=True),
+        I('hand', [SAY(hand), *fx, *away], in_place=True),
         I('talk', SAY(talk), in_place=True),
     ], sprite=S(kind, pass_through=False, hit_min=hit, **spr), look_range=False, walk_to=False)]
     if fly:
@@ -348,13 +352,16 @@ SULPHUR = ('sulphur', 'Yellow butterfly', 'A yellow butterfly.')
 FROG = ('frog', 'Tree frog', 'A little red-eyed tree frog.')
 
 
-def butterfly(room, kind, at, look, hand, talk, up=-1):
+def butterfly(room, kind, at, look, hand, talk, up=-1, hide=True):
     k, name, desc = kind
-    return creature(f'{room}_{k}', name, desc, k, at, look, hand, talk, flee=flutter(at, up), size=(24, 16))
+    return creature(f'{room}_{k}', name, desc, k, at, look, hand, talk, flee=flutter(at, up), size=(24, 16), hide=hide)
 
 
-def frog(room, at, look, hand, talk, dx=-40):
-    return creature(f'{room}_frog', FROG[1], FROG[2], 'frog', at, look, hand, talk, flee=hop(at, dx), size=(20, 14))
+def frog(room, at, look, hand, talk, dx=-40, stay=False):
+    """stay=True: it doesn't hop off but peeps (the reservoir: a hidden frog would be proof state, and it won't go near
+    the water)."""
+    return creature(f'{room}_frog', FROG[1], FROG[2], 'frog', at, look, hand, talk,
+                    flee=None if stay else hop(at, dx), size=(20, 14), fx=SFX('frog_peep') if stay else ())
 
 
 def pose_prop(id, name, at, set_name, side='r'):
@@ -1704,11 +1711,13 @@ LIFE = {
     'aguada': [*butterfly('aguada', MORPHO, (806, 318),
                           "A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly.",
                           "It goes off over the reeds, well clear of the pond.",
-                          "Keep away from the edge. Both of us.", up=1),
+                          "Keep away from the edge. Both of us.", up=1, hide=False),   # out of the top, still shown
+               # the reservoir counts every move (the crocodile), so its creatures change no state: the morpho flies
+               # out of the frame without being hidden, and the frog stays put
                *frog('aguada', (778, 478),
                      "A frog on the reeds, very still. Everything here is very still. I don't like it.",
-                     "It plops into the pond. Nothing else moves. Good.",
-                     "Anything big down there? It isn't saying.")],
+                     "It peeps at me and shuffles round on its reed to face the water instead. Not going in either, then.",
+                     "Anything big down there? It isn't saying.", stay=True)],
 }
 hill_objs += butterfly('aguada_hill', SULPHUR, (312, 364),
                        "A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile.",
@@ -1730,15 +1739,15 @@ ridge_objs += [
     *creature('ridge_howler', 'Howler monkeys', 'Two black howler monkeys up in the dead pines.', 'howler', (463, 330),
               "Howler monkeys in the dead pines, roaring at me like lions with colds. Howlers live in big trees, and "
               "the big trees grow down where the water is.",
-              "They're up a dead tree, and I'd rather they stayed there.",
+              "I wave up at them and they roar down at me. They're up a dead tree, and I'd rather they stayed there.",
               "I roar back. They roar louder. Fair enough: it's their ridge.",
-              sequence=[1, 1, 1, 1] + [0] * 40, frame_sounds=HOWLER_ROAR, size=(28, 40)),
+              sequence=[1, 1, 1, 1] + [0] * 40, frame_sounds=HOWLER_ROAR, size=(28, 40), fx=SFX('howler_roar')),
     *creature('ridge_howler2', 'Howler monkeys', 'A black howler monkey up in a dead pine.', 'howler', (752, 64),
               "Another one up the tall snag, keeping watch. They roar to tell the next troop where they are. All of "
               "them down the slope, where it's green.",
-              "Forty feet up a dead pine. It can keep its ridge.",
+              "Forty feet up a dead pine, and it roars down at me for asking. It can keep its ridge.",
               "Shh. It roars at me anyway.",
-              sequence=[0] * 22 + [1, 1, 1, 1] + [0] * 18, flip=True, size=(28, 40)),
+              sequence=[0] * 22 + [1, 1, 1, 1] + [0] * 18, flip=True, size=(28, 40), fx=SFX('howler_roar')),
 ]
 # the chicle grove (a joke): an agouti stealing the fallen zapotes, gone when she stoops for one (AGOUTI_RUN below)
 chicle_objs += creature('chicle_agouti', 'Agouti', 'A chestnut agouti by the fallen fruit.', 'agouti', (378, 548),
@@ -1777,7 +1786,8 @@ river_objs += [o for eid, at in RIVER_EGRETS for o in (
     obj(eid, 'Egrets', 'Two white egrets fishing in the shallows.', at[0], at[1], 26, 44, [
         I('look', SAY("Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to "
                       "see a boat, and the first to go if I make a fuss."), in_place=True),
-        I('hand', SAY("Not across that water, I'm not."), in_place=True),
+        I('hand', [SAY("I clap from the bar. One croaks back like a rusty gate and goes on fishing."),
+                     *SFX('egret_croak')], in_place=True),
         I('talk', SAY("Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a "
                       "yes."), in_place=True),
     ], sprite=S('egret', pass_through=False, hit_min=26), look_range=False, walk_to=False,

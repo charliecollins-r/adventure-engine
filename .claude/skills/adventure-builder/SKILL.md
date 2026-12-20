@@ -139,6 +139,10 @@ Every line below is a mistake a review panel found in a shipped adventure (Tilly
   ("Back down my line…") alone is the move happening off screen.
 - A "creature bounds out" line needs a `move_object` with `hide_at_end` and `fade_out` through the way out, not a
   `hide_object` where it lay (Wren's Cinder at the win).
+- (Follow the Water round 12) A creature a Hand sends off with `hide_at_end` is proof state until the room's
+  `on_enter` puts it back. In a room where every move counts (a crocodile's bank) that multiplied the soft-lock search
+  (2.81 M states past 4.36 M): there, fly it out of the frame without hiding it, or let it stay put and answer with a
+  sound. A Hand on any animated creature does something seen or heard, never only a line (the `--showcase` row).
 - Turn on `character.walk_in` in every walking game and give each `set_view.at` the facing into the room; a hero who
   pops in at the jamb facing the wall reads as a teleport.
 - Testing tip: `?view=<id>` skips the opening, so an adventure whose first room's placement is a sitting pose (Follow the

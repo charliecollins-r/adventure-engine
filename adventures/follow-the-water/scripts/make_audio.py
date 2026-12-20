@@ -436,5 +436,29 @@ for name, x, lufs in [('gully_squelch', squelch(), -20), ('gully_creak', creak()
                       ('gully_scramble', scramble(), -20), ('howler_roar', howler_roar(), -21)]:
     sfx.save(x, os.path.join(A, f'{name}.mp3'), lufs=lufs)
 
+
+def egret_croak(secs=0.7):
+    """An egret's answer to a clap across the river: one harsh, rasping croak, a rusty gate."""
+    r = np.random.default_rng(31)
+    k = sfx.t(secs)
+    f = 310 - 90 * k / secs
+    buzz = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (0.6 + 0.4 * (r.random(len(k)) > 0.5))
+    return sfx.norm(sfx.band(buzz + 0.5 * sfx.noise(secs, 300, 3000), 250, 2600) * np.sin(np.pi * k / secs) ** 0.7)
+
+
+def frog_peep(secs=0.35):
+    """The reservoir's frog: one short rising peep, then a lower one."""
+    out = np.zeros(int(secs * SR))
+    for t0, f0, d in ((0.0, 2300, 0.09), (0.17, 1900, 0.11)):
+        k = sfx.t(d)
+        s = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.25 * k / d)) / SR) * np.sin(np.pi * k / d)
+        i = int(t0 * SR)
+        out[i:i + len(s)] += s[:len(out) - i]
+    return sfx.norm(out)
+
+
+for name, x in [('egret_croak', egret_croak()), ('frog_peep', frog_peep())]:   # a Hand on the river's egrets, the frog
+    sfx.save_short(x, os.path.join(A, f'{name}.mp3'), lufs=-22)
+
 print(f"wrote audio/: effects, chimes, leaf steps, 9 beds, the stone tumble, music_jungle ({s1:.1f} s), music_cave ({s2:.1f} s), "
       f"music_finale ({s3:.1f} s), {len(STANDIN)} stand-in murmurs")

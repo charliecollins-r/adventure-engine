@@ -4094,19 +4094,6 @@
           ],
           "seconds": 0,
           "facing": "right"
-        },
-        {
-          "type": "show_object",
-          "object": "aguada_frog"
-        },
-        {
-          "type": "move_object",
-          "object": "aguada_frog",
-          "path": [
-            [778, 478]
-          ],
-          "seconds": 0,
-          "facing": "right"
         }
       ],
       "ambient_audio": "audio/ambient_aguada.mp3"
@@ -13191,7 +13178,11 @@
           "then": [
             {
               "type": "message",
-              "text": "They're up a dead tree, and I'd rather they stayed there."
+              "text": "I wave up at them and they roar down at me. They're up a dead tree, and I'd rather they stayed there."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/howler_roar.mp3"
             }
           ],
           "in_place": true
@@ -13307,7 +13298,11 @@
           "then": [
             {
               "type": "message",
-              "text": "Forty feet up a dead pine. It can keep its ridge."
+              "text": "Forty feet up a dead pine, and it roars down at me for asking. It can keep its ridge."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/howler_roar.mp3"
             }
           ],
           "in_place": true
@@ -16743,7 +16738,11 @@
           "then": [
             {
               "type": "message",
-              "text": "Not across that water, I'm not."
+              "text": "I clap from the bar. One croaks back like a rusty gate and goes on fishing."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/egret_croak.mp3"
             }
           ],
           "in_place": true
@@ -16856,7 +16855,11 @@
           "then": [
             {
               "type": "message",
-              "text": "Not across that water, I'm not."
+              "text": "I clap from the bar. One croaks back like a rusty gate and goes on fishing."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/egret_croak.mp3"
             }
           ],
           "in_place": true
@@ -21558,8 +21561,7 @@
                 [846, -40]
               ],
               "seconds": 2.2,
-              "facing": "right",
-              "hide_at_end": true
+              "facing": "right"
             }
           ],
           "in_place": true
@@ -21626,18 +21628,11 @@
           "then": [
             {
               "type": "message",
-              "text": "It plops into the pond. Nothing else moves. Good."
+              "text": "It peeps at me and shuffles round on its reed to face the water instead. Not going in either, then."
             },
             {
-              "type": "move_object",
-              "object": "aguada_frog",
-              "path": [
-                [758.0, 464],
-                [738, 482]
-              ],
-              "seconds": 0.5,
-              "facing": "left",
-              "hide_at_end": true
+              "type": "play_sound",
+              "sound": "audio/frog_peep.mp3"
             }
           ],
           "in_place": true

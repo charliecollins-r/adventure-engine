@@ -36,17 +36,17 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
 23. [dry, warm, matter-of-fact] It lifts off in a yellow flutter and goes round the shelter.
 24. [dry, warm, matter-of-fact] Tell him I'm coming back. It doesn't.
 25. [dry, warm, matter-of-fact] Howler monkeys in the dead pines, roaring at me like lions with colds. Howlers live in big trees, and the big trees grow down where the water is.
-26. [dry, warm, matter-of-fact] They're up a dead tree, and I'd rather they stayed there.
+26. [dry, warm, matter-of-fact] I wave up at them and they roar down at me. They're up a dead tree, and I'd rather they stayed there.
 27. [dry, warm, matter-of-fact] I roar back. They roar louder. Fair enough: it's their ridge.
 28. [dry, warm, matter-of-fact] Another one up the tall snag, keeping watch. They roar to tell the next troop where they are. All of them down the slope, where it's green.
-29. [dry, warm, matter-of-fact] Forty feet up a dead pine. It can keep its ridge.
+29. [dry, warm, matter-of-fact] Forty feet up a dead pine, and it roars down at me for asking. It can keep its ridge.
 30. [dry, warm, matter-of-fact] Shh. It roars at me anyway.
 31. [dry, warm, matter-of-fact] A frog on the wet rock at the cave's mouth. Even it won't go further in without a light.
 32. [dry, warm, matter-of-fact] It hops back into the ferns, away from the dark. Sensible frog.
 33. [dry, warm, matter-of-fact] After you. No? Thought not.
 34. [dry, warm, matter-of-fact] Here! Over here!
 35. [dry, warm, matter-of-fact] Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss.
-36. [dry, warm, matter-of-fact] Not across that water, I'm not.
+36. [dry, warm, matter-of-fact] I clap from the bar. One croaks back like a rusty gate and goes on fishing.
 37. [dry, warm, matter-of-fact] Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes.
 38. [dry, warm, matter-of-fact] A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't lick.
 39. [dry, warm, matter-of-fact] It plops into the river and goes off downstream, the lucky thing.
@@ -73,7 +73,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
 60. [dry, warm, matter-of-fact] It goes off over the reeds, well clear of the pond.
 61. [dry, warm, matter-of-fact] Keep away from the edge. Both of us.
 62. [dry, warm, matter-of-fact] A frog on the reeds, very still. Everything here is very still. I don't like it.
-63. [dry, warm, matter-of-fact] It plops into the pond. Nothing else moves. Good.
+63. [dry, warm, matter-of-fact] It peeps at me and shuffles round on its reed to face the water instead. Not going in either, then.
 64. [dry, warm, matter-of-fact] Anything big down there? It isn't saying.
 65. [dry, warm, matter-of-fact] A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile.
 66. [dry, warm, matter-of-fact] It drifts off over the terrace's edge and down toward the water.
@@ -210,9 +210,9 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
   "text": "Howler monkeys in the dead pines, roaring at me like lions with colds. Howlers live in big trees, and the big trees grow down where the water is."
  },
  {
-  "take": "audio/voice/source/nell_rest/they_re_up_a.mp3",
-  "clip": "they_re_up_a",
-  "text": "They're up a dead tree, and I'd rather they stayed there."
+  "take": "audio/voice/source/nell_rest/i_wave_up_at.mp3",
+  "clip": "i_wave_up_at",
+  "text": "I wave up at them and they roar down at me. They're up a dead tree, and I'd rather they stayed there."
  },
  {
   "take": "audio/voice/source/nell_rest/i_roar_back_they.mp3",
@@ -227,7 +227,7 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
  {
   "take": "audio/voice/source/nell_rest/forty_feet_up_a.mp3",
   "clip": "forty_feet_up_a",
-  "text": "Forty feet up a dead pine. It can keep its ridge."
+  "text": "Forty feet up a dead pine, and it roars down at me for asking. It can keep its ridge."
  },
  {
   "take": "audio/voice/source/nell_rest/shh_it_roars_at.mp3",
@@ -260,9 +260,9 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
   "text": "Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss."
  },
  {
-  "take": "audio/voice/source/nell_rest/not_across_that_water.mp3",
-  "clip": "not_across_that_water",
-  "text": "Not across that water, I'm not."
+  "take": "audio/voice/source/nell_rest/i_clap_from_the.mp3",
+  "clip": "i_clap_from_the",
+  "text": "I clap from the bar. One croaks back like a rusty gate and goes on fishing."
  },
  {
   "take": "audio/voice/source/nell_rest/keep_an_eye_out.mp3",
@@ -395,9 +395,9 @@ ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc)
   "text": "A frog on the reeds, very still. Everything here is very still. I don't like it."
  },
  {
-  "take": "audio/voice/source/nell_rest/it_plops_into_the_2.mp3",
-  "clip": "it_plops_into_the_2",
-  "text": "It plops into the pond. Nothing else moves. Good."
+  "take": "audio/voice/source/nell_rest/it_peeps_at_me.mp3",
+  "clip": "it_peeps_at_me",
+  "text": "It peeps at me and shuffles round on its reed to face the water instead. Not going in either, then."
  },
  {
   "take": "audio/voice/source/nell_rest/anything_big_down_there.mp3",
