@@ -743,17 +743,35 @@ funnel_objs = [
 ]
 
 # ── the stern: the screws, the Corbetts' line, and at dusk their charge ─────────────────────────────────────────
-MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5), HIDE('charge'), HIDE('sully_charge'), SHOW('sully_point'),
+# The climax staged beat by beat (round 7: the charge used to vanish and Sully stand pointing before the first line
+# said he froze): what a beat says happens in that beat. STOP: he turns his helmet toward her hammer (`sully_turn`);
+# W-H-O: back to the plates with his own hammer (the tap on `sully_charge`); her answer; then, after "A long time,
+# nothing", he stands and points up the line while the crate rises off her plates along the Corbetts' line and out of
+# sight. Each deed is a beat at its mark in the recorded line (`at_voice`, audio/voice/marks.json: the pause before
+# "He turns", "dot dash dash", "Then Sully lifts"), so it lands on its words, never before them. One list, used by
+# both tapping widgets and Teo's counted try, so the three can't drift. The deeds ride the
+# later beats, so the moment follows her if she swims off mid-climax (`in_view` false): the stern is never left with
+# the charge on her plates after it was lifted.
+CHARGE_UP = [(700, 470), (520, 440), (372, 380), (372, -60)]
+MARK = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))     # marks inside recorded lines (audio/voice/marks.json)
+MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5),
              SEQ(BEAT(SAY("STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.")),
-                 BEAT(*SFX('tap_who'), SAY("Then his own hammer, on the plates: dot dash dash. Four dots. Three "
-                                           "dashes. W, H, O."), after_voice=True, wait=0.8),
+                 BEAT(HIDE('sully_charge'), SHOW('sully_turn'), at_voice=MARK('ida_2bf7ffe0', 'He turns')),
+                 BEAT(SAY("Then his own hammer, on the plates: dot dash dash. Four dots. Three "
+                          "dashes. W, H, O."), after_voice=True, wait=0.8),
+                 BEAT(HIDE('sully_turn'), SHOW('sully_charge'), *SFX('tap_who'),
+                      at_voice=MARK('ida_bacad57d', 'dot dash dash')),
                  BEAT(*SFX('tap_name'), SAY("I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D."),
                       after_voice=True, wait=0.8),
                  BEAT(SAY("A long time, nothing. Then Sully lifts the charge off her plates like something "
                           "asleep, and points up the line. Go on, girl."), after_voice=True, wait=2.0),
+                 BEAT(HIDE('sully_charge'), SHOW('sully_point'),
+                      MOVE_OBJ('charge', CHARGE_UP, seconds=3.2, hide_at_end=True, fade_out=0.4),
+                      at_voice=MARK('ida_36a1737b', 'Then Sully lifts')),
                  BEAT(TEO("Ida? The Corbetts are hauling their charge. What did you say to them?"),
                       after_voice=True, wait=1.0),
-                 BEAT(SAY("His name. Teo, I'm coming up. The shot line."), after_voice=True, wait=0.6))]
+                 BEAT(SAY("His name. Teo, I'm coming up. The shot line."), after_voice=True, wait=0.6),
+                 in_view=False)]
 CHARGE_GRAB = HAZARD('charge_warned',
                      [SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
                           "and jabs a finger at the charge, then at me. Touch that, and we all go.")],
@@ -805,6 +823,7 @@ stern_objs = [
         U('hammer', SAY("Not on the gelignite! On the hull plates beside it, where he'll hear.")),
     ], sprite=S('prop_charge', edge_ok=['left']), visible=False, walk_to=(560, 600, 'right'), look_range=False),
     prop('sully_charge', 'Sully Corbett', 640, 600, S('sully_charge', pass_through=True), visible=False),
+    prop('sully_turn', 'Sully Corbett', 640, 600, S('sully_turn', pass_through=True), visible=False),
     prop('sully_point', 'Sully Corbett', 640, 600, S('sully_point', pass_through=True), visible=False),
     exit_obj('stern_to_funnel', 'Forward', 'Back along the hull to the funnel.', (0, 400, 120, 300),
              (220, 640, 'left'), [VIEW('funnel', at=(790, 640))], "Forward, to the funnel."),
@@ -1418,7 +1437,7 @@ FINALE = SEQ(
              lock=True), MSET('air', 10)),
     BEAT(SAY("Odile unties the oilskin, and Teo winds the cylinder onto his old Edison, slow as a clock in a "
              "sickroom.", lock=True), after_voice=True, wait=0.3),
-    BEAT(ZOOM_IN, *SFX('crackle'), ANTON("This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. "
+    BEAT(ZOOM_IN, SF('cylinder_playing'), *SFX('crackle'), ANTON("This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. "
                                 "We struck the Lantern Reef at full ahead.", lock=True), after_voice=True, wait=0.5),
     BEAT(ANTON("The captain rang full ahead into the passage for the Line's prize. I refused it on the speaking "
                "tube and he overruled me. Whatever the log says, write that down.", lock=True),
@@ -1427,7 +1446,11 @@ FINALE = SEQ(
                "purpose. Tell her Pomme has a secret.", lock=True), after_voice=True, wait=0.6),
     # "Tell my Odile" (3.6 s into his clip): her hands go to her mouth, Ida's to her breastplate
     BEAT(HIDE('odile_sunset'), SHOW('odile_listen'), HIDE('ida_sunset'), SHOW('ida_sunset_hand'), at_voice=3.6),
-    BEAT(SHOW('sully_boat'), MOVE_OBJ('sully_boat', [FS.BOAT_AT], FS.BOAT_SECONDS), after_voice=True, wait=0.5),
+    BEAT(SF('cylinder_playing', 'false'), after_voice=True),          # his voice ends: the cylinder stops turning
+    # the camera eases back out as the launch comes in, so Sully stands whole in the frame, clear of the item tab
+    # (round 7: at 1.25 he stood at its right edge)
+    BEAT(SHOW('sully_boat'), MOVE_OBJ('sully_boat', [FS.BOAT_AT], FS.BOAT_SECONDS),
+         {'type': 'camera_zoom', 'focus': [480, 360], 'zoom': 1, 'seconds': 2.0}, wait=0.5),
     BEAT(SAY("The Corbetts' launch has drifted close. Sully takes off his cap.", lock=True), wait=FS.BOAT_SECONDS - 1.0),
     BEAT(HIDE('sully_boat'), SHOW('sully_boat_cap'), at_voice=3.4),     # "takes off his cap"
     BEAT(SULLY("He pulled me out of the stokehold. I was fourteen. I never knew what he went back for.", lock=True),
@@ -1439,14 +1462,20 @@ FINALE = SEQ(
 # take her out of the room (every line locks input), and the last beat is the win card
 ENDING_UP[1]['then'].append(FINALE)   # the finale plays as she comes up the line: one chain from the climb to the card
 SUNSET = lambda name, **kw: S(name, pass_through=True, **kw)
+SUNSET_BAND_AT = json.load(open(os.path.join(SCN, 'sprites', 'sea_band_sunset.json')))['anchor']
 sunset_objs = [prop('odile_sunset', 'Odile', *FS.ODILE, SUNSET('odile', speaker='odile', talk_overlay=ODILE_M)),
                prop('odile_listen', 'Odile', *FS.ODILE,
                     SUNSET('odile_listen', speaker='odile', talk_overlay=MOUTH('odile_listen', 3, 2, 3, [[13, 18]])),
                     visible=False),
                prop('ida_sunset', 'Ida', *FS.IDA, SUNSET('ida_bare')),               # bareheaded, her helmet on the bench
                prop('ida_sunset_hand', 'Ida', *FS.IDA, SUNSET('ida_bare_hand'), visible=False),
-               prop('teo_sunset', 'Teo', *FS.TEO,   # bent over the Edison
+               prop('teo_sunset', 'Teo', *FS.TEO,   # at the Edison, his hands on the machine (round 7)
                     {**SUNSET('teo', flip=True, speaker='teo', talk_overlay=TEO_M), 'sequence': [0]}),
+               # Anton's cylinder turning on the Edison while his voice plays (`cylinder_playing`, the FINALE's beats)
+               {**prop('edison_cylinder', 'The Edison', *FS.CYLINDER, SUNSET('edison_cylinder')),
+                'visible_when': [F('cylinder_playing')]},
+               # the painting's own sea in front of the Corbetts' launch, so its hull sits IN the water (build_win.py)
+               prop('sea_band_sunset', 'The sea', *SUNSET_BAND_AT, SUNSET('sea_band_sunset', filter='none', edge_ok=['top', 'left', 'right', 'bottom'])),
                prop('sully_boat', "The Corbetts' launch", *FS.BOAT_FROM,
                     {**SUNSET('sully_boat', speaker='sully', talk_overlay=MOUTH('sully_boat', 2, 1, 2, [[102, 22]])),
                      'fade_in': 1.0}, visible=False),

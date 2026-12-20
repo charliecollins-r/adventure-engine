@@ -28,10 +28,11 @@ Writes each sheet with its sidecar (advkit.sprites.save_sheet), read by build_ad
     ida_float.png (2 cols) and ida_swim.png (6 cols: one stroke), each with per-frame hose anchors; ida_collapse,
     ida_sink, ida_lift, ida_settle, ida_<pose>.png, sprites/ida.json (stride, chest points)
     sprites/teo.png, odile.png, odile_doll.png, portraits/teo.png, portraits/odile.png
-    sprites/sully.png (walk), sully_charge.png, sully_point.png, grouper.png, grouper_gape.png, turtle.png, ray.png,
+    sprites/sully.png (walk), sully_charge.png, sully_turn.png (his helmet turned to her hammer), sully_point.png, grouper.png, grouper_gape.png, turtle.png, ray.png,
     sprites/liner_lit.png, liner_dark.png, lamp_on.png (the worn lamp)
     sprites/prop_<name>.png   props read small from the icons' art (the basket, Pomme in the bunk, the tin, ...)
-    sprites/bubbles.png, fish.png   small life drawn here pixel by pixel
+    sprites/bubbles.png, fish.png, edison_cylinder.png   small life drawn here pixel by pixel (the last: Anton's
+        cylinder turning on the Edison in the finale)
     items/<item>.png          inventory icons
 """
 import json, os, sys
@@ -624,6 +625,28 @@ save([sc[0], sc[1]], 'sully', frame_rate=2)
 save([sc[2]], 'sully_charge', frame_rate=0)
 save([sc[3]], 'sully_point', frame_rate=0)
 
+
+def turn_helmet(cell):
+    """Round 7 (the stern climax, beat by beat): Sully kneeling at the charge with his helmet turned toward the
+    sound of her hammer. The helmet's band (its green copper, one helmet tall from its top, a pixel round it) is
+    mirrored where it sits, so the faceplate looks back over his shoulder toward Ida and the hose swings behind;
+    the body, hands and crate stay as drawn."""
+    a = cell[..., 3] > 0
+    r, g, b = (cell[..., i].astype(int) for i in range(3))
+    green = a & (g > r + 15) & (g > b - 10)
+    ys, _ = np.nonzero(green)
+    y0 = int(ys.min()) - 1
+    y1 = y0 + 22
+    band = green[y0:y1]
+    xs = np.nonzero(band.any(axis=0))[0]
+    x0, x1 = int(xs.min()) - 1, int(xs.max()) + 2
+    out = cell.copy()
+    out[y0:y1, x0:x1] = cell[y0:y1, x0:x1][:, ::-1]
+    return out
+
+
+save([turn_helmet(sc[2])], 'sully_turn', frame_rate=0)
+
 # ── the sea's creatures ─────────────────────────────────────────────────────────────────────────────────────────
 sl_rgb, sl = figures('sprites/raw/sea_life.png', 1500, row_height=260, group=3)
 assert len(sl) == 12, len(sl)
@@ -836,4 +859,13 @@ FISH_PAL = {'y': (250, 214, 64), 'o': (236, 140, 40), 'k': (30, 30, 46), 'w': (2
 FISH = [['..yy...', '.yyyyk.', 'oyywyyy', '.yyyyk.', '..yy...'],
         ['.yy....', 'oyyyyk.', '.yywyyy', 'oyyyyk.', '.yy....']]
 save([pix(f, FISH_PAL) for f in FISH], 'fish', frame_rate=4)
+
+# Anton's cylinder turning on the Edison in the finale (round 7): a brown wax cylinder on the machine's mandrel, its
+# highlight shifting one way and back as it turns and the reproducer's needle glinting, laid over the painting's
+# phonograph (low pixels 305-316, rows 124-129; `finale_spots.CYLINDER`). Shown from "This is Anton Marchand" to the
+# end of his last words (`cylinder_playing`).
+CYL_PAL = {'k': (44, 26, 22), 'b': (112, 64, 38), 't': (150, 92, 52), 'h': (236, 180, 112), 'g': (255, 236, 176)}
+CYL = [['.........g..', 'kkkkkkkkkkkk', 'kttthtttttkk', 'kbbbhhbbbbbk', 'kbbbbhbbbbbk', 'kkkkkkkkkkkk'],
+       ['............', 'kkkkkkkkkkkk', 'ktttttttthtk', 'kbbbbbbbhhbk', 'kbbbbbbbbhbk', 'kkkkkkkkkkkk']]
+save([pix(f, CYL_PAL) for f in CYL], 'edison_cylinder', frame_rate=3)
 print(f'sprites: Ida {W}x{H} (stride {stride_px}), float {FW}x{FH}, poses {POSES}')

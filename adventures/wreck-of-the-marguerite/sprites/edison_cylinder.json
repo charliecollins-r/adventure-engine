@@ -1,0 +1,9 @@
+{
+  "file": "sprites/edison_cylinder.png",
+  "frame_width": 12,
+  "frame_height": 6,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0
+}

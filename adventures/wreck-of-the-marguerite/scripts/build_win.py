@@ -3,14 +3,17 @@
 is the launch at sunset with nobody on it"). No new picture: the sunset room without its far launch
 (backgrounds/source/sunset_low.png, build_rooms.py) with the finale's sprites laid on it in game pixels where the finale
 leaves them (scripts/finale_spots.py): Odile on the coiled hose holding Pomme, Ida bareheaded beside her, Teo bent over
-the Edison, and the Corbetts' launch alongside with Sully cap in hand. Each sprite gets the sunset view's warm
+the Edison with Anton's cylinder on it, and the Corbetts' launch alongside with Sully cap in hand, its hull's last rows
+under the sea (round 7). Also writes the finale's sea band, `sprites/sea_band_sunset.png` and its sidecar (the
+painting's own sea, drawn in front of the launch in the game too). Each sprite gets the sunset view's warm
 `sprite_filter` (sepia 0.25, saturate 1.1, brightness 0.92), as the game draws them.
 
     python3 scripts/build_win.py      # backgrounds/win_card.webp (1920x1080), read by build_adventure.py
 
-Reads: backgrounds/source/sunset_low.png, sprites/odile_doll.png, ida_bare.png, teo.png, sully_boat_cap.png.
+Reads: backgrounds/source/sunset_low.png, sprites/odile_doll.png, ida_bare.png, teo.png, sully_boat_cap.png,
+edison_cylinder.png.
 """
-import os, sys
+import json, os, sys
 import numpy as np
 from PIL import Image
 
@@ -36,7 +39,6 @@ def sunset_filter(rgb):
 
 def frame(name, col=0, flip=False):
     im = np.asarray(Image.open(os.path.join(SCN, 'sprites', f'{name}.png')).convert('RGBA'))
-    import json
     meta = json.load(open(os.path.join(SCN, 'sprites', f'{name}.json')))
     fw = meta['frame_width']
     cell = im[:meta['frame_height'], col * fw:(col + 1) * fw]
@@ -56,8 +58,36 @@ def lay(room, cell, at):
     return room
 
 
+def sea_band(pic):
+    """The sea in front of the Corbetts' launch (round 7: its flat bottom sat on top of the water with a dotted fringe):
+    the painting's own sea from just above the launch's waterline down past its keel, only where the painting is sea
+    (purple, never the rail's wood or the Edison's brass), the top edge rolling a row up and down like the swell. Drawn
+    after the launch (its feet are lower), so the hull's last rows are under the water wherever it glides."""
+    b = FS.SEA_BAND
+    top, bot, x0, x1 = b['top'], b['bottom'], b['x0'], b['x1']
+    xs = np.arange(x0, x1)
+    wave = np.round(np.sin(xs * 0.55) * 0.75).astype(int)          # -1, 0 or 1
+    rows = np.arange(top, bot)[:, None]
+    px = pic[top:bot, x0:x1].astype(int)
+    sea = px[..., 2] > 0.6 * px[..., 0]
+    band = np.zeros((bot - top, len(xs), 4), np.uint8)
+    band[..., :3] = pic[top:bot, x0:x1]
+    band[..., 3] = np.where((rows >= top + 1 + wave[None, :]) & sea, 255, 0)
+    return band
+
+
 room = np.asarray(Image.open(os.path.join(SCN, 'backgrounds', 'source', 'sunset_low.png')).convert('RGB')).copy()
-for name, at, kw in (('sully_boat_cap', FS.BOAT_AT, {}), ('teo', FS.TEO, {'flip': True}),
+band = sea_band(room)
+Image.fromarray(band, 'RGBA').save(os.path.join(SCN, 'sprites', 'sea_band_sunset.png'))
+json.dump({'file': 'sprites/sea_band_sunset.png', 'frame_width': band.shape[1], 'frame_height': band.shape[0],
+           'columns': 1, 'rows': 1, 'frame_rate': 0, 'scale': 2.0,
+           'anchor': [(FS.SEA_BAND['x0'] + FS.SEA_BAND['x1']) / 2 * 2, round(FS.SEA_BAND['bottom'] / 0.375, 3)]},
+          open(os.path.join(SCN, 'sprites', 'sea_band_sunset.json'), 'w'), indent=2)
+room = lay(room, frame('sully_boat_cap'), FS.BOAT_AT)
+x0, y0 = FS.SEA_BAND['x0'], FS.SEA_BAND['top']
+on = band[..., 3] > 0
+room[y0:y0 + band.shape[0], x0:x0 + band.shape[1]][on] = band[..., :3][on]       # the painting's own sea, unfiltered
+for name, at, kw in (('teo', FS.TEO, {'flip': True}), ('edison_cylinder', FS.CYLINDER, {}),
                      ('odile_doll', FS.ODILE, {}), ('ida_bare', FS.IDA, {})):
     room = lay(room, frame(name, **kw), at)
 big = np.repeat(np.repeat(room, 4, 0), 4, 1)

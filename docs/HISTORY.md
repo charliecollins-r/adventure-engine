@@ -20,6 +20,13 @@ The owner's order for the Play page: Follow the Water, the Marguerite, The Light
 
 ## Log
 
+### Dec 20 2026: The Wreck of the Marguerite: panel round 7 fixes
+
+Round 7 scored 8.77 (the World Builder 8.3, Polish and the AI Skeptic 8.5); its cards are `reviews/wreck-of-the-marguerite/round-7.json`. The recorded theme and finale cue and the five silent lines stay the owner's.
+
+- **The stern climax, beat by beat**: the charge used to vanish and Sully stand pointing the instant the Morse was solved, under Ida's "Sully's hand freezes on the charge". Now each deed is a beat at its mark in the recorded line (`at_voice`, read from the new `audio/voice/marks.json` with `advkit.voice.marks()`): on "He turns" Sully's helmet turns toward her hammer (`sully_turn`, his kneeling frame with the helmet's band mirrored in code), on "dot dash dash" he is back at the plates with the W-H-O tap, and on "Then Sully lifts" he stands and points while the crate rises off her plates along the Corbetts' line and out of sight (`move_object`). One `MORSE_SEQ` serves both tapping widgets and Teo's counted try; it is `in_view: false`, so the deeds play out if she swims off mid-climax. Lesson: a line is shown a second or more after its beat starts (the clip loading), so a deed in the same beat as its line lands before its words; put it at the line's mark instead.
+- **The finale**: Teo stands at the Edison with his hands on it (`finale_spots.TEO`), Anton's wax cylinder turns on its mandrel while his voice plays (`edison_cylinder`, `visible_when` `cylinder_playing`), the Corbetts' launch sits in the sea (`sea_band_sunset`: the painting's own sea pixels drawn in front of its hull's last rows, unfiltered, never over the rail or the horn; Halfmoon's method), and the camera eases back to the whole deck as the launch comes in, so Sully stands whole in the frame, clear of the item tab. The win card is redrawn from the same spots.
+
 ### Dec 20 2026: Follow the Water: panel round 12 fixes
 
 Round 12 scored 9.17 (Polish 8.9, the World Builder 8.8); its cards are `reviews/follow-the-water/round-12.json`. All agent work but the recorded finale and cave cues, which stay the owner's.

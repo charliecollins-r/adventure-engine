@@ -2855,6 +2855,7 @@
         "corbett_line",
         "charge",
         "sully_charge",
+        "sully_turn",
         "sully_point",
         "stern_to_funnel",
         "moray",
@@ -7338,6 +7339,8 @@
         "ida_sunset",
         "ida_sunset_hand",
         "teo_sunset",
+        "edison_cylinder",
+        "sea_band_sunset",
         "sully_boat",
         "sully_boat_cap"
       ],
@@ -10426,6 +10429,11 @@
                           "seconds": 2.4
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "cylinder_playing",
+                          "value": "true"
+                        },
+                        {
                           "type": "play_sound",
                           "sound": "audio/crackle.mp3"
                         },
@@ -10489,8 +10497,17 @@
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "cylinder_playing",
+                          "value": "false"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.5,
                       "effects": [
                         {
                           "type": "show_object",
@@ -10503,6 +10520,12 @@
                             [790, 318]
                           ],
                           "seconds": 4.5
+                        },
+                        {
+                          "type": "camera_zoom",
+                          "focus": [480, 360],
+                          "zoom": 1,
+                          "seconds": 2.0
                         }
                       ]
                     },
@@ -10705,6 +10728,11 @@
                           "seconds": 2.4
                         },
                         {
+                          "type": "set_flag",
+                          "flag": "cylinder_playing",
+                          "value": "true"
+                        },
+                        {
                           "type": "play_sound",
                           "sound": "audio/crackle.mp3"
                         },
@@ -10768,8 +10796,17 @@
                       ]
                     },
                     {
-                      "wait": 0.5,
                       "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "cylinder_playing",
+                          "value": "false"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.5,
                       "effects": [
                         {
                           "type": "show_object",
@@ -10782,6 +10819,12 @@
                             [790, 318]
                           ],
                           "seconds": 4.5
+                        },
+                        {
+                          "type": "camera_zoom",
+                          "focus": [480, 360],
+                          "zoom": 1,
+                          "seconds": 2.0
                         }
                       ]
                     },
@@ -11457,8 +11500,8 @@
       "name": "Teo",
       "description": "Teo.",
       "position": {
-        "x": 560,
-        "y": 580
+        "x": 568,
+        "y": 459
       },
       "size": {
         "width": 10,
@@ -11503,6 +11546,78 @@
         "opacity": 0.5,
         "offset_y": -2
       }
+    },
+    {
+      "id": "edison_cylinder",
+      "name": "The Edison",
+      "description": "The Edison.",
+      "position": {
+        "x": 622,
+        "y": 347
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/edison_cylinder.png",
+        "frame_width": 12,
+        "frame_height": 6,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "cylinder_playing",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "sea_band_sunset",
+      "name": "The sea",
+      "description": "The sea.",
+      "position": {
+        "x": 816.0,
+        "y": 322.667
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sea_band_sunset.png",
+        "frame_width": 144,
+        "frame_height": 6,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "left",
+          "right",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true
     },
     {
       "id": "sully_boat",
@@ -14196,18 +14311,6 @@
                       "points": 5
                     },
                     {
-                      "type": "hide_object",
-                      "object": "charge"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "sully_charge"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "sully_point"
-                    },
-                    {
                       "type": "sequence",
                       "beats": [
                         {
@@ -14220,17 +14323,43 @@
                           ]
                         },
                         {
+                          "at_voice": 3.87,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "sully_charge"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "sully_turn"
+                            }
+                          ]
+                        },
+                        {
                           "wait": 0.8,
                           "after_voice": true,
                           "effects": [
                             {
-                              "type": "play_sound",
-                              "sound": "audio/tap_who.mp3"
-                            },
-                            {
                               "type": "message",
                               "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
                               "voice": "audio/voice/ida_bacad57d.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "at_voice": 2.75,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "sully_turn"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "sully_charge"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/tap_who.mp3"
                             }
                           ]
                         },
@@ -14261,6 +14390,32 @@
                           ]
                         },
                         {
+                          "at_voice": 2.78,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "sully_charge"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "sully_point"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "charge",
+                              "path": [
+                                [700, 470],
+                                [520, 440],
+                                [372, 380],
+                                [372, -60]
+                              ],
+                              "seconds": 3.2,
+                              "hide_at_end": true,
+                              "fade_out": 0.4
+                            }
+                          ]
+                        },
+                        {
                           "wait": 1.0,
                           "after_voice": true,
                           "effects": [
@@ -14285,7 +14440,7 @@
                           ]
                         }
                       ],
-                      "in_view": true
+                      "in_view": false
                     },
                     {
                       "type": "message",
@@ -14840,6 +14995,35 @@
       "initial_state": "default",
       "initially_visible": false,
       "interactions": []
+    },
+    {
+      "id": "sully_turn",
+      "name": "Sully Corbett",
+      "description": "Sully Corbett.",
+      "position": {
+        "x": 640,
+        "y": 600
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sully_turn.png",
+        "frame_width": 53,
+        "frame_height": 92,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "sully_point",
@@ -24520,18 +24704,6 @@
           "points": 5
         },
         {
-          "type": "hide_object",
-          "object": "charge"
-        },
-        {
-          "type": "hide_object",
-          "object": "sully_charge"
-        },
-        {
-          "type": "show_object",
-          "object": "sully_point"
-        },
-        {
           "type": "sequence",
           "beats": [
             {
@@ -24544,17 +24716,43 @@
               ]
             },
             {
+              "at_voice": 3.87,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "sully_charge"
+                },
+                {
+                  "type": "show_object",
+                  "object": "sully_turn"
+                }
+              ]
+            },
+            {
               "wait": 0.8,
               "after_voice": true,
               "effects": [
                 {
-                  "type": "play_sound",
-                  "sound": "audio/tap_who.mp3"
-                },
-                {
                   "type": "message",
                   "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
                   "voice": "audio/voice/ida_bacad57d.mp3"
+                }
+              ]
+            },
+            {
+              "at_voice": 2.75,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "sully_turn"
+                },
+                {
+                  "type": "show_object",
+                  "object": "sully_charge"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/tap_who.mp3"
                 }
               ]
             },
@@ -24585,6 +24783,32 @@
               ]
             },
             {
+              "at_voice": 2.78,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "sully_charge"
+                },
+                {
+                  "type": "show_object",
+                  "object": "sully_point"
+                },
+                {
+                  "type": "move_object",
+                  "object": "charge",
+                  "path": [
+                    [700, 470],
+                    [520, 440],
+                    [372, 380],
+                    [372, -60]
+                  ],
+                  "seconds": 3.2,
+                  "hide_at_end": true,
+                  "fade_out": 0.4
+                }
+              ]
+            },
+            {
               "wait": 1.0,
               "after_voice": true,
               "effects": [
@@ -24609,7 +24833,7 @@
               ]
             }
           ],
-          "in_view": true
+          "in_view": false
         }
       ],
       "on_fail": [
@@ -24677,18 +24901,6 @@
           "points": 5
         },
         {
-          "type": "hide_object",
-          "object": "charge"
-        },
-        {
-          "type": "hide_object",
-          "object": "sully_charge"
-        },
-        {
-          "type": "show_object",
-          "object": "sully_point"
-        },
-        {
           "type": "sequence",
           "beats": [
             {
@@ -24701,17 +24913,43 @@
               ]
             },
             {
+              "at_voice": 3.87,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "sully_charge"
+                },
+                {
+                  "type": "show_object",
+                  "object": "sully_turn"
+                }
+              ]
+            },
+            {
               "wait": 0.8,
               "after_voice": true,
               "effects": [
                 {
-                  "type": "play_sound",
-                  "sound": "audio/tap_who.mp3"
-                },
-                {
                   "type": "message",
                   "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
                   "voice": "audio/voice/ida_bacad57d.mp3"
+                }
+              ]
+            },
+            {
+              "at_voice": 2.75,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "sully_turn"
+                },
+                {
+                  "type": "show_object",
+                  "object": "sully_charge"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/tap_who.mp3"
                 }
               ]
             },
@@ -24742,6 +24980,32 @@
               ]
             },
             {
+              "at_voice": 2.78,
+              "effects": [
+                {
+                  "type": "hide_object",
+                  "object": "sully_charge"
+                },
+                {
+                  "type": "show_object",
+                  "object": "sully_point"
+                },
+                {
+                  "type": "move_object",
+                  "object": "charge",
+                  "path": [
+                    [700, 470],
+                    [520, 440],
+                    [372, 380],
+                    [372, -60]
+                  ],
+                  "seconds": 3.2,
+                  "hide_at_end": true,
+                  "fade_out": 0.4
+                }
+              ]
+            },
+            {
               "wait": 1.0,
               "after_voice": true,
               "effects": [
@@ -24766,7 +25030,7 @@
               ]
             }
           ],
-          "in_view": true
+          "in_view": false
         }
       ],
       "on_fail": [
