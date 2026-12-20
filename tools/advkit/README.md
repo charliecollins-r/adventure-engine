@@ -99,6 +99,27 @@ door = obj("cell_door", "Cell Door", "Riveted steel.", 788, 70, 95, 592, [
   `stop_hiding` later). `bare_poses(adventure, "gus_")` lists the hero's poses still shown after a bare `start_hiding`:
   assert it is empty in the generator (Blackmarsh does), instead of patching the built file.
 
+### Creatures that answer
+
+**`creature(id, name, desc, at, look, hand, talk, spr, *, on_enter, room=None, flee=None, fly=None, size=(30, 30),
+hide=True, fx=())`**: a small animal that answers Look, Hand and Talk where the hero stands (every interaction
+`in_place`, `look_range` and `walk_to` off), from Follow the Water's living world (Ground Rule 25). `look`/`hand`/`talk`
+are a line or effects. `spr` is its resting sheet (`sheet(..., pass_through=False, hit_min=26)`; give a resting animal
+idle frames and a slow `sequence`, mostly frame 0, so it is never a statue). `flee=(path, seconds, facing)` sends it off
+on a Hand (`move_object`, hidden at its end unless `hide=False`, the runner sheet `fly=` shown instead of sliding the
+resting one) and adds the effects that put it back to `on_enter[room]` (a dict the caller merges into each view's
+`on_enter`; `room` defaults to the id up to its first underscore). With no `flee` it never leaves: give its Hand a
+sound (`fx=`) so the click is heard, and it adds no state to the soft-lock search at all. Returns the creature and its
+`<id>_run` prop when it has one.
+
+    ON_ENTER = {}
+    ruin_objs += creature("ruin_coati", "Coati", "A coati.", (520, 482), "Tail up like a flagpole.",
+                          "It trots off up the stair.", "It keeps rooting.",
+                          sheet("sprites/coati.png", root=SCN, pass_through=False, hit_min=26, flip=True,
+                                sequence=[0] * 16 + [1, 1, 0, 2]),
+                          on_enter=ON_ENTER, flee=([(500, 400), (490, 150)], 2.4, "left"),
+                          fly=sheet("sprites/coati_walk.png", root=SCN, pass_through=True, flip=True))
+
 ### Warned deaths and played room changes
 
 **`WARNED(flag, warn, die, when=(), verb=None, item=None)`**: King's Quest fair danger on one verb. The first careless
