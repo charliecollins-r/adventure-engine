@@ -22,10 +22,10 @@ Writes (each with its sidecar, advkit.sprites.save_sheet; `sequence` gives the l
     sprites/tenant_eel.png         engine room: an old pipe stub, the eel down in it, half out, out (3 frames)
     sprites/tenant_seahorse.png    cabin 14: turned away, then back, hovering (3 frames)
     sprites/tenant_puffer.png      boiler room: puffed, then calm (2 frames)
-    sprites/tenant_octopus.png     galley: an ink cloud thinning to the octopus (4 frames; the octopus from
-                                   build_sea_life.py's sprites/source/octopus.png)
+    sprites/tenant_octopus.png     galley: an ink cloud thinning to the octopus (4 frames; the octopus drawn here
+                                   cell by cell, OCTO_ROWS)
     sprites/tenant_lobster.png     purser's office: backed off, then out again (2 frames; sprites/lobster.png)
-    sprites/tenant_turtle.png      the funnel: the hawksbill drifting off when nudged and settling back (sprites/turtle.png)
+    sprites/tenant_turtle.png      the funnel: the hawksbill drifting off when nudged and settling back (sprites/turtle.png on a tortoiseshell ramp)
     sprites/prop_brass_button.png, prop_cap_badge.png   the keepsakes where they lie
     items/brass_button.png, items/cap_badge.png         their icons (30x30, drawn x6 like every icon)
 """
@@ -197,17 +197,33 @@ st = step_for(pieces[PUFFER], 14)
 save('tenant_puffer', frames_on([read(pieces[PUFFED], st), read(pieces[PUFFER], st)], align='centre'),
      react_then_rest([0] * 8, [1]))
 
-# the galley's octopus (build_sea_life.py's): a cloud of ink, thinning to show it again
-octo = np.asarray(Image.open('sprites/source/octopus.png').convert('RGBA'))
+# the galley's octopus, drawn here cell by cell (the old 13x9 blob read as a red smear on the range): a mantle with
+# a pale highlight, two eyes, eight arms draped over the range's front with paler suckers; a cloud of ink, thinning
+# to show it again
+OCTO_ROWS = [
+    ".......OOOOOO.........", ".....OOLLLLLMOO.......", "....OLLHLLLMMMMO......", "...OLLHLLLMMMMMDO.....",
+    "...OLLLLMMMMMMMDO.....", "...OLLMMMMMMMMDDO.....", "...OMMEPMMMMEPDDO.....", "....OMMMMMMMMMDO......",
+    "..OOOMMMDMMDMMDOOO....", ".OMMDOMMDOMDOMDDMMO...", "OMDOOOMDOOMDOOMDOOMO..", "OMO..OMDO.OMDO.OMDOMO.",
+    "OMO..OMO..OMO..OMO.OMO", "OSO..OSO..OSO..OSO.OSO", "OMO..OMO...OMO.OMO..OO", ".OMO.OSO...OSO..OO....",
+    "..OO..OMO...OO........", "......OO..............",
+]
+OCTO_PAL = {'O': (46, 18, 26), 'M': (206, 112, 100), 'L': (238, 176, 152), 'H': (252, 222, 200),
+            'D': (142, 58, 60), 'E': (250, 236, 190), 'P': (18, 10, 12), 'S': (246, 206, 188)}
+octo = np.zeros((len(OCTO_ROWS), len(OCTO_ROWS[0]), 4), np.uint8)
+for y, row in enumerate(OCTO_ROWS):
+    assert len(row) == octo.shape[1], (y, len(row))
+    for x, ch in enumerate(row):
+        if ch != '.':
+            octo[y, x] = (*OCTO_PAL[ch], 255)
 OW, OH = octo.shape[1], octo.shape[0]
-W, H = OW + 10, OH + 10
+W, H = OW + 10, OH + 6
 yy, xx = np.mgrid[:H, :W]
 
 
 def ink(radius, density):
     c = put(canvas(W, H), octo, 5, H - OH)
     rng = np.random.default_rng(7)
-    cx, cy = W / 2, H - OH / 2 - 2
+    cx, cy = W / 2, H - OH * 0.6
     d = ((xx - cx) / radius) ** 2 + ((yy - cy) / (radius * 0.8)) ** 2
     dither = rng.random((H, W)) < density
     blot = (d <= 1) & dither
@@ -216,7 +232,7 @@ def ink(radius, density):
     return c
 
 
-ink_fr = [ink(9, 0.85), ink(10, 0.6), ink(11, 0.3), put(canvas(W, H), octo, 5, H - OH)]
+ink_fr = [ink(14, 0.85), ink(15, 0.6), ink(16, 0.3), put(canvas(W, H), octo, 5, H - OH)]
 save('tenant_octopus', ink_fr, react_then_rest([0, 0, 0, 1, 1, 2, 2], [3]))
 
 # the purser's lobster: backed off into the pigeonholes, then out again
@@ -237,7 +253,16 @@ for name, piece, cells in (('brass_button', BUTTON, 6), ('cap_badge', BADGE, 8))
 
 # the funnel's old hawksbill (build_sea_life.py's turtle, two swimming frames): nudged, she drifts up and off a little
 # with a lazy stroke, then settles back onto the funnel and paddles in place
-tur = np.asarray(Image.open('sprites/turtle.png').convert('RGBA'))
+tur = np.asarray(Image.open('sprites/turtle.png').convert('RGBA')).copy()
+# her olive scales read as a sea turtle on the olive hull, not a hawksbill: graded by brightness onto a tortoiseshell
+# ramp (dark blotches, amber, gold), with a dark outline so she stands off the funnel (the intro's turtle is unchanged)
+_al = tur[..., 3] > 0
+_lum = tur[..., :3].astype(float) @ [0.3, 0.59, 0.11]
+_idx = np.digitize(_lum, np.percentile(_lum[_al], [18, 40, 65, 88]))
+for _i, _c in enumerate([(48, 24, 14), (96, 46, 18), (150, 82, 28), (196, 124, 44), (232, 178, 86)]):
+    tur[_al & (_idx == _i), :3] = _c
+tur[_al & ndimage.binary_dilation(~_al), :3] = (30, 16, 12)
+tur[_al, 3] = 255
 TW = tur.shape[1] // 2
 tf = [tur[:, :TW], tur[:, TW:]]
 DX, DY = 14, 8

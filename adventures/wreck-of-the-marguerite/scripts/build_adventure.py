@@ -230,6 +230,8 @@ character = {
         'lift': S('ida_lift'),
         # both hands up at the back of the helmet: the clamp on the hose coupling, played on her where she stands
         'reach': S('ida_reach', directions=['down']),   # one row: every facing draws it (left mirrored)
+        # the hammer raised (round 8): the climax's answer tapped on her where she stands, facing Sully
+        'hammer_tap': S('ida_hammer_tap'),
         'reach_float': S('ida_reach_float'),            # afloat: the same reach, lying prone in the water
         'settle': S('ida_settle'),
         # a one-off reaction before each death card (ida_deaths.png, Dec 19 2026): from her idle frame into the
@@ -425,6 +427,10 @@ ODILE_TALK = DLG("Odile looks up at me from under her hat brim.", [
                                       ODILE("That's me in the door of our cabin, with Pomme. I left her on the "
                                             "top bunk when they woke us. Papa said he'd fetch her.")],
        when=[NHAS('photograph'), NF('has_photo')]),
+    # round 8: the keepsakes are named before the dive, so the win card's count is an invitation, not a scold
+    ASK("Is there anything of his you'd want?", [
+        ODILE("If you see anything of his down there, anything at all, I'd treasure it. Or of anyone's. They "
+              "all had someone waiting.")]),
     ASK("I'll be careful.", [ODILE("Be quick, too. They blast at dusk.")], leave=True),
 ], return_=True)
 # ── the shot line: down over the side, down the line, onto the sand ─────────────────────────────────────────────
@@ -765,14 +771,23 @@ funnel_objs = [
 # the charge on her plates after it was lifted.
 CHARGE_UP = [(700, 470), (520, 440), (372, 380), (372, -60)]
 MARK = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))     # marks inside recorded lines (audio/voice/marks.json)
+# Round 8: she faces Sully through it (side-on: with no mouth to move, a side facing keeps her turned to him) and
+# taps her answer with the hammer raised, on screen (her own `hammer_tap` set, on her where she stands, booted at the
+# stern only: afloat or anywhere else the beat is the sound and the line alone).
+TAP_NAME_S = 4.3      # audio/tap_name.mp3 is 4.28 s
 MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5),
+             IF([INV('stern'), NF('afloat')], [SET_CHAR(facing='right')]),
              SEQ(BEAT(SAY("STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.")),
                  BEAT(HIDE('sully_charge'), SHOW('sully_turn'), at_voice=MARK('ida_2bf7ffe0', 'He turns')),
                  BEAT(SAY("Then his own hammer, on the plates: dot dash dash. Four dots. Three "
                           "dashes. W, H, O."), after_voice=True, wait=0.8),
                  BEAT(HIDE('sully_turn'), SHOW('sully_charge'), *SFX('tap_who'),
                       at_voice=MARK('ida_bacad57d', 'dot dash dash')),
-                 BEAT(*SFX('tap_name'), SAY("I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D."),
+                 BEAT(IF([INV('stern'), NF('afloat')],
+                         [{'type': 'play_pose', 'steps': [{'sprite_set': 'hammer_tap', 'seconds': TAP_NAME_S,
+                                                           'sound': 'audio/tap_name.mp3'}],
+                           'then': [SET_CHAR(facing='right')]}], SFX('tap_name')),
+                      SAY("I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D."),
                       after_voice=True, wait=0.8),
                  BEAT(SAY("A long time, nothing. Then Sully lifts the charge off her plates like something "
                           "asleep, and points up the line. Go on, girl."), after_voice=True, wait=2.0),
@@ -1283,7 +1298,10 @@ engine_objs = [
         I('look', SAY("The chief engineer's store: a wire cage with a padlock as big as my fist. Spares, "
                       "tools, and nobody's business but his."), [ST('store', 'default')]),
         I('look', SAY("The store, open.")),
-        I('hand', SAY("Padlocked. Brass, and the key isn't on any hook in here."), [ST('store', 'default')]),
+        # the conger in his pipe ducks at the rattle (round 8: the tenant's job, a nudge that the key was hidden)
+        I('hand', [SAY("Padlocked. Brass, and the key isn't on any hook in here."), PLAY_ANIM('tenant_eel'),
+                   *SFX('blub'), SAY("The conger ducks into his pipe at the rattle. Whoever kept that key kept it "
+                                     "somewhere safer than a hook.")], [ST('store', 'default')]),
         U('store_key', [REM('store_key'), SS('store', 'open'), SHOW('store_open'), SHOW('spanner_hung'),
                         SCORE('store', 2), *SFX('unlock'),
                         SAY("The key from Pomme's seam turns as sweet as if he'd oiled it yesterday. Maybe he did. "
@@ -1421,10 +1439,16 @@ boiler_objs = [
 # in the spilled coal (a bonus keepsake): carried up, it gives him one more line in the finale and the card a part.
 # Never on the way to the win; inside the deep, so a visit costs air.
 stokehold_objs = [
-    obj('bunkers', 'Coal bunkers', 'Three iron coal-bunker doors.', 265, 350, 270, 150, [
+    obj('bunkers', 'Coal bunkers', 'Iron coal-bunker doors.', 265, 350, 270, 150, [
         I('look', SAY("Coal bunkers. The stokers fed the fires from these, four hours on and eight off. One door's "
                       "sprung, and the coal has slid out across the plates.")),
         I('hand', SAY("Rusted shut, all but the sprung one. Coal doesn't rot. It'll be here when the iron's gone.")),
+    ], look_range=False),
+    # round 8: the chute the coal came down from the bunker deck (the edit that made the stokehold its own room)
+    obj('coal_chute', 'Coal chute', 'A coal chute from the deck above.', 455, 40, 110, 240, [
+        I('look', SAY("A coal chute, square iron, slanting down from the bunker deck to the bunkers. A few lumps are "
+                      "still jammed in its mouth, waiting for a shovel since 1901.")),
+        I('hand', SAY("Out of reach from the plates, and nothing in it I want but coal.")),
     ], look_range=False),
     obj('coal_heap', 'Spilled coal', 'Coal spilled from a sprung bunker.', 380, 430, 175, 140, [
         I('look', SAY("Coal in a black fan from the sprung door, and something small and bright at the edge of it."),
@@ -1456,7 +1480,7 @@ stokehold_objs = [
                        "cap down here the night Anton pulled him out. I'll take it up.")]),
     ], sprite=S('prop_cap_badge'), walk_to=(540, 640, 'up'), look_range=False),
     exit_obj('stokehold_to_boiler', 'Back to the boiler room', 'The way back to the boiler room.', (50, 215, 92, 310),
-             (210, 640, 'left'), [VIEW('boiler', at=(840, 640))], "The way back past the boilers' end, to the "
+             (210, 640, 'left'), [VIEW('boiler', at=(840, 640))], "The way back through the bulkhead door, to the "
              "boiler room and the ladder up into the air."),
 ]
 
@@ -1917,9 +1941,12 @@ for v in views:
 # is the start of the sprite's own loop (build_tenants.py: tucked in, the stripes, claws up, ducked, puffed, ink),
 # replayed by play_animation: nothing is shown or hidden, so the soft-lock search and the saves never see a tenant.
 # Their lines are captions until the next voice batch.
-def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound='blub', flip=False):
+# A tenant with a job (round 8) also takes `jobs`: (verb, line, conditions) answered first while they hold, the
+# same reaction pointing at a clue in its room. They read state the room already has and set nothing.
+def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound='blub', flip=False, jobs=()):
     react = lambda line: [PLAY_ANIM(id), *SFX(sound), SAY(line)]
     o = obj(id, name, look.split('.')[0] + '.', at[0], at[1], 1, 1, [
+        *[I(verb, react(line), when) for verb, line, when in jobs],
         I('look', SAY(look)),
         I('hand', react(hand)),
         I('talk', react(talk)),
@@ -1952,7 +1979,12 @@ TENANTS = [
            "He throws both claws up at me. Mutiny on the bridge. I let him keep her.",
            "'Steady as she goes, Captain.' Up go both claws. Not the order he wanted.",
            "He snaps both claws up at it. He's held this bridge since 1901 and he isn't handing it over.",
-           (320, 610, 'up'), sound='skitter'),
+           (320, 610, 'up'), sound='skitter',
+           # his job: he clacks at the chart table, where the log's loose page waits (a bonus keepsake)
+           jobs=[('hand', "Up go both claws, and he clacks them at the chart table, where the log lies open. A "
+                          "page in it sticks out. Even the crab can see it.", [NF('log_taken')]),
+                 ('talk', "'Steady as she goes.' He clacks at the chart table behind me, as if the log were his "
+                          "to keep and a page in it were out of order.", [NF('log_taken')])]),
     TENANT('tenant_eel', 'Conger eel', 'engine', (420, 600), 'tenant_eel',
            "A conger eel lives in an old pipe stub by the cage, grey as the iron. He watches me with one round eye.",
            "I hold out my glove and he sinks into his pipe like a sword into its scabbard. Later the eye comes back.",
@@ -1973,7 +2005,7 @@ TENANTS = [
            "'Boo.' It puffs up. Then it lets the water out with a look, and goes back to dawdling.",
            "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today.",
            (760, 650, 'right')),
-    TENANT('tenant_octopus', 'Octopus', 'galley', (560, 342), 'tenant_octopus',
+    TENANT('tenant_octopus', 'Octopus', 'galley', (560, 356), 'tenant_octopus',
            "An octopus has made her nest on the range, under the copper pans. She's had the kitchen to herself "
            "since 1901, and arranged it the way she likes.",
            "She squirts a cloud of ink and is gone in it. When it thins she's back on the range, looking at me as "
@@ -1986,7 +2018,12 @@ TENANTS = [
            "He backs off with a rattle and waves his feelers at me. Office hours are over.",
            "'Any letters for Marchand?' He backs away into the dark. No forwarding address.",
            "He scuttles back out of reach, feelers twitching. The post is safe with him.",
-           (250, 690, 'up'), sound='skitter', flip=True),
+           (250, 690, 'up'), sound='skitter', flip=True,
+           # his job: backed off, his feelers wave at the ledger on the desk below, the safe's clue
+           jobs=[('hand', "He backs off the pigeonholes with a rattle and waves his feelers down at the ledger on "
+                          "the desk, like a clerk who wants the accounts looked at.", [NF('page_taken')]),
+                 ('talk', "'Any letters for Marchand?' He backs off and points both feelers at the ledger below "
+                          "him. Ask the accounts.", [NF('page_taken')])]),
 ]
 TENANT_OBJS = []
 for vid, o in TENANTS:
@@ -1999,7 +2036,7 @@ for vid, o in TENANTS:
 # saloon's spoon, flashed at her, sends her nosing into the sand under the funnel's lip, where she turns up a brass
 # button off Anton's jacket (a bonus keepsake). Never on the way to the win; the spoon stays in Ida's hand.
 TURTLE_OBJS = [
-    obj('reef_turtle', 'Hawksbill turtle', 'An old hawksbill turtle on the funnel.', 470, 345, 1, 1, [
+    obj('reef_turtle', 'Hawksbill turtle', 'An old hawksbill turtle on the funnel.', 390, 335, 1, 1, [
         I('look', SAY("An old hawksbill, roosting on the funnel, nosing at my air hose as if it might be weed. "
                       "Teo says a turtle will chase anything that flashes."), [NF('button_found')]),
         I('look', SAY("The old hawksbill, back on her funnel, very pleased with herself.")),
@@ -2254,6 +2291,11 @@ TURTLE = S('turtle')
 WATERLINE_Y = 428   # the breaker line in intro_sea.webp, in 960x720 units (the picture cover-fitted)
 SEA_CAM_END = {'zoom': 1.2, 'x': 30, 'y': -40}
 BOW_CAM = ({'zoom': 1.2, 'x': -70, 'y': 10}, {'zoom': 1.2, 'x': 55, 'y': 10})
+# The strike (round 8): she steams in until her bow is over the reef's humps (her bow is 81 units ahead of her
+# anchor at scale 2, the humps at 547-603), sinks there in about 3.6 s, and the shot dissolves half a second after
+LINER_X = 525
+SINK_FPS = 5.5
+SINK_END = round(4.7 + (2 + LINER_D['columns']) / SINK_FPS, 2)
 INTRO = [
     {'background': 'backgrounds/intro_sea.webp', 'fade_in': 0.8,
      **({'sound': 'audio/intro_night.mp3'} if have('audio/intro_night.mp3') else {}),
@@ -2264,38 +2306,42 @@ INTRO = [
                  {'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 220], 'count': 30,
                   'color': [255, 255, 230], 'size': 2, 'alpha': 0.9},
                  {'type': 'shake', 'amount': 7, 'delay': 4.6, 'until': 5.4},
-                 {'type': 'particles', 'motion': 'rise', 'area': [380, WATERLINE_Y - 60, 220, 60], 'count': 30,
-                  'color': [220, 240, 255], 'size': 3, 'alpha': 0.7, 'speed': 60, 'delay': 5.0, 'grow': 1.0}],
+                 # the spray where her bow strikes the humps, dying as she goes under (round 8: it ran on over an
+                 # empty sea)
+                 {'type': 'particles', 'motion': 'rise', 'area': [500, WATERLINE_Y - 60, 160, 60], 'count': 30,
+                  'color': [220, 240, 255], 'size': 3, 'alpha': 0.7, 'speed': 60, 'delay': 5.0, 'grow': 1.0,
+                  'until': SINK_END, 'fade_out': 0.8}],
      # the liner's feet are its waterline (build_sprites.py cuts the hull there), set on the reef's breaker line in the
      # painting (picture row 640 of 1072): she steams in through the sea, never above it, and her sinking frames go
      # down through the same line in place, the sea swallowing her bow first
      'sprites': [
          {**{k: LINER_L[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
-          'at': [-200, WATERLINE_Y], 'move': {'to': [470, WATERLINE_Y], 'seconds': 4.6}, 'until': 4.7, 'fade': 0.05},
+          'at': [-200, WATERLINE_Y], 'move': {'to': [LINER_X, WATERLINE_Y], 'seconds': 4.6}, 'until': 4.7, 'fade': 0.05},
          {**{k: LINER_D[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
-          'at': [470, WATERLINE_Y], 'frames': [0, 0] + list(range(LINER_D['columns'])), 'loop': False,
-          'frame_rate': 4.5, 'delay': 4.7, 'fade': 0.05, 'spin': 3},   # she tips bow down as she goes, in about 4 s
+          'at': [LINER_X, WATERLINE_Y], 'frames': [0, 0] + list(range(LINER_D['columns'])), 'loop': False,
+          'frame_rate': SINK_FPS, 'delay': 4.7, 'fade': 0.05, 'spin': 3},   # she tips bow down as she goes
          # the Lantern Reef just awash where her bow strikes (build_intro_reef.py), drawn over her: she runs onto it
          {**{k: REEF[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
           'at': [575, WATERLINE_Y + 6]},
      ],
      'sounds': [{'file': 'audio/intro_crash.mp3', 'delay': 4.55, 'volume': 0.5}] if have('audio/intro_crash.mp3') else [],
      'lines': [NARR("The Lantern Reef, 1901. The Marguerite took it at full speed, at night.", 'intro_narr_01',
-                    pause=0.8),
-               NARR("Thirty-one drowned. The inquiry blamed her engineer, who went down with her.", 'intro_narr_02',
-                    pause=0.5)],
-     'hold': 8.2, 'tail': 0.2, 'transition': 'dissolve', 'transition_seconds': 1.6},
+                    pause=0.8)],
+     'hold': SINK_END + 0.5, 'tail': 0.2, 'transition': 'dissolve', 'transition_seconds': 1.6},
     # down through the water: the liner as she lies now, the camera drifting along her bow, a turtle going by
     {'background': 'backgrounds/bow.webp',
      **({'loop': 'audio/ambient_reef.mp3'} if have('audio/ambient_reef.mp3') else {}),
-     'camera': {'from': BOW_CAM[0], 'to': BOW_CAM[1], 'seconds': 6.4},
+     'camera': {'from': BOW_CAM[0], 'to': BOW_CAM[1], 'seconds': 11.0},
      'effects': [{'type': 'particles', 'motion': 'rise', 'area': [80, 120, 800, 520], 'count': 14,
                   'color': [220, 245, 255], 'size': 2, 'alpha': 0.55, 'speed': 22},
                  {'type': 'particles', 'motion': 'drift', 'area': [200, 0, 560, 520], 'count': 16,
                   'color': [220, 255, 245], 'size': 2, 'alpha': 0.3, 'speed': 6}],
      'sprites': [{**{k: TURTLE[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')},
-                  'scale': 2.0, 'at': [140, 300], 'move': {'to': [760, 210], 'seconds': 7.0}, 'fade': 0.6}],
-     'lines': [NARR("Twenty-one years on, she still keeps her secrets from the fish.", 'intro_narr_03', pause=0.6)],
+                  'scale': 2.0, 'at': [140, 300], 'move': {'to': [760, 210], 'seconds': 11.0}, 'fade': 0.6}],
+     # the toll said over the drowned bow (round 8: it held the strike's shot 3 s past the sinking)
+     'lines': [NARR("Thirty-one drowned. The inquiry blamed her engineer, who went down with her.", 'intro_narr_02',
+                    pause=0.5),
+               NARR("Twenty-one years on, she still keeps her secrets from the fish.", 'intro_narr_03', pause=0.6)],
      'hold': 4.8, 'tail': 0.3, 'transition': 'dissolve', 'transition_seconds': 1.6},
     # up into the noon: the launch, the camera craning down from the sky to the deck, everyone where play starts
     # (LAUNCH_SPRITES fills the sprites once the objects exist)
@@ -2525,7 +2571,17 @@ adventure = {
                      'payoff-voice': {'count': 2, 'why': "the two keepsakes' pickups (round 7) wait for takes: no "
                                       "ElevenLabs credits until Dec 30; the other new lines are captions too"},
                      'showcase': {'count': 1, 'why': "the sunset is the finale: every line locks input from the climb "
-                                  "to the win card, so there is nothing to hint"}},
+                                  "to the win card, so there is nothing to hint"},
+                     'end-card': {'count': 1, 'why': "the ghost net's voiced death card says 'net' three times "
+                                  "(tools/lint/end-cards.mjs, Dec 20 2026): the narrator's take, and the lesson "
+                                  "('Cut a net') is the point"}},
+                 # round 8: design.md's opening section checked against intro_scenes (scenes, lines, about N s)
+                 'design_opening': True,
+                 # round 8: a deed told in her words over a sound with nothing on her shows it (the climax's taps
+                 # now play her hammer_tap set); these two show the deed on the thing she does it to instead
+                 'told_deed': {'ghost_net': "afloat at the net she has no cutting frames; the cut net sags and "
+                                            "drifts off along the hull on screen (move_object)",
+                               'moray': "the whoosh is the moray's snap, not her deed: her glove only comes near"},
                  'pose_fit': {'motor_car_kneel': 'a kneel, cropped to the figure',
                               'boiler_hatch_kneel': 'a kneel, cropped to the figure'},
                  'hero_talk': "Her face is behind a brass faceplate: she speaks through the helmet and the "
@@ -2571,7 +2627,7 @@ adventure = {
         'max_score': 37,
         'max_bonus': 5,
         'bonus_format': "Keepsakes brought up: {bonus} of {max_bonus}",
-        'bonus_none': "There were {max_bonus} keepsakes down there, if you'd looked.",
+        'bonus_none': "{max_bonus} keepsakes are still down there, waiting for the next dive.",
         'verb_nudge': True,
         'item_tab_pulse': True,
         'wake': {'hold_seconds': 0.4, 'fade_seconds': 1.6},

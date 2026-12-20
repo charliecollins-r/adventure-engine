@@ -19,7 +19,7 @@ Writes (each with its sidecar, advkit.sprites.save_sheet):
     sprites/barracuda.png    a barracuda hanging on a 40-pixel beat, slow
     sprites/jelly.png        a moon jellyfish rising and sinking a few pixels
     sprites/lobster.png      still, in its corner (the purser's tenant reads it too: build_tenants.py)
-    sprites/source/octopus.png  the galley's tenant's octopus (build_tenants.py draws its ink round it)
+    sprites/source/octopus.png  the reef sheet's octopus (unused since round 8: build_tenants.py draws the galley's in code)
     sprites/scorpionfish.png the hold's crate-top scorpionfish (still)
     sprites/moray.png        the moray in its hole at the stern's rudder heel, breathing in and out (2 frames)
     sprites/moray_lunge.png  the same moray at full stretch, jaws open (the warning and the death)

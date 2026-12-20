@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 3.059,
- "count": 49,
+ "total_usd_est": 3.126,
+ "count": 50,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -604,7 +604,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "round 7: the interiors' tenants on one sheet (a hermit crab in a teacup, a cuttlefish, a red crab, a conger eel, a seahorse, a puffer, each with its reaction) and the two keepsakes (Anton's brass button, Sully's cap badge), cut by build_tenants.py; the octopus, lobster and turtle are the reef sheets' own"
+   "use": "round 7: the interiors' tenants on one sheet (a hermit crab in a teacup, a cuttlefish, a red crab, a conger eel, a seahorse, a puffer, each with its reaction) and the two keepsakes (Anton's brass button, Sully's cap badge), cut by build_tenants.py; the lobster and turtle are the reef sheets' own (the octopus is drawn in code since round 8)"
   },
   {
    "at": "2026-12-20T05:56:36Z",
@@ -617,6 +617,19 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "round 7: the scenic stokehold behind the boiler room (bunkers, furnace doors, shovels, the speaking tube), drawn with the boiler room attached"
+  },
+  {
+   "at": "2026-12-20T10:00:57Z",
+   "out": "backgrounds/edit_raw/backgrounds/edit_raw/stokehold_own.png",
+   "prompt": "scripts/prompts/edit_stokehold_own.txt",
+   "refs": [
+    "backgrounds/raw/stokehold.png",
+    "backgrounds/edit_masks/stokehold_own.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit, round 8: the stokehold made its own room: the boiler room's porthole repainted as a square bulkhead doorway with its door open, the grating as a coal chute down to the bunkers (merged in game pixels by build_rooms.py; first try)"
   }
  ]
 }

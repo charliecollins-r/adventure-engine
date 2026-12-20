@@ -53,7 +53,16 @@
         "showcase": {
           "count": 1,
           "why": "the sunset is the finale: every line locks input from the climb to the win card, so there is nothing to hint"
+        },
+        "end-card": {
+          "count": 1,
+          "why": "the ghost net's voiced death card says 'net' three times (tools/lint/end-cards.mjs, Dec 20 2026): the narrator's take, and the lesson ('Cut a net') is the point"
         }
+      },
+      "design_opening": true,
+      "told_deed": {
+        "ghost_net": "afloat at the net she has no cutting frames; the cut net sags and drifts off along the hull on screen (move_object)",
+        "moray": "the whoosh is the moray's snap, not her deed: her glove only comes near"
       },
       "pose_fit": {
         "motor_car_kneel": "a kneel, cropped to the figure",
@@ -179,7 +188,7 @@
     "max_score": 37,
     "max_bonus": 5,
     "bonus_format": "Keepsakes brought up: {bonus} of {max_bonus}",
-    "bonus_none": "There were {max_bonus} keepsakes down there, if you'd looked.",
+    "bonus_none": "{max_bonus} keepsakes are still down there, waiting for the next dive.",
     "verb_nudge": true,
     "item_tab_pulse": true,
     "wake": {
@@ -246,9 +255,9 @@
             "type": "particles",
             "motion": "rise",
             "area": [
-              380,
+              500,
               368,
-              220,
+              160,
               60
             ],
             "count": 30,
@@ -261,7 +270,9 @@
             "alpha": 0.7,
             "speed": 60,
             "delay": 5.0,
-            "grow": 1.0
+            "grow": 1.0,
+            "until": 8.34,
+            "fade_out": 0.8
           }
         ],
         "sprites": [
@@ -274,7 +285,7 @@
             "scale": 2.0,
             "at": [-200, 428],
             "move": {
-              "to": [470, 428],
+              "to": [525, 428],
               "seconds": 4.6
             },
             "until": 4.7,
@@ -285,9 +296,9 @@
             "frame_width": 201,
             "frame_height": 82,
             "columns": 18,
-            "frame_rate": 4.5,
+            "frame_rate": 5.5,
             "scale": 2.0,
-            "at": [470, 428],
+            "at": [525, 428],
             "frames": [
               0,
               0,
@@ -337,14 +348,9 @@
             "text": "The Lantern Reef, 1901. The Marguerite took it at full speed, at night.",
             "pause": 0.8,
             "voice": "audio/voice/intro_narr_01.mp3"
-          },
-          {
-            "text": "Thirty-one drowned. The inquiry blamed her engineer, who went down with her.",
-            "pause": 0.5,
-            "voice": "audio/voice/intro_narr_02.mp3"
           }
         ],
-        "hold": 8.2,
+        "hold": 8.84,
         "tail": 0.2,
         "transition": "dissolve",
         "transition_seconds": 1.6
@@ -363,7 +369,7 @@
             "x": 55,
             "y": 10
           },
-          "seconds": 6.4
+          "seconds": 11.0
         },
         "effects": [
           {
@@ -416,12 +422,17 @@
             "at": [140, 300],
             "move": {
               "to": [760, 210],
-              "seconds": 7.0
+              "seconds": 11.0
             },
             "fade": 0.6
           }
         ],
         "lines": [
+          {
+            "text": "Thirty-one drowned. The inquiry blamed her engineer, who went down with her.",
+            "pause": 0.5,
+            "voice": "audio/voice/intro_narr_02.mp3"
+          },
           {
             "text": "Twenty-one years on, she still keeps her secrets from the fish.",
             "pause": 0.6,
@@ -7398,6 +7409,7 @@
         "stokehold_jelly_1",
         "stokehold_fish_0",
         "bunkers",
+        "coal_chute",
         "coal_heap",
         "shovels",
         "speaking_tube",
@@ -10016,6 +10028,35 @@
                       "type": "flag_not",
                       "flag": "has_photo",
                       "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "Is there anything of his you'd want?",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Is there anything of his you'd want?"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "If you see anything of his down there, anything at all, I'd treasure it. Or of anyone's. They all had someone waiting.",
+                              "speaker": "odile"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
                     }
                   ]
                 },
@@ -14907,6 +14948,26 @@
                       "points": 5
                     },
                     {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "view_is",
+                          "view": "stern"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "afloat",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "right"
+                        }
+                      ]
+                    },
+                    {
                       "type": "sequence",
                       "beats": [
                         {
@@ -14964,8 +15025,42 @@
                           "after_voice": true,
                           "effects": [
                             {
-                              "type": "play_sound",
-                              "sound": "audio/tap_name.mp3"
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "view_is",
+                                  "view": "stern"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "afloat",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "hammer_tap",
+                                      "seconds": 4.3,
+                                      "sound": "audio/tap_name.mp3"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "set_character",
+                                      "facing": "right"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/tap_name.mp3"
+                                }
+                              ]
                             },
                             {
                               "type": "message",
@@ -21110,6 +21205,18 @@
               "type": "message",
               "text": "Padlocked. Brass, and the key isn't on any hook in here.",
               "voice": "audio/voice/ida_abb54ba6.mp3"
+            },
+            {
+              "type": "play_animation",
+              "object": "tenant_eel"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "The conger ducks into his pipe at the rattle. Whoever kept that key kept it somewhere safer than a hook."
             }
           ]
         },
@@ -22762,7 +22869,7 @@
     {
       "id": "bunkers",
       "name": "Coal bunkers",
-      "description": "Three iron coal-bunker doors.",
+      "description": "Iron coal-bunker doors.",
       "position": {
         "x": 265,
         "y": 350
@@ -22795,6 +22902,48 @@
             {
               "type": "message",
               "text": "Rusted shut, all but the sprung one. Coal doesn't rot. It'll be here when the iron's gone."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "coal_chute",
+      "name": "Coal chute",
+      "description": "A coal chute from the deck above.",
+      "position": {
+        "x": 455,
+        "y": 40
+      },
+      "size": {
+        "width": 110,
+        "height": 240
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Coal chute"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A coal chute, square iron, slanting down from the bunker deck to the bunkers. A few lumps are still jammed in its mouth, waiting for a shovel since 1901."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Out of reach from the plates, and nothing in it I want but coal."
             }
           ]
         }
@@ -23113,7 +23262,7 @@
           "then": [
             {
               "type": "message",
-              "text": "The way back past the boilers' end, to the boiler room and the ladder up into the air."
+              "text": "The way back through the bulkhead door, to the boiler room and the ladder up into the air."
             }
           ]
         },
@@ -24580,6 +24729,54 @@
       "initially_visible": true,
       "interactions": [
         {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "log_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_crab"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Up go both claws, and he clacks them at the chart table, where the log lies open. A page in it sticks out. Even the crab can see it."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "log_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_crab"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'Steady as she goes.' He clacks at the chart table behind me, as if the log were his to keep and a page in it were out of order."
+            }
+          ]
+        },
+        {
           "verb": "look",
           "when": [],
           "then": [
@@ -25264,7 +25461,7 @@
       "description": "An octopus has made her nest on the range, under the copper pans.",
       "position": {
         "x": 560,
-        "y": 342
+        "y": 356
       },
       "size": {
         "width": 1,
@@ -25369,8 +25566,8 @@
       },
       "sprite": {
         "file": "sprites/tenant_octopus.png",
-        "frame_width": 23,
-        "frame_height": 19,
+        "frame_width": 32,
+        "frame_height": 24,
         "columns": 4,
         "rows": 1,
         "frame_rate": 4,
@@ -25452,6 +25649,54 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "page_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_lobster"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He backs off the pigeonholes with a rattle and waves his feelers down at the ledger on the desk, like a clerk who wants the accounts looked at."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "page_taken",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_lobster"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'Any letters for Marchand?' He backs off and points both feelers at the ledger below him. Ask the accounts."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [],
@@ -25613,8 +25858,8 @@
       "name": "Hawksbill turtle",
       "description": "An old hawksbill turtle on the funnel.",
       "position": {
-        "x": 470,
-        "y": 345
+        "x": 390,
+        "y": 335
       },
       "size": {
         "width": 1,
@@ -26589,6 +26834,25 @@
         "directions": [
           "down"
         ]
+      },
+      "hammer_tap": {
+        "file": "sprites/ida_hammer_tap.png",
+        "frame_width": 51,
+        "frame_height": 89,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "anchors": {
+          "hose": [
+            [
+              [20, 11]
+            ]
+          ]
+        }
       },
       "reach_float": {
         "file": "sprites/ida_reach_float.png",
@@ -27591,6 +27855,26 @@
           "points": 5
         },
         {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "stern"
+            },
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
+            }
+          ]
+        },
+        {
           "type": "sequence",
           "beats": [
             {
@@ -27648,8 +27932,42 @@
               "after_voice": true,
               "effects": [
                 {
-                  "type": "play_sound",
-                  "sound": "audio/tap_name.mp3"
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "stern"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "hammer_tap",
+                          "seconds": 4.3,
+                          "sound": "audio/tap_name.mp3"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "right"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/tap_name.mp3"
+                    }
+                  ]
                 },
                 {
                   "type": "message",
@@ -27788,6 +28106,26 @@
           "points": 5
         },
         {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "view_is",
+              "view": "stern"
+            },
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_character",
+              "facing": "right"
+            }
+          ]
+        },
+        {
           "type": "sequence",
           "beats": [
             {
@@ -27845,8 +28183,42 @@
               "after_voice": true,
               "effects": [
                 {
-                  "type": "play_sound",
-                  "sound": "audio/tap_name.mp3"
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "view_is",
+                      "view": "stern"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "hammer_tap",
+                          "seconds": 4.3,
+                          "sound": "audio/tap_name.mp3"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "right"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/tap_name.mp3"
+                    }
+                  ]
                 },
                 {
                   "type": "message",

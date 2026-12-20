@@ -316,6 +316,10 @@ TOUR = [
     dict(name='stern-morse-card', at=('after', 'funnel_to_stern', 'move'),   # the card beside the beats
          steps=[I('stern_hull', 'use_item', 'morse_card')], wait_for='widget', wait_for_ms=15000, wait=600),
     dict(name='stern-charge-lifted', at=('before', 'Up the shot line'), go='stern', wait=3000),
+    # round 8: the climax filmed beat by beat (the Morse answered: Ida turns to Sully, taps her answer with the hammer
+    # raised, the world answers); the widget's on_solve run as the player's last beat lands
+    dict(name='stern-climax-film', at=('after', 'stern_hull', 'use_item', 'morse_card'), solve='morse_card',
+         film={'every': 1.5, 'max': 60}, wait=500),
     # inside: the stair hall and the ballroom
     dict(name='staircase-afloat', at=('after', 'porthole', 'hand'), extra=FLOAT, wait=1500),
     dict(name='staircase-deck-plan', at=('after', 'porthole', 'hand'), steps=[I('deck_plan', 'look')],
@@ -476,11 +480,14 @@ def tourjson():
     for t in TOUR:
         eff = list(_state(_route_cut(route, t['at'])))
         eff += t.get('extra', [])
+        if t.get('solve'):   # a widget's on_solve, as if the player had just solved it (the tour can't play a rhythm)
+            adv = json.load(open(JSON, encoding='utf-8'))
+            eff += next(w for w in adv['puzzle_widgets'] if w['id'] == t['solve'])['on_solve']
         if t.get('go'):
             eff = [e for e in eff if e['type'] != 'set_view'] + [{'type': 'set_view', 'view': t['go']}]
         eff, drawn = _drawn(eff, t.get('steps', []))
         stop = {'name': t['name'], **({'kind': t['kind']} if 'kind' in t else {}), 'effects': eff}
-        for k in ('steps', 'clicks', 'wait_for', 'wait_for_ms', 'wait', 'capture', 'patrols', 'advance', 'until_end_card',
+        for k in ('steps', 'film', 'clicks', 'wait_for', 'wait_for_ms', 'wait', 'capture', 'patrols', 'advance', 'until_end_card',
                   'expect'):
             if k in t:
                 stop[k] = t[k]

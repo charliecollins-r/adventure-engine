@@ -14,8 +14,11 @@ stair hall, the afternoon, every arrival in the hold, dusk; Undo and the autosav
 grid, `setting.pixel_art` 480x270, sprites at `scale: 2.0`, every picture made by the agent through the Gemini API
 (`tools/advkit/imagegen.py`, cap US$5.00 for the whole game, every call in `scripts/prompts/pictures.json`).
 **Spelling:** en-GB (a Hungarian-born diver trained on English salvage boats, 1922). **Length:** 45-60 minutes.
-**Voice:** none yet (the ElevenLabs balance is about 75 credits): every line is written for takes and shown as a
-subtitle; `metadata.lint.voice_pending` says so. The plan for takes is under "Voice plan" below.
+**Voice:** cast on Dec 19 2026 (Ida "Emese", Teo "Géza", Odile "Nathalie", Anton "Cyril", Sully "Steve", the narrator
+"David" on the opening, the death cards and the win's close; ElevenLabs Eleven v4). 962 of 1,050 lines voiced
+(`python3 tools/advkit/voice.py --report adventure.json`): every line on the winning route and the catch-alls. What
+waits for a batch: the two keepsakes' pickups (accepted as `payoff-voice` 2), the round 7 tenants and the round 8
+lines (Odile's keepsake answer, the tenants' jobs, the conger at the padlock, the coal chute), all captions until then.
 
 ## The owner's brief (condensed)
 
@@ -23,7 +26,8 @@ A beautiful underwater adventure with a shipwreck, "really beautiful, shockingly
 colours like the jungle one. Genuinely clever puzzles; every item with a real purpose and context, so the player is
 never lost. 19 screens, about 24 items. A variety of positions for the hero: she starts on the ground (the launch's
 deck), goes down; outside and inside; sometimes walking on the bottom in weighted boots, sometimes floating. Every
-adventure opens with a ~10 s animated intro that shows what happened (since Dec 19 2026: 15-20 s, narrated).
+adventure opens with a ~10 s animated intro that shows what happened (since Dec 19 2026: 20-30 s, narrated, several
+scenes; this one is about 28 s, below).
 
 ## Story
 
@@ -223,24 +227,41 @@ anchor, `object.line` (the shot line, the hose), `move_object` (turtles, the ray
 (the telegraph), `view.foreground`, `view.particles` (bubbles, plankton, sunbeams), `sprite.glow` (the lamp only),
 comms lines (`style: "comms"`), close-ups, `sequence` beats, bonus points, the journal, passwords, `intro_scenes`.
 
-## The opening (intro_scenes, about 18 s; owner, Dec 19 2026)
+## The opening (intro_scenes, about 28 s; owner, Dec 19 2026; re-cut in round 8)
 
-Three shots that dissolve into each other like a film (`transition: "dissolve"`), each with the platform narrator
-(Older Joe, who reads every death card) telling a line of back story: captions until his takes are recorded
-(`intro_narr_01`..`04` in `docs/voice/narrator_batch.json`; `NARR()` in `build_adventure.py` attaches a take once
-`audio/voice/<clip>.mp3` exists).
+Three shots that dissolve into each other like a film (`transition: "dissolve"`), with the platform narrator "David"
+(who reads every death card) telling four lines of back story (`intro_narr_01`..`04`, attached by `NARR()`).
+`node tools/playthrough/intro.cjs wreck-of-the-marguerite` checks it against the scenes (round 8: 29.1 s with page
+overhead; the dissolve to the bow at 8.8 s).
 
 1. Night, 1901 (the reef painting under a dark `shade`, stars twinkling): the liner crosses at speed, every porthole
-   lit, strikes (a crunch and a shake) and goes down by the bow; bubbles rise. *"The Lantern Reef, 1901. The
-   Marguerite took it at full speed, at night."* *"Thirty-one drowned. The inquiry blamed her engineer, who went down
-   with her."*
-2. Dissolve down through the water to her bow on the bottom as she lies now, the camera drifting along it, a turtle
-   going by. *"Twenty-one years on, she still keeps her secrets from the fish."*
+   lit, runs her bow onto the reef's humps (`LINER_X`, a crunch and a shake) and goes down by the bow in about 3.6 s
+   (`SINK_FPS`); the spray where she struck dies with her (the particles' `until`/`fade_out`, `SINK_END`), and the
+   shot dissolves half a second later (round 8: it held 6 s of empty sea). *"The Lantern Reef, 1901. The Marguerite
+   took it at full speed, at night."*
+2. Dissolve down through the water to her bow on the bottom as she lies now, the camera drifting along it for 11 s, a
+   turtle going by. *"Thirty-one drowned. The inquiry blamed her engineer, who went down with her."* *"Twenty-one
+   years on, she still keeps her secrets from the fish."*
 3. Dissolve up to the launch at noon, the camera craning down from the sky to the deck, Teo, Odile and Ida where play
    starts (`landing_sprites()`), then a cut into play. *"Saint Ilse, 1922. Somebody is finally going down to ask her."*
 
 The win card ends on his closing line, under Ida's words (an epilogue part with `narrator: true`, clip `win_narr`):
 *"And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga."*
+
+## Round 8 (Dec 20 2026)
+
+- The climax: she faces Sully from "STOP." on and taps M-A-R-C-H-A-N-D with the hammer raised (her own `hammer_tap`
+  set, `ida_hammer_tap.png`: the pose cell mirrored to face right), the taps on the pose's step, booted at the stern.
+- Three tenants have a job, stateless (they read flags the room has and set nothing): the bridge crab clacks at the log
+  while its page is there, the purser's lobster points its feelers at the ledger (the safe's clue) until its page is
+  taken, and the engine room's conger ducks at the padlock's rattle ("whoever kept that key kept it somewhere safer
+  than a hook").
+- The keepsakes are named before the dive: Odile's answer to "Is there anything of his you'd want?", and the win card
+  without any says "5 keepsakes are still down there, waiting for the next dive."
+- The octopus is drawn in code (`OCTO_ROWS`, build_tenants.py), the hawksbill graded onto a tortoiseshell ramp and moved
+  onto the clear top of the funnel.
+- The stokehold is its own room: one masked edit (`edit_stokehold_own`) turned the boiler room's porthole into a
+  bulkhead doorway (the way back) and its grating into a coal chute (a Look of its own).
 
 ## Going down and coming up (owner, Dec 19 2026)
 

@@ -26,7 +26,8 @@ by their distance from the blue around each pixel, and blue-dominant pixels are 
 Writes each sheet with its sidecar (advkit.sprites.save_sheet), read by build_adventure.py:
     sprites/ida_idle.png (2 cols: still, breath; rows down, right, up), ida_walk.png (4 cols; right, down, up),
     ida_float.png (2 cols) and ida_swim.png (6 cols: one stroke), each with per-frame hose anchors; ida_collapse,
-    ida_sink, ida_lift, ida_settle, ida_<pose>.png, sprites/ida.json (stride, chest points)
+    ida_sink, ida_lift, ida_settle, ida_<pose>.png, ida_hammer_tap.png (the hammer pose mirrored to face right: a
+    sprite set, the climax's answer tapped where she stands), sprites/ida.json (stride, chest points)
     sprites/teo.png, odile.png, odile_doll.png, portraits/teo.png, portraits/odile.png
     sprites/sully.png (walk), sully_charge.png, sully_turn.png (his helmet turned to her hammer), sully_point.png, grouper.png, grouper_gape.png, turtle.png, ray.png,
     sprites/liner_lit.png, liner_dark.png, lamp_on.png (the worn lamp)
@@ -487,6 +488,10 @@ for name in ('kneel', 'pry', 'hammer', 'reach', 'rope', 'spanner'):
     (cr,), PW, PH = S.cells([pose[name]], anchor='feet', pad=1)
     save([cr], f'ida_{name}', frame_rate=0, anchors=hoses([cr]))   # the hose's point (a pose prop's tether)
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
+# the hammer raised, as one of her own sets (round 8: the climax's answer tapped where she stands, facing Sully): the
+# pose cell mirrored so the sheet faces right, the side the engine mirrors for left
+TAP = [[np.ascontiguousarray(c[:, ::-1]) for c in S.cells([pose['hammer']], anchor='feet', pad=1)[0]]]
+save(TAP, 'ida_hammer_tap', frame_rate=0, directions=['right'], anchors=hoses(TAP[0]))
 
 # ── her deaths (ida_deaths.png, Dec 19 2026): a one-off reaction before each death card, laid out by
 # layout_guide.py's deaths_sheet. Drawn a little big (her front frame 114 cells): read so it stands as tall as her idle.
