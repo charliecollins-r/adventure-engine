@@ -89,11 +89,6 @@
    "text": "I clip the lamp to my breastplate. It throws a hard white circle wherever I look."
   },
   {
-   "take": "audio/voice/source/v1/ida_06e110e3.mp3",
-   "clip": "ida_06e110e3",
-   "text": "My bag is on the right: click an item, then the thing to use it on. Click it on me to use it on myself. Talk to me to talk to Teo on the line. The Boots button, bottom left (or B), takes my weighted boots off and on."
-  },
-  {
    "take": "audio/voice/source/v1/ida_07e1edc3.mp3",
    "clip": "ida_07e1edc3",
    "text": "Teo's basket line, weighted on the sand. Anything I need, he sends down it in a wire basket. A tug tells him to look lively."
@@ -2455,6 +2450,16 @@
    "take": "audio/voice/source/v3/narr_767d8a28.mp3",
    "clip": "narr_767d8a28",
    "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry."
+  },
+  {
+   "take": "audio/voice/source/v4/ida_5a0b5354.mp3",
+   "clip": "ida_5a0b5354",
+   "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to me to talk to Teo on the line."
+  },
+  {
+   "take": "audio/voice/source/v4/ida_cb736b7f.mp3",
+   "clip": "ida_cb736b7f",
+   "text": "The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, inside her, do I float."
   }
  ]
 }

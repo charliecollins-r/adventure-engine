@@ -499,10 +499,7 @@
         ]
       }
     ],
-    "item_tip": {
-      "text": "My bag is on the right: click an item, then the thing to use it on. Click it on me to use it on myself. Talk to me to talk to Teo on the line. The Boots button, bottom left (or B), takes my weighted boots off and on.",
-      "voice": "audio/voice/ida_06e110e3.mp3"
-    },
+    "item_tip": false,
     "actions": [
       {
         "id": "boots_off",
@@ -24544,8 +24541,18 @@
     {
       "id": "leak_starts",
       "trigger": {
-        "type": "view_is",
-        "view": "bow"
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "bow"
+          },
+          {
+            "type": "flag_not",
+            "flag": "leak_seen",
+            "value": "true"
+          }
+        ]
       },
       "one_shot": true,
       "effects": [
@@ -24594,6 +24601,28 @@
                   "speaker": "teo",
                   "style": "radio",
                   "voice": "audio/voice/teo_2992de8d.mp3"
+                }
+              ]
+            },
+            {
+              "wait": 0.6,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to me to talk to Teo on the line.",
+                  "voice": "audio/voice/ida_5a0b5354.mp3"
+                }
+              ]
+            },
+            {
+              "wait": 0.4,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, inside her, do I float.",
+                  "voice": "audio/voice/ida_cb736b7f.mp3"
                 }
               ]
             }

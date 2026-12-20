@@ -2137,6 +2137,10 @@ PHASES = [
 LEAK_EVERY = 20
 LEAK_CYCLE = {'id': 'leak_tick', 'when': [F('leak')],
               'phases': [{'id': 'hold', 'seconds': LEAK_EVERY - 1}, {'id': 'drip', 'seconds': 1}]}
+TIP_BAG = ("My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to "
+           "me to talk to Teo on the line.")
+TIP_BOOTS = ("The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, "
+             "inside her, do I float.")
 EVENTS = [
     {'id': 'leak_drain', 'one_shot': False,
      'trigger': ALL({'type': 'cycle_is', 'cycle': 'leak_tick', 'phase': 'drip'}, F('leak'),
@@ -2145,11 +2149,16 @@ EVENTS = [
     {'id': 'leak_breath', 'trigger': ALL(F('leak'), AIR_BELOW(8)), 'one_shot': True,
      'effects': [SAY("Every breath I take, half of it bubbles out of that coupling. Teo's basket line: one tug, "
                      "before the helmet's empty.")]},
-    {'id': 'leak_starts', 'trigger': INV('bow'), 'one_shot': True,
+    # the first landing on the seabed: the leak, then (the owner's ask, round 6) the bag and boots tip in her own
+    # voice, here where it matters instead of popping with Teo's tools on the boat; a shortcut or a code that starts
+    # past it has leak_seen set, so it is never said twice
+    {'id': 'leak_starts', 'trigger': ALL(INV('bow'), NF('leak_seen')), 'one_shot': True,
      'effects': [SF('leak'), SF('leak_seen'), ADD('leak'), *SFX('hiss'), CUE('shake', seconds=0.5),
                  SEQ(BEAT(SAY("A hiss behind my head, thin and high. Bubbles stream past the faceplate.")),
                      BEAT(TEO("I hear it too. Your hose coupling's weeping. I'll send a clamp down the basket "
-                              "line: give it a tug."), after_voice=True, wait=0.4))]},
+                              "line: give it a tug."), after_voice=True, wait=0.4),
+                     BEAT(SAY(TIP_BAG), after_voice=True, wait=0.6),
+                     BEAT(SAY(TIP_BOOTS), after_voice=True, wait=0.4))]},
     {'id': 'inside_first', 'trigger': INV('staircase'), 'one_shot': True,
      'effects': [SCORE('inside', 2), SEQ(BEAT(SAY("Inside. The stair hall of the Marguerite, green and gold, and so quiet I can hear "
                               "Teo's pump in my helmet.")),
@@ -2272,9 +2281,7 @@ adventure = {
         'wake': {'hold_seconds': 0.4, 'fade_seconds': 1.6},
         'intro_title': False,
         'intro_scenes': INTRO,
-        'item_tip': "My bag is on the right: click an item, then the thing to use it on. Click it on me to use it "
-                    "on myself. Talk to me to talk to Teo on the line. The Boots button, bottom left (or B), takes "
-                    "my weighted boots off and on.",
+        'item_tip': False,   # said on the first landing instead (TIP_BAG, TIP_BOOTS in leak_starts)
         'actions': ACTIONS,
         'clock': {'show': False, 'hold_for_voice': True, 'hold_in_closeups': True},
         'dev_skip': DEV_SKIP,
