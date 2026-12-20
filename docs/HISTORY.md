@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: The Light at Halfmoon Ledge, round 11's fixes
+
+Round 11 scored 8.80 (`reviews/halfmoon-ledge/round-11.json`, dashboard rows hm-r11-01..08). Its agent fixes, 1-6; the revoice (7) and the music (8) are the owner's. No Gemini call, no ElevenLabs credits.
+
+- **The schooner's box, gone from both opening skies (hm-r11-01, hm-r10-01 closed again).** Round 10's fill took the ship's hole from the light sky meant for the beam, so it came back a lighter, smoother rectangle with a straight seam down its right side (x 442) and along its top (y 51). `scripts/build_intro.py` now grows the ship's hole by four pixels (its dithered rim), fills it first from the whole sky, dark cloud bands included, and only then fills the beam; the lit beam's lower edge now runs to the frame's edge above the horizon instead of meeting the sea. The win card's turned ship (`build_room.py`) had the same kind of fault: the sky between her sails was mirrored with her, carrying a dark cloud over the beam; her mask now leaves that sky behind, the beam is carried across her old place from its own row, and the rest is patch-filled. Filmed at 1080p through the three sea scenes and checked at 200%.
+- **A seam check for every hole filled in code (hm-r11-04).** New `advkit.edits.seam_report(img, hole, ignore=)` (six tests): it walks the straight runs of the hole's rim and flags a step in brightness across one that the lines either side don't have (the seam the eye catches), a fill brighter or darker than the ring round it row by row (the box), and a fill smoother than its ring. On round 10's skies it reports exactly the reviewer's two seams and the box. The build scripts exit on a finding, save each hole (`backgrounds/source/intro_holes.npy`, `ending_holes.npy`), and `make.py check` runs it on the shipped pictures. A First-Try Checklist line and ART_GUIDE → Pixel-Art Games say why: check the rim, not only the inside.
+- **The gulls read as gulls (hm-r11-02).** Twice the size (15 game pixels a wing, dark tips), drawn in code by `build_idle_life.py`, higher over the ledge where the sky is plain, with a 40-unit click pad (`hit_min`).
+- **Iron underfoot up top (hm-r11-05).** The gallery walks on grating and the lamp room on iron plates (`walk_area.footsteps`), stand-ins from two new `tools/sfx.py` surfaces (`grating`, `plate`), mastered to -24 LUFS by `make_audio.py`; the other surfaces are unchanged. `footsteps.cjs`: 12 of 12 on the gallery on a plant frame.
+- **The watch room's arrival clear of the crate (hm-r11-06).** He comes out of the dip at (480, 652), on the clear boards between the desk and the chimney crate, both ways (`WATCH_ARRIVE`); the floor re-proved. The tour's climb stop waits a little longer for the extra steps.
+- **Tour stops for the fourth stage (hm-r11-03).** `schooner-4` (the keeper's window, her line), `gallery-schooner-4` and `win-white-water` (the card with "She was in the white water when the light found her."), each with an expect.
+
+Checks: the validator `--showcase --strict` (0/0), `make.py check --strict`, route-check, play.cjs, the tour (42 stops), intro.cjs, the four floors, `make.py prove` (1,177 states, exhaustive, 0 soft-locked).
+
 ## Dec 20 2026: The Light at Halfmoon Ledge, round 10's fixes
 
 Round 10 (the first six-reviewer round) scored 8.60, Polish lowest at 8.2; its agent fixes, in rank order (`reviews/halfmoon-ledge/round-10.json`, dashboard rows hm-r10-01..14):
