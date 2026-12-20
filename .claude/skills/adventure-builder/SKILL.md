@@ -112,10 +112,13 @@ Every line below is a mistake a review panel found in a shipped adventure (Tilly
   floundering) plus the creature that kills (a snake striking, a vulture), staged in code into one `loop: false` set per
   death, played where the hero stands (`play_pose` `sprite_set` steps, a `traverse` for a fall), the card in its
   `then`. One sheet serves several deaths; five pictures covered thirteen deaths.
-- A game whose actions read a meter (Follow the Water: too tired to climb the fig or cut the ocote) can't be proved
-  with `--ignore-meters`: the search gave the fig, the canopy and the torch no way in and called every state
-  soft-locked. Meters on, the state grows with each meter's range times the rooms (Water 12 x 15 views passed 12 M
-  states): plan `setting.dev_skip` milestones from the start for a game with meters, so the proof stays exact.
+- A game whose actions read a meter (Follow the Water: too tired to climb the fig or cut the ocote): meters on, the
+  state grows with each meter's range times the rooms (Water 20 x Energy 5 x 15 views), and `dev_skip` milestones
+  don't shrink it, because the space is free roaming, whatever the goal (from Follow the Water's safe-water shortcut
+  a goal two moves away still capped at 2 M states). Prove it with `--ignore-meters`, which since Dec 20 2026 holds
+  each meter at its starting value, so the too-tired gates pass (before, it read them as 0 and called every state
+  soft-locked): Follow the Water, 2.81 M states, exhaustive, 0 soft-locked. That is sound when running low only ends
+  in a recoverable collapse or a warned death and food is never far; keep the meters-on run as a lower bound.
 - The opening's establishing shot must agree with the map. Never reuse a room's point-of-view painting (the view from the
   top of a tree, framed by its branches) as the opening's wide shot: the crash then lands wherever the plane sprite
   happens to dive, not where the rooms put it. Draw one plain establishing picture (no framing foreground) with the

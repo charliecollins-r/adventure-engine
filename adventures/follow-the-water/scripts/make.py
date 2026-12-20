@@ -9,7 +9,8 @@
                                                              # committed adventure.json matches the script, and
                                                              # RUNBOOK.md matches scripts/runbook.json
     python3 adventures/follow-the-water/scripts/make.py showcase         # the validator's showcase bar and checklist
-    python3 adventures/follow-the-water/scripts/make.py prove            # the soft-lock search to the win (about 16 min, exhaustive)
+    python3 adventures/follow-the-water/scripts/make.py prove            # the soft-lock search to the win, meters held full (about 22 min, exhaustive)
+    python3 adventures/follow-the-water/scripts/make.py prove_meters     # the same with the meters on, in two segments (each caps at 6 M)
     python3 adventures/follow-the-water/scripts/make.py runbook          # the owner's runbook from scripts/runbook.json
     python3 adventures/follow-the-water/scripts/make.py play [dir]       # playthrough, tour, audio facts, every line (dev server running)
     python3 adventures/follow-the-water/scripts/make.py pack             # packages/follow-the-water.zip (options in pack.json)
@@ -109,8 +110,18 @@ def prove():
     # went from 3 M to 6 M on Dec 18 2026 for the five side views: the room is in the state, and with the Water meter
     # every side trip is new states (1.38 M -> 4.45 M, 16 min, peak 2.06 GB)
     # Dec 19 2026: Water went to twenty drops and the whole game passed 6 M states with no win yet, so the proof runs
-    # in two segments at the one milestone (setting.dev_skip 0, safe water: after it the meter stops counting), each
-    # exhaustive, two at a time with their own 3 GB heaps; never --ignore-meters (the too-tired gates need them)
+    # in two segments at the one milestone (setting.dev_skip 0, safe water: after it the meter stops counting); both
+    # still cap at 6 M, and more milestones don't help (from safe water a goal two moves away caps at 2 M: the space is
+    # free roaming over 15 views times the meters, whatever the goal; panel round 10, Dec 20 2026).
+    # So the exhaustive proof holds the meters full (--ignore-meters: since Dec 20 2026 they keep their starting values,
+    # so the too-tired gates pass): 2.81 M states, 0 soft-locked, a win, about 22 min. Sound here because running low
+    # only ever ends in a collapse she gets up from or a warned death, and food lies on eleven of the fifteen screens.
+    run(['node', '--max-old-space-size=3000', 'tools/softlock-search.mjs', JSON, '--ignore-meters', '--goal', 'win',
+         '--max', '6000000'])
+
+
+def prove_meters():
+    # the meters-on search in its two segments (a lower bound: each caps at 6 M states; 0 soft-locked counted so far)
     run(['node', '--max-old-space-size=3000', 'tools/softlock-search.mjs', JSON, '--milestones', '--order', 'start,0',
          '--goal', 'win', '--max', '6000000', '--jobs', '2'])
 

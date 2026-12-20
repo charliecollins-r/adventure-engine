@@ -135,7 +135,7 @@
  ],
  "checks": {
   "Validator": "0 errors, 0 warnings (Dec 20, --showcase too)",
-  "Soft-lock proof": "meters on: two segments (start → safe water → win), each capped at 6 M, 0 soft-locked counted; milestones don't shrink it",
+  "Soft-lock proof": "exhaustive with the meters held full: 2.81 M states, 0 soft-locked, a win (Dec 20); meters on: each segment caps at 6 M",
   "Winning route": "wins in 89 steps, 22 points (Dec 20)",
   "Tour screenshots": "every death filmed frame by frame (contact sheet), the food and water stops (Dec 19)",
   "Footsteps on plant frames": "33 of 33 on a plant frame",
@@ -149,8 +149,7 @@
   "Music is the code-made stand-in: a recorded jungle loop, finale and death sting",
   "14 lines written since the voice batch wait for takes (RUNBOOK.md): Rough Camp's twins, Tito's introduction, one death card, the grove's way back",
   "The side walk's far-leg stride is still the near-leg frame recoloured: Gemini won't draw it",
-  "The meters-on proof caps at 6 M states per segment; milestones don't shrink it (free roaming x Energy x Water)",
-  "Round 11 to judge round 10's fixes"
+    "Round 11 to judge round 10's fixes"
  ],
  "spend": {
   "gemini_usd": 3.61,

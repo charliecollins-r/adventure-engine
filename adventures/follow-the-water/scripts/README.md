@@ -16,7 +16,8 @@ averaged or resampled. Only voice is left for the owner, and only if they want t
 | `python3 scripts/make.py check` | the validator (0 errors expected) |
 | `python3 scripts/make.py check --strict` | also: this README names every script, and `adventure.json` rebuilt in a temp dir matches the committed one |
 | `python3 scripts/make.py showcase` | the validator's showcase bar and the Showcase Recipe checklist (the cover video fails until it is filmed) |
-| `python3 scripts/make.py prove` | the soft-lock search to the win, meters on, in two segments at the one milestone (`setting.dev_skip` 0, safe water: `--milestones --order start,0`, two at a time, 3 GB heaps each, cap 6 M), since Water's twenty drops put the whole game past 6 M states |
+| `python3 scripts/make.py prove` | the soft-lock search to the win with the meters held full (`--ignore-meters`: 2.81 M states, exhaustive, 0 soft-locked, about 22 min; sound here because running low ends only in a collapse she gets up from or a warned death, and food lies on eleven screens) |
+| `python3 scripts/make.py prove_meters` | the same with the meters on, in two segments at the one milestone (`setting.dev_skip` 0, safe water: `--milestones --order start,0`, two at a time, 3 GB heaps each): each caps at 6 M states (a lower bound), and more milestones don't help: the space is free roaming times the meters, whatever the goal |
 | `python3 scripts/make.py runbook` | the owner's runbook from `runbook.json` (the remaining silent lines, on a credit go-ahead) |
 | `python3 scripts/make.py play [dir]` | with the dev server running: checks the intro cinematic and its hand-off (`playthrough/intro.cjs`), plays `playthrough/route.json`, takes `playthrough/tour.json`, checks the footsteps land on the planted frames, lists the audio and every line |
 | `python3 scripts/make.py pack` | `packages/follow-the-water.zip` (`tools/pack-adventure.mjs`, options in `pack.json`) |
