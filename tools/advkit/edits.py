@@ -37,6 +37,9 @@ a box (the fill, row by row, lighter or darker than the ring of picture around i
 contrast). It returns a list of findings, empty when the fill is clean. Check every filled hole's rim, not only its
 inside: Halfmoon Ledge's ship hole was filled from a source that left out the dark cloud bands, so it came back a
 lighter, smoother box with a straight seam on its right edge, and two fix passes that looked only inside it missed it.
+It also looks inside the hole for residue: a dark or light scrap floating in flat paint (Halfmoon's win card kept one
+by the turned schooner's mast after the rim check passed, round 12). Fill with the old sprite out of the picture the
+fill reads: anything left where the sprite was is matched against and copied on.
 """
 import cv2
 import numpy as np
@@ -308,7 +311,8 @@ def _band_steps(lum, band, axis):
     return d if axis == 1 else d.T
 
 
-def seam_report(img, hole, min_run=10, band=4, step=9.0, box_step=7.0, smooth_ratio=0.6, ring=8, ignore=None):
+def seam_report(img, hole, min_run=10, band=4, step=9.0, box_step=7.0, smooth_ratio=0.6, ring=8, ignore=None,
+                residue_px=10, residue_flat=0.88, residue_step=12.0, residue_rows=6):
     """Findings for a hole filled in code. `img` is the filled picture (H x W x 3, one value per game pixel), `hole`
     the filled pixels (bool H x W), `ignore` pixels never read (a tower, a sprite drawn over it). Each finding is a dict:
 
@@ -319,6 +323,15 @@ def seam_report(img, hole, min_run=10, band=4, step=9.0, box_step=7.0, smooth_ra
       {"kind": "box", "step": ..}                the fill, row by row, `box_step`+ lighter or darker than the `ring`
                                                  pixels of picture around it on the same rows
       {"kind": "smooth", "ratio": ..}            the fill's pixel-to-pixel contrast under `smooth_ratio` of the ring's
+      {"kind": "residue", "tone": "dark"|"light", "box": [x0, y0, x1, y1], "px": n, "step": blob minus round it}
+                                                 a scrap left inside the fill: a connected blob of `residue_px`+ fill
+                                                 pixels darker (lighter) than the ring's 2nd (98th) percentile on its
+                                                 rows (`residue_rows` either way), floating in flat paint: at least
+                                                 `residue_flat` of the pixels just round it within 4 of their median,
+                                                 and the blob `residue_step`+ off that median. Cloud texture carried
+                                                 on into a fill sits among more texture and is left alone; a dark
+                                                 stroke alone in plain sky (Halfmoon's win card, round 12: the fill
+                                                 matched patches against the old ship's rigging) is reported.
 
     Pure NumPy and deterministic; `img` and `hole` are left untouched."""
     if img.ndim != 3 or hole.shape != img.shape[:2]:
@@ -383,4 +396,39 @@ def seam_report(img, hole, min_run=10, band=4, step=9.0, box_step=7.0, smooth_ra
         ci, cr = gx[pair_in].mean(), gx[pair_ring].mean()
         if cr > 0 and ci / cr < smooth_ratio:
             found.append({"kind": "smooth", "ratio": round(float(ci / cr), 2)})
+    found.extend(_residue(lum, fillm, ringm, ign, residue_px, residue_flat, residue_step, residue_rows))
+    return found
+
+
+def _residue(lum, fillm, ringm, ign, min_px, flat_share, min_step, rows):
+    """seam_report's interior pass: blobs inside the fill beyond the ring's 2nd/98th percentile on their rows, kept
+    when the paint just round them (3 pixels out, outside every candidate blob and the ignored pixels) is flat."""
+    H = lum.shape[0]
+    lo = np.full(H, -np.inf)
+    hi = np.full(H, np.inf)
+    for y in np.nonzero(fillm.any(1))[0]:
+        a, b = max(0, y - rows), y + rows + 1
+        v = lum[a:b][ringm[a:b]]
+        if len(v) >= 16:
+            lo[y], hi[y] = np.percentile(v, 2), np.percentile(v, 98)
+    near = np.ones((7, 7), np.uint8)
+    found = []
+    for tone, beyond in (("dark", lum < lo[:, None]), ("light", lum > hi[:, None])):
+        cand = (fillm & beyond).astype(np.uint8)
+        n, lab, stats, _ = cv2.connectedComponentsWithStats(cand, connectivity=8)
+        for i in range(1, n):
+            x0, y0, w, h, px = (int(v) for v in stats[i])
+            if px < min_px:
+                continue
+            blob = lab == i
+            round_it = cv2.dilate(blob.astype(np.uint8), near).astype(bool) & ~cand.astype(bool) & ~ign
+            v = lum[round_it]
+            if len(v) < 8:
+                continue
+            med = float(np.median(v))
+            flat = float((np.abs(v - med) <= 4).mean())
+            stepv = float(np.median(lum[blob])) - med
+            if flat >= flat_share and abs(stepv) >= min_step:
+                found.append({"kind": "residue", "tone": tone, "box": [x0, y0, x0 + w, y0 + h], "px": px,
+                              "step": round(stepv, 1)})
     return found

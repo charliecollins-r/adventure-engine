@@ -4,7 +4,7 @@
     python3 adventures/halfmoon-ledge/scripts/make.py art              # every picture the ART scripts make, in order
     python3 adventures/halfmoon-ledge/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py
     python3 adventures/halfmoon-ledge/scripts/make.py adventure         # adventure.json from scripts/build_adventure.py, and the cover
-    python3 adventures/halfmoon-ledge/scripts/make.py check            # the validator (0 errors expected), the seam check
+    python3 adventures/halfmoon-ledge/scripts/make.py check            # the validator (0 errors expected), the seam and residue check
     python3 adventures/halfmoon-ledge/scripts/make.py check --strict   # also: scripts/README.md names every script, the
                                                              # committed adventure.json matches the script, RUNBOOK.md
                                                              # matches runbook.json
@@ -82,7 +82,8 @@ SEAMS = [('backgrounds/intro_sea.webp', 'backgrounds/source/intro_holes.npy', [0
 
 def seams():
     """advkit.edits.seam_report on every picture filled in code, read back as shipped (one value per game pixel):
-    no straight seam on a filled hole's rim, no lighter, darker or smoother box. Exit 1 on a finding."""
+    no straight seam on a filled hole's rim, no lighter, darker or smoother box, no scrap left floating inside it
+    (residue: the old sprite matched against and copied on). Exit 1 on a finding."""
     import numpy as np
     from advkit import pixgrid as P, edits
     bad = []
@@ -97,9 +98,9 @@ def seams():
             if found:
                 bad.append(f'{pic} (hole {h}): {found}')
     if bad:
-        sys.exit('A hole filled in code shows a seam or a box (fix the art script, re-run make.py art):\n  '
+        sys.exit('A hole filled in code shows a seam, a box or residue (fix the art script, re-run make.py art):\n  '
                  + '\n  '.join(bad))
-    print(f'No seams: {len(SEAMS)} pictures filled in code, every hole clean (advkit.edits.seam_report)')
+    print(f'No seams or residue: {len(SEAMS)} pictures filled in code, every hole clean (advkit.edits.seam_report)')
 
 def check(strict=False):
     if strict:

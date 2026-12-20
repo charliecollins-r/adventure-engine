@@ -256,6 +256,53 @@ class SeamReport(unittest.TestCase):
         self.assertFalse(any(f["kind"] == "seam" and f["axis"] == "v" and f["at"] == 60
                              for f in edits.seam_report(out, hole, ignore=tower)))
 
+    def plain(self, H=90, W=160):
+        """A plain night sky (Halfmoon's win card round the schooner): one navy, a pixel of dither every few columns."""
+        img = np.zeros((H, W, 3), np.uint8)
+        img[:] = (57, 70, 114)
+        img[::3, ::5] = (55, 69, 112)
+        return img
+
+    def test_a_dark_scrap_left_in_a_plain_fill_is_residue(self):
+        img = self.plain()
+        hole = self.box()
+        broken = img.copy()
+        broken[40:46, 110:126] = (37, 46, 77)               # a dark stroke of the old ship's rigging, 96 px
+        found = [f for f in edits.seam_report(broken, hole) if f["kind"] == "residue"]
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0]["tone"], "dark")
+        self.assertEqual(found[0]["box"], [110, 40, 126, 46])
+        self.assertEqual(found[0]["px"], 96)
+        self.assertLess(found[0]["step"], -12)
+        self.assertEqual([f for f in edits.seam_report(img, hole) if f["kind"] == "residue"], [])
+
+    def test_a_light_speck_is_residue_and_a_tiny_one_is_not(self):
+        img = self.plain()
+        hole = self.box()
+        broken = img.copy()
+        broken[30:34, 105:110] = (100, 104, 158)            # a lavender cloud rim copied in, 20 px
+        broken[60:62, 130:132] = (100, 104, 158)            # a 4-px fleck: under residue_px
+        found = [f for f in edits.seam_report(broken, hole) if f["kind"] == "residue"]
+        self.assertEqual([(f["tone"], f["box"]) for f in found], [("light", [105, 30, 110, 34])])
+
+    def test_a_scrap_outside_the_hole_or_ignored_is_not_residue(self):
+        img = self.plain()
+        hole = self.box()
+        broken = img.copy()
+        broken[40:46, 30:46] = (37, 46, 77)                 # the picture's own stroke, outside the fill
+        broken[40:46, 110:126] = (37, 46, 77)               # her rigging, drawn over the fill and ignored
+        ign = np.zeros_like(hole)
+        ign[40:46, 110:126] = True
+        self.assertEqual([f for f in edits.seam_report(broken, hole, ignore=ign) if f["kind"] == "residue"], [])
+
+    def test_cloud_texture_carried_into_a_fill_is_not_residue(self):
+        img = self.sky()
+        hole = self.box()
+        broken = img.copy()
+        broken[hole] = (250, 220, 150)
+        out = edits.patch_fill(broken, hole, np.ones_like(hole), half=4)
+        self.assertEqual([f for f in edits.seam_report(out, hole) if f["kind"] == "residue"], [])
+
     def test_shapes_are_checked(self):
         with self.assertRaises(ValueError):
             edits.seam_report(np.zeros((4, 4), np.uint8), np.zeros((4, 4), bool))
