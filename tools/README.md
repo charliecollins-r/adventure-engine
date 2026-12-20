@@ -118,6 +118,7 @@ Draws a view (or a raw new painting, `--image`) at 960x540 with every hotspot, s
 | `presence.mjs` | Opt-in `metadata.lint.presence` (`{"Kroll": ["kroll_body"]}`): a line that sees a person there now ("Kroll, tapping his baton", "Kroll stands …") in a room where none of their objects is, or where all can be hidden and the line doesn't ask `object_visible`; `presence_ok` accepts an object |
 | `widget-verb.mjs` | A Look or Talk answer that opens a puzzle widget (the panel covers the words just asked for); `metadata.lint.widget_verb` accepts one |
 | `deed-before-pose.mjs` | An item given or a thing hidden in the same list as the pose that shows it happening (it lands before the pose plays); `metadata.lint.deed_before_pose` accepts one |
+| `deed-before-words.mjs` | A thing shown or hidden beside a `sequence` whose first line still describes it as it was and whose later beat says the change (the picture jumps ahead of the words: the Marguerite's stern climax, round 7); put the deed in the beat that says it; `metadata.lint.deed_before_words` accepts one |
 | `cctv-count.mjs` | A line that counts cameras or feeds against a `view.cctv` that shows another number |
 | `day-words.mjs` | Opt-in (`metadata.lint.day_words`): in a day-loop game, a line with "today", "tonight", "Day one" … reachable with no condition (a catch-all, an ungated line) |
 | `said-twice.mjs` | The same line twice on one way through an action (a beat, a pose's `then` or a branch repeating a line already said) |

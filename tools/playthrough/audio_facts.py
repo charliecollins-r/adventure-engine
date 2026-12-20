@@ -57,7 +57,24 @@ def collect(scn):
                 said = x.get(k[:-len('_voice')]) if k != 'voice' else None
                 voices[v] = (w, said if isinstance(said, str) else x.get('text', '') if isinstance(x.get('text'), str) else '')
 
+    def fallbacks(x, w):
+        # catch-all lines (setting, view and object `fallbacks`, an item's `fallback`): a plain string, a list of
+        # them, a {verb: …} map, or {text, voice} once recorded (FallbackLine)
+        if isinstance(x, str):
+            unvoiced.append((w, x))
+        elif isinstance(x, list):
+            for y in x: fallbacks(y, w)
+        elif isinstance(x, dict) and isinstance(x.get('text'), str):
+            if x.get('voice'): voices.setdefault(x['voice'], (w, x['text']))
+            else: unvoiced.append((w, x['text']))
+        elif isinstance(x, dict):
+            for k, y in x.items(): fallbacks(y, f'{w}.{k}')
+
     st = scn.get('setting', {})
+    fallbacks(st.get('fallbacks'), 'setting.fallbacks')
+    for v in scn.get('views', []): fallbacks(v.get('fallbacks'), f"{v['id']}.fallbacks")
+    for o in scn.get('objects', []): fallbacks(o.get('fallbacks'), f"{o['id']}.fallbacks")
+    for i in scn.get('items', []): fallbacks(i.get('fallback'), f"{i['id']}.fallback")
     sounds = st.get('sounds', {})
     if st.get('music'): note(st['music'], f'default music (volume {st.get("music_volume", 1)})')
     note(st.get('ambient_audio'), 'room bed (whole game)')
@@ -89,6 +106,7 @@ def collect(scn):
     for ph in scn.get('phases', []): walk(ph.get('on_enter'), f"opening (phase {ph['id']})")
     for ev in scn.get('events', []): walk(ev.get('effects') or ev.get('then'), f"event {ev.get('id', '')}")
     for pt in scn.get('patrols', []) or []: walk(pt, f"patrol {pt.get('id', '')}")
+    for m in scn.get('meters', []) or []: walk(m, f"meter {m.get('id', '')}")   # on_empty, on_low: the air running out
     for k in ('cutscenes', 'intro_scenes', 'prologue', 'wake', 'dev_skip', 'passwords'):
         walk(st.get(k), f'setting.{k}')
     # a play_sound may name a setting.sounds key instead of a file: list it under the file
@@ -127,7 +145,7 @@ def main(argv):
         w, text = voices[path]
         rows.append(row(path, f'"{text}" ({w})'.replace('|', '/')))
     uniq_unvoiced = sorted({t for _, t in unvoiced})
-    rows += ['', f'## Lines with no voice clip ({len(uniq_unvoiced)} unique; the fallbacks in setting.fallbacks are also unvoiced)', '']
+    rows += ['', f'## Lines with no voice clip ({len(uniq_unvoiced)} unique, catch-all fallbacks included)', '']
     seen = set()
     for w, t in unvoiced:
         if t in seen: continue

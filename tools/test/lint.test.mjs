@@ -1508,6 +1508,34 @@ test('deed before its pose: an add_item beside a play_pose shows in Items while 
   assert.deepEqual(find(s), []);
 });
 
+test('deed before its words: a charge hidden as the sequence starts, while its first line still describes it', async () => {
+  const { find, check } = await import('../lint/deed-before-words.mjs');
+  const say = (text) => ({ type: 'message', text });
+  const climax = () => [{ type: 'hide_object', object: 'charge' }, { type: 'sequence', beats: [
+    { effects: [say("Sully's hand freezes on the charge. He turns.")] },
+    { after_voice: true, effects: [say('A long time, nothing. Then Sully lifts the charge off her plates.')] }] }];
+  const s = { views: [{ id: 'stern', objects: ['hull', 'charge'] }], objects: [
+    { id: 'hull', interactions: [{ verb: 'use_item', item: 'hammer', when: [], then: climax() }] },
+    { id: 'charge', name: 'the charge', interactions: [] }],
+    puzzle_widgets: [{ id: 'morse', on_solve: climax() }] };
+  assert.equal(find(s).length, 2);
+  assert.match(check(s)[0], /^deed before its words: 2 show_object\/hide_object/);
+  // the deed in the beat that says it: right
+  const right = [{ type: 'sequence', beats: [climax()[1].beats[0], { ...climax()[1].beats[1], effects: [...climax()[1].beats[1].effects, { type: 'hide_object', object: 'charge' }] }] }];
+  s.objects[0].interactions[0].then = right;
+  s.puzzle_widgets[0].on_solve = right;
+  assert.deepEqual(find(s), []);
+  // a thing the first beat sets moving (the deed is the start of what it says), or a first line that doesn't name it
+  s.objects[0].interactions[0].then = climax();
+  s.objects[0].interactions[0].then[1].beats[0].effects.push({ type: 'move_object', object: 'charge', path: [[0, 0]], seconds: 1 });
+  s.puzzle_widgets[0].on_solve = climax();
+  s.puzzle_widgets[0].on_solve[1].beats[0].effects = [say('I tap the last letter.')];
+  assert.deepEqual(find(s), []);
+  s.objects[0].interactions[0].then = climax();
+  s.metadata = { lint: { deed_before_words: { 'hull use_item hammer': 'why' } } };
+  assert.deepEqual(find(s), []);
+});
+
 test('camera count: a line naming more cameras than the security feed shows warns', async () => {
   const { find } = await import('../lint/cctv-count.mjs');
   const s = { views: [{ id: 'sec', objects: ['mon'], cctv: { cameras: [{ view: 'a' }, { view: 'b' }] } }],

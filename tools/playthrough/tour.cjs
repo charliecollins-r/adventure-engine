@@ -18,7 +18,8 @@
 //   being said or waits its turn, then for the end card ([data-game-over]) before the shot: full screen holds the card
 //   back until the last line has been read, so an ending told in several voiced lines takes as long as its voices),
 //   "expect": { "line": "substring", "pose": "object id", "visible": [ids], "hidden": [ids], "game_over": "win" |
-//   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_" } (checked at the moment
+//   "lose" | true, "reason": "substring of the end line", "heroes": 1, "hero_match": "^gus_", "sprite_set": "float" }
+//   (checked at the moment
 //   of the shot: the line on screen in the subtitles, and said by this stop, not left over from the load; the objects
 //   shown or not; the game over and its line; how many heroes are drawn: the character unless he hides, plus every
 //   pose of his that shows (start_hiding objects, play_pose steps, and visible objects whose id matches hero_match,
@@ -350,6 +351,11 @@ async function main(argv) {
         else if (x.game_over === 'win' && !over.won) miss.push(`a death, not the win: ${over.title || ''} ${String(over.text || '').slice(0, 60)}`);
         else if (x.game_over === 'lose' && over.won) miss.push('the win, not a death');
         else if (x.reason && !String(over.text || '').includes(x.reason) && !String(over.title || '').includes(x.reason)) miss.push(`the end line is not "${x.reason}" (it is "${String(over.text || '').slice(0, 60)}")`);
+      }
+      // sprite_set: the set the hero is drawn in at the shot (a stop afloat must show her floating, not standing)
+      if (x.sprite_set) {
+        const set = e.getCharacterPlacement() && e.getCharacterPlacement().sprite_set;
+        if (set !== x.sprite_set) miss.push(`the hero is drawn in "${set}", expected "${x.sprite_set}"`);
       }
       if (x.heroes !== undefined) {
         const re = (x.hero_match || heroMatch) ? new RegExp(x.hero_match || heroMatch) : null;

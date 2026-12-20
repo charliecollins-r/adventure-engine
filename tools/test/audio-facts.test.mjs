@@ -9,12 +9,13 @@ import { fileURLToPath } from 'url';
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), '..', 'playthrough');
 
-test('audio facts: clips inside beats, branches, traverse.then, start_hiding and epilogue parts are all used', () => {
+test('audio facts: clips inside beats, branches, traverse.then, start_hiding, epilogue parts and meters are all used', () => {
   const say = (text, voice) => ({ type: 'message', text, voice });
   const scn = {
     setting: { sounds: {} },
     views: [{ id: 'cell', on_enter: [] }],
     patrols: [{ id: 'round', warn_voice: 'audio/voice/warn.mp3', warning: 'Boots.' }],
+    meters: [{ id: 'air', on_empty: [{ type: 'sequence', beats: [{ effects: [say('Breathe!', 'audio/voice/pump.mp3')] }] }] }],
     objects: [{ id: 'gate', interactions: [{ verb: 'hand', then: [
       { type: 'traverse', path: [[0, 0], [1, 1]], then: [{ type: 'delay_then', seconds: 1, effects: [
         { type: 'sequence', beats: [{ effects: [say('First.', 'audio/voice/beat_1.mp3')] }, { effects: [
@@ -31,8 +32,25 @@ print(json.dumps({"voices": sorted(voices), "unvoiced": [t for _, t in unvoiced]
   const r = spawnSync('python3', ['-c', py], { input: JSON.stringify(scn), encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   const out = JSON.parse(r.stdout);
-  assert.deepEqual(out.voices, ['abel', 'beat_1', 'branch_else', 'branch_then', 'r1', 'warn', 'win'].map((n) => `audio/voice/${n}.mp3`));
+  assert.deepEqual(out.voices, ['abel', 'beat_1', 'branch_else', 'branch_then', 'pump', 'r1', 'warn', 'win'].map((n) => `audio/voice/${n}.mp3`));
   assert.deepEqual(out.unvoiced, ['Plain, no clip.', 'Two.', 'Three.']);   // a random line with no clip of its own
+});
+
+test('audio facts: catch-all fallbacks count, recorded ({text, voice}) or not, at every level', () => {
+  const scn = {
+    setting: { sounds: {}, fallbacks: { use_item: [{ text: "That won't help there.", voice: 'audio/voice/fb_1.mp3' }, 'Plain catch-all.'], look: "Nothing there." } },
+    views: [{ id: 'hold', fallbacks: { hand: { text: 'Bolted down.', voice: 'audio/voice/fb_2.mp3' } } }],
+    objects: [{ id: 'teo', interactions: [], fallbacks: { use_item: { text: "Keep it, Ida." } } }],
+    items: [{ id: 'spoon', fallback: { text: 'It just flashes.', voice: 'audio/voice/fb_3.mp3' } }],
+  };
+  const py = `import json, sys; sys.path.insert(0, ${JSON.stringify(HERE)}); import audio_facts
+where, voices, unvoiced = audio_facts.collect(json.loads(sys.stdin.read()))
+print(json.dumps({"voices": sorted(voices), "unvoiced": sorted(t for _, t in unvoiced)}))`;
+  const r = spawnSync('python3', ['-c', py], { input: JSON.stringify(scn), encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.deepEqual(out.voices, ['fb_1', 'fb_2', 'fb_3'].map((n) => `audio/voice/${n}.mp3`));
+  assert.deepEqual(out.unvoiced, ["Keep it, Ida.", 'Nothing there.', 'Plain catch-all.']);
 });
 
 test('script dump facts: the sentences that place or count the same item sit side by side', () => {

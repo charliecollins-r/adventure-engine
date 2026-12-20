@@ -21,6 +21,7 @@ import * as popIn from './pop-in.mjs';
 import * as choiceVoice from './choice-voice.mjs';
 import * as delayAfterPose from './delay-after-pose.mjs';
 import * as deedBeforePose from './deed-before-pose.mjs';
+import * as deedBeforeWords from './deed-before-words.mjs';
 import * as cctvCount from './cctv-count.mjs';
 import * as readFoley from './read-foley.mjs';
 import * as walkSlide from './walk-slide.mjs';
@@ -46,7 +47,7 @@ import * as npcMouth from './npc-mouth.mjs';
 import * as traverseFloor from './traverse-floor.mjs';
 import * as particleCount from './particle-count.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'pop-in': popIn, 'delay-after-pose': delayAfterPose, 'deed-before-pose': deedBeforePose, 'cctv-count': cctvCount, 'read-foley': readFoley, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition, locale, reactions, 'item-blurbs': itemBlurbs, presence, 'widget-verb': widgetVerb, 'day-words': dayWords, 'said-twice': saidTwice, 'near-miss': nearMiss, 'meter-empty-view': meterEmptyView, 'item-examine-verb': itemExamineVerb, 'covered-hotspot': coveredHotspot, 'when-list': whenList, 'action-keys': actionKeys, 'meter-threshold': meterThreshold, 'npc-mouth': npcMouth, 'traverse-floor': traverseFloor, 'particle-count': particleCount, 'wearable-anchor': wearableAnchor };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'pop-in': popIn, 'delay-after-pose': delayAfterPose, 'deed-before-pose': deedBeforePose, 'deed-before-words': deedBeforeWords, 'cctv-count': cctvCount, 'read-foley': readFoley, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition, locale, reactions, 'item-blurbs': itemBlurbs, presence, 'widget-verb': widgetVerb, 'day-words': dayWords, 'said-twice': saidTwice, 'near-miss': nearMiss, 'meter-empty-view': meterEmptyView, 'item-examine-verb': itemExamineVerb, 'covered-hotspot': coveredHotspot, 'when-list': whenList, 'action-keys': actionKeys, 'meter-threshold': meterThreshold, 'npc-mouth': npcMouth, 'traverse-floor': traverseFloor, 'particle-count': particleCount, 'wearable-anchor': wearableAnchor };
 
 export function lint(s, ctx = {}) {
   const out = [];
