@@ -8,6 +8,31 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: The Light at Halfmoon Ledge, round 13's fixes
+
+Round 13 scored 9.08, green on the 9 bar with all six ready, short of the 9.5 goal (`reviews/halfmoon-ledge/round-13.json`, dashboard rows hm-r13-01..04). Its four agent fixes are below. Amos's revoice and the recorded score are still the owner's (hm-r12-06). No Gemini call, no ElevenLabs credits.
+
+- **The lit lamp room reads as lit (hm-r13-01).** The lens and its flame give light: `sprite.glow` on `lens_lit` (warm, 26-unit halo, 2.6 s) and `lamp_fire` (12 units, 0.9 s). The lit `lighting_variants` has a stronger pool from the lens (alpha 0.50, radius 0.50; it was 0.34 and 0.42). It adds warm light on the window frames either side of the lens and on the deck round the pedestal. A band of light crosses the glazing every 9 s: eight lights along the windows pulse with staggered phases, so the bright patch travels left to right as a turning lens throws it. All of it is schema lights, with no new picture and no engine change (`build_adventure.py` `LIT_LIGHTS`). The tour's `climax-lit` stop was shot `capture: "on_expect"`, the moment the lens showed. The tour holds the page clock for that capture, so the lighting canvas, which only redraws on an animation frame, still showed the unlit lights in round 13's screenshot. The stop now waits 2.6 s with the clock running and then shoots.
+- **Amos starts clear of his reading lamp (hm-r13-02).** His start spot moved from (404, 636) to (366, 672), facing right toward the table. His cap sat over the lamp; now the lamp, Commodore's dish, the window and the stove's top are all clear. It was checked with a ghost of his right-facing idle frame, and `preview-hotspots --check --mask` puts it on the floor (at y 690 it was off the floor's front edge). The opening's landing shot draws him at the same spot and facing (`_landing` takes an intro sprite `row`), so nothing pops at the cut.
+- **The win card names the schooner (hm-r13-03).** All three of its unvoiced epilogue variants now open on "The schooner" ("The schooner had been in the white water when the light found her.", "The schooner had come near enough…", "The schooner never knew how near she'd come."). A bare "She" after his voiced line's Board and key made readers look back for her. The voiced reason and the narrator's close are unchanged (checked against `audio/voice/voices.json`). The tour's `win-white-water` expect follows.
+- **The shared audio and script tools (hm-r13-04, plus two gaps from Follow the Water's round 13).**
+  - `tools/playthrough/audio_facts.py` now measures clips under 1.2 s (`advkit.audio.SHORT_SECS`) looped as well, as the validator's loudness pass does. The louder reading counts and is marked "(looped)", so no footstep reads "too short".
+  - The audio facts gain a "Footsteps as heard" table: each set (the character's and each room's floor) with its mean file LUFS plus its playback volume. Halfmoon's wood, iron grating and iron plate sets are each heard at -33.1.
+  - The audio facts list `setting.music_variants`, and count a clip used only by `setting.item_tip.voice` (Follow the Water's `nell_dee10553.mp3` was reported unused).
+  - `audio_facts.py`, `script_dump.py` and `walkthrough.py` take an adventure.json path or folder as well as an id (`_scn.locate`). An id can no longer name a folder outside `adventures/`.
+  - Six new tests in `tools/test/audio-facts.test.mjs` and `script-dump.test.mjs`. They ran on Blackmarsh, Tilly and Follow the Water too.
+
+Checks:
+- The validator `--showcase --strict`: 0 errors, 0 warnings.
+- `make.py check --strict`: passes (no drift; no seams or residue).
+- route-check: 40 steps, a win.
+- play.cjs: 40 steps, a win, 0 page errors.
+- The tour: 42 stops, 0 errors. The changed stops were shot again.
+- intro.cjs: all passed.
+- `node --test tools/test/*.test.mjs`: 236 of 236.
+- check-docs passes, and test-starts is refreshed.
+- No puzzle logic changed, so there is no new proof.
+
 ## Dec 20 2026: The Light at Halfmoon Ledge, round 12's fixes
 
 Round 12 scored 9.00, all six reviewers ready (`reviews/halfmoon-ledge/round-12.json`, dashboard rows hm-r12-01..06). Its agent fixes, 1-5; the revoice and the music (6) are the owner's, and the fog-bell house was left for later. No Gemini call, no ElevenLabs credits.

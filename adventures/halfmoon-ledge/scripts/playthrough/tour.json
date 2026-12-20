@@ -3139,8 +3139,7 @@
         "item": "dry_matches"
       }
     ],
-    "wait": 4000,
-    "capture": "on_expect",
+    "wait": 2600,
     "expect": {
       "visible": [
         "lamp_fire",
@@ -4701,7 +4700,7 @@
     "until_end_card": true,
     "expect": {
       "game_over": "win",
-      "reason": "She'd been in the white water when the light found her."
+      "reason": "The schooner had been in the white water when the light found her."
     }
   }
 ]

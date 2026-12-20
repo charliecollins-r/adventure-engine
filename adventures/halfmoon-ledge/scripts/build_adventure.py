@@ -191,8 +191,10 @@ def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=()):
 
 # ── where he stands (960x720 units), each near the thing, mid-room, facing it ───────────────────────────────────
 BY_WINDOW = (300, 630)          # under the window, clear of the stove
-START = (404, 636)              # where play begins: on the open boards between the window and the table, his boots
-                                # clear of Commodore's dish (round 10: he started standing on it)
+START = (366, 672)              # where play begins: on the open boards between the window and the table, his boots
+                                # clear of Commodore's dish (round 10: he started standing on it), his head left of the
+                                # reading lamp (round 13: at x 404 his cap hid the room's warmest light), facing the table
+START_FACING = 'right'
 STOVE_FLANK = (292, 668)        # right of the stove, its top and the drying matchbox in view
 STAIR_FOOT = (800, 682)         # in front of the stair's bottom tread
 HATCH_FRONT = (470, 692)        # the lamp room: stepped off the hatch, clear of it, in front of the pedestal
@@ -270,10 +272,11 @@ WIN_NARRATOR = ('win_narr', "And the light on Halfmoon Ledge burned till morning
 WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
                # the parts look back from the morning of his voiced line, in time order (round 12: 'that night too'
                # straight after 'In the morning' read as a jump back): her bell in the night, the cat since midnight,
-               # then the next night's letter; all unvoiced, so rewording costs no take
-               epilogue=[{'when': [F('schooner_4')], 'text': "She'd been in the white water when the light found her. I'd heard her bell as she went about."},
-                         {'when': [F('schooner_3'), NF('schooner_4')], 'text': "She'd come near enough that I'd heard her bell as she went about."},
-                         {'when': [NF('schooner_3')], 'text': "She never knew how near she'd come."},
+               # then the next night's letter; all unvoiced, so rewording costs no take. Each opens on "The schooner"
+               # (round 13: a bare "She" after his line's Board and key made a reader look back for her)
+               epilogue=[{'when': [F('schooner_4')], 'text': "The schooner had been in the white water when the light found her. I'd heard her bell as she went about."},
+                         {'when': [F('schooner_3'), NF('schooner_4')], 'text': "The schooner had come near enough that I'd heard her bell as she went about."},
+                         {'when': [NF('schooner_3')], 'text': "The schooner never knew how near she'd come."},
                          {'text': "Commodore had been back on the wick box since midnight."},
                          # the Mary Pell (the cat's look, the window's second stage, his own look) paid off
                          {'text': "I wrote my brother the next night, about the Mary Pell's cat and a schooner that "
@@ -864,6 +867,12 @@ for k, o in life.items():
     if k.startswith('up_ship_away_'):             # the ship going about: shown by RUN_OFF when the lamp lights
         o['initially_visible'] = False
         o['sprite']['loop'] = False
+# the lit lens and its flame give light (sprite.glow, round 13): a slow warm halo round the lens's own pixels, and a
+# smaller quicker one round the flame; both are shown only once the lamp is lit (visible_when), so no `when`
+life['lens_lit']['sprite']['glow'] = {'color': [255, 214, 140], 'radius': 26, 'period': 2.6, 'brightness': 1.25,
+                                      'low': 0.6}
+life['lamp_fire']['sprite']['glow'] = {'color': [255, 190, 100], 'radius': 12, 'period': 0.9, 'brightness': 1.3,
+                                       'low': 0.5}
 # the gulls take a Look (round 10): the only life on the gallery a player can ask about; a 40-unit click pad at least
 # (round 11), so a flapping bird is easy to hit
 gulls = life['g_gulls']
@@ -882,7 +891,20 @@ LIGHTS = [light(0.20, 0.74, 0.16, [255, 140, 60], 0.9, 0.25, 0.22, 0),          
           light(0.31, 0.37, 0.14, [120, 160, 230], 0.3, 0.2, 0.12, 1.4)]        # the window's storm light
 UP_LIGHTS = [light(0.28, 0.88, 0.18, [255, 150, 70], 0.8, 0.2, 0.2, 0),        # the hatch, lit from below
              light(0.10, 0.42, 0.20, [110, 160, 170], 0.3, 0.2, 0.12, 1.1)]     # the sea through the glass
-LIT_LIGHTS = UP_LIGHTS + [light(0.50, 0.44, 0.42, [255, 220, 150], 1.0, 0.12, 0.34, 0)]   # the lamp, lit
+# the lamp, lit (round 13: the payoff frame read almost as dark as the unlit room): a strong warm pool from the lens,
+# warm light on the near window frames either side of it and on the deck at his feet, and the lens's beam crossing the
+# glazing: a row of lights along the windows whose pulses are staggered left to right (each a step of the phase later),
+# so a band of warm light travels across the glass once every 9 s, as a turning lens throws it. Lights only, no picture.
+LENS_TURN = 0.11                      # pulses a second: one sweep of the band in about 9 s
+BAND_X = [0.05, 0.17, 0.29, 0.41, 0.59, 0.71, 0.83, 0.95]
+LIT_LIGHTS = UP_LIGHTS + [
+    light(0.50, 0.44, 0.50, [255, 220, 150], 1.0, 0.12, 0.50, 0),        # the lens's pool
+    light(0.30, 0.40, 0.14, [255, 206, 130], 0.6, 0.15, 0.24, 0.4),      # the window frame left of the lens
+    light(0.70, 0.40, 0.14, [255, 206, 130], 0.6, 0.15, 0.24, 1.9),      # the window frame right of the lens
+    light(0.50, 0.86, 0.30, [255, 196, 120], 0.5, 0.1, 0.22, 0.9),       # the deck round the pedestal
+    *[light(x, 0.30, 0.10, [255, 230, 170], LENS_TURN, 1.0, 0.16, round((2 * 3.14159 * (1 - i / len(BAND_X))) % 6.2832, 3))
+      for i, x in enumerate(BAND_X)],
+]
 MID_LIGHTS = [light(0.80, 0.87, 0.18, [255, 150, 70], 0.8, 0.2, 0.2, 0),       # the stairwell, lit from below
               light(0.31, 0.38, 0.14, [120, 170, 190], 0.3, 0.2, 0.12, 1.2)]    # the sea through the window
 OUT_LIGHTS = [light(0.62, 0.55, 0.30, [190, 220, 235], 0.3, 0.2, 0.12, 0.6)]   # the white water on the ledge
@@ -993,14 +1015,15 @@ def _shown_at_start(o):
         return False
     return all(c['type'] == 'flag_not' for c in o.get('visible_when', []))
 
-def _landing(sp, at, frames=None):
-    """An intro sprite that draws exactly as the room draws `sp`: its sheet, size and frames, with the room's
-    sprite filter unless the sprite has its own (the intro draws pixel art nearest-neighbour, like the rooms)."""
+def _landing(sp, at, frames=None, row=0):
+    """An intro sprite that draws exactly as the room draws `sp`: its sheet, size and frames (columns of `row`), with
+    the room's sprite filter unless the sprite has its own (the intro draws pixel art nearest-neighbour, like the rooms)."""
     filt = SPRITE_FILTER if sp.get('filter') is None else sp['filter']
     seq = frames or sp.get('sequence')
     return {'file': sp['file'], 'frame_width': sp['frame_width'], 'frame_height': sp['frame_height'],
             'columns': sp.get('columns', 1), **({'rows': sp['rows']} if sp.get('rows', 1) > 1 else {}),
             'frame_rate': 0 if frames else sp.get('frame_rate', 0), **({'frames': seq} if seq else {}),
+            **({'row': row} if row else {}),
             'scale': sp.get('scale', 2.0), 'at': at, **({'filter': filt} if filt and filt != 'none' else {})}
 
 def _sea_band(name):
@@ -1054,7 +1077,8 @@ def intro_scenes():
             'loop': 'audio/ambient_room.mp3',
             'fade_in': 0.5,
             'sprites': [*(_landing(o['sprite'], [o['position']['x'], o['position']['y']]) for o in figures),
-                        _landing({**IDLE, 'filter': None}, list(START), frames=[0])],
+                        _landing({**IDLE, 'filter': None}, list(START), frames=[0],
+                                 row=IDLE['directions'].index(START_FACING))],   # his idle at the start's facing
             'hold': 1.6, 'tail': 0, 'transition': 'cut'}
     return [*lit, sea, room]
 INTRO = intro_scenes()
@@ -1237,7 +1261,7 @@ adventure = {
     'views': [{
         'id': 'room', 'name': "The Keeper's Room", 'background_key': 'room', 'background_file': PAINTING,
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'room'],
-        'character': {'x': START[0], 'y': START[1], 'facing': 'down', 'sprite_set': 'idle'},
+        'character': {'x': START[0], 'y': START[1], 'facing': START_FACING, 'sprite_set': 'idle'},
         'walk_area': walk_down,
         'ambient_lighting': {'flicker': False, 'lights': LIGHTS},
         'sprite_filter': SPRITE_FILTER,
