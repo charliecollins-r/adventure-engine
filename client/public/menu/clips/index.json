@@ -529,7 +529,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"kipper\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"kipper\" },\n    { \"type\": \"set_flag\", \"flag\": \"cat_fed\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"cat\", \"points\": 2 },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"warm_kipper\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"warm_kipper\" },\n    { \"type\": \"set_flag\", \"flag\": \"cat_fed\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"cat\", \"points\": 2 },\n    … 1 more\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -608,7 +608,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I have the cap off before I see the flame under my hand. Fillin…\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"lamp_oil_warned\", \"value\": \"true\" },\n    {\n      \"type\": \"message\",\n      \"text\": \"I have the cap off before I see the flame under my hand. Fillin…\",\n      \"voice\": \"audio/voice/amos_104.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -883,7 +883,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Lamp Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"oil_can_full\" },\n    { \"type\": \"add_score\", \"id\": \"fill\", \"points\": 1 },\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"sprite_set\": \"pour\", \"seconds\": 2, \"sound\": \"audio/pour.mp3\" }],\n      \"facing\": \"left\",\n      \"then\": [\n        { \"type\": \"set_flag\", \"flag\": \"lamp_filled\", \"value\": \"true\" },\n        {\n          \"type\": \"message\",\n          \"text\": \"The font takes the whole can and asks for nothing more.\"\n        }\n      ]\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"oil_can_full\" },\n    { \"type\": \"add_score\", \"id\": \"fill\", \"points\": 1 },\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"sprite_set\": \"pour\", \"seconds\": 2, \"sound\": \"audio/pour.mp3\" }],\n      \"facing\": \"left\",\n      \"then\": [\n        { \"type\": \"set_flag\", \"flag\": \"lamp_filled\", \"value\": \"true\" },\n        {\n          \"type\": \"message\",\n          \"text\": \"The font takes the whole can and asks for nothing more.\",\n          \"voice\": \"audio/voice/amos_207.mp3\"\n        }\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },
@@ -2745,12 +2745,12 @@
         "type": "set_character",
         "verb": "use_item",
         "obj": "Cat's Dish",
-        "item": "Kipper",
+        "item": "Warm Kipper",
         "args": "facing: \"left\"",
         "line": "Eighteen pounds of cat hits the floor like a dropped sea bag."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"kipper\",\n  \"then\": [\n    … 3 before,\n    {\n      \"type\": \"play_pose\",\n      \"object\": \"kneel_dish\",\n      \"seconds\": 1.4,\n      \"then\": [\n        … 1 before,\n        {\n          \"type\": \"traverse\",\n          \"path\": […],\n          \"seconds\": 1,\n          \"sprite_set\": \"walk\",\n          \"then\": […]\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"warm_kipper\",\n  \"then\": [\n    … 3 before,\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        {\n          \"object\": \"kneel_dish\",\n          \"seconds\": 1.4,\n          \"effects\": […],\n          \"at_frame\": 2\n        }\n      ],\n      \"then\": [\n        {\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       }
@@ -3196,6 +3196,31 @@
       "poster": "/menu/clips/walk.webp"
     },
     {
+      "key": "comings",
+      "family": "more",
+      "group": "Rooms and staging",
+      "kind": "clip",
+      "keys": [
+        "enter",
+        "leave",
+        "with"
+      ],
+      "title": "Coming and going",
+      "what": "object.enter walks a creature in as the player arrives; object.leave sends it off when she reaches for it, its with list taking the pair along, back next visit. Presentation only: no flag, nothing to prove.",
+      "adventure": "follow-the-water",
+      "showcase": "Follow the Water",
+      "room": "The Strangler Fig",
+      "doc": "coming-and-going-objectenter-and-objectleave",
+      "snippet": {
+        "text": "{\n  \"id\": \"ruin_coati\",\n  \"enter\": { \"path\": [[1010, 476]], \"seconds\": 4, \"facing\": \"left\", \"sprite\": \"…\" },\n  \"leave\": {\n    \"path\": [[500, 400], [490, 250], [510, 150]],\n    \"seconds\": 2.4,\n    \"facing\": \"left\",\n    \"sprite\": \"…\",\n    \"with\": [\"ruin_coati2\"]\n  }\n}",
+        "note": false,
+        "from": "Follow the Water · The Ruin"
+      },
+      "webm": "/menu/clips/comings.webm",
+      "mp4": "/menu/clips/comings.mp4",
+      "poster": "/menu/clips/comings.webp"
+    },
+    {
       "key": "chain",
       "family": "more",
       "group": "Rooms and staging",
@@ -3213,7 +3238,7 @@
       "room": "The Keeper's Room",
       "doc": "notable-effects",
       "snippet": {
-        "text": "{\n  \"type\": \"play_pose\",\n  \"object\": \"kneel_dish\",\n  \"seconds\": 1.4,\n  \"then\": [\n    { \"type\": \"show_object\", \"object\": \"kipper_in_dish\" },\n    {\n      \"type\": \"traverse\",\n      \"path\": [[470, 676]],\n      \"seconds\": 1,\n      \"sprite_set\": \"walk\",\n      \"then\": [\n        { \"type\": \"set_character\", \"facing\": \"left\" },\n        { \"type\": \"hide_object\", \"object\": \"cat\" },\n        { \"type\": \"show_object\", \"object\": \"cat_leap\" },\n        … 1 more\n      ]\n  …",
+        "text": "{\n  \"type\": \"play_pose\",\n  \"steps\": [\n    {\n      \"object\": \"kneel_dish\",\n      \"seconds\": 1.4,\n      \"effects\": [{ \"type\": \"show_object\", \"object\": \"kipper_in_dish\" }],\n      \"at_frame\": 2\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[470, 676]],\n      \"seconds\": 1,\n      \"sprite_set\": \"walk\",\n      \"then\": [\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Keeper's Room"
       },
@@ -3833,7 +3858,7 @@
       "room": "The Lamp Room",
       "doc": "interaction-resolution",
       "snippet": {
-        "text": "[\n  {\n    \"verb\": \"use_item\",\n    \"item\": \"dry_matches\",\n    \"when\": [{ \"type\": \"flag_not\", \"flag\": \"wick_trimmed\", \"value\": \"true\" }],\n    \"then\": [\n      {\n        \"type\": \"message\",\n        \"text\": \"Light a burnt stub? It'd smoke the lens black and go out.\"\n      }\n    ]\n  },\n  … 2 more, each with its own when,\n  { \"verb\": \"use_item\", \"item\": \"dry_matches\", \"when\": [], \"then\": \"…\" }\n]",
+        "text": "[\n  {\n    \"verb\": \"use_item\",\n    \"item\": \"dry_matches\",\n    \"when\": [{ \"type\": \"flag_not\", \"flag\": \"wick_trimmed\", \"value\": \"true\" }],\n    \"then\": [\n      {\n        \"type\": \"message\",\n        \"text\": \"Light a burnt stub? It'd smoke the lens black and go out.\",\n        \"voice\": \"audio/voice/amos_210.mp3\"\n      }\n    ]\n  },\n  … 2 more, each with its own when,\n  { \"verb\": \"use_item\", \"item\": \"dry_matches\", \"when\": [], \"then\": \"…\" }\n]",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },

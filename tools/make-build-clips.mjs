@@ -114,6 +114,11 @@ const GROUPS = {
 };
 
 const HV = 'the-harvest', TL = 'tilly-and-the-attic-door', BM = 'blackmarsh', WR = 'wren-and-the-frozen-flame', HM = 'halfmoon-ledge';
+const FTW = 'follow-the-water';
+// Halfmoon's kipper becomes `warm_kipper` once warmed on the stove (the owner's ask, Dec 20 2026): its dish tiles read
+// whichever id the game has, so the gallery follows the game either side of that change
+const KIPPER = adventure(HM).items.some((i) => i.id === 'warm_kipper') ? 'warm_kipper' : 'kipper';
+const KIPPER_N = KIPPER === 'warm_kipper' ? 0 : 1;   // the dish's answer that feeds him (the first try with a cold one only gets a line)
 
 /** One tile per capability. `keys` are the effect, condition and JSON names it shows (the capability map lights the
  *  first clip that lists a chip's or block's key). `snip` is [adventure, view (the room it is from, or null for the
@@ -141,6 +146,13 @@ const FEATURES = [
     what: 'An exit is a Move that runs set_view; he walks to the door, the room changes, and walk_in walks him in from the edge.',
     doc: 'views', snip: [WR, 'workshop', null, (s) => inter(s, 'nav_warmhouse', 'move')],
     film: { adventure: WR, view: 'workshop', at: { x: 620, y: 650, facing: 'right' }, click: ['nav_warmhouse', 'move'], lead: 0.3, seconds: 6, poster: 4.5 } },
+  // round 16 (Follow the Water, the Builder: "no gallery tile to find the feature by"): filmed at the ruin, the coatis
+  // walk in as she arrives (enter) and a Hand on one sends the pair off up the stair together (leave.with)
+  { key: 'comings', family: 'world', keys: ['enter', 'leave', 'with'], title: 'Coming and going',
+    what: 'object.enter walks a creature in as the player arrives; object.leave sends it off when she reaches for it, its with list taking the pair along, back next visit. Presentation only: no flag, nothing to prove.',
+    doc: 'coming-and-going-objectenter-and-objectleave', snip: [FTW, 'ruin', null, (s) => { const o = obj(s, 'ruin_coati'); return { id: o.id, enter: { ...o.enter, sprite: '…' }, leave: { ...o.leave, sprite: '…' } }; }],
+    film: { adventure: FTW, view: 'fig', pixel: true, full: true, width: 640, crop: [400, 190, 560], steps: [{ at: 0.1, effects: [{ type: 'set_view', view: 'ruin' }] }],
+      click: ['ruin_coati', 'hand'], lead: 5.6, seconds: 9, poster: 6.3 } },
   { key: 'rope', family: 'world', keys: ['traverse', 'line', 'along'], title: 'Hand over hand',
     what: 'traverse carries the hero along a path; with along he climbs an object.line, the grappling line over the pit.',
     doc: 'notable-effects', snip: [HV, 'act1_stasis_hold', null, (s) => effect(inter(s, 'gap_grappling_line', 'hand'), 'traverse')],
@@ -154,8 +166,8 @@ const FEATURES = [
       crop: [420, 260, 480], click: ['black_cat', 'hand'], lead: 0.4, seconds: 6, poster: 3.5 } },
   { key: 'chain', family: 'world', keys: ['then', 'play_pose', 'traverse', 'move_object'], title: 'One click, a little scene',
     what: 'Effects chain with then: he kneels to fill the dish (play_pose), steps back (traverse), and the cat leaps down to it (move_object).',
-    doc: 'notable-effects', snip: [HM, 'room', null, (s) => effect(inter(s, 'dish', 'use_item', 1, 'kipper'), 'play_pose')],
-    film: { adventure: HM, view: 'room', pixel: true, crop: [0, 170, 620], setup: [{ type: 'add_item', item: 'kipper' }, { type: 'set_flag', flag: 'kipper_warm', value: 'true' }], click: ['dish', 'use_item', 'kipper'], lead: 0.3, seconds: 7, poster: 4.6 } },
+    doc: 'notable-effects', snip: [HM, 'room', null, (s) => effect(inter(s, 'dish', 'use_item', KIPPER_N, KIPPER), 'play_pose')],
+    film: { adventure: HM, view: 'room', pixel: true, crop: [0, 170, 620], setup: [{ type: 'add_item', item: KIPPER }, { type: 'set_flag', flag: 'kipper_warm', value: 'true' }], click: ['dish', 'use_item', KIPPER], lead: 0.3, seconds: 7, poster: 4.6 } },
   { key: 'stages', family: 'world', keys: ['visible_when', 'object_visible', 'object_hidden', 'events', 'time_after'], title: 'A threat you watch come closer',
     what: 'Timed events set a flag per stage; each schooner sprite has visible_when on its stage, so the ship draws nearer in the window.',
     doc: 'objects', snip: [HM, 'room', null, (s) => ({ events: [{ ...s.events[0], effects: s.events[0].effects.slice(0, 1) }], schooner_light_1: { visible_when: obj(s, 'schooner_light_1').visible_when } })],
@@ -388,7 +400,10 @@ const M_PATTERNS = (() => {
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'adventures/manifest.json'), 'utf8'));
 const FW = 'follow-the-water', MG = 'wreck-of-the-marguerite', AB = 'as-big-as-it-looks', MP = 'moon-in-the-millpond';
 // where a use is looked for first: the small games read best in a tile
-const SEARCH = [TL, HM, WR, MP, AB, FW, MG, BM, HV].filter((x) => MANIFEST.includes(x));
+// The Harvest is paused and off the menu (owner, Dec 20 2026) but its folder and its tiles stay: it is still the only
+// use of a dozen effects and conditions, so the search reads it until those tiles are re-sourced or given examples
+const PAUSED = [HV];
+const SEARCH = [TL, HM, WR, MP, AB, FW, MG, BM, HV].filter((x) => MANIFEST.includes(x) || PAUSED.includes(x));
 const NOT_PLAY = new Set(['dev_skip', 'passwords', 'metadata', 'lint']);   // tester shortcuts aren't a use
 
 /** depth-first, file order, skipping tester shortcuts: the first value `pred` accepts, with its parent array/object */
@@ -553,7 +568,7 @@ const PATTERN_TILES = {
   11: { example: [{ verb: 'use_item', item: 'nail', then: [{ type: 'set_state', object: 'case', state: 'open' }, { type: 'add_noise', amount: 5 }] }, { verb: 'hand', then: [{ type: 'set_state', object: 'case', state: 'open' }, { type: 'add_noise', amount: 40 }] }], shape: P([['pick it: quiet, slow'], ['smash it: loud, quick']], 'the case open', true), what: 'A loud way and a quiet way to the same thing: two interactions on one object, with different add_noise.' },
   12: { at: [FW, 'crack', 'move', null, 0], shape: P([['three steps into the crack'], ['the flame shrinks: dead air']], 'now you know'), what: 'Take a risk to learn more: three steps into the crack with the torch, the flame shrinks and her head goes light. A dead end, learnt with a fright (go further and it kills).',
     film: { adventure: FW, view: 'cave', pixel: true, full: true, width: 640, at: { x: 470, y: 620, facing: 'right' }, setup: [{ type: 'add_item', item: 'torch' }], click: ['crack', 'move'], lead: 0.3, seconds: 6, poster: 4.5 } },
-  13: { look: 'chain', at: [HM, 'dish', 'use_item', 'kipper', 1], shape: P([['warm the kipper', 'he leaps down to eat']], 'take the wick box'), what: 'Lure the guard away, then move: Commodore takes nothing from a hand, but a warm kipper in his dish brings him down off the wick box.' },
+  13: { look: 'chain', at: [HM, 'dish', 'use_item', KIPPER, KIPPER_N], shape: P([['warm the kipper', 'he leaps down to eat']], 'take the wick box'), what: 'Lure the guard away, then move: Commodore takes nothing from a hand, but a warm kipper in his dish brings him down off the wick box.' },
   14: { look: 'stages', snip: [HM, null, null, (s) => ({ events: s.events.slice(0, 2).map((e) => ({ ...e, effects: e.effects.slice(0, 1) })) })], shape: P([['the schooner nears']], 'light the lamp in time'), what: 'Time is running out on screen: timed events bring the schooner closer, stage by stage.' },
   15: { at: [HM, 'reading_lamp', 'use_item', 'oil_can_full'], shape: P([['fill the lit lamp: a warning'], ['fill it again: the end']], 'the obvious move costs', true), what: 'The obvious move works but costs dearly, and it is fairly warned first: the first try warns, the second kills.',
     film: { adventure: HM, view: 'room', pixel: true, full: true, hud: true, setup: [{ type: 'set_flag', flag: 'lamp_oil_warned', value: 'true' }, { type: 'add_item', item: 'oil_can_full' }], click: ['reading_lamp', 'use_item', 'oil_can_full'], skip: 4, lead: 0.3, seconds: 8, poster: 7.6 } },
