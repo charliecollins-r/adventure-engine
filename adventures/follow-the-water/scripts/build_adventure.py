@@ -2222,6 +2222,9 @@ adventure = {
                                 'arrive:fig:286,562': 'the floor\'s far-left tip, on bare dirt: the ferns above her are behind her, at the back of the path'},
                  # round 11: an arrival at the foot of something cut from the floor (Don Tito's fire stones) warns
                  'stand_spot_cut': True,
+                 # the owner asked for Pruitt's rule said in the opening, over the 20-30 s bar (Dec 20 2026)
+                 'opening': {'reason': "the owner's ask: Pruitt's rule said in David's voice over the mountains (Dec 20 2026)",
+                             'max_seconds': 42, 'max_lines': 7},
                  'voice_pending': {'hero': "the opening, the fire, the mirror, the climax and the win are voiced "
                                            "(1,238 credits, the whole budget); her other lines are subtitles",
                                    'tito': "his greeting and six answers are voiced; the rest are subtitles",

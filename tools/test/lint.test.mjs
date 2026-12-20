@@ -1741,3 +1741,22 @@ test('stand spot (e): an arrival at the foot of something cut from the floor (op
   sc.metadata.lint.stand_spot = { 'arrive:yard:350,556': 'reads right' };
   assert.ok(!check(sc).some((w) => /cut out of the floor/.test(w)));
 });
+
+test('the opening row: a FAIL is a warning, unless opening_legacy; opening sets its own bounds with a reason', async () => {
+  const { openingRow } = await import('../lint/showcase-checklist.mjs');
+  const sc = clone(BASE);
+  sc.setting.intro_scenes = [{ background: 'a.png', duration: 40, lines: [] }];
+  const r = openingRow(sc);
+  assert.equal(r.status, 'fail'); assert.equal(r.warn, true);
+  sc.metadata.lint = { opening_legacy: 'recorded before the rule' };
+  const l = openingRow(sc);
+  assert.equal(l.status, 'fail'); assert.equal(l.warn, false); assert.ok(/opening_legacy: recorded before the rule/.test(l.detail));
+  const narr = (t) => ({ text: t, speaker: 'narrator' });
+  const two = (n) => [{ background: 'a.png', duration: 1, transition: 'dissolve', lines: Array.from({ length: n }, (_, i) => narr(`Line ${i}.`)),
+    sprites: [{ file: 's.png', move: { to: [1, 1] } }], sounds: [{ file: 'a.mp3' }] }, { background: 'b.png', duration: 1, transition: 'cut' }];
+  sc.metadata.lint = {};
+  sc.setting.intro_scenes = two(7);
+  assert.ok(/7 narrator lines \(keep it to 3-6\)/.test(openingRow(sc).detail), openingRow(sc).detail);
+  sc.metadata.lint = { opening: { reason: "the owner's ask", max_seconds: 120, max_lines: 7 } };
+  assert.ok(!/narrator lines \(keep/.test(openingRow(sc).detail), openingRow(sc).detail);
+});

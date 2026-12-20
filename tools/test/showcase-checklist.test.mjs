@@ -136,11 +136,14 @@ test('the music plays from the first beat: a music_when that holds it back at th
   assert.equal(status(s, /first beat/), undefined);                                // ungated: nothing to judge
 });
 
-test('the opening: a narrated animated intro (20-30 s, scenes that blend, 3-6 narrator lines), printed but never a warning', () => {
+test('the opening: a narrated animated intro (20-30 s, scenes that blend, 3-6 narrator lines), a warning unless opening_legacy', () => {
   const s = room();
   let r = status(s, /narrated animated opening/);
   assert.equal(r.status, 'fail');
-  assert.equal(r.warn, false);                                                       // a FAIL row, never a --strict warning
+  assert.equal(r.warn, true);                                                        // a --strict warning since round 11
+  s.metadata.lint = { ...(s.metadata.lint || {}), opening_legacy: 'built before the rule' };
+  assert.equal(status(s, /narrated animated opening/).warn, false);                  // printed, not a warning
+  delete s.metadata.lint.opening_legacy;
   assert.match(r.detail, /no setting\.intro_scenes/);
   const plane = { file: 'sprites/plane.png', frame_width: 32, frame_height: 16, columns: 2, frame_rate: 6, scale: 2,
     at: [1000, 160], move: { to: [520, 330], seconds: 4 } };

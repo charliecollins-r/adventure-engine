@@ -1013,6 +1013,9 @@ adventure = {
         'lint': {'stand_spot': {'chalk': 'she stands on the chalk cross on purpose: it is the spot the puzzle is about '
                                          '(drawn on the floor layer, under her feet)'},
                  'locale': 'en-GB', 'no_portrait': ['Mrs. Quill', 'Mr. Little', 'hero'],
+                 # the opening (about 35 s, five recorded narrator lines) was recorded before the 20-30 s row became a
+                 # --strict check (Dec 20 2026): printed as a FAIL until it is cut, not a warning
+                 'opening_legacy': 'recorded at about 35 s before the opening row was strict (Dec 20 2026); cut it with its next round',
                  # Mrs. Quill and her Home Guard are read at two sheet pixels a game pixel (scale 1.0): at one she
                  # was unreadable (the owner, Dec 17 2026). check-pixel-art judges these sheets at their own pixel.
                  'fine_sprites': {f'sprites/{n}.png': 2 for n in ('quill', 'quill_cough', 'home_guard')},

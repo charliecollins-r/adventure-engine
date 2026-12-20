@@ -1,7 +1,7 @@
 // The Showcase Recipe (agent guide, .claude/skills/adventure-builder/SKILL.md) as a checklist: every item a machine
 // can check is checked (pass or fail), and the ones only eyes can judge are listed as manual, with how to check them.
 // `validate-adventure.mjs --showcase` prints it; each fail is also a warning (except a row with `warn: false`: the
-// opening row, printed as FAIL while the showcases built before the rule get their intros). checklist(adventure, { dir }) -> rows of
+// NPC mouths row, and the opening row of a game with metadata.lint.opening_legacy). checklist(adventure, { dir }) -> rows of
 // { status: 'pass' | 'fail' | 'manual', item, detail }. Tests: node --test tools/test/lint.test.mjs
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
@@ -96,18 +96,26 @@ export const narratorLines = (scenes) => (scenes || []).flatMap((sc) => sc?.line
 
 /** The opening row (owner, Dec 16 2026: every adventure opens with a short animated intro; Dec 19 2026: 20-30 s, a
  *  few scenes that blend like a film, and the platform narrator reading a few lines of back story). A playable
- *  prologue with its own cutscene (The Harvest's spacewalk and abduction) counts. `warn: false`: printed as a FAIL but
- *  not raised as a warning, so the showcases built before the rule keep their --strict checks green while they get
- *  theirs. */
+ *  prologue with its own cutscene (The Harvest's spacewalk and abduction) counts. A FAIL is a warning, so --strict
+ *  fails a new showcase without a fitting opening (round 11, the AI Agent: a FAIL that never failed anything taught
+ *  nothing). Two ways out, each with its reason in the adventure:
+ *   - `metadata.lint.opening_legacy: "<why>"`: built before the rule (or recorded long before it): printed as a FAIL,
+ *     not a warning;
+ *   - `metadata.lint.opening: {reason, max_seconds, max_lines}`: the owner asked for a longer opening (Follow the
+ *     Water's says Pruitt's rule in two more lines, about 40 s): those bounds replace 31 s and 6 lines. */
 export function openingRow(s, { dir = null } = {}) {
   const st = s.setting || {};
   const scenes = Array.isArray(st.intro_scenes) ? st.intro_scenes : [];
+  const lintOpts = s.metadata?.lint || {};
+  const warn = !lintOpts.opening_legacy;
+  const over = lintOpts.opening && typeof lintOpts.opening === 'object' && lintOpts.opening.reason ? lintOpts.opening : null;
+  const maxS = over?.max_seconds ?? OPENING_MAX_S, maxLines = over?.max_lines ?? 6;
   const fix = 'build setting.intro_scenes in the generator: 20-30 s, two or three scenes joined by a `dissolve` (or a `cut` on a matching camera), the inciting event moving on screen with stand-in sounds and an impact cue, 3-6 short lines of back story for the platform narrator (captions wired to clip names until recorded), the last scene on the first room\'s painting with `transition: "cut"` (agent guide → The Opening Cinematic)';
   if (!scenes.length) {
     const cut = Object.values(st.cutscenes || {}).flat().filter(Boolean);
     if (st.prologue && cut.some(sceneMoves) && cut.some(sceneSounds))
-      return { status: 'pass', item: OPENING_ROW, detail: `a playable prologue (${st.prologue.view}) with an animated cutscene`, warn: false };
-    return { status: 'fail', item: OPENING_ROW, detail: `no setting.intro_scenes: the game fades in from black; ${fix}`, warn: false };
+      return { status: 'pass', item: OPENING_ROW, detail: `a playable prologue (${st.prologue.view}) with an animated cutscene`, warn };
+    return { status: 'fail', item: OPENING_ROW, detail: `no setting.intro_scenes: the game fades in from black; ${fix}`, warn };
   }
   const secs = introSeconds(scenes, { dir });
   const narr = narratorLines(scenes).length;
@@ -117,12 +125,14 @@ export function openingRow(s, { dir = null } = {}) {
     scenes.length < 2 && 'one scene (make two or three that blend)',
     black.length && `scene ${black.join(', ')} fades through black into the next (blend them: "transition": "dissolve", or "cut" on a matching camera)`,
     narr < 3 && `${narr} narrator line(s) (3-6 short lines of back story)`,
-    narr > 6 && `${narr} narrator lines (keep it to 3-6)`,
-    secs > OPENING_MAX_S && `about ${secs} s long (keep it to 20-30 s: fewer or shorter lines, a smaller hold)`,
+    narr > maxLines && `${narr} narrator lines (keep it to 3-${maxLines})`,
+    secs > maxS && `about ${secs} s long (keep it to 20-${over ? maxS : 30} s: fewer or shorter lines, a smaller hold)`,
     secs < OPENING_MIN_S && `about ${secs} s long (make it 20-30 s: a scene of back story before the inciting event)`].filter(Boolean);
   const title = st.intro_title === false ? '' : ', plus the 5 s title card before it (setting.intro_title: false drops it)';
-  return miss.length ? { status: 'fail', item: OPENING_ROW, detail: `${miss.join('; ')}; ${fix}`, warn: false }
-    : { status: 'pass', item: OPENING_ROW, detail: `${scenes.length} scenes, about ${secs} s, ${narr} narrator lines${title}`, warn: false };
+  const legacy = warn ? '' : ` (metadata.lint.opening_legacy: ${lintOpts.opening_legacy}; not a warning)`;
+  const why = over ? ` (metadata.lint.opening: up to ${maxS} s and ${maxLines} lines: ${over.reason})` : '';
+  return miss.length ? { status: 'fail', item: OPENING_ROW, detail: `${miss.join('; ')}; ${fix}${legacy}`, warn }
+    : { status: 'pass', item: OPENING_ROW, detail: `${scenes.length} scenes, about ${secs} s, ${narr} narrator lines${title}${why}`, warn };
 }
 
 export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeVoices = null } = {}) {
@@ -142,7 +152,7 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
   const staged = opening.some((e) => e.type === 'sequence' && (e.beats || []).some((b) => b.after_voice)) || !!st.prologue || opening.some((e) => e.type === 'play_cutscene');
   row(!!st.wake || !!st.prologue, 'The opening drops the player into the room (setting.wake, or a playable setting.prologue)', 'set setting.wake (a short fade_seconds), or a setting.prologue');
   row(staged, 'The opening is the hero speaking, beat by beat (a sequence with after_voice in the first phase\'s on_enter; advkit.voice.talk)', 'play the intro as voiced message beats in one sequence with after_voice');
-  rows.push(openingRow(s, { dir }));   // the animated intro before it (a FAIL here is printed, not a warning: warn false)
+  rows.push(openingRow(s, { dir }));   // the animated intro before it (a FAIL is a warning unless metadata.lint.opening_legacy)
 
   // 2. Poses: every physical action shows something; a talking hero moves his mouth
   const poses = effects.filter((e) => e.type === 'play_pose' || (e.type === 'start_hiding' && e.object) || e.type === 'traverse' || (e.type === 'set_character' && (e.sprite_set || e.frame != null)));

@@ -65,6 +65,7 @@
         "CO"
       ],
       "hero_talk": "owner: no mouth movement, Gus faces camera (Dec 8 2026)",
+      "opening_legacy": "recorded at about 34 s before the opening row was strict (Dec 20 2026); cut it with its next round",
       "pose_fit": {
         "gus_lie_back": "lying on the bunk: shorter by design; anchored on the bunk, where he lies, not where he stands to get in",
         "gus_bunk_elbow": "propped on an elbow in the bunk: shorter by design",
