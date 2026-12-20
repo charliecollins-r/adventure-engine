@@ -75,7 +75,7 @@ King's Quest V danger, every death fair: each is said or seen first, the first c
 
 ## Hero
 
-Amos Pell is a stocky lighthouse keeper in his sixties: a short white beard, a navy wool peacoat, a knitted grey cap, brown trousers and black boots. His voice is ElevenLabs library voice "McGrodes - Gentle", on Eleven v4.
+Amos Pell is a stocky lighthouse keeper in his sixties: a short white beard, a navy wool peacoat, a knitted grey cap, brown trousers and black boots. His voice is ElevenLabs library voice "Grampa Werthers - Old & Cranky", on Eleven v4 (recast Dec 20 2026, the owner's pick from a casting page; the first voice, "McGrodes - Gentle", lisped).
 
 ## Art (all made by the agent through the Gemini API)
 
@@ -91,7 +91,7 @@ What happens in code:
 
 All sound is synthesised in `scripts/make_audio.py` with `tools/sfx.py` and `tools/chiptune.py`: a storm bed for each room (rain and the stove below; louder rain halfway up; all glass at the top; the full gale and the surf outside), a D-minor theme and a D-major finale, wood footsteps, and the effects (pour, padlock, cat, hiss, stairs, snip, the gallery door, the lamp, the blast).
 
-Six voiced lines cover the payoffs: three opening lines, the key found, the cat jumping down and the win (Eleven v4, one generation per take, about 383 credits). The fourth opening line ("New wick, full can, dry match. Then ninety-one steps.") was dropped in the redraw rather than reworded: the lamp room now shows what it needs. No credits spent on the redraw. The other lines are subtitles (`metadata.lint.voice_pending`); `scripts/runbook.json` is the optional ask to voice them.
+Every line Amos says is voiced (Dec 20 2026): 308 takes in "Grampa Werthers - Old & Cranky" (Eleven v4, one generation per line, never retried, each with a short acting tag such as `[dry]`, `[worried, low]` or `[alarmed]` sent before the words; 11,070 credits, through the ElevenLabs API). That is every message, hint answer and nudge, item look, the item tip, the win card's line and its five epilogue parts (said each with its own take, `voice_parts`), and the catch-alls (`{text, voice}`); the six payoff lines first recorded on Dec 16 2026 in "McGrodes - Gentle" (about 383 credits) were re-recorded so the game has one voice (their raw takes stay in `audio/voice/source/`, the new ones are in `audio/voice/source/werthers/`). `voice.py --report`: 414 of 414 lines, 284 of 284 room lines. Only the ten catch-alls that name the thing clicked (`{item}`, `{object}`) stay captions: a take can't say the filled-in name (`metadata.lint.voice_pending`). David the narrator reads the opening, the death cards and the win's last word.
 
 ## Proof
 

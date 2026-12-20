@@ -48,7 +48,7 @@ def _engine_root():
         d = os.path.dirname(d)
     return os.path.normpath(os.path.join(HERE, "../../.."))
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
-import json
+import json, re
 from advkit.adventure import *
 from advkit.adventure import after_line
 from advkit import voice as voicekit, floors, walk
@@ -82,6 +82,28 @@ def SAY(text, clip=None, lock=False, **kw):
     if lock:
         d['lock_input'] = True
     return d
+
+def VOICED_TIP(text):
+    """setting.item_tip: {text, voice} once it has a take, else the plain line."""
+    return {'text': text, 'voice': VOICES[text]} if text in VOICES else text
+
+def voice_fallbacks(adventure):
+    """Every catch-all line with a take becomes {text, voice} (setting, views, objects and items' own fallbacks);
+    a line with {item}/{object} in it stays words only: its take couldn't say the filled-in name."""
+    def pool(p):
+        if isinstance(p, dict):
+            for k, v in p.items():
+                p[k] = pool(v)
+            return p
+        if isinstance(p, list):
+            return [({'text': x, 'voice': VOICES[x]} if isinstance(x, str) and x in VOICES else x) for x in p]
+        return p
+    pool(adventure['setting'].get('fallbacks'))
+    for node in adventure['views'] + adventure['objects']:
+        pool(node.get('fallbacks'))
+    for it in adventure['items']:
+        if it.get('fallback'):
+            it['fallback'] = pool(it['fallback'])
 
 # The keeper's asides (bonus points, setting.max_bonus): ten lines off the path, in all four rooms. The first one
 # heard says so, once, after its own line, so a player learns there are more while he can still go looking (the card
@@ -289,6 +311,9 @@ WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/endin
                                   "turned. That one, I left nothing out."},
                          # the narrator closes the book, as he opened it (owner, Dec 19 2026: every win card)
                          NARR(*WIN_NARRATOR, narrator=True)],
+               # every part is his own take (Dec 20 2026, Amos fully voiced): the card says his line, then each part
+               # shown with its own voice, then the narrator's last word
+               voice_parts=True,
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}), **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
 # the schooner in the lamp room's pane, at whichever stage of her approach is showing, as the beam finds her: at stages
 # 2 and 3 her picture gives way to the same ship lit gold, which goes about (her length shortening to stern-on) and
@@ -1127,7 +1152,8 @@ def payoff_cutscene():
 CUTSCENES = payoff_cutscene()
 
 # the recorded clips the card counts (credits): Amos's payoffs, and David the platform narrator's lines
-AMOS_CLIPS = [c for c in ('intro_1', 'intro_2', 'intro_3', 'key_found', 'cat_jumps', 'win') if have(f'audio/voice/{c}.mp3')]
+AMOS_CLIPS = sorted({c for c in VOICES.values() if not re.search(r'/(intro_narr_\d+|win_narr|death_\w+)\.mp3$', c)
+                     and have(c)})
 NARR_CLIPS = [c for c in [c for c, _ in INTRO_LINES] + [WIN_NARRATOR[0]] +
               ['death_regulation_fifteen', 'death_flash_point', 'death_topped_up', 'death_noreaster', 'death_over_the_rail']
               if have(f'audio/voice/{c}.mp3')]
@@ -1218,10 +1244,10 @@ adventure = {
         "difficulty_rating": 4,
         "play_time": "10-20 min",
         "tags": ["theme: lighthouse", "theme: 1890s Maine", "style: pixel art", "feature: four rooms",
-                 "feature: voiced moments", "feature: fair deaths"],
+                 "feature: fully voiced", "feature: fair deaths"],
         "version": "2.1",
         "lint": {"locale": "en-US",
-                 "voice_pending": {"hero": "only the payoffs are voiced (the opening, the key, the cat, the win); the rest are subtitles by choice: the runbook's optional voice step", "catch-alls": "the catch-alls are subtitles"}},
+                 "voice_pending": {"catch-alls": "the catch-alls with {item} or {object} in them are captions: a take can't say the filled-in name"}},
         "generated_by": "scripts/build_adventure.py",
         "audience": "all",
         "made_by": "an AI agent, plus some human love",
@@ -1237,8 +1263,8 @@ adventure = {
         "rooms": 4,
         "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
                     "Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through "
-                    f"the agent: Amos in {_n(AMOS_CLIPS)} payoff lines (his opening, the key, the cat, the win; his other "
-                    f"lines are subtitles), and David, the platform narrator, in {_n(NARR_CLIPS)} (the opening's back "
+                    f"the agent: Amos (\"Grampa Werthers - Old & Cranky\") in {_n(AMOS_CLIPS)} lines, all of his but the "
+                    f"catch-alls that name the thing clicked, and David, the platform narrator, in {_n(NARR_CLIPS)} (the opening's back "
                     "story, every death card and the win's last word). Music and sound made by code (tools/chiptune.py, "
                     "tools/sfx.py), with the platform's shared death sting."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
@@ -1273,7 +1299,7 @@ adventure = {
         'wake': {'hold_seconds': 0.4, 'fade_seconds': 2.0},
         **({'intro_scenes': INTRO, 'intro_title': False} if INTRO else {}),
         **({'cutscenes': CUTSCENES} if CUTSCENES else {}),
-        'item_tip': 'My pockets are on the right: click an item, then the thing to use it on.',
+        'item_tip': VOICED_TIP('My pockets are on the right: click an item, then the thing to use it on.'),
         **({'sounds': SOUNDS} if SOUNDS else {}),
         **({'ambient_audio': 'audio/ambient_room.mp3'} if have('audio/ambient_room.mp3') else {}),
         **({'music': 'audio/music_room.mp3', 'music_volume': 0.25} if have('audio/music_room.mp3') else {}),
@@ -1387,6 +1413,9 @@ if __name__ == '__main__':
     check_score(adventure)      # max_score is exactly the points on offer
     check_views(adventure)      # every object is in exactly one view
     voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice'), ('reason', 'voice')))
+    voice_fallbacks(adventure)
+    # where one click says two voiced lines, the later waits for the clip before it (one sequence; the deeds at once)
+    voicekit.chain_all(adventure, gap=0.5)
     write_json(adventure, OUT)
     print(f"wrote {os.path.relpath(OUT)}: {len(adventure['views'])} views, {len(objects)} objects, {len(items)} items; "
           f"walk {PACE['walk_speed']} units/s at {PACE['frame_rate']} fps ({PACE['seconds_across']} s across)")

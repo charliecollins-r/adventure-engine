@@ -13,13 +13,13 @@ the tower: the keeper's room, the watch room halfway up, the lamp room at the to
 | Command | What it does |
 | --- | --- |
 | `python3 scripts/make.py art` | runs the `ART` scripts in `make.py`, in order: the four rooms, the sprites and icons, the things that move, the opening's pictures, the floor masks |
-| `python3 scripts/make.py audio` | installs Amos's recorded takes (`voice_takes.json`, `tools/advkit/voice.py`), then the sounds and music from `make_audio.py` |
+| `python3 scripts/make.py audio` | installs Amos's recorded takes (`voice_takes.json`: all 308, "Grampa Werthers - Old & Cranky", raws in `audio/voice/source/werthers/`; `tools/advkit/voice.py`), then the sounds and music from `make_audio.py` |
 | `python3 scripts/make.py adventure` | rebuilds `adventure.json` from `build_adventure.py`, then the cover |
 | `python3 scripts/make.py check` | the validator (0 errors expected) and the seam check: `advkit.edits.seam_report` on every picture filled in code (`SEAMS`: both opening skies and the win card, read back as shipped, with the hole masks their art scripts save in `backgrounds/source/*_holes.npy`), exit 1 on a straight seam on a filled hole's rim, a lighter, darker or smoother box, or residue (a scrap of the old object or a stray colour left inside the fill) |
 | `python3 scripts/make.py check --strict` | also: this README names every script, `adventure.json` rebuilt in a temp dir matches the committed one, and `RUNBOOK.md` matches `runbook.json` (`tools/advkit/runbook.py --check`) |
 | `python3 scripts/make.py showcase` | the validator's showcase bar and the Showcase Recipe checklist |
 | `python3 scripts/make.py prove` | the soft-lock search to the win (exhaustive in well under a second) |
-| `python3 scripts/make.py runbook` | `RUNBOOK.md` from `runbook.json` (only an optional step is left: the rest of Amos's lines) |
+| `python3 scripts/make.py runbook` | `RUNBOOK.md` from `runbook.json` (nothing is left: every picture and line is in) |
 | `python3 scripts/make.py play [dir]` | with the dev server running: checks the opening cinematic (`playthrough/intro.cjs`), plays `playthrough/route.json`, takes `playthrough/tour.json`, checks the footsteps, lists the audio and every line, writes the walkthrough (`tools/playthrough/README.md`) |
 | `python3 scripts/make.py pack` | `packages/halfmoon-ledge.zip` (`tools/pack-adventure.mjs`, options in `pack.json`) |
 | `python3 scripts/make.py all` | art, audio, adventure, check, prove, runbook |

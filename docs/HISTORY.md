@@ -8,6 +8,16 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: The Light at Halfmoon Ledge, Amos fully voiced in a new voice
+
+The owner recast Amos Pell from a casting page ("McGrodes - Gentle" lisped) and approved the batch: ElevenLabs library voice "Grampa Werthers - Old & Cranky", Eleven v4, recorded through the API with the environment's key (the connector's account had no credits).
+- **308 takes, 11,070 credits** (each response's Character-Cost, about 0.44 a character; a hard cap of 12,000), one generation per line, never retried, each with a short acting tag before the words (`[dry]`, `[worried, low]` on the schooner, `[alarmed]` on the deaths' careless tries, `[musing]` on the hint nudges, `[quiet, warm]` on the win parts; none on the hint answers). Checked by length (the key has no speech-to-text): median 14 characters a second, all between 8.5 and 18, none under a second; the slowest are short nudges said with pauses.
+- **Every line**: messages, hint answers and nudges, item looks, the item tip (`setting.item_tip` as `{text, voice}`), the catch-alls (`{text, voice}`, `voice_fallbacks()` in `build_adventure.py`), and the win card: his line, then each epilogue part with its own take (`voice_parts`), then David's last word. The six Dec 16 payoff clips (`intro_1`-`3`, `key_found`, `cat_jumps`, `win`) were re-recorded under the same clip names, so the game has one voice; the McGrodes raws stay in `audio/voice/source/`, the new raws in `audio/voice/source/werthers/`. `voice.py --report`: 414 of 414 lines, 284 of 284 room lines. The ten catch-alls with `{item}`/`{object}` stay captions (`metadata.lint.voice_pending` narrowed to them); the runbook's optional voice step is gone.
+- The package is 14.9 MB (voices mono 48 kbps, `--compact-audio`), up from under 10; `pack.json`'s budget raised from 10 to 15.9 (the measured size + 1).
+- `build_adventure.py` runs `advkit.voice.chain_all` after attaching (no list said two voiced lines at once today; it keeps a future one in turn), the card's credits count Amos's clips from `voices.json`, the tag "feature: fully voiced".
+
+Checks: `make.py check --strict` passed (0 errors, 0 warnings); the validator `--showcase --strict` 0 errors, 0 warnings, checklist 22 pass (the route voiced, the catch-alls voiced); route-check wins (40 steps, 23 of 23); the proof re-run: 1,177 states exhaustive, 0 soft-locked (unchanged); `audio.py --check` 0 sounds off the table; intro.cjs all passed (the opening 25.6 s, his first line voiced after it).
+
 ## Dec 20 2026: The Light at Halfmoon Ledge, round 15's fixes
 
 Round 15 (six reviewers) scored 9.28, green, all six ready (`reviews/halfmoon-ledge/round-15.json`, dashboard rows hm-r15-01..04). Its four agent cards, no spend:

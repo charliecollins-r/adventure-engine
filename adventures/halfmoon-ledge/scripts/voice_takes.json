@@ -1,36 +1,1829 @@
 {
-  "_note": "Amos Pell's takes (Dec 16 2026): ElevenLabs library voice \"McGrodes - Gentle\" (X4sf75bYOJOaWo48R0jY), Eleven v4, one generation per line, never retried, each with a short performance tag before the text ([waking, groggy], [sighs, dry], [worried, low], [determined, counting it off], [wry, amazed], [amused], [quiet, relieved, warm]); 382 credits for the seven. The raw takes are kept untouched in audio/voice/source/. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to the line with exactly this text (audio/voice/voices.json). key_found_cut.mp3 is the key take with the clause 'never cut since the day it was printed' cut out in its pauses (1.80-4.80 s of the raw take, a 15 ms crossfade, ffmpeg; no new recording), round 2's ask. intro_4 ('New wick, full can, dry match. Then ninety-one steps.') was cut on Dec 17 2026 with the lamp room: the player finds what the lamp needs upstairs; its raw take stays in source/.",
+  "_note": "Amos Pell's takes (Dec 20 2026, recast): ElevenLabs library voice \"Grampa Werthers - Old & Cranky\" (MKlLqCItoCkvdhrxgtLv), the owner's pick from a casting page, replacing \"McGrodes - Gentle\" (it lisped). Eleven v4, one generation per line, never retried, each with the short performance tag in `tag` sent before the text (the tag is not part of the line). 308 takes, 11070 credits (the response's Character-Cost, about 0.44 a character). The raw takes are kept untouched in audio/voice/source/werthers/; the six McGrodes takes of Dec 16 2026 (intro_1-4, key_found, cat_jumps, win) stay in audio/voice/source/ for the record and are no longer installed. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to the line with exactly this text (audio/voice/voices.json). Catch-alls with {item} or {object} in them stay captions: a take can't say the filled-in name.",
   "target_lufs": -16,
   "takes": [
     {
-      "take": "audio/voice/source/intro_1.mp3",
-      "clip": "intro_1",
-      "text": "Mm. Dozed off over my letter to the Board."
-    },
-    {
-      "take": "audio/voice/source/intro_2.mp3",
-      "clip": "intro_2",
-      "text": "And the light's out up top. Wick burned to a stub, the can run dry."
-    },
-    {
-      "take": "audio/voice/source/intro_3.mp3",
-      "clip": "intro_3",
-      "text": "There's a schooner out past the ledge, steering for a light that isn't there."
-    },
-    {
-      "take": "audio/voice/source/key_found_cut.mp3",
-      "clip": "key_found",
-      "text": "Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept."
-    },
-    {
-      "take": "audio/voice/source/cat_jumps.mp3",
+      "take": "audio/voice/source/werthers/cat_jumps.mp3",
       "clip": "cat_jumps",
-      "text": "Eighteen pounds of cat hits the floor like a dropped sea bag."
+      "text": "Eighteen pounds of cat hits the floor like a dropped sea bag.",
+      "tag": "[amused]"
     },
     {
-      "take": "audio/voice/source/win.mp3",
+      "take": "audio/voice/source/werthers/key_found.mp3",
+      "clip": "key_found",
+      "text": "Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept.",
+      "tag": "[wry, amazed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/win.mp3",
       "clip": "win",
-      "text": "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key."
+      "text": "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.",
+      "tag": "[quiet, relieved, warm]"
+    },
+    {
+      "take": "audio/voice/source/werthers/intro_1.mp3",
+      "clip": "intro_1",
+      "text": "Mm. Dozed off over my letter to the Board.",
+      "tag": "[waking, groggy]"
+    },
+    {
+      "take": "audio/voice/source/werthers/intro_2.mp3",
+      "clip": "intro_2",
+      "text": "And the light's out up top. Wick burned to a stub, the can run dry.",
+      "tag": "[sighs, dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/intro_3.mp3",
+      "clip": "intro_3",
+      "text": "There's a schooner out past the ledge, steering for a light that isn't there.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_001.mp3",
+      "clip": "amos_001",
+      "text": "My pockets are on the right: click an item, then the thing to use it on."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_003.mp3",
+      "clip": "amos_003",
+      "text": "The light's out up top. I should see what it needs.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_005.mp3",
+      "clip": "amos_005",
+      "text": "Commodore doesn't move for words. He moves for supper.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_007.mp3",
+      "clip": "amos_007",
+      "text": "On the Mary Pell the cook warmed his kippers.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_009.mp3",
+      "clip": "amos_009",
+      "text": "The wick box is free.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_011.mp3",
+      "clip": "amos_011",
+      "text": "The oil butt is padlocked. Haskell left word about it somewhere on the wall.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_013.mp3",
+      "clip": "amos_013",
+      "text": "Haskell's book has never been opened. Something I carry cuts.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_015.mp3",
+      "clip": "amos_015",
+      "text": "Haskell's book has never been opened. I put something sharp down at supper.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_017.mp3",
+      "clip": "amos_017",
+      "text": "A brass key, and a padlock on the tap.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_019.mp3",
+      "clip": "amos_019",
+      "text": "The tap's open. Now I need something to fill. I had the can at noon, on my way down.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_021.mp3",
+      "clip": "amos_021",
+      "text": "An empty can, and an open tap.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_023.mp3",
+      "clip": "amos_023",
+      "text": "The matchbox on the stove has stopped steaming.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_025.mp3",
+      "clip": "amos_025",
+      "text": "Wet matches want heat, and I know what's hot in here.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_027.mp3",
+      "clip": "amos_027",
+      "text": "The stub upstairs wants cutting out.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_029.mp3",
+      "clip": "amos_029",
+      "text": "Wick, oil, match. That's everything. Up I go.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_033.mp3",
+      "clip": "amos_033",
+      "text": "The lamp's the reason I'm up here.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_035.mp3",
+      "clip": "amos_035",
+      "text": "The log says what the Board wants done, every night.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_037.mp3",
+      "clip": "amos_037",
+      "text": "The stub wants cutting out, and I left the scissors at supper.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_039.mp3",
+      "clip": "amos_039",
+      "text": "The stub won't come out by itself.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_041.mp3",
+      "clip": "amos_041",
+      "text": "A clean burner, and a wick in my pocket.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_043.mp3",
+      "clip": "amos_043",
+      "text": "The font's dry, and the can's full.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_045.mp3",
+      "clip": "amos_045",
+      "text": "Wick in, font full. One strike.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_047.mp3",
+      "clip": "amos_047",
+      "text": "She can't see me. She could see a light.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_048.mp3",
+      "clip": "amos_048",
+      "text": "Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_049.mp3",
+      "clip": "amos_049",
+      "text": "Dry, and warm from the stove. Not near the oil, mind.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_050.mp3",
+      "clip": "amos_050",
+      "text": "They've trimmed every wick on this rock. Tonight they might cut paper too.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_051.mp3",
+      "clip": "amos_051",
+      "text": "A small brass key, stamped H.L.B. To tell the Board where I found it, I'd have to tell them I never cut their book.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_052.mp3",
+      "clip": "amos_052",
+      "text": "Empty. It holds a night's burning, give or take a squall.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_053.mp3",
+      "clip": "amos_053",
+      "text": "Full to the brim, and twice the weight it was.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_054.mp3",
+      "clip": "amos_054",
+      "text": "My supper, a kippered herring. Commodore has strong views on who should eat it.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_055.mp3",
+      "clip": "amos_055",
+      "text": "Flat cotton wick, a hand's width, and warm, because a cat slept on it.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_056.mp3",
+      "clip": "amos_056",
+      "text": "She's in the broken water now, white all round her. One more sea.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_057.mp3",
+      "clip": "amos_057",
+      "text": "I can count her sails now. She can't see the rock under her, and she can't see me.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_058.mp3",
+      "clip": "amos_058",
+      "text": "Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past this ledge for twenty years.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_059.mp3",
+      "clip": "amos_059",
+      "text": "Nearer now. Her lantern's a hand lower on the glass than it was. She hasn't seen the ledge.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_060.mp3",
+      "clip": "amos_060",
+      "text": "She's still coming. A schooner's lantern, past the ledge, holding course for my light. From out there this tower is a rock with no light on it, same as the ledge.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_061.mp3",
+      "clip": "amos_061",
+      "text": "I get the sash up an inch and the gale nearly takes it out of my hands. Spray comes across the floor like thrown gravel. I slam it shut. All the way open, in this, and the next sea comes in with it.",
+      "tag": "[alarmed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_062.mp3",
+      "clip": "amos_062",
+      "text": "I throw the sash up to hail her. The gale tears it out of my hands, and the next sea comes in through it, green and solid.",
+      "tag": "[alarmed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_063.mp3",
+      "clip": "amos_063",
+      "text": "I could shout. She'd hear the sea and nothing else.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_064.mp3",
+      "clip": "amos_064",
+      "text": "Hold them out in the rain? They're wet enough already.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_065.mp3",
+      "clip": "amos_065",
+      "text": "Signal her with a match? She'd need a spyglass and a miracle.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_066.mp3",
+      "clip": "amos_066",
+      "text": "Cut the storm out of the window? I wish.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_067.mp3",
+      "clip": "amos_067",
+      "text": "Catch rainwater for the lamp? Even the Board knows water won't burn.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_068.mp3",
+      "clip": "amos_068",
+      "text": "Pour it out the window and the sea gets a lamp's worth of nothing.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_069.mp3",
+      "clip": "amos_069",
+      "text": "Wave a herring at a schooner? They have their own.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_070.mp3",
+      "clip": "amos_070",
+      "text": "The wick's for the light up top, not for waving at her.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_071.mp3",
+      "clip": "amos_071",
+      "text": "The stove. Still hot, and it'll stay hot till morning. It's the one thing in here that has never let me down.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_072.mp3",
+      "clip": "amos_072",
+      "text": "Not yet. They're still steaming.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_073.mp3",
+      "clip": "amos_073",
+      "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_074.mp3",
+      "clip": "amos_074",
+      "text": "Hot. I knew it was hot. I touched it anyway.",
+      "tag": "[alarmed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_075.mp3",
+      "clip": "amos_075",
+      "text": "I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_076.mp3",
+      "clip": "amos_076",
+      "text": "It's warm. Any warmer and it's his breakfast too.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_077.mp3",
+      "clip": "amos_077",
+      "text": "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_078.mp3",
+      "clip": "amos_078",
+      "text": "I have the can over the stove top before my arm stops me. Kerosene on hot iron. That's a bonfire with a lighthouse round it.",
+      "tag": "[alarmed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_079.mp3",
+      "clip": "amos_079",
+      "text": "I tip the can to warm the oil a little. A little runs down the side and finds the iron.",
+      "tag": "[alarmed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_080.mp3",
+      "clip": "amos_080",
+      "text": "A wick on a hot stove is a short wick.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_081.mp3",
+      "clip": "amos_081",
+      "text": "They're dry. Back on the stove they'd only light themselves.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_082.mp3",
+      "clip": "amos_082",
+      "text": "Scissors on a hot stove. I'll want to hold them again.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_083.mp3",
+      "clip": "amos_083",
+      "text": "Melt the key? Then the oil stays shut for good.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_084.mp3",
+      "clip": "amos_084",
+      "text": "Warming an empty can only gets me a warm empty can.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_085.mp3",
+      "clip": "amos_085",
+      "text": "Commodore's dish. Licked clean, then licked again on principle.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_086.mp3",
+      "clip": "amos_086",
+      "text": "Commodore, eating my supper with his eyes shut.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_087.mp3",
+      "clip": "amos_087",
+      "text": "Empty. He'll want something in it before he takes an interest.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_088.mp3",
+      "clip": "amos_088",
+      "text": "Leave him be. A cat over his dinner bites.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_089.mp3",
+      "clip": "amos_089",
+      "text": "I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it again. On the Mary Pell the cook warmed his.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_090.mp3",
+      "clip": "amos_090",
+      "text": "Cooking for the cat now? He'd only want it served cold.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_091.mp3",
+      "clip": "amos_091",
+      "text": "Commodore drinks rainwater and grudges. Not kerosene.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_092.mp3",
+      "clip": "amos_092",
+      "text": "Commodore would only try to eat that too.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_093.mp3",
+      "clip": "amos_093",
+      "text": "My table. Lamp, letter, ink and supper, and my wick scissors, where I trimmed the reading lamp before I nodded off.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_094.mp3",
+      "clip": "amos_094",
+      "text": "My table. Lamp, letter, ink and supper.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_095.mp3",
+      "clip": "amos_095",
+      "text": "Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_096.mp3",
+      "clip": "amos_096",
+      "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_097.mp3",
+      "clip": "amos_097",
+      "text": "It's stood in that spot since '74. So has the dent.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_098.mp3",
+      "clip": "amos_098",
+      "text": "Not near my letter. Not yet, anyway.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_099.mp3",
+      "clip": "amos_099",
+      "text": "Set it down and I'll forget it's there. It comes with me.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_100.mp3",
+      "clip": "amos_100",
+      "text": "Back on the table, it stays my supper, and he stays on the box.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_101.mp3",
+      "clip": "amos_101",
+      "text": "My reading lamp. Same kerosene as the big light, a thousandth of the flame. The lamp up top drinks a gallon a night.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_102.mp3",
+      "clip": "amos_102",
+      "text": "It's the only light down here. It stays where it is.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_103.mp3",
+      "clip": "amos_103",
+      "text": "It's lit already. The one up top isn't.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_104.mp3",
+      "clip": "amos_104",
+      "text": "I have the cap off before I see the flame under my hand. Filling a lit lamp: that's how keepers' widows get their pensions.",
+      "tag": "[alarmed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_105.mp3",
+      "clip": "amos_105",
+      "text": "I top up the little lamp while it burns. The kerosene finds the flame first.",
+      "tag": "[alarmed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_106.mp3",
+      "clip": "amos_106",
+      "text": "The little lamp would dry them by Easter. The stove's ten times hotter.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_107.mp3",
+      "clip": "amos_107",
+      "text": "Its wick's trimmed. I trimmed it at supper, before I nodded off.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_108.mp3",
+      "clip": "amos_108",
+      "text": "An empty can and a full little lamp. I won't rob it; it's all the light I've got.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_109.mp3",
+      "clip": "amos_109",
+      "text": "This one's for the big light. Mine's fine.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_110.mp3",
+      "clip": "amos_110",
+      "text": "My letter to the Board. A new paragraph about Haskell is writing itself, and it's the best thing I've written since March.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_111.mp3",
+      "clip": "amos_111",
+      "text": "My letter to the Board. 'Sirs. The roof leaks onto my coat. The oil is padlocked. Your Inspector Haskell...' That's where I fell asleep. The ink dried on 'Haskell'.",
+      "tag": "[reading, dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_112.mp3",
+      "clip": "amos_112",
+      "text": "I'll finish it in the morning. If there's a morning worth reporting.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_113.mp3",
+      "clip": "amos_113",
+      "text": "I'll put them in the letter. 'Item: one box of matches, drowned by your roof.'",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_114.mp3",
+      "clip": "amos_114",
+      "text": "Burn the letter? Tempting. Then the Board would never know what I think of Haskell.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_115.mp3",
+      "clip": "amos_115",
+      "text": "The letter's fine. It's Haskell that wants trimming.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_116.mp3",
+      "clip": "amos_116",
+      "text": "My supper. A kippered herring, cold. Commodore has been watching it since six o'clock.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_117.mp3",
+      "clip": "amos_117",
+      "text": "An empty plate and a smell of herring. Commodore's two favorite things.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_118.mp3",
+      "clip": "amos_118",
+      "text": "I take the kipper. Supper can wait. The ship can't.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_119.mp3",
+      "clip": "amos_119",
+      "text": "Nothing left on it but the smell.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_120.mp3",
+      "clip": "amos_120",
+      "text": "I'll not fillet a kipper with wick scissors.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_121.mp3",
+      "clip": "amos_121",
+      "text": "It was there before. He's not fooled by that twice.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_122.mp3",
+      "clip": "amos_122",
+      "text": "'NOTICE. By order of the Lighthouse Board, the oil butt is locked. The key is kept per Regulation 14, Instructions to Light-Keepers. No naked flame within six feet of the oil butt, per Regulation 15. Keepers will not drink the lamp oil. E. Haskell, Inspector.'",
+      "tag": "[reading, dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_123.mp3",
+      "clip": "amos_123",
+      "text": "He nailed it up himself. It's the only nail in this house he's ever driven.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_124.mp3",
+      "clip": "amos_124",
+      "text": "Burning Haskell's notice would be the happiest minute of my year. Later.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_125.mp3",
+      "clip": "amos_125",
+      "text": "Cut his notice down? It would only come back, in triplicate.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_126.mp3",
+      "clip": "amos_126",
+      "text": "I'd like to show it to him. He's in Portland, asleep, with a fire going.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_127.mp3",
+      "clip": "amos_127",
+      "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and the Board's green Instructions, never opened.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_128.mp3",
+      "clip": "amos_128",
+      "text": "Nothing up there is going to fill a lamp.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_129.mp3",
+      "clip": "amos_129",
+      "text": "Instructions to Light-Keepers, the Board's own book, green as a seasick passenger.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_130.mp3",
+      "clip": "amos_130",
+      "text": "Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board never cut the pages, so nobody's read it. One fold near the front has been pasted shut.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_131.mp3",
+      "clip": "amos_131",
+      "text": "I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's read it, me included. But near the front one fold has been slit and pasted shut again, over something flat and hard. I'd want a blade to open it clean.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_132.mp3",
+      "clip": "amos_132",
+      "text": "I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut again. Fifteen is about fire; that one's on the butt.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_133.mp3",
+      "clip": "amos_133",
+      "text": "Burn the Board's own book? Page fifteen would have something to say about that.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_134.mp3",
+      "clip": "amos_134",
+      "text": "It's been in there long enough.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_135.mp3",
+      "clip": "amos_135",
+      "text": "The pages would smell of herring till Easter.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_136.mp3",
+      "clip": "amos_136",
+      "text": "My wick scissors, where I put them down at supper. Sharp enough to part a hair, or a page.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_137.mp3",
+      "clip": "amos_137",
+      "text": "The wick scissors. The lamp up top will want them, and so might a book.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_138.mp3",
+      "clip": "amos_138",
+      "text": "The wick box. New wicks in there, a hundred of them. And on top, Commodore.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_139.mp3",
+      "clip": "amos_139",
+      "text": "The wick box, free of cats for the first time since September.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_140.mp3",
+      "clip": "amos_140",
+      "text": "Not while he's on it. He'd take my thumb for the trouble.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_141.mp3",
+      "clip": "amos_141",
+      "text": "Not with a whole tom on the lid.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_142.mp3",
+      "clip": "amos_142",
+      "text": "A new wick, still warm from the cat. Fair trade for a kipper.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_143.mp3",
+      "clip": "amos_143",
+      "text": "One wick will do. The Board counts them.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_144.mp3",
+      "clip": "amos_144",
+      "text": "The wicks are dry. I'd like them to stay that way.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_145.mp3",
+      "clip": "amos_145",
+      "text": "The wicks are for up top. Lit down here they're just a fire.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_146.mp3",
+      "clip": "amos_146",
+      "text": "The new ones come trimmed from the works. The Board saw to that much.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_147.mp3",
+      "clip": "amos_147",
+      "text": "The wick box has no lock. Commodore is the lock.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_148.mp3",
+      "clip": "amos_148",
+      "text": "Bait the box? He's already on it, and he's not getting up for a smell.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_149.mp3",
+      "clip": "amos_149",
+      "text": "One's enough. Back in the box it lights nothing.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_150.mp3",
+      "clip": "amos_150",
+      "text": "Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on the wick box, and he knows exactly which box it is. The cook on the Mary Pell warmed his kippers for him; I serve mine cold, and he's never forgiven me.",
+      "tag": "[fond, wry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_151.mp3",
+      "clip": "amos_151",
+      "text": "'Commodore. Shift.' One ear moves. The rest of him declines.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_152.mp3",
+      "clip": "amos_152",
+      "text": "He growls before my hand gets there. I need both thumbs to light a lamp.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_153.mp3",
+      "clip": "amos_153",
+      "text": "I put a hand under him to shift him. He becomes heavier. He can do that.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_154.mp3",
+      "clip": "amos_154",
+      "text": "He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_155.mp3",
+      "clip": "amos_155",
+      "text": "I'm desperate, not foolish.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_156.mp3",
+      "clip": "amos_156",
+      "text": "He doesn't dry things. He doesn't do things.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_157.mp3",
+      "clip": "amos_157",
+      "text": "Singe the cat? He'd never let me forget it, and he has a long memory.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_158.mp3",
+      "clip": "amos_158",
+      "text": "Commodore has never once been unlocked.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_159.mp3",
+      "clip": "amos_159",
+      "text": "He's had my supper. He's not having the lamp oil.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_160.mp3",
+      "clip": "amos_160",
+      "text": "He's done his part. He kept it warm.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_161.mp3",
+      "clip": "amos_161",
+      "text": "The oil butt. Forty gallons of kerosene, and Regulation Fifteen stenciled on the staves: no naked flame within six feet. For once Haskell and I agree.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_162.mp3",
+      "clip": "amos_162",
+      "text": "Full, by the sound of it. Getting it out is Haskell's department.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_163.mp3",
+      "clip": "amos_163",
+      "text": "Forty gallons of kerosene doesn't shift for anyone, me included.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_164.mp3",
+      "clip": "amos_164",
+      "text": "I have the match half out of the box before I remember. Six feet, Amos. It's stenciled right there on the butt. The match is for the lamp, up top.",
+      "tag": "[alarmed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_165.mp3",
+      "clip": "amos_165",
+      "text": "Wet matches next to forty gallons of kerosene. Two good reasons not to.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_166.mp3",
+      "clip": "amos_166",
+      "text": "The padlock's on the tap, down at the front.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_167.mp3",
+      "clip": "amos_167",
+      "text": "It fills at the tap, not through the bung.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_168.mp3",
+      "clip": "amos_168",
+      "text": "It's full. The butt can keep the rest.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_169.mp3",
+      "clip": "amos_169",
+      "text": "Kipper in kerosene. Commodore would never forgive me.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_170.mp3",
+      "clip": "amos_170",
+      "text": "Soak it now and I'll leave a trail of kerosene the whole way up.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_171.mp3",
+      "clip": "amos_171",
+      "text": "The tap, with Haskell's padlock through the handle. Board property, Board padlock.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_172.mp3",
+      "clip": "amos_172",
+      "text": "The tap, unlocked. The padlock hangs open on its hasp.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_173.mp3",
+      "clip": "amos_173",
+      "text": "Padlocked. Haskell's padlock, Haskell's key, Haskell's lighthouse, apparently.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_174.mp3",
+      "clip": "amos_174",
+      "text": "Kerosene all over the floor won't light anything. It wants the can under it.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_175.mp3",
+      "clip": "amos_175",
+      "text": "The key turns. The padlock drops open. Haskell would be appalled.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_176.mp3",
+      "clip": "amos_176",
+      "text": "Padlocked. The can stays as empty as the lamp.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_177.mp3",
+      "clip": "amos_177",
+      "text": "A full can. Enough to burn till sunrise.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_178.mp3",
+      "clip": "amos_178",
+      "text": "It's full. Any more and I'd be carrying it in my boots.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_179.mp3",
+      "clip": "amos_179",
+      "text": "Scissors against Haskell's padlock. The padlock wins.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_180.mp3",
+      "clip": "amos_180",
+      "text": "Soak it now and I'll drip kerosene up every step. It goes in dry.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_181.mp3",
+      "clip": "amos_181",
+      "text": "Ninety-one iron steps up to the lamp. I've counted them every night for nineteen years. Some nights they count back.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_182.mp3",
+      "clip": "amos_182",
+      "text": "The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_183.mp3",
+      "clip": "amos_183",
+      "text": "Cold iron. It'll be colder at the top.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_184.mp3",
+      "clip": "amos_184",
+      "text": "Not down here. The match is for the lamp.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_185.mp3",
+      "clip": "amos_185",
+      "text": "Wet at the bottom, wet at the top. The stairs don't dry anything.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_186.mp3",
+      "clip": "amos_186",
+      "text": "The tower's never had a lock. Nobody's ever wanted in.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_187.mp3",
+      "clip": "amos_187",
+      "text": "An empty can up those stairs is just exercise.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_188.mp3",
+      "clip": "amos_188",
+      "text": "Up there is where it goes. Into the lamp's font.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_189.mp3",
+      "clip": "amos_189",
+      "text": "He'd follow it up. I'd rather he followed it to his dish.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_190.mp3",
+      "clip": "amos_190",
+      "text": "Up there is where it goes, in the burner.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_191.mp3",
+      "clip": "amos_191",
+      "text": "My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's where the matches got their soaking.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_192.mp3",
+      "clip": "amos_192",
+      "text": "Nothing on it. Everything that hangs there ends up wet.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_193.mp3",
+      "clip": "amos_193",
+      "text": "Back under the leak? That's how they got this way.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_194.mp3",
+      "clip": "amos_194",
+      "text": "Still steaming. Wet matches only crumble when you strike them.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_195.mp3",
+      "clip": "amos_195",
+      "text": "Dry. The box is warm, the heads are hard.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_196.mp3",
+      "clip": "amos_196",
+      "text": "Not yet. They're still damp, and a damp match just smears.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_197.mp3",
+      "clip": "amos_197",
+      "text": "Lit. The lens takes that little flame and throws it twenty miles. She's seen it.",
+      "tag": "[relieved]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_198.mp3",
+      "clip": "amos_198",
+      "text": "New wick, trimmed square, the font full to the brim. All it wants now is a dry match.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_199.mp3",
+      "clip": "amos_199",
+      "text": "New wick in the burner. The font is still dry: it wants oil before it'll burn.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_200.mp3",
+      "clip": "amos_200",
+      "text": "Oil in the font, and a trimmed, empty burner. It wants a new wick.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_201.mp3",
+      "clip": "amos_201",
+      "text": "The burnt stub's trimmed out. Now a new wick goes in, and oil in the font.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_202.mp3",
+      "clip": "amos_202",
+      "text": "The lamp. Burned down to a black stub, and the font dry as a biscuit. The log will tell me what the Board thinks I do about that.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_203.mp3",
+      "clip": "amos_203",
+      "text": "Snip, snip. The burnt stub comes away black and crumbling. A clean burner now, waiting for a wick.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_204.mp3",
+      "clip": "amos_204",
+      "text": "It's trimmed. Any more and I'll be trimming the burner.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_205.mp3",
+      "clip": "amos_205",
+      "text": "Not over that burnt stub. It wants trimming out first. The scissors, then the wick.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_206.mp3",
+      "clip": "amos_206",
+      "text": "I feed the new wick up through the burner and square it off. Cat-warm, and dry.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_207.mp3",
+      "clip": "amos_207",
+      "text": "The font takes the whole can and asks for nothing more.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_208.mp3",
+      "clip": "amos_208",
+      "text": "Empty. The oil's down in the butt, behind Haskell's padlock.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_209.mp3",
+      "clip": "amos_209",
+      "text": "Wet matches. They'd smear on the box and I'd be striking till Easter.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_210.mp3",
+      "clip": "amos_210",
+      "text": "Light a burnt stub? It'd smoke the lens black and go out.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_211.mp3",
+      "clip": "amos_211",
+      "text": "A match to a bare burner lights nothing. It wants a wick.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_212.mp3",
+      "clip": "amos_212",
+      "text": "A dry wick in a dry font burns half a minute and chars. Oil first.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_213.mp3",
+      "clip": "amos_213",
+      "text": "The flame's doing the work now. I leave it be.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_214.mp3",
+      "clip": "amos_214",
+      "text": "Cold brass. It's been cold for an hour, which is an hour too long.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_215.mp3",
+      "clip": "amos_215",
+      "text": "'Come on, old girl.' Nineteen years I've said it. She's never once answered.",
+      "tag": "[coaxing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_216.mp3",
+      "clip": "amos_216",
+      "text": "Burn herring in the Board's lamp and the whole coast would smell it.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_217.mp3",
+      "clip": "amos_217",
+      "text": "My shelf up here: the log, open at tonight's page, and a rag for the glass.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_218.mp3",
+      "clip": "amos_218",
+      "text": "The shelf's bolted to the wall. The things on it aren't.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_219.mp3",
+      "clip": "amos_219",
+      "text": "The station log. Last entry in my own hand: 'Lamp trimmed, filled, lit, 4:40 pm. Wind NE, rising.' Every night the same four duties, in the Board's order: trim the old wick, fit a new, fill the font, light.",
+      "tag": "[reading, dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_220.mp3",
+      "clip": "amos_220",
+      "text": "Nineteen years of the same four words a night. One night in '82 I wrote 'whale', and the Board wrote back to ask what sort.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_221.mp3",
+      "clip": "amos_221",
+      "text": "Not the log. The Board would want to know who burned it, and I'd have to write it in.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_222.mp3",
+      "clip": "amos_222",
+      "text": "Cut a page from the log? The Board numbers them. They'd notice before they noticed the ship.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_223.mp3",
+      "clip": "amos_223",
+      "text": "The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them down. Tonight that was my supper table.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_224.mp3",
+      "clip": "amos_224",
+      "text": "Nothing on it but Haskell's good intentions.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_225.mp3",
+      "clip": "amos_225",
+      "text": "The beam's on the water, sweeping. Out past the ledge she's going about, hard to port.",
+      "tag": "[relieved, quiet]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_226.mp3",
+      "clip": "amos_226",
+      "text": "She's inside the white water, rolling her rail under. One more sea and she's on it.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_227.mp3",
+      "clip": "amos_227",
+      "text": "From up here I can see her whole: both masts, her sails, her lantern swinging. She's on the ledge's doorstep.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_228.mp3",
+      "clip": "amos_228",
+      "text": "Her hull's plain from up here, rolling hard. She's holding course for a light that isn't lit.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_229.mp3",
+      "clip": "amos_229",
+      "text": "Her lantern's lower on the glass than it was. Nearer.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_230.mp3",
+      "clip": "amos_230",
+      "text": "Out past the ledge, a schooner's lantern. From up here I can see what she can't: the white water on the ledge, right across her course.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_231.mp3",
+      "clip": "amos_231",
+      "text": "The glass is shaking in its frame. I'd rather it went on shaking than came in.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_232.mp3",
+      "clip": "amos_232",
+      "text": "A match at the glass? She'd see a spark, if she were in the room.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_233.mp3",
+      "clip": "amos_233",
+      "text": "The gallery door, and the iron walkway round the lantern outside it. In fair weather I stand out there to clean the glass. Tonight the wind's leaning on the door from outside.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_234.mp3",
+      "clip": "amos_234",
+      "text": "The gallery. The wind takes the breath out of my mouth before I can use it. And there's the ledge, white from end to end.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_235.mp3",
+      "clip": "amos_235",
+      "text": "I put my shoulder to it and it gives a foot against the wind. Going out there means meaning it.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_236.mp3",
+      "clip": "amos_236",
+      "text": "I could shout from the gallery. She'd hear the sea. The light's the only voice she'll hear.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_237.mp3",
+      "clip": "amos_237",
+      "text": "The gallery door has no lock. The wind's lock enough tonight.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_238.mp3",
+      "clip": "amos_238",
+      "text": "The hatch, and the stair going down to the stove's warm. The light comes up it orange.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_239.mp3",
+      "clip": "amos_239",
+      "text": "The rail's warm from the stove below. Everything up here is cold but that.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_240.mp3",
+      "clip": "amos_240",
+      "text": "The stove's at the foot of the stair. That's where these want to go.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_241.mp3",
+      "clip": "amos_241",
+      "text": "The white water's round her now, from halfway up. I can hear her bell over the gale.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_242.mp3",
+      "clip": "amos_242",
+      "text": "Her sails, from halfway up. Fore and main, both drawing, and the ledge right under her bow.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_243.mp3",
+      "clip": "amos_243",
+      "text": "Her hull now, black on the white water. She's rolling, and holding course for a dark tower.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_244.mp3",
+      "clip": "amos_244",
+      "text": "Her lantern's nearer than it was at the foot of the stair.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_245.mp3",
+      "clip": "amos_245",
+      "text": "The watch window. A schooner's lantern out past the ledge, and every wave between us white.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_246.mp3",
+      "clip": "amos_246",
+      "text": "It doesn't open. It was built for watching, and tonight that's all it's good for.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_247.mp3",
+      "clip": "amos_247",
+      "text": "The watch desk. When fog comes in I stand here and wind the horn and write the hours. Tonight there's no fog, only weather, and the horn's no use to a ship that can't see a light.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_248.mp3",
+      "clip": "amos_248",
+      "text": "The fog book. 'June 3rd, fog, eleven hours. Wound the horn two hundred and twelve times.' My shoulder remembers June.",
+      "tag": "[reading, dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_249.mp3",
+      "clip": "amos_249",
+      "text": "It's screwed to the floor. Haskell's idea: a keeper might move it somewhere useful.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_250.mp3",
+      "clip": "amos_250",
+      "text": "The glass. Twenty-eight and a half and still falling. It fell all afternoon, and I lit the lamp early for it. Then it burned out early too.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_251.mp3",
+      "clip": "amos_251",
+      "text": "I tap the glass. The needle drops another hair, as if I'd asked it to. Thank you, glass.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_252.mp3",
+      "clip": "amos_252",
+      "text": "Spare chimneys for the lamp, packed in straw. The Board sends a dozen a year and the gale breaks eleven. And a moth batting at them, brother to the one in the oil can, after a light that isn't lit.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_253.mp3",
+      "clip": "amos_253",
+      "text": "The lamp's chimney is whole. These stay in their straw.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_254.mp3",
+      "clip": "amos_254",
+      "text": "A crate of glass on an iron floor. I'll leave it where it's never broken anything.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_255.mp3",
+      "clip": "amos_255",
+      "text": "The lamp's oil can, where I set it down at noon on my way down to the butt. Empty, and the oil is behind Haskell's padlock.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_256.mp3",
+      "clip": "amos_256",
+      "text": "The oil can. It rattles: one dead moth, no oil.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_257.mp3",
+      "clip": "amos_257",
+      "text": "On up to the lamp room. Forty-three more steps. The last ten are the steep ones.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_258.mp3",
+      "clip": "amos_258",
+      "text": "The lamp room. Black as a boot, and the gale shaking the glass in its frames.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_259.mp3",
+      "clip": "amos_259",
+      "text": "The rail's cold this high. Colder at the top.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_260.mp3",
+      "clip": "amos_260",
+      "text": "The stairwell, and the stove's light coming up it orange. Down there's the oil, the cat and my supper.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_261.mp3",
+      "clip": "amos_261",
+      "text": "Warm air coming up. The only warm air above the kitchen.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_262.mp3",
+      "clip": "amos_262",
+      "text": "The door back in. The wind's trying to shut it on me, which is the first sensible idea it's had all night.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_263.mp3",
+      "clip": "amos_263",
+      "text": "The wind holds it against the stop. It'll let me in. Getting out was the hard part.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_264.mp3",
+      "clip": "amos_264",
+      "text": "The lens through the glass, dark. Twenty miles of light in there, and not a candle's worth lit.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_265.mp3",
+      "clip": "amos_265",
+      "text": "Wet glass, cold as the sea. I cleaned it at noon. The rain's cleaning it now.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_266.mp3",
+      "clip": "amos_266",
+      "text": "Halfmoon Ledge. A quarter mile of rock that only shows itself as white water, and only in daylight, or in a light. She's steering straight for the middle of it.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_267.mp3",
+      "clip": "amos_267",
+      "text": "I could shout at it. It's heard worse from better keepers.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_268.mp3",
+      "clip": "amos_268",
+      "text": "She's in the broken water, and her bell's ringing like a church. One more sea.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_269.mp3",
+      "clip": "amos_269",
+      "text": "Her sails, plain as washing on a line. She's that near.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_270.mp3",
+      "clip": "amos_270",
+      "text": "Her hull, rising and falling, and never a yard off her course.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_271.mp3",
+      "clip": "amos_271",
+      "text": "Her lantern's nearer. Out here I can almost hear her.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_272.mp3",
+      "clip": "amos_272",
+      "text": "A schooner's lantern, out past the ledge, coming on. From out here I see what she can't: the white water right across her course.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_273.mp3",
+      "clip": "amos_273",
+      "text": "I shout anyway. The wind takes it back down my throat.",
+      "tag": "[strained]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_274.mp3",
+      "clip": "amos_274",
+      "text": "The gallery rail. Waist-high, iron, wet, and on the far side of it a hundred feet of air and then the ledge.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_275.mp3",
+      "clip": "amos_275",
+      "text": "I get both hands on the rail and the wind leans on me like a drunk. Waist-high, wet iron, and nothing past it but the ledge. Waving won't turn her. The light will.",
+      "tag": "[alarmed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_276.mp3",
+      "clip": "amos_276",
+      "text": "I lean out over the rail to wave her off. The wind takes my cap, then my footing.",
+      "tag": "[alarmed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_277.mp3",
+      "clip": "amos_277",
+      "text": "The storm's coming over in rolls, like a quilt being shaken out. My mother had one that color. She kept it for funerals.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_278.mp3",
+      "clip": "amos_278",
+      "text": "Even the gulls have given up flying. They're just hanging there, being blown.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_279.mp3",
+      "clip": "amos_279",
+      "text": "Go home, the pair of you. Neither of you is any more use out here than I am.",
+      "tag": "[fond, dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_280.mp3",
+      "clip": "amos_280",
+      "text": "The schooner's lantern is nearer. She hasn't turned.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_281.mp3",
+      "clip": "amos_281",
+      "text": "Closer. I can see her hull now, and her lantern swinging as she rolls.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_282.mp3",
+      "clip": "amos_282",
+      "text": "Close enough to hail is close enough to hit. And the lamp up top still has no wick. Move, Amos.",
+      "tag": "[urgent]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_283.mp3",
+      "clip": "amos_283",
+      "text": "I can see her sails now. The lamp's font is still dry, and she's still coming.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_284.mp3",
+      "clip": "amos_284",
+      "text": "Near enough to hit the ledge before I've a dry match to strike.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_285.mp3",
+      "clip": "amos_285",
+      "text": "She's right on the ledge's edge. Up to the lamp, Amos, and strike.",
+      "tag": "[urgent]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_286.mp3",
+      "clip": "amos_286",
+      "text": "That's her bell. She's in the broken water now, one more sea from the ledge.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_287.mp3",
+      "clip": "amos_287",
+      "text": "Up the stairs, and see how bad it is. My matches are soaked through, for a start.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_288.mp3",
+      "clip": "amos_288",
+      "text": "She'd been in the white water when the light found her. I'd heard her bell as she went about.",
+      "tag": "[quiet, warm]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_289.mp3",
+      "clip": "amos_289",
+      "text": "She'd come near enough that I'd heard her bell as she went about.",
+      "tag": "[quiet, warm]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_290.mp3",
+      "clip": "amos_290",
+      "text": "Her crew never knew how near they'd come.",
+      "tag": "[quiet, warm]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_291.mp3",
+      "clip": "amos_291",
+      "text": "Commodore had been back on the wick box since midnight.",
+      "tag": "[quiet, warm]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_292.mp3",
+      "clip": "amos_292",
+      "text": "I wrote my brother the next night, about the Mary Pell's cat and a schooner that turned. That one, I left nothing out.",
+      "tag": "[quiet, warm]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_293.mp3",
+      "clip": "amos_293",
+      "text": "Granite and damp. The Board's finest.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_294.mp3",
+      "clip": "amos_294",
+      "text": "Nothing there I haven't looked at a thousand times.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_295.mp3",
+      "clip": "amos_295",
+      "text": "That can stay where it is.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_296.mp3",
+      "clip": "amos_296",
+      "text": "Not tonight. I've a lamp to light.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_297.mp3",
+      "clip": "amos_297",
+      "text": "I've talked to worse on this rock, but not tonight.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_298.mp3",
+      "clip": "amos_298",
+      "text": "That stays where it is. I'm the one who has to move tonight.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_299.mp3",
+      "clip": "amos_299",
+      "text": "Those two have nothing to say to each other.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_300.mp3",
+      "clip": "amos_300",
+      "text": "Granite. The Board's finest.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_301.mp3",
+      "clip": "amos_301",
+      "text": "Nothing there but wall.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_302.mp3",
+      "clip": "amos_302",
+      "text": "Amos Pell, keeper. Sixty-three, and every year of it in my knees. My brother sailed the Mary Pell; when she was sold, her cat came ashore with me.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_002.mp3",
+      "clip": "amos_002",
+      "text": "Go up the spiral stair and look at the lamp."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_004.mp3",
+      "clip": "amos_004",
+      "text": "Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_006.mp3",
+      "clip": "amos_006",
+      "text": "He turns his nose up at cold herring. Warm the kipper on the stove first, then put it in his dish."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_008.mp3",
+      "clip": "amos_008",
+      "text": "He's off the box. Take a wick."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_010.mp3",
+      "clip": "amos_010",
+      "text": "Haskell's notice, under the shelf downstairs, says where he keeps the oil key."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_012.mp3",
+      "clip": "amos_012",
+      "text": "The tall green book at the end of the shelf downstairs is the Instructions. One fold is pasted shut: the wick scissors will open page fourteen."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_014.mp3",
+      "clip": "amos_014",
+      "text": "The green book's fold wants a blade. My wick scissors are on the table downstairs, by the reading lamp."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_016.mp3",
+      "clip": "amos_016",
+      "text": "Use the brass key on the padlock on the oil butt's tap."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_018.mp3",
+      "clip": "amos_018",
+      "text": "The empty oil can is in the watch room, halfway up the stair, on the boards by the chimney crate."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_020.mp3",
+      "clip": "amos_020",
+      "text": "Fill the empty can at the oil butt's tap, downstairs."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_022.mp3",
+      "clip": "amos_022",
+      "text": "The matches on the stove are dry. Take them."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_024.mp3",
+      "clip": "amos_024",
+      "text": "Set the wet matches on the hot stove to dry."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_026.mp3",
+      "clip": "amos_026",
+      "text": "The lamp wants trimming first, and my wick scissors are on the table, by the reading lamp."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_028.mp3",
+      "clip": "amos_028",
+      "text": "Up the stairs with the wick, the full can and the dry matches."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_030.mp3",
+      "clip": "amos_030",
+      "text": "Up the stair to the lamp room, and look at the lamp."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_031.mp3",
+      "clip": "amos_031",
+      "text": "Up the stair with the wick, the full can and the dry matches."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_032.mp3",
+      "clip": "amos_032",
+      "text": "Look at the lamp in the lens: it says what it needs."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_034.mp3",
+      "clip": "amos_034",
+      "text": "The log on the shelf gives the order: trim, wick, fill, light."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_036.mp3",
+      "clip": "amos_036",
+      "text": "My wick scissors are on the table in the keeper's room. Bring them up and trim the burnt stub out."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_038.mp3",
+      "clip": "amos_038",
+      "text": "Use the wick scissors on the lamp to trim the stub."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_040.mp3",
+      "clip": "amos_040",
+      "text": "Put the new wick in the lamp."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_042.mp3",
+      "clip": "amos_042",
+      "text": "Pour the full can into the lamp."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_044.mp3",
+      "clip": "amos_044",
+      "text": "Strike a dry match at the lamp."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_046.mp3",
+      "clip": "amos_046",
+      "text": "Back inside. Waving won't turn her; only the lamp will."
     }
   ]
 }
