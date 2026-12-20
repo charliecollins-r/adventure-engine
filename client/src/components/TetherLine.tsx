@@ -29,7 +29,20 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   const x1 = tether.from[0] * scaleX, y1 = tether.from[1] * scaleY;
   const x2 = frameLeft + (mirrored ? 1 - fx : fx) * frameW, y2 = frameTop + fy * frameH;
   const sag = (tether.sag ?? 30) * scaleY;
-  const d = (y: number) => `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.max(y1, y) + sag} ${x2} ${y}`;
+  // `via` (fixed points, laid straight between) and `rest` (down to his feet line under the clip, then up to him):
+  // the first stretch keeps the sag, the rest run straight. getCharacterPlacement has already dropped points whose
+  // `when` fails, so only plain points reach here.
+  const via = (tether.via ?? []).flatMap((p) => (Array.isArray(p) ? [[p[0] * scaleX, p[1] * scaleY] as [number, number]] : []));
+  const feetY = frameTop + frameH;
+  const d = (y: number) => {
+    const pts: [number, number][] = [...via];
+    if (tether.rest) pts.push([x2, Math.max(feetY, y)]);
+    if (!pts.length) return `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${Math.max(y1, y) + sag} ${x2} ${y}`;
+    const [ax, ay] = pts[0];
+    let path = `M ${x1} ${y1} Q ${(x1 + ax) / 2} ${Math.max(y1, ay) + sag} ${ax} ${ay}`;
+    for (const [px, py] of pts.slice(1)) path += ` L ${px} ${py}`;
+    return `${path} L ${x2} ${y}`;
+  };
   const [r, g, b] = tether.color ?? [225, 205, 150];
   const k = 0.4 + 0.6 * depth;   // follows his size most of the way, never down to a hairline
   const w = (tether.width ?? 2) * scaleX * k;

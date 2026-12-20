@@ -583,6 +583,13 @@ export class AdventureEngine {
     const base = view.character;
     if (!base) return null;
     const placed = { ...base, ...this._characterOverride };
+    // tether.via: a point with `when` is used only while its conditions hold (presentation only)
+    if (placed.tether?.via?.some((p) => !Array.isArray(p))) {
+      const via = placed.tether.via
+        .filter((p) => Array.isArray(p) || this.evaluateConditions(p.when))
+        .map((p) => (Array.isArray(p) ? p : p.at));
+      placed.tether = { ...placed.tether, via };
+    }
     if (this._characterPos) {
       placed.x = this._characterPos.x;
       placed.y = this._characterPos.y;

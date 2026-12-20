@@ -1234,8 +1234,16 @@ export interface Tether {
   /** Drawn only on frames of a set that gives the `anchor` point, hidden otherwise: a hand line from a tree to her fists
    *  while she lowers herself down a bank on it (the sets she walks in have no such point). Default false. */
   only_with_anchor?: boolean;
-  /** How loosely it curves, in 960x720 pixels (the middle hangs this far below the lower end). Default 30. */
+  /** How loosely it curves, in 960x720 pixels (the middle hangs this far below the lower end). Default 30. With `via`
+   *  or `rest` it is the first stretch's sag (from `from` to the next point); the stretches after it run straight. */
   sag?: number;
+  /** Fixed points the line passes through after `from`, in order (960x720): laid along a floor round a crate, up a
+   *  ladder. A point `{at, when}` is used only while its conditions hold (the hose up the ladder while she is on the
+   *  ledge). Presentation only. */
+  via?: Array<[number, number] | { at: [number, number]; when?: Condition[] }>;
+  /** true: the line's last stretch lies on the ground: it comes down to his feet line, under where it clips on, and
+   *  rises to him from there (a diver's hose dragged along the floor), instead of hanging in a curve to him. */
+  rest?: boolean;
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
   color?: [number, number, number];
   /** Line width in 960x720 pixels. Default 2. */
