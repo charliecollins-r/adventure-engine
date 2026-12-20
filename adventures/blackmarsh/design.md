@@ -167,8 +167,9 @@ https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN, under "Pictures still needed"
 - **P5. The yard gate:** Dunleavy facing Gus and watching before the bribe, back turned and smoking after.
 - **P6. The drone in flight:** tilted in, hovering, climbing away, with and without the sock (rebuilds `drone_flyin`).
 
-Every room has a bed of room sound. Two are built on real CC0 recordings: OwlStorm's cough down the tier at night and
-FartMuffin's chain-link rattle in the yard. The rest, and every effect, is synthesized by `scripts/make_audio.py` with
+Every room has a bed of room sound. Two are built on ElevenLabs sound-effect takes (Dec 20 2026, replacing two CC0
+freesound clips): a man's cough down the tier at night and a chain-link fence rattling in the yard
+(`scripts/recorded_sources.json`, raw takes in `audio/source/sfx/`). The rest, and every effect, is synthesized by `scripts/make_audio.py` with
 `tools/sfx.py`, among them the six o'clock count siren far across the water as the
 game ends (`siren_distant`), a hand on the yard's chain-link (`fence_rattle`) and a tray on a steel table (`tray_clank`). The music is seven cues and the win jingle (every room has its own; the marsh, a dawn cue played once) written as song files in `audio/songs/` and played by AdLib-style FM voices
 (`tools/chiptune.py`).

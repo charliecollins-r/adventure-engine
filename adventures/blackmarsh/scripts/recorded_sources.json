@@ -1,0 +1,9 @@
+{
+  "about": "Blackmarsh's recorded raw material (owner, Dec 20 2026: every third-party recording replaced with ElevenLabs). One ElevenLabs sound generation per sound, fetched by hand with tools/advkit/soundgen.py (python3 ../../tools/advkit/soundgen.py --spec scripts/recorded_sources.json --raw audio/source/sfx from this folder) to audio/source/sfx/<name>.mp3, credits in audio/source/sfx/credits.log; make_audio.py reads the takes into the beds and effects.",
+  "sounds": [
+    {"name": "cough", "seconds": 1.5,
+     "prompt": "A tired grown man coughing twice, a dry rough smoker's cough, in a concrete room, no music"},
+    {"name": "fence_rattle", "seconds": 3.5,
+     "prompt": "A chain-link fence shaken and rattling in a gust of wind, metal links jangling against the posts, outdoors, no music"}
+  ]
+}

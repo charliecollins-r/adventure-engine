@@ -136,7 +136,7 @@ WAKE_HOLD = 2.8
 adventure = {
     "schema_version": "1.0",
     "metadata": {
-        "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesized stand-ins.",
+        "credits": "Sound: the night coughs and the yard's chain-link fence are ElevenLabs Sound Effects, made for this game. Music and the other effects are synthesized stand-ins.",
         "id": "blackmarsh", "title": "Blackmarsh Supermax", "generated_by": "scripts/build_adventure.py",
         "description": "You're in the Hole at Blackmarsh Supermax. The man next door talks through the toilet, one guard owes money, and something is waiting out in the pines. Drawn like a 1990 VGA adventure.",
         "tagline": "Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.",

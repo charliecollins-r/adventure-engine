@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "metadata": {
-    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesized stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate, Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, and the narrator (the opening, the death cards and the win's last word) by David (Eleven v4, ElevenLabs paid plan).",
+    "credits": "Sound: the night coughs and the yard's chain-link fence are ElevenLabs Sound Effects, made for this game. Music and the other effects are synthesized stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate, Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, and the narrator (the opening, the death cards and the win's last word) by David (Eleven v4, ElevenLabs paid plan).",
     "id": "blackmarsh",
     "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_adventure.py",

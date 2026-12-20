@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Blackmarsh's sound: room beds, effects and music, built from code plus a few CC0 recordings in audio/source/.
+"""Blackmarsh's sound: room beds, effects and music, built from code plus two ElevenLabs takes in audio/source/sfx/
+(a cough, a chain-link fence: scripts/recorded_sources.json, fetched with tools/advkit/soundgen.py).
 
 Run from the adventure folder: python3 scripts/make_audio.py   (Python 3 with NumPy, and ffmpeg)
 
@@ -27,8 +28,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'to
 import sfx, chiptune, json
 import numpy as np
 
-COUGH = 'audio/source/cough_owlstorm_151217.wav'                                   # OwlStorm, CC0
-FENCE = 'audio/source/fence_rattle_fartmuffin_571421.mp3'                           # FartMuffin, CC0
+COUGH = 'audio/source/sfx/cough.mp3'          # ElevenLabs sound generation (recorded_sources.json); three coughs
+FENCE = 'audio/source/sfx/fence_rattle.mp3'   # ElevenLabs sound generation; the gust's peak 0.7-1.2 s in
 L = 45                                                                              # bed loop length, seconds
 
 def beds():
@@ -50,10 +51,10 @@ def beds():
     sfx.save(sfx.bed(L, [sfx.hum(L, 120), *[sfx.at(sfx.drip(rng.uniform(0.92, 1.12)), t, L, gain=rng.uniform(0.15, 0.3)) for t in scattered(8, 2.2, 3, 12)],
                          sfx.at(sfx.slam(), 14, L, gain=0.45, far=True), sfx.at(sfx.slam(), 36.5, L, gain=0.3, far=True)]),
              'audio/ambient_cell.mp3', lufs=-30, loop=True)
-    # the yard: wind, and the chain-link rattling in a gust (the first part of FartMuffin's recording), twice per loop
-    rattle = sfx.load(FENCE, 0.1, 3.2)
-    sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 11.5, L, gain=0.9), sfx.at(sfx.load(FENCE, 0.1, 3.2, pitch=0.92), 26.8, L, gain=0.6),
-                         sfx.at(sfx.load(FENCE, 0.1, 1.6, pitch=1.06), 35.3, L, gain=0.35)]),   # off the loop's seam, three gusts unevenly spaced
+    # the yard: wind, and the chain-link rattling in a gust (the fence take from its swell), three times per loop
+    rattle = sfx.load(FENCE, 0.4, 3.4)
+    sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 11.5, L, gain=0.9), sfx.at(sfx.load(FENCE, 0.4, 3.4, pitch=0.92), 26.8, L, gain=0.6),
+                         sfx.at(sfx.load(FENCE, 0.5, 2.0, pitch=1.06), 35.3, L, gain=0.35)]),   # off the loop's seam, three gusts unevenly spaced
              'audio/ambient_yard.mp3', lufs=-30, loop=True)
     # the showers: the extractor fan, a shower dripping, water somewhere in the pipes
     sfx.save(sfx.bed(L, [sfx.fan(L), sfx.running_water(L) * 0.4, *[sfx.at(sfx.drip(rng.uniform(1.05, 1.35)), t, L, gain=rng.uniform(0.22, 0.4)) for t in scattered(14, 1.2, 1.5, 5.5)]]),
@@ -107,7 +108,7 @@ EFFECTS = {   # file: (recipe, loudness)
     'lighter':      (lambda: lighter(), -20),         # Dunleavy lights his cigarette at the yard gate
     'paper_tear':   (lambda: paper_tear(), -20),      # Ruiz tears the marker out of his notebook
     'tray_clank':   (lambda: sfx.clank(0.72, 0.5), -19),   # a tray set down hard on a steel table (the chow hall)
-    'fence_rattle': (lambda: sfx.load(FENCE, 0.1, 1.5), -19),   # a hand on the yard's chain-link (Preacher's fence)
+    'fence_rattle': (lambda: sfx.load(FENCE, 0.55, 2.05), -19),   # a hand on the yard's chain-link (Preacher's fence)
     'siren_distant': (lambda: siren_distant(), -22),  # the six o'clock count siren, far across the marsh (the ending)
     # sounds for lines that say a thing answers (tools/lint/reactions.mjs: the words never narrate a silent picture)
     'door_bang':    (lambda: sfx.knock(3, gap=0.24, pitch=0.5), -18),      # a fist on the steel cell door
@@ -218,7 +219,7 @@ def intro():
     s0 = int(5.0 * sfx.SR); air[s0:s0 + len(h)] += h[:len(air) - s0]
     sfx.save(sfx.band(eng, 30, 1500) + air, 'audio/intro_bus.mp3', lufs=-21)
     # the gate: a chain-link gate rolled shut and a steel slam, far across the water
-    gate = np.concatenate([sfx.load(FENCE, 0.1, 1.2, pitch=0.8) * 0.6, np.zeros(int(0.05 * sfx.SR))])
+    gate = np.concatenate([sfx.load(FENCE, 0.6, 1.7, pitch=0.8) * 0.6, np.zeros(int(0.05 * sfx.SR))])
     slam = sfx.slam()
     out = np.zeros(len(gate) + len(slam)); out[:len(gate)] += gate; out[int(0.9 * sfx.SR):int(0.9 * sfx.SR) + len(slam)] += slam
     sfx.save(sfx.distant(out), 'audio/intro_gate.mp3', lufs=-24)
