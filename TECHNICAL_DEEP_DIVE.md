@@ -854,6 +854,7 @@ Audio elements are created and managed in `useEffect` hooks. The ambient audio e
 - **Mute toggle**: a Mute/Unmute button appears when any `ambient_audio` is defined
 - **Cleanup**: on unmount, all audio elements are paused and their `src` is cleared
 - **Autoplay**: `.play().catch(() => {})` silently handles browsers that block autoplay
+- **Pickup chime**: `item_pickup` plays (and the item strip opens) when the item count rises, except on the render where `engine.isGameBegun()` first turns true: what the first phase's `on_enter` hands over as an opening ends is starting kit, not a pickup (test: `AdventureEngine.startkit.test.ts`)
 - **Asset resolution**: all audio paths route through `resolveAsset()` for CDN portability
 
 ### Asset Serving

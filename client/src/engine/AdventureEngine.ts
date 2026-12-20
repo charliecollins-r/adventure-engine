@@ -389,6 +389,10 @@ export class AdventureEngine {
   private gameBegun = false;
   /** Run the first phase's on_enter (its opening message and sound), once. The constructor does this unless the
    *  adventure has a prologue; then the UI calls it when the prologue ends or is skipped. */
+  /** Whether the game proper has begun (beginGame, or a password's start): the player counts what the first phase's
+   *  on_enter gave as starting kit, not a pickup. */
+  isGameBegun(): boolean { return this.gameBegun; }
+
   beginGame(): void {
     if (this.gameBegun) return;
     this.gameBegun = true;

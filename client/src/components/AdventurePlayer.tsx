@@ -1469,9 +1469,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   });
 
   const prevItemCount = useRef(-1);
+  const prevBegun = useRef(false);
   useEffect(() => {
     const count = engine.getInventory().length;
-    if (prevItemCount.current >= 0 && count > prevItemCount.current) {
+    // what the game starts with (the first phase's on_enter as the opening hands over) is kit, not a pickup: no chime,
+    // no strip, no tutorial step (Follow the Water's lighter chimed over the first frame, round 11)
+    const begun = engine.isGameBegun();
+    const starting = begun && !prevBegun.current;
+    prevBegun.current = begun;
+    if (!starting && prevItemCount.current >= 0 && count > prevItemCount.current) {
       tutorialEvent('item_taken');
       setInventoryOpen(true);
       const pickupSound = adventure.setting.sounds?.item_pickup;
