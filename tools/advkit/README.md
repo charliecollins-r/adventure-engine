@@ -514,7 +514,9 @@ that must last as long as a line (a pose held while she speaks), `voice.seconds(
 and `voice.say_seconds(text, voices)` falls back to the engine's reading time for unrecorded lines.
 
 **4. Check.** `python3 tools/advkit/voice.py --report adventure.json` (or `voice.report(adventure, voices)`) prints how
-many lines are voiced, which were reworded since recording, which could be attached and which clips nothing uses;
+many lines are voiced, which were reworded since recording, which could be attached and which clips nothing uses
+(on a `voice_parts` end card whose reason has no take, a part's take recorded as the reason and then that part is that
+part's voice and voices the reason: one recording per name, Blackmarsh's win card);
 put it in the adventure's `make.py check`. `--payoff` (or `voice.payoff(adventure)`) lists the unvoiced lines said as
 the player scores, dies, wins or opens a phase: the batch to record first. `talk()` refuses a conditional line whose
 condition a deed at or after it changes (the deed runs as the talk starts and would turn the line to its other branch). **Freeze the words before recording:** record after the script audit and the
