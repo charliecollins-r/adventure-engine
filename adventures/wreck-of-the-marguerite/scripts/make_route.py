@@ -59,7 +59,7 @@ ROUTE = [
     N("Dusk: out of the ship, to the stern and the Corbetts' charge"),
     MV('boiler_to_engine'), MV('engine_to_hold'), MV('hold_ladder'), MV('galley_to_dining'), MV('dining_to_staircase'),
     OFF, H('hall_porthole'), ON, MV('promenade_to_funnel'), MV('funnel_to_stern'),
-    U('stern_hull', 'hammer'), {'do': 'closewidget', 'within': 9000}, U('stern_hull', 'morse_card'),
+    U('stern_hull', 'morse_card'), {'do': 'rhythm', 'within': 9000},
     N("Up the shot line, into the gold"),
     MV('stern_to_funnel'), MV('funnel_to_promenade'), MV('promenade_to_bow'), MV('bow_to_descent'), MV('shot_line'),
     {'do': 'wait', 'ms': 60000},

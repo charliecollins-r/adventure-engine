@@ -310,7 +310,9 @@ TOUR = [
          expect={'pose': 'stern_hull_hammer', 'heroes': 1}),
     dict(name='stern-morse-widget', at=('after', 'funnel_to_stern', 'move'),
          steps=[I('stern_hull', 'use_item', 'hammer')], wait_for='widget', wait_for_ms=15000, wait=600),
-    dict(name='stern-charge-lifted', at=('after', 'stern_hull', 'use_item', 'morse_card'), wait=3000),
+    dict(name='stern-morse-card', at=('after', 'funnel_to_stern', 'move'),   # the card beside the beats
+         steps=[I('stern_hull', 'use_item', 'morse_card')], wait_for='widget', wait_for_ms=15000, wait=600),
+    dict(name='stern-charge-lifted', at=('before', 'Up the shot line'), go='stern', wait=3000),
     # inside: the stair hall and the ballroom
     dict(name='staircase-afloat', at=('after', 'porthole', 'hand'), wait=1500),
     dict(name='staircase-deck-plan', at=('after', 'porthole', 'hand'), steps=[I('deck_plan', 'look')],

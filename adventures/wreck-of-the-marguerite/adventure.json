@@ -13837,7 +13837,7 @@
             },
             {
               "type": "flag_is",
-              "flag": "morse_tried",
+              "flag": "morse_card_f3",
               "value": "true"
             },
             {
@@ -13975,6 +13975,36 @@
                 }
               ],
               "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "morse_card",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "has_item",
+              "item": "hammer"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "morse_tried",
+              "value": "true"
+            },
+            {
+              "type": "open_widget",
+              "widget": "morse_card"
             }
           ]
         },
@@ -24014,6 +24044,15 @@
             "item": "morse_card"
           }
         ],
+        "reference": {
+          "image": "closeups/morse_ref.png",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "morse_card"
+            }
+          ]
+        },
         "long_sound": "audio/tap_long.mp3",
         "short_sound": "audio/tap_short.mp3",
         "lines": {
@@ -24137,6 +24176,211 @@
           "type": "message",
           "text": "Garbled. Sully doesn't even look up. Again, slower: the card's in my bag.",
           "voice": "audio/voice/ida_9db62b41.mp3"
+        }
+      ]
+    },
+    {
+      "id": "morse_card",
+      "widget_type": "rhythm",
+      "presentation": "overlay",
+      "config": {
+        "title": "S-T-O-P, with the card",
+        "phrases": [
+          "SSS",
+          "L",
+          "LLL",
+          "SLLS"
+        ],
+        "prompt": "The card up to my glass, and Teo counting on the line. Hold for a dash, tap for a dot (mouse or Space).",
+        "beat_ms": 930,
+        "long_ms": 380,
+        "max_errors": 4,
+        "hint_when": [
+          {
+            "type": "has_item",
+            "item": "morse_card"
+          }
+        ],
+        "reference": {
+          "image": "closeups/morse_ref.png",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "morse_card"
+            }
+          ]
+        },
+        "long_sound": "audio/tap_long.mp3",
+        "short_sound": "audio/tap_short.mp3",
+        "lines": {
+          "start": "Tap",
+          "call": "Teo counts it...",
+          "your_turn": "Your hammer.",
+          "good": "Clear as a bell.",
+          "wanted_long": "That wanted a dash.",
+          "wanted_short": "That wanted a dot.",
+          "off_beat": "Off the beat. Steady.",
+          "solved": "S-T-O-P.",
+          "failed": "Garbled. Sully keeps working."
+        }
+      },
+      "on_solve": [
+        {
+          "type": "set_flag",
+          "flag": "charge_lifted",
+          "value": "true"
+        },
+        {
+          "type": "add_score",
+          "id": "stop",
+          "points": 5
+        },
+        {
+          "type": "hide_object",
+          "object": "charge"
+        },
+        {
+          "type": "hide_object",
+          "object": "sully_charge"
+        },
+        {
+          "type": "show_object",
+          "object": "sully_point"
+        },
+        {
+          "type": "sequence",
+          "beats": [
+            {
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.",
+                  "voice": "audio/voice/ida_2bf7ffe0.mp3"
+                }
+              ]
+            },
+            {
+              "wait": 0.8,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/tap_who.mp3"
+                },
+                {
+                  "type": "message",
+                  "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
+                  "voice": "audio/voice/ida_bacad57d.mp3"
+                }
+              ]
+            },
+            {
+              "wait": 0.8,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "play_sound",
+                  "sound": "audio/tap_name.mp3"
+                },
+                {
+                  "type": "message",
+                  "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                  "voice": "audio/voice/ida_73dded5e.mp3"
+                }
+              ]
+            },
+            {
+              "wait": 2.0,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                  "voice": "audio/voice/ida_36a1737b.mp3"
+                }
+              ]
+            },
+            {
+              "wait": 1.0,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
+                  "speaker": "teo",
+                  "style": "radio",
+                  "voice": "audio/voice/teo_3fc7aeb1.mp3"
+                }
+              ]
+            },
+            {
+              "wait": 0.6,
+              "after_voice": true,
+              "effects": [
+                {
+                  "type": "message",
+                  "text": "His name. Teo, I'm coming up. The shot line.",
+                  "voice": "audio/voice/ida_830cb4ae.mp3"
+                }
+              ]
+            }
+          ],
+          "in_view": true
+        }
+      ],
+      "on_fail": [
+        {
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "morse_card_f2",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "morse_card_f3",
+              "value": "true"
+            },
+            {
+              "type": "message",
+              "text": "Ida. Hold the card up again and I'll count every one with you.",
+              "speaker": "teo",
+              "style": "radio"
+            }
+          ],
+          "else": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "morse_card_f1",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "morse_card_f2",
+                  "value": "true"
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_flag",
+                  "flag": "morse_card_f1",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Garbled. Sully keeps working. Again, on Teo's count."
+            }
+          ]
         }
       ]
     }

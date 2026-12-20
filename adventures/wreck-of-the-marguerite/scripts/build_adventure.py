@@ -742,11 +742,15 @@ stern_objs = [
                         "room."), [PHASE('dusk'), NF('charge_lifted'), NHAS('morse_card')]),
         U('hammer', [SF('morse_tried'), WIDGET('morse')], [PHASE('dusk'), NF('charge_lifted')]),
         U('hammer', [*SFX('tap'), SAY("Two taps on her plates: all's well."), TEO("Heard you.")]),
-        # a second way for a player whose hands won't keep the beat: the card held up, Teo counting on the line
+        # The card held up (round 6: it used to tap all of S-T-O-P for her after one try, so the climax could be
+        # skipped with Escape): it opens the tapping puzzle slower, with the card beside the beats and Teo counting
+        # (the `morse_card` widget). Only after three tries at that does Teo count her through it, a net for hands
+        # that can't keep the beat, never a way round the puzzle.
         U('morse_card', [TEO("Slow, Ida. Card up to your glass, and I'll count you in. One letter at a time."),
                          SAY("Dot. Dot. Dot. Dash. Dash, dash, dash. Dot, dash, dash, dot. Slow as a funeral bell, "
                              "but every one of them true."), *MORSE_SEQ],
-          [PHASE('dusk'), NF('charge_lifted'), F('morse_tried'), HAS('hammer')]),
+          [PHASE('dusk'), NF('charge_lifted'), F('morse_card_f3'), HAS('hammer')]),
+        U('morse_card', [SF('morse_tried'), WIDGET('morse_card')], [PHASE('dusk'), NF('charge_lifted'), HAS('hammer')]),
         U('morse_card', SAY("I know the letters now. I need the hammer to say them."), [PHASE('dusk')]),
     ], walk_to=(480, 560, 'up'), look_range=False),
     obj('screws', 'Screws', 'The two bronze screws.', 515, 140, 305, 420, [
@@ -1856,6 +1860,7 @@ WIDGETS = [
                           "tap for a dot (mouse or Space).",
                 'beat_ms': 620, 'long_ms': 300, 'max_errors': 3, 'slow_after': 2, 'slow_factor': 1.5,
                 'hint_when': [HAS('morse_card')],
+                'reference': {'image': 'closeups/morse_ref.png', 'when': [HAS('morse_card')]},
                 **({'long_sound': 'audio/tap_long.mp3', 'short_sound': 'audio/tap_short.mp3'}
                    if have('audio/tap_long.mp3') else {}),
                 'lines': {'start': 'Tap', 'call': 'The card says...', 'your_turn': 'Your hammer.',
@@ -1864,6 +1869,26 @@ WIDGETS = [
                           'solved': 'S-T-O-P.', 'failed': 'Garbled. Sully keeps working.'}},
      'on_solve': MORSE_SEQ,
      'on_fail': [SAY("Garbled. Sully doesn't even look up. Again, slower: the card's in my bag.")]},
+    # the same message with the card held up to her glass: half as fast again, the card beside the beats, every next
+    # beat lit, and four slips a letter; three failed tries and Teo counts her through it (stern_hull)
+    {'id': 'morse_card', 'widget_type': 'rhythm', 'presentation': 'overlay',
+     'config': {'title': 'S-T-O-P, with the card', 'phrases': ['SSS', 'L', 'LLL', 'SLLS'],
+                'prompt': "The card up to my glass, and Teo counting on the line. Hold for a dash, tap for a dot "
+                          "(mouse or Space).",
+                'beat_ms': 930, 'long_ms': 380, 'max_errors': 4,
+                'hint_when': [HAS('morse_card')],
+                'reference': {'image': 'closeups/morse_ref.png', 'when': [HAS('morse_card')]},
+                **({'long_sound': 'audio/tap_long.mp3', 'short_sound': 'audio/tap_short.mp3'}
+                   if have('audio/tap_long.mp3') else {}),
+                'lines': {'start': 'Tap', 'call': 'Teo counts it...', 'your_turn': 'Your hammer.',
+                          'good': 'Clear as a bell.', 'wanted_long': 'That wanted a dash.',
+                          'wanted_short': 'That wanted a dot.', 'off_beat': 'Off the beat. Steady.',
+                          'solved': 'S-T-O-P.', 'failed': 'Garbled. Sully keeps working.'}},
+     'on_solve': MORSE_SEQ,
+     'on_fail': [IF([F('morse_card_f2')], [SF('morse_card_f3'),
+                                           TEO("Ida. Hold the card up again and I'll count every one with you.")],
+                    [IF([F('morse_card_f1')], [SF('morse_card_f2')], [SF('morse_card_f1')]),
+                     SAY("Garbled. Sully keeps working. Again, on Teo's count.")])]},
 ]
 
 # ── the patrol: Sully Corbett on the outside decks in the afternoon ─────────────────────────────────────────────

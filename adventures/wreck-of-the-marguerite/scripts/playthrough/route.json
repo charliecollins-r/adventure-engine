@@ -503,17 +503,11 @@
     "do": "interact",
     "obj": "stern_hull",
     "verb": "use_item",
-    "item": "hammer"
-  },
-  {
-    "do": "closewidget",
-    "within": 9000
-  },
-  {
-    "do": "interact",
-    "obj": "stern_hull",
-    "verb": "use_item",
     "item": "morse_card"
+  },
+  {
+    "do": "rhythm",
+    "within": 9000
   },
   {
     "do": "note",
