@@ -646,7 +646,7 @@ The main menu:
 1. Fetches `adventures/manifest.json` (a list of adventure folder IDs), then each adventure's metadata.
 2. **The splash**: the title in a King's Quest-style box over the gallery painting (`menu/splash.webp`, with `GalleryLife` over it), revealed in order (block dissolve, border, title, typed line, then "Click anywhere to begin"); a click finishes the reveal, the next goes on. The title theme plays from `menu/music/`, UI sounds from `uiSound.ts`.
 3. **Two doors**: **Play an adventure** (`data-door="community"`: the showcase's cover and `AdventureChip`s for the first adventures) and **Build your own** (`data-door="build"`), and Exit. Enter opens the adventures.
-4. **Play an adventure page** (`openSection('community')` in the code): a grid of `AdventureCard`s (`data-adventure-grid`), the first `metadata.showcase` adventure first (the three Showcase adventures wear a small ★ Showcase badge), then a strip with Steam Workshop (coming soon) and **Load an adventure file** (a package `.zip` or an `adventure.json`, through `openAdventureFile()`; a file can also be dropped anywhere on the page). Play on a card with `metadata.status` shows `ConstructionNotice` first. Enter (not on a button) plays the first card.
+4. **Play an adventure page** (`openSection('community')` in the code): a grid of `AdventureCard`s (`data-adventure-grid`), in `adventures/manifest.json`'s order (no Showcase badge since Dec 17 2026; more than three cards turn as a carousel, `AdventureCarousel.tsx`), then the Steam Workshop tile and **Load an adventure file** (a package `.zip` or an `adventure.json`, through `openAdventureFile()`; a file can also be dropped anywhere on the page). Play on a card with `metadata.status` shows `ConstructionNotice` first. Enter (not on a button) plays the first card.
 5. **Build page**: three tabs (Two ways to build, What you can make (`BuildMatrix`), Guides and tools), each scaled to fit with `FitBox`; the agent brief (`AGENT_PROMPT`) shows its first lines with **Copy prompt** and **Show full prompt**. Its numbers (`BUILD_NUMBERS`) are counted from `TOOLBOX` in `BuildMatrix.tsx`.
 6. On the first visit only, `?play=<id>` starts that adventure directly, and the developer parameters `?dev`, `?skipIntro` and `?view` start the first adventure (the test harness relies on this). Leaving a game always returns to the menu.
 
@@ -1054,22 +1054,36 @@ After the intro, `setting.wake` stages the opening: `EyeOpenTransition` holds bl
 
 ## Implementation Status
 
-Usage is counted across the three showcase adventures: **H**arvest, **T**illy, **B**lackmarsh.
+Usage is counted across the nine shipped adventures (every `type` in each `adventure.json`, Dec 20 2026): **F**ollow the Water, the **M**arguerite, Halfmoon **L**edge, **B**lackmarsh, **T**illy, **A**s Big as It Looks, the Mill**p**ond (P), The **H**arvest, **W**ren.
 
 ### Conditions
 
 | Condition | Implemented | Used by |
 |-----------|-------------|---------|
-| `flag_is`, `flag_not`, `object_state`, `has_item`, `not_has_item`, `view_is`, `all_of`, `any_of` | Yes | H T B |
-| `patrol_near`, `cycle_is`, `time_after` / `time_before` | Yes | H B |
-| `is_hiding`, `not_hiding`, `object_visible` | Yes | B |
-| `phase_is`, `not_in_view`, `meter_above`, `patrol_active`, `pursuer_near` | Yes | H |
-| `meter_below`, `checkpoint_is`, `noise_above`, `noise_below`, `item_count`, `widget_solved`, `object_hidden` | Yes | none yet |
+| `flag_is`, `flag_not`, `has_item` | Yes | all nine |
+| `not_has_item` | Yes | F M L B T A P H |
+| `all_of` | Yes | F M L B T A H |
+| `object_state` | Yes | F M L B T H W |
+| `view_is` | Yes | F M B T A H |
+| `any_of` | Yes | F M L B H |
+| `object_visible` | Yes | F M B A |
+| `time_after` | Yes | M L B H |
+| `meter_below` | Yes | F M H |
+| `cycle_is`, `patrol_near` | Yes | M B H |
+| `time_before` | Yes | B H |
+| `meter_above` | Yes | F H |
+| `checkpoint_is`, `not_in_view`, `phase_is` | Yes | M H |
+| `object_hidden` | Yes | M T |
+| `is_hiding`, `not_hiding` | Yes | B |
+| `pursuer_near` | Yes | H |
+| `item_count` | Yes | M |
+| `widget_solved` | Yes | P |
+| `noise_above`, `noise_below`, `patrol_active` | Yes | none yet |
 | `killer_is` | **Stub (returns false)** | none |
 
 ### Effects
 
-Every effect type in [ADVENTURE_SCHEMA → Effect Types](docs/ADVENTURE_SCHEMA.md#effect-types) is implemented except `trigger_event`, which is a no-op (condition-triggered events run on their own). `play_pose` is used by Tilly; `traverse`, `start_hiding`, `camera_zoom` and `visual_cue` by several; the meter, checkpoint, pursuer and `sense` effects by The Harvest's vent maze.
+Every effect type in [ADVENTURE_SCHEMA → Effect Types](docs/ADVENTURE_SCHEMA.md#effect-types) is implemented except `trigger_event`, which is a no-op (condition-triggered events run on their own). `play_pose`, `traverse` and `sequence` are used by all nine; `move_object` by eight; `visual_cue` and `set_character` by seven; `camera_zoom`, `start_hiding` and the meter effects by three or four; the pursuer effects, `meter_transfer` and `clear_checkpoint` by The Harvest's maze alone. Used by none: `add_noise`, `set_noise`, `sense` and `trigger_event`. The per-adventure table is in CLAUDE.md → Engine Implementation Status.
 
 ### Major Unimplemented Systems
 
@@ -1085,7 +1099,7 @@ Every effect type in [ADVENTURE_SCHEMA → Effect Types](docs/ADVENTURE_SCHEMA.m
 | Layer | Technology | Version | Notes |
 |-------|-----------|---------|-------|
 | Frontend | React + TypeScript + Vite | 19 / 5.7 / 6 | React DOM rendering; canvases for ambient lighting, particles and feeds |
-| Engine | TypeScript `AdventureEngine` | — | Pure state machine, about 3,200 lines; Vitest suites |
+| Engine | TypeScript `AdventureEngine` | — | Pure state machine, about 3,900 lines; Vitest suites |
 | Rendering | React components + CSS | — | Objects as positioned divs and CSS sprite sheets on painted backgrounds |
 | Packages | fflate | 0.8.2 | Unzips adventure packages in the browser |
 | Tooling | Node 20+, Python 3 (Pillow, NumPy, OpenCV), ffmpeg, Playwright | — | Validator, soft-lock search, build scripts, browser suites |
@@ -1112,7 +1126,7 @@ node --test tools/test/*.test.mjs
 python3 -m pytest tools/advkit
 ```
 
-CI (`.github/workflows/ci.yml`) runs these, the docs drift lint, the validator on the three showcases and `npm run build` on every push and pull request. Branches, pull requests and the commit format: [`CONTRIBUTING.md`](CONTRIBUTING.md).
+CI (`.github/workflows/ci.yml`) runs these, the docs drift lint, the validator and the route check on every shipped adventure but Wren, each generated game's `make.py check --strict` (its proof too where it is short), the desktop bridge tests and `npm run build` on every push and pull request. Branches, pull requests and the commit format: [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ### File Map
 

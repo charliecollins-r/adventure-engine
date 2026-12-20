@@ -1,11 +1,11 @@
 ---
 name: review-dashboard
-description: Run the six-reviewer review panel on every game component (the showcase adventures The Harvest, Tilly and the Attic Door, Blackmarsh, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across adventures, or "where are we".
+description: Run the six-reviewer review panel on every game component (the nine adventures in adventures/manifest.json, and the menu and splash screen), save each review as data under reviews/, and refresh the owner's progress dashboard (one column per game component, each persona's score, the improvements that would raise it, and what stands between it and a green light). Use when the owner asks for the review dashboard, a progress report across adventures, or "where are we".
 ---
 
 # Review dashboard
 
-The owner wants to see, at a glance, how close each showcase adventure is to their completion bar, and what to work on
+The owner wants to see, at a glance, how close each adventure is to their completion bar, and what to work on
 next. This skill runs the review panel on each adventure, saves the results as data, and refreshes one dashboard.
 
 **The completion bar (green):** every one of the six reviewers says "ready for a human" **and every reviewer scores 9
@@ -25,13 +25,14 @@ ready before then.
 ## 1. Which game components
 
 The dashboard calls each reviewed thing a **game component** (the owner's name; the data collections keep their old
-`adventures` names, so nothing breaks). The set, in this order: `the-harvest`, `tilly-and-the-attic-door`, `blackmarsh`,
+`adventures` names, so nothing breaks). The set: every adventure in `adventures/manifest.json`, in its order (Follow
+the Water, the Marguerite, Halfmoon Ledge, Blackmarsh, Tilly, As Big as It Looks, the Millpond, The Harvest, Wren),
 then `menu` ("Menu and splash screen", `kind: "component"`, order 4): the splash, the main menu's two doors and Exit
 with their UI sounds, the Play an adventure grid (`AdventureCard`, `cover_video` on hover), the Build page
 (`BuildMatrix`, guides, `DocsViewer`) and the under-construction notice; code in `client/src/components/AdventureLoader.tsx`,
 `AdventureCard.tsx`, `BuildMatrix.tsx`, `DocsViewer.tsx`, `FitBox.tsx`, `client/src/uiSound.ts` and `client/public/menu/`.
 It has no rooms, no win and no `act`; its reviews live in `reviews/menu/` like an adventure's, reviewed in addition to
-the adventures, never instead of them. Its "last commit" is the last commit touching those paths. **The Harvest's scope is the playable opening and the first floor only** (the owner's call): its reviews and fixes stop at the vent; the maze and beyond are out of scope until the owner says otherwise. An adventure whose
+the adventures, never instead of them. Its "last commit" is the last commit touching those paths. **The hourly loop keeps three tracks going** (owner, Dec 20 2026): Follow the Water, the Marguerite and Halfmoon Ledge, each pushed to a 9.5 average; when one gets there Blackmarsh takes its slot, then the next in menu order. The Harvest is reviewed as one whole game since its maze revamp (rounds 15-16, Dec 2026). An adventure whose
 `reviews/<id>/latest.json` is newer than its last commit under `adventures/<id>/` doesn't need a new run (nothing
 changed since); say so and reuse it, unless the owner asked for a fresh run.
 
@@ -40,13 +41,18 @@ changed since); say so and reuse it, unless the owner asked for a fresh run.
 The panel reviews what a player sees, never the agent's opinion. For each adventure, with the dev server running
 (`cd client && npm run dev`):
 
-- **A playthrough log with screenshots** of the winning route: `adventures/<id>/scripts/playthrough/play.cjs` if the
-  adventure has one (Blackmarsh), else the adventure's own harness (The Harvest: `scripts/playthrough/run-all.cjs` and
-  `walkthrough.md`). An adventure with no harness gets one first: copy Blackmarsh's `play.cjs`, `tour.cjs` and
-  `audio_facts.py` and write its `route.json` and `tour.json`.
-- **A tour**: every room in every state, every person and pose, every death and the win.
-- **The script dump**: every line with its location and conditions, and the adventure's `design.md`.
-- **The audio facts**: every file, where it plays, length, measured loudness.
+- **A playthrough log with screenshots** of the winning route: the shared harness, `node tools/playthrough/play.cjs
+  <id> <out-dir>`, playing the adventure's `scripts/playthrough/route.json` (The Harvest also has its own suites,
+  `scripts/playthrough/run-all.cjs`). An adventure with no route gets one first (`softlock-search.mjs --emit-route`
+  is a start) with a `tour.json` beside it.
+- **A tour**: `node tools/playthrough/tour.cjs <id> <out-dir>`: every room in every state, every person and pose,
+  every death and the win; `film` stops for staged beats.
+- **The opening**: `node tools/playthrough/intro.cjs <id>` (every narrator line once and in order, timed; its length).
+- **The script dump** (`tools/playthrough/script_dump.py`): every line with its location and conditions, and the
+  adventure's `design.md`.
+- **The audio facts** (`tools/playthrough/audio_facts.py`): every file, where it plays, length, loudness as heard.
+- **The voice report** (`python3 tools/advkit/voice.py --report <adventure.json>`) and the validator's `--showcase`
+  checklist.
 
 **The menu component** has no playthrough. Its material is Playwright screenshots (deviceScaleFactor 1) at 1920x1080
 and a phone width (390x844): the splash at several moments of its reveal (0.3, 0.9, 1.5, 2.1, 2.8, 4 s), just after the
@@ -287,7 +293,9 @@ then `detail` holds the complete runbook step.
 
 ## 4. Save the results
 
-Write `reviews/<id>/latest.json`, and copy it to `reviews/<id>/<YYYY-MM-DD>.json` so progress shows over time:
+Write `reviews/<id>/round-<N>.json` and copy it to `reviews/<id>/latest.json` (every round is kept, so progress shows
+over time; `tools/make-readme-panel.py` draws the README's chart from the round files and `tools/check-docs.mjs`
+fails when the README's averages differ from `latest.json`):
 
 ```json
 {
@@ -296,7 +304,11 @@ Write `reviews/<id>/latest.json`, and copy it to `reviews/<id>/<YYYY-MM-DD>.json
   "date": "2026-12-02",
   "commit": "<short hash reviewed>",
   "round": 1,
+  "panel": 6,
   "status": "red",
+  "bar": "green = all six reviewers ready and every score 9 or more",
+  "reviewers": "Who reviewed and who was carried from which round; what the material was (commit, tools run, their results).",
+  "average": 8.52,
   "why": "Two or three sentences: what holds it back from green.",
   "personas": [ ...the six reviewer objects above, in the order critic, player, designer, director, polish, builder... ],
   "next": [ "The three highest-value improvements across all personas, best first" ],
@@ -305,7 +317,11 @@ Write `reviews/<id>/latest.json`, and copy it to `reviews/<id>/<YYYY-MM-DD>.json
 ```
 
 `status` follows the completion bar: green when all six are `ready` and every persona's `score` is 9 or more,
-yellow when the only blockers (a persona not ready or under 9) have `needs_owner`, red otherwise. Commit the reviews with a one-line summary of the scores.
+yellow when the only blockers (a persona not ready or under 9) have `needs_owner`, red otherwise. `"panel": 6` (the
+number) marks a six-reviewer round; `average` is the mean of the six scores, carried ones included, to two decimals.
+Commit the reviews with a one-line summary of the scores, and in the same commit bring the docs that quote them up
+to date: README.md ("How they are reviewed" and the chart: `python3 tools/make-readme-panel.py`), CLAUDE.md's
+adventure row, and the all-adventures board (`python3 tools/all-progress.py`).
 After a round's fixes land, write each fix a future game could repeat into the agent guide's First-Try Checklist (or
 the section it belongs in) and log the round at the top of `docs/HISTORY.md`, so the next adventure starts from it.
 

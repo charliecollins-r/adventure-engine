@@ -17,7 +17,7 @@ This guide takes you from an empty folder to a finished, shareable adventure. Yo
 ## Table of Contents
 
 1. [Package Structure](#package-structure)
-2. [Quick Start — Your First Adventure](#quick-start--your-first-adventure) (and the three showcases to learn from)
+2. [Quick Start — Your First Adventure](#quick-start--your-first-adventure) (and the shipped adventures to learn from)
 3. [The Four Verbs](#the-four-verbs)
 4. [Coordinate System](#coordinate-system)
 5. [Views](#views)
@@ -337,13 +337,15 @@ Create `adventures/my-first-escape/adventure.json`:
 
 **Check it.** Run `node tools/validate-adventure.mjs adventures/my-first-escape/adventure.json`. Until you add `backgrounds/bedroom.webp` and `backgrounds/desk_closeup.webp`, it reports them as missing files: either drop in two pictures, or delete the two `background_file` lines to play it with no art (each object is then drawn as a labelled box). Then `node tools/softlock-search.mjs adventures/my-first-escape/adventure.json --goal win` proves it can be won (5 states, 0 soft-locked, shortest win: LOOK desk, HAND desk_drawer, BACK, USE rusty_key ON door).
 
-**Where to go next.** The three showcase adventures are the worked examples for everything after this, and each one is built by scripts you can read:
+**Where to go next.** The nine shipped adventures (`adventures/manifest.json`) are the worked examples for everything after this, and each one is built by scripts you can read. Five to start with:
 
 | Adventure | What to learn from it | Start with |
 |---|---|---|
 | **Tilly and the Attic Door** (`adventures/tilly-and-the-attic-door/`) | One room for young players: `simple_verbs`, a colour keypad, a pose (`play_pose`) for every physical action, talking mouths, a spoken opening, a celebrated win | `scripts/build_adventure.py` |
 | **Blackmarsh Supermax** (`adventures/blackmarsh/`) | A four-room pixel-art prison break: a day loop on flags, `status_line`, `exit_hints`, portraits, hiding in a bunk, `fade_to_black`, deep item combinations, proof in milestones | `FEATURES.md`, `walkthrough.md`, `puzzle-graph.md` |
-| **The Harvest** (`adventures/the-harvest/`) | The flagship: a playable prologue, cutscenes, patrols on a clock, security feeds, a rope crossing, a keypad, and a 180-screen vent maze with breath, rhythms and hunters | `FEATURES.md` |
+| **The Harvest** (`adventures/the-harvest/`) | The flagship: a playable prologue, cutscenes, patrols on a clock, security feeds, a rope crossing, a keypad, and a three-zone maze of 25 hand-shaped rooms with a breath meter, a knocked rhythm and a hunter | `FEATURES.md`, `REVAMP.md` |
+| **Follow the Water** (`adventures/follow-the-water/`) | The house style in 480x270 pixel art and the model opening: fifteen screens, Water and Energy meters, warned deaths staged on the hero where she stands, creatures that come and go (`enter`/`leave`), footsteps by floor | `design.md`, `scripts/build_adventure.py` |
+| **The Wreck of the Marguerite** (`adventures/wreck-of-the-marguerite/`) | Two ways of moving with their own click box and shadow, a tether, a worn lamp, a rival on a patrol, checkpoints, a climax staged at marks in the recorded lines | `design.md`, `scripts/build_adventure.py` |
 
 ---
 
@@ -1075,7 +1077,7 @@ Design your navigation around hubs (rooms with multiple exits) and spokes (dead 
 
 ### Mazes (Classic Adventure Style)
 
-A maze is just many views that **share background files**. Nothing in the engine is maze-specific. The Harvest's vent maze is the reference implementation (`adventures/the-harvest/vent-maze-design.md`):
+A maze is just many views that **share background files**. Nothing in the engine is maze-specific. The Harvest's first vent maze was built this way (its design notes: `adventures/the-harvest/vent-maze-design.md`; the game now has 25 hand-shaped rooms instead, `REVAMP.md`, but the method stands):
 
 - **Fixed compass.** The camera always faces north. The left opening is west, the right is east, the tunnel straight ahead is north, and a strip along the bottom edge goes back south. Walking west lands you in the next cell still facing north, so the passage you came through is now on your right. Draw the in-game map north-up and it matches the screens one-to-one.
 - **Few frames, many cells.** Classify each cell by which of N/W/E it shows: left + forward, right + forward, left turn, right turn, dead end, and so on. Generate one frame per class, mirror the left-handed ones for the right-handed classes, and point every cell's `background_file` at its class frame. South needs no art; it's behind the viewer.
@@ -1084,7 +1086,7 @@ A maze is just many views that **share background files**. Nothing in the engine
 - **Make the map the key.** Give the player a map item whose examine shows a `show_closeup` image of the grid, and add a per-cell hint that only fires `has_item` map and names the right direction from that cell.
 - **Art.** Make the generic frames as edits of one "hero" frame, mirror for the right-handed variants, and preview each against the shared hotspot boxes with `tools/preview-hotspots.mjs --image`. The full step-by-step recipe, with prompts, is in [docs/ART_GUIDE.md → Case Study: The Vent Maze](docs/ART_GUIDE.md#case-study-the-vent-maze-rooms-that-belong-together).
 - **Fairness.** Make every passage two-way, and have nothing in a generic cell consume or block. Getting lost should cost time, never progress. Then prove it with `tools/softlock-search.mjs`.
-- **Bigger mazes.** The Harvest's v6 maze (`scripts/build_vent_maze_v6.py`) adds zones with their own checkpoints, a breath meter, breathing ducts on cycles, patrols you hide from in folds, and a pursuer behind the walls, all from one grid file. See "Breath, rhythms, checkpoints and hunters" below.
+- **Bigger mazes.** Add zones with their own checkpoints, a breath meter, ducts on cycles, patrols you hide from and a pursuer behind the walls: The Harvest's maze declares them one zone per generator module (`scripts/maze/`). See "Breath, rhythms, checkpoints and hunters" below.
 
 ### Locked Navigation
 
@@ -1443,7 +1445,7 @@ Full reference: [ADVENTURE_SCHEMA.md → Walkable Areas](docs/ADVENTURE_SCHEMA.m
 
 ### Breath, rhythms, checkpoints and hunters
 
-These general features built The Harvest's vent maze. Full fields: [ADVENTURE_SCHEMA.md → Meters … Rhythm widget](docs/ADVENTURE_SCHEMA.md#meters).
+These general features built The Harvest's maze (Follow the Water's Water and Energy and the Marguerite's air use the meters too). Full fields: [ADVENTURE_SCHEMA.md → Meters … Rhythm widget](docs/ADVENTURE_SCHEMA.md#meters).
 
 - **Meters** (`meters`): a HUD counter with a `max`, a `cost_per_move` (taken on every `set_view` while `active_when` holds; close-ups are free), `warnings` (a line and a sound at a value) and `on_empty` (usually a `game_over`). Refill with `meter_set` in a view's **`on_enter`** effects (a room with air). `meter_transfer` pours one meter into another (a lung-sac into your breath). Conditions: `meter_below`, `meter_above`.
 - **Cycles** (`cycles`): a rhythm on the game clock with named phases (a lung breathing in and out). Gate an exit with `cycle_is`; make a sprite follow it with `sprite.sync_cycle`, or pick a still frame by state with `sprite.frame_when`. Give a timing-critical exit `walk_to: false` so it acts the moment the player clicks.
@@ -1567,7 +1569,7 @@ A `game_over` effect ends the game. Make a win a celebration and a death a punch
 
 - **`setting.simple_verbs: true`**: one smart click. The starting cursor does Hand where a thing answers to it, goes through exits, and otherwise Looks. Right-click still cycles the verbs. Tilly uses it.
 - **Colour keypads**: a key can be `{"value": "Red", "color": "#d8474a"}` (a round coloured button) and the panel `"look": "wood"`, so a keypad can match a painted panel. `config.reference` shows a picture above the keys while its conditions hold (Tilly's drawing).
-- **`setting.pixel_art: {"width": 320, "height": 180}`** (the default look for a new adventure; Blackmarsh uses a finer 480x270): the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
+- **`setting.pixel_art: {"width": 320, "height": 180}`** (a chunky early look; new adventures default to `{"width": 480, "height": 270}`, as seven of the nine shipped games use): the game is low-resolution pixel art. Everything is drawn with hard, square pixels at any window size, and sprites snap to the game-pixel grid. Make every sprite at one game pixel per sprite pixel (`scale` = `960 / width`). See [ART_GUIDE.md → Pixel-Art Games](docs/ART_GUIDE.md).
 - **`setting.status_line`**: a small chip naming the hour or the schedule, for a game that runs on a day loop (see [Status Line](#status-line)).
 
 ### Your Adventure's Card
@@ -2198,7 +2200,7 @@ python3 tools/playthrough/walkthrough.py blackmarsh /tmp/blackmarsh/play/log.md 
 
 `make.py play <dir>` runs all five. A step that can't be taken (no such choice, no dialogue open) counts as a **route
 error**. The run must end with the win and 0 route errors. The walkthrough is generated from the route, so it can never
-describe a route that doesn't win. The nine-persona review panel (agent guide, "The Review Panel") reads these files and
+describe a route that doesn't win. The six-reviewer review panel (agent guide, "The Review Panel") reads these files and
 judges what a player sees, hears and reads.
 
 ### Prove it in milestones
@@ -2296,8 +2298,8 @@ builder, who can then rebuild every file with `make.py all`. Blackmarsh is 4.6 M
 The Harvest started as hand-written JSON and grew scripts piece by piece, so it shows the other road.
 [`scripts/make.py`](adventures/the-harvest/scripts/make.py) has the steps `art`, `audio`, `first_floor`, `maze`,
 `adventure`, `check`, `idempotence`, `prove` and `play`. Its `adventure.json` is generated in two parts that each
-patch it in place, by id: the first floor with the opening (`scripts/first_floor/`, the opening in `opening.py`) and the 180-screen
-vent maze (`build_vent_maze_v6.py`). Each generator writes its lines in their final words and declares its death sounds
+patch it in place, by id: the first floor with the opening (`scripts/first_floor/`, the opening in `opening.py`) and the three-zone
+maze with the ending (`build_maze.py`, one module per zone in `scripts/maze/`). Each generator writes its lines in their final words and declares its death sounds
 and footsteps (`advkit.wiring`). It once had passes that patched the built file afterwards (a 1,000-line search-and-replace
 "voice pass", death sounds, footsteps); they were folded into the generators, and an adventure should never need one.
 

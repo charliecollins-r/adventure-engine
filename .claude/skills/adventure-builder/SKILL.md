@@ -3,7 +3,7 @@
 > Build a complete, plug-and-play adventure package for the Adventure Engine.
 > This skill teaches you everything needed to create background images, sprite sheets, JSON adventure definitions, and all supporting assets from scratch.
 
-**Your first ten minutes:** read the [First-Try Checklist](#first-try-checklist-what-every-panel-has-caught) (what every review panel has caught so far), [Ground Rules](#ground-rules-read-these-first), the [Fast path](#fast-path-a-playable-one-room-adventure-in-minutes) and [The Showcase Recipe](#the-showcase-recipe-from-one-prompt-to-a-finished-charming-room); scaffold with `node tools/new-adventure.mjs <id> --title "…" --template showcase` and run `python3 adventures/<id>/scripts/make.py check showcase` ([Build order for a showcase](#build-order-for-a-showcase-each-step-its-section-and-the-check-that-proves-it)); then [Writing the Words](#writing-the-words), [The Art List](#the-art-list-ask-for-everything-up-front) and [The Review Panel](#the-review-panel-nine-personas-three-rounds).
+**Your first ten minutes:** read the [First-Try Checklist](#first-try-checklist-what-every-panel-has-caught) (what every review panel has caught so far), [Ground Rules](#ground-rules-read-these-first), the [Fast path](#fast-path-a-playable-one-room-adventure-in-minutes) and [The Showcase Recipe](#the-showcase-recipe-from-one-prompt-to-a-finished-charming-room); scaffold with `node tools/new-adventure.mjs <id> --title "…" --template showcase` and run `python3 adventures/<id>/scripts/make.py check showcase` ([Build order for a showcase](#build-order-for-a-showcase-each-step-its-section-and-the-check-that-proves-it)); then [Writing the Words](#writing-the-words), [The Art List](#the-art-list-ask-for-everything-up-front) and [The Review Panel](#the-review-panel-six-reviewers-three-rounds).
 
 ---
 
@@ -492,7 +492,7 @@ If your environment lets you start sub-agents, use them from the start, without 
 | Docs and tools | The guides, `tools/` | Everything, unless it touches the same doc |
 | Read-only | Reviews, audits, playthrough and tour capture, plans | Always safe |
 
-- **Read-only work is always safe**: run the nine review personas at once, and let an auditor or a material-capture agent run alongside the fixers.
+- **Read-only work is always safe**: run the six reviewers at once, and let an auditor or a material-capture agent run alongside the fixers.
 - **Shared files** that several lanes need, such as `AdventurePlayer.tsx` or `CLAUDE.md`: brief each agent to check `git diff` first, re-read right before each edit, keep edits small and local, and stage only its own lines.
 - **Generated JSON**: only the generator writes it. If two agents must patch it, each loads, patches only its own keys, writes it straight back and validates. Neither ever writes from a copy it read earlier.
 - Never give two agents the same task. When a later finding belongs to a running agent, send it to that agent instead of starting another.
