@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Wreck of the Marguerite: the eighteen rooms, the opening's sea and the win card, from Gemini's raw pictures to the
+"""The Wreck of the Marguerite: the nineteen rooms, the opening's sea and the win card, from Gemini's raw pictures to the
 game's 480x270 grid.
 
     backgrounds/edit_raw/staircase_porthole.png   the stair hall repainted inside a magenta mask
@@ -7,7 +7,7 @@ game's 480x270 grid.
                                  gone, one open porthole in the back wall onto the lit sea she came in from (the owner,
                                  Dec 19 2026). Only the masked cells, the porthole's whole rim and the cells its light
                                  changed are taken from it, cell for cell on the room's own grid; the rest is the room's.
-    backgrounds/raw/<room>.png   each room as Gemini drew it (scripts/prompts/<room>.txt). bow.png was drawn first, from
+    backgrounds/raw/<room>.png   each room as Gemini drew it (the stokehold, Dec 20 2026, with boiler.png attached instead) (scripts/prompts/<room>.txt). bow.png was drawn first, from
                                  text alone with Blackmarsh's cell (ref_grid_480_blackmarsh.png, a true 480x270 grid)
                                  attached for its pixel size only; every other picture was drawn with bow.png attached
                                  (the win card with launch.png). Gemini 3.1 Flash returns 1376x768: a 2.865-pixel grid.
@@ -33,7 +33,7 @@ from advkit import pixgrid as P
 
 GAME = (480, 270)
 ROOMS = ['launch', 'descent', 'bow', 'promenade', 'funnel', 'stern', 'staircase', 'ballroom', 'dining', 'galley', 'music',
-         'purser', 'cabin14', 'wireless', 'bridge', 'hold', 'engine', 'boiler', 'intro_sea', 'win', 'death_grouper']
+         'purser', 'cabin14', 'wireless', 'bridge', 'hold', 'engine', 'boiler', 'stokehold', 'intro_sea', 'win', 'death_grouper']
 # the distant launch in the launch and win pictures, in game pixels: its columns and the first row of hull to go under
 SETTLE = {'launch': (394, 430, 82), 'win': (391, 425, 82)}
 SINK = 2

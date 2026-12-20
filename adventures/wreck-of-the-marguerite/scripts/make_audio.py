@@ -209,6 +209,8 @@ FX = [
                                                                    (sfx.clunk(0.8), 1.8, 0.8)), 1600), -18),
     ('safe_open', wet(mix(2.2, (sfx.snap(0.3), 0, 0.7), (sfx.snap(0.3), 0.18, 0.7), (creak(1.6, 120, 6), 0.5, 0.9)),
                       2000), -19),
+    # the tenants (round 7): a creature darting off in a burst of bubbles, and claws skittering on iron
+    ('blub', wet(bubbles(0.9, 16, 21, 220, 900), 1400), -21), ('skitter', wet(sfx.knock(6, 0.055, 2.6), 3000), -22),
 ]
 for name, x, lufs in FX:
     sfx.save(x, os.path.join(A, f'{name}.mp3'), lufs=lufs)

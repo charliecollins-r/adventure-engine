@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.925,
- "count": 47,
+ "total_usd_est": 3.059,
+ "count": 49,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -592,6 +592,31 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "Ida afloat, side-on (Dec 20 2026: floating is always the prone swim): the tip forward from upright to the glide (two frames, the lift and the settle), and prone the hands to the hose coupling (the leak clamp), fouled in the net and yanked ahead (her deaths afloat), read by build_sprites.py"
+  },
+  {
+   "at": "2026-12-20T05:55:41Z",
+   "out": "sprites/raw/sprites/raw/tenants.png",
+   "prompt": "scripts/prompts/tenants.txt",
+   "refs": [
+    "backgrounds/raw/bow.png",
+    "sprites/raw/sea_life2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "round 7: the interiors' tenants on one sheet (a hermit crab in a teacup, a cuttlefish, a red crab, a conger eel, a seahorse, a puffer, each with its reaction) and the two keepsakes (Anton's brass button, Sully's cap badge), cut by build_tenants.py; the octopus, lobster and turtle are the reef sheets' own"
+  },
+  {
+   "at": "2026-12-20T05:56:36Z",
+   "out": "backgrounds/raw/backgrounds/raw/stokehold.png",
+   "prompt": "scripts/prompts/stokehold.txt",
+   "refs": [
+    "backgrounds/raw/boiler.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "round 7: the scenic stokehold behind the boiler room (bunkers, furnace doors, shovels, the speaking tube), drawn with the boiler room attached"
   }
  ]
 }

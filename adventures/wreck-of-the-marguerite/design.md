@@ -21,7 +21,7 @@ subtitle; `metadata.lint.voice_pending` says so. The plan for takes is under "Vo
 
 A beautiful underwater adventure with a shipwreck, "really beautiful, shockingly good and cohesive", with amazing
 colours like the jungle one. Genuinely clever puzzles; every item with a real purpose and context, so the player is
-never lost. 18 screens, about 24 items. A variety of positions for the hero: she starts on the ground (the launch's
+never lost. 19 screens, about 24 items. A variety of positions for the hero: she starts on the ground (the launch's
 deck), goes down; outside and inside; sometimes walking on the bottom in weighted boots, sometimes floating. Every
 adventure opens with a ~10 s animated intro that shows what happened (since Dec 19 2026: 15-20 s, narrated).
 
@@ -65,7 +65,7 @@ pushes.** Inside the boiler room's air pocket she is out of the water and heavy 
 Her lamp is a wearable on a `chest` anchor (`wearable.anchor`, points per frame in every set), drawn on her
 breastplate, lit (a glow light in the dark rooms' `lighting_variants`).
 
-## The map (18 screens)
+## The map (19 screens)
 
 ```
  SURFACE   [launch] ── [descent]
@@ -74,8 +74,8 @@ breastplate, lit (a glow light in the dark rooms' `lighting_variants`).
                         │ porthole (float)
  INSIDE    [ballroom] ── [staircase] ── [dining] ── [galley]
                │          │      │                     │ provisions hatch (boots, lamp)
-           [cabin14]   [music]  shaft up (float)     [hold] ── [engine] ── [boiler]
-                          │      │                              (hatch: spanner)
+           [cabin14]   [music]  shaft up (float)     [hold] ── [engine] ── [boiler] ── [stokehold]
+                          │      │                              (hatch: spanner)   (scenic, round 7)
                        [purser] [wireless] ── [bridge]
 ```
 
@@ -99,6 +99,7 @@ breastplate, lit (a glow light in the dark rooms' `lighting_variants`).
 | `hold` | Crates, a motor car on its side | The crowbar |
 | `engine` | The triple-expansion engine on its side, the engineer's desk, the locked store, the bolted boiler hatch | The store, the hatch |
 | `boiler` | The boilers on their sides, the silver ceiling of trapped air, the ledge, the fallen grating, the tin | The cylinder |
+| `stokehold` | The firemen's stokehold behind the boiler room: coal bunkers, the furnace doors, shovels, the speaking tube to the engine room (scenic, round 7) | A fireman's cap badge, "S. Corbett, 14", a keepsake that gives Sully one more line at sunset; never on the route |
 
 Close-ups (views with `back_label`, no extra screens): the photograph, the deck plan, the ledger, the Morse card, the
 builder's plate, the bridge door's plate, the message spike, the telegraph (`camera_zoom`).

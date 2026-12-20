@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""The Wreck of the Marguerite: a tenant for each interior, and the two new keepsakes, read from one Gemini sheet
+(panel round 7, Dec 20 2026: "every interior room's life is the same pair of generic fish, and every creature answers
+nothing").
+
+    sprites/raw/tenants.png   one sheet (scripts/prompts/tenants.txt, gemini-3.1-flash-image, bow.png attached for
+                              its pixel size and sea_life2.png for the cast's way of drawing): a hermit crab in a
+                              teacup (out, and tucked in), a cuttlefish (calm, and flashing its stripes), a red crab
+                              (claws down, and raised), a conger eel's head and neck, a seahorse, a pufferfish (calm,
+                              and puffed), Anton's brass uniform button and Sully's cap badge
+
+Each figure is read on its own pixel grid (one value per cell, never averaged; build_sea_life.py's `read`), a pair at
+one step so its two frames line up. A tenant's reaction is part of its own loop: the sheet starts with the reaction
+(the crab tucked in, the stripes, the claws up, the eel ducked, the puff) and then rests for about ten seconds, so the
+engine's play_animation (restart from the first frame) plays the reaction on a click, and the room plays it once as
+she comes in. Nothing is shown or hidden: no state for the soft-lock search or the saves.
+
+Writes (each with its sidecar, advkit.sprites.save_sheet; `sequence` gives the loop's order):
+    sprites/tenant_teacup.png      dining saloon: tucked in, then out (2 frames)
+    sprites/tenant_cuttlefish.png  music salon: stripes, then calm with a slow hover (3 frames)
+    sprites/tenant_crab.png        bridge: claws up, then down (2 frames)
+    sprites/tenant_eel.png         engine room: an old pipe stub, the eel down in it, half out, out (3 frames)
+    sprites/tenant_seahorse.png    cabin 14: turned away, then back, hovering (3 frames)
+    sprites/tenant_puffer.png      boiler room: puffed, then calm (2 frames)
+    sprites/tenant_octopus.png     galley: an ink cloud thinning to the octopus (4 frames; the octopus from
+                                   build_sea_life.py's sprites/source/octopus.png)
+    sprites/tenant_lobster.png     purser's office: backed off, then out again (2 frames; sprites/lobster.png)
+    sprites/tenant_turtle.png      the funnel: the hawksbill drifting off when nudged and settling back (sprites/turtle.png)
+    sprites/prop_brass_button.png, prop_cap_badge.png   the keepsakes where they lie
+    items/brass_button.png, items/cap_badge.png         their icons (30x30, drawn x6 like every icon)
+"""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+SCN = os.path.dirname(HERE)
+def _engine_root():
+    if os.environ.get('ADVENTURE_ENGINE'):
+        return os.environ['ADVENTURE_ENGINE']
+    d = HERE
+    while os.path.dirname(d) != d:
+        if os.path.isdir(os.path.join(d, 'tools', 'advkit')):
+            return d
+        d = os.path.dirname(d)
+    return os.path.normpath(os.path.join(HERE, "../../.."))
+sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+from advkit import sprites as S, pixgrid as P
+
+os.chdir(SCN)
+SCALE = 2.0
+OUTLINE = (20, 22, 34)
+RAW = 'sprites/raw/tenants.png'
+FPS = 4
+REST = 40          # frames of rest after a reaction: ten seconds at 4 fps
+
+
+def fringe(cell):
+    """Blue left on an edge by the key goes to the outline colour (build_sea_life.py's fringe)."""
+    c = cell.copy()
+    rgb = c[..., :3].astype(int)
+    al = c[..., 3] > 0
+    blue = al & (rgb[..., 2] - rgb[..., :2].max(2) > 60) & (rgb[..., 2] > 120)
+    edge = al & ndimage.binary_dilation(~al, iterations=1)
+    blue |= edge & (rgb[..., 2] - rgb[..., :2].max(2) > 30)
+    c[blue, :3] = OUTLINE
+    return c
+
+
+rgb = S.load_rgb(RAW)
+r, g, b = [rgb[..., i].astype(int) for i in range(3)]
+mask = ndimage.binary_opening(~((b > r + 55) & (b > g + 28)), iterations=1)   # the sheet's flat blue keyed off
+pieces = S.components(mask, 800, row_height=250, group=6)
+assert len(pieces) == 12, len(pieces)
+CUP_OUT, CUP_IN, CUTTLE, CUTTLE_STRIPE, CRAB, CRAB_UP, EEL, SEAHORSE, PUFFER, PUFFED, BUTTON, BADGE = range(12)
+
+
+def step_for(piece, cells_wide):
+    return piece[1].shape[1] / cells_wide
+
+
+def read(piece, step):
+    """The figure at one game pixel per `step` sheet pixels, one value per cell of its own grid."""
+    sl, own = piece
+    own = ndimage.binary_fill_holes(own)
+    crop = S.rgba(rgb, sl, own)
+    grid = P.grid_of(rgb.astype(np.uint8), step)
+    return fringe(S.crop_to_content(P.cells(crop, grid, off=(sl[0].start, sl[1].start))))
+
+
+def canvas(w, h):
+    return np.zeros((h, w, 4), np.uint8)
+
+
+def put(c, f, x, y):
+    S.paste(c, f, int(x), int(y))
+    return c
+
+
+def frames_on(figs, align='bottom', pad=0):
+    """Each figure on one canvas size, lined up by its bottom centre (or its centre), `pad` spare rows on top."""
+    W = max(f.shape[1] for f in figs)
+    H = max(f.shape[0] for f in figs) + pad
+    out = []
+    for f in figs:
+        x = (W - f.shape[1]) // 2
+        y = H - f.shape[0] if align == 'bottom' else (H - f.shape[0]) // 2
+        out.append(put(canvas(W, H), f, x, y))
+    return out
+
+
+def save(name, frames, sequence, fps=FPS):
+    S.save_sheet(frames, f'sprites/{name}.png', frame_rate=fps, scale=SCALE)
+    side = f'sprites/{name}.json'
+    import json
+    meta = json.load(open(side))
+    meta['sequence'] = sequence
+    json.dump(meta, open(side, 'w'), indent=2)
+    print(f'{name}: {len(frames)} frames, {frames[0].shape[1]}x{frames[0].shape[0]} game px, a {len(sequence)}-step loop')
+
+
+def react_then_rest(react_steps, rest):
+    """The loop's order: the reaction's steps first, then `rest` (a list of frame indices, repeated to fill REST)."""
+    tail = (rest * (REST // len(rest) + 1))[:REST]
+    return list(react_steps) + tail
+
+
+# the hermit crab in its teacup: tucked in, then out (the cup in the same place in both)
+st = step_for(pieces[CUP_OUT], 17)
+cup = frames_on([read(pieces[CUP_IN], st), read(pieces[CUP_OUT], st)])
+save('tenant_teacup', cup, react_then_rest([0] * 6, [1]))
+
+# the cuttlefish: the stripes and raised arms, then calm, hovering a pixel up and down
+st = step_for(pieces[CUTTLE], 20)
+calm, stripe = read(pieces[CUTTLE], st), read(pieces[CUTTLE_STRIPE], st)
+H = max(calm.shape[0], stripe.shape[0]) + 2
+W = max(calm.shape[1], stripe.shape[1])
+fr = [put(canvas(W, H), stripe, 0, H - 1 - stripe.shape[0]),
+      put(canvas(W, H), calm, 0, H - 1 - calm.shape[0]),
+      put(canvas(W, H), calm, 0, H - 2 - calm.shape[0])]
+save('tenant_cuttlefish', fr, react_then_rest([0] * 6, [1, 1, 1, 2, 2, 2]))
+
+# the red crab on the wheel: claws up, then down
+st = step_for(pieces[CRAB], 17)
+save('tenant_crab', frames_on([read(pieces[CRAB_UP], st), read(pieces[CRAB], st)]), react_then_rest([0] * 5, [1]))
+
+# the conger eel in an old pipe stub (drawn here, iron gone to rust): down in it, half out, out
+eel = read(pieces[EEL], step_for(pieces[EEL], 13))
+EW, EH = eel.shape[1], eel.shape[0]
+PW, PH = 10, 9
+W, H = max(EW, PW) + 1, EH + PH - 3
+
+
+def stub():
+    """An old iron pipe end standing up out of the floor, gone green like the engine's pipes: a flanged lip round a
+    black mouth, lit from the left."""
+    p = canvas(PW, PH)
+    body = [(28, 52, 50), (58, 96, 84), (44, 78, 70), (36, 64, 58), (30, 54, 50), (24, 44, 42)]
+    for x in range(1, PW - 1):
+        k = min(len(body) - 1, max(0, (x - 1) * len(body) // (PW - 2)))
+        p[3:PH - 1, x] = (*body[k], 255)
+    p[3:PH - 1, 0] = p[3:PH - 1, PW - 1] = (*OUTLINE, 255)
+    p[0:3, 0:PW] = (*OUTLINE, 255)                 # the flange: a ring round the mouth
+    p[1, 1:PW - 1] = (70, 112, 98, 255)
+    p[2, 1:PW - 1] = (40, 70, 62, 255)
+    p[1, 3:PW - 3] = (10, 12, 14, 255)             # the black mouth
+    p[PH - 1, :] = (*OUTLINE, 255)
+    p[4, 2] = p[6, 2] = (110, 70, 40, 255)         # a little rust
+    return p
+
+
+px = 1
+ex = px + PW // 2 - EW // 3        # the eel's neck over the pipe's mouth (its head reaches out to the right)
+
+
+def eel_frame(up):
+    c = canvas(W, H)
+    shown = eel[:up] if up else None
+    if up:
+        put(c, shown, ex, H - PH + 1 - up)
+    put(c, stub(), px, H - PH)
+    return c
+
+
+eel_fr = [eel_frame(0), eel_frame(EH // 2), eel_frame(EH)]
+save('tenant_eel', eel_fr, [0, 0, 0, 0, 1] + [2] * (REST - 1) + [1])
+
+# the seahorse in cabin 14: turned away, then back, hovering
+sh = read(pieces[SEAHORSE], step_for(pieces[SEAHORSE], 8))
+H = sh.shape[0] + 2
+fr = [put(canvas(sh.shape[1], H), S.mirror(sh), 0, 1), put(canvas(sh.shape[1], H), sh, 0, 1),
+      put(canvas(sh.shape[1], H), sh, 0, 2)]
+save('tenant_seahorse', fr, react_then_rest([0] * 8, [1, 1, 1, 1, 2, 2, 2, 2]))
+
+# the pufferfish under the boiler room's silver: puffed, then calm
+st = step_for(pieces[PUFFER], 14)
+save('tenant_puffer', frames_on([read(pieces[PUFFED], st), read(pieces[PUFFER], st)], align='centre'),
+     react_then_rest([0] * 8, [1]))
+
+# the galley's octopus (build_sea_life.py's): a cloud of ink, thinning to show it again
+octo = np.asarray(Image.open('sprites/source/octopus.png').convert('RGBA'))
+OW, OH = octo.shape[1], octo.shape[0]
+W, H = OW + 10, OH + 10
+yy, xx = np.mgrid[:H, :W]
+
+
+def ink(radius, density):
+    c = put(canvas(W, H), octo, 5, H - OH)
+    rng = np.random.default_rng(7)
+    cx, cy = W / 2, H - OH / 2 - 2
+    d = ((xx - cx) / radius) ** 2 + ((yy - cy) / (radius * 0.8)) ** 2
+    dither = rng.random((H, W)) < density
+    blot = (d <= 1) & dither
+    c[blot] = (26, 18, 36, 255)
+    c[(d <= 0.45) & blot] = (14, 10, 22, 255)
+    return c
+
+
+ink_fr = [ink(9, 0.85), ink(10, 0.6), ink(11, 0.3), put(canvas(W, H), octo, 5, H - OH)]
+save('tenant_octopus', ink_fr, react_then_rest([0, 0, 0, 1, 1, 2, 2], [3]))
+
+# the purser's lobster: backed off into the pigeonholes, then out again
+lob = np.asarray(Image.open('sprites/lobster.png').convert('RGBA'))
+W = lob.shape[1] + 4
+save('tenant_lobster', [put(canvas(W, lob.shape[0]), lob, 4, 0), put(canvas(W, lob.shape[0]), lob, 0, 0)],
+     react_then_rest([0] * 6, [1]))
+
+# the keepsakes: where they lie, and their icons (30x30 cells drawn x6, like build_sea_life.py's leak icon)
+for name, piece, cells in (('brass_button', BUTTON, 6), ('cap_badge', BADGE, 8)):
+    st = step_for(pieces[piece], cells)
+    small = read(pieces[piece], st)
+    S.save_sheet([small], f'sprites/prop_{name}.png', frame_rate=0, scale=SCALE)
+    big = read(pieces[piece], step_for(pieces[piece], 24))
+    icon = put(canvas(30, 30), big, (30 - big.shape[1]) // 2, (30 - big.shape[0]) // 2)
+    Image.fromarray(np.repeat(np.repeat(icon, 6, 0), 6, 1), 'RGBA').save(f'items/{name}.png')
+    print(f'{name}: prop {small.shape[1]}x{small.shape[0]}, icon 30x30 (x6)')
+
+# the funnel's old hawksbill (build_sea_life.py's turtle, two swimming frames): nudged, she drifts up and off a little
+# with a lazy stroke, then settles back onto the funnel and paddles in place
+tur = np.asarray(Image.open('sprites/turtle.png').convert('RGBA'))
+TW = tur.shape[1] // 2
+tf = [tur[:, :TW], tur[:, TW:]]
+DX, DY = 14, 8
+W, H = TW + DX, tur.shape[0] + DY
+drift = [(2, 1), (5, 3), (9, 5), (12, 7), (14, 8), (14, 8), (12, 7), (9, 5), (5, 3), (2, 1)]
+fr = [put(canvas(W, H), tf[k % 2], dx, H - tur.shape[0] - dy) for k, (dx, dy) in enumerate(drift)]
+fr += [put(canvas(W, H), tf[0], 0, H - tur.shape[0]), put(canvas(W, H), tf[1], 0, H - tur.shape[0])]
+save('tenant_turtle', fr, list(range(len(drift))) + [len(drift), len(drift) + 1] * (REST // 4), fps=3)

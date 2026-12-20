@@ -18,7 +18,8 @@ Writes (each with its sidecar, advkit.sprites.save_sheet):
     sprites/parrotfish.png   a parrotfish on an 80-pixel beat
     sprites/barracuda.png    a barracuda hanging on a 40-pixel beat, slow
     sprites/jelly.png        a moon jellyfish rising and sinking a few pixels
-    sprites/lobster.png, octopus.png   still, in their corners
+    sprites/lobster.png      still, in its corner (the purser's tenant reads it too: build_tenants.py)
+    sprites/source/octopus.png  the galley's tenant's octopus (build_tenants.py draws its ink round it)
     sprites/scorpionfish.png the hold's crate-top scorpionfish (still)
     sprites/moray.png        the moray in its hole at the stern's rudder heel, breathing in and out (2 frames)
     sprites/moray_lunge.png  the same moray at full stretch, jaws open (the warning and the death)
@@ -137,9 +138,12 @@ jf = []
 for dy in [0, 0, 1, 2, 3, 4, 5, 5, 6, 6, 5, 5, 4, 3, 2, 1]:
     jf.append(put(canvas(jelly.shape[1], jelly.shape[0] + 7), jelly, 0, 6 - dy))
 S.save_sheet(jf, 'sprites/jelly.png', frame_rate=3, scale=SCALE)
-for name, f in (('lobster', S.mirror(lobster)), ('octopus', octo), ('scorpionfish', scorp)):
+for name, f in (('lobster', S.mirror(lobster)), ('scorpionfish', scorp)):
     S.save_sheet([f], f'sprites/{name}.png', frame_rate=0, scale=SCALE)
     print(f'{name}: {f.shape[1]}x{f.shape[0]} game px')
+# the octopus is the galley's tenant now (build_tenants.py draws its ink cloud round this)
+os.makedirs('sprites/source', exist_ok=True)
+S.save_sheet([octo], 'sprites/source/octopus.png', frame_rate=0, scale=SCALE)
 
 # ── the moray in its hole ────────────────────────────────────────────────────────────────────────────────────────
 # A dark crevice drawn here (the painting's rudder heel is weed and coral, no hole of its own), the eel's flat-cut

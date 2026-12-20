@@ -17,6 +17,8 @@ def U(o, item): return {'do': 'interact', 'obj': o, 'verb': 'use_item', 'item': 
 def C(label): return {'do': 'choose', 'label': label}
 BACK = {'do': 'back'}
 OFF = ON = H('ida')     # a Hand on herself: the boots come off (she floats) or go back on
+# (round 7: the portholes take her through in either mode, the boots played as part of the way: unclipped on the way
+# in, clipped back on as she lands on the promenade, so a basket run is one click each way)
 
 ROUTE = [
     N("The launch: tools from Teo, a word with Odile"),
@@ -33,15 +35,15 @@ ROUTE = [
     {'do': 'walk', 'to': [300, 650]}, OFF, U('ghost_net', 'knife'), H('porthole'),
     N("The ballroom: Bartholomew in the doorway; back out to ring the funnel"),
     MV('to_ballroom'), L('grouper'), MV('ballroom_to_staircase'),
-    H('hall_porthole'), ON, MV('promenade_to_funnel'), U('funnel_obj', 'hammer'),
-    MV('funnel_to_promenade'), OFF, H('porthole'),
+    H('hall_porthole'), MV('promenade_to_funnel'), U('funnel_obj', 'hammer'),
+    MV('funnel_to_promenade'), H('porthole'),
     N("Cabin 14: Pomme on the top bunk; the galley's black hatch"),
     MV('to_ballroom'), MV('to_cabin14'), H('bunk'), MV('cabin14_out'), MV('ballroom_to_staircase'),
     MV('to_dining'), MV('dining_to_galley'), L('hatch'), H('crock'),
     MV('galley_to_dining'), MV('dining_to_staircase'),
     N("The bow: Pomme goes up the basket line, a key and the lamp come down"),
-    H('hall_porthole'), ON, MV('promenade_to_bow'), U('basket_line', 'pomme'), H('basket_line'),
-    MV('bow_to_promenade'), OFF, H('porthole'),
+    H('hall_porthole'), MV('promenade_to_bow'), U('basket_line', 'pomme'), H('basket_line'),
+    MV('bow_to_promenade'), H('porthole'),
     N("Up the ventilator: the wireless room's Morse card, the Master's door"),
     H('shaft'), H('morse_chart'), MV('to_bridge'), L('master_door'),
     MV('bridge_to_wireless'), MV('down_shaft'),
@@ -58,7 +60,7 @@ ROUTE = [
     MV('ledge_down'),
     N("Dusk: out of the ship, to the stern and the Corbetts' charge"),
     MV('boiler_to_engine'), MV('engine_to_hold'), MV('hold_ladder'), MV('galley_to_dining'), MV('dining_to_staircase'),
-    OFF, H('hall_porthole'), ON, MV('promenade_to_funnel'), MV('funnel_to_stern'),
+    H('hall_porthole'), MV('promenade_to_funnel'), MV('funnel_to_stern'),
     U('stern_hull', 'morse_card'), {'do': 'rhythm', 'within': 9000},
     N("Up the shot line, into the gold"),
     MV('stern_to_funnel'), MV('funnel_to_promenade'), MV('promenade_to_bow'), MV('bow_to_descent'), MV('shot_line'),

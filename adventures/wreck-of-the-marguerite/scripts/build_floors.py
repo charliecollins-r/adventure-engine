@@ -67,6 +67,9 @@ FLOORS = {
     'engine': ([(175, 625), (770, 625), (790, 640), (770, 706), (205, 706), (175, 640)], []),   # in front of desk, cage
     # the plating in front of the boilers' feet (Dec 19 2026: no longer up their faces), the ladder's foot on it
     'boiler': ([(205, 578), (900, 578), (920, 706), (232, 706), (205, 640)], []),
+    # the plating below the spilled coal, the shovel rack and the furnace fronts, between the frame's corals; the two
+    # stones on the plates cut out top to foot (rule 16)
+    'stokehold': ([(190, 602), (760, 602), (768, 706), (205, 706)], [[205, 658, 30, 62], [572, 650, 116, 70]]),
 }
 # up out of the water: the catwalk ledge in the boiler room's trapped air (the painting's flat strip of plate between
 # the ladder's head and the handrail's far end), traced with a small inset of its own (LEDGES), being a narrow strip

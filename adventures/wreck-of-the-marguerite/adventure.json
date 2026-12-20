@@ -24,6 +24,9 @@
     "version": "1.0",
     "lint": {
       "locale": "en-GB",
+      "stand_spot": {
+        "tenant_lobster": "up on the pigeonholes, out of reach: a reach from the floor below startles him back, it never takes him"
+      },
       "wearable_anchor": {
         "leak": "the leak bubbles from the helmet where the hose clips on"
       },
@@ -38,6 +41,14 @@
         "sprite-not-lit-like-its-room": {
           "count": 3,
           "why": "Ida's copper helmet and the grouper are warm in cool water on purpose; a hue filter turns the copper teal"
+        },
+        "exits-answer-different-verbs": {
+          "count": 1,
+          "why": "the hall porthole's Hand is a door: it only unclips or clips her boots on the way (round 7), which the lint reads as a story change"
+        },
+        "payoff-voice": {
+          "count": 2,
+          "why": "the two keepsakes' pickups (round 7) wait for takes: no ElevenLabs credits until Dec 30; the other new lines are captions too"
         },
         "showcase": {
           "count": 1,
@@ -54,7 +65,7 @@
     "audience": "all",
     "made_by": "an AI agent, plus some human love",
     "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the music and sounds in code. Then a person played it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to the bottom, how a fall looks. The agent fixed each one, round after round. A person chose every voice from casting pages, one character at a time.",
-    "rooms": 18,
+    "rooms": 19,
     "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py). Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), from ElevenLabs, cast by a person.",
     "cover": "covers/cover.webp",
     "cover_video": [
@@ -166,9 +177,9 @@
       }
     },
     "max_score": 37,
-    "max_bonus": 3,
-    "bonus_format": "Keepsakes for Odile: {bonus} of {max_bonus}",
-    "bonus_none": "There were {max_bonus} keepsakes of Anton's down there, if you'd looked.",
+    "max_bonus": 5,
+    "bonus_format": "Keepsakes brought up: {bonus} of {max_bonus}",
+    "bonus_none": "There were {max_bonus} keepsakes down there, if you'd looked.",
     "verb_nudge": true,
     "item_tab_pulse": true,
     "wake": {
@@ -1406,6 +1417,10 @@
               {
                 "type": "view_is",
                 "view": "boiler"
+              },
+              {
+                "type": "view_is",
+                "view": "stokehold"
               }
             ]
           }
@@ -2558,6 +2573,8 @@
         "funnel_portholes",
         "funnel_to_promenade",
         "funnel_to_stern",
+        "reef_turtle",
+        "brass_button_obj",
         "ida",
         "funnel_obj_hammer"
       ],
@@ -3927,13 +3944,13 @@
       "background_key": "cabin14",
       "background_file": "backgrounds/cabin14.webp",
       "objects": [
-        "cabin14_fish_1",
         "cabin14_fish_0",
         "bunk",
         "pomme_doll",
         "anton_photo",
         "washstand",
         "cabin14_out",
+        "tenant_seahorse",
         "ida"
       ],
       "character": {
@@ -4256,13 +4273,13 @@
       "background_key": "dining",
       "background_file": "backgrounds/dining.webp",
       "objects": [
-        "dining_fish_1",
         "dining_angelfish_0",
         "cutlery",
         "tables",
         "dining_portholes",
         "dining_to_galley",
         "dining_to_staircase",
+        "tenant_teacup",
         "ida"
       ],
       "character": {
@@ -4588,15 +4605,14 @@
       "background_key": "galley",
       "background_file": "backgrounds/galley.webp",
       "objects": [
-        "galley_fish_2",
-        "galley_fish_1",
-        "galley_lobster_0",
+        "galley_fish_0",
         "crock",
         "biscuit_tins",
         "pans",
         "range",
         "hatch",
         "galley_to_dining",
+        "tenant_octopus",
         "ida"
       ],
       "character": {
@@ -4943,13 +4959,13 @@
       "background_key": "music",
       "background_file": "backgrounds/music.webp",
       "objects": [
-        "music_fish_1",
-        "music_angelfish_0",
+        "music_fish_0",
         "dictating",
         "cylinder_rack",
         "piano",
         "music_to_purser",
         "music_to_staircase",
+        "tenant_cuttlefish",
         "ida"
       ],
       "character": {
@@ -5280,14 +5296,13 @@
       "background_key": "purser",
       "background_file": "backgrounds/purser.webp",
       "objects": [
-        "purser_fish_2",
-        "purser_fish_1",
-        "purser_octopus_0",
+        "purser_fish_0",
         "ledger",
         "pigeonholes",
         "safe",
         "safe_open",
         "purser_to_music",
+        "tenant_lobster",
         "ida"
       ],
       "character": {
@@ -5948,7 +5963,6 @@
       "background_key": "bridge",
       "background_file": "backgrounds/bridge.webp",
       "objects": [
-        "bridge_fish_1",
         "bridge_jacks_0",
         "telegraph",
         "log",
@@ -5956,6 +5970,7 @@
         "wheel",
         "bridge_windows",
         "bridge_to_wireless",
+        "tenant_crab",
         "ida"
       ],
       "character": {
@@ -6292,16 +6307,20 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [135, 480],
+          "from": [140, 490],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 120,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [190, 655]
+          ],
+          "rest": true
         }
       },
       "walk_area": {
@@ -6610,7 +6629,6 @@
       "background_key": "engine",
       "background_file": "backgrounds/engine.webp",
       "objects": [
-        "engine_fish_1",
         "engine_fish_0",
         "store",
         "store_open",
@@ -6619,6 +6637,7 @@
         "boiler_hatch",
         "hatch_open",
         "engine_to_hold",
+        "tenant_eel",
         "ida",
         "boiler_hatch_spanner",
         "boiler_hatch_kneel",
@@ -6631,16 +6650,20 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [70, 612],
+          "from": [100, 545],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 120,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [190, 650]
+          ],
+          "rest": true
         }
       },
       "walk_area": {
@@ -6948,7 +6971,6 @@
       "background_key": "boiler",
       "background_file": "backgrounds/boiler.webp",
       "objects": [
-        "boiler_fish_1",
         "boiler_fish_0",
         "boilers",
         "air_pocket",
@@ -6958,6 +6980,8 @@
         "boiler_ladder",
         "ledge_down",
         "boiler_to_engine",
+        "boiler_to_stokehold",
+        "tenant_puffer",
         "ida",
         "grating_pry"
       ],
@@ -6971,13 +6995,37 @@
           "from": [100, 512],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 120,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [230, 660],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true
         }
       },
       "walk_area": {
@@ -7329,6 +7377,327 @@
           }
         }
       ],
+      "ambient_audio": "audio/ambient_hull.mp3"
+    },
+    {
+      "id": "stokehold",
+      "name": "The Stokehold",
+      "background_key": "stokehold",
+      "background_file": "backgrounds/stokehold.webp",
+      "objects": [
+        "stokehold_jelly_1",
+        "stokehold_fish_0",
+        "bunkers",
+        "coal_heap",
+        "shovels",
+        "speaking_tube",
+        "furnaces",
+        "cap_badge_obj",
+        "stokehold_to_boiler",
+        "ida"
+      ],
+      "character": {
+        "x": 234,
+        "y": 632,
+        "facing": "right",
+        "sprite_set": "idle",
+        "object_id": "ida",
+        "tether": {
+          "from": [40, 560],
+          "attach": [0.5, 0.18],
+          "anchor": "hose",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [140, 660]
+          ],
+          "rest": true
+        }
+      },
+      "walk_area": {
+        "floor": [
+          [219, 618],
+          [222, 641],
+          [245, 643],
+          [260, 655],
+          [261, 690],
+          [545, 690],
+          [546, 647],
+          [555, 638],
+          [574, 633],
+          [698, 635],
+          [708, 641],
+          [714, 649],
+          [714, 690],
+          [741, 690],
+          [735, 618]
+        ]
+      },
+      "particles": [
+        {
+          "kind": "drift",
+          "region": {
+            "x": 200,
+            "y": 120,
+            "width": 560,
+            "height": 420
+          },
+          "count": 6,
+          "angle": -88,
+          "spread": 8,
+          "speed": 22,
+          "sway": 6,
+          "period": [3, 6],
+          "size": [1, 2],
+          "opacity": 0.55,
+          "color": [
+            220,
+            245,
+            255
+          ]
+        }
+      ],
+      "hints": [
+        {
+          "text": "The deck plan in the stair hall shows where everything is. 'Where the fire lives' is the boiler room.",
+          "nudge": "The ship is big. A plan would help.",
+          "voice": "audio/voice/ida_3614583b.mp3",
+          "nudge_voice": "audio/voice/ida_dff46298.mp3"
+        },
+        {
+          "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_grouper",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "funnel_rung",
+              "value": "true"
+            }
+          ],
+          "nudge": "That fish wants a reason to move.",
+          "voice": "audio/voice/ida_5665d3cf.mp3",
+          "nudge_voice": "audio/voice/ida_afa435f8.mp3"
+        },
+        {
+          "text": "Pomme is on the top bunk in cabin 14, beyond the ballroom. I'll have to float up to her.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "funnel_rung",
+              "value": "true"
+            },
+            {
+              "type": "object_visible",
+              "object": "pomme_doll"
+            }
+          ],
+          "nudge": "Odile's doll is in cabin 14.",
+          "voice": "audio/voice/ida_6e9e27a1.mp3",
+          "nudge_voice": "audio/voice/ida_37875cda.mp3"
+        },
+        {
+          "text": "Odile should have Pomme. I could send her up in the basket at the bow, or take her up the shot line.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "pomme"
+            }
+          ],
+          "nudge": "Pomme belongs to Odile.",
+          "voice": "audio/voice/ida_b4e970ff.mp3",
+          "nudge_voice": "audio/voice/ida_59b26ad6.mp3"
+        },
+        {
+          "text": "I should try the store key on the engineer's store in the engine room, down the galley's hatch.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "store_key"
+            }
+          ],
+          "nudge": "An engine store, below.",
+          "voice": "audio/voice/ida_756e5389.mp3",
+          "nudge_voice": "audio/voice/ida_25835deb.mp3"
+        },
+        {
+          "text": "The deep is black. I should ask for the lamp: Teo sends it down the basket line at the bow.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "need_lamp",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "lamp"
+            }
+          ],
+          "nudge": "I need light.",
+          "voice": "audio/voice/ida_195a3800.mp3",
+          "nudge_voice": "audio/voice/ida_eaac6f2b.mp3"
+        },
+        {
+          "text": "The boiler-room hatch is seized. I should grease the bolts with lard from the galley crock, then turn them with a spanner, boots on.",
+          "when": [
+            {
+              "type": "object_state",
+              "object": "boiler_hatch",
+              "state": "default"
+            },
+            {
+              "type": "flag_is",
+              "flag": "saw_hatch",
+              "value": "true"
+            }
+          ],
+          "nudge": "Rusted bolts want grease and a lever.",
+          "voice": "audio/voice/ida_13ea541a.mp3",
+          "nudge_voice": "audio/voice/ida_6993ea1e.mp3"
+        },
+        {
+          "text": "I need something waterproof for the cylinder before it leaves the dry. The purser's safe, perhaps.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tin_open",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "oilskin"
+            },
+            {
+              "type": "not_has_item",
+              "item": "sealed_cylinder"
+            }
+          ],
+          "nudge": "Wax cracks in seawater.",
+          "voice": "audio/voice/ida_14f27a06.mp3",
+          "nudge_voice": "audio/voice/ida_c8a7dc5e.mp3"
+        },
+        {
+          "text": "The purser's ledger names the safe's combination: the Master's door on the bridge (up the shaft in the stair hall), then the year on the builder's plate at the bow.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "ledger_page"
+            },
+            {
+              "type": "object_state",
+              "object": "safe",
+              "state": "default"
+            }
+          ],
+          "nudge": "The ledger's riddle has two halves.",
+          "voice": "audio/voice/ida_03208424.mp3",
+          "nudge_voice": "audio/voice/ida_dc271e7b.mp3"
+        },
+        {
+          "text": "My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "air",
+              "threshold": 3
+            }
+          ],
+          "nudge": "I'm short of breath.",
+          "voice": "audio/voice/ida_b9237516.mp3",
+          "nudge_voice": "audio/voice/ida_ef3c836e.mp3"
+        },
+        {
+          "text": "The charge is at the stern. I should tap STOP on the hull there with my hammer, with the Morse card from the wireless room in my bag.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            }
+          ],
+          "nudge": "The Corbetts can't hear me shout. They can hear iron.",
+          "voice": "audio/voice/ida_ceaf49c3.mp3",
+          "nudge_voice": "audio/voice/ida_dc404e82.mp3"
+        },
+        {
+          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            },
+            {
+              "type": "flag_not",
+              "flag": "charge_lifted",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "morse_tried",
+              "value": "true"
+            }
+          ],
+          "nudge": "Teo can count.",
+          "voice": "audio/voice/ida_b4bee907.mp3",
+          "nudge_voice": "audio/voice/ida_dd34e102.mp3"
+        },
+        {
+          "text": "I should go up the shot line at the reef with the cylinder.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "charge_lifted",
+              "value": "true"
+            }
+          ],
+          "nudge": "Odile is waiting up top.",
+          "voice": "audio/voice/ida_47a7e735.mp3",
+          "nudge_voice": "audio/voice/ida_c4f2f4e7.mp3"
+        },
+        {
+          "text": "Sully's coming. I should hide (the anchor, the davit, the funnel, the screws) or get inside.",
+          "when": [
+            {
+              "type": "patrol_near",
+              "patrol": "sully"
+            }
+          ],
+          "nudge": "That hiss is a Corbett helmet.",
+          "voice": "audio/voice/ida_f925123e.mp3",
+          "nudge_voice": "audio/voice/ida_94bed831.mp3"
+        }
+      ],
+      "ambient_lighting": {
+        "flicker": false,
+        "lights": [
+          {
+            "x": 0.21,
+            "y": 0.35,
+            "radius": 0.18,
+            "color": [
+              255,
+              200,
+              120
+            ],
+            "pulse_speed": 0.5,
+            "pulse_amount": 0.15,
+            "alpha": 0.15
+          }
+        ]
+      },
+      "sprite_filter": "brightness(0.6) saturate(0.85)",
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -7842,6 +8211,51 @@
           "voice": "audio/voice/ida_3e4a6c9d.mp3"
         }
       ]
+    },
+    {
+      "id": "brass_button",
+      "name": "Brass button",
+      "description": "Off an engineer's jacket, the Line's anchor on it.",
+      "icon_file": "items/brass_button.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A brass uniform button with the Line's anchor on its face, and a thread of blue serge in the shank. The turtle found it under the funnel. Anton's, or I'm a herring."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        {
+          "text": "That's for Odile.",
+          "voice": "audio/voice/ida_22988e14.mp3"
+        }
+      ]
+    },
+    {
+      "id": "cap_badge",
+      "name": "Cap badge",
+      "description": "'S. Corbett, 14', scratched on the back.",
+      "icon_file": "items/cap_badge.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A cabin boy's brass cap badge, a wreath round an anchor, with 'S. Corbett, 14' on the back. From the stokehold, where Anton pulled him out."
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        "That goes back to the boy who lost it. He's a man now, on the Corbetts' launch."
+      ]
     }
   ],
   "combinations": [
@@ -8311,6 +8725,10 @@
                 {
                   "type": "view_is",
                   "view": "boiler"
+                },
+                {
+                  "type": "view_is",
+                  "view": "stokehold"
                 }
               ]
             },
@@ -8590,6 +9008,27 @@
               "type": "message",
               "text": "The ladder's the way up in here. Boots stay on.",
               "voice": "audio/voice/ida_54c47546.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            },
+            {
+              "type": "view_is",
+              "view": "stokehold"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not down here among the boilers. Boots stay on."
             }
           ],
           "in_place": true
@@ -10570,6 +11009,51 @@
                       ]
                     },
                     {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "has_item",
+                              "item": "cap_badge"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I hold up the badge from the stokehold. 'S. Corbett, 14.'",
+                              "lock_input": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "has_item",
+                              "item": "cap_badge"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I lost that cap on the stokehold ladder, with his hand on my collar. Keep it a minute. Then I'll have it back.",
+                              "speaker": "sully",
+                              "lock_input": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
                       "wait": 0.6,
                       "after_voice": true,
                       "effects": [
@@ -10638,6 +11122,24 @@
                               ],
                               "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry.",
                               "voice": "audio/voice/narr_767d8a28.mp3"
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "has_item",
+                                  "item": "brass_button"
+                                }
+                              ],
+                              "text": "The button off her father's jacket goes into the frame of his photograph, in the corner, where the glass was cracked."
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "has_item",
+                                  "item": "cap_badge"
+                                }
+                              ],
+                              "text": "Sully Corbett pins a cabin boy's badge to his cap, and the Corbett Brothers never dive the Marguerite again."
                             },
                             {
                               "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
@@ -10869,6 +11371,51 @@
                       ]
                     },
                     {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "has_item",
+                              "item": "cap_badge"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I hold up the badge from the stokehold. 'S. Corbett, 14.'",
+                              "lock_input": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.3,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "has_item",
+                              "item": "cap_badge"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I lost that cap on the stokehold ladder, with his hand on my collar. Keep it a minute. Then I'll have it back.",
+                              "speaker": "sully",
+                              "lock_input": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
                       "wait": 0.6,
                       "after_voice": true,
                       "effects": [
@@ -10937,6 +11484,24 @@
                               ],
                               "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry.",
                               "voice": "audio/voice/narr_767d8a28.mp3"
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "has_item",
+                                  "item": "brass_button"
+                                }
+                              ],
+                              "text": "The button off her father's jacket goes into the frame of his photograph, in the corner, where the glass was cracked."
+                            },
+                            {
+                              "when": [
+                                {
+                                  "type": "has_item",
+                                  "item": "cap_badge"
+                                }
+                              ],
+                              "text": "Sully Corbett pins a cabin boy's badge to his cap, and the Corbett Brothers never dive the Marguerite again."
                             },
                             {
                               "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
@@ -13708,8 +14273,14 @@
           ],
           "then": [
             {
-              "type": "play_sound",
-              "sound": "audio/funnel_bell.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "funnel_obj_hammer",
+                  "seconds": 1.4,
+                  "sound": "audio/funnel_bell.mp3"
+                }
+              ]
             },
             {
               "type": "message",
@@ -13821,8 +14392,14 @@
           "when": [],
           "then": [
             {
-              "type": "play_sound",
-              "sound": "audio/funnel_bell.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "funnel_obj_hammer",
+                  "seconds": 1.4,
+                  "sound": "audio/funnel_bell.mp3"
+                }
+              ]
             },
             {
               "type": "message",
@@ -14246,8 +14823,14 @@
                 {
                   "effects": [
                     {
-                      "type": "play_sound",
-                      "sound": "audio/tap.mp3"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "object": "stern_hull_hammer",
+                          "seconds": 1.4,
+                          "sound": "audio/tap.mp3"
+                        }
+                      ]
                     },
                     {
                       "type": "message",
@@ -15503,9 +16086,116 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The porthole's my way out, but it's up the wall. I'd have to float up to it. Boots off.",
-              "voice": "audio/voice/ida_97b7b58e.mp3"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "porthole_said",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "porthole_said",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "The porthole's my way out, but it's up the wall. I'd have to float up to it. Boots off.",
+                  "voice": "audio/voice/ida_97b7b58e.mp3"
+                }
+              ]
+            },
+            {
+              "type": "set_flag",
+              "flag": "afloat",
+              "value": "true"
+            },
+            {
+              "type": "set_character",
+              "sprite_set": "float"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/boots_off.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "floated_once",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "lift",
+                  "seconds": 1.17
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [334, 552],
+                    [334, 502]
+                  ],
+                  "seconds": 1.2,
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "promenade",
+                      "at": {
+                        "x": 470,
+                        "y": 624
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [482, 320],
+                        [470, 440]
+                      ],
+                      "seconds": 1.6,
+                      "facing": "down",
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "traverse",
+                          "to_floor": true,
+                          "sprite_set": "float",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "settle",
+                                  "seconds": 1.17
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_character",
+                                  "sprite_set": "idle"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/boots_on.mp3"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -15520,9 +16210,116 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "The porthole's my way out, but it's up the wall. I'd have to float up to it. Boots off.",
-              "voice": "audio/voice/ida_97b7b58e.mp3"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "porthole_said",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "porthole_said",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "The porthole's my way out, but it's up the wall. I'd have to float up to it. Boots off.",
+                  "voice": "audio/voice/ida_97b7b58e.mp3"
+                }
+              ]
+            },
+            {
+              "type": "set_flag",
+              "flag": "afloat",
+              "value": "true"
+            },
+            {
+              "type": "set_character",
+              "sprite_set": "float"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/boots_off.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "floated_once",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "lift",
+                  "seconds": 1.17
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [334, 552],
+                    [334, 502]
+                  ],
+                  "seconds": 1.2,
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "promenade",
+                      "at": {
+                        "x": 470,
+                        "y": 624
+                      },
+                      "walk_in": false
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [482, 320],
+                        [470, 440]
+                      ],
+                      "seconds": 1.6,
+                      "facing": "down",
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "afloat",
+                          "value": "false"
+                        },
+                        {
+                          "type": "traverse",
+                          "to_floor": true,
+                          "sprite_set": "float",
+                          "then": [
+                            {
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "settle",
+                                  "seconds": 1.17
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "set_character",
+                                  "sprite_set": "idle"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "audio/boots_on.mp3"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -15554,7 +16351,40 @@
                     [470, 440]
                   ],
                   "seconds": 1.6,
-                  "facing": "down"
+                  "facing": "down",
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "traverse",
+                      "to_floor": true,
+                      "sprite_set": "float",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "settle",
+                              "seconds": 1.17
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_character",
+                              "sprite_set": "idle"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/boots_on.mp3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -15588,7 +16418,40 @@
                     [470, 440]
                   ],
                   "seconds": 1.6,
-                  "facing": "down"
+                  "facing": "down",
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "afloat",
+                      "value": "false"
+                    },
+                    {
+                      "type": "traverse",
+                      "to_floor": true,
+                      "sprite_set": "float",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "settle",
+                              "seconds": 1.17
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_character",
+                              "sprite_set": "idle"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/boots_on.mp3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             }
@@ -21815,6 +22678,472 @@
       ]
     },
     {
+      "id": "boiler_to_stokehold",
+      "name": "Forward, to the stokehold",
+      "description": "Forward past the boilers, to the stokehold.",
+      "position": {
+        "x": 900,
+        "y": 380
+      },
+      "size": {
+        "width": 60,
+        "height": 200
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Forward, to the stokehold"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Past the boilers' end, between the iron and the hull: forward to the stokehold, where the stokers worked."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "stokehold",
+              "at": {
+                "x": 234,
+                "y": 632
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "stokehold",
+              "at": {
+                "x": 234,
+                "y": 632
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 860,
+        "y": 650,
+        "facing": "right"
+      },
+      "look_range": false,
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "on_ledge",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "bunkers",
+      "name": "Coal bunkers",
+      "description": "Three iron coal-bunker doors.",
+      "position": {
+        "x": 265,
+        "y": 350
+      },
+      "size": {
+        "width": 270,
+        "height": 150
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Coal bunkers"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Coal bunkers. The stokers fed the fires from these, four hours on and eight off. One door's sprung, and the coal has slid out across the plates."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Rusted shut, all but the sprung one. Coal doesn't rot. It'll be here when the iron's gone."
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "coal_heap",
+      "name": "Spilled coal",
+      "description": "Coal spilled from a sprung bunker.",
+      "position": {
+        "x": 380,
+        "y": 430
+      },
+      "size": {
+        "width": 175,
+        "height": 140
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Spilled coal"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "object_visible",
+              "object": "cap_badge_obj"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Coal in a black fan from the sprung door, and something small and bright at the edge of it."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Coal in a black fan from the sprung door. Somebody was shovelling it when the water came."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Soft with silt, and my glove still blacks on it, even down here."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 470,
+        "y": 640,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "shovels",
+      "name": "Shovels",
+      "description": "Coal shovels in a wooden rack.",
+      "position": {
+        "x": 578,
+        "y": 335
+      },
+      "size": {
+        "width": 152,
+        "height": 220
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Shovels"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Four coal shovels in their rack, the handles worn pale by hands. Nobody stopped for a shovel when the water came in."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I leave them racked. They belong to the men who used them."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 706,
+        "y": 628,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "speaking_tube",
+      "name": "Speaking tube",
+      "description": "A brass speaking tube from the bridge.",
+      "position": {
+        "x": 740,
+        "y": 20
+      },
+      "size": {
+        "width": 70,
+        "height": 450
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Speaking tube"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A brass speaking tube, its whistle cap hanging open on its chain. The bridge blew down it and the stokehold answered. Anton refused the captain's order on a tube like this one."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I put my faceplate to the mouthpiece. 'Bridge?' Only the sea answers, a long way up."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The cap swings on its chain and taps the brass. Nobody at the other end any more."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 728,
+        "y": 656,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "furnaces",
+      "name": "Furnace doors",
+      "description": "Two furnace doors hanging open.",
+      "position": {
+        "x": 812,
+        "y": 220
+      },
+      "size": {
+        "width": 148,
+        "height": 335
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Furnace doors"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The furnace mouths, their doors hanging open, black inside. This is the room Anton went back to. Sully was one of the boys in it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold. It's been a long time since anyone needed a glove to touch these."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 726,
+        "y": 650,
+        "facing": "right"
+      },
+      "look_range": false
+    },
+    {
+      "id": "cap_badge_obj",
+      "name": "Brass badge",
+      "description": "A small brass cap badge in the coal.",
+      "position": {
+        "x": 548,
+        "y": 588
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Brass badge"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A little brass cap badge, a wreath round an anchor, half sunk in the coal. A boy's, by the size of it."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "cap_badge"
+            },
+            {
+              "type": "hide_object",
+              "object": "cap_badge_obj"
+            },
+            {
+              "type": "add_score",
+              "id": "cap_badge",
+              "points": 1,
+              "bonus": true
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
+            },
+            {
+              "type": "message",
+              "text": "A cabin boy's cap badge. Scratched on the back with a nail: 'S. Corbett, 14'. He lost his cap down here the night Anton pulled him out. I'll take it up."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 540,
+        "y": 640,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/prop_cap_badge.png",
+        "frame_width": 7,
+        "frame_height": 6,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0
+      },
+      "look_range": false
+    },
+    {
+      "id": "stokehold_to_boiler",
+      "name": "Back to the boiler room",
+      "description": "The way back to the boiler room.",
+      "position": {
+        "x": 50,
+        "y": 215
+      },
+      "size": {
+        "width": 92,
+        "height": 310
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Back to the boiler room"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The way back past the boilers' end, to the boiler room and the ladder up into the air."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "boiler",
+              "at": {
+                "x": 840,
+                "y": 640
+              }
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "set_view",
+              "view": "boiler",
+              "at": {
+                "x": 840,
+                "y": 640
+              }
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 234,
+        "y": 632,
+        "facing": "left"
+      },
+      "look_range": false
+    },
+    {
       "id": "launch_gull_0",
       "name": "Gull",
       "description": "Gull.",
@@ -22461,35 +23790,6 @@
       "initially_visible": true
     },
     {
-      "id": "cabin14_fish_1",
-      "name": "Fish",
-      "description": "Fish.",
-      "position": {
-        "x": 480,
-        "y": 420
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
       "id": "dining_angelfish_0",
       "name": "Angelfish",
       "description": "Angelfish.",
@@ -22519,66 +23819,7 @@
       "initially_visible": true
     },
     {
-      "id": "dining_fish_1",
-      "name": "Fish",
-      "description": "Fish.",
-      "position": {
-        "x": 700,
-        "y": 400
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 2.0,
-        "pass_through": true,
-        "flip": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "galley_lobster_0",
-      "name": "Lobster",
-      "description": "Lobster.",
-      "position": {
-        "x": 735,
-        "y": 436
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/lobster.png",
-        "frame_width": 20,
-        "frame_height": 14,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "galley_fish_1",
+      "id": "galley_fish_0",
       "name": "Fish",
       "description": "Fish.",
       "position": {
@@ -22607,66 +23848,7 @@
       "initially_visible": true
     },
     {
-      "id": "galley_fish_2",
-      "name": "Fish",
-      "description": "Fish.",
-      "position": {
-        "x": 500,
-        "y": 230
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 2.0,
-        "pass_through": true,
-        "flip": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "music_angelfish_0",
-      "name": "Angelfish",
-      "description": "Angelfish.",
-      "position": {
-        "x": 400,
-        "y": 200
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/angelfish.png",
-        "frame_width": 75,
-        "frame_height": 10,
-        "columns": 66,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "music_fish_1",
+      "id": "music_fish_0",
       "name": "Fish",
       "description": "Fish.",
       "position": {
@@ -22696,36 +23878,7 @@
       "initially_visible": true
     },
     {
-      "id": "purser_octopus_0",
-      "name": "Octopus",
-      "description": "Octopus.",
-      "position": {
-        "x": 200,
-        "y": 226
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/octopus.png",
-        "frame_width": 13,
-        "frame_height": 9,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "purser_fish_1",
+      "id": "purser_fish_0",
       "name": "Fish",
       "description": "Fish.",
       "position": {
@@ -22749,36 +23902,6 @@
         "frame_rate": 4,
         "scale": 2.0,
         "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "purser_fish_2",
-      "name": "Fish",
-      "description": "Fish.",
-      "position": {
-        "x": 500,
-        "y": 250
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 2.0,
-        "pass_through": true,
-        "flip": true
       },
       "initial_state": "default",
       "initially_visible": true
@@ -22868,35 +23991,6 @@
         "scale": 2.0,
         "pass_through": true,
         "flip": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
-      "id": "bridge_fish_1",
-      "name": "Fish",
-      "description": "Fish.",
-      "position": {
-        "x": 300,
-        "y": 330
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 2.0,
-        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": true
@@ -23020,36 +24114,6 @@
       "initially_visible": true
     },
     {
-      "id": "engine_fish_1",
-      "name": "Fish",
-      "description": "Fish.",
-      "position": {
-        "x": 620,
-        "y": 160
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/fish.png",
-        "frame_width": 7,
-        "frame_height": 5,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 2.0,
-        "pass_through": true,
-        "flip": true
-      },
-      "initial_state": "default",
-      "initially_visible": true
-    },
-    {
       "id": "boiler_fish_0",
       "name": "Fish",
       "description": "Fish.",
@@ -23080,12 +24144,12 @@
       "initially_visible": true
     },
     {
-      "id": "boiler_fish_1",
+      "id": "stokehold_fish_0",
       "name": "Fish",
       "description": "Fish.",
       "position": {
-        "x": 700,
-        "y": 600
+        "x": 600,
+        "y": 200
       },
       "size": {
         "width": 10,
@@ -23103,10 +24167,1722 @@
         "rows": 1,
         "frame_rate": 4,
         "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "stokehold_jelly_1",
+      "name": "Jellyfish",
+      "description": "Jellyfish.",
+      "position": {
+        "x": 330,
+        "y": 160
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/jelly.png",
+        "frame_width": 9,
+        "frame_height": 20,
+        "columns": 16,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": true
+    },
+    {
+      "id": "tenant_teacup",
+      "name": "Hermit crab",
+      "description": "A hermit crab has moved into a first-class teacup, gold rim and all.",
+      "position": {
+        "x": 690,
+        "y": 345
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Hermit crab"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A hermit crab has moved into a first-class teacup, gold rim and all. Better lodgings than the stokers ever had."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_teacup"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I tap the cup. In he goes, claws last, and the cup rocks on the table. He'll be out again when I've gone."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_teacup"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'Good morning.' He tucks himself away in the cup. Then one claw comes out again, which I take as a welcome."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_teacup"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Evict a crab from a teacup? Even the Line wouldn't stoop to that. He's in the cup before I've lifted it."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_teacup"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Evict a crab from a teacup? Even the Line wouldn't stoop to that. He's in the cup before I've lifted it."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 640,
+        "y": 582,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/tenant_teacup.png",
+        "frame_width": 16,
+        "frame_height": 13,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "Evict a crab from a teacup? Even the Line wouldn't stoop to that. He's in the cup before I've lifted it."
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "tenant_cuttlefish",
+      "name": "Cuttlefish",
+      "description": "A cuttlefish hovering over the piano keys, rippling its fin like a player's fingers.",
+      "position": {
+        "x": 270,
+        "y": 380
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Cuttlefish"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A cuttlefish hovering over the piano keys, rippling its fin like a player's fingers. Odile would have liked him."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_cuttlefish"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I reach for him and he goes black and white in stripes, like the keys under him, and backs off. Point taken."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_cuttlefish"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'Play something.' He flashes his stripes at me. A critic."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_cuttlefish"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He flashes black and white at it and backs off over the keys. Nothing I hold interests him."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_cuttlefish"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He flashes black and white at it and backs off over the keys. Nothing I hold interests him."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 380,
+        "y": 656,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/tenant_cuttlefish.png",
+        "frame_width": 19,
+        "frame_height": 14,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "He flashes black and white at it and backs off over the keys. Nothing I hold interests him."
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "tenant_crab",
+      "name": "Red crab",
+      "description": "A red crab has the wheel.",
+      "position": {
+        "x": 322,
+        "y": 338
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Red crab"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A red crab has the wheel. He holds her steadier than the last man did."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_crab"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He throws both claws up at me. Mutiny on the bridge. I let him keep her."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_crab"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'Steady as she goes, Captain.' Up go both claws. Not the order he wanted."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_crab"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He snaps both claws up at it. He's held this bridge since 1901 and he isn't handing it over."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_crab"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He snaps both claws up at it. He's held this bridge since 1901 and he isn't handing it over."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 320,
+        "y": 618,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/tenant_crab.png",
+        "frame_width": 16,
+        "frame_height": 13,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "He snaps both claws up at it. He's held this bridge since 1901 and he isn't handing it over."
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "tenant_eel",
+      "name": "Conger eel",
+      "description": "A conger eel lives in an old pipe stub by the cage, grey as the iron.",
+      "position": {
+        "x": 420,
+        "y": 600
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Conger eel"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A conger eel lives in an old pipe stub by the cage, grey as the iron. He watches me with one round eye."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_eel"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I hold out my glove and he sinks into his pipe like a sword into its scabbard. Later the eye comes back."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_eel"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'Hello down there.' Down he goes into the pipe. Shy, for something with that many teeth."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_eel"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He ducks into his pipe before I'm halfway there. I'd do the same."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_eel"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He ducks into his pipe before I'm halfway there. I'd do the same."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 430,
+        "y": 654,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/tenant_eel.png",
+        "frame_width": 13,
+        "frame_height": 17,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          1
+        ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "He ducks into his pipe before I'm halfway there. I'd do the same."
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "tenant_seahorse",
+      "name": "Seahorse",
+      "description": "A seahorse, holding on to the coral by its tail as if the cabin might still roll.",
+      "position": {
+        "x": 650,
+        "y": 470
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Seahorse"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A seahorse, holding on to the coral by its tail as if the cabin might still roll. Small, gold and very dignified."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_seahorse"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I reach out and it turns its back on me, slowly, like a duchess."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_seahorse"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'Was this your cabin?' It turns away, as if I'd asked its age."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_seahorse"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "It turns its back on that, the way a duchess turns from a tradesman."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_seahorse"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "It turns its back on that, the way a duchess turns from a tradesman."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 600,
+        "y": 620,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/tenant_seahorse.png",
+        "frame_width": 7,
+        "frame_height": 16,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "It turns its back on that, the way a duchess turns from a tradesman."
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "tenant_puffer",
+      "name": "Pufferfish",
+      "description": "A pufferfish dawdling by the boiler's end, spotted like a thrush's egg.",
+      "position": {
+        "x": 800,
+        "y": 500
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Pufferfish"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A pufferfish dawdling by the boiler's end, spotted like a thrush's egg. Teo says they're poison right through."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_puffer"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I touch it and it swells into a prickly ball twice its size, glaring. I take my glove back."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_puffer"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'Boo.' It puffs up. Then it lets the water out with a look, and goes back to dawdling."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_puffer"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_puffer"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 760,
+        "y": 650,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/tenant_puffer.png",
+        "frame_width": 13,
+        "frame_height": 9,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today."
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "tenant_octopus",
+      "name": "Octopus",
+      "description": "An octopus has made her nest on the range, under the copper pans.",
+      "position": {
+        "x": 560,
+        "y": 342
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Octopus"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "An octopus has made her nest on the range, under the copper pans. She's had the kitchen to herself since 1901, and arranged it the way she likes."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_octopus"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "She squirts a cloud of ink and is gone in it. When it thins she's back on the range, looking at me as if I'd come in without knocking."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_octopus"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'Sorry to barge in.' A puff of ink. Apology not accepted."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_octopus"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Ink, all over the stove. She's quicker than any cook."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_octopus"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "Ink, all over the stove. She's quicker than any cook."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 520,
+        "y": 640,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/tenant_octopus.png",
+        "frame_width": 23,
+        "frame_height": 19,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ]
+      },
+      "fallbacks": {
+        "use_item": [
+          "Ink, all over the stove. She's quicker than any cook."
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "tenant_lobster",
+      "name": "Spiny lobster",
+      "description": "A spiny lobster on top of the pigeonholes, feelers out over the post.",
+      "position": {
+        "x": 222,
+        "y": 228
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Spiny lobster"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A spiny lobster on top of the pigeonholes, feelers out over the post. The office has a new clerk."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_lobster"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He backs off with a rattle and waves his feelers at me. Office hours are over."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_lobster"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'Any letters for Marchand?' He backs away into the dark. No forwarding address."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_lobster"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He scuttles back out of reach, feelers twitching. The post is safe with him."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "tenant_lobster"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/skitter.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He scuttles back out of reach, feelers twitching. The post is safe with him."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 474,
+        "y": 678,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/tenant_lobster.png",
+        "frame_width": 24,
+        "frame_height": 14,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "flip": true
+      },
+      "fallbacks": {
+        "use_item": [
+          "He scuttles back out of reach, feelers twitching. The post is safe with him."
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "reef_turtle",
+      "name": "Hawksbill turtle",
+      "description": "An old hawksbill turtle on the funnel.",
+      "position": {
+        "x": 470,
+        "y": 345
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Hawksbill turtle"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "button_found",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "An old hawksbill, roosting on the funnel, nosing at my air hose as if it might be weed. Teo says a turtle will chase anything that flashes."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The old hawksbill, back on her funnel, very pleased with herself."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "reef_turtle"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "I push her off my hose with the flat of my glove. She drifts off with one lazy stroke, and settles back where she was."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "reef_turtle"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'That's my air you're chewing.' She drifts off a little way, offended, and comes back."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spoon",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "button_found",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "reef_turtle"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "button_found",
+              "value": "true"
+            },
+            {
+              "type": "show_object",
+              "object": "brass_button_obj"
+            },
+            {
+              "type": "message",
+              "text": "I flash the spoon at her. She noses after it, loses interest, and noses into the sand under the funnel's lip instead. Up comes something that glints."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "spoon",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "She's had her treasure hunt for today."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hammer",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "reef_turtle"
+            },
+            {
+              "type": "message",
+              "text": "Hit a turtle? She drifts off before I could, as if she knew."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "knife",
+          "when": [],
+          "then": [
+            {
+              "type": "play_animation",
+              "object": "reef_turtle"
+            },
+            {
+              "type": "message",
+              "text": "She drifts out of reach of the blade, unhurried. Fair enough."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 470,
+        "y": 600,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/tenant_turtle.png",
+        "frame_width": 46,
+        "frame_height": 42,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "sequence": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          10,
+          11,
+          10,
+          11,
+          10,
+          11,
+          10,
+          11,
+          10,
+          11,
+          10,
+          11,
+          10,
+          11,
+          10,
+          11,
+          10,
+          11
+        ],
+        "flip": true
+      },
+      "fallbacks": {
+        "use_item": [
+          "She noses at it once and loses interest. It doesn't flash enough."
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "brass_button_obj",
+      "name": "Brass button",
+      "description": "A brass button in the sand.",
+      "position": {
+        "x": 560,
+        "y": 604
+      },
+      "size": {
+        "width": 1,
+        "height": 1
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Brass button"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A brass uniform button, an anchor on its face, turned up out of the sand by the turtle."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "brass_button"
+            },
+            {
+              "type": "hide_object",
+              "object": "brass_button_obj"
+            },
+            {
+              "type": "add_score",
+              "id": "brass_button",
+              "points": 1,
+              "bonus": true
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/item_pickup.mp3"
+            },
+            {
+              "type": "message",
+              "text": "The Line's anchor on its face, and a thread of blue serge still in the shank: off an engineer's jacket. Anton went over the side in his. I'll take it to Odile."
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 560,
+        "y": 650,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/prop_brass_button.png",
+        "frame_width": 6,
+        "frame_height": 5,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0
+      },
+      "look_range": false
     },
     {
       "id": "funnel_obj_hammer",
@@ -23214,14 +25990,18 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [70, 612],
-          "sag": 120,
+          "from": [100, 545],
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
           "width": 3,
+          "via": [
+            [190, 650]
+          ],
+          "rest": true,
           "attach": [0.4561, 0.0889]
         }
       },
@@ -23254,14 +26034,18 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [70, 612],
-          "sag": 120,
+          "from": [100, 545],
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
           "width": 3,
+          "via": [
+            [190, 650]
+          ],
+          "rest": true,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -23294,14 +26078,18 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [70, 612],
-          "sag": 120,
+          "from": [100, 545],
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
           "width": 3,
+          "via": [
+            [190, 650]
+          ],
+          "rest": true,
           "attach": [0.6786, 0.3125]
         }
       },
@@ -23334,14 +26122,18 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [135, 480],
-          "sag": 120,
+          "from": [140, 490],
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
           "width": 3,
+          "via": [
+            [190, 655]
+          ],
+          "rest": true,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -23376,13 +26168,37 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
-          "sag": 120,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
           "width": 3,
+          "via": [
+            [230, 660],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
           "attach": [0.6667, 0.1163]
         }
       },
@@ -24240,6 +27056,10 @@
                 {
                   "type": "view_is",
                   "view": "boiler"
+                },
+                {
+                  "type": "view_is",
+                  "view": "stokehold"
                 }
               ]
             }
@@ -24269,6 +27089,10 @@
                 {
                   "type": "view_is",
                   "view": "boiler"
+                },
+                {
+                  "type": "view_is",
+                  "view": "stokehold"
                 }
               ]
             },

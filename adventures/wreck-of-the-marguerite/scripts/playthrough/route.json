@@ -125,11 +125,6 @@
   },
   {
     "do": "interact",
-    "obj": "ida",
-    "verb": "hand"
-  },
-  {
-    "do": "interact",
     "obj": "promenade_to_funnel",
     "verb": "move"
   },
@@ -143,11 +138,6 @@
     "do": "interact",
     "obj": "funnel_to_promenade",
     "verb": "move"
-  },
-  {
-    "do": "interact",
-    "obj": "ida",
-    "verb": "hand"
   },
   {
     "do": "interact",
@@ -224,11 +214,6 @@
   },
   {
     "do": "interact",
-    "obj": "ida",
-    "verb": "hand"
-  },
-  {
-    "do": "interact",
     "obj": "promenade_to_bow",
     "verb": "move"
   },
@@ -247,11 +232,6 @@
     "do": "interact",
     "obj": "bow_to_promenade",
     "verb": "move"
-  },
-  {
-    "do": "interact",
-    "obj": "ida",
-    "verb": "hand"
   },
   {
     "do": "interact",
@@ -476,17 +456,7 @@
   },
   {
     "do": "interact",
-    "obj": "ida",
-    "verb": "hand"
-  },
-  {
-    "do": "interact",
     "obj": "hall_porthole",
-    "verb": "hand"
-  },
-  {
-    "do": "interact",
-    "obj": "ida",
     "verb": "hand"
   },
   {
