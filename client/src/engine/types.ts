@@ -1722,6 +1722,23 @@ export interface SpriteSet {
    *  nearest size is drawn. In a pixel-art game he is only ever drawn at one of them, never in between, so every
    *  pixel stays a whole game pixel (ADVENTURE_SCHEMA → Size and perspective). */
   sizes?: SpriteSize[];
+  /** The hero's click box while this set is drawn, in this set's frame pixels: one box for every row, or one per
+   *  drawn row's direction (`{ "right": {...}, "down": {...} }`). A prone swim or a crouch drawn high or low in a
+   *  wide frame says where the body really is, so a click on him (`fallbacks.self`), a clickable hero and the
+   *  portrait's keep-off box all use it, and a click beside the body reaches what is behind him. Mirrored with the
+   *  frame. Unset: the whole-frame figure as before. */
+  hitbox?: HitBox | Partial<Record<'down' | 'left' | 'right' | 'up', HitBox>>;
+  /** His shadow while this set is drawn (the character's `shadow` shape), or false for none (open water). Wins over
+   *  the placement's and the character's shadow; its `offset_x` is mirrored with the frame. */
+  shadow?: CharacterShadow | false;
+}
+
+/** A click box in a sprite set's frame pixels: top-left `x`, `y` (default 0) and its size. */
+export interface HitBox {
+  x?: number;
+  y?: number;
+  width: number;
+  height: number;
 }
 
 export interface CharacterShadow {

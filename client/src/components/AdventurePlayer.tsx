@@ -2,6 +2,7 @@ import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProp
 import { capLines, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
+import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
 import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
@@ -1879,17 +1880,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, walkableNow, stopWalk, adventure]);
 
-  /** Is this point (960x720) on the player character's figure? Roughly the middle of his frame, feet to head. */
+  /** Is this point (960x720) on the player character's figure? His current set's `hitbox` (a prone swimmer is a long
+   *  low box), else roughly the middle of his frame, feet to head (engine/hitbox.ts). */
   const onCharacter = useCallback((pt: { x: number; y: number }) => {
     const pl = engine.getCharacterPlacement();
-    const ch = adventure.character;
-    if (!pl || !ch) return false;
-    const set = ch.sprite_sets?.[pl.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
+    if (!pl) return false;
     const area = engine.getWalkArea();
-    const d = area ? depthScaleAt(area, pl.y, pl.x) : 1;
-    const scale = (set?.scale ?? ch.scale ?? 1) * (pl.scale ?? 1) * d;
-    const w = (set?.frame_width ?? ch.frame_width) * scale, h = ((set?.frame_height ?? ch.frame_height) * scale) / 0.75;
-    return Math.abs(pt.x - pl.x) < w * 0.32 && pt.y <= pl.y + 4 && pt.y >= pl.y - h * 0.95;
+    return inBox(heroBodyBox(adventure.character, pl, area ? depthScaleAt(area, pl.y, pl.x) : 1), pt);
   }, [engine, adventure]);
 
   /** What a click on a thing means now: a `fallbacks.self` line if it lands on him, its action key, and whether it
@@ -2666,14 +2663,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const heroBox = (): FigureBox | null => {
     const walking = pose?.x !== undefined && pose?.y !== undefined && !engine.isHiding() && !engine.getHeroPosesShown().length;
     const feet = walking ? { x: pose!.x! / 960, y: pose!.y! / 720 } : heroOnScreen();
-    const ch = adventure.character;
-    if (!feet || !ch) return null;
+    if (!feet) return null;
     const pl = engine.getCharacterPlacement();
-    const set = ch.sprite_sets?.[pl?.sprite_set ?? 'idle'] ?? ch.sprite_sets?.idle;
     const area = engine.getWalkArea();
-    const k = (set?.scale ?? ch.scale ?? 1) * (pl?.scale ?? 1) * (area ? depthScaleAt(area, feet.y * 720, feet.x * 960) : 1);
-    const w = ((set?.frame_width ?? ch.frame_width) * k) / 960, h = ((set?.frame_height ?? ch.frame_height) * k) / 0.75 / 720;
-    return { x0: feet.x - w / 2, x1: feet.x + w / 2, y0: feet.y - h, y1: feet.y };
+    const at = { x: feet.x * 960, y: feet.y * 720 };
+    const b = heroFigureBox(adventure.character, pl ?? { x: at.x, y: at.y, sprite_set: 'idle' } as CharacterPlacement,
+      area ? depthScaleAt(area, at.y, at.x) : 1, at);
+    return b ? { x0: b.x / 960, x1: (b.x + b.w) / 960, y0: b.y / 720, y1: (b.y + b.h) / 720 } : null;
   };
   /** The end card is up: the HUD (items, room name, hint button) steps aside for it. */
   const endCardUp = !!endSig && endShown === endSig;

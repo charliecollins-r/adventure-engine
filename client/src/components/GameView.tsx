@@ -371,6 +371,7 @@ export function GameView({
       depthScale={layered ? depthScaleAt(walkArea, placement.y, placement.x) : 1}
       roomFilter={withGrain(roomFilter === 'none' ? undefined : roomFilter, !!grain)}
       viewKey={currentViewId}
+      showBox={debugMode}
     />
   ) : null;
   // While a pose stands in for him, his sheets stay painted (heroSheets.ts), so the frame he comes back in draws him.
