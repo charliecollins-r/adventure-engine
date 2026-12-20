@@ -122,7 +122,7 @@ Nine adventures ship with the engine, each a different kind of game, listed here
 
 <a href="adventures/blackmarsh/"><img src="adventures/blackmarsh/covers/cover_collage.webp" width="200" align="right" alt="Blackmarsh Supermax cover" /></a>
 
-**Blackmarsh Supermax** (`blackmarsh`): *Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.* A prison break in 1990-style VGA pixel art, 45–90 minutes: a cell, the yard, the showers and the chow hall. Notes passed through the pipes, a guard with debts, a day-and-night loop and a drone drop in the pines; 34 points and eleven ways to die. Agents built its foundation from one prompt, and many rounds of play and polish with a person made it the game it is; most lines are voiced. A few voices, one painting and the music are still stand-ins.
+**Blackmarsh Supermax** (`blackmarsh`): *Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.* A prison break in 1990-style VGA pixel art, 1.5–2 hours: a cell, the yard, the showers and the chow hall. Notes passed through the pipes, a guard with debts, a day-and-night loop and a drone drop in the pines; 34 points and eleven ways to die. Agents built its foundation from one prompt, and many rounds of play and polish with a person made it the game it is; most lines are voiced. A few voices, one painting and the music are still stand-ins.
 
 <br clear="right"/>
 
@@ -415,7 +415,7 @@ Voices and several sound effects were generated with **[ElevenLabs](https://elev
 - **Follow the Water**: Nell in "Jessica Anne Bogart", Don Tito in "Paul Urbina", the boatman in "Pedro" and the narrator in "David", from the ElevenLabs library, on a paid plan (the owner's casting, Dec 19 2026).
 - **The Light at Halfmoon Ledge**: the keeper, Amos, in "Grampa Werthers - Old & Cranky" (every line, the owner's casting, Dec 20 2026) and the narrator in "David", from the ElevenLabs library, on a paid plan.
 - **The Moon Fell in the Millpond**: Tamsin in "Emmaline - young British girl", the Moon in "Imogen - Warm & Professional British Storyteller" and Sir Gideon in "Daniel - Steady Broadcaster", on a paid plan.
-- **Blackmarsh Supermax** (`blackmarsh`): Gus in "Jerry B.", Preacher in "Brother Wayne Hudson", and from the ElevenLabs library Dunleavy in "Rory", Kroll in "Admiral Action", Shoes in "Nate", Ruiz in "Virgo - Calm", Tank in "Coby", the CO in "Jim Coppertree" and the death cards' narrator in "Robert - Measured Thriller Narrator", recorded on a paid plan.
+- **Blackmarsh Supermax** (`blackmarsh`): Gus in "Jerry B.", Preacher in "Brother Wayne Hudson", and from the ElevenLabs library Dunleavy in "Rory", Kroll in "Admiral Action", Shoes in "Nate", Ruiz in "Virgo - Calm", Tank in "Coby", the CO in "Jim Coppertree" and the narrator (the opening, the death cards and the win's last word) in "David", recorded on a paid plan.
 
 ### Audio
 

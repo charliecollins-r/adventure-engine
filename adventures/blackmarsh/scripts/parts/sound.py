@@ -184,8 +184,8 @@ adventure["phases"][0]["on_enter"] = [SEQ(
     BEAT_(_day, wait=0.4))]   # the cough is no longer here: it comes on his first walk back in (BACK_IN, shared.py)
 adventure["metadata"]["credits"] += (" Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson,"
                                     " Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate,"
-                                    " Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, the death cards by"
-                                    " Robert - Measured Thriller Narrator (Eleven v4, ElevenLabs paid plan).")
+                                    " Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, and the narrator (the"
+                                    " opening, the death cards and the win's last word) by David (Eleven v4, ElevenLabs paid plan).")
 
 # Every conditional hint has a vague first press (H's nudge=, at the hint itself): checked here, nothing patched
 for v in views:

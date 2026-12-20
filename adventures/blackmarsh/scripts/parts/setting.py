@@ -142,8 +142,8 @@ adventure = {
         "tagline": "Sixty days in the Hole, a guard with debts, and an old man down the toilet pipe.",
         "cover": "covers/cover_collage.webp",
         "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],   # the hover loop: tools/cover-video.mjs
-        "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 60,
-        "difficulty_rating": 6, "play_time": "45–90 min", "rooms": 4,
+        "author": "Adventure Engine", "difficulty": "medium", "estimated_minutes": 105,
+        "difficulty_rating": 6, "play_time": "1.5-2 hours", "rooms": 4,
         # what makes it distinct (ADVENTURE_SCHEMA → Tags): chips on its card, later its Steam Workshop tags
         "tags": ["theme: prison break", "style: VGA pixel art", "feature: day loop", "feature: bribes and kites",
                  "feature: hiding", "feature: patrols", "style: voiced cast", "feature: passwords"],

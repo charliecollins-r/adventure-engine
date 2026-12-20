@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "metadata": {
-    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesized stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate, Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, the death cards by Robert - Measured Thriller Narrator (Eleven v4, ElevenLabs paid plan).",
+    "credits": "Sound: Cough (3) by OwlStorm (freesound.org/s/151217) and shaking chain link fence vibration by FartMuffin (freesound.org/s/571421), both CC0. Music and the other effects are synthesized stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate, Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, and the narrator (the opening, the death cards and the win's last word) by David (Eleven v4, ElevenLabs paid plan).",
     "id": "blackmarsh",
     "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_adventure.py",
@@ -14,9 +14,9 @@
     ],
     "author": "Adventure Engine",
     "difficulty": "medium",
-    "estimated_minutes": 60,
+    "estimated_minutes": 105,
     "difficulty_rating": 6,
-    "play_time": "45–90 min",
+    "play_time": "1.5-2 hours",
     "rooms": 4,
     "tags": [
       "theme: prison break",
