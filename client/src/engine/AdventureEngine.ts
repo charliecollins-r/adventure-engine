@@ -2,6 +2,7 @@ import { depthScaleAt, facingFromDelta, findPath, floorPointAbove, lookDistance,
 import { lineRoute } from './lines';
 import { passwordEffects, passwordList } from './passwords';
 import { inRegion } from './sizes';
+import { enterPath, leavePath, runFade, runFlip, runSeconds, runSprite, sendsOff } from './comings';
 import type {
   Facing,
   PointXY,
@@ -115,6 +116,10 @@ export class AdventureEngine {
   private objectFlips: Record<string, boolean> = {};
   /** move_object runs the UI is animating (or about to): dropped once their seconds are over. */
   private _objectMoves: ObjectMove[] = [];
+  /** object.leave: objects that went off this visit (id → its room), drawn and clicked no more until the player next
+   *  comes into that room. Presentation only: not in snapshot(), never set under immediateDelays (the soft-lock search
+   *  and route checks see the object as always there). */
+  private _away = new Map<string, string>();
   private inventory: string[];
   private _noiseLevel: number;
   /** The lines on screen now (read and written through `_messages`, which logs new lines in the journal). */
@@ -522,6 +527,7 @@ export class AdventureEngine {
     if (!view) return [];
     const objects: AdventureObject[] = [];
     for (const objId of view.objects) {
+      if (this._away.has(objId)) continue;   // object.leave: it went off this visit (presentation only)
       if (this.isObjectShown(objId)) {
         const obj = this.placed(this.objectIndex.get(objId));
         if (obj) {
@@ -1469,10 +1475,12 @@ export class AdventureEngine {
     const response = matched.response;
     if (response && (!matched.then || matched.then.length === 0)) {
       this._messages = [response];
+      this.goOff(obj, actualVerb);
       return { success: true, messages: [response], noiseGenerated: 0 };
     }
 
     const messages = this.applyEffects(matched.then);
+    this.goOff(obj, actualVerb);
     const noise = matched.noise ?? 0;
     if (noise > 0) {
       this._noiseLevel = Math.min(100, this._noiseLevel + noise);
@@ -1583,8 +1591,56 @@ export class AdventureEngine {
     }
     if (view.on_enter?.length) out.push(...this.applyEffects(view.on_enter));
     for (const p of this.adventure.pursuers ?? []) out.push(...this.pursuerStep(p));
+    this.comeIn(view);
     return out;
   }
+
+  /** object.enter and object.leave (ADVENTURE_SCHEMA → Coming and going), on coming into `view`: what went off on an
+   *  earlier visit is back, and what comes in (`enter`, its `when` holding, shown) runs in to its spot. Presentation
+   *  only: the runs are drawn by the player from getObjectMoves(); state is untouched (its spot is where it already is). */
+  private comeIn(view: View): void {
+    for (const [id, room] of this._away) if (room === view.id) this._away.delete(id);
+    if (this.immediateDelays) return;
+    for (const id of view.objects) {
+      const obj = this.objectIndex.get(id);
+      if (!obj?.enter || !obj.sprite || !this.isObjectShown(id)) continue;
+      if (obj.enter.when && !this.evaluateConditions(obj.enter.when)) continue;
+      const here = this.placed(obj)!;
+      const path = enterPath(obj.enter, here.position);
+      if (!path) continue;
+      const secs = runSeconds(obj.enter, path, this.adventure.character?.walk_speed);
+      if (secs <= 0) continue;
+      this.startRun(here, obj.enter.sprite, obj.enter.facing, view.id, path, secs, 0, false);
+    }
+  }
+
+  /** object.leave: after an interaction of `obj` answered `verb`, it goes off if its leave answers that verb. */
+  private goOff(obj: AdventureObject, verb: string): void {
+    const leave = obj.leave;
+    if (!leave || !obj.sprite || !sendsOff(leave, verb) || this.immediateDelays) return;
+    if (this._away.has(obj.id) || !this.isObjectShown(obj.id)) return;
+    const room = this.adventure.views.find((v) => v.objects.includes(obj.id))?.id;
+    if (!room) return;
+    const here = this.placed(obj)!;
+    const path = leavePath(leave, here.position);
+    if (!path) return;
+    this._away.set(obj.id, room);
+    const secs = runSeconds(leave, path, this.adventure.character?.walk_speed);
+    if (secs > 0) this.startRun(here, leave.sprite, leave.facing, room, path, secs, runFade(leave.fade_out, secs), true);
+  }
+
+  /** A presentation run for the player to draw (like a move_object run), its sprite and facing swapped in. */
+  private startRun(obj: AdventureObject, sprite: unknown, facing: unknown, view: string, path: { x: number; y: number }[],
+    seconds: number, fadeOut: number, hidden: boolean): void {
+    const own = runSprite(sprite, obj.sprite)!;
+    const flip = runFlip(facing);
+    const shown = { ...obj, sprite: flip === undefined ? own : { ...own, flip } };
+    this._objectMoves = [...this._objectMoves.filter((m) => m.object.id !== obj.id),
+      { object: shown, view, path, seconds, fadeOut, hidden, startedAt: Date.now() }];
+  }
+
+  /** object.leave: has this object gone off this visit (not drawn, takes no clicks)? */
+  isAway(objectId: string): boolean { return this._away.has(objectId); }
 
   /** A pursuer hears the move: it comes a step closer (unless the player moved silently), and hums at a grate when close. */
   private pursuerStep(p: Pursuer): string[] {
@@ -3645,6 +3701,7 @@ export class AdventureEngine {
   restore(snap: EngineSnapshot, opts: { patrolGrace?: number } = {}): void {
     this._dialogueReturn = null;   // a conversation waiting to come back belongs to the moment restored away from
     const s = structuredClone(snap);
+    if (s.view !== this._currentViewId) this._away.clear();   // object.leave is this visit's: a jump to another room ends it
     this._currentViewId = s.view; this.flags = s.flags; this.objectStates = s.objectStates; this.objectVisibility = s.objectVisibility;
     this.objectAnimations = s.objectAnimations; this.inventory = s.inventory; this._noiseLevel = s.noise; this.viewHistory = s.viewHistory;
     this.objectPositions = s.objectPositions ?? {}; this.objectFlips = s.objectFlips ?? {}; this._objectMoves = [];

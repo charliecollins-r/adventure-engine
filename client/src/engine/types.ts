@@ -1484,6 +1484,45 @@ export interface AdventureObject {
    *  hiding ends at once, as without it; clicks during it change where he walks; reduced motion skips it. See
    *  ADVENTURE_SCHEMA → Getting into and out of a hiding pose. */
   exit_steps?: ExitStep[];
+  /** A sprite object walks, hops or flies in to its spot each time the player comes into its room (a creature
+   *  arriving). Presentation only: nothing in the game's state changes. See ADVENTURE_SCHEMA → Coming and going. */
+  enter?: ObjectEnter;
+  /** A sprite object runs, hops or flies off when the player reaches for it (by default a Hand), and stays gone until
+   *  the player next comes into its room. Presentation only: no flag, no hidden state, nothing for the soft-lock
+   *  search. See ADVENTURE_SCHEMA → Coming and going. */
+  leave?: ObjectLeave;
+}
+
+/** object.enter: the way a sprite object comes in to its spot as the player enters its room. */
+export interface ObjectEnter {
+  /** Where it comes from, in order (960x720, its sprite's bottom-centre feet); its spot (its position now) is the end.
+   *  Points may lie a little off the canvas (it comes in from off screen). */
+  path: [number, number][];
+  /** Seconds for the whole run, or `speed` in units a second (default character.walk_speed, else 150). */
+  seconds?: number;
+  speed?: number;
+  /** "left" or "right": the way it faces on the way in (default its sprite's own `flip`). */
+  facing?: 'left' | 'right';
+  /** Another sprite block drawn on the way in (a flying or running sheet); default its own sprite. */
+  sprite?: ObjectSprite;
+  /** Only while these hold as the player comes in. Default: every time. */
+  when?: Condition[];
+}
+
+/** object.leave: the way a sprite object goes off when the player reaches for it. */
+export interface ObjectLeave {
+  /** Where it goes, in order (960x720 feet), from its spot. The last point may lie off the canvas (it runs off). */
+  path: [number, number][];
+  seconds?: number;
+  speed?: number;
+  facing?: 'left' | 'right';
+  /** Another sprite block drawn on the way out (a flying or running sheet); default its own sprite. */
+  sprite?: ObjectSprite;
+  /** Seconds it fades over at the end of the run (default 0). */
+  fade_out?: number;
+  /** The verbs whose answer sends it off: "look", "hand", "talk", "move", "use_item". Default ["hand"]. It goes after
+   *  the interaction's own effects, only when an interaction of this object answered the click. */
+  verbs?: string[];
 }
 
 /** object.exit_steps: one pose on the way out of a hiding pose (sitting up, standing). */

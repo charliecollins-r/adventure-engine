@@ -1535,6 +1535,7 @@ Other staging tools:
 | `start_hiding` with `object` and `at` | A pose that lasts until the player moves (lying in a bunk). Walking gets him up at `at` | Blackmarsh: lights out finds Gus in his bunk |
 | `traverse` | Carry the hero along a fixed route, ignoring the floor: a rope, a leap, out through a door | The Harvest's rope across the gap; Tilly walking out |
 | `move_object` | Run a sprite object (an animal, a guard) along a path instead of popping it away; `hide_at_end` when it has gone out of the room | A cat that runs off through a doorway when petted |
+| `object.enter` / `object.leave` | A creature that walks in as she arrives, or runs off when she reaches for it, and is back next visit, with no flag or `on_enter` (presentation only; ADVENTURE_SCHEMA → Coming and going). Use `move_object` instead when its going matters to a puzzle | Follow the Water's coatis walking into the ruin, the toucan flying off west |
 | `walk_area_variants` | A second floor in the same room, chosen by a flag (a ledge reached by that rope) | The Harvest's Stasis Hold |
 | `camera_zoom` | Push the camera in on a point before a reveal; `zoom: 1` eases back | The Harvest's Security Hub monitor |
 | `visual_cue` `"fade_to_black"` | Fade out, hold, fade back: going to sleep. Change the room in a `delay_then` timed inside the hold | Blackmarsh: going to bed |

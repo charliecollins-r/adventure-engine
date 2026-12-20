@@ -14,6 +14,7 @@
 // A thing that is right as it is goes in metadata.lint.reactions: { "<object id>": "why" }.
 // The warning is one class ("reactions: N line(s) …"), so a known count can be accepted in metadata.lint.accept.
 import { deep, list } from './util.mjs';
+import { leavesOn } from './comings.mjs';
 
 // third person present or past: the thing reacts. Each a regular expression source on word boundaries.
 const MOVES = [
@@ -81,7 +82,7 @@ export function check(s, ctx = {}) {
   for (const o of s.objects || []) {
     if (!inScope.has(o.id) || accepted[o.id]) continue;
     for (const i of o.interactions || []) {
-      if (!['talk', 'hand', 'take', 'use_item'].includes(i.verb)) continue;
+      if (!['talk', 'hand', 'take', 'use_item'].includes(i.verb) || leavesOn(o, i.verb)) continue;   // a leave runs it off on screen
       const all = deep(i.then);
       if (all.some((e) => SHOWS.has(e.type) || (typeof e.sound === 'string' && e.sound) || (e.type === 'set_flag' && drawn.has(e.flag)))) continue;
       const texts = [];

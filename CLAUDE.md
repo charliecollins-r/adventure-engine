@@ -47,6 +47,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── lines.ts, wearables.ts ← object.line geometry (traverse.along) and wearables on a sprite set's anchors
 │   │   │   ├── hitbox.ts         ←   The hero's click box and shadow per sprite set (`hitbox`, set `shadow`)
 │   │   │   ├── particles.ts      ←   view.particles simulation (seeded, pure; ParticleCanvas.tsx draws it)
+│   │   │   ├── comings.ts        ←   object.enter/object.leave helpers (a creature's walk-in and run-off; presentation only, every JSON number checked)
 │   │   │   ├── passwords.ts      ←   setting.passwords helpers (code matching, a password's effects, the reached list in localStorage)
 │   │   │   └── *.test.ts         ←   Vitest suites (walk, patrol, vents, cutscene, clock, pose, hiding, journal, exits, …)
 │   │   ├── components/           ← React UI
@@ -126,7 +127,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── make-menu-music.py, make-menu-sfx.py ← The menu's title theme (mastered from the owner's recording) and UI sounds
 │   ├── make-readme-hero.py       ← README.md's first picture: a scene from five of the adventures, cut on a slant like the card covers
 │   ├── make-readme-panel.py      ← README.md's review-panel chart (scores by round from reviews/, the seven panelists)
-│   ├── lint/, schema-keys.json   ← The validator's lint modules (unknown keys, exit verbs, fair hunt, reveals, pose fit, stand spots; accept.mjs: warnings accepted by class and count for --strict; + tools/test/lint.test.mjs) and the key map built from types.ts
+│   ├── lint/, schema-keys.json   ← The validator's lint modules (unknown keys, exit verbs, fair hunt, reveals, pose fit, stand spots, object enter/leave paths (comings.mjs); accept.mjs: warnings accepted by class and count for --strict; + tools/test/lint.test.mjs) and the key map built from types.ts
 │   ├── test-starts.mjs           ← The ☰ menu's testing list (temporary): replays each route once (`route-check.mjs --states`) into `adventures/<id>/test-starts.json`, an engine snapshot in every room plus "the last step" and "the win card"; `node tools/test-starts.mjs all [--check]` after a route or puzzle change
 │   ├── arrival-spots.mjs         ← Fill set_view "at" for doors into walking views
 │   ├── cover-video.mjs           ← A card's hover loop: films the cover's panels live in the game (metadata.cover_video)
@@ -212,7 +213,7 @@ The complete spec is `docs/ADVENTURE_SCHEMA.md`. Key concepts:
 
 ### Building blocks
 - **Views**: screens (rooms or close-up sub-views with `back_label`), each with a background, objects, optional `walk_area` floor, character placement, sound, lighting, hints.
-- **Objects**: hotspots with interactions; optional `sprite` (animated sheet, shadow, `talk_overlay`, `fade_in`/`fade_out`, `frame_sounds`: a sound as a frame shows), `walk_to`, `layer`.
+- **Objects**: hotspots with interactions; optional `sprite` (animated sheet, shadow, `talk_overlay`, `fade_in`/`fade_out`, `frame_sounds`: a sound as a frame shows), `walk_to`, `layer`; `enter`/`leave` (a creature that walks in as the player arrives or runs off when reached for, back next visit; presentation only, no state: ADVENTURE_SCHEMA → Coming and going, `engine/comings.ts`).
 - **Interactions**: verb + `when` conditions → `then` effects. The **first** matching interaction wins (hints are the opposite: the **last** matching hint wins).
 - **Items** and **combinations** (two items → a new one; `consumes`, `voice`, `then`).
 - **Flags**, **object states**, **phases**, **events** (condition- or clock-triggered, edge-triggered, `one_shot`), **win/lose conditions**.

@@ -64,6 +64,7 @@ import { unusedAssets } from './adventure-files.mjs';
 import { lint } from './lint/index.mjs';
 import * as passwordLint from './lint/passwords.mjs';
 import * as reworded from './lint/reworded.mjs';
+import * as comings from './lint/comings.mjs';
 import { checklist as showcaseChecklist, format as formatChecklist } from './lint/showcase-checklist.mjs';
 import { facts as pictureFacts, writeSheet as writePictureFacts } from './lint/picture-facts.mjs';
 import * as accept from './lint/accept.mjs';
@@ -477,6 +478,12 @@ for (const o of s.objects) {
     checkTalkOverlay(o.sprite.talk_overlay, o.sprite, `object ${o.id} sprite`);
     if (x < 0 || x > 960 || y < 0 || y > 720) warnings.push(`object ${o.id}: sprite anchor (${x},${y}) outside 960x720`);
   } else if (x < 0 || y < 0 || x + w > 960 || y + h > 720) warnings.push(`object ${o.id}: hotspot (${x},${y}) ${w}x${h} exceeds 960x720`);
+  // object.enter / object.leave: a creature coming in and going off (presentation only; tools/lint/comings.mjs)
+  if (o.enter !== undefined || o.leave !== undefined) {
+    const c = comings.checkObject(o, (sp, ctx) => { asset(sp.file, ctx); checkSheet(sp, ctx); });
+    errors.push(...c.errors); warnings.push(...c.warnings);
+    if (Array.isArray(o.enter?.when)) conds(o.enter.when, `object ${o.id} enter when`);
+  }
   // a hiding pose's way out (exit_steps): sprite objects in the pose's rooms, each with its seconds and an optional sound
   (o.exit_steps || []).forEach((st, i) => {
     const ctx = `object ${o.id} exit_steps #${i + 1}`;

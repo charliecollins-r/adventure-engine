@@ -88,6 +88,7 @@ Draws a view (or a raw new painting, `--image`) at 960x540 with every hotspot, s
 | Module | Warns on |
 | --- | --- |
 | `unknown-keys.mjs` | Keys, effect types and condition types the engine doesn't read (from `schema-keys.json`, rebuilt by `schema-keys.mjs` after `types.ts` changes) |
+| `comings.mjs` | Not in `index.mjs`: the validator calls `checkObject()` per object. An object `enter`/`leave` (ADVENTURE_SCHEMA → Coming and going) with a bad shape, path, time, facing, verbs or run sheet (errors), points off the canvas (an enter's first or a leave's last may be 160 x 120 past the edge), no interaction to send it off, or a sending click that changes state (warnings). `leavesOn(o, verb)` lets `words-picture`, `reactions` and the showcase checklist count a leave as drawn. Tests: `tools/test/comings.test.mjs` |
 | `exit-verbs.mjs` | Exits that answer different verbs from most exits |
 | `fair-hunt.mjs` | A patrol without a hiding spot or way out in a room it sweeps, under 6 s of warning, no danger hint, no first-catch grace |
 | `reveals.mjs` | Names used before the hero can know them (opt-in `metadata.lint.reveals`) |

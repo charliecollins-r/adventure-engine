@@ -9,6 +9,7 @@ import { deep, list, condsDeep } from './util.mjs';
 import { SMALL, boxOf } from './look-range.mjs';
 import { check as npcMouthCheck } from './npc-mouth.mjs';
 import { cards as endCards } from './end-cards.mjs';
+import { leavesOn } from './comings.mjs';
 
 const SAYS = new Set(['message', 'random_message']);
 /** Every effect list in the adventure (any array of objects with a `type`), flattened through nested lists. */
@@ -172,6 +173,7 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
     // sets as it reacts is the afterwards line ("The cat is gone."), not the reaction
     const hands = (o.interactions || []).filter((it) => it.verb === 'hand' && deep(it.then || []).length);
     const reacts = (it) => { const d = deep(it.then || []);
+      if (leavesOn(o, it.verb)) return true;   // its object `leave` runs it off on screen (comings.mjs)
       return person ? d.some((e) => ['play_sound', 'play_pose', 'traverse', 'show_dialogue', 'set_character', 'move_object'].includes(e.type) || (e.type === 'message' && e.sfx))
         : !d.every((e) => SAYS.has(e.type)); };
     const after = new Set(hands.filter(reacts).flatMap((it) => deep(it.then).filter((e) => e.type === 'set_flag' && e.flag).map((e) => e.flag)));

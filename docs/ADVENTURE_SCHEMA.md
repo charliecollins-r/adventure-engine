@@ -603,6 +603,8 @@ World objects are everything the player can see and interact with in the game wo
 | `layer` | `"floor"` \| `"sorted"` \| `"front"` | no | Walking views, sprite objects: `"floor"` always draws under the character (a rug, a grate), `"front"` always over him (a door rim he steps behind), `"sorted"` (default) by the sprite's base line. |
 | `screen_feed` | object | no | A live picture of another room inside this hotspot box (a painted monitor that works). See [Security feeds](#security-feeds-viewcctv). |
 | `shadow` | object | no | Shadow ellipse rendered beneath the sprite. See **Sprite Shadows** below. |
+| `enter` | object | no | Sprite objects: it comes in to its spot along a path each time the player enters its room (two coatis walking in across a plaza). Presentation only. See [Coming and going](#coming-and-going-objectenter-and-objectleave). |
+| `leave` | object | no | Sprite objects: it goes off along a path when the player reaches for it (a Hand by default), gone for the rest of the visit and back next time (a bird flying off). Presentation only: no state. See [Coming and going](#coming-and-going-objectenter-and-objectleave). |
 | `interactions` | interaction[] | yes | What happens when the player interacts. |
 
 ### Object Sprites
@@ -922,6 +924,34 @@ It is also how a deed the hero says she does is shown: the Marguerite's "I tap t
 - **While he hides** (`start_hiding`) he isn't drawn, so a set step isn't seen: play it after `stop_hiding`.
 - **Co-op and tools**: the steps are timed work like every pose (the host's beats order them; every screen draws the same frames). The soft-lock search runs the pose and its `then` at once. The validator errors on a step with both `object` and `sprite_set`, a step with neither, and a set that isn't in `character.sprite_sets`.
 - **Instead of** `set_character` `sprite_set` + a `delay_then` back to `idle` (which a walk in between leaves him stuck in, and which no death card holds).
+
+### Coming and going (object.enter and object.leave)
+
+A living thing that walks in as the player arrives, or runs off when she reaches for it, without a flag, a hidden twin or an `on_enter` to put it back (round 15, Follow the Water: each creature used to be five effects and a runner object). Both are **presentation only**: the engine draws the run like a `move_object` run, and nothing about it is game state. The object is where it always is (its `position`), shown or hidden as it always is; a leave only stops drawing it, and stops it taking clicks, for the rest of the player's visit.
+
+```json
+{ "id": "ruin_coati", "position": {"x": 520, "y": 482}, "sprite": { "file": "sprites/coati.png", "...": "..." },
+  "enter": { "path": [[1010, 476]], "seconds": 4.0, "facing": "left", "sprite": { "file": "sprites/coati_walk.png", "...": "..." } },
+  "leave": { "path": [[500, 400], [490, 250], [510, 150]], "seconds": 2.4, "facing": "left",
+             "sprite": { "file": "sprites/coati_walk.png", "...": "..." } },
+  "interactions": [ { "verb": "hand", "in_place": true, "then": [ { "type": "message", "text": "They trot off up the stair, offended." } ] } ] }
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `path` | `[[x, y], ...]` | Feet points (960x720, bottom-centre like the sprite's `position`). An enter's points come **before** its spot (it ends at `position`); a leave's come **after** it (it starts at `position`). An enter's first point and a leave's last may lie past the frame's edge (it comes in from, or runs off, screen; the validator allows 160 x 120 units past the edge and warns farther, the engine pulls any point in to 480 x 360 past it). At most 32 points. |
+| `seconds` | number | How long the run takes (above 0; at most 30). Or `speed`: units a second (default `character.walk_speed`). |
+| `facing` | `"left"` \| `"right"` | Mirrors the sprite for the run (`"left"` = mirrored). Default: the sprite's own `flip`. |
+| `sprite` | object | Another sheet drawn on the way (its walking, running or flying frames); default the object's own `sprite`. |
+| `when` | Condition[] | Enter only: it walks in only while these hold (else it is simply there). |
+| `verbs` | string[] | Leave only: the verbs that send it off, of `look`, `hand`, `talk`, `move`, `use_item` (default `["hand"]`; `take` counts as Hand). It goes off after the interaction's own effects run, and only if an interaction answered (a fallback line doesn't send it). |
+| `fade_out` | number | Leave only: seconds it fades over at the end of its run (a bird gone into the haze). |
+
+- **When**: an enter runs each time the player comes into its room, if the object is shown then (and `when` holds); a leave runs once a visit, and the object is back in its place the next time she comes in. A restore into another room ends the visit; an Undo in the same room keeps it gone.
+- **No state, so no soft-lock cost**: a game's save, its co-op fingerprint and the soft-lock search never see a leave. The search therefore sees the thing there on every visit, which is why the click that sends it off should be words and sound only; the validator warns when that click also sets a flag, gives an item or changes a state (use `move_object` with a flag for a creature whose going matters). It also checks the path is numbers on the canvas, the times, the facing, the verbs and the run's sheet.
+- **Co-op**: each screen draws its own runs as timed work (like `move_object`); the shared state is untouched, so nothing can drift.
+- **Builders**: `advkit.adventure.creature(..., stateless=True, enter=...)` writes both from a creature's `flee` and `enter`.
+- **Not for**: a thing whose going is part of the puzzle (the cat that must be gone before the vent opens): use `move_object` with `hide_at_end` and a flag a condition reads.
 
 ### Object States
 
