@@ -3533,7 +3533,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           // (while the prologue's Skip intro button shows, the label sits under it and the item tray moves down to 22%)
           labelTop={fullscreen ? (prologueActive && !cinematic ? 84 : Math.ceil(44 / stageScale) + 2) : 6}
           labelRight={fullscreen ? 16 : 8}
-          hideVerbLabel={inputLocked || engine.isGameOver()}
+          // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in
+          hideVerbLabel={inputLocked || engine.isGameOver() || !!enterCam || !!(fxCam && fxCam.z > 1)}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
           reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}
