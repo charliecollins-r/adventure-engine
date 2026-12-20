@@ -23,6 +23,19 @@ Round 13 scored 9.27 with all six reviewers ready, short of the 9.5 goal (`revie
 
 Checks: the validator `--showcase --strict` (above); `make.py check --strict` passed (the tour 61 stops, 0 errors); route-check wins (89 steps); play.cjs and play.cjs `--mouse` win (89 steps, 0 errors); intro.cjs all passed; footsteps 27 of 27 on a plant frame; the tool tests, advkit tests and check-docs pass; test-starts refreshed. The proof (`make.py prove`): 2,805,721 states, exhaustive, 0 soft-locked, a win, 30 min: the same count as round 12, so the creatures added no state.
 
+## Dec 20 2026: The Wreck of the Marguerite, round 8's fixes
+
+Round 8 (six reviewers) scored 8.93 (Critic 8.8, Director 8.8, Polish 8.9, Builder 8.9, Player 9.2, Designer 9.0). Its ten cards, landed the same day:
+- **The climax:** Ida turns to Sully as the Morse begins and taps her answer with the hammer raised (a new `hammer_tap` set, the hammer pose mirrored, `build_sprites.py`), held 4.3 s on `tap_name.mp3`, facing him after.
+- **The opening:** the liner sails further onto the reef (x 525) and sinks a little faster; the strike's spray stops as she goes under (intro particles `until`/`fade_out`, new in the engine, `IntroCinematic.tsx`), scene 1 holds only the first narrator line, and the dissolve comes 5 s sooner (about 29 s, measured by `tools/playthrough/intro.cjs`).
+- **Creatures:** the octopus is drawn in code (`build_tenants.py` `OCTO_ROWS`), the hawksbill graded onto a tortoiseshell ramp; both moved clear of the hero's stand spots.
+- **Tenant jobs:** the crab points at the log, the lobster at the ledger (Hand and Talk, behind the pickup's flag), the conger ducks at the store's rattle; no new flags.
+- **The stokehold** is its own room: one masked Gemini edit (a bulkhead doorway, a coal chute; first try, $0.067, `scripts/prompts/edit_stokehold_own.txt`, merged by `build_rooms.py` with two changed boxes), and a `coal_chute` hotspot. 50 pictures, $3.13 in all.
+- **Passwords:** a code start marks every code listed before it reached (`startFromPassword`, two Vitest tests).
+- **Keepsakes:** Odile is asked "Is there anything of his you'd want?" before the dive (a caption until a take); `bonus_none` names the count.
+- **Tools:** the `told-deed` lint (opt-in `metadata.lint.told_deed`; it finds 1 in Follow the Water, 2 in Blackmarsh, 6 in The Harvest, none turned on there yet), a generic `tools/playthrough/intro.cjs` (any game's opening: captions once and in order, sounds, takes, length, landing, Esc), and the tour's `film` stops (a frame every N s until rest).
+- **Docs:** design.md's voice and opening sections, CLAUDE.md's death count (nine).
+
 ## Dec 20 2026: The Light at Halfmoon Ledge, round 14's fixes
 
 Round 14 scored 9.22 with all six reviewers ready, short of the 9.5 goal (`reviews/halfmoon-ledge/round-14.json`, dashboard rows hm-r14-01..04). Its four agent fixes:
