@@ -171,7 +171,7 @@ class Loop(unittest.TestCase):
         self.assertEqual(tuple(np.asarray(img)[540, 10]), (0, 0, 0))
 
     def test_painting_panel_and_its_folder(self):
-        # a panel from a painting alone (an opening shot), never from outside the adventure folder, and no hover loop
+        # a panel from a painting alone (an opening shot), never from outside the adventure folder
         with tempfile.TemporaryDirectory() as d:
             sea = Image.new("RGB", (1920, 1080), (0, 0, 90))
             sea.paste((255, 220, 0), (500, 100, 540, 900))               # the tower's light
@@ -186,8 +186,19 @@ class Loop(unittest.TestCase):
             self.assertGreater(int(a[400, 343][0]), 200)                 # the light at the card's middle
             with self.assertRaises(ValueError):
                 cover.build_cover({**spec, "panels": [{"image": "../x.png", "centre": 0}]}, d)
+            # its hover loop films the cinematic scene drawn on that painting, without words, sound, camera or timing
+            with open(os.path.join(d, "adventure.json"), "w") as f:
+                json.dump({"views": [], "setting": {"intro_scenes": [
+                    {"background": "other.png", "lines": [{"text": "x"}]},
+                    {"background": "sea.png", "camera": {"seconds": 9}, "lines": [{"text": "The coast."}],
+                     "loop": "rain.mp3", "hold": 11, "transition": "dissolve",
+                     "effects": [{"type": "particles", "motion": "fall"}]}]}}, f)
+            scene = cover.resolved_spec(spec, d)["panels"][0]["scene"]
+            self.assertEqual(scene, {"background": "sea.png", "effects": [{"type": "particles", "motion": "fall"}],
+                                     "fade_in": 0.05})
+            self.assertEqual(cover.film_scene({"views": []}, "sea.png", d), {"background": "sea.png", "fade_in": 0.05})
             with self.assertRaises(ValueError):
-                cover.resolved_spec(spec, d)
+                cover.resolved_spec({**spec, "panels": [{"image": "../x.png", "centre": 0}]}, d)
 
     def test_collage_stack_for_upright_cards(self):
         # three rooms stacked top to bottom, each scaled to the cover's width; a short room is zoomed to fill its band

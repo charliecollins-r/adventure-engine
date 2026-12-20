@@ -659,17 +659,41 @@ def compose_loop(spec, frame_dirs, out_base, fps=25, fade=0.8, width=None, pixel
     return [out_base + ".mp4", out_base + ".webm"]
 
 
+# What a filmed painting panel drops from its opening scene: words, sound, the camera's move and the scene's timing.
+_FILM_DROP = ("lines", "camera", "loop", "loop_volume", "sound", "sounds", "music", "music_volume", "music_loop",
+              "transition", "transition_seconds", "fade_in", "title_card", "hold", "tail", "feed")
+
+
+def film_scene(adventure, image, root="."):
+    """The one cinematic scene a painting panel (`image`) is filmed in: the opening's or a cutscene's scene drawn on
+    that painting (its particles, lights and sprites), without its words, sound, camera move or timing, so
+    tools/cover-video.mjs can play it alone and film the shot's life; a painting no scene uses is filmed still.
+    Raises if the painting is outside the adventure folder."""
+    path = os.path.realpath(os.path.join(root, image))
+    if os.path.commonpath([path, os.path.realpath(root)]) != os.path.realpath(root):
+        raise ValueError(f"cover image {image!r} is outside the adventure folder")
+    setting = adventure.get("setting") or {}
+    scenes = list(setting.get("intro_scenes") or [])
+    for cut in (setting.get("cutscenes") or {}).values():
+        scenes += list(cut or [])
+    for sc in scenes:
+        if isinstance(sc, dict) and sc.get("background") == image:
+            return {**{k: v for k, v in sc.items() if k not in _FILM_DROP}, "fade_in": 0.05}
+    return {"background": image, "fade_in": 0.05}
+
+
 def resolved_spec(spec, root="."):
     """The spec plus, per panel, the state it is drawn in (play_state: the view's objects' visibility and states,
-    and the flags), so the filmed game can be put in exactly that state."""
+    and the flags), so the filmed game can be put in exactly that state; a painting panel carries the cinematic
+    scene it is filmed in (film_scene)."""
     with open(os.path.join(root, spec.get("adventure", "adventure.json")), encoding="utf-8") as f:
         adventure = json.load(f)
     out = dict(spec)
     out["panels"] = []
     for p in spec["panels"]:
         if "image" in p:
-            raise ValueError("a painting panel (\"image\") is no view, so it has no hover loop to film: leave "
-                             "metadata.cover_video out")
+            out["panels"].append({**p, "scene": film_scene(adventure, p["image"], root)})
+            continue
         st = play_state(adventure, p["view"], p.get("state"))
         view = next(v for v in adventure["views"] if v["id"] == p["view"])
         ids = view.get("objects", [])

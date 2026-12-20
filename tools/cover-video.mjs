@@ -11,6 +11,9 @@
 // still. For each panel it opens ?play=<id>&view=<view>&skipIntro&noPatrols in Chromium with a fake clock, puts the
 // game in the panel's state (object visibility and states, flags, the hero on his spot or out of the picture), hides
 // the HUD and any camera move, then steps the clock one frame at a time and screenshots the 960x540 picture at 2x.
+// A painting panel (`image`: an opening shot that is no view) is filmed in its cinematic scene instead: the page is
+// handed an adventure.json whose opening is that one scene alone (advkit.cover film_scene: its rain, spray and
+// lights, no words, sound or camera move, held for the whole take), played without ?skipIntro.
 // advkit's compose_loop() cuts the slices, cross-fades the end into the start (--fade seconds) and writes
 // <video>.mp4 (H.264) and <video>.webm (VP9), muted, --width px wide (default: 960, a card cover its own width). Needs the dev server (cd client && npm run
 // dev), Playwright, Python 3 with Pillow and NumPy, and ffmpeg. Prints each file's size; aim for under 1.5 MB.
@@ -53,17 +56,13 @@ const HIDE_HUD = `
   [data-game-view] [data-verb-label], [data-game-view] [data-hotspot-reveal] { visibility: hidden !important; }
   [data-game-view] { border: none !important; border-radius: 0 !important; box-shadow: none !important; }
   [data-enter-camera], [data-camera-drift], [data-camera-zoom] { transform: none !important; animation: none !important; transition: none !important; }
+  [data-intro-cinematic], [data-intro-cinematic] * { visibility: visible !important; }
+  [data-intro-cinematic] [data-skip-intro], [data-intro-cinematic] [data-intro-line] { visibility: hidden !important; }
   [data-object-hotspot]:not([data-frame]):not([data-character]) { background: none !important; border: none !important; box-shadow: none !important; outline: none !important; }
 `;
 
-async function film(browser, panel, i) {
-  const out = path.join(work, `panel${i}`);
-  fs.rmSync(out, { recursive: true, force: true });
-  fs.mkdirSync(out, { recursive: true });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(String(e)));
-  await page.clock.install();
+// A room panel: the view as the player sees it, put in the still's state (objects, flags, the hero on his spot).
+async function setRoom(page, panel) {
   await page.goto(`${opt.base}/?play=${encodeURIComponent(id)}&view=${encodeURIComponent(panel.view)}&skipIntro&noPatrols&framed`);
   await page.waitForFunction(() => window.__engine, null, { timeout: 30000 });
   await page.waitForTimeout(3000);                       // the room settles (walk-in, opening lines)
@@ -85,11 +84,35 @@ async function film(browser, panel, i) {
     }
     window.__bump?.();
   }, { r: panel.resolved, hero: panel.hero });
+}
+
+// A painting panel: the opening is its one scene, held past the take (no title card, no words), so the shot's life
+// plays in the picture box a room does (the cinematic sits over the game view, the same 960x540).
+async function filmScene(page, scene) {
+  const held = { ...scene, hold: opt.seconds + opt.fade + 60 };
+  const json = { ...adventure, setting: { ...adventure.setting, intro_scenes: [held], intro_title: false } };
+  await page.route(`**/adventures/${encodeURIComponent(id)}/adventure.json*`,
+    (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(json) }));
+  await page.goto(`${opt.base}/?play=${encodeURIComponent(id)}&noPatrols&framed`);
+  await page.waitForSelector('[data-intro-cinematic] canvas', { timeout: 30000 });
+  await page.waitForTimeout(3000);                       // past the fade in; the particles fill the frame
+}
+
+async function film(browser, panel, i) {
+  const out = path.join(work, `panel${i}`);
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.clock.install();
+  if (panel.scene) await filmScene(page, panel.scene);
+  else await setRoom(page, panel);
   await page.addStyleTag({ content: HIDE_HUD });
   await page.mouse.move(2, 2);
   await page.waitForTimeout(800);
   await page.clock.pauseAt(Date.now() + 1000);
-  const el = await page.$('[data-game-view]');
+  const el = await page.$(panel.scene ? '[data-intro-cinematic]' : '[data-game-view]');   // the same picture box
   const box = await el.boundingBox();
   const clip = { x: box.x, y: box.y, width: 960, height: 540 };
   const frames = Math.round((opt.seconds + opt.fade) * opt.fps);
@@ -102,8 +125,8 @@ async function film(browser, panel, i) {
     await page.screenshot({ path: path.join(out, `f${String(f).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 94, clip });
   }
   await page.close();
-  if (errors.length) throw new Error(`${panel.view}: page errors\n${errors.join('\n')}`);
-  console.log(`  ${panel.view}: ${frames} frames`);
+  if (errors.length) throw new Error(`${panel.view || panel.image}: page errors\n${errors.join('\n')}`);
+  console.log(`  ${panel.view || panel.image}: ${frames} frames`);
   return out;
 }
 
