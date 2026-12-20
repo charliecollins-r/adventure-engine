@@ -1211,6 +1211,8 @@ adventure = {
     'schema_version': '1.0',
     'metadata': {
         "id": "moon-in-the-millpond",
+        "status": "under_construction",
+        "status_note": "Still being built: some of it is rough, and most of it isn't voiced yet.",
         "title": "The Moon Fell in the Millpond",
         "description": ("Midnight at the watermill. Tamsin, the miller's apprentice, goes out for kettle water and "
                         "finds the Moon sitting in the millpond with the hiccups. A pompous heron claims her as "

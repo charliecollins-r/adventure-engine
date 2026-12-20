@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: As Big as It Looks and the Millpond marked under construction
+
+The owner: "Mark the postwoman one as under construction, since it's kind of janky … And then maybe label mill pond under construction as well." Both generators set `metadata.status: "under_construction"` with a `status_note` (As Big: Dot's walk and some of the art are rough, its walk being redrawn; the Millpond: some of it is rough and most of it isn't voiced). The menu shows the card's ribbon and the short notice before Play. Files: `adventures/as-big-as-it-looks/scripts/build_adventure.py`, `adventures/moon-in-the-millpond/scripts/build_adventure.py`, their `adventure.json`.
+
 ## Dec 20 2026: Halfmoon Ledge, round 18's agent fixes (the tune lifted out of the bass, a warm kipper, the chair behind the cat)
 
 Round 18 scored 9.47; its agent cards, nothing spent.

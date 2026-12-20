@@ -995,6 +995,8 @@ adventure = {
     'schema_version': '1.0',
     'metadata': {
         'id': 'as-big-as-it-looks',
+        'status': 'under_construction',
+        'status_note': "Still being built: Dot's walk and some of the art are rough.",
         'title': 'As Big as It Looks',
         'description': ("In the valley of Further you are exactly as big as you look: walk away and you shrink, come "
                         "close and you grow. Dot, the new postwoman, has one letter on her first morning, for the shy "
