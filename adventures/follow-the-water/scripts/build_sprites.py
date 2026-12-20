@@ -156,7 +156,7 @@ def breath(cell):
 # are two colour families, olive where lit and a dark teal-green in shade: the front leg's olive and the back leg's
 # teal trade by brightness rank, and the boots trade by the gap between the feet (Dec 18 2026: the copy here used to
 # count the teal shade and a hanging hand as boot leather, so the far-leg stride had green boots and an olive hand).
-from walk_legs import swap_legs, swap_arms, far_pass, mirror_legs, lum
+from walk_legs import swap_legs, swap_arms, far_pass, mirror_legs, lum, lift, bob, swing_hand
 
 
 def trousers(rgb, a):
@@ -210,6 +210,29 @@ walk_r = [A, B, swap_arms(swap_legs(C, 'contact', wedge=0.1, **LEGS), SKIN), far
 walk_d = [read(fb_rgb, fb[i], k_fb) for i in (1, 0, 2, 0)]
 walk_u = [read(fb_rgb, fb[5], k_fb), read(fb_rgb, fb[4], k_fb), mirror_legs(read(fb_rgb, fb[5], k_fb)),
           read(fb_rgb, fb[6], k_fb)]
+
+
+def gait(row, toward):
+    """Round 12 (Polish Lead): the front and back rows walked stiff, the stance drawn taller than the strides and both
+    boots planted on it. Made in code from the drawn frames, whole pixels only (walk_legs): on each stride the arm
+    opposite the leading leg swings (its hand a row toward us, the other a row away); on each pass the swing leg's boot
+    lifts two rows off the ground; and the hips ride a row higher on the passes than on the strides. `toward`: the
+    row faces us (her right is screen left; away from us it is screen right)."""
+    s0, p1, s2, p3 = row
+    # each stride's arm pair: screen right, then screen left (the down row's first stride leads with her right foot,
+    # screen left, so her left arm, screen right, swings toward us; the up row's with her left, screen left, so her
+    # right arm, screen right, swings away)
+    first, second = 'right', 'left'
+    s0 = swing_hand(swing_hand(s0, first, 1 if toward else -1), second, -1 if toward else 1)
+    s2 = swing_hand(swing_hand(s2, second, 1 if toward else -1), first, -1 if toward else 1)
+    p1, p3 = S.crop_to_content(lift(p1, 'right', 2)), S.crop_to_content(lift(p3, 'left', 2))   # the planted boot is the foot line
+    tall = max(p1.shape[0], p3.shape[0])
+    p1, p3 = bob(p1, tall - p1.shape[0]), bob(p3, tall - p3.shape[0])
+    s0, s2 = bob(s0, tall - 1 - s0.shape[0]), bob(s2, tall - 1 - s2.shape[0])
+    return [s0, p1, s2, p3]
+
+
+walk_d, walk_u = gait(walk_d, True), gait(walk_u, False)
 
 
 def mouth_at(cell):

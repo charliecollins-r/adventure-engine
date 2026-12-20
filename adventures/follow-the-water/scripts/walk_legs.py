@@ -362,3 +362,65 @@ def mirror_legs(cell, below=0.62):
         if 0 <= twice_mid - x < W:
             out[yc:, twice_mid - x] = cell[yc:, x]
     return out
+
+
+# ── front and back walk rows (round 12): a knee lift, a hip bob and an arm swing made in code from drawn frames ─────
+def _halves(a, y):
+    """The middle column of the figure in row y (the gap between the legs, near enough)."""
+    xs = np.nonzero(a[y])[0]
+    return (xs[0] + xs[-1] + 1) / 2
+
+
+def lift(cell, side, px, knee=0.74):
+    """The leg on screen `side` ('left' or 'right') raised `px` whole rows from the knee down: the swing leg's boot off
+    the ground as it passes the standing one (a front or back walk's pass frame). The other boot keeps the ground."""
+    a = cell[..., 3] > 0
+    H, W = a.shape
+    ky = int(H * knee)
+    mid = _halves(a, ky)
+    xx = np.arange(W)
+    cols = xx < mid if side == 'left' else xx >= mid
+    out = cell.copy()
+    piece = cell[ky:, cols].copy()
+    out[ky:, cols] = 0
+    dst = out[ky - px:H - px, cols]
+    keep = piece[..., 3] > 0
+    dst[keep] = piece[keep]
+    out[ky - px:H - px, cols] = dst
+    return out
+
+
+def bob(cell, dy, at=0.70):
+    """The figure `dy` whole rows taller (a row at `at` of its height, the thighs below the hands, repeated) or shorter (rows there removed), feet
+    and head kept: the hips high on a pass, low on a stride."""
+    H = cell.shape[0]
+    y = int(H * at)
+    if dy > 0:
+        return np.concatenate([cell[:y], np.repeat(cell[y:y + 1], dy, 0), cell[y:]])
+    if dy < 0:
+        return np.concatenate([cell[:y], cell[y - dy:]])
+    return cell
+
+
+def swing_hand(cell, side, dy, top=0.40, below=0.64):
+    """The hand on screen `side` moved `dy` whole rows (down: the arm swung toward us, up: away): the pixels beside
+    the trousers (outside their width in the row at `below` of the height) between `top` and `below`."""
+    a = cell[..., 3] > 0
+    H, W = a.shape
+    yb = int(H * below)
+    xs = np.nonzero(a[yb])[0]
+    t0, t1 = xs[0], xs[-1]
+    xx = np.arange(W)
+    cols = xx < t0 if side == 'left' else xx > t1
+    y0 = int(H * top)
+    out = cell.copy()
+    band = cell[y0:yb, cols].copy()
+    if dy < 0:
+        out[y0:yb, cols] = 0     # moved up: its lowest rows go; moved down: the cut row stays, so the arm stretches
+    lo, hi = max(0, y0 + dy), min(H, yb + dy)
+    dst = out[lo:hi, cols]
+    src = band[lo - (y0 + dy):hi - (y0 + dy)]
+    keep = src[..., 3] > 0
+    dst[keep] = src[keep]
+    out[lo:hi, cols] = dst
+    return out
