@@ -123,7 +123,7 @@ export function ParticleCanvas({ viewId, emitters, active, pixelWidth, backgroun
 const rgba = ([r, g, b]: [number, number, number], a: number) => `rgba(${r},${g},${b},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
 
 /** Painted games: soft dots, glints and streaks on a 1920x1080 canvas (960x720 coordinates scaled). */
-function drawPainted(ctx: CanvasRenderingContext2D, ps: DrawParticle[]) {
+export function drawPainted(ctx: CanvasRenderingContext2D, ps: DrawParticle[]) {
   const k = PAINT_SCALE, ky = PAINT_SCALE * 0.75;
   for (const p of ps) {
     if (p.alpha <= 0.003) continue;
@@ -192,8 +192,25 @@ function drawPainted(ctx: CanvasRenderingContext2D, ps: DrawParticle[]) {
   }
 }
 
+/** A drift puff in a pixel-art game: its centre and radius snapped to whole game pixels (so a growing puff steps up a
+ *  pixel at a time instead of shimmering between half cells), solid inside 0.6 of its radius, a step thinner out to its
+ *  ragged edge. Shared by view.particles and the intro's particles effects. */
+export function drawPuffCells(ctx: CanvasRenderingContext2D, p: { x: number; y: number; size: number; color: [number, number, number] },
+  unit: number, a: number, step: (a: number) => number) {
+  const R = Math.max(1, Math.round((p.size * unit) / 2));
+  const ox = Math.round(p.x * unit), oy = Math.round(p.y * 0.75 * unit);
+  for (let dy = -R; dy < R; dy++) for (let dx = -R; dx < R; dx++) {
+    const d = Math.hypot(dx + 0.5, dy + 0.5) / R;
+    if (d > 1) continue;
+    const ca = step(a * (d < 0.6 ? 1 : 0.5));
+    if (ca <= 0) continue;
+    ctx.fillStyle = rgba(p.color, ca);
+    ctx.fillRect(ox + dx, oy + dy, 1, 1);
+  }
+}
+
 /** Pixel-art games: whole game pixels only (hard cells, alpha in four steps), no anti-aliased edges. */
-function drawPixel(ctx: CanvasRenderingContext2D, ps: DrawParticle[], unit: number) {
+export function drawPixel(ctx: CanvasRenderingContext2D, ps: DrawParticle[], unit: number) {
   const step = (a: number) => Math.round(Math.max(0, Math.min(1, a)) * 4) / 4;
   const cell = (x: number, y: number): [number, number] => [Math.floor(x * unit), Math.floor(y * 0.75 * unit)];
   for (const p of ps) {
@@ -226,16 +243,7 @@ function drawPixel(ctx: CanvasRenderingContext2D, ps: DrawParticle[], unit: numb
       continue;
     }
     if (p.puff) {
-      // a round puff of whole game pixels: solid inside 0.6 of its radius, a step thinner out to its ragged edge
-      const R = Math.max(1, s / 2), ox = cx + s / 2, oy = cy + s / 2;
-      for (let dy = -Math.ceil(R); dy <= Math.ceil(R); dy++) for (let dx = -Math.ceil(R); dx <= Math.ceil(R); dx++) {
-        const d = Math.hypot(dx + 0.5, dy + 0.5) / R;
-        if (d > 1) continue;
-        const ca = step(a * (d < 0.6 ? 1 : 0.5));
-        if (ca <= 0) continue;
-        ctx.fillStyle = rgba(p.color, ca);
-        ctx.fillRect(Math.floor(ox + dx), Math.floor(oy + dy), 1, 1);
-      }
+      drawPuffCells(ctx, p, unit, a, step);
       continue;
     }
     ctx.fillStyle = rgba(p.color, a);

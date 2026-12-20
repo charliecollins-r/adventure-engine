@@ -329,9 +329,9 @@
             "y": 0
           },
           "to": {
-            "zoom": 1.08,
-            "x": 24,
-            "y": 8
+            "zoom": 1.16,
+            "x": 48,
+            "y": 14
           },
           "seconds": 17
         },
@@ -348,7 +348,7 @@
             "scale": 0.95,
             "at": [-20, 250],
             "move": {
-              "to": [1060, 205],
+              "to": [880, 268],
               "seconds": 19
             },
             "bob": {
@@ -596,24 +596,30 @@
           },
           {
             "type": "particles",
-            "motion": "rise",
-            "area": [
-              429,
-              245,
-              32,
+            "kind": "drift",
+            "region": {
+              "x": 417,
+              "y": 249,
+              "width": 56,
+              "height": 220
+            },
+            "count": 90,
+            "angle": -90,
+            "spread": 6,
+            "speed": 70,
+            "sway": 4,
+            "period": [1.8, 2.6],
+            "size": [10, 14],
+            "grow": 2.0,
+            "opacity": 0.8,
+            "shape": "puff",
+            "first": 0,
+            "color": [
+              214,
+              210,
               200
             ],
-            "count": 130,
-            "color": [
-              156,
-              152,
-              144
-            ],
-            "size": 10,
-            "alpha": 0.6,
-            "speed": 28,
-            "grow": 1.8,
-            "delay": 7.25
+            "delay": 7.05
           }
         ],
         "lines": [
@@ -642,22 +648,28 @@
         "effects": [
           {
             "type": "particles",
-            "motion": "rise",
-            "area": [
-              300,
-              270,
-              75,
-              190
+            "kind": "drift",
+            "region": [
+              [300, 270],
+              [375, 270],
+              [375, 460],
+              [300, 460]
             ],
-            "count": 30,
+            "count": 24,
+            "angle": -90,
+            "spread": 12,
+            "speed": 22,
+            "sway": 6,
+            "period": [4, 8],
+            "size": [7, 10],
+            "opacity": 0.45,
+            "shape": "puff",
+            "grow": 1.8,
             "color": [
               176,
               172,
               160
-            ],
-            "size": 12,
-            "speed": 22,
-            "alpha": 0.5
+            ]
           }
         ],
         "ambient_lighting": {
@@ -1018,8 +1030,10 @@
           "speed": 22,
           "sway": 6,
           "period": [4, 8],
-          "size": [8, 12],
+          "size": [7, 10],
           "opacity": 0.45,
+          "shape": "puff",
+          "grow": 1.8,
           "color": [
             176,
             172,
@@ -2678,7 +2692,8 @@
           "speed": 30,
           "sway": 8,
           "period": [6, 10],
-          "size": [8, 16],
+          "size": [7, 10],
+          "grow": 2.0,
           "opacity": 0.6,
           "shape": "puff",
           "layer": "front",
@@ -2710,7 +2725,8 @@
           "speed": 30,
           "sway": 10,
           "period": [6, 10],
-          "size": [10, 20],
+          "size": [13, 17],
+          "grow": 1.6,
           "opacity": 0.55,
           "shape": "puff",
           "color": [

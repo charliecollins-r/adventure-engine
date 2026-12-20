@@ -4,7 +4,8 @@
     python3 adventures/follow-the-water/scripts/make.py art              # every picture the ART scripts make, in order
     python3 adventures/follow-the-water/scripts/make.py audio            # recorded takes (voice_takes.json), then make_audio.py
     python3 adventures/follow-the-water/scripts/make.py adventure         # adventure.json from scripts/build_adventure.py, and the cover
-    python3 adventures/follow-the-water/scripts/make.py check            # the validator (0 errors expected)
+    python3 adventures/follow-the-water/scripts/make.py check            # the validator (0 errors expected), and the
+                                                             # tour when the dev server is up (FTW_NO_TOUR=1 skips it)
     python3 adventures/follow-the-water/scripts/make.py check --strict   # also: scripts/README.md names every script, the
                                                              # committed adventure.json matches the script, and
                                                              # RUNBOOK.md matches scripts/runbook.json
@@ -96,6 +97,27 @@ def check(strict=False):
         # stale doc asking for words the game no longer says (Halfmoon round 2): exit 1 on drift
         run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), 'scripts/runbook.json', '--check',
              'RUNBOOK.md'], SCN)
+    tour()
+
+
+def dev_server_up(url='http://localhost:5173/'):
+    import urllib.request
+    try:
+        with urllib.request.urlopen(url, timeout=2) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def tour():
+    # the tour (every stop in scripts/playthrough/tour.json, exit 1 on a page or step error) whenever the dev server is
+    # up: round 12 found the tour red after round 11 moved arrivals (a stop that stood her in the croc's zone), and
+    # nothing had run it. Skipped without a server (CI) or with FTW_NO_TOUR=1.
+    if os.environ.get('FTW_NO_TOUR') or not dev_server_up():
+        print('\nTour skipped (no dev server on :5173, or FTW_NO_TOUR set): run `make.py check` with `npm run dev` up.')
+        return
+    run(['node', 'tools/playthrough/tour.cjs', ID, os.path.join(ROOT, 'playthrough-out', ID, 'tour'),
+         os.path.join(SCRIPTS, 'playthrough', 'tour.json')])
 
 def showcase(strict=False):
     # the showcase bar as warnings and the Showcase Recipe checklist (pass, fail, by eye); the cover video is filmed

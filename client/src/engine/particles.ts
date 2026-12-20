@@ -31,13 +31,15 @@ export interface ResolvedEmitter {
   layer: 'back' | 'front';
   /** drift: 'puff' draws each particle as a round puff (smoke, steam), not a dot. */
   shape: 'dot' | 'puff';
+  /** drift: the size multiple a particle reaches at the end of its life (1 = no growth). */
+  grow: number;
   seed: number;
   anchor: 'bright' | null;
   threshold: number;
 }
 
 /** What each kind does when a field is left out. */
-export const PARTICLE_DEFAULTS: Record<ParticleKind, Omit<ResolvedEmitter, 'kind' | 'poly' | 'bbox' | 'first' | 'layer' | 'shape' | 'seed' | 'anchor' | 'threshold'>> = {
+export const PARTICLE_DEFAULTS: Record<ParticleKind, Omit<ResolvedEmitter, 'kind' | 'poly' | 'bbox' | 'first' | 'layer' | 'shape' | 'grow' | 'seed' | 'anchor' | 'threshold'>> = {
   shooting_star: { count: 1, every: [6, 12], angle: 155, spread: 12, speed: 620, length: 110, size: [2, 2], color: [255, 250, 235], opacity: 0.9, period: [0, 0], sway: 0, gravity: 0 },
   twinkle: { count: 12, every: [0, 0], angle: 0, spread: 0, speed: 0, length: 0, size: [1.2, 2.4], color: [235, 240, 255], opacity: 0.85, period: [2.5, 6], sway: 0, gravity: 0 },
   drift: { count: 20, every: [0, 0], angle: 90, spread: 25, speed: 14, length: 0, size: [1, 2.5], color: [235, 235, 230], opacity: 0.35, period: [7, 13], sway: 5, gravity: 0 },
@@ -140,6 +142,7 @@ export function resolveEmitter(e: ParticleEmitter, fallbackSeed: number): Resolv
     gravity: num(e.gravity, d.gravity),
     layer: e.layer === 'front' ? 'front' : 'back',
     shape: e.shape === 'puff' ? 'puff' : 'dot',
+    grow: clamp(num(e.grow, 1), 0.1, 10),
     seed: (typeof e.seed === 'number' && Number.isFinite(e.seed) ? e.seed : fallbackSeed) >>> 0,
     anchor: e.anchor === 'bright' && (e.kind === 'twinkle' || e.kind === 'flash') ? 'bright' : null,
     threshold: clamp(num(e.threshold, 150), 0, 255),
@@ -305,8 +308,20 @@ export class ParticleSystem {
     const [dx, dy] = this.dir(st);
     const sp = e.speed * this.between(st, [0.6, 1.2]);
     const life = this.between(st, e.period);
-    return { x, y, sx: st.rand() * Math.PI * 2, sy: 0.25 + st.rand() * 0.35, vx: dx * sp, vy: dy * sp,
-      age: initial ? st.rand() * life : 0, life, dist: 0, size: this.between(st, e.size), phase: 0, cycle: 0 };
+    // a first fill is spread through its lives, unless `first` is set: then it starts empty and the motes are born one
+    // by one from `first` seconds on, over one lifetime (smoke building up after the fire catches)
+    const building = initial && e.first != null && !this.reduced;
+    const age = building ? -(e.first! + st.rand() * life) : initial ? st.rand() * life : 0;
+    let px = x, py = y;
+    if (e.grow !== 1) {
+      // a growing drift (smoke) is born at its source: back up against its direction to the region's edge, then
+      // (a first fill) on along its path by its age, so size follows distance travelled: small at the foot, big up top
+      let n = 0;
+      while (n++ < 400 && inPolygon(st.e.poly, px - dx * 4, py - dy * 4)) { px -= dx * 4; py -= dy * 4; }
+      if (age > 0) { px += dx * sp * age; py += dy * sp * age; }
+    }
+    return { x: px, y: py, sx: st.rand() * Math.PI * 2, sy: 0.25 + st.rand() * 0.35, vx: dx * sp, vy: dy * sp,
+      age, life, dist: 0, size: this.between(st, e.size), phase: 0, cycle: 0 };
   }
 
   private burst(st: EmitterState) {
@@ -370,9 +385,10 @@ export class ParticleSystem {
         }
         case 'drift': {
           st.live = st.live.map((l) => {
+            const was = l.age;
             l.age += dt;
             if (l.age >= l.life) return this.spawnMote(st, false);
-            l.x += l.vx * dt; l.y += l.vy * dt;
+            if (l.age > 0) { const m = Math.min(dt, l.age - Math.min(0, was)); l.x += l.vx * m; l.y += l.vy * m; }
             return l;
           });
           break;
@@ -425,8 +441,10 @@ export class ParticleSystem {
           }
           out.push({ kind: e.kind, x: l.x, y: l.y, size: l.size, alpha: a, color: e.color });
         } else if (e.kind === 'drift') {
+          if (l.age < 0) continue;   // not born yet (a drift with `first`)
           let a = e.opacity;
           let x = l.x;
+          const size = this.reduced ? l.size : l.size * (1 + (e.grow - 1) * clamp(l.age / l.life, 0, 1));
           if (!this.reduced) {
             const f = l.age / l.life;
             a *= Math.min(1, f / 0.25, (1 - f) / 0.25);
@@ -436,7 +454,7 @@ export class ParticleSystem {
           const b = e.bbox;
           const edge = Math.min(x - b.x, b.x + b.width - x, l.y - b.y, b.y + b.height - l.y);
           a *= clamp(edge / 20, 0, 1);
-          if (a > 0.003) out.push({ kind: e.kind, x, y: l.y, size: l.size, alpha: a, color: e.color, ...(e.shape === 'puff' ? { puff: true } : {}) });
+          if (a > 0.003) out.push({ kind: e.kind, x, y: l.y, size, alpha: a, color: e.color, ...(e.shape === 'puff' ? { puff: true } : {}) });
         } else if (e.kind === 'flash') {
           // a flicker: a quick first pulse, a dip, a softer second pulse, then gone
           const f = l.age / l.life;

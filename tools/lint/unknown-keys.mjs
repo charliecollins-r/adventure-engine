@@ -94,6 +94,18 @@ export function check(s, ctx = {}, keys = loadSchemaKeys()) {
     (p.stops || []).forEach((st, i) => { node('patrol_stop', st, `patrol ${p.id} stop #${i + 1}`); conds(st.safe_when, `patrol ${p.id} stop #${i + 1}`); });
     conds(p.when, `patrol ${p.id}`); effs(p.on_caught, `patrol ${p.id} on_caught`);
   }
+  // an intro particles effect written as a room emitter (`kind`): the emitter's keys, less those a scene can't read
+  if (known.intro_emitter) {
+    const INTRO_UNREAD = new Set(['when', 'anchor', 'threshold']);
+    (s.setting?.intro_scenes || []).forEach((sc, i) => (sc?.effects || []).forEach((e, j) => {
+      if (!e || e.type !== 'particles' || typeof e.kind !== 'string') return;
+      const where = `setting.intro_scenes[${i}].effects[${j}]`;
+      for (const key of Object.keys(e)) {
+        if (INTRO_UNREAD.has(key)) add('intro_emitter', key, where, 'intro');
+        else if (!known.intro_emitter.has(key)) add('intro_emitter', key, where);
+      }
+    }));
+  }
   // effect and condition lists everywhere else (events, meters, pursuers, widgets, actions, dev skips, status lines)
   (function sweep(x, where, key) {
     if (Array.isArray(x)) {
@@ -116,6 +128,7 @@ export function check(s, ctx = {}, keys = loadSchemaKeys()) {
   for (const [k, where] of found) {
     const [kind, key, note] = k.split('\0');
     const at = `${where.length > 1 ? `${where.length}x: ` : ''}${list([...new Set(where)], 4)}`;
+    if (note === 'intro') { out.push(`unknown key "${key}" on an intro emitter: a scene has no state, so the intro doesn't read it; delete it (${at})`); continue; }
     if (note === 'unread') { out.push(`unknown key "${key}" on ${kind}: types.ts declares it but nothing in the engine or player reads it, so it does nothing; delete it (${at})`); continue; }
     if (note === 'type') {
       const pool = kind === 'effect' ? effectTypes : condTypes;

@@ -1985,9 +1985,11 @@ def _plane_scene():
             {'type': 'sparks', 'at': list(b_to), 'color': [86, 120, 48], 'every': 30, 'delay': crash_at,
              'until': crash_at + 0.5},
             # the smoke: one dense, narrow column of overlapping puffs that widens as it climbs (round 10: 40 puffs
-            # over 60 units read as scattered squares)
-            {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 16, b_to[1] - 200, 32, 200], 'count': 130,
-             'color': [156, 152, 144], 'size': 10, 'alpha': 0.6, 'speed': 28, 'grow': 1.8, 'delay': crash_at + 0.3},
+            # over 60 units read as scattered squares). Round 12: the room's own round puffs (a room emitter in the
+            # intro), born at the treetops one by one and growing as they rise
+            {'type': 'particles', 'kind': 'drift', 'region': {'x': b_to[0] - 28, 'y': b_to[1] - 196, 'width': 56, 'height': 220},
+             'count': 90, 'angle': -90, 'spread': 6, 'speed': 70, 'sway': 4, 'period': [1.8, 2.6], 'size': [10, 14], 'grow': 2.0,
+             'opacity': 0.8, 'shape': 'puff', 'first': 0, 'color': [214, 210, 200], 'delay': crash_at + 0.1},
         ],
         # round 10: "One engine." lands on the cough (2.7 s); round 11: "It picked a poor place to quit." (4.5-6.75 s)
         # over the glide and the dive, the crash landing just after "quit" (6.95 s), then the smoke climbs
@@ -2041,10 +2043,13 @@ def _mountains_scene():
     plane = {k: pw[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
     return {
         'background': 'backgrounds/mountains.webp',
-        'camera': {'from': {'zoom': 1.02, 'x': -14, 'y': 0}, 'to': {'zoom': 1.08, 'x': 24, 'y': 8}, 'seconds': 17},
+        # round 12 (Film Director: one beat for 17 s, and the plane flew out of frame before the dissolve): the camera
+        # pushes in after her, and the Cub, losing height, is still in the frame, lower over the ridges, as the scene
+        # dissolves into the engine's cough
+        'camera': {'from': {'zoom': 1.02, 'x': -14, 'y': 0}, 'to': {'zoom': 1.16, 'x': 48, 'y': 14}, 'seconds': 17},
         # in at the left edge within a third of a second, still crossing as the scene dissolves (round 10)
         'sprites': [{**plane, 'frame_rate': 0, 'frames': [0], 'scale': 0.95, 'at': [-20, 250],
-                     'move': {'to': [1060, 205], 'seconds': 19}, 'bob': {'amount': 2, 'period': 2.1}}],
+                     'move': {'to': [880, 268], 'seconds': 19}, 'bob': {'amount': 2, 'period': 2.1}}],
         **({'sounds': [{'file': 'audio/intro_cruise.mp3', 'delay': 0, 'volume': 0.6}]} if have('audio/intro_cruise.mp3') else {}),
         # the valley mist drifting, far below
         'effects': [{'type': 'particles', 'motion': 'drift', 'area': [0, 470, 960, 110], 'count': 16, 'color': [232, 238, 244],
@@ -2064,8 +2069,8 @@ CRASH_LIGHT = {'flicker': False, 'lights': [light(0.42, 0.25, 0.25, [255, 230, 1
                                            # daylight at the foot of the lane, past the fallen tops (round 10)
                                            light(0.625, 0.99, 0.11, [255, 236, 170], 0.15, 0.05, 0.16, phase=1.3)]}
 CRASH_SMOKE = {'kind': 'drift', 'region': [[300, 270], [375, 270], [375, 460], [300, 460]], 'count': 24, 'angle': -90,
-               'spread': 12, 'speed': 22, 'sway': 6, 'period': [4, 8], 'size': [8, 12], 'opacity': 0.45,
-               'color': [176, 172, 160], 'when': [NHAS('machete')]}
+               'spread': 12, 'speed': 22, 'sway': 6, 'period': [4, 8], 'size': [7, 10], 'opacity': 0.45, 'shape': 'puff',
+               'grow': 1.8, 'color': [176, 172, 160], 'when': [NHAS('machete')]}
 
 
 def _stage(objs, ids):
@@ -2089,9 +2094,9 @@ INTRO = [
     {'background': 'backgrounds/crash.webp',
      'sound': 'audio/intro_tick.mp3',
      **({'loop': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
-     # the smoke off the cowling rises left of her head (she sits by the propeller)
-     'effects': [{'type': 'particles', 'motion': 'rise', 'area': [300, 270, 75, 190], 'count': 30,
-                  'color': [176, 172, 160], 'size': 12, 'speed': 22, 'alpha': 0.5}],
+     # the smoke off the cowling rises left of her head (she sits by the propeller): the room's own emitter, so the cut
+     # into the room keeps the same puffs (round 12)
+     'effects': [{'type': 'particles', **{k: v for k, v in CRASH_SMOKE.items() if k != 'when'}}],
      'ambient_lighting': CRASH_LIGHT,
      'sprites': [*CRASH_BACK,
                  {'file': 'sprites/nell_shadow.png', 'frame_width': 50, 'frame_height': 9, 'columns': 1, 'frame_rate': 0,
@@ -2339,10 +2344,10 @@ views = [
           # treeline, on the front layer so it rises in front of the launch as she runs in, and the plume behind
           # everything; the two overlap 60 units so the column has no seam
           {'kind': 'drift', 'region': [[506, 300], [566, 300], [552, 505], [518, 505]], 'count': 120, 'angle': -88,
-           'spread': 4, 'speed': 30, 'sway': 8, 'period': [6, 10], 'size': [8, 16], 'opacity': 0.6, 'shape': 'puff',
+           'spread': 4, 'speed': 30, 'sway': 8, 'period': [6, 10], 'size': [7, 10], 'grow': 2.0, 'opacity': 0.6, 'shape': 'puff',
            'layer': 'front', 'color': [238, 238, 234], 'when': [F('smoke')], 'first': 0},
           {'kind': 'drift', 'region': [[492, 40], [584, 40], [562, 360], [510, 360]], 'count': 160, 'angle': -88,
-           'spread': 4, 'speed': 30, 'sway': 10, 'period': [6, 10], 'size': [10, 20], 'opacity': 0.55, 'shape': 'puff',
+           'spread': 4, 'speed': 30, 'sway': 10, 'period': [6, 10], 'size': [13, 17], 'grow': 1.6, 'opacity': 0.55, 'shape': 'puff',
            'color': [238, 238, 234], 'when': [F('smoke')], 'first': 0},
           {'kind': 'drift', 'region': {'x': 495, 'y': 330, 'width': 80, 'height': 190}, 'count': 8, 'angle': -90,
            'spread': 10, 'speed': 16, 'sway': 4, 'period': [3, 5], 'size': [2, 4], 'opacity': 0.35,

@@ -614,9 +614,21 @@ export interface IntroSound {
   loop?: boolean;
 }
 
+/** An intro `particles` effect written as a room emitter: `kind` (and every view.particles field: region, count, angle,
+ *  speed, size, color, opacity, period, sway, gravity, layer, shape, grow, seed) instead of `motion`, drawn by the room's
+ *  own particle system and drawer, so a smoke column in the opening is the same round puffs, growing as they rise, as in
+ *  the room it cuts to. "back" particles draw behind the scene's sprites, "front" in front. A scene has no state, so
+ *  `when` and `anchor` (with its `threshold`) are not read: the validator calls them unknown keys here. */
+export interface IntroEmitter extends ParticleEmitter {
+  type: 'particles';
+  /** Seconds into the scene (or after its cue) before the first particle. */
+  delay?: number;
+  cue?: IntroCue;
+}
+
 /** Procedural effects drawn over an intro scene. Areas are [x, y, width, height] in 960x720 coordinates. */
-export type IntroEffect = { cue?: IntroCue } & (
-  | { type: 'particles'; motion: 'rise' | 'fall' | 'drift' | 'twinkle'; area: [number, number, number, number];
+export type IntroEffect = IntroEmitter | { cue?: IntroCue } & (
+  | { type: 'particles'; kind?: undefined; motion: 'rise' | 'fall' | 'drift' | 'twinkle'; area: [number, number, number, number];
       count: number; size?: number; color: [number, number, number]; alpha?: number; speed?: number; delay?: number;
       /** Seconds the whole effect fades in over once its delay comes (default 0: at full strength at once). */
       fade_in?: number;
@@ -1360,7 +1372,9 @@ export interface ParticleEmitter {
   count?: number;
   /** shooting_star, sparks, flash: seconds between one and the next, [min, max]. */
   every?: [number, number];
-  /** shooting_star, sparks, flash: seconds after the view appears (or `when` turns true) for the first one. Default: one `every` gap. */
+  /** shooting_star, sparks, flash: seconds after the view appears (or `when` turns true) for the first one. Default: one `every` gap.
+   *  drift: set, it starts empty and its particles are born one by one from `first` seconds on, over one lifetime
+   *  (smoke building up as the fire catches); unset, it is already full. */
   first?: number;
   /** Direction of travel in degrees (0 = right, 90 = down, 180 = left, -90 = up). */
   angle?: number;
@@ -1393,6 +1407,10 @@ export interface ParticleEmitter {
   /** drift: "puff" draws each particle as a round puff, solid in the middle and thinning to its edge (smoke, steam,
    *  spray), on the game grid in a pixel-art game; default "dot" (dust, motes, embers). */
   shape?: 'dot' | 'puff';
+  /** drift: how big a particle grows by the end of its life, as a multiple of its starting size (smoke spreading as
+   *  it rises: 2.6 takes a 10-unit puff to 26). A growing drift is born at its source (the region's edge it travels
+   *  away from), so its size follows the distance travelled: small at the fire, big up top. Default 1 (no growth). */
+  grow?: number;
   /** Only while these hold. Default: always. */
   when?: Condition[];
   /** A number that fixes this emitter's randomness (default: from the view id and the emitter's place in the list). */

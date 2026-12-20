@@ -13,7 +13,7 @@ averaged or resampled. Only voice is left for the owner, and only if they want t
 | `python3 scripts/make.py art` | `build_rooms.py`, `build_sprites.py`, `build_gully.py`, `build_floors.py`, in that order |
 | `python3 scripts/make.py audio` | installs the recorded takes (`voice_takes.json`, `tools/advkit/voice.py`), then the sounds and music from `make_audio.py` and the intro's from `make_intro_audio.py` |
 | `python3 scripts/make.py adventure` | rebuilds `adventure.json` from `build_adventure.py`, then the cover |
-| `python3 scripts/make.py check` | the validator (0 errors expected) |
+| `python3 scripts/make.py check` | the validator (0 errors expected), then the tour (`tour.cjs` on `playthrough/tour.json`, exit 1 on a page or step error) whenever the dev server is up on :5173 (`FTW_NO_TOUR=1` skips it) |
 | `python3 scripts/make.py check --strict` | also: this README names every script, and `adventure.json` rebuilt in a temp dir matches the committed one |
 | `python3 scripts/make.py showcase` | the validator's showcase bar and the Showcase Recipe checklist (the cover video fails until it is filmed) |
 | `python3 scripts/make.py prove` | the soft-lock search to the win with the meters held full (`--ignore-meters`: 2.81 M states, exhaustive, 0 soft-locked, about 22 min; sound here because running low ends only in a collapse she gets up from or a warned death, and food lies on eleven screens) |

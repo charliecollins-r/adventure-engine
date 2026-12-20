@@ -8,7 +8,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { talkSignal, isSpoken, startMouth, tapLevel, flapLevel } from '../talkSignal';
 import { mouthShape, MOUTH_COLOR } from './Mouth';
 import { trackAudioContext } from '../audioBus';
-import type { IntroScene, IntroLine, IntroEffect, IntroSound, LightSource } from '../engine/types';
+import type { IntroScene, IntroLine, IntroEffect, IntroEmitter, IntroSound, LightSource } from '../engine/types';
+import { ParticleSystem, resolveEmitter, hashSeed } from '../engine/particles';
+import { drawPainted, drawPixel } from './ParticleCanvas';
 import { resolveAsset } from '../engine/assetResolver';
 import type { AdventureEngine } from '../engine/AdventureEngine';
 import { CutsceneFeedEl } from './CctvFeed';
@@ -475,6 +477,7 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
   }
 
   (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if ((e.type === 'shade' || e.type === 'stars_out') && et != null) drawEffect(ctx, e, et, k, grid); });  // behind the sprites
+  (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if (isEmitter(e) && et != null) drawEmitter(ctx, e, et, k, grid, 'back'); });
 
   // where every sprite is this frame (ropes attach to them)
   const states = (scene.sprites ?? []).map((sp) => {
@@ -555,7 +558,12 @@ function drawScene(ctx: CanvasRenderingContext2D, scene: IntroScene, t: number, 
   }
 
   for (const light of scene.ambient_lighting?.lights ?? []) drawLight(ctx, light, t);
-  (scene.effects ?? []).forEach((e, k) => { const et = since(e.cue); if (et != null && e.type !== 'shade' && e.type !== 'stars_out' && e.type !== 'backdrop' && e.type !== 'shake' && e.type !== 'rope') drawEffect(ctx, e, et, k, grid); });
+  (scene.effects ?? []).forEach((e, k) => {
+    const et = since(e.cue);
+    if (et == null) return;
+    if (isEmitter(e)) drawEmitter(ctx, e, et, k, grid, 'front');
+    else if (e.type !== 'shade' && e.type !== 'stars_out' && e.type !== 'backdrop' && e.type !== 'shake' && e.type !== 'rope') drawEffect(ctx, e, et, k, grid);
+  });
 }
 
 function drawLight(ctx: CanvasRenderingContext2D, light: LightSource, t: number) {
@@ -583,6 +591,40 @@ export function particleRamp(e: { count: number; fade_in?: number; grow?: number
     const at = (n / Math.max(1, e.count)) * grow;
     return local >= at ? at : null;
   } };
+}
+
+/** An intro particles effect written as a room emitter (`kind`, IntroEmitter). */
+export const isEmitter = (e: IntroEffect): e is IntroEmitter => e.type === 'particles' && typeof (e as IntroEmitter).kind === 'string';
+
+/** Each emitter effect's particle system, stepped to the scene's clock: built on first draw, rebuilt if the clock goes
+ *  back (a replay), stepped in slices of at most 1/15 s so a dropped frame doesn't clump the particles. */
+const emitterRuns = new WeakMap<IntroEmitter, { sys: ParticleSystem; at: number }>();
+
+export function emitterParticles(e: IntroEmitter, local: number, k: number, layer: 'back' | 'front') {
+  let run = emitterRuns.get(e);
+  if (!run || local < run.at) {
+    const { type: _t, delay: _d, cue: _c, when: _w, anchor: _a, ...rest } = e;
+    const resolved = resolveEmitter(rest, (hashSeed('intro') + Math.imul(k + 1, 0x9e3779b1)) >>> 0);
+    run = { sys: new ParticleSystem([resolved]), at: 0 };
+    emitterRuns.set(e, run);
+  }
+  while (run.at < local) {
+    const dt = Math.min(1 / 15, local - run.at);
+    run.sys.step(dt, [true]);
+    run.at += dt;
+  }
+  return run.sys.particles(layer);
+}
+
+function drawEmitter(ctx: CanvasRenderingContext2D, e: IntroEmitter, t: number, k: number, grid: number, layer: 'back' | 'front') {
+  if ((e.layer === 'front' ? 'front' : 'back') !== layer) return;
+  const local = t - (e.delay ?? 0);
+  if (local < 0) return;
+  const ps = emitterParticles(e, local, k, layer);
+  ctx.save();
+  if (grid) { ctx.scale(grid, grid); drawPixel(ctx, ps, W / grid / 960); }
+  else { ctx.scale(W / 1920, H / 1080); drawPainted(ctx, ps); }
+  ctx.restore();
 }
 
 function drawEffect(ctx: CanvasRenderingContext2D, e: IntroEffect, t: number, k: number, grid = 0) {
@@ -623,7 +665,7 @@ function drawEffect(ctx: CanvasRenderingContext2D, e: IntroEffect, t: number, k:
     }
     return;
   }
-  if (e.type === 'particles') {
+  if (e.type === 'particles' && !isEmitter(e)) {
     const [x, y, w, h] = e.area;
     const [r, g, b] = e.color;
     const size = (e.size ?? 3) * SX;

@@ -21,3 +21,19 @@ describe('intro particles ramp-in', () => {
     expect(all.born(9)).toBe(4.5);
   });
 });
+
+describe('intro emitters (a particles effect written as a room emitter)', () => {
+  it('is told apart from the old motion effect and stepped to the scene clock, the same each run', async () => {
+    const { isEmitter, emitterParticles } = await import('./IntroCinematic');
+    const legacy = { type: 'particles', motion: 'rise', area: [0, 0, 10, 10], count: 3, color: [1, 1, 1] } as const;
+    const e = { type: 'particles', kind: 'drift', count: 6, shape: 'puff', grow: 2, seed: 7 } as const;
+    expect(isEmitter(legacy as never)).toBe(false);
+    expect(isEmitter(e as never)).toBe(true);
+    const a = emitterParticles(e as never, 3, 0, 'back').map((p) => [p.x, p.y, p.size]);
+    const replay = emitterParticles(e as never, 1, 0, 'back');      // the clock went back: rebuilt
+    expect(replay.length).toBeGreaterThan(0);
+    const b = emitterParticles(e as never, 3, 0, 'back').map((p) => [p.x, p.y, p.size]);
+    expect(b).toEqual(a);
+    expect(emitterParticles(e as never, 3, 0, 'front')).toEqual([]);
+  });
+});
