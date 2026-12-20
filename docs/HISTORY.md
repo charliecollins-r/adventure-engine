@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: Dot's walk toward and away from us redrawn in code (As Big as It Looks)
+
+The owner asked for the postwoman's walking to be redrawn. Looked at first (`playthrough-out/dot-walk/`, before and after sheets at 4x and frames filmed in the lane): Gemini drew her toward and away rows as three-quarter views that turned left and right from frame to frame, the legs scissoring across the middle like a catwalk, no hip bob, the hands still, and one away frame turned nearly side-on with the bag gone, so walking up or down the lane she twisted and popped. The side row (the drawn near-leg half plus the far-leg half made by `walk_legs.swap_legs`) already alternated legs and arms and is kept.
+
+The down and up rows are now her own front and back standing frames (the idle's, so she faces us square and looks exactly as she stands) walked with whole-pixel edits: the back shoe a little up as the other plants, the swing shoe well up as it passes (its shin foreshortened, the knee coming forward under the skirt), the hips a row lower on each stride, and the hands (the bag with its hand) swinging against the legs; the amounts follow her drawn height, so at every size on the fine ladder (12 to 192 game pixels) a small Dot steps a pixel and a big one a few. New `straight_walk()` (with `leg_top`, `raise_foot`, `hips`, `swing`) in `scripts/walk_legs.py`, called from `build_sprites.py`; `sprites/raw/dot_front_back.png` is no longer read. Footsteps 21 of 21 on a plant frame; `make.py check --strict`, `check-pixel-art.py` and route-check pass; the package 9.12 MB. No pictures generated, nothing spent.
+
 ## Dec 20 2026: As Big as It Looks and the Millpond marked under construction
 
 The owner: "Mark the postwoman one as under construction, since it's kind of janky … And then maybe label mill pond under construction as well." Both generators set `metadata.status: "under_construction"` with a `status_note` (As Big: Dot's walk and some of the art are rough, its walk being redrawn; the Millpond: some of it is rough and most of it isn't voiced). The menu shows the card's ribbon and the short notice before Play. Files: `adventures/as-big-as-it-looks/scripts/build_adventure.py`, `adventures/moon-in-the-millpond/scripts/build_adventure.py`, their `adventure.json`.

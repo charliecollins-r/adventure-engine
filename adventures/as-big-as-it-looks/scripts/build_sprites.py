@@ -12,7 +12,9 @@ room's grid, never a resampled copy; the sizes' sheets have the same columns, ro
     sprites/raw/dot_model.png       front, side and back standing (prompts/dot_model.txt): idle frames
     sprites/raw/dot_side_walk.png   stride, pass, stride with the near arm forward, pass (refs dot_model.png and
                                     ref_pose_guide.png, which scripts/pose_guide.py draws)
-    sprites/raw/dot_front_back.png  four toward us, four away
+    sprites/raw/dot_front_back.png  four toward us, four away (no longer read: Gemini drew them as three-quarter
+                                    views that turned frame to frame; the toward and away rows are made from her
+                                    standing frames, walk_legs.straight_walk, Dec 20 2026)
     sprites/raw/dot_poses.png       pinch, kneel-reach, whistle, knock (side, facing right), wave, the letter (front)
     sprites/raw/dot_poses2.png      the crawl (two frames), rowing the walnut boat, tumbling, flat on her back,
                                     running with her arms up (side, facing right)
@@ -25,7 +27,8 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/dot_idle[_h192|...|_h12].png      2 columns (still, a breath) x 3 rows (down, right, up); the suffix is
                                                her height in game pixels (96 is size 1): about 3% apart, at least a
                                                pixel, from 192 down to 12 (the fine ladder: she grows smoothly)
-    sprites/dot_walk[_h...].png                4 columns (stride, pass, stride, pass) x 3 rows (right, down, up)
+    sprites/dot_walk[_h...].png                4 columns (stride, pass, stride, pass) x 3 rows (right, down, up);
+                                               down and up are her front and back standing frames walked in code
     sprites/dot_<pose>[_200|_183|...|_12].png  one-frame poses at each size, eighth-octave steps (the suffix is the
                                                size in percent; character sets: set_character)
     sprites/little_walk[...].png               2 columns toward us; little_reach/kite.png at size 1
@@ -171,15 +174,12 @@ m_rgb, m_p = figures('sprites/raw/dot_model.png', 8000)
 assert len(m_p) == 3, f'dot_model: {len(m_p)} figures'
 sw_rgb, sw_p = figures('sprites/raw/dot_side_walk.png', 8000)
 assert len(sw_p) == 4, f'dot_side_walk: {len(sw_p)} figures'
-fb_rgb, fb_p = figures('sprites/raw/dot_front_back.png', 5000)
-assert len(fb_p) == 8, f'dot_front_back: {len(fb_p)} figures'
 po_rgb, po_p = figures('sprites/raw/dot_poses.png', 8000, row_height=330)
 assert len(po_p) == 6, f'dot_poses: {len(po_p)} figures'
 POSES = ['pinch', 'kneel', 'whistle', 'knock', 'wave', 'letter']
 
 step_m = np.median([h(p) for p in m_p]) / DOT_H
 step_sw = np.median([h(p) for p in sw_p]) / (DOT_H - 1)      # a stride is a pixel lower than standing
-step_fb = np.median([h(p) for p in fb_p]) / (DOT_H - 1)
 step_po = np.median([h(po_p[4]), h(po_p[5])]) / DOT_H         # the two standing front poses set the size
 # the second pose sheet: the crawl through the hedge door (two frames), rowing the walnut boat, and her mishaps
 p2_rgb, p2_p = figures('sprites/raw/dot_poses2.png', 2000, row_height=330, group=12)   # group: a flying cap stays hers
@@ -192,7 +192,7 @@ step_p2 = (h(p2_p[5]) - 25) / DOT_H                            # the runner, cap
 # colours, the lit leg behind and the shaded one in front, and the second pass its shins (the standing one shaded).
 # Each size is a fresh read of the raw sheet, so the swap runs on each read; a size too small to part the legs keeps
 # its frames as drawn.
-from walk_legs import swap_legs, lum
+from walk_legs import swap_legs, lum, straight_walk
 
 
 def stockings(rgb, a):
@@ -214,8 +214,12 @@ for suffix, size in FINE_SIZES.items():
     k = 1 / size
     idle = [read(m_rgb, p, step_m * k) for p in m_p]                     # front, side, back
     idle_cells = [idle[0], breath(idle[0]), idle[1], breath(idle[1]), idle[2], breath(idle[2])]
-    walk = [read(sw_rgb, p, step_sw * k) for p in sw_p] + [read(fb_rgb, p, step_fb * k) for p in fb_p]
+    walk = [read(sw_rgb, p, step_sw * k) for p in sw_p]
     walk[2:4] = far_leg_half(walk[2], walk[3])
+    # toward and away: her own front and back standing frames, walked in code (the back shoe up as the other plants,
+    # the swing shoe up as it passes, the hips a row low on each stride, the hands swinging against the legs), so she
+    # faces us square and looks exactly as she stands; the drawn three-quarter frames turned and scissored
+    walk += straight_walk(idle[0], toward=True) + straight_walk(idle[2], toward=False)
     allc, W, H = S.cells(idle_cells + walk, anchor='feet', pad=1)
     idle_c, walk_c = allc[:6], allc[6:]
     save([idle_c[0:2], idle_c[2:4], idle_c[4:6]], f'dot_idle{suffix}', frame_rate=1.2)
