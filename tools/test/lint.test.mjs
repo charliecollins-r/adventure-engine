@@ -1689,3 +1689,55 @@ test('npc mouth: someone seen speaking voiced lines needs a sprite naming them w
   sc.objects.find((o) => o.id === 'tito').interactions[0].then = [{ type: 'traverse', then: [{ type: 'set_view', view: 'boat' }, { type: 'sequence', beats: [{ effects: [say()] }] }] }];
   assert.ok(has(nm.check(sc), /on screen in boat \(tito_sprite\)/));
 });
+
+test('traverse off the floor: a scripted walk across water, but not a climb, a door walk or a death walk', async () => {
+  const { check, find } = await import('../lint/traverse-floor.mjs');
+  const sc = clone(BASE);
+  sc.views[0].walk_area = { floor: [[100, 500], [800, 500], [800, 700], [100, 700]] };
+  const walkOn = (path, extra = {}) => [{ type: 'traverse', path, seconds: 2, sprite_set: 'walk', ...extra }];
+  sc.objects[3].interactions.push({ verb: 'move', when: [], then: walkOn([[200, 600], [400, 300], [600, 600]]) });   // over the water
+  assert.equal(find(sc).length, 1);
+  assert.ok(/\(400, 300\) off the floor of hall/.test(check(sc)[0]), check(sc)[0]);
+  const ok = [
+    walkOn([[200, 600], [400, 300]], { sprite_set: 'climb' }),                                   // a climb set
+    walkOn([[200, 600], [400, 300]], { then: go('yard') }),                                      // up the stair, out
+    walkOn([[200, 600], [400, 300]], { then: [{ type: 'game_over', reason: 'Splash.' }] }),      // onto the rotten plank
+    [...go('hall'), ...walkOn([[40, 300], [400, 600]])],                                           // in at a door
+    walkOn([[200, 600], [300, 600]], { then: walkOn([[300, 600], [400, 300]]) }),                 // a staged beat
+  ];
+  for (const then of ok) { const t = clone(BASE); t.views[0].walk_area = sc.views[0].walk_area; t.objects[3].interactions.push({ verb: 'move', when: [], then }); assert.deepEqual(find(t), [], JSON.stringify(then)); }
+  sc.metadata.lint = { traverse_floor: ['lamp'] };
+  assert.deepEqual(check(sc), []);
+  const { lint } = await import('../lint/index.mjs');
+  delete sc.metadata.lint;
+  assert.ok(lint(sc).some((w) => w.startsWith('traverse off the floor:')));
+});
+
+test('particle count: an emitter asking for more than the engine draws', async () => {
+  const { check } = await import('../lint/particle-count.mjs');
+  const sc = clone(BASE);
+  sc.views[0].particles = [{ kind: 'drift', count: 420 }, { kind: 'drift', count: 160 }];
+  const ws = check(sc);
+  assert.equal(ws.length, 1);
+  assert.ok(/hall\.particles\[0\] \(drift\) count 420/.test(ws[0]), ws[0]);
+  sc.views[0].particles[0].count = 120;
+  assert.deepEqual(check(sc), []);
+});
+
+test('stand spot (e): an arrival at the foot of something cut from the floor (opt-in), not at its back edge', async () => {
+  const { atFootOfCut, check } = await import('../lint/stand-spot.mjs');
+  // a floor with a fire ring cut out of it: a notch from y 400 down to 540 between x 300 and 400
+  const area = { floor: [[100, 400], [300, 400], [300, 540], [400, 540], [400, 400], [800, 400], [800, 700], [100, 700]] };
+  assert.equal(atFootOfCut(area, { x: 350, y: 556 }), true);    // boots on the ring's front stones
+  assert.equal(atFootOfCut(area, { x: 350, y: 600 }), false);   // well in front of it
+  assert.equal(atFootOfCut(area, { x: 600, y: 412 }), false);   // at the floor's back edge: nothing higher beside it
+  const sc = clone(BASE);
+  sc.character = { x: 500, y: 600, sprite_sets: {} };
+  sc.views[1].walk_area = area; sc.views[1].character = { x: 500, y: 600 };
+  sc.objects[0].interactions[0].then = [{ type: 'set_view', view: 'yard', at: { x: 350, y: 556 } }];
+  assert.ok(!check(sc).some((w) => /cut out of the floor/.test(w)));
+  sc.metadata.lint = { stand_spot_cut: true };
+  assert.ok(check(sc).some((w) => /1 arrival spot\(s\) put his feet within 24 units below the foot of something cut out of the floor/.test(w)), check(sc).join('\n'));
+  sc.metadata.lint.stand_spot = { 'arrive:yard:350,556': 'reads right' };
+  assert.ok(!check(sc).some((w) => /cut out of the floor/.test(w)));
+});
