@@ -22,7 +22,7 @@ import MeterGauge from './MeterGauge';
 import { Journal } from './Journal';
 import { CloseupOverlay } from './CloseupOverlay';
 import { currentMusic } from '../engine/music';
-import { PortraitFrame } from './PortraitFrame';
+import { PortraitFrame, portraitImages, preloadPortraits } from './PortraitFrame';
 import { PIXEL_ART_CSS, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
 import { KeypadWidget, keypadKeys, keypadLength, type PadPress } from './KeypadWidget';
@@ -49,7 +49,7 @@ import { CoopChip, RemoteCursors, SuggestionMarks, suggestionText, type RemoteCu
 import { CoopWaiting } from '../coop/CoopWaiting';
 import { TestStartsPanel } from './TestStartsPanel';
 import { loadTestStarts, fullSnap, type TestStart } from '../testStarts';
-import { heroMouthMoves, startMouth, tapLevel, flapLevel, type MouthLine } from '../talkSignal';
+import { heroMouthMoves, npcMouthNames, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
 
 interface AdventurePlayerProps {
   adventure: Adventure;
@@ -466,6 +466,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, []);
   // after every render, and on a slow tick for what changes size without one (fonts loading, the window resizing)
   useLayoutEffect(measureNameUnderLine);
+  // every speaker's face fetched while the opening plays, so a first line never shows an empty frame
+  useEffect(() => { preloadPortraits(adventure.metadata.id, portraitImages(adventure)); }, [adventure]);
   useEffect(() => { const t = window.setInterval(measureNameUnderLine, 300); return () => window.clearInterval(t); }, [measureNameUnderLine]);
   useEffect(() => { if (!codeToast) return; const t = window.setTimeout(() => setCodeToast(null), 4500); return () => window.clearTimeout(t); }, [codeToast]);
   /** Every code this player has reached in this adventure: this game's and earlier games' (browser storage). */
@@ -1001,7 +1003,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   /** Voices delivered over a radio (message style "radio") or a suit mic ("comms") go through a filter; a voice in
    *  the head ("telepathic") is doubled with a slowly drifting copy and given a long, soft echo. */
   const voiceCtx = useRef<AudioContext | null>(null);
-  const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms' | 'telepathic', signal = 0.3, mouth = false) => {
+  const routeVoice = useCallback((audio: HTMLAudioElement, style: 'radio' | 'comms' | 'telepathic', signal = 0.3, mouth = false, who: string[] | null = null) => {
     try {
       const ctx = voiceCtx.current ?? (voiceCtx.current = trackAudioContext(new AudioContext()));
       if (ctx.state === 'suspended') ctx.resume().catch(() => {});
@@ -1025,7 +1027,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         const wet = ctx.createGain(); wet.gain.value = 0.24; src.connect(conv).connect(wetLp).connect(wet).connect(out);
         return;
       }
-      if (mouth) talkStop.current = startMouth(audio, tapLevel(ctx, src));   // he says it over his suit mic
+      if (mouth || who) talkStop.current = startMouth(audio, tapLevel(ctx, src), mouth ? null : who);   // said over a suit mic
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = radio ? 450 : 170;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = radio ? 3300 : 7000;
       const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = radio ? 1800 : 2600; pk.Q.value = 0.8; pk.gain.value = radio ? 6 : 3;
@@ -1045,7 +1047,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   /** His spoken lines (said out loud, not thought) move his mouth: sprite set `talk`, or a sprite's `mouth`. The
    *  voice's loudness, read every animation frame, sets how open it is. Without Web Audio it simply flaps. */
   const talkStop = useRef<(() => void) | null>(null);
-  const trackMouth = useCallback((audio: HTMLAudioElement) => {
+  const trackMouth = useCallback((audio: HTMLAudioElement, who: string[] | null = null) => {
     let read: () => number;
     try {
       const ctx = voiceCtx.current ?? (voiceCtx.current = trackAudioContext(new AudioContext()));
@@ -1054,15 +1056,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       src.connect(ctx.destination);
       read = tapLevel(ctx, src);
     } catch { read = flapLevel(); }
-    talkStop.current = startMouth(audio, read);
+    talkStop.current = startMouth(audio, read, who);
   }, []);
   useEffect(() => () => { talkStop.current?.(); }, []);
   /** voice clip -> does his mouth move on it? (heroMouthMoves: his own lines only, said out loud or lip_sync
    *  "always"; never a line someone else says.) A clip used by several lines moves it only if every one is his. */
   const spokenVoices = useRef<Map<string, boolean> | null>(null);
+  /** voice clip -> the names of the other person whose sprite's mouth moves on it (npcMouthNames: their sprite's
+   *  `speaker`), or null. A clip used by several lines moves it only if every one is that same person's. */
+  const npcVoices = useRef<Map<string, string[] | null>>(new Map());
   const isSpokenVoice = useCallback((file: string) => {
     if (!spokenVoices.current) {
       const map = new Map<string, boolean>();
+      const npcs = new Map<string, string[] | null>();
+      const speakers = adventure.setting?.speakers as SpeakerNames | undefined;
       const walk = (x: unknown) => {
         if (Array.isArray(x)) { x.forEach(walk); return; }
         if (x && typeof x === 'object') {
@@ -1071,6 +1078,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             if (typeof voice !== 'string' || typeof text !== 'string') return;
             const moves = heroMouthMoves({ ...(o as MouthLine), text }, adventure.character);
             map.set(voice, (map.get(voice) ?? true) && moves);
+            const who = npcMouthNames({ ...(o as MouthLine), text }, adventure.character, speakers);
+            const had = npcs.get(voice);
+            npcs.set(voice, had === undefined ? who : had && who && had.join('|') === who.join('|') ? had : null);
           };
           if (o.type === 'show_dialogue') note(o.voice, o.prompt);   // a prompt said aloud: as a message with its speaker
           else if (o.type === 'random_message' && Array.isArray(o.voices) && Array.isArray(o.messages))
@@ -1081,6 +1091,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       };
       walk(adventure);
       spokenVoices.current = map;
+      npcVoices.current = npcs;
     }
     const known = spokenVoices.current.get(file);
     if (known !== undefined) return known;
@@ -1107,8 +1118,11 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const audio = new Audio(resolveAsset(adventureId, file));
       audio.volume = isVoice ? 0.9 : 0.5;
       const spoken = isVoice && lineStyle?.style !== 'radio' && lineStyle?.style !== 'telepathic' && isSpokenVoice(file);
-      if (lineStyle) routeVoice(audio, lineStyle.style, lineStyle.static, spoken);
+      // someone else's line said out loud: their sprite's mouth moves (sprite.speaker), never his
+      const other = isVoice && !spoken && lineStyle?.style !== 'radio' && lineStyle?.style !== 'telepathic' ? npcVoices.current.get(file) ?? null : null;
+      if (lineStyle) routeVoice(audio, lineStyle.style, lineStyle.static, spoken, other);
       else if (spoken) trackMouth(audio);   // said out loud (not a thought): his mouth moves
+      else if (other) trackMouth(audio, other);
       if (isVoice) {
         stopVoice();
         voiceRef.current = audio;
