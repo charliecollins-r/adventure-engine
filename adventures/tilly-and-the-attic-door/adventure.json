@@ -35,8 +35,8 @@
         "label": "attic, one round door"
       },
       {
-        "n": "181",
-        "label": "lines voiced (of 188)"
+        "n": "184",
+        "label": "lines voiced (of 217)"
       },
       {
         "n": "2",
@@ -57,7 +57,7 @@
     ],
     "play_time": "10-20 min",
     "difficulty_rating": 2,
-    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Rain: ElevenLabs Sound Effects, made for this game. Applause: SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
+    "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The Secret Round Door\", made for this game. Rain, the applause, the creaks, clicks, purrs and the rest of the room's sounds: ElevenLabs Sound Effects, made for this game. Footsteps, chimes and the lock's button notes: made for this game.",
     "made_prompt": "A one-room escape room made for a kid to solve. An early-90s point-and-click style background, easy difficulty, just a couple of items and a couple of puzzles.",
     "generated_by": "scripts/build_adventure.py",
     "lint": {
@@ -2759,8 +2759,8 @@
             "type": "shake",
             "amount": 2,
             "cue": "line:1",
-            "delay": 0.05,
-            "until": 0.3
+            "delay": 0.62,
+            "until": 0.9
           },
           {
             "type": "particles",
@@ -2807,10 +2807,10 @@
             "volume": 0.6
           },
           {
-            "file": "audio/sfx/stair_creak.mp3",
+            "file": "audio/sfx/stair_creak_far.mp3",
             "cue": "line:1",
-            "delay": 3.4,
-            "volume": 0.35
+            "delay": 3.2,
+            "volume": 0.45
           }
         ],
         "lines": [
@@ -4198,6 +4198,7 @@
                     },
                     {
                       "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
+                      "voice": "audio/voice/win_narr.mp3",
                       "narrator": true
                     }
                   ]
@@ -4316,6 +4317,7 @@
                     },
                     {
                       "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
+                      "voice": "audio/voice/win_narr.mp3",
                       "narrator": true
                     }
                   ]

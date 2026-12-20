@@ -584,7 +584,7 @@ teddy_bear = obj(
         I("look", SAY("Mr. Buttons! He was Grandpa's teddy when Grandpa was little. That's VERY old.", "teddy_look")),
         I("hand", [SAY("I give Mr. Buttons a big hug. Squeak! His tummy squeaks. I'll bring him a cookie later.", "teddy_hug"),
                     DELAY(0.3, [SOUND("audio/sfx/squeak.mp3")])]),
-        # round 17: she hears it first (Biscuit's snore, make_sfx.py), then says what it was
+        # round 17: she hears it first (Biscuit's snore, recorded: make_recorded_sfx.py), then says what it was
         I("talk", SEQ(BEAT(SOUND("audio/sfx/cat_snore.mp3")),
                       BEAT(SAY("He whispered something! ...No, that was Biscuit snoring.", "teddy_whisper"), wait=1.2)),
           [F("teddy_said_night")]),
@@ -904,8 +904,8 @@ metadata = {
     "play_time": "10-20 min",   # a first play; the full-score route replayed with its voices is 11.4 min (Dec 20 2026)
     "difficulty_rating": 2,
     "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The "
-               "Secret Round Door\", made for this game. Rain: ElevenLabs Sound Effects, made for this game. Applause: "
-               "SW_DHBP_Applause_3 by jppi_Stu (freesound.org/s/33564), CC BY 4.0. Footsteps and the other effects: made for this game.",
+               "Secret Round Door\", made for this game. Rain, the applause, the creaks, clicks, purrs and the rest of the room's sounds: ElevenLabs "
+               "Sound Effects, made for this game. Footsteps, chimes and the lock's button notes: made for this game.",
     # the owner's rule (Dec 12): no studio named in public copy, so the prompt's "Sierra-style" reads as the style it meant
     "made_prompt": "A one-room escape room made for a kid to solve. An early-90s point-and-click style background, easy "
                    "difficulty, just a couple of items and a couple of puzzles.",
@@ -1061,7 +1061,7 @@ character = {
 #      her own pace and step sounds, and stops where play starts her (attic's character spot), facing us, while the
 #      narrator hands over to her. It lands on the attic with transition "cut", so the room and her spoken opening
 #      start from the same picture. Her own lines say the premise (the puzzle, the cocoa), so the narrator doesn't.
-# Sounds: the attic's rain, Biscuit's snore, lock_click and the stair creak (make_sfx.py), the sparkle, her wood
+# Sounds: the attic's rain, Biscuit's snore, lock_click and the stairs near and far (recorded, make_recorded_sfx.py), the sparkle, her wood
 # steps. The card already named the game, so no title card.
 INTRO_LINES = [   # (clip, text): the batch file and the intro read the same words
     ("intro_narr_01", "A rainy evening at Grandpa's house."),
@@ -1119,15 +1119,17 @@ INTRO = [{
     "effects": [
         {"type": "particles", "motion": "fall", "area": [792, 92, 84, 120], "count": 26, "color": [200, 215, 245],
          "size": 1.4, "alpha": 0.55, "speed": 140},
-        {"type": "shake", "amount": 2, "cue": "line:1", "delay": 0.05, "until": 0.3},   # the lock: a tiny jolt
+        {"type": "shake", "amount": 2, "cue": "line:1", "delay": 0.62, "until": 0.9},   # the lock's bolt (0.64 s into lock_click)
         {"type": "particles", "motion": "twinkle", "area": [470, 322, 40, 96], "count": 9, "color": [255, 238, 170],
          "size": 2.2, "alpha": 0.8, "cue": "line:1", "delay": 0.25},       # the colour buttons twinkle: a puzzle
     ],
     "sounds": [_INTRO_RAIN,
                {"file": "audio/sfx/lock_click.mp3", "cue": "line:1", "volume": 0.4},   # heard ~-25, mid effect range
                {"file": "audio/sfx/sparkle.mp3", "cue": "line:1", "delay": 0.35, "volume": 0.7},
+               # Grandpa going down: his first steps near, then the stairs further down through the floor (recorded
+               # in ElevenLabs, make_recorded_sfx.py)
                {"file": "audio/sfx/stair_creak.mp3", "cue": "line:1", "delay": 1.5, "volume": 0.6},
-               {"file": "audio/sfx/stair_creak.mp3", "cue": "line:1", "delay": 3.4, "volume": 0.35}],   # further down
+               {"file": "audio/sfx/stair_creak_far.mp3", "cue": "line:1", "delay": 3.2, "volume": 0.45}],
     "lines": [{**NL[2], "pause": 1.0}],
     "hold": 7.0, "tail": 1.2, "transition": "cut",
 }, {

@@ -44,7 +44,7 @@ ART = ['build_paint_edits.py', 'build_closeup_edits.py', 'build_floor.py', 'buil
        'build_lid_lining.py',
        'build_drawing_item.py', 'build_sprites.py', 'build_walkout_poses.py', 'draw_window_rain.py',
        'build_win_cocoa.py', 'build_cover.py']
-AUDIO = ['make_ambience.py', 'make_sfx.py', 'master_audio.py', 'make_music.py']
+AUDIO = ['make_ambience.py', 'make_sfx.py', 'make_recorded_sfx.py', 'master_audio.py', 'make_music.py']
 
 def art(where=SCN):
     for f in ART:

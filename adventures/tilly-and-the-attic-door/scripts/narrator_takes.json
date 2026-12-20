@@ -1,0 +1,11 @@
+{
+ "_note": "Dec 20 2026: the platform narrator 'David' (ppLqTilh7rH7fbUVlXsf), Eleven v4, one take per line, through the ElevenLabs API: the win card's closing line (docs/voice/narrator_batch.json). Installed with python3 ../../tools/advkit/voice.py scripts/narrator_takes.json.",
+ "target_lufs": -16,
+ "takes": [
+  {
+   "take": "audio/voice/source/narrator/win_narr.mp3",
+   "clip": "win_narr",
+   "text": "And that is how Tilly opened the round door. The cocoa was still warm."
+  }
+ ]
+}

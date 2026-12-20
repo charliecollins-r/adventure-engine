@@ -420,9 +420,7 @@ Voices and several sound effects were generated with **[ElevenLabs](https://elev
 
 ### Audio
 
-- **The win applause in Tilly and Blackmarsh Supermax** (`audio/win_applause.mp3` in each: under Blackmarsh's win sting by its `scripts/make_win_applause.py`, under Tilly's win music, the owner's "The Secret Round Door", by its `scripts/make_music.py`): [SW_DHBP_Applause_3](https://freesound.org/s/33564/) by jppi_Stu — License: [Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
-- **Blackmarsh Supermax's night coughs** (`adventures/blackmarsh/audio/ambient_cell_night.mp3`): [Cough (3)](https://freesound.org/s/151217/) by OwlStorm — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
-- **Blackmarsh Supermax's yard fence** (`adventures/blackmarsh/audio/ambient_yard.mp3`): [shaking chain link fence vibration](https://freesound.org/s/571421/) by FartMuffin — License: [Creative Commons 0](https://creativecommons.org/publicdomain/zero/1.0/)
+- **Recorded sound effects** in Tilly and the Attic Door (the stairs, the lock, the kettle, Biscuit, Pepper, the round door and the win applause) and Blackmarsh Supermax (the night coughs and the yard's chain-link fence): ElevenLabs sound generation, on a paid plan. No third-party recordings remain outside The Harvest.
 
 Synthesised stand-ins (music from `tools/chiptune.py`, effects and room sound from `tools/sfx.py` and the adventures' own scripts) were made for this project. Blackmarsh, Halfmoon Ledge, Tilly and the Marguerite each list every file in an `audio/CREDITS.md`.
 

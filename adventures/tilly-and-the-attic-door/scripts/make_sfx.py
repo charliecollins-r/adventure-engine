@@ -1,5 +1,7 @@
 """Tilly's sound effects for the things she does, synthesised (no licence to worry about), each mastered to about
--18 LUFS with tools/sfx.py:
+-18 LUFS with tools/sfx.py. Since Dec 20 2026 most are ElevenLabs recordings (make_recorded_sfx.py, recorded_sfx.json):
+a sound with a recorded take is skipped here, and the list below is what each stand-in was. Still made here: the
+sparkle, the boops, the door chime, the crack's echo, the giggle and the footsteps.
   audio/sfx/rocker_creak.mp3   Pepper's rockers creaking, back and forth, for the 6 s ride
   audio/sfx/rocker_nod.mp3     one rock of Pepper's rockers, forth and back, as Tilly says "she rocks" (round 15; made last)
   audio/sfx/clink.mp3          the key snapping onto the magnet at "CLINK!"
@@ -31,7 +33,14 @@ from sfx import SR, t, decay, band, noise, norm
 
 rng = np.random.default_rng(11)
 os.makedirs('audio/sfx', exist_ok=True)
+# a sound with a recorded ElevenLabs take (recorded_sfx.json, make_recorded_sfx.py) is never overwritten by its
+# stand-in; it is still synthesised in memory, so every sound after it keeps its random draws and bytes
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_recorded_sfx import recorded_outs
+RECORDED = recorded_outs()
 def out(x, name, lufs=-18, short=False):
+    if f'audio/sfx/{name}.mp3' in RECORDED:
+        print('recorded, kept', name); return
     (sfx.save_short if short else sfx.save)(x, f'audio/sfx/{name}.mp3', lufs=lufs); print('wrote', name)
 def place(total, parts):
     y = np.zeros(int(total * SR))

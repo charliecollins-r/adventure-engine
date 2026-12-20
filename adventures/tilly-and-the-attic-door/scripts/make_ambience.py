@@ -94,7 +94,12 @@ y = np.concatenate([wah(294, 285, 0.42), wah(277, 268, 0.42), wah(262, 252, 0.42
 print('wrote audio/wah_wah.mp3', round(audio.master_array(y, SR, 'audio/wah_wah.mp3', -20, limit=0.79), 1), 'LUFS')
 
 # the round door easing open: a slow wooden creak (a rough saw sweeping in pitch through a woody band) and a soft bump
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from make_recorded_sfx import recorded_outs
+RECORDED = recorded_outs()   # a sound with a recorded take (make_recorded_sfx.py) is never overwritten by its stand-in
 def save(y, name, lufs=-22):
+    if f'audio/{name}.mp3' in RECORDED:
+        print(f'recorded, kept audio/{name}.mp3'); return
     print(f'wrote audio/{name}.mp3', round(audio.master_array(y, SR, f'audio/{name}.mp3', lufs, limit=0.7), 1), 'LUFS')
 n = int(SR * 1.3); tt = np.arange(n) / SR
 f = 95 + 70 * np.sin(np.pi * tt / 1.3) + 12 * np.sin(2 * np.pi * 7 * tt)

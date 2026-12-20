@@ -1128,10 +1128,11 @@
           ],
           "text": "And that is how Tilly opened the round door. The cocoa was still warm.",
           "prompt": "[warm, wry storyteller, a closing bow] And that is how Tilly opened the round door. The cocoa was still warm.",
-          "status": "new",
+          "status": "recorded",
           "clip": "win_narr",
           "install_as": "audio/voice/win_narr.mp3",
-          "chars": 70
+          "chars": 70,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 20 2026"
         }
       ],
       "to_record": 5,
