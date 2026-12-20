@@ -412,11 +412,11 @@ crash_objs = [
         I('hand', SAY("Out of reach, and staying that way.")),
     ], look_range=False),
     exit_obj('to_creek', 'Path to the creek', 'A muddy path toward running water.', (0, 470, 100, 230),
-             (150, 590, 'left'), [VIEW('creek', at=(780, 600))]),
+             (286, 562, 'left'), [VIEW('creek', at=(656, 576))]),
     exit_obj('to_fig', 'Path to the fig', 'A path toward an enormous fig tree.', (840, 380, 120, 200),
-             (770, 560, 'right'), [VIEW('fig', at=(150, 590))]),
+             (674, 548, 'right'), [VIEW('fig', at=(286, 562))]),
     exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
-             (465, 465, 'up'), [VIEW('trail', at=(300, 590))]),
+             (485, 493, 'up'), [VIEW('trail', at=(264, 554))]),
     top_lines(exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
              (520, 688, 160, 32), (600, 676, 'down'), [VIEW('swath', at=(490, 548))],
              when_blocked=[([NF('lane_cut')], "The tops the Cub brought down are lying across the lane. I'd have to "
@@ -474,11 +474,11 @@ creek_objs = [
         U('machete', SAY("I have some already. They'll keep on the plant."), [HAS('bananas')]),
         U('machete', [ADD('bananas'), *SFX('chop'),
                       SAY("One swipe and a hand of bananas drops into my arm.")]),
-    ], walk_to=(700, 560, 'right')),
+    ], walk_to=(656, 568, 'right')),
     exit_obj('creek_to_falls', 'Downstream', 'The path follows the creek downstream.', (0, 380, 110, 180),
-             (170, 585, 'left'), [VIEW('falls', at=(780, 530))]),
+             (302, 585, 'left'), [VIEW('falls', at=(780, 530))]),
     exit_obj('creek_to_crash', 'Back to the crash', 'The path back to the Cub.', (880, 470, 80, 230),
-             (790, 600, 'right'), [VIEW('crash', at=(160, 590))]),
+             (658, 576, 'right'), [VIEW('crash', at=(268, 554))]),
     exit_obj('creek_to_pool', 'Side stream', 'A side stream coming down behind the bamboo.', (590, 290, 110, 100),
              (620, 535, 'up'), [VIEW('pool', at=(380, 640))]),
 ]
@@ -508,7 +508,7 @@ falls_objs = [
         I('hand', SAY("If only.")),
     ], look_range=False),
     exit_obj('falls_to_creek', 'Back upstream', 'The path back along the creek.', (880, 360, 80, 220),
-             (830, 540, 'right'), [VIEW('creek', at=(180, 590))]),
+             (758, 516, 'right'), [VIEW('creek', at=(304, 590))]),
 ]
 
 # ── the fig: tinder, rope, water on the go, the capuchin with my mirror ─────────────────────────────────────────────
@@ -573,7 +573,7 @@ fig_objs = [
           [NF('vine_drunk')]),
         U('machete', [WATER(7), SAY("Another length, high then low. It runs clear, and I drink it all.")]),
         U('bamboo_tube', SAY("It drips slow. I'll drink it straight from the cut and save the tube for the creek.")),
-    ], walk_to=(200, 580, 'left')),
+    ], walk_to=(288, 564, 'left')),
     obj('branch', 'Low branch', 'A low branch of the fig, in the sun.', 260, 250, 200, 50, [
         I('look', SAY("A low branch of the fig, in a shaft of sun.")),
         I('hand', SAY("Out of my reach, and the monkey likes it that way.")),
@@ -604,9 +604,9 @@ fig_objs = [
                        "seen ten miles off.")]),
     ], walk_to=(390, 595, 'left'), visible=False, look_range=False, sprite=S('prop_mirror')),
     exit_obj('fig_to_crash', 'Back to the crash', 'The path back to the Cub.', (0, 470, 80, 230),
-             (130, 600, 'left'), [VIEW('crash', at=(760, 580))]),
+             (290, 564, 'left'), [VIEW('crash', at=(672, 564))]),
     exit_obj('fig_to_ruin', 'Path east', 'A path going on east past the fig.', (880, 400, 80, 220),
-             (780, 568, 'right'), [VIEW('ruin', at=(300, 600))]),
+             (684, 540, 'right'), [VIEW('ruin', at=(300, 600))]),
 ]
 # the capuchin's sprite object stands on the branch (bottom-centre at the branch's top)
 for o in fig_objs:
@@ -748,7 +748,7 @@ trail_objs = [
                     SAY("Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw "
                         "the coil down the bank. A hand line, down the mud and across.")]),
         U('machete', SAY("No. That tree is my anchor.")),
-    ], walk_to=(455, 460, 'right'), look_range=False),
+    ], walk_to=(423, 472, 'right'), look_range=False),
     obj('gully', 'Gully', 'A steep, muddy gully with a stream at the bottom.', 470, 400, 260, 280, [
         I('look', SAY("Ten feet of red mud, near enough straight down, and a stream at the bottom. I could get "
                       "down it. I'd never get back up.")),
@@ -765,13 +765,13 @@ trail_objs = [
         I('move', CROSS), I('hand', CROSS),
         U('liana', SAY("Tied to what? It needs an anchor at the top. Something rooted.")),
         U('bamboo_tube', SAY("I'll fill it at the creek by the crash. That stream is half mud.")),
-    ], walk_to=(460, 470, 'right'), look_range=False),
+    ], walk_to=(420, 474, 'right'), look_range=False),
     # after the gully, so the rope is on top of the gully's box once it's tied
     obj('hand_line', 'Hand line', 'My liana hand line, tied round the ceiba.', 535, 380, 190, 80, [
         I('look', SAY("My hand line, tied round the ceiba and down across the gully.")),
         I('move', CROSS), I('hand', CROSS),
         U('machete', SAY("Cut my own line? Not while I need it.")),
-    ], walk_to=(460, 460, 'right'), visible=False, look_range=False,
+    ], walk_to=(420, 472, 'right'), visible=False, look_range=False,
         line={'from': list(LINE_FROM), 'to': list(LINE_TO), 'sag': 46, 'width': 3, 'color': [92, 74, 40],
               'twist': [70, 92, 40]}),
     obj('far_trail', 'Trail beyond', 'The trail climbing beyond the gully.', 780, 140, 170, 260, [
@@ -779,11 +779,11 @@ trail_objs = [
         I('move', SAY("The gully's in the way. Ten feet of mud down, ten up."), [NF('line_tied')]),
         I('hand', SAY("The gully's in the way. Ten feet of mud down, ten up."), [NF('line_tied')]),
         I('move', CROSS), I('hand', CROSS),
-    ], walk_to=(460, 460, 'right'), look_range=False, color=NAV_COLOR),
+    ], walk_to=(420, 472, 'right'), look_range=False, color=NAV_COLOR),
     exit_obj('trail_to_crash', 'Back down to the crash', 'The trail back down to the Cub.', (160, 650, 280, 70),
-             (300, 600, 'down'), [VIEW('crash', at=(465, 470))]),
+             (264, 552, 'down'), [VIEW('crash', at=(485, 494))]),
     exit_obj('trail_to_chicle', 'Path behind the shelter', 'A path behind the shelter, into the trees.',
-             (0, 420, 100, 230), (232, 560, 'left'), [VIEW('chicle', at=(780, 585))]),
+             (0, 420, 100, 230), (232, 560, 'left'), [VIEW('chicle', at=(676, 588))]),
 ]
 
 # ── the ridge: the ocote stump, the red berries ──────────────────────────────────────────────────────────────────
@@ -1016,7 +1016,7 @@ river_objs = [
         U('machete', SAY("The smoke's going up. I don't need more."), [F('smoke')]),
         U('machete', [ADD('green_leaves'), *SFX('chop'),
                       SAY("I cut an armful of the green leaves. They're heavy with sap.")]),
-    ], walk_to=(720, 560, 'right'), look_range=False),
+    ], walk_to=(676, 560, 'right'), look_range=False),
     obj('river_water', 'The river', 'A wide, brown, slow river.', 170, 300, 600, 115, [   # ends at the driftwood's top
         I('look', SAY("The launch, idling out there, the boatman standing, looking at my smoke."),
           [F('launch_here'), NF('flashed')]),
@@ -1151,7 +1151,7 @@ swath_objs = [
                    SAY("One of my sacks, damp and whole, the padlock still on. I was paid to fly these to the coast. "
                        "Now I'm walking them there.")]),
         I('talk', SAY("Don't worry. You're still going.")),
-    ], walk_to=(322, 640, 'left'), sprite=S('mail_sack', pass_through=False), look_range=False,
+    ], walk_to=(322, 588, 'left'), sprite=S('mail_sack', pass_through=False), look_range=False,
         visible_when=[NHAS('mail_sack')]),
 ]
 
@@ -1204,7 +1204,7 @@ chicle_objs = [
         U('machete', SAY("They open fine with thumbs.")),
     ], walk_to=(492, 592, 'left')),
     exit_obj('chicle_to_trail', 'Back to the camp', 'The path back to the shelter.', (890, 420, 70, 200),
-             (790, 582, 'right'), [VIEW('trail', at=(232, 560))]),
+             (676, 588, 'right'), [VIEW('trail', at=(232, 560))]),
 ]
 
 # ── the ruin: a Maya temple mound in the forest (danger: the loose stair) ─────────────────────────────────────────────
@@ -1266,9 +1266,9 @@ ruin_objs = [
     ], look_range=False),
     prop('stone_block', 'Stone block', *STAIR_UP[-1], S('stone_block', pass_through=True), visible=False),
     exit_obj('ruin_to_fig', 'Back to the fig', 'The path back to the strangler fig.', (0, 420, 90, 200),
-             (150, 580, 'left'), [VIEW('fig', at=(780, 568))]),
+             (262, 548, 'left'), [VIEW('fig', at=(684, 540))]),
     exit_obj('ruin_to_aguada', 'Path on', 'A path going on east into the forest.', (900, 400, 60, 180),
-             (860, 545, 'right'), [VIEW('aguada', at=(190, 596))],
+             (840, 489, 'right'), [VIEW('aguada', at=(294, 580))],
              first=('aguada_seen', [SAY("That pond's too still, and one of the logs out in the lilies has eyes. "
                                         "I'll keep to the clay path, well back from the edge.")])),
 ]
@@ -1325,7 +1325,7 @@ CROC_ZONES = [{'flag': 'croc_edge', 'value': side, 'region': [[x0, EDGE_TOP], [x
 # (`aguada_hill`): two bonus points, never on the way to the win. Without the stone the steps still walk her onto
 # the bank, and the croc takes her.
 LURE_SPOT = (250, 466)                               # where the stone went in, far west among the lilies
-CROSS_FROM = (740, 574)                              # the east bank by the reeds, where the old wall starts
+CROSS_FROM = (676, 574)                              # the east bank by the reeds, where the old wall starts
 CROSS = [TRAVERSE([CROSS_FROM], from_here=True, then=[
     SAY("Along the reeds and out onto the old wall, block to block, quick and quiet, with one eye on the far end."),
     *FADE([VIEW('aguada_hill', at=(320, 600))])])]
@@ -1390,7 +1390,7 @@ aguada_objs = [
         I('move', []), I('hand', []),
     ], walk_to=(EDGE[0], EDGE[1], 'up'), look_range=False),
     exit_obj('aguada_to_ruin', 'Back to the ruin', 'The path back to the temple mound.', (0, 440, 90, 200),
-             (180, 596, 'left'), [VIEW('ruin', at=(860, 545))]),
+             (292, 576, 'left'), [VIEW('ruin', at=(840, 489))]),
 ]
 
 # ── the terrace across the reservoir (the optional crossing's reward) ────────────────────────────────────────────
@@ -1411,7 +1411,7 @@ hill_objs = [
         I('look', SAY("More of the old wall, tumbled into the ferns. They built this hill with their hands.")),
     ], look_range=False),
     exit_obj('hill_down', 'Down the steps', 'The old stair going back down to the water.', (90, 430, 190, 150),
-             (280, 600, 'left'), [SAY("Back down and along the wall while it's still nosing round the far end."),
+             (308, 576, 'left'), [SAY("Back down and along the wall while it's still nosing round the far end."),
                                   *FADE([VIEW('aguada', at=CROSS_FROM)])]),
 ]
 
@@ -2012,7 +2012,7 @@ views = [
               light(0.675, 0.65, 0.12, [255, 150, 60], 1.2, 0.25, 0.22)]}}],
           # the lane is fallen tops until she cuts it: the floor stops at the foot of the clearing (build_floors.py)
           'walk_area_variants': [{'when': [NF('lane_cut')], 'walk_area': area('crash_uncut')}]}),
-    view('creek', 'The Creek', creek_objs, (780, 600, 'left'),
+    view('creek', 'The Creek', creek_objs, (656, 576, 'left'),
          [motes([[300, 0], [640, 0], [600, 380], [340, 380]], 8),
           {'kind': 'twinkle', 'region': {'x': 250, 'y': 400, 'width': 520, 'height': 120}, 'anchor': 'bright',
            'threshold': 150, 'count': 8, 'color': [230, 250, 255], 'opacity': 0.7}],
@@ -2022,14 +2022,14 @@ views = [
            'spread': 30, 'speed': 18, 'sway': 6, 'period': [2, 4], 'size': [1, 2], 'opacity': 0.5,
            'color': [235, 245, 250]}],
          {'ambient_lighting': {'flicker': False, 'lights': [light(0.36, 0.12, 0.3, [255, 240, 180], 0.16, 0.12, 0.12)]}}),
-    view('fig', 'The Strangler Fig', fig_objs, (150, 590, 'right'), [motes([[330, 0], [470, 0], [420, 330], [300, 330]], 8)],
+    view('fig', 'The Strangler Fig', fig_objs, (286, 562, 'right'), [motes([[330, 0], [470, 0], [420, 330], [300, 330]], 8)],
          {'sprite_filter': 'brightness(0.8)',
           'ambient_lighting': {'flicker': False, 'lights': [light(0.42, 0.15, 0.22, [255, 236, 170], 0.2, 0.12, 0.12)]}}),
     view('canopy', 'Top of the Fig', canopy_objs, None, [motes({'x': 0, 'y': 0, 'width': 960, 'height': 300}, 5,
                                                               color=(255, 255, 255), opacity=0.25)],
          {'back_label': 'Climb down', 'camera_drift': {'zoom': 1.04, 'seconds': 18, 'pan': [-10, 4]}},
          walking=False),
-    view('trail', 'Rough Camp', trail_objs, (300, 590, 'up'),
+    view('trail', 'Rough Camp', trail_objs, (264, 554, 'up'),
          [{'kind': 'drift', 'region': {'x': 310, 'y': 300, 'width': 70, 'height': 180}, 'count': 10, 'angle': -90,
            'spread': 10, 'speed': 10, 'sway': 5, 'period': [5, 8], 'size': [2, 4], 'opacity': 0.35,
            'color': [200, 210, 220]}],
@@ -2073,7 +2073,7 @@ views = [
     view('swath', 'The Swath', swath_objs, (480, 640, 'up'),
          [motes({'x': 250, 'y': 150, 'width': 460, 'height': 330}, 8, color=(255, 250, 220), opacity=0.3)],
          {'ambient_lighting': {'flicker': False, 'lights': [light(0.5, 0.35, 0.35, [255, 240, 190], 0.18, 0.1, 0.1)]}}),
-    view('chicle', 'The Chicle Grove', chicle_objs, (780, 585, 'left'),
+    view('chicle', 'The Chicle Grove', chicle_objs, (676, 588, 'left'),
          [{'kind': 'drift', 'region': {'x': 650, 'y': 280, 'width': 60, 'height': 160}, 'count': 10, 'angle': -90,
            'spread': 10, 'speed': 10, 'sway': 5, 'period': [5, 8], 'size': [2, 4], 'opacity': 0.35,
            'color': [210, 214, 220]},
@@ -2085,7 +2085,7 @@ views = [
          [motes([[420, 0], [580, 0], [560, 260], [440, 260]], 10, opacity=0.4)],
          {'sprite_filter': 'brightness(0.85)',
           'ambient_lighting': {'flicker': False, 'lights': [light(0.52, 0.28, 0.22, [255, 236, 170], 0.2, 0.12, 0.12)]}}),
-    view('aguada', 'The Old Reservoir', aguada_objs, (190, 596, 'right'),
+    view('aguada', 'The Old Reservoir', aguada_objs, (294, 580, 'right'),
          [{'kind': 'twinkle', 'region': {'x': 220, 'y': 350, 'width': 620, 'height': 170}, 'anchor': 'bright',
            'threshold': 120, 'count': 8, 'color': [230, 250, 255], 'opacity': 0.6},
           {'kind': 'drift', 'region': {'x': 200, 'y': 260, 'width': 600, 'height': 90}, 'count': 10, 'angle': 0,
@@ -2315,11 +2315,11 @@ POSED = {
     'fire_pit': ('kneel', (575, 495, 'right')),
     'creek_water': ('kneel', (470, 550, 'right')),
     'bamboo': ('chop', (390, 550, 'right')),
-    'bananas_plant': ('chop', (700, 560, 'right')),
+    'bananas_plant': ('chop', (656, 568, 'right')),
     'lianas': ('chop', (640, 560, 'right')),
-    'water_vine': ('chop', (200, 580, 'left')),
+    'water_vine': ('chop', (288, 564, 'left')),
     'stump': ('chop', (640, 525, 'left')),
-    'cane': ('chop', (720, 560, 'right')),
+    'cane': ('chop', (676, 560, 'right')),
     'lane_brush': ('chop', (486, 600, 'right')),
     'driftwood': ('kneel', (365, 555, 'right')),
     'launch_look': ('mirror', (330, 600, 'right')),

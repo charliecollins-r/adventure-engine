@@ -31,58 +31,97 @@ import cv2
 from advkit import floors
 
 INSET = (22, 14)
+
+
+def F(x0, x1, top):
+    """Something painted in the foreground (a heliconia, a fern, a big leaf, a tuft) standing from the bottom of the
+    frame up to `top`, between x0 and x1: she is always drawn over the painting, so her boots must stay above its top
+    wherever her body is level with it (owner, Dec 20 2026: "nothing painted in the foreground is walkable"). The cut
+    runs from its top to the frame's foot; the trace's inset (INSET) keeps her body clear of its sides."""
+    return [x0, top, x1 - x0, 720 - top]
+
+
+# the frame plants most rooms share (read off the paintings at 960x720): the two red heliconias and the fern at the
+# lower left, the orange heliconia and the big leaf at the lower right
+HELICONIA_L, FERN_L = F(110, 185, 545), F(185, 262, 578)
+ORANGE_R, LEAF_R = F(708, 790, 553), F(785, 960, 538)
 # the open ground of each painting (960x720 units), and what stands on it
 FLOORS = {
     # Dec 17 2026 (owner: "be more conservative"): pulled back from the wing tip and off the big tree's roots
     'crash': ([(120, 595), (170, 545), (300, 522), (420, 515), (470, 468), (515, 462), (575, 482), (600, 505),
-               (700, 525), (770, 545), (790, 575), (720, 615), (650, 628), (668, 700), (532, 700), (548, 632),
-               (430, 632), (300, 628), (150, 622)],   # (650..548): down the trodden lane to the swath (Dec 19 2026)
+               (700, 525), (740, 545), (712, 572), (690, 600), (668, 625), (668, 700), (532, 700), (548, 632),
+               (430, 632), (300, 628), (150, 622)],   # (668..548): down the trodden lane to the swath (Dec 19 2026)
               [[598, 440, 95, 55],               # the fire ring of stones, top to base
-               [250, 585, 180, 100]]),           # the open survival tin
-    'creek': ([(150, 580), (260, 535), (420, 527), (600, 527), (700, 545), (790, 580), (760, 632), (600, 642),
-               (320, 642), (160, 632)], []),
-    'falls': ([(470, 475), (560, 455), (650, 445), (750, 445), (800, 505), (860, 545), (840, 585), (720, 575),
-               (620, 560), (520, 548), (460, 520)], []),
+               [250, 585, 180, 100],             # the open survival tin
+               HELICONIA_L, F(185, 262, 580), ORANGE_R, LEAF_R,
+               F(440, 548, 615), F(668, 712, 606)]),   # the ferns along the foot, either side of the lane
+    # round 11 (owner: "she's able to walk over some flowers"): off the fern at the left and the orange heliconia,
+    # its mossy boulder and the ferns at the right
+    'creek': ([(265, 560), (300, 540), (420, 527), (600, 527), (690, 545), (695, 575), (680, 600), (625, 608),
+               (600, 622), (560, 640), (320, 645), (270, 622)],
+              [F(370, 470, 636)]),
+    'falls': ([(470, 475), (560, 455), (650, 445), (750, 445), (785, 495), (795, 520), (770, 548), (720, 568),
+               (620, 560), (520, 548), (460, 520)],
+              [F(470, 515, 518), F(708, 790, 556), F(785, 960, 535)]),   # the red heliconia, the orange one, the leaf
     'fig': ([(100, 575), (250, 545), (400, 495), (640, 495), (720, 520), (800, 545), (790, 600), (740, 632),
-             (500, 640), (250, 640), (120, 620)], []),
-    'trail': ([(215, 495), (270, 467), (350, 451), (430, 443), (480, 448), (470, 480), (445, 533), (420, 587),
+             (500, 640), (250, 640), (120, 620)],
+            [HELICONIA_L, F(185, 262, 575), F(262, 350, 615), F(540, 712, 612), ORANGE_R, LEAF_R]),
+    'trail': ([(215, 495), (270, 467), (350, 451), (430, 443), (465, 448), (455, 480), (445, 533), (420, 587),
                (330, 607), (230, 593), (205, 547)],
-              [[295, 470, 95, 70]]),             # Tito's smudge fire
+              [[298, 490, 80, 58],               # Tito's smudge fire, to a boot's height below its front stones
+               F(175, 262, 580), F(262, 335, 594)]),  # the ferns in front (round 11: she stood in the ring)
     'ridge': ([(100, 467), (240, 447), (420, 460), (620, 507), (680, 528), (720, 560), (800, 600), (900, 640),
                (920, 687), (700, 693), (450, 687), (240, 667), (130, 600)],
-              [[420, 250, 210, 285]]),           # the ocote stump, down to its roots, and a body's width either side
-    'cave': ([(280, 513), (360, 493), (480, 487), (600, 500), (640, 527), (620, 573), (560, 607), (470, 627),
-              (350, 620), (290, 587), (260, 547)], []),
+              [[420, 250, 210, 285],             # the ocote stump, down to its roots, and a body's width either side
+               F(100, 170, 520), F(170, 262, 585), F(255, 320, 646), F(880, 960, 640)]),   # the ferns
+    'cave': ([(280, 513), (360, 493), (480, 487), (595, 500), (626, 527), (606, 568), (555, 600), (470, 618),
+              (350, 612), (290, 583), (260, 547)], []),
     'river': ([(150, 487), (300, 467), (420, 460), (640, 467), (740, 493), (790, 533), (780, 600), (600, 640),
                (300, 640), (190, 600), (150, 533)],
-              [[425, 400, 215, 190]]),           # the driftwood heap
+              [[425, 400, 215, 178],             # the driftwood heap
+               HELICONIA_L, F(170, 282, 578), F(590, 712, 614), F(712, 790, 553), F(785, 960, 535)]),
     # the five side views (Dec 18 2026): the open sand, plaza, bank and lane each painting shows, kept off the water
-    'pool': ([(330, 598), (420, 566), (560, 556), (660, 550), (695, 556), (700, 584), (680, 604),
-              (600, 612), (470, 620), (430, 680), (330, 680), (318, 630)], []),
+    'pool': ([(350, 598), (420, 566), (560, 556), (660, 550), (695, 556), (700, 584), (680, 604),
+              (600, 612), (470, 620), (430, 680), (340, 680), (338, 630)],
+             [F(260, 352, 575), F(470, 700, 610), F(425, 470, 632)]),
     'swath': ([(220, 580), (340, 545), (430, 528), (540, 528), (700, 536), (800, 550), (790, 600), (700, 640),
-               (520, 680), (330, 680), (220, 622)], []),       # not up the lane: she'd stand as big as life far off
+               (520, 680), (330, 680), (220, 622)],       # not up the lane: she'd stand as big as life far off
+              [F(700, 790, 550),                 # the splintered stump at the right
+               F(240, 340, 615), F(420, 590, 632), F(590, 700, 610)]),   # the ferns along the foot
     'chicle': ([(140, 575), (300, 552), (400, 560), (560, 548), (600, 562), (740, 566), (860, 566), (885, 600),
                 (780, 632), (600, 640), (400, 645), (220, 640), (140, 610)],
-               [[600, 420, 130, 152],            # the cauldron on its stones
-                [800, 560, 160, 160]]),          # the big foreground leaf at the right (round 7: she arrived on it)
-    'ruin': ([(120, 580), (200, 530), (320, 510), (420, 494), (530, 500), (640, 520), (760, 526), (860, 520),
-              (900, 545), (820, 582), (700, 602), (560, 612), (420, 640), (300, 650), (180, 622)],
-             [[630, 488, 85, 62],                # a fallen block on the plaza
-              [120, 460, 200, 62]]),             # the stela's foot and the carved blocks beside it
+               [[600, 420, 130, 140],            # the cauldron on its stones
+                [800, 560, 160, 160],            # the big foreground leaf at the right (round 7: she arrived on it)
+                F(708, 800, 552),                # the spiky brown plant (round 11: she arrived in it)
+                F(150, 250, 572), F(245, 330, 615), F(520, 708, 612)]),   # the ferns
+    # the plaza, and (round 11) the path east going up behind the big mossy block, not over its top
+    'ruin': ([(120, 580), (200, 530), (320, 510), (420, 494), (530, 500), (640, 520), (690, 505), (715, 488), (780, 474),
+              (800, 462), (870, 438), (905, 440), (890, 478), (860, 512), (870, 540), (820, 582), (700, 602),
+              (560, 612), (420, 640), (300, 650), (180, 622)],
+             [[645, 495, 52, 47],                # a fallen block on the plaza
+              [120, 460, 200, 62],               # the stela's foot and the carved blocks beside it
+              [758, 520, 115, 200],              # the big mossy block at the right, top to base
+              [695, 575, 95, 145],               # and the one in front of it
+              [100, 515, 80, 85],                # the blocks at the left
+              F(140, 245, 568), F(240, 300, 612), F(500, 700, 608)]),
     # the clay path and, above it, the grass bank up to the water's edge (owner, Dec 19 2026: the bank is the
     # crocodile's, a floor zone in build_adventure.py; she can walk onto it, and it kills)
     # (round 8: the east end stops short of the reeds the corner repaint put at the right)
     'aguada': ([(130, 596), (170, 566), (260, 550), (400, 548), (560, 552), (700, 546), (735, 556), (745, 590),
-                (720, 626), (600, 636), (400, 640), (250, 640), (170, 622)], []),
+                (720, 626), (600, 636), (400, 640), (250, 640), (170, 622)],
+               [F(150, 255, 575),                # the mossy log at the left
+                F(230, 265, 588), F(712, 960, 555), F(580, 712, 608)]),   # the ferns and arrowhead leaves
     # the terrace at the top of the old steps across the reservoir (the optional crossing, Dec 19 2026): the paving in
     # front of the altar, short of the ferns and tumbled blocks in the near corners
     'aguada_hill': ([(240, 552), (480, 542), (720, 542), (760, 560), (740, 620), (580, 650), (400, 655), (280, 642),
-                     (230, 600)], []),
+                     (230, 600)],
+                    [F(180, 290, 595), F(295, 380, 638), F(580, 725, 607), F(715, 760, 585)]),
 }
 # the crash room before the lane is cut open (owner, Dec 19 2026: the brush across the head of the lane, cut with the
 # machete): the same floor stopping at the foot of the clearing; its walk_area_variant holds until `lane_cut`
-FLOORS['crash_uncut'] = ([p for p in FLOORS['crash'][0] if p not in ((650, 628), (668, 700), (532, 700), (548, 632))],
-                         FLOORS['crash'][1] + [(516, 552, 170, 168)])   # round 10: the fallen tops sit higher
+FLOORS['crash_uncut'] = ([p for p in FLOORS['crash'][0] if p not in ((668, 625), (668, 700), (532, 700), (548, 632))],
+                         FLOORS['crash'][1] + [(516, 552, 124, 168),    # round 10: the fallen tops sit higher
+                                               (640, 566, 46, 154)])  # their right end is lower (round 11)
 PAINTING = {'crash_uncut': 'crash'}
 
 
@@ -101,6 +140,11 @@ if __name__ == '__main__':
         out = os.path.join(SCN, 'backgrounds', 'floor_masks', f'{room}.png')
         floors.save_floor_mask(mask_for(room), os.path.join(SCN, 'backgrounds', f'{PAINTING.get(room, room)}.webp'), out)
         area = floors.walk_area_from_mask(out, inset=INSET)
+        n, lab, st, _ = cv2.connectedComponentsWithStats(floors._prepared(mask_for(room), INSET, 4.0))
+        parts = sorted((a for a in st[1:, cv2.CC_STAT_AREA] if a > 200), reverse=True)
+        if len(parts) > 1:
+            print(f'  WARNING {room}: the floor falls apart into {len(parts)} pieces {parts}; only the largest is walkable: '
+                  + str([tuple(int(v) for v in r[:4]) for r in st[1:] if r[4] > 200]))
         bad = floors.check_floor(area['floor'], out, inset=10)
         if bad:
             sys.exit(f'{room}: the floor leaves the mask: {bad[:5]}')
