@@ -143,7 +143,9 @@ function pickChoice(labels, want) {
   }
   console.log(`mode: ${opts.mode}`);
   /** Both (all) games at rest on the same command number and state hash; waits for drift to heal (needsync → sync). */
-  async function agree(label, maxMs = 45000) {
+  // long enough for a voiced four-line answer or a spoken nudge to finish (both run past 45 s)
+  const AGREE_MS = 90000;
+  async function agree(label, maxMs = AGREE_MS) {
     const t0 = Date.now();
     let last = null;
     let stable = null;
@@ -286,7 +288,7 @@ function pickChoice(labels, want) {
     // the route's own pause after a step: game time the next step needs (a clock event, a walk to another room)
     if (!err && step.wait) await who.p.waitForTimeout(step.wait);
     let agreed = null;
-    try { agreed = await agree(`step ${n}`, step.maxWait ?? 45000); } catch (e) { err = err || e.message; }
+    try { agreed = await agree(`step ${n}`, step.maxWait ?? AGREE_MS); } catch (e) { err = err || e.message; }
     if (agreed) { const v = await sameScreens(`step ${n}`); if (v) err = err || `the screens show different things: ${v}`; }
     { const hz = await newHeals(`step ${n}`); if (hz) err = err || `drift healed by a state: ${hz}`; }
     const what = step.do === 'interact' ? `${step.verb}${step.item ? ` ${step.item} on` : ''} ${step.obj}`
