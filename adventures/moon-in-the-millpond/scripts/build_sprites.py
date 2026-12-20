@@ -27,7 +27,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/tamsin_walk.png  4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
     sprites/tamsin_talk.png  3 mouths (closed, half, open) on the front idle frame, drawn on the grid
     sprites/tamsin_crouch_l.png, tamsin_reach_r.png/_l.png, tamsin_sing_cap.png   her poses (play_pose)
-    sprites/moon.png (4 faces), frog.png, heron_preen.png, miller.png (+ miller_sneeze.png, miller_bare.png,
+    sprites/moon.png (4 faces; + moon_mouth.png, moon_sunk_mouth.png: her talking mouth), frog.png, heron_preen.png (+ heron_talk.png: his talking beak), miller.png (+ miller_sneeze.png, miller_bare.png,
                              miller_roar.png, miller_roar_bare.png: woken, a death)
     sprites/prop_*.png       the loaf, the grater, the sieve, the honey jar and the ladle in the rooms
     sprites/held_*.png       the bucket, the minnow bucket, the feather and the honey ladle in her hands during a pose
@@ -337,6 +337,12 @@ def sunk(cell, frac=0.74):
 
 
 save([[sunk(c) for c in moon_cells]], 'moon_sunk', frame_rate=0)
+# her talking mouth (Ground Rule 26), drawn on her own grid: the middle of the closed mouth per face, measured at 8x
+# (face 0 the flat line on row 56, so it opens below it; face 1 is never shown; face 2 the hiccup's "o"; face 3 the
+# grin, which drops open below its dark band); the same points on the risen moon (no waterline)
+MOON_MOUTHS = [(43, 57), None, (44, 56), (43, 59)]
+S.drawn_mouth_overlay('sprites/moon_sunk.png', 84, 82, 4, MOON_MOUTHS, width=5, shapes=3, out='sprites/moon_sunk_mouth.png')
+S.drawn_mouth_overlay('sprites/moon.png', 84, 82, 4, MOON_MOUTHS, width=5, shapes=3, out='sprites/moon_mouth.png')
 k_frog = float(np.median([h(p) for p in frogs])) / 16          # the frog 16 game pixels tall
 fc, _, _ = S.cells([read(mf_rgb, p, k_frog) for p in frogs], anchor='feet', pad=0)   # facing right, toward the bank
 save(fc, 'frog', frame_rate=2, sequence=[0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0])
@@ -357,6 +363,13 @@ clack = hc[0].copy()
 NECK = int(clack.shape[0] * 0.3)
 clack[:NECK] = hc[1][:NECK]
 save([[hc[0], hc[0], hc[0], hc[0], clack, hc[0]]], 'heron_preen', frame_rate=2)
+# his talking beak (Ground Rule 26): a `talk` sheet, the same six columns with a second and third row where every
+# column wears the clack's open-beak head (rows: closed, open, open, so it opens on a quarter of the voice), never a
+# patch: the open beak has gaps where the closed one had pixels, and a patch can't erase them
+_hp = np.asarray(Image.open('sprites/heron_preen.png').convert('RGBA'))
+_hw = _hp.shape[1] // 6
+_open = np.concatenate([_hp[:, 4 * _hw:5 * _hw]] * 6, axis=1)
+Image.fromarray(np.concatenate([_hp, _open, _open], axis=0), 'RGBA').save('sprites/heron_talk.png')
 # the miller's four frames: the pieces in each quarter of the bottom row (the sneeze's cap is a piece of its own)
 quarter = hm_rgb.shape[1] / 4
 men = []

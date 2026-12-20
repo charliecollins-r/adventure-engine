@@ -3121,6 +3121,20 @@
             "frame": 3
           }
         ],
+        "speaker": "Moon",
+        "talk_overlay": {
+          "file": "sprites/moon_sunk_mouth.png",
+          "frame_width": 5,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 4,
+          "anchor": [
+            [41, 57],
+            [41, 57],
+            [42, 56],
+            [41, 59]
+          ]
+        },
         "frame_sounds": {
           "2": "audio/hic.mp3"
         }
@@ -4025,7 +4039,12 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
-        "filter": "brightness(0.55) saturate(0.85)"
+        "filter": "brightness(0.55) saturate(0.85)",
+        "speaker": "Sir Gideon",
+        "talk": {
+          "file": "sprites/heron_talk.png",
+          "rows": 3
+        }
       },
       "name_in_line": "Sir Gideon",
       "talk_range": false
@@ -4927,7 +4946,21 @@
           3
         ],
         "pass_through": true,
-        "filter": "none"
+        "filter": "none",
+        "speaker": "Moon",
+        "talk_overlay": {
+          "file": "sprites/moon_mouth.png",
+          "frame_width": 5,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 4,
+          "anchor": [
+            [41, 57],
+            [41, 57],
+            [42, 56],
+            [41, 59]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false

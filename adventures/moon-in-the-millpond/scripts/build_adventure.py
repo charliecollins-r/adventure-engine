@@ -387,6 +387,20 @@ NAV = 'rgba(120,170,255,0.25)'
 POND_FROM_GARDEN, POND_FROM_RACE = (36, 676), (924, 676)   # the pond's left and right edges
 GARDEN_IN, RACE_IN = (920, 604), (36, 668)                  # the garden's right edge, the race's left edge
 
+# ── mouths for the people in the pond (Ground Rule 26): build_sprites.py draws them, these are their blocks ──────────
+from advkit.sprites import drawn_mouth_overlay
+MOON_MOUTHS = [(43, 57), None, (44, 56), (43, 59)]        # the same points build_sprites.py draws from
+
+
+def MOON_MOUTH(sheet_name):
+    _, spec = drawn_mouth_overlay(os.path.join(SCN, 'sprites', f'{sheet_name}.png'), 84, 82, 4, MOON_MOUTHS,
+                                  width=5, shapes=3)
+    return {'file': f'sprites/{sheet_name}_mouth.png', **spec}
+
+
+HERON_TALK = {'file': 'sprites/heron_talk.png', 'rows': 3}   # rows: closed, open beak, open beak
+
+
 # ── the things in the pond ───────────────────────────────────────────────────────────────────────────────────────
 HICCUP_SEQ = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0]
 pond_objects = [
@@ -408,6 +422,7 @@ pond_objects = [
         U('minnow_bucket', MOON("Not for me, dear. I don't eat fish. I don't eat anything. I'm the Moon.")),
         U('stale_loaf', MOON("Bread? On the hiccups? It'll only make them worse.")),
     ], sprite=S('moon_sunk', frame_rate=2, filter='none', sequence=HICCUP_SEQ, frame_when=[{'when': [cured], 'frame': 3}],
+               speaker='Moon', talk_overlay=MOON_MOUTH('moon_sunk'),
                **({'frame_sounds': {'2': 'audio/hic.mp3'}} if have('audio/hic.mp3') else {})),
         walk_to=(*MOON_SPOT, 'left'), look_range=False, name_in_line='the Moon', talk_range=False),
     obj('shallows', 'Shallows', 'The shallow water under the heron\'s post.', 462, 520, 72, 66, [
@@ -468,7 +483,7 @@ pond_objects = [
         U('breadcrumbs', HERON("Crumbs. For ducks. I am not a duck.")),
         U('heron_feather', HERON("Keep your receipt, madam. One never knows.")),
         U('nightcap', HERON("I do not sleep, madam. I am on duty.")),
-    ], sprite=S('heron_preen', filter='brightness(0.55) saturate(0.85)'), walk_to=(*HERON_SPOT, 'right'), name_in_line='Sir Gideon',
+    ], sprite=S('heron_preen', filter='brightness(0.55) saturate(0.85)', speaker='Sir Gideon', talk=HERON_TALK), walk_to=(*HERON_SPOT, 'right'), name_in_line='Sir Gideon',
         talk_range=False),
     obj('frog', 'Frog', 'A frog on a lily pad.', 168, 548, 40, 40, [
         I('look', SAY("A fat green frog on the lily pad, singing to himself.")),
@@ -527,7 +542,7 @@ pond_objects = [
           [NF('moon_up')]),
         I('look', SAY("The Moon, back where she belongs, and the stars all round her.")),
     ], look_range=False),
-    prop('moon_rise', 'The Moon rising', 275, 541, S('moon', sequence=[3], pass_through=True, filter='none'), visible=False),
+    prop('moon_rise', 'The Moon rising', 275, 541, S('moon', sequence=[3], pass_through=True, filter='none', speaker='Moon', talk_overlay=MOON_MOUTH('moon')), visible=False),
 ]
 
 # ── the intro (setting.intro_scenes, about 24 s): two scenes that blend like a film, read by the platform narrator ──
