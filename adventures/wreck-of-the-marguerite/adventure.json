@@ -209,12 +209,12 @@
           {
             "type": "shade",
             "color": [
-              4,
-              10,
-              40
+              3,
+              7,
+              30
             ],
-            "from": 0.72,
-            "to": 0.72,
+            "from": 0.84,
+            "to": 0.84,
             "seconds": 1,
             "direction": "none"
           },
@@ -285,7 +285,7 @@
             "frame_width": 201,
             "frame_height": 82,
             "columns": 18,
-            "frame_rate": 2.6,
+            "frame_rate": 4.5,
             "scale": 2.0,
             "at": [470, 428],
             "frames": [
@@ -312,7 +312,17 @@
             ],
             "loop": false,
             "delay": 4.7,
-            "fade": 0.05
+            "fade": 0.05,
+            "spin": 3
+          },
+          {
+            "file": "sprites/intro_reef.png",
+            "frame_width": 44,
+            "frame_height": 9,
+            "columns": 3,
+            "frame_rate": 3,
+            "scale": 2.0,
+            "at": [575, 434]
           }
         ],
         "sounds": [
@@ -334,7 +344,7 @@
             "voice": "audio/voice/intro_narr_02.mp3"
           }
         ],
-        "hold": 10.2,
+        "hold": 8.2,
         "tail": 0.2,
         "transition": "dissolve",
         "transition_seconds": 1.6

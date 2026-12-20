@@ -2249,7 +2249,7 @@ def NARR(text, clip, **kw):
     return {'text': text, **kw, **({'voice': rel} if have(rel) else {})}
 
 
-LINER_L, LINER_D = S('liner_lit'), S('liner_dark')
+LINER_L, LINER_D, REEF = S('liner_lit'), S('liner_dark'), S('intro_reef')
 TURTLE = S('turtle')
 WATERLINE_Y = 428   # the breaker line in intro_sea.webp, in 960x720 units (the picture cover-fitted)
 SEA_CAM_END = {'zoom': 1.2, 'x': 30, 'y': -40}
@@ -2258,7 +2258,9 @@ INTRO = [
     {'background': 'backgrounds/intro_sea.webp', 'fade_in': 0.8,
      **({'sound': 'audio/intro_night.mp3'} if have('audio/intro_night.mp3') else {}),
      'camera': {'from': {'zoom': 1.15, 'x': -20, 'y': -40}, 'to': SEA_CAM_END, 'seconds': 10},
-     'effects': [{'type': 'shade', 'color': [4, 10, 40], 'from': 0.72, 'to': 0.72, 'seconds': 1, 'direction': 'none'},
+     # night (round 7: at 0.72 the painting's day sky read as dusk under "at night"): the lit liner and the reef's surf
+     # are sprites, drawn over the shade, so they stand out of the dark
+     'effects': [{'type': 'shade', 'color': [3, 7, 30], 'from': 0.84, 'to': 0.84, 'seconds': 1, 'direction': 'none'},
                  {'type': 'particles', 'motion': 'twinkle', 'area': [0, 0, 960, 220], 'count': 30,
                   'color': [255, 255, 230], 'size': 2, 'alpha': 0.9},
                  {'type': 'shake', 'amount': 7, 'delay': 4.6, 'until': 5.4},
@@ -2272,14 +2274,17 @@ INTRO = [
           'at': [-200, WATERLINE_Y], 'move': {'to': [470, WATERLINE_Y], 'seconds': 4.6}, 'until': 4.7, 'fade': 0.05},
          {**{k: LINER_D[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
           'at': [470, WATERLINE_Y], 'frames': [0, 0] + list(range(LINER_D['columns'])), 'loop': False,
-          'frame_rate': 2.6, 'delay': 4.7, 'fade': 0.05},   # slow: she goes under while the second line is said
+          'frame_rate': 4.5, 'delay': 4.7, 'fade': 0.05, 'spin': 3},   # she tips bow down as she goes, in about 4 s
+         # the Lantern Reef just awash where her bow strikes (build_intro_reef.py), drawn over her: she runs onto it
+         {**{k: REEF[k] for k in ('file', 'frame_width', 'frame_height', 'columns', 'frame_rate')}, 'scale': 2.0,
+          'at': [575, WATERLINE_Y + 6]},
      ],
      'sounds': [{'file': 'audio/intro_crash.mp3', 'delay': 4.55, 'volume': 0.5}] if have('audio/intro_crash.mp3') else [],
      'lines': [NARR("The Lantern Reef, 1901. The Marguerite took it at full speed, at night.", 'intro_narr_01',
                     pause=0.8),
                NARR("Thirty-one drowned. The inquiry blamed her engineer, who went down with her.", 'intro_narr_02',
                     pause=0.5)],
-     'hold': 10.2, 'tail': 0.2, 'transition': 'dissolve', 'transition_seconds': 1.6},
+     'hold': 8.2, 'tail': 0.2, 'transition': 'dissolve', 'transition_seconds': 1.6},
     # down through the water: the liner as she lies now, the camera drifting along her bow, a turtle going by
     {'background': 'backgrounds/bow.webp',
      **({'loop': 'audio/ambient_reef.mp3'} if have('audio/ambient_reef.mp3') else {}),

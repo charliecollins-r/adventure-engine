@@ -67,7 +67,7 @@ def py(script, *args):
 # items/spanner.png, hammer.png, knife.png), the close-ups
 # (they read the rooms and sprites/odile_doll.png), the floor masks; last the picture log, from every raw folder.
 ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
-       'build_overlays.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
+       'build_intro_reef.py', 'build_overlays.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
 def art():
