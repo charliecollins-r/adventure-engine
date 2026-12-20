@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: the Play page stops talking about how the adventures were made
+
+The owner: the line under "Choose an adventure", "Made by an AI agent, plus some human love", could be friction for some players, and the playable side shouldn't overlap the builder side so much. The Play page now has no maker line (`data-lobby-made` gone, `MAKER_LINE` removed), and a card's About panel drops "How it was made" (`madeStats`), its note and "The prompt it started from" with its "Try this prompt" button (`tryPrompt` gone from the loader). About keeps the small maker line and the credits. The disclosure moved to the Build page's first step: "Every adventure on the Play page was made this way: an AI agent laid the foundation, and people spent many rounds playing and polishing it." `tools/playthrough/menu.cjs` now checks there is no maker line (237 passed). Files: `client/src/components/AdventureCard.tsx`, `AdventureLoader.tsx`, `tools/playthrough/menu.cjs`, CLAUDE.md.
+
 ## Dec 20 2026: Tilly's room sounds recorded in ElevenLabs; no third-party recordings left outside The Harvest
 
 The owner, on Tilly: "for the creaking of the stairs going downstairs, replace that with actual sounds from 11 Labs. And the click and everything." Then, for every game but The Harvest: anything from freesound or another third party, whatever its licence, replaced with ElevenLabs, so only ElevenLabs, Gemini, code-made and owner-made audio remain.
