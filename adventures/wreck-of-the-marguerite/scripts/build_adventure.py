@@ -2704,8 +2704,6 @@ adventure = {
                      'exits-answer-different-verbs': {'count': 1, 'why': "the hall porthole's Hand is a door: it "
                                                       "only unclips or clips her boots on the way (round 7), which "
                                                       "the lint reads as a story change"},
-                     'payoff-voice': {'count': 2, 'why': "the two keepsakes' pickups (round 7) wait for takes: no "
-                                      "ElevenLabs credits until Dec 30; the other new lines are captions too"},
                      'showcase': {'count': 1, 'why': "the sunset is the finale: every line locks input from the climb "
                                   "to the win card, so there is nothing to hint"},
                      'end-card': {'count': 1, 'why': "the ghost net's voiced death card says 'net' three times "
@@ -2995,6 +2993,10 @@ if __name__ == '__main__':
     for item in adventure['items']:
         if item.get('fallback'):
             item['fallback'] = voice_fallbacks(item['fallback'])
+    # a combination's line is its `message`, not a `text`, so voicekit.attach skips it too: its take goes on `voice`
+    for combo in adventure['combinations']:
+        if combo.get('message') in VOICES and not combo.get('voice'):
+            combo['voice'] = VOICES[combo['message']]
     # the two voiced texts that aren't effects: the item tip and Sully's patrol warning
     tip = adventure['setting'].get('item_tip')
     if isinstance(tip, str) and tip in VOICES:

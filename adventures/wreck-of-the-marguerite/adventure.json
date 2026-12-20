@@ -49,10 +49,6 @@
           "count": 1,
           "why": "the hall porthole's Hand is a door: it only unclips or clips her boots on the way (round 7), which the lint reads as a story change"
         },
-        "payoff-voice": {
-          "count": 2,
-          "why": "the two keepsakes' pickups (round 7) wait for takes: no ElevenLabs credits until Dec 30; the other new lines are captions too"
-        },
         "showcase": {
           "count": 1,
           "why": "the sunset is the finale: every line locks input from the climb to the win card, so there is nothing to hint"
@@ -8292,7 +8288,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A brass uniform button with the Line's anchor on its face, and a thread of blue serge in the shank. The turtle found it under the funnel. Anton's, or I'm a herring."
+              "text": "A brass uniform button with the Line's anchor on its face, and a thread of blue serge in the shank. The turtle found it under the funnel. Anton's, or I'm a herring.",
+              "voice": "audio/voice/ida_7dfcc219.mp3"
             }
           ]
         }
@@ -8316,13 +8313,17 @@
           "then": [
             {
               "type": "message",
-              "text": "A cabin boy's brass cap badge, a wreath round an anchor, with 'S. Corbett, 14' on the back. From the stokehold, where Anton pulled him out."
+              "text": "A cabin boy's brass cap badge, a wreath round an anchor, with 'S. Corbett, 14' on the back. From the stokehold, where Anton pulled him out.",
+              "voice": "audio/voice/ida_d0c084a1.mp3"
             }
           ]
         }
       ],
       "fallback": [
-        "That goes back to the boy who lost it. He's a man now, on the Corbetts' launch."
+        {
+          "text": "That goes back to the boy who lost it. He's a man now, on the Corbetts' launch.",
+          "voice": "audio/voice/ida_2e9f8a73.mp3"
+        }
       ]
     }
   ],
@@ -8424,7 +8425,8 @@
       ],
       "result": "hammer",
       "consumes": false,
-      "message": "S is three dots, T one dash, O three dashes, P dot dash dash dot. I practise on my own helmet till Teo asks if I'm well."
+      "message": "S is three dots, T one dash, O three dashes, P dot dash dash dot. I practise on my own helmet till Teo asks if I'm well.",
+      "voice": "audio/voice/ida_a52e6a6d.mp3"
     },
     {
       "items": [
@@ -8433,7 +8435,8 @@
       ],
       "result": "sealed_cylinder",
       "consumes": false,
-      "message": "It's wrapped already."
+      "message": "It's wrapped already.",
+      "voice": "audio/voice/ida_3d983764.mp3"
     },
     {
       "items": [
@@ -8442,7 +8445,8 @@
       ],
       "result": "pomme",
       "consumes": false,
-      "message": "The same doll, the same red bow. She hasn't aged a day."
+      "message": "The same doll, the same red bow. She hasn't aged a day.",
+      "voice": "audio/voice/ida_18cc1ac7.mp3"
     }
   ],
   "objects": [
@@ -9096,7 +9100,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not down here among the boilers. Boots stay on."
+              "text": "Not down here among the boilers. Boots stay on.",
+              "voice": "audio/voice/ida_f7551ad3.mp3"
             }
           ],
           "in_place": true
@@ -10087,7 +10092,8 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Is there anything of his you'd want?"
+                              "text": "Is there anything of his you'd want?",
+                              "voice": "audio/voice/ida_e0458f0e.mp3"
                             }
                           ]
                         },
@@ -10097,7 +10103,8 @@
                             {
                               "type": "message",
                               "text": "If you see anything of his down there, anything at all, I'd treasure it. Or of anyone's. They all had someone waiting.",
-                              "speaker": "odile"
+                              "speaker": "odile",
+                              "voice": "audio/voice/odile_3bd082d8.mp3"
                             }
                           ]
                         }
@@ -11215,7 +11222,8 @@
                             {
                               "type": "message",
                               "text": "I hold up the badge from the stokehold. 'S. Corbett, 14.'",
-                              "lock_input": true
+                              "lock_input": true,
+                              "voice": "audio/voice/ida_5ba72405.mp3"
                             }
                           ]
                         }
@@ -11238,7 +11246,8 @@
                               "type": "message",
                               "text": "I lost that cap on the stokehold ladder, with his hand on my collar. Keep it a minute. Then I'll have it back.",
                               "speaker": "sully",
-                              "lock_input": true
+                              "lock_input": true,
+                              "voice": "audio/voice/sully_25247cfb.mp3"
                             }
                           ]
                         }
@@ -11321,7 +11330,8 @@
                                   "item": "brass_button"
                                 }
                               ],
-                              "text": "The button off her father's jacket goes into the frame of his photograph, in the corner, where the glass was cracked."
+                              "text": "The button off her father's jacket goes into the frame of his photograph, in the corner, where the glass was cracked.",
+                              "voice": "audio/voice/narr_deda9580.mp3"
                             },
                             {
                               "when": [
@@ -11330,7 +11340,8 @@
                                   "item": "cap_badge"
                                 }
                               ],
-                              "text": "Sully Corbett pins a cabin boy's badge to his cap, and the Corbett Brothers never dive the Marguerite again."
+                              "text": "Sully Corbett pins a cabin boy's badge to his cap, and the Corbett Brothers never dive the Marguerite again.",
+                              "voice": "audio/voice/narr_f7f605cd.mp3"
                             },
                             {
                               "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
@@ -11577,7 +11588,8 @@
                             {
                               "type": "message",
                               "text": "I hold up the badge from the stokehold. 'S. Corbett, 14.'",
-                              "lock_input": true
+                              "lock_input": true,
+                              "voice": "audio/voice/ida_5ba72405.mp3"
                             }
                           ]
                         }
@@ -11600,7 +11612,8 @@
                               "type": "message",
                               "text": "I lost that cap on the stokehold ladder, with his hand on my collar. Keep it a minute. Then I'll have it back.",
                               "speaker": "sully",
-                              "lock_input": true
+                              "lock_input": true,
+                              "voice": "audio/voice/sully_25247cfb.mp3"
                             }
                           ]
                         }
@@ -11683,7 +11696,8 @@
                                   "item": "brass_button"
                                 }
                               ],
-                              "text": "The button off her father's jacket goes into the frame of his photograph, in the corner, where the glass was cracked."
+                              "text": "The button off her father's jacket goes into the frame of his photograph, in the corner, where the glass was cracked.",
+                              "voice": "audio/voice/narr_deda9580.mp3"
                             },
                             {
                               "when": [
@@ -11692,7 +11706,8 @@
                                   "item": "cap_badge"
                                 }
                               ],
-                              "text": "Sully Corbett pins a cabin boy's badge to his cap, and the Corbett Brothers never dive the Marguerite again."
+                              "text": "Sully Corbett pins a cabin boy's badge to his cap, and the Corbett Brothers never dive the Marguerite again.",
+                              "voice": "audio/voice/narr_f7f605cd.mp3"
                             },
                             {
                               "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
@@ -12068,7 +12083,8 @@
           "then": [
             {
               "type": "message",
-              "text": "There she is, the whole length of her along the reef, bow toward me. Twenty-one years down, and she still looks as if she means to arrive."
+              "text": "There she is, the whole length of her along the reef, bow toward me. Twenty-one years down, and she still looks as if she means to arrive.",
+              "voice": "audio/voice/ida_89517f23.mp3"
             }
           ]
         },
@@ -12078,7 +12094,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Too far to touch from here. Along the reef to the right, and I'll have my glove on her bow."
+              "text": "Too far to touch from here. Along the reef to the right, and I'll have my glove on her bow.",
+              "voice": "audio/voice/ida_eaca6e89.mp3"
             }
           ]
         },
@@ -12088,7 +12105,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Too far to touch from here. Along the reef to the right, and I'll have my glove on her bow."
+              "text": "Too far to touch from here. Along the reef to the right, and I'll have my glove on her bow.",
+              "voice": "audio/voice/ida_eaca6e89.mp3"
             }
           ]
         },
@@ -12098,7 +12116,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Marguerite. I've come about Anton Marchand.\" She keeps her own counsel."
+              "text": "\"Marguerite. I've come about Anton Marchand.\" She keeps her own counsel.",
+              "voice": "audio/voice/ida_db906e15.mp3"
             }
           ]
         }
@@ -21811,21 +21830,38 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "Padlocked. Brass, and the key isn't on any hook in here.",
-              "voice": "audio/voice/ida_abb54ba6.mp3"
-            },
-            {
-              "type": "play_animation",
-              "object": "tenant_eel"
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/blub.mp3"
-            },
-            {
-              "type": "message",
-              "text": "The conger ducks into his pipe at the rattle. Whoever kept that key kept it somewhere safer than a hook."
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Padlocked. Brass, and the key isn't on any hook in here.",
+                      "voice": "audio/voice/ida_abb54ba6.mp3"
+                    },
+                    {
+                      "type": "play_animation",
+                      "object": "tenant_eel"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/blub.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.5,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "The conger ducks into his pipe at the rattle. Whoever kept that key kept it somewhere safer than a hook.",
+                      "voice": "audio/voice/ida_67a45706.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -23428,7 +23464,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Past the boilers' end, between the iron and the hull: forward to the stokehold, where the stokers worked."
+              "text": "Past the boilers' end, between the iron and the hull: forward to the stokehold, where the stokers worked.",
+              "voice": "audio/voice/ida_6c599a80.mp3"
             }
           ]
         },
@@ -23500,7 +23537,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Coal bunkers. The stokers fed the fires from these, four hours on and eight off. One door's sprung, and the coal has slid out across the plates."
+              "text": "Coal bunkers. The stokers fed the fires from these, four hours on and eight off. One door's sprung, and the coal has slid out across the plates.",
+              "voice": "audio/voice/ida_78a3ac80.mp3"
             }
           ]
         },
@@ -23510,7 +23548,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Rusted shut, all but the sprung one. Coal doesn't rot. It'll be here when the iron's gone."
+              "text": "Rusted shut, all but the sprung one. Coal doesn't rot. It'll be here when the iron's gone.",
+              "voice": "audio/voice/ida_f27986b4.mp3"
             }
           ]
         }
@@ -23542,7 +23581,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A coal chute, square iron, slanting down from the bunker deck to the bunkers. A few lumps are still jammed in its mouth, waiting for a shovel since 1901."
+              "text": "A coal chute, square iron, slanting down from the bunker deck to the bunkers. A few lumps are still jammed in its mouth, waiting for a shovel since 1901.",
+              "voice": "audio/voice/ida_2a3709d3.mp3"
             }
           ]
         },
@@ -23552,7 +23592,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Out of reach from the plates, and nothing in it I want but coal."
+              "text": "Out of reach from the plates, and nothing in it I want but coal.",
+              "voice": "audio/voice/ida_a24a0171.mp3"
             }
           ]
         }
@@ -23589,7 +23630,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Coal in a black fan from the sprung door, and something small and bright at the edge of it."
+              "text": "Coal in a black fan from the sprung door, and something small and bright at the edge of it.",
+              "voice": "audio/voice/ida_6a833b9e.mp3"
             }
           ]
         },
@@ -23599,7 +23641,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Coal in a black fan from the sprung door. Somebody was shovelling it when the water came."
+              "text": "Coal in a black fan from the sprung door. Somebody was shovelling it when the water came.",
+              "voice": "audio/voice/ida_6d510ffe.mp3"
             }
           ]
         },
@@ -23609,7 +23652,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Soft with silt, and my glove still blacks on it, even down here."
+              "text": "Soft with silt, and my glove still blacks on it, even down here.",
+              "voice": "audio/voice/ida_d10f8ce4.mp3"
             }
           ]
         }
@@ -23646,7 +23690,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Four coal shovels in their rack, the handles worn pale by hands. Nobody stopped for a shovel when the water came in."
+              "text": "Four coal shovels in their rack, the handles worn pale by hands. Nobody stopped for a shovel when the water came in.",
+              "voice": "audio/voice/ida_d096ec0e.mp3"
             }
           ]
         },
@@ -23656,7 +23701,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I leave them racked. They belong to the men who used them."
+              "text": "I leave them racked. They belong to the men who used them.",
+              "voice": "audio/voice/ida_f3884f16.mp3"
             }
           ]
         }
@@ -23693,7 +23739,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A brass speaking tube, its whistle cap hanging open on its chain. The bridge blew down it and the stokehold answered. Anton refused the captain's order on a tube like this one."
+              "text": "A brass speaking tube, its whistle cap hanging open on its chain. The bridge blew down it and the stokehold answered. Anton refused the captain's order on a tube like this one.",
+              "voice": "audio/voice/ida_6906036d.mp3"
             }
           ]
         },
@@ -23703,7 +23750,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I put my faceplate to the mouthpiece. 'Bridge?' Only the sea answers, a long way up."
+              "text": "I put my faceplate to the mouthpiece. 'Bridge?' Only the sea answers, a long way up.",
+              "voice": "audio/voice/ida_8d270fa8.mp3"
             }
           ]
         },
@@ -23713,7 +23761,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The cap swings on its chain and taps the brass. Nobody at the other end any more."
+              "text": "The cap swings on its chain and taps the brass. Nobody at the other end any more.",
+              "voice": "audio/voice/ida_7506b78b.mp3"
             }
           ]
         }
@@ -23750,7 +23799,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The furnace mouths, their doors hanging open, black inside. This is the room Anton went back to. Sully was one of the boys in it."
+              "text": "The furnace mouths, their doors hanging open, black inside. This is the room Anton went back to. Sully was one of the boys in it.",
+              "voice": "audio/voice/ida_c1e5ce98.mp3"
             }
           ]
         },
@@ -23760,7 +23810,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cold. It's been a long time since anyone needed a glove to touch these."
+              "text": "Cold. It's been a long time since anyone needed a glove to touch these.",
+              "voice": "audio/voice/ida_6e15d11d.mp3"
             }
           ]
         }
@@ -23797,7 +23848,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A little brass cap badge, a wreath round an anchor, half sunk in the coal. A boy's, by the size of it."
+              "text": "A little brass cap badge, a wreath round an anchor, half sunk in the coal. A boy's, by the size of it.",
+              "voice": "audio/voice/ida_ed4a1034.mp3"
             }
           ]
         },
@@ -23825,7 +23877,8 @@
             },
             {
               "type": "message",
-              "text": "A cabin boy's cap badge. Scratched on the back with a nail: 'S. Corbett, 14'. He lost his cap down here the night Anton pulled him out. I'll take it up."
+              "text": "A cabin boy's cap badge. Scratched on the back with a nail: 'S. Corbett, 14'. He lost his cap down here the night Anton pulled him out. I'll take it up.",
+              "voice": "audio/voice/ida_aa819869.mp3"
             }
           ]
         }
@@ -23871,7 +23924,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The way back through the bulkhead door, to the boiler room and the ladder up into the air."
+              "text": "The way back through the bulkhead door, to the boiler room and the ladder up into the air.",
+              "voice": "audio/voice/ida_c578ddf1.mp3"
             }
           ]
         },
@@ -23995,7 +24049,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A sea turtle, rowing through the light shafts with all the time in the world. Hers is the only unhurried job on this reef."
+              "text": "A sea turtle, rowing through the light shafts with all the time in the world. Hers is the only unhurried job on this reef.",
+              "voice": "audio/voice/ida_c0f34859.mp3"
             }
           ],
           "in_place": true
@@ -24006,7 +24061,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I put a glove out. She tips one flipper, banks round me like a tram on a corner, and rows off over the plates. No offence taken, I think."
+              "text": "I put a glove out. She tips one flipper, banks round me like a tram on a corner, and rows off over the plates. No offence taken, I think.",
+              "voice": "audio/voice/ida_2c476fbe.mp3"
             }
           ],
           "in_place": true
@@ -24017,7 +24073,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Good morning. Have you seen a ship?\" One old eye, and no answer. She has seen every ship."
+              "text": "\"Good morning. Have you seen a ship?\" One old eye, and no answer. She has seen every ship.",
+              "voice": "audio/voice/ida_ac9e588a.mp3"
             }
           ],
           "in_place": true
@@ -24071,7 +24128,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A school of jacks, turning all at once like a flag in the wind. Silver, then gone, then silver."
+              "text": "A school of jacks, turning all at once like a flag in the wind. Silver, then gone, then silver.",
+              "voice": "audio/voice/ida_d48db008.mp3"
             }
           ],
           "in_place": true
@@ -24082,7 +24140,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I reach out, and the whole school is somewhere my glove isn't. Good drill. Better than the Corbetts'."
+              "text": "I reach out, and the whole school is somewhere my glove isn't. Good drill. Better than the Corbetts'.",
+              "voice": "audio/voice/ida_8f877a9f.mp3"
             },
             {
               "type": "play_sound",
@@ -24097,7 +24156,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"Carry on.\" They do. Nobody down here needs my leave."
+              "text": "\"Carry on.\" They do. Nobody down here needs my leave.",
+              "voice": "audio/voice/ida_0cca77e9.mp3"
             }
           ],
           "in_place": true
@@ -24142,7 +24202,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A barracuda, hanging still over the plates with his jaw stuck out like a magistrate's. He's watching my brass."
+              "text": "A barracuda, hanging still over the plates with his jaw stuck out like a magistrate's. He's watching my brass.",
+              "voice": "audio/voice/ida_f26b064e.mp3"
             }
           ],
           "in_place": true
@@ -24153,7 +24214,8 @@
           "then": [
             {
               "type": "message",
-              "text": "No. He likes bright things, and my helmet is the brightest thing on this reef. I keep my hands to myself."
+              "text": "No. He likes bright things, and my helmet is the brightest thing on this reef. I keep my hands to myself.",
+              "voice": "audio/voice/ida_b9a43c08.mp3"
             },
             {
               "type": "play_sound",
@@ -24168,7 +24230,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"I'm only passing through.\" He doesn't blink. They can't, Teo says, which doesn't help."
+              "text": "\"I'm only passing through.\" He doesn't blink. They can't, Teo says, which doesn't help.",
+              "voice": "audio/voice/ida_44a5196f.mp3"
             }
           ],
           "in_place": true
@@ -24213,7 +24276,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A jellyfish, opening and closing like a lady's parasol on its way down."
+              "text": "A jellyfish, opening and closing like a lady's parasol on its way down.",
+              "voice": "audio/voice/ida_84a4fffa.mp3"
             }
           ],
           "in_place": true
@@ -24224,7 +24288,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Teo's rule: nothing down here that looks like lace gets touched. I let it pulse past."
+              "text": "Teo's rule: nothing down here that looks like lace gets touched. I let it pulse past.",
+              "voice": "audio/voice/ida_05bd3c1c.mp3"
             },
             {
               "type": "play_sound",
@@ -24239,7 +24304,8 @@
           "then": [
             {
               "type": "message",
-              "text": "\"After you.\" It has no ears and no hurry."
+              "text": "\"After you.\" It has no ears and no hurry.",
+              "voice": "audio/voice/ida_e5d70787.mp3"
             }
           ],
           "in_place": true
@@ -25167,7 +25233,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A hermit crab has moved into a first-class teacup, gold rim and all. Better lodgings than the stokers ever had."
+              "text": "A hermit crab has moved into a first-class teacup, gold rim and all. Better lodgings than the stokers ever had.",
+              "voice": "audio/voice/ida_5cf08a64.mp3"
             }
           ]
         },
@@ -25185,7 +25252,8 @@
             },
             {
               "type": "message",
-              "text": "I tap the cup. In he goes, claws last, and the cup rocks on the table. He'll be out again when I've gone."
+              "text": "I tap the cup. In he goes, claws last, and the cup rocks on the table. He'll be out again when I've gone.",
+              "voice": "audio/voice/ida_d38d441d.mp3"
             }
           ]
         },
@@ -25203,7 +25271,8 @@
             },
             {
               "type": "message",
-              "text": "'Good morning.' He tucks himself away in the cup. Then one claw comes out again, which I take as a welcome."
+              "text": "'Good morning.' He tucks himself away in the cup. Then one claw comes out again, which I take as a welcome.",
+              "voice": "audio/voice/ida_2cfe91cb.mp3"
             }
           ]
         },
@@ -25222,7 +25291,8 @@
             },
             {
               "type": "message",
-              "text": "Evict a crab from a teacup? Even the Line wouldn't stoop to that. He's in the cup before I've lifted it."
+              "text": "Evict a crab from a teacup? Even the Line wouldn't stoop to that. He's in the cup before I've lifted it.",
+              "voice": "audio/voice/ida_92725f4b.mp3"
             }
           ]
         },
@@ -25241,7 +25311,8 @@
             },
             {
               "type": "message",
-              "text": "Evict a crab from a teacup? Even the Line wouldn't stoop to that. He's in the cup before I've lifted it."
+              "text": "Evict a crab from a teacup? Even the Line wouldn't stoop to that. He's in the cup before I've lifted it.",
+              "voice": "audio/voice/ida_92725f4b.mp3"
             }
           ]
         }
@@ -25310,7 +25381,10 @@
       },
       "fallbacks": {
         "use_item": [
-          "Evict a crab from a teacup? Even the Line wouldn't stoop to that. He's in the cup before I've lifted it."
+          {
+            "text": "Evict a crab from a teacup? Even the Line wouldn't stoop to that. He's in the cup before I've lifted it.",
+            "voice": "audio/voice/ida_92725f4b.mp3"
+          }
         ]
       },
       "look_range": false,
@@ -25341,7 +25415,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A cuttlefish hovering over the piano keys, rippling its fin like a player's fingers. Odile would have liked him."
+              "text": "A cuttlefish hovering over the piano keys, rippling its fin like a player's fingers. Odile would have liked him.",
+              "voice": "audio/voice/ida_30aea18b.mp3"
             }
           ]
         },
@@ -25359,7 +25434,8 @@
             },
             {
               "type": "message",
-              "text": "I reach for him and he goes black and white in stripes, like the keys under him, and backs off. Point taken."
+              "text": "I reach for him and he goes black and white in stripes, like the keys under him, and backs off. Point taken.",
+              "voice": "audio/voice/ida_684fe256.mp3"
             }
           ]
         },
@@ -25377,7 +25453,8 @@
             },
             {
               "type": "message",
-              "text": "'Play something.' He flashes his stripes at me. A critic."
+              "text": "'Play something.' He flashes his stripes at me. A critic.",
+              "voice": "audio/voice/ida_860e0fb3.mp3"
             }
           ]
         },
@@ -25396,7 +25473,8 @@
             },
             {
               "type": "message",
-              "text": "He flashes black and white at it and backs off over the keys. Nothing I hold interests him."
+              "text": "He flashes black and white at it and backs off over the keys. Nothing I hold interests him.",
+              "voice": "audio/voice/ida_30d1e528.mp3"
             }
           ]
         },
@@ -25415,7 +25493,8 @@
             },
             {
               "type": "message",
-              "text": "He flashes black and white at it and backs off over the keys. Nothing I hold interests him."
+              "text": "He flashes black and white at it and backs off over the keys. Nothing I hold interests him.",
+              "voice": "audio/voice/ida_30d1e528.mp3"
             }
           ]
         }
@@ -25484,7 +25563,10 @@
       },
       "fallbacks": {
         "use_item": [
-          "He flashes black and white at it and backs off over the keys. Nothing I hold interests him."
+          {
+            "text": "He flashes black and white at it and backs off over the keys. Nothing I hold interests him.",
+            "voice": "audio/voice/ida_30d1e528.mp3"
+          }
         ]
       },
       "look_range": false,
@@ -25529,7 +25611,8 @@
             },
             {
               "type": "message",
-              "text": "Up go both claws, and he clacks them at the chart table, where the log lies open. A page in it sticks out. Even the crab can see it."
+              "text": "Up go both claws, and he clacks them at the chart table, where the log lies open. A page in it sticks out. Even the crab can see it.",
+              "voice": "audio/voice/ida_5c60e616.mp3"
             }
           ]
         },
@@ -25553,7 +25636,8 @@
             },
             {
               "type": "message",
-              "text": "'Steady as she goes.' He clacks at the chart table behind me, as if the log were his to keep and a page in it were out of order."
+              "text": "'Steady as she goes.' He clacks at the chart table behind me, as if the log were his to keep and a page in it were out of order.",
+              "voice": "audio/voice/ida_77658b9b.mp3"
             }
           ]
         },
@@ -25563,7 +25647,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A red crab has the wheel. He holds her steadier than the last man did."
+              "text": "A red crab has the wheel. He holds her steadier than the last man did.",
+              "voice": "audio/voice/ida_df511a52.mp3"
             }
           ]
         },
@@ -25581,7 +25666,8 @@
             },
             {
               "type": "message",
-              "text": "He throws both claws up at me. Mutiny on the bridge. I let him keep her."
+              "text": "He throws both claws up at me. Mutiny on the bridge. I let him keep her.",
+              "voice": "audio/voice/ida_386fc0fb.mp3"
             }
           ]
         },
@@ -25599,7 +25685,8 @@
             },
             {
               "type": "message",
-              "text": "'Steady as she goes, Captain.' Up go both claws. Not the order he wanted."
+              "text": "'Steady as she goes, Captain.' Up go both claws. Not the order he wanted.",
+              "voice": "audio/voice/ida_0d84f00b.mp3"
             }
           ]
         },
@@ -25618,7 +25705,8 @@
             },
             {
               "type": "message",
-              "text": "He snaps both claws up at it. He's held this bridge since 1901 and he isn't handing it over."
+              "text": "He snaps both claws up at it. He's held this bridge since 1901 and he isn't handing it over.",
+              "voice": "audio/voice/ida_07e92309.mp3"
             }
           ]
         },
@@ -25637,7 +25725,8 @@
             },
             {
               "type": "message",
-              "text": "He snaps both claws up at it. He's held this bridge since 1901 and he isn't handing it over."
+              "text": "He snaps both claws up at it. He's held this bridge since 1901 and he isn't handing it over.",
+              "voice": "audio/voice/ida_07e92309.mp3"
             }
           ]
         }
@@ -25705,7 +25794,10 @@
       },
       "fallbacks": {
         "use_item": [
-          "He snaps both claws up at it. He's held this bridge since 1901 and he isn't handing it over."
+          {
+            "text": "He snaps both claws up at it. He's held this bridge since 1901 and he isn't handing it over.",
+            "voice": "audio/voice/ida_07e92309.mp3"
+          }
         ]
       },
       "look_range": false,
@@ -25736,7 +25828,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A conger eel lives in an old pipe stub by the cage, grey as the iron. He watches me with one round eye."
+              "text": "A conger eel lives in an old pipe stub by the cage, grey as the iron. He watches me with one round eye.",
+              "voice": "audio/voice/ida_e0bbc03b.mp3"
             }
           ]
         },
@@ -25754,7 +25847,8 @@
             },
             {
               "type": "message",
-              "text": "I hold out my glove and he sinks into his pipe like a sword into its scabbard. Later the eye comes back."
+              "text": "I hold out my glove and he sinks into his pipe like a sword into its scabbard. Later the eye comes back.",
+              "voice": "audio/voice/ida_97795a99.mp3"
             }
           ]
         },
@@ -25772,7 +25866,8 @@
             },
             {
               "type": "message",
-              "text": "'Hello down there.' Down he goes into the pipe. Shy, for something with that many teeth."
+              "text": "'Hello down there.' Down he goes into the pipe. Shy, for something with that many teeth.",
+              "voice": "audio/voice/ida_10b34c69.mp3"
             }
           ]
         },
@@ -25791,7 +25886,8 @@
             },
             {
               "type": "message",
-              "text": "He ducks into his pipe before I'm halfway there. I'd do the same."
+              "text": "He ducks into his pipe before I'm halfway there. I'd do the same.",
+              "voice": "audio/voice/ida_47e476ad.mp3"
             }
           ]
         },
@@ -25810,7 +25906,8 @@
             },
             {
               "type": "message",
-              "text": "He ducks into his pipe before I'm halfway there. I'd do the same."
+              "text": "He ducks into his pipe before I'm halfway there. I'd do the same.",
+              "voice": "audio/voice/ida_47e476ad.mp3"
             }
           ]
         }
@@ -25878,7 +25975,10 @@
       },
       "fallbacks": {
         "use_item": [
-          "He ducks into his pipe before I'm halfway there. I'd do the same."
+          {
+            "text": "He ducks into his pipe before I'm halfway there. I'd do the same.",
+            "voice": "audio/voice/ida_47e476ad.mp3"
+          }
         ]
       },
       "look_range": false,
@@ -25909,7 +26009,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A seahorse, holding on to the coral by its tail as if the cabin might still roll. Small, gold and very dignified."
+              "text": "A seahorse, holding on to the coral by its tail as if the cabin might still roll. Small, gold and very dignified.",
+              "voice": "audio/voice/ida_ed216093.mp3"
             }
           ]
         },
@@ -25927,7 +26028,8 @@
             },
             {
               "type": "message",
-              "text": "I reach out and it turns its back on me, slowly, like a duchess."
+              "text": "I reach out and it turns its back on me, slowly, like a duchess.",
+              "voice": "audio/voice/ida_05aefafd.mp3"
             }
           ]
         },
@@ -26450,7 +26552,8 @@
             },
             {
               "type": "message",
-              "text": "He backs off the pigeonholes with a rattle and waves his feelers down at the ledger on the desk, like a clerk who wants the accounts looked at."
+              "text": "He backs off the pigeonholes with a rattle and waves his feelers down at the ledger on the desk, like a clerk who wants the accounts looked at.",
+              "voice": "audio/voice/ida_9d3387a7.mp3"
             }
           ]
         },
@@ -26474,7 +26577,8 @@
             },
             {
               "type": "message",
-              "text": "'Any letters for Marchand?' He backs off and points both feelers at the ledger below him. Ask the accounts."
+              "text": "'Any letters for Marchand?' He backs off and points both feelers at the ledger below him. Ask the accounts.",
+              "voice": "audio/voice/ida_8050de2c.mp3"
             }
           ]
         },
@@ -26665,7 +26769,8 @@
           "then": [
             {
               "type": "message",
-              "text": "An old hawksbill, roosting on the funnel, nosing at my air hose as if it might be weed. Teo says a turtle will chase anything that flashes."
+              "text": "An old hawksbill, roosting on the funnel, nosing at my air hose as if it might be weed. Teo says a turtle will chase anything that flashes.",
+              "voice": "audio/voice/ida_f14b312e.mp3"
             }
           ]
         },
@@ -26675,7 +26780,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The old hawksbill, back on her funnel, very pleased with herself."
+              "text": "The old hawksbill, back on her funnel, very pleased with herself.",
+              "voice": "audio/voice/ida_e180b31c.mp3"
             }
           ]
         },
@@ -26693,7 +26799,8 @@
             },
             {
               "type": "message",
-              "text": "I push her off my hose with the flat of my glove. She drifts off with one lazy stroke, and settles back where she was."
+              "text": "I push her off my hose with the flat of my glove. She drifts off with one lazy stroke, and settles back where she was.",
+              "voice": "audio/voice/ida_768b7c19.mp3"
             }
           ]
         },
@@ -26711,7 +26818,8 @@
             },
             {
               "type": "message",
-              "text": "'That's my air you're chewing.' She drifts off a little way, offended, and comes back."
+              "text": "'That's my air you're chewing.' She drifts off a little way, offended, and comes back.",
+              "voice": "audio/voice/ida_83ae79fc.mp3"
             }
           ]
         },
@@ -26745,7 +26853,8 @@
             },
             {
               "type": "message",
-              "text": "I flash the spoon at her. She noses after it, loses interest, and noses into the sand under the funnel's lip instead. Up comes something that glints."
+              "text": "I flash the spoon at her. She noses after it, loses interest, and noses into the sand under the funnel's lip instead. Up comes something that glints.",
+              "voice": "audio/voice/ida_98934427.mp3"
             }
           ]
         },
@@ -26756,7 +26865,8 @@
           "then": [
             {
               "type": "message",
-              "text": "She's had her treasure hunt for today."
+              "text": "She's had her treasure hunt for today.",
+              "voice": "audio/voice/ida_c7cb186b.mp3"
             }
           ]
         },
@@ -26771,7 +26881,8 @@
             },
             {
               "type": "message",
-              "text": "Hit a turtle? She drifts off before I could, as if she knew."
+              "text": "Hit a turtle? She drifts off before I could, as if she knew.",
+              "voice": "audio/voice/ida_b4679f47.mp3"
             }
           ]
         },
@@ -26786,7 +26897,8 @@
             },
             {
               "type": "message",
-              "text": "She drifts out of reach of the blade, unhurried. Fair enough."
+              "text": "She drifts out of reach of the blade, unhurried. Fair enough.",
+              "voice": "audio/voice/ida_bb042eae.mp3"
             }
           ]
         }
@@ -26840,7 +26952,10 @@
       },
       "fallbacks": {
         "use_item": [
-          "She noses at it once and loses interest. It doesn't flash enough."
+          {
+            "text": "She noses at it once and loses interest. It doesn't flash enough.",
+            "voice": "audio/voice/ida_4a6f896e.mp3"
+          }
         ]
       },
       "look_range": false,
@@ -26871,7 +26986,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A brass uniform button, an anchor on its face, turned up out of the sand by the turtle."
+              "text": "A brass uniform button, an anchor on its face, turned up out of the sand by the turtle.",
+              "voice": "audio/voice/ida_f07021d4.mp3"
             }
           ]
         },
@@ -26899,7 +27015,8 @@
             },
             {
               "type": "message",
-              "text": "The Line's anchor on its face, and a thread of blue serge still in the shank: off an engineer's jacket. Anton went over the side in his. I'll take it to Odile."
+              "text": "The Line's anchor on its face, and a thread of blue serge still in the shank: off an engineer's jacket. Anton went over the side in his. I'll take it to Odile.",
+              "voice": "audio/voice/ida_5e8b9a9c.mp3"
             }
           ]
         }
@@ -29768,7 +29885,8 @@
               "type": "message",
               "text": "Ida. Hold the card up again and I'll count every one with you.",
               "speaker": "teo",
-              "style": "radio"
+              "style": "radio",
+              "voice": "audio/voice/teo_27c9f95b.mp3"
             }
           ],
           "else": [
@@ -29798,7 +29916,8 @@
             },
             {
               "type": "message",
-              "text": "Garbled. Sully keeps working. Again, on Teo's count."
+              "text": "Garbled. Sully keeps working. Again, on Teo's count.",
+              "voice": "audio/voice/ida_e60c5168.mp3"
             }
           ]
         }

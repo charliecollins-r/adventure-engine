@@ -528,7 +528,7 @@ def pack():
     if os.path.exists(os.path.join(SCN, 'pack.json')):
         run(['node', 'tools/pack-adventure.mjs', SCN])
     else:
-        run(['node', 'tools/pack-adventure.mjs', SCN, '--compact-audio', '--budget', '27.1'])   # measured 26.1 MB + 1 (Dec 20 2026: the voices, then the recorded score; it was 9 before either)
+        run(['node', 'tools/pack-adventure.mjs', SCN, '--compact-audio', '--budget', '30.2'])   # measured 29.2 MB + 1 (Dec 20 2026: the voices, the recorded score, then batch v5's 82 takes, about 3.1 MB; it was 9 before any)
 
 
 ORDER = ['art', 'audio', 'adventure', 'cover', 'check', 'prove', 'tourjson', 'play', 'tour', 'pack']
