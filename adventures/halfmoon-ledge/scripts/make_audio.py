@@ -164,6 +164,12 @@ sfx.save(sfx.death_sting([440.0, 392.0, 349.2, 293.7]), os.path.join(A, 'death.m
 # footsteps on the floorboards (character.footsteps): six so no two in a row sound the same
 for i in range(1, 7):
     sfx.save_short(sfx.footstep('wood', variant=i), os.path.join(A, 'steps', f'wood_step_{i}.mp3'), lufs=-24)
+# and on iron up top (round 11: the gallery and the lamp room walked on the wooden set): the gallery's open grating
+# rings and rattles, the lamp room's deck plate is duller (walk_area.footsteps in each of those views)
+for surface, name in (('grating', 'iron_grating'), ('plate', 'iron_plate')):
+    for i in range(1, 7):
+        sfx.save_short(sfx.footstep(surface, variant=i, weight=1.15), os.path.join(A, 'steps', f'{name}_step_{i}.mp3'),
+                       lufs=-24)
 
 # the room bed (a 48 s loop): rain on the window, the wind round the tower, the sea on the ledge, the stove. No thunder:
 # the lightning in the window (view.particles) comes at random, and a rumble in a loop can't follow it
@@ -262,4 +268,4 @@ finale = {
     ],
 }
 fsecs = chiptune.write(finale, os.path.join(A, 'music_finale.mp3'))
-print(f"wrote audio/: effects, chimes, footsteps, ambient_room, music_room ({secs:.1f} s), music_finale ({fsecs:.1f} s)")
+print(f"wrote audio/: effects, chimes, footsteps (wood, iron grating, iron plate), ambient_room, music_room ({secs:.1f} s), music_finale ({fsecs:.1f} s)")

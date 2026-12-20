@@ -113,6 +113,12 @@ def _walk(view, inset):
 # each floor traced 14-16 units inside its mask (preview-hotspots --check wants 10), wider sideways for his stance
 walk_down, walk_mid = _walk('room', (22, 16)), _walk('watch_room', (22, 14))
 walk_up, walk_out = _walk('lamp_room', (24, 12)), _walk('gallery', (22, 14))
+# iron underfoot up top (round 11): the gallery is an open iron grating, the lamp room an iron deck plate; each floor
+# plays its own steps (walk_area.footsteps), the keeper's room and the watch room the boards (character.footsteps)
+for _floor, _name in ((walk_out, 'iron_grating'), (walk_up, 'iron_plate')):
+    _steps = [f'audio/steps/{_name}_step_{i}.mp3' for i in range(1, 7)]
+    if all(have(f) for f in _steps):
+        _floor['footsteps'] = {'sounds': _steps, 'volume': 0.35}
 
 # ── Amos ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 # sprites/keeper_*.png from build_sprites.py: 64x118 game pixels a frame at scale 2 (one sheet pixel = one game pixel).
@@ -193,7 +199,10 @@ HATCH_FRONT = (470, 692)        # the lamp room: stepped off the hatch, clear of
 LAMP_SPOT = (634, 592)          # right of the lens's open door, facing the burner
 GALLERY_SPOT = (862, 640)       # by the gallery door
 SHELF_SPOT = (78, 676)          # under the log's shelf
-WATCH_FOOT = (560, 652)         # the watch room: on the boards beside the stairwell, clear of the crate
+WATCH_FOOT = (560, 652)         # the watch room: on the boards beside the stairwell, where he walks to for the stairs
+WATCH_ARRIVE = (480, 652)       # the watch room: where he comes out of the dip, on the clear boards between the desk
+                                # and the chimney crate (round 11: at WATCH_FOOT his body hid half the crate and the
+                                # moth batting at its chimneys)
 WATCH_MID = (420, 640)          # the watch room's middle, the window and the barometer in view
 STAIR_SIDE = (600, 651)         # the watch room: on the boards at the spiral's foot, by the stairwell
 HATCH_SIDE = (430, 692)         # the lamp room: at the hatch's right edge, about to go down
@@ -213,7 +222,7 @@ def UP_STAIRS():
     """The keeper's room → the watch room: up the two lowest treads, then the dip."""
     return [*SFX('stair_climb'),
             TRAVERSE(STAIR_STEPS, 0.9, 'walk', facing='up',
-                     then=ROOM_CHANGE('watch_room', WATCH_FOOT, 'down', FIRST_MID))]
+                     then=ROOM_CHANGE('watch_room', WATCH_ARRIVE, 'down', FIRST_MID))]
 def DOWN_TO_ROOM():
     """The watch room → the keeper's room: to the stairwell's lip, then the dip; he comes out at the spiral's foot."""
     return [TRAVERSE([STAIR_SIDE], from_here=True, facing='right',
@@ -223,9 +232,9 @@ def UP_TO_LAMP():
     return [TRAVERSE([STAIR_SIDE], from_here=True, facing='right',
                      then=[*SFX('stair_climb'), *ROOM_CHANGE('lamp_room', HATCH_FRONT, 'down', FIRST_UP)])]
 def DOWN_STAIRS():
-    """The lamp room → the watch room: to the hatch's edge, then the dip; he comes down at the spiral's foot."""
+    """The lamp room → the watch room: to the hatch's edge, then the dip; he comes out on the clear boards."""
     return [TRAVERSE([HATCH_SIDE], from_here=True, facing='left',
-                     then=[*SFX('stair_climb'), *ROOM_CHANGE('watch_room', STAIR_SIDE, 'left')])]
+                     then=[*SFX('stair_climb'), *ROOM_CHANGE('watch_room', WATCH_ARRIVE, 'left')])]
 def OUT_TO_GALLERY():
     return [*SFX('gallery_door'), VIEW('gallery', at=GALLERY_IN, walk_in=False), SET_CHAR(facing='right'), *FIRST_OUT]
 def IN_FROM_GALLERY():
@@ -852,10 +861,11 @@ for k, o in life.items():
     if k.startswith('up_ship_away_'):             # the ship going about: shown by RUN_OFF when the lamp lights
         o['initially_visible'] = False
         o['sprite']['loop'] = False
-# the gulls take a Look (round 10): the only life on the gallery a player can ask about
+# the gulls take a Look (round 10): the only life on the gallery a player can ask about; a 40-unit click pad at least
+# (round 11), so a flapping bird is easy to hit
 gulls = life['g_gulls']
-gulls['sprite'] = {**gulls['sprite'], 'pass_through': False}
-gulls.update(description='Two gulls over the ledge.', interactions=[
+gulls['sprite'] = {**gulls['sprite'], 'pass_through': False, 'hit_min': 40}
+gulls.update(description='Two gulls hanging on the gale.', interactions=[
     I('look', SAY("Even the gulls have given up flying. They're just hanging there, being blown.")),
     I('talk', SAY("Go home, the pair of you. Neither of you is any more use out here than I am.")),
 ], walk_to={'x': RAIL_SPOT[0], 'y': RAIL_SPOT[1], 'facing': 'right'}, look_range=False)
@@ -1246,7 +1256,7 @@ adventure = {
     }, {
         'id': 'watch_room', 'name': 'The Watch Room', 'background_key': 'watch_room', 'background_file': MIDWAY,
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'watch_room'],
-        'character': {'x': WATCH_FOOT[0], 'y': WATCH_FOOT[1], 'facing': 'down', 'sprite_set': 'idle'},
+        'character': {'x': WATCH_ARRIVE[0], 'y': WATCH_ARRIVE[1], 'facing': 'down', 'sprite_set': 'idle'},
         **({'ambient_audio': 'audio/ambient_watch.mp3'} if have('audio/ambient_watch.mp3') else {}),
         'walk_area': walk_mid,
         'ambient_lighting': {'flicker': False, 'lights': MID_LIGHTS},

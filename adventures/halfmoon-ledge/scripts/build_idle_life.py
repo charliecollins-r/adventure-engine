@@ -18,7 +18,8 @@ The watch room halfway up (backgrounds/source/watch_room_low.png):
 
 The gallery outside (backgrounds/source/gallery_low.png):
   g_schooner_light* the schooner stages out over the sea; ledge_spray, the surf breaking white on the ledge
-  g_gulls           two gulls hanging on the wind over the ledge, wings working, going nowhere (they answer a Look)
+  g_gulls           two gulls hanging on the wind in the open sky by the lantern, wings working, going nowhere
+                    (15- and 11-pixel spans with dark wingtips; they answer a Look)
 
 The lamp room (backgrounds/source/lamp_low.png):
   up_schooner_*     the same schooner stages in the left-hand pane, so she is coming on whichever room he is in
@@ -350,20 +351,43 @@ def moth():
 GALLERY = os.path.join(SCN, 'backgrounds', 'source', 'gallery_low.png')
 STAGES_GAL = {0: (230, 132), 1: (228, 133), 2: (227, 133), 3: (223, 126)}      # out over the open sea, past the rail
 SPRAY_BOX = (330, 136, 480, 172)      # the sea breaking white on Halfmoon Ledge
-GULLS_BOX = (388, 101, 420, 115)      # over the ledge, under the sky's hotspot and above the ledge's
-INK.update({'W': (214, 220, 228, 255), 'g': (140, 148, 162, 255), 'K': (36, 40, 52, 255)})
-GULL = [['W.......W', '.W.....W.', '..gWKWg..', '...WWW...'],          # wings up
-        ['.........', 'WW.....WW', '..gWKWg..', '...WWW...'],          # level
-        ['.........', '.........', 'WWgWKWgWW', 'g..WWW..g']]          # wings down
-GULL_FAR = [['W.....W', '.gWKWg.', '..WWW..'], ['.......', 'WgWKWgW', '..WWW..'], ['.......', 'WgWKWgW', 'g.WWW.g']]
+# Round 11: the first gulls were five-pixel flecks the size of the rain; these are drawn at a 15- and an 11-pixel span
+# with dark wingtips, in the open sky on the lantern's side of the rail where nothing else moves (the schooner's
+# stages ride lower, at y 126-133), and the box is 20 game pixels (40 units) tall, so the Look is easy to hit.
+GULLS_BOX = (268, 82, 312, 102)       # x0, y0, x1, y1: open sky between the door's frame and the far rail post
+INK.update({'W': (226, 232, 238, 255), 'g': (140, 148, 162, 255), 'K': (30, 34, 44, 255)})
+GULL = [['K.............K',                                               # wings up (body on row 4)
+         'KW...........WK',
+         '.WW.........WW.',
+         '..WWW.....WWW..',
+         '....WWgWgWW....',
+         '......WKW......',
+         '...............'],
+        ['...............',                                               # level
+         '...............',
+         '...............',
+         '...............',
+         'KWWWWWgWgWWWWWK',
+         '......WKW......',
+         '...............'],
+        ['...............',                                               # wings down
+         '...............',
+         '...............',
+         '...............',
+         '...WWWgWgWWW...',
+         '.WWW..WKW..WWW.',
+         'KK...........KK']]
+GULL_FAR = [['K.........K', '.W.......W.', '..WW...WW..', '....WgW....', '.....K.....', '...........'],
+            ['...........', '...........', '...........', 'KWWWWgWWWWK', '.....K.....', '...........'],
+            ['...........', '...........', '...........', '..WWWgWWW..', '.W...K...W.', 'K.........K']]
 def gulls():
     """Two gulls hanging on the gale in place: wings working (up, level, down, level), each lifted and dropped a pixel
-    by the gusts, the far one smaller and a beat behind."""
+    by the gusts, the far one smaller, higher and a beat behind."""
     x0, y0, x1, y1 = GULLS_BOX
     out = []
     for i in range(8):
         f = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
-        for rows, (gx, gy), lag in ((GULL, (2, 6), 0), (GULL_FAR, (22, 2), 1)):
+        for rows, (gx, gy), lag in ((GULL, (2, 8), 0), (GULL_FAR, (29, 2), 1)):
             b = draw(rows[(0, 1, 2, 1)[(i + lag) % 4]])
             dy = (0, 0, 1, 1, 1, 0, -1, -1)[(i + 3 * lag) % 8]
             f[gy + dy:gy + dy + b.shape[0], gx:gx + b.shape[1]] = np.where(b[..., 3:] > 0, b,

@@ -111,9 +111,12 @@ def snap(secs=0.5):
 def footstep(surface='concrete', variant=0, weight=1.0):
     """One footstep of a rubber sandal: a soft heel thud and a sole slap, about 0.2 s.
     surface: 'concrete' (dry and dull), 'tile' (wet: a sharper slap and a small splash), 'brick' (gritty, with a
-    short tunnel echo) or 'wood' (a shoe on old floorboards: a hollow knock and the board ringing a little). `variant` (any int) changes the timing, pitch and grain a little so a set of steps never
-    repeats; `weight` above 1 is a heavier man (a deeper, longer thud)."""
-    r = np.random.default_rng(1000 + 17 * variant + {'concrete': 0, 'tile': 1, 'brick': 2, 'wood': 4}.get(surface, 3))
+    short tunnel echo), 'wood' (a shoe on old floorboards: a hollow knock and the board ringing a little), 'grating'
+    (a boot on an open iron grating: a bright ring and a short rattle of the bars) or 'plate' (a boot on an iron deck
+    plate: a duller, lower ring). `variant` (any int) changes the timing, pitch and grain a little so a set of steps
+    never repeats; `weight` above 1 is a heavier man (a deeper, longer thud)."""
+    r = np.random.default_rng(1000 + 17 * variant + {'concrete': 0, 'tile': 1, 'brick': 2, 'wood': 4, 'grating': 5,
+                                                     'plate': 6}.get(surface, 3))
     secs = 0.3 if surface == 'brick' else 0.22
     n = int(secs * SR); out = np.zeros(n)
     f0 = (62 + 10 * r.random()) / weight
@@ -139,6 +142,16 @@ def footstep(surface='concrete', variant=0, weight=1.0):
         board = tone([190 * k, 410 * k, 730 * k], secs, [0.05, 0.03, 0.018], [1.0, 0.6, 0.3])
         b0 = slap_at
         out[b0:] += 0.6 * board[:n - b0] / max(1e-9, np.abs(board).max())
+    if surface in ('grating', 'plate'):                         # iron rings back under the boot
+        k = 0.92 + 0.16 * r.random()
+        if surface == 'grating':                                # open bars: bright modes, and the bars rattle once
+            ring = tone([520 * k, 1240 * k, 2310 * k, 3650 * k], secs, [0.09, 0.06, 0.04, 0.025], [1.0, 0.7, 0.5, 0.3])
+            rattle = band(r.standard_normal(n), 1500, 6000) * decay(secs, 0.008)
+            d = int((0.03 + 0.01 * r.random()) * SR)
+            out[slap_at + d:] += 0.35 * rattle[:n - slap_at - d] / max(1e-9, np.abs(rattle).max())
+        else:                                                   # a solid deck plate: low, damped
+            ring = tone([240 * k, 610 * k, 1130 * k], secs, [0.06, 0.04, 0.025], [1.0, 0.5, 0.25])
+        out[slap_at:] += 0.7 * ring[:n - slap_at] / max(1e-9, np.abs(ring).max())
     if surface == 'brick':                                      # grit crunching under the sole
         grit = (r.random(n) < 0.004) * r.standard_normal(n)
         grit = band(grit, 1500, 7000) * decay(secs, 0.06)

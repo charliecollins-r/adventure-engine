@@ -382,8 +382,8 @@
     "view": "gallery",
     "sprite": {
       "file": "sprites/idle/g_gulls.png",
-      "frame_width": 32,
-      "frame_height": 14,
+      "frame_width": 44,
+      "frame_height": 20,
       "columns": 8,
       "rows": 1,
       "frame_rate": 4,
@@ -391,8 +391,8 @@
       "pass_through": true
     },
     "position": [
-      808.0,
-      306.7
+      580.0,
+      272.0
     ]
   },
   "ledge_spray": {

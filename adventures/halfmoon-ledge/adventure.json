@@ -982,7 +982,7 @@
         "crate_moth"
       ],
       "character": {
-        "x": 560,
+        "x": 480,
         "y": 652,
         "facing": "down",
         "sprite_set": "idle"
@@ -1428,7 +1428,18 @@
           [56, 650],
           [56, 702],
           [903, 702]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/iron_plate_step_1.mp3",
+            "audio/steps/iron_plate_step_2.mp3",
+            "audio/steps/iron_plate_step_3.mp3",
+            "audio/steps/iron_plate_step_4.mp3",
+            "audio/steps/iron_plate_step_5.mp3",
+            "audio/steps/iron_plate_step_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "ambient_lighting": {
         "flicker": false,
@@ -1961,7 +1972,18 @@
           [665, 687],
           [665, 653],
           [603, 576]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/iron_grating_step_1.mp3",
+            "audio/steps/iron_grating_step_2.mp3",
+            "audio/steps/iron_grating_step_3.mp3",
+            "audio/steps/iron_grating_step_4.mp3",
+            "audio/steps/iron_grating_step_5.mp3",
+            "audio/steps/iron_grating_step_6.mp3"
+          ],
+          "volume": 0.35
+        }
       },
       "ambient_lighting": {
         "flicker": false,
@@ -5447,7 +5469,7 @@
                       "type": "set_view",
                       "view": "watch_room",
                       "at": {
-                        "x": 560,
+                        "x": 480,
                         "y": 652
                       },
                       "walk_in": false
@@ -7269,8 +7291,8 @@
                       "type": "set_view",
                       "view": "watch_room",
                       "at": {
-                        "x": 600,
-                        "y": 651
+                        "x": 480,
+                        "y": 652
                       },
                       "walk_in": false
                     },
@@ -9539,10 +9561,10 @@
     {
       "id": "g_gulls",
       "name": "Gulls",
-      "description": "Two gulls over the ledge.",
+      "description": "Two gulls hanging on the gale.",
       "position": {
-        "x": 808.0,
-        "y": 306.7
+        "x": 580.0,
+        "y": 272.0
       },
       "size": {
         "width": 10,
@@ -9554,8 +9576,8 @@
       },
       "sprite": {
         "file": "sprites/idle/g_gulls.png",
-        "frame_width": 32,
-        "frame_height": 14,
+        "frame_width": 44,
+        "frame_height": 20,
         "columns": 8,
         "rows": 1,
         "frame_rate": 4,
@@ -9567,7 +9589,8 @@
           "right",
           "top",
           "bottom"
-        ]
+        ],
+        "hit_min": 40
       },
       "initial_state": "default",
       "initially_visible": true,
