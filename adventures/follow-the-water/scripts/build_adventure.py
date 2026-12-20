@@ -1280,7 +1280,8 @@ STAIR_WARN = [TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=
     *TUMBLE(), CUE('shake', seconds=0.3),
     SAY("I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the "
         "way a cat comes down a tree. The whole stair is sitting on roots and rot."),
-    DELAY(0.9, [IF([NF('stair_fell')], [TRAVERSE([STAIR_FOOT], 1.0, 'walk', facing='up')])])])]
+    # back down facing us, so the rest of her line is said to the player, not to the stair (round 11)
+    DELAY(0.9, [IF([NF('stair_fell')], [TRAVERSE([STAIR_FOOT], 1.0, 'walk', facing='down')])])])]
 STAIR_DEATH = SEQ(BEAT(SF('stair_fell'), SAY("I'm four steps up when the block under me tips, and the next ten come down with me."),
                        TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=[
                            *TUMBLE(), CUE('shake', seconds=1.2),

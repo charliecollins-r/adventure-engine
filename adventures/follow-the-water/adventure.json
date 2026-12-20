@@ -17522,7 +17522,7 @@
                           ],
                           "seconds": 1.0,
                           "sprite_set": "walk",
-                          "facing": "up"
+                          "facing": "down"
                         }
                       ]
                     }
@@ -17724,7 +17724,7 @@
                           ],
                           "seconds": 1.0,
                           "sprite_set": "walk",
-                          "facing": "up"
+                          "facing": "down"
                         }
                       ]
                     }
