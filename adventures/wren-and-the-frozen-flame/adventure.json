@@ -3366,7 +3366,8 @@
                   "epilogue": [
                     {
                       "text": "And that is how Wren thawed a dragon before Thursday. Thank you for minding the barn.",
-                      "narrator": true
+                      "narrator": true,
+                      "voice": "audio/voice/win_narr.mp3"
                     }
                   ]
                 }
@@ -3442,7 +3443,8 @@
                   "epilogue": [
                     {
                       "text": "And that is how Wren thawed a dragon before Thursday. Thank you for minding the barn.",
-                      "narrator": true
+                      "narrator": true,
+                      "voice": "audio/voice/win_narr.mp3"
                     }
                   ]
                 }
@@ -5075,7 +5077,8 @@
                       "type": "game_over",
                       "result": "lose",
                       "title": "Well, That's One Way to Get a Flame",
-                      "reason": "One nibble of fire-pepper, and you breathe fire for the first time in your life. Your braid didn't survive, and neither did you."
+                      "reason": "One nibble of fire-pepper, and you breathe fire for the first time in your life. Your braid didn't survive, and neither did you.",
+                      "voice": "audio/voice/death_well_thats_one_way_to_get_a_flame.mp3"
                     }
                   ]
                 }

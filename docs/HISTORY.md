@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: the narrator closes Wren's and Tilly's win cards
+
+The owner: "We don't have our narration voice for the victory of Tilly. Make sure that we have them for all of them." Every menu game now has David's closing line on its win card: Tilly's and Wren's `win_narr` were captions only, and Wren's one death card had no voice. Three takes in David (ppLqTilh7rH7fbUVlXsf), Eleven v4, one each through the API, 167 credits; installed by `tools/advkit/voice.py` from each game's new `scripts/narrator_takes.json`. Wren's `scripts/build_intro.py` gains `death_voices()` (a lose card's voice is `audio/voice/death_<title>.mp3` once installed); Tilly's `NARR` already picks its take up. The Marguerite's closing line was already voiced (`narr_win.mp3`).
+
 ## Dec 20 2026: Dot's walk toward and away from us redrawn in code (As Big as It Looks)
 
 The owner asked for the postwoman's walking to be redrawn. Looked at first (`playthrough-out/dot-walk/`, before and after sheets at 4x and frames filmed in the lane): Gemini drew her toward and away rows as three-quarter views that turned left and right from frame to frame, the legs scissoring across the middle like a catwalk, no hip bob, the hands still, and one away frame turned nearly side-on with the bag gone, so walking up or down the lane she twisted and popped. The side row (the drawn near-leg half plus the far-leg half made by `walk_legs.swap_legs`) already alternated legs and arms and is kept.

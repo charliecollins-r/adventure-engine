@@ -1756,10 +1756,11 @@
           ],
           "text": "One nibble of fire-pepper, and you breathe fire for the first time in your life. Your braid didn't survive, and neither did you.",
           "prompt": "[dry, wry, warm] One nibble of fire-pepper, and you breathe fire for the first time in your life. Your braid didn't survive, and neither did you.",
-          "status": "new",
+          "status": "recorded",
           "clip": "death_well_thats_one_way_to_get_a_flame",
           "install_as": "audio/voice/death_well_thats_one_way_to_get_a_flame.mp3",
-          "chars": 128
+          "chars": 128,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 20 2026"
         },
         {
           "kind": "intro",
@@ -1833,10 +1834,11 @@
           ],
           "text": "And that is how Wren thawed a dragon before Thursday. Thank you for minding the barn.",
           "prompt": "[warm, wry storyteller, a closing bow] And that is how Wren thawed a dragon before Thursday. Thank you for minding the barn.",
-          "status": "new",
+          "status": "recorded",
           "clip": "win_narr",
           "install_as": "audio/voice/win_narr.mp3",
-          "chars": 85
+          "chars": 85,
+          "recorded_by": "David (ppLqTilh7rH7fbUVlXsf), Dec 20 2026"
         }
       ],
       "to_record": 7,
