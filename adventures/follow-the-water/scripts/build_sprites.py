@@ -237,6 +237,23 @@ from advkit import walk as walkkit
 stride_px = round(walkkit.footfall(walkkit.measure(walk[0]), plants=(0, 2), scale=1.0), 1)
 
 # poses: read at the step that makes her head the width it is on the model sheet's side frame
+def with_banana(cell):
+    """The reach_high pose with a banana in the raised fist: a small curved fruit drawn upward out of the hand (the
+    sheet's own hand, read at the game's step; 9 rows of headroom added above it)."""
+    out = np.pad(cell, ((9, 0), (0, 4), (0, 0)))
+    al = out[..., 3] > 0
+    top = int(np.nonzero(al.any(1))[0][0])
+    hx = int(round(np.nonzero(al[top])[0].mean()))
+    lit, mid, dark, stem = (238, 210, 72), (206, 168, 46), (150, 112, 30), (72, 54, 26)
+    # bottom-up: the fruit leans away from her, curving back at the tip (x offset, colour per row)
+    for i, (dx, cols) in enumerate([(-1, (dark, mid, mid)), (-1, (mid, lit, lit)), (0, (mid, lit, lit)),
+                                    (0, (mid, lit, lit)), (1, (mid, lit)), (1, (dark, mid)), (1, (stem,))]):
+        y = top - 1 - i
+        for j, c in enumerate(cols):
+            out[y, hx + dx + j] = (*c, 255)
+    return out
+
+
 ps_rgb, ps = figures('sprites/raw/nell_poses.png', row_height=330)
 assert len(ps) == 9, len(ps)
 POSE_NAMES = ['kneel', 'chop_up', 'chop_down', 'reach_high', 'rope', 'mirror', 'drink', 'sit', 'torch']
@@ -259,6 +276,10 @@ for name, piece in zip(POSE_NAMES, ps):
             save([cr], f'nell_{name}_r', frame_rate=0)
         if name in ('chop_up', 'chop_down', 'drink'):
             save([S.mirror(cr)], f'nell_{name}_l', frame_rate=0)
+    if name == 'reach_high':                  # the capuchin trade (round 10): a banana held up to him, then empty-handed
+        for c, nm in ((cell, 'reach_high'), (with_banana(cell), 'offer')):
+            (cc,), _, _ = S.cells([c], anchor='feet', pad=1)
+            save([S.mirror(cc)], f'nell_{nm}_l', frame_rate=0)
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
 
@@ -469,6 +490,7 @@ for p in cp:
 cc, CW, CH = S.cells(cap, anchor='feet', pad=1)
 save([cc[0], cc[0], cc[0], cc[0], cc[0], cc[5]], 'capuchin', frame_rate=2)       # with the mirror, now and then a look
 save([cc[3], cc[3], cc[4], cc[3]], 'capuchin_eat', frame_rate=2)
+save([cc[1], cc[2]], 'capuchin_beg', frame_rate=6)   # the snatch (round 10): empty hands reaching for the banana
 
 # ── the launch ──────────────────────────────────────────────────────────────────────────────────────────────────
 ln_rgb, ln = figures('sprites/raw/launch.png', 6000, gradient=True, group=6)
@@ -609,8 +631,9 @@ save([trodden_path()], 'crash_path')
 # the lane blocked (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down coming in, lying
 # across the head of the lane in a tangle of wait-a-bit vine, until she cuts it open. Broken limbs with pale splintered
 # ends, leaf clusters in the room's greens with a few gone yellow, a vine looping through.
-def lane_brush(w=80, h=36, seed=11):
+def lane_brush(w=80, h=28, seed=11):
     rng = np.random.default_rng(seed)
+    k = h / 36                                       # drawn at 36 tall first; round 10 lowered it to 28 (off the subtitles)
     # kept as dark as the room's shaded floor (the validator's lighting check), the lit leaves no brighter than its ferns
     bark, bark_d, wood, wood_d = (62, 44, 28), (38, 28, 20), (168, 148, 104), (124, 104, 72)
     leaf = [(16, 28, 14), (24, 40, 16), (34, 56, 22), (48, 74, 28), (66, 92, 36)]
@@ -621,8 +644,9 @@ def lane_brush(w=80, h=36, seed=11):
         if 0 <= x < w and 0 <= y < h:
             a[y, x] = (*c, 255)
     # the mass of leaves: lumps of foliage heaped across the lane, lit from the upper left, dark underneath
-    blobs = [(14, 24, 12, 9), (30, 18, 14, 12), (48, 20, 15, 12), (64, 24, 13, 9), (40, 28, 20, 7), (24, 10, 8, 6),
-             (56, 9, 9, 6)]
+    blobs = [(cx, cy * k, rx, ry * k) for cx, cy, rx, ry in
+             [(14, 24, 12, 9), (30, 18, 14, 12), (48, 20, 15, 12), (64, 24, 13, 9), (40, 28, 20, 7), (24, 10, 8, 6),
+              (56, 9, 9, 6)]]
     for y in range(h):
         for x in range(w):
             best = None
@@ -642,7 +666,8 @@ def lane_brush(w=80, h=36, seed=11):
                 c = dead[rng.integers(2)]
             put(x, y, c)
     # broken limbs through it, their pale splintered ends sticking out either side
-    for x0, y0, x1, y1 in ((0, 26, 34, 14), (79, 22, 50, 12), (6, 8, 22, 15), (74, 32, 60, 26)):
+    for x0, y0, x1, y1 in [(x0, round(y0 * k), x1, round(y1 * k)) for x0, y0, x1, y1 in
+                           ((0, 26, 34, 14), (79, 22, 50, 12), (6, 8, 22, 15), (74, 32, 60, 26))]:
         n = max(abs(x1 - x0), abs(y1 - y0))
         for i in range(n + 1):
             t = i / n
@@ -653,7 +678,7 @@ def lane_brush(w=80, h=36, seed=11):
         put(x0 + sx, y0, wood); put(x0 + 2 * sx, y0 - 1, wood)
     # the vine looping over the top, with its hooked thorns
     for x in range(4, w - 4):
-        y = int(round(8 + np.sin(x * 0.18) * 4 + (x / w) * 4))
+        y = int(round((8 + np.sin(x * 0.18) * 4 + (x / w) * 4) * k))
         put(x, y, (24, 36, 18))
         if x % 6 == 0:
             put(x, y - 1, (150, 138, 90))

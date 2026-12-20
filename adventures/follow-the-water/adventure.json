@@ -217,9 +217,9 @@
             "move": {
               "to": [760, 531],
               "seconds": 3.0,
-              "delay": 1.4
+              "delay": 5.0
             },
-            "until": 3.6,
+            "until": 7.2,
             "fade": 0.001
           },
           {
@@ -239,14 +239,14 @@
               "seconds": 5.5,
               "delay": -0.9
             },
-            "delay": 3.6,
+            "delay": 7.2,
             "fade": 0.001
           }
         ],
         "sounds": [
           {
             "file": "audio/intro_takeoff.mp3",
-            "delay": 0,
+            "delay": 3.6,
             "volume": 0.6
           }
         ],
@@ -288,7 +288,7 @@
             "size": 6,
             "alpha": 0.45,
             "speed": 14,
-            "delay": 2.5999999999999996,
+            "delay": 6.2,
             "grow": 1.5
           }
         ],
@@ -297,17 +297,17 @@
             "text": "Flores, in the Petén. March, 1953.",
             "voice": "audio/voice/intro_narr_01.mp3",
             "volume": 0.75,
-            "pause": 1.0
+            "pause": 0.6
           },
           {
             "text": "Twice a week, Nell Ferris flew the mail over the Maya Mountains.",
             "voice": "audio/voice/intro_narr_02.mp3",
             "volume": 0.75,
-            "pause": 1.1
+            "pause": 0.5
           }
         ],
-        "hold": 7.6,
-        "tail": 0.8,
+        "hold": 0,
+        "tail": 0.3,
         "transition": "dissolve",
         "transition_seconds": 1.4
       },
@@ -324,7 +324,7 @@
             "x": 24,
             "y": 8
           },
-          "seconds": 18
+          "seconds": 10
         },
         "sprites": [
           {
@@ -337,10 +337,10 @@
               0
             ],
             "scale": 0.95,
-            "at": [-110, 250],
+            "at": [-20, 250],
             "move": {
-              "to": [1100, 200],
-              "seconds": 22
+              "to": [1060, 205],
+              "seconds": 12
             },
             "bob": {
               "amount": 2,
@@ -378,20 +378,14 @@
         ],
         "lines": [
           {
-            "text": "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. Water. Fire. Get found.",
+            "text": "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules.",
             "voice": "audio/voice/intro_narr_06.mp3",
             "volume": 0.75,
-            "pause": 1.0
-          },
-          {
-            "text": "Two hundred miles of trees. One engine.",
-            "voice": "audio/voice/intro_narr_03.mp3",
-            "volume": 0.75,
-            "pause": 1.4
+            "pause": 0.4
           }
         ],
-        "hold": 12,
-        "tail": 1.0,
+        "hold": 7.5,
+        "tail": 0.4,
         "transition": "dissolve",
         "transition_seconds": 1.4
       },
@@ -545,29 +539,36 @@
             "type": "particles",
             "motion": "rise",
             "area": [
-              415,
+              429,
               245,
-              60,
+              32,
               200
             ],
-            "count": 40,
+            "count": 130,
             "color": [
               156,
               152,
               144
             ],
-            "size": 12,
-            "alpha": 0.85,
+            "size": 10,
+            "alpha": 0.6,
             "speed": 28,
+            "grow": 1.8,
             "delay": 5.8
           }
         ],
         "lines": [
           {
+            "text": "Two hundred miles of trees. One engine.",
+            "voice": "audio/voice/intro_narr_03.mp3",
+            "volume": 0.75,
+            "pause": 0.3
+          },
+          {
             "text": "It picked a poor place to quit.",
             "voice": "audio/voice/intro_narr_04.mp3",
             "volume": 0.75,
-            "pause": 2.4
+            "pause": 0.3
           }
         ],
         "hold": 6.6,
@@ -615,6 +616,20 @@
               "pulse_speed": 0.2,
               "pulse_amount": 0.1,
               "alpha": 0.12
+            },
+            {
+              "x": 0.625,
+              "y": 0.99,
+              "radius": 0.11,
+              "color": [
+                255,
+                236,
+                170
+              ],
+              "pulse_speed": 0.15,
+              "pulse_amount": 0.05,
+              "alpha": 0.16,
+              "phase": 1.3
             }
           ]
         },
@@ -682,11 +697,11 @@
           {
             "file": "sprites/lane_brush.png",
             "frame_width": 80,
-            "frame_height": 36,
+            "frame_height": 28,
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [600, 712]
+            "at": [600, 614]
           }
         ],
         "lines": [
@@ -694,11 +709,11 @@
             "text": "The rest is up to you.",
             "voice": "audio/voice/intro_narr_05b.mp3",
             "volume": 0.75,
-            "pause": 2.2
+            "pause": 0.9
           }
         ],
-        "hold": 5.0,
-        "tail": 1.2,
+        "hold": 3.0,
+        "tail": 0.5,
         "transition": "cut"
       }
     ],
@@ -1123,6 +1138,20 @@
             "pulse_speed": 0.2,
             "pulse_amount": 0.1,
             "alpha": 0.12
+          },
+          {
+            "x": 0.625,
+            "y": 0.99,
+            "radius": 0.11,
+            "color": [
+              255,
+              236,
+              170
+            ],
+            "pulse_speed": 0.15,
+            "pulse_amount": 0.05,
+            "alpha": 0.16,
+            "phase": 1.3
           }
         ]
       },
@@ -1179,9 +1208,7 @@
           ],
           "walk_area": {
             "floor": [
-              [760, 570],
-              [749, 556],
-              [689, 539],
+              [669, 535],
               [591, 520],
               [580, 514],
               [558, 494],
@@ -1200,8 +1227,10 @@
               [427, 568],
               [439, 570],
               [452, 580],
-              [455, 615],
-              [710, 600]
+              [454, 615],
+              [489, 613],
+              [491, 551],
+              [506, 537]
             ]
           }
         }
@@ -1508,6 +1537,9 @@
         "capuchin",
         "capuchin_eat",
         "mirror_drop",
+        "capuchin_beg",
+        "capuchin_offer",
+        "capuchin_reach",
         "mirror_ground",
         "fig_to_crash",
         "fig_to_ruin",
@@ -2355,19 +2387,19 @@
         {
           "kind": "drift",
           "region": [
-            [478, 40],
-            [598, 40],
-            [568, 510],
-            [502, 510]
+            [492, 40],
+            [584, 40],
+            [552, 505],
+            [518, 505]
           ],
-          "count": 260,
+          "count": 420,
           "angle": -88,
-          "spread": 6,
+          "spread": 4,
           "speed": 30,
-          "sway": 12,
+          "sway": 10,
           "period": [6, 10],
-          "size": [4, 10],
-          "opacity": 0.5,
+          "size": [8, 18],
+          "opacity": 0.6,
           "color": [
             238,
             238,
@@ -5269,6 +5301,7 @@
             {
               "type": "message",
               "text": "The lane my wing tore through the trees, coming in. Daylight at the end of it.",
+              "position": "top",
               "voice": "audio/voice/nell_925996c0.mp3"
             }
           ]
@@ -5286,6 +5319,7 @@
             {
               "type": "message",
               "text": "The tops the Cub brought down are lying across the lane. I'd have to cut my way through.",
+              "position": "top",
               "voice": "audio/voice/the_tops_the_cub.mp3"
             }
           ]
@@ -5303,6 +5337,7 @@
             {
               "type": "message",
               "text": "The tops the Cub brought down are lying across the lane. I'd have to cut my way through.",
+              "position": "top",
               "voice": "audio/voice/the_tops_the_cub.mp3"
             }
           ]
@@ -5378,11 +5413,11 @@
       "description": "Broken treetops and vine lying across the lane.",
       "position": {
         "x": 600,
-        "y": 712
+        "y": 614
       },
       "size": {
         "width": 160,
-        "height": 72
+        "height": 56
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -5398,6 +5433,7 @@
             {
               "type": "message",
               "text": "The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. The lane goes on past it into daylight. A few strokes of a machete would open it.",
+              "position": "top",
               "voice": "audio/voice/the_tops_the_cub_2.mp3"
             }
           ]
@@ -5409,6 +5445,7 @@
             {
               "type": "message",
               "text": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.",
+              "position": "top",
               "voice": "audio/voice/wait_a_bit_vine.mp3"
             }
           ]
@@ -5420,6 +5457,7 @@
             {
               "type": "message",
               "text": "Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.",
+              "position": "top",
               "voice": "audio/voice/wait_a_bit_vine.mp3"
             }
           ]
@@ -5462,6 +5500,7 @@
             {
               "type": "message",
               "text": "Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and there's the lane, going on down into daylight.",
+              "position": "top",
               "voice": "audio/voice/low_strokes_away_from.mp3"
             }
           ]
@@ -5474,20 +5513,21 @@
             {
               "type": "message",
               "text": "Green leaves and wet vine. It would smoke at me and sulk.",
+              "position": "top",
               "voice": "audio/voice/green_leaves_and_wet.mp3"
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 520,
-        "y": 610,
+        "x": 486,
+        "y": 600,
         "facing": "right"
       },
       "sprite": {
         "file": "sprites/lane_brush.png",
         "frame_width": 80,
-        "frame_height": 36,
+        "frame_height": 28,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7415,45 +7455,91 @@
           ],
           "then": [
             {
-              "type": "remove_item",
-              "item": "bananas"
-            },
-            {
-              "type": "set_state",
-              "object": "capuchin",
-              "state": "eating"
-            },
-            {
-              "type": "hide_object",
-              "object": "capuchin"
-            },
-            {
-              "type": "show_object",
-              "object": "capuchin_eat"
-            },
-            {
-              "type": "show_object",
-              "object": "mirror_drop"
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/monkey.mp3"
-            },
-            {
-              "type": "move_object",
-              "object": "mirror_drop",
-              "path": [
-                [330, 590]
-              ],
-              "seconds": 0.8,
-              "then": [
+              "type": "play_pose",
+              "steps": [
                 {
-                  "type": "hide_object",
-                  "object": "mirror_drop"
+                  "object": "capuchin_offer",
+                  "seconds": 0.9
                 },
                 {
-                  "type": "show_object",
-                  "object": "mirror_ground"
+                  "object": "capuchin_offer",
+                  "seconds": 0.6,
+                  "sound": "audio/monkey.mp3",
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "mirror_drop"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "capuchin"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "capuchin_beg"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "mirror_drop",
+                      "path": [
+                        [330, 590]
+                      ],
+                      "seconds": 0.8,
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "mirror_drop"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "mirror_ground"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "capuchin_beg",
+                      "path": [
+                        [362, 352]
+                      ],
+                      "seconds": 0.35,
+                      "facing": "left"
+                    }
+                  ]
+                },
+                {
+                  "object": "capuchin_reach",
+                  "seconds": 1.0,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "bananas"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "capuchin",
+                      "state": "eating"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "capuchin_beg",
+                      "path": [
+                        [345, 270]
+                      ],
+                      "seconds": 0.45,
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "hide_object",
+                          "object": "capuchin_beg"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "capuchin_eat"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -7591,6 +7677,93 @@
         "file": "sprites/prop_mirror.png",
         "frame_width": 9,
         "frame_height": 8,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "capuchin_beg",
+      "name": "Capuchin",
+      "description": "Capuchin.",
+      "position": {
+        "x": 345,
+        "y": 270
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/capuchin_beg.png",
+        "frame_width": 40,
+        "frame_height": 25,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "capuchin_offer",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 420,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_offer_l.png",
+        "frame_width": 45,
+        "frame_height": 99,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "capuchin_reach",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 420,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_reach_high_l.png",
+        "frame_width": 45,
+        "frame_height": 92,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -13933,24 +14106,53 @@
                   ]
                 },
                 {
-                  "wait": 0.6,
+                  "wait": 0.4,
                   "after_voice": true,
                   "effects": [
                     {
-                      "type": "traverse",
+                      "type": "move_object",
+                      "object": "launch_wave",
                       "path": [
-                        [400, 480],
-                        [505, 462]
+                        [400, 452],
+                        [300, 462]
                       ],
-                      "seconds": 2.2,
-                      "sprite_set": "walk",
-                      "from_here": true,
-                      "hide_at_end": true
+                      "seconds": 3.5
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/engine.mp3"
                     }
                   ]
                 },
                 {
-                  "wait": 2.6,
+                  "wait": 1.4,
+                  "effects": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [244, 528]
+                      ],
+                      "seconds": 1.8,
+                      "sprite_set": "walk",
+                      "from_here": true,
+                      "facing": "up"
+                    }
+                  ]
+                },
+                {
+                  "wait": 3.0,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 1.4,
+                      "hold": 1.6,
+                      "fade_back": 0.8
+                    }
+                  ]
+                },
+                {
+                  "wait": 1.5,
                   "effects": [
                     {
                       "type": "game_over",
@@ -15326,8 +15528,8 @@
         }
       ],
       "walk_to": {
-        "x": 275,
-        "y": 625,
+        "x": 322,
+        "y": 640,
         "facing": "left"
       },
       "sprite": {
@@ -16061,6 +16263,22 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_tito",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back to Don Tito's camp."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [],
@@ -19043,8 +19261,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 520,
-        "y": 610
+        "x": 486,
+        "y": 600
       },
       "size": {
         "width": 10,
@@ -19072,8 +19290,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 520,
-        "y": 610
+        "x": 486,
+        "y": 600
       },
       "size": {
         "width": 10,

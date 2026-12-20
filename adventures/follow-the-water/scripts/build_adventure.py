@@ -248,13 +248,18 @@ EXIT_LOOKS = {
     'ruin_to_aguada': "The path goes on east, downhill, toward a smell of still water.",
     'aguada_to_ruin': "Back to the temple mound.",
 }
+# an exit's Look once she knows his name (round 10: the grove's way back still said "the old man" after he'd told her)
+EXIT_LOOKS_MET = {
+    'chicle_to_trail': "Back to Don Tito's camp.",
+}
 
 
 def exit_obj(id, name, desc, box, walk_to, then, when_blocked=None, first=None):
     """A way out: Move (and Hand) walks there; `when_blocked` = [(conditions, line)] said instead while they hold;
     `first` = (flag, effects): the first time through, the flag is set and the effects (lines) follow the room change,
     a first line said on the way that the soft-lock search folds."""
-    acts = [I('look', SAY(EXIT_LOOKS[id]))]
+    acts = ([I('look', SAY(EXIT_LOOKS_MET[id]), [F('met_tito')])] if id in EXIT_LOOKS_MET else []) + \
+        [I('look', SAY(EXIT_LOOKS[id]))]
     for cond, line in (when_blocked or []):
         acts += [I('move', SAY(line), cond), I('hand', SAY(line), cond)]
     if first:
@@ -262,6 +267,22 @@ def exit_obj(id, name, desc, box, walk_to, then, when_blocked=None, first=None):
         then = [*then, IF([NF(flag)], [SF(flag), *effects])]
     acts += [I('move', then), I('hand', then)]
     return obj(id, name, desc, *box, acts, walk_to=walk_to, color=NAV_COLOR)
+
+
+def top_lines(o):
+    """Every line this thing says at the top of the picture (message.position): the fallen tops lie at the foot of the
+    crash room, where a bottom subtitle box would cover the thing being talked about (round 10, Polish Lead)."""
+    def walk(n):
+        if isinstance(n, dict):
+            if n.get('type') == 'message':
+                n['position'] = 'top'
+            for v in n.values():
+                walk(v)
+        elif isinstance(n, list):
+            for v in n:
+                walk(v)
+    walk(o.get('interactions'))
+    return o
 
 
 CRITTER_NAMES = {'morpho': 'Blue morpho', 'sulphur': 'Yellow butterfly', 'frog': 'Tree frog'}
@@ -396,16 +417,16 @@ crash_objs = [
              (770, 560, 'right'), [VIEW('fig', at=(150, 590))]),
     exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
              (465, 465, 'up'), [VIEW('trail', at=(300, 590))]),
-    exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
+    top_lines(exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
              (520, 688, 160, 32), (600, 676, 'down'), [VIEW('swath', at=(490, 548))],
              when_blocked=[([NF('lane_cut')], "The tops the Cub brought down are lying across the lane. I'd have to "
-                                              "cut my way through.")]),
+                                              "cut my way through.")])),
     # the lane south made plain (owner, Dec 19 2026): torn earth through the ferns at the bottom edge, drawn in code
     prop('crash_path', 'Lane', 600, 720, S('crash_path', pass_through=True), layer='floor'),
     # and blocked until she cuts it (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down,
     # lying across the head of the lane in wait-a-bit vine (build_sprites.py); two strokes of the machete (POSED) open
     # it, and the floor runs on down the lane (the crash room's walk_area_variants) to the swath and the mail sack
-    obj('lane_brush', 'Fallen tops', 'Broken treetops and vine lying across the lane.', 600, 712, 160, 72, [
+    top_lines(obj('lane_brush', 'Fallen tops', 'Broken treetops and vine lying across the lane.', 600, 614, 160, 56, [
         I('look', SAY("The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. "
                       "The lane goes on past it into daylight. A few strokes of a machete would open it.")),
         I('hand', SAY("Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.")),
@@ -414,8 +435,8 @@ crash_objs = [
                       SAY("Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and "
                           "there's the lane, going on down into daylight.")]),
         U('lighter', SAY("Green leaves and wet vine. It would smoke at me and sulk.")),
-    ], walk_to=(520, 610, 'right'), sprite=S('lane_brush', pass_through=False), look_range=False,
-        visible_when=[NF('lane_cut')]),
+    ], walk_to=(486, 600, 'right'), sprite=S('lane_brush', pass_through=False), look_range=False,
+        visible_when=[NF('lane_cut')])),
 ]
 
 # ── the creek: water (to boil), the bamboo pot, bananas; left to the falls ──────────────────────────────────────────
@@ -491,9 +512,20 @@ falls_objs = [
 ]
 
 # ── the fig: tinder, rope, water on the go, the capuchin with my mirror ─────────────────────────────────────────────
-TRADE = [REM('bananas'), SS('capuchin', 'eating'), HIDE('capuchin'), SHOW('capuchin_eat'), SHOW('mirror_drop'),
-         *SFX('monkey'),
-         MOVE_OBJ('mirror_drop', [(330, 590)], 0.8, then=[HIDE('mirror_drop'), SHOW('mirror_ground')]),
+# round 10 (Film Director, Polish Lead: the snatch was told while he sat high and she stood mid-room): she holds the
+# banana up under the branch (the poses sheet's reach_high, a banana drawn in her fist), he lets the mirror fall, drops
+# down to her hand and snatches it, and is back on his branch eating while she stands empty-handed
+TRADE = [play_pose(steps=[
+            pose_step('capuchin_offer', 0.9),
+            pose_step('capuchin_offer', 0.6, sound='audio/monkey.mp3' if have('audio/monkey.mp3') else None, effects=[
+                SHOW('mirror_drop'), HIDE('capuchin'), SHOW('capuchin_beg'),
+                MOVE_OBJ('mirror_drop', [(330, 590)], 0.8, then=[HIDE('mirror_drop'), SHOW('mirror_ground')]),
+                # empty hands now (the sheet's begging frames, mirrored to reach right), down to her fist (about y 335)
+                MOVE_OBJ('capuchin_beg', [(362, 352)], 0.35, facing='left')]),
+            pose_step('capuchin_reach', 1.0, effects=[
+                REM('bananas'), SS('capuchin', 'eating'),
+                MOVE_OBJ('capuchin_beg', [(345, 270)], 0.45, facing='left',
+                         then=[HIDE('capuchin_beg'), SHOW('capuchin_eat')])])]),
          SAY("I hold up a banana. He drops the mirror like it bit him and snatches the banana out of my hand. Fair "
              "trade, as far as he's concerned.")]
 fig_objs = [
@@ -562,6 +594,9 @@ fig_objs = [
         sprite=S('capuchin', pass_through=False)),
     prop('capuchin_eat', 'Capuchin', 345, 270, S('capuchin_eat', pass_through=True), visible=False),
     prop('mirror_drop', 'Mirror', 340, 262, S('prop_mirror', pass_through=True), visible=False),
+    prop('capuchin_beg', 'Capuchin', 345, 270, S('capuchin_beg', pass_through=True), visible=False),
+    prop('capuchin_offer', 'Nell', 420, 560, S('nell_offer_l', pass_through=True), visible=False),
+    prop('capuchin_reach', 'Nell', 420, 560, S('nell_reach_high_l', pass_through=True), visible=False),
     obj('mirror_ground', 'Signal mirror', 'My signal mirror, in the leaves.', 330, 592, 70, 40, [
         I('look', SAY("My signal mirror, face up in the leaves.")),
         I('hand', [ADD('mirror'), SF('mirror_taken'), HIDE('mirror_ground'), SCORE('mirror', 3),
@@ -891,9 +926,13 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
              BEAT(CUE('flash', seconds=0.6, color=[255, 250, 220]), *SFX('horn'), HIDE('launch_look'),
                   SHOW('launch_wave'), after_voice=True),
              BEAT(SAY(BOATMAN_LINE, 'boatman', speaker='boatman'), wait=1.0),
-             BEAT(TRAVERSE([(400, 480), (505, 462)], 2.2, 'walk', from_here=True, hide_at_end=True), after_voice=True,
-                  wait=0.6),
-             BEAT(WIN_CARD, wait=2.6), in_view=False)]
+             # round 10 (Polish Lead, Film Director): the launch noses in to the bar and she walks down to meet it on
+             # the gravel, never across the water; a held beat, then the card comes up out of a dip to black
+             # (it runs in along the bank, left of the fire, to the bar where she stands, and she walks up to its side)
+             BEAT(MOVE_OBJ('launch_wave', [(400, 452), (300, 462)], 3.5), *SFX('engine'), after_voice=True, wait=0.4),
+             BEAT(TRAVERSE([(244, 528)], 1.8, 'walk', from_here=True, facing='up'), wait=1.4),
+             BEAT(CUE('fade_to_black', seconds=1.4, hold=1.6, fade_back=0.8), wait=3.0),
+             BEAT(WIN_CARD, wait=1.5), in_view=False)]
 # the fer-de-lance asleep at the foot of the heap (owner, Dec 17 2026: danger): seen in the Look, warned on the first
 # reach, a bite on the second. Rapping the heap with the machete from the near end sends it off to the river.
 SNAKE_HERE = NF('snake_gone')
@@ -1112,7 +1151,7 @@ swath_objs = [
                    SAY("One of my sacks, damp and whole, the padlock still on. I was paid to fly these to the coast. "
                        "Now I'm walking them there.")]),
         I('talk', SAY("Don't worry. You're still going.")),
-    ], walk_to=(275, 625, 'left'), sprite=S('mail_sack', pass_through=False), look_range=False,
+    ], walk_to=(322, 640, 'left'), sprite=S('mail_sack', pass_through=False), look_range=False,
         visible_when=[NHAS('mail_sack')]),
 ]
 
@@ -1630,8 +1669,8 @@ INTRO_LINES = [   # (clip, text): the batch file and the intro read the same wor
     # owner, Dec 19 2026: "She walked away from it. Mostly." cut (the wry laugh didn't sit there); the last line alone
     ('intro_narr_05b', "The rest is up to you."),
     # who Pruitt is (owner, Dec 19 2026: "I don't know who Pruitt is"): her first line, "Pruitt's rules, then", pays it off
-    ('intro_narr_06', "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. "
-                      "Water. Fire. Get found."),
+    ('intro_narr_06', "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules."),
+    # round 10: the take is cut after "three rules." (its "Water. Fire. Get found." went before her own first line)
 ]
 NL = [NARR(c, t) for c, t in INTRO_LINES]
 
@@ -1675,12 +1714,13 @@ def _plane_scene():
              'until': crash_at + 0.5},
             {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 15, b_to[1] - 210, 260, 230], 'count': 16, 'color': [28, 30, 26],
              'size': 6, 'speed': 90, 'alpha': 0.9, 'delay': crash_at + 0.2},           # birds flushed out of the trees
-            # the smoke: finer puffs than the crash room's (it is far off), so the column reads as smoke, not blocks
-            {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 30, b_to[1] - 200, 60, 200], 'count': 40,
-             'color': [156, 152, 144], 'size': 12, 'alpha': 0.85, 'speed': 28, 'delay': crash_at + 0.3},
+            # the smoke: one dense, narrow column of overlapping puffs that widens as it climbs (round 10: 40 puffs
+            # over 60 units read as scattered squares)
+            {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 16, b_to[1] - 200, 32, 200], 'count': 130,
+             'color': [156, 152, 144], 'size': 10, 'alpha': 0.6, 'speed': 28, 'grow': 1.8, 'delay': crash_at + 0.3},
         ],
-        # one line, landing on the cough (2.7 s) and the dive; "Two hundred miles" is said over the mountains before it
-        'lines': [{**NL[3], 'pause': 2.4}],
+        # round 10: "One engine." lands on the cough (2.7 s), "It picked a poor place to quit" on the dive and the crash
+        'lines': [{**NL[2], 'pause': 0.3}, {**NL[3], 'pause': 0.3}],
         'hold': 6.6, 'tail': 0.15,
         # the smoke column out of the trees becomes the smoke off the cowling, on the same spot of the frame
         'transition': 'dissolve', 'transition_seconds': 1.3,
@@ -1690,7 +1730,8 @@ def _strip_scene():
     """Flores at dawn: the Cub runs up by the mail cart, rolls east along the strip and climbs out of the picture."""
     pw = S('plane')
     plane = {k: pw[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
-    start, a_to, a_secs, cut, roll_at = (470, 535), (760, 531), 3.0, 2.2, 1.4    # the roll, cut where she lifts off
+    # round 10: the roll starts 5 s in (was 1.4), so the Cub is still on the strip as line 2 says who flies it
+    start, a_to, a_secs, cut, roll_at = (470, 535), (760, 531), 3.0, 2.2, 5.0    # the roll, cut where she lifts off
     ka = _ease(cut / a_secs)
     hand = (start[0] + (a_to[0] - start[0]) * ka, start[1] + (a_to[1] - start[1]) * ka)
     b_to, b_secs, b_lead = (1300, 170), 5.5, 0.9                              # the climb over the lake, off the right edge
@@ -1709,15 +1750,16 @@ def _strip_scene():
              'at': list(b_from), 'move': {'to': list(b_to), 'seconds': b_secs, 'delay': -b_lead},
              'delay': roll_at + cut, 'fade': 0.001},
         ],
-        'sounds': [{'file': 'audio/intro_takeoff.mp3', 'delay': 0, 'volume': 0.6}],
+        'sounds': [{'file': 'audio/intro_takeoff.mp3', 'delay': roll_at - 1.4, 'volume': 0.6}],   # its run-up at 1.4 s
         # dawn mist lifting off the lake, and the dust the roll kicks up off the red earth
         'effects': [{'type': 'particles', 'motion': 'drift', 'area': [0, 300, 960, 120], 'count': 18, 'color': [236, 226, 214],
                      'size': 10, 'alpha': 0.22, 'speed': 6},
                     {'type': 'particles', 'motion': 'rise', 'area': [520, 500, 420, 50], 'count': 14, 'color': [176, 104, 72],
                      'size': 6, 'alpha': 0.45, 'speed': 14, 'delay': roll_at + 1.2, 'grow': 1.5}],
         # a breath before each line (owner, Dec 19 2026: space between the lines, a film's pace, not a reading)
-        'lines': [{**NL[0], 'pause': 1.0}, {**NL[1], 'pause': 1.1}],
-        'hold': 7.6, 'tail': 0.8,
+        # round 10 (the opening ran 42.5 s; the platform's bar is 20-30): tighter breaths, no hold past the lines
+        'lines': [{**NL[0], 'pause': 0.6}, {**NL[1], 'pause': 0.5}],
+        'hold': 0, 'tail': 0.3,
         'transition': 'dissolve', 'transition_seconds': 1.4,
     }
 
@@ -1728,15 +1770,17 @@ def _mountains_scene():
     plane = {k: pw[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
     return {
         'background': 'backgrounds/mountains.webp',
-        'camera': {'from': {'zoom': 1.02, 'x': -14, 'y': 0}, 'to': {'zoom': 1.08, 'x': 24, 'y': 8}, 'seconds': 18},
-        'sprites': [{**plane, 'frame_rate': 0, 'frames': [0], 'scale': 0.95, 'at': [-110, 250],
-                     'move': {'to': [1100, 200], 'seconds': 22}, 'bob': {'amount': 2, 'period': 2.1}}],   # still crossing as the scene dissolves
+        'camera': {'from': {'zoom': 1.02, 'x': -14, 'y': 0}, 'to': {'zoom': 1.08, 'x': 24, 'y': 8}, 'seconds': 10},
+        # in at the left edge within a third of a second, still crossing as the scene dissolves (round 10)
+        'sprites': [{**plane, 'frame_rate': 0, 'frames': [0], 'scale': 0.95, 'at': [-20, 250],
+                     'move': {'to': [1060, 205], 'seconds': 12}, 'bob': {'amount': 2, 'period': 2.1}}],
         **({'sounds': [{'file': 'audio/intro_cruise.mp3', 'delay': 0, 'volume': 0.6}]} if have('audio/intro_cruise.mp3') else {}),
         # the valley mist drifting, far below
         'effects': [{'type': 'particles', 'motion': 'drift', 'area': [0, 470, 960, 110], 'count': 16, 'color': [232, 238, 244],
                      'size': 12, 'alpha': 0.25, 'speed': 5}],
-        'lines': [{**NL[5], 'pause': 1.0}, {**NL[2], 'pause': 1.4}],
-        'hold': 12, 'tail': 1.0,
+        # round 10: Pruitt alone here; "Two hundred miles of trees. One engine." moved onto the valley, where the engine dies
+        'lines': [{**NL[5], 'pause': 0.4}],
+        'hold': 7.5, 'tail': 0.4,
         'transition': 'dissolve', 'transition_seconds': 1.4,
     }
 
@@ -1744,7 +1788,9 @@ INTRO_CRASH, _valley = _plane_scene()
 # the crash room as the player first finds it, for the intro's last shot (owner, Dec 19 2026: the cut into the room
 # must not flicker): the same sprites at their spots (the lane and its fallen tops, the machete's glint, the two
 # butterflies), the room's own light and its cowling smoke, so the hand-over is one picture
-CRASH_LIGHT = {'flicker': False, 'lights': [light(0.42, 0.25, 0.25, [255, 230, 160], 0.2, 0.1, 0.12)]}
+CRASH_LIGHT = {'flicker': False, 'lights': [light(0.42, 0.25, 0.25, [255, 230, 160], 0.2, 0.1, 0.12),
+                                           # daylight at the foot of the lane, past the fallen tops (round 10)
+                                           light(0.625, 0.99, 0.11, [255, 236, 170], 0.15, 0.05, 0.16, phase=1.3)]}
 CRASH_SMOKE = {'kind': 'drift', 'region': [[300, 270], [375, 270], [375, 460], [300, 460]], 'count': 24, 'angle': -90,
                'spread': 12, 'speed': 22, 'sway': 6, 'period': [4, 8], 'size': [8, 12], 'opacity': 0.45,
                'color': [176, 172, 160], 'when': [NHAS('machete')]}
@@ -1782,8 +1828,8 @@ INTRO = [
                   'frame_rate': 0, 'frames': [0], 'scale': S('nell_sit')['scale'], 'at': list(SIT_AT)},
                  *CRASH_FRONT],
      # the smoke and the ticking engine first, then the hand-over to the player alone (Pruitt is told over the mountains)
-     'lines': [{**NL[4], 'pause': 2.2}],
-     'hold': 5.0, 'tail': 1.2, 'transition': 'cut'},
+     'lines': [{**NL[4], 'pause': 0.9}],
+     'hold': 3.0, 'tail': 0.5, 'transition': 'cut'},
 ]
 
 # ── the opening ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2004,9 +2050,10 @@ views = [
     view('river', 'The River', river_objs, (220, 540, 'right'),
          [{'kind': 'twinkle', 'region': {'x': 170, 'y': 300, 'width': 600, 'height': 150}, 'anchor': 'bright',
            'threshold': 160, 'count': 14, 'color': [255, 250, 220], 'opacity': 0.8},
-          # the white smoke: many small puffs in a column that widens as it climbs (big squares read as blocks)
-          {'kind': 'drift', 'region': [[478, 40], [598, 40], [568, 510], [502, 510]], 'count': 260, 'angle': -88,
-           'spread': 6, 'speed': 30, 'sway': 12, 'period': [6, 10], 'size': [4, 10], 'opacity': 0.5,
+          # the white smoke: a dense column of overlapping puffs, narrow at the fire and widening as it climbs (round
+          # 10: 260 small puffs over a wide region read as a scatter of grey squares, not a signal)
+          {'kind': 'drift', 'region': [[492, 40], [584, 40], [552, 505], [518, 505]], 'count': 420, 'angle': -88,
+           'spread': 4, 'speed': 30, 'sway': 10, 'period': [6, 10], 'size': [8, 18], 'opacity': 0.6,
            'color': [238, 238, 234], 'when': [F('smoke')], 'first': 0},
           {'kind': 'drift', 'region': {'x': 495, 'y': 330, 'width': 80, 'height': 190}, 'count': 8, 'angle': -90,
            'spread': 10, 'speed': 16, 'sway': 4, 'period': [3, 5], 'size': [2, 4], 'opacity': 0.35,
@@ -2273,7 +2320,7 @@ POSED = {
     'water_vine': ('chop', (200, 580, 'left')),
     'stump': ('chop', (640, 525, 'left')),
     'cane': ('chop', (720, 560, 'right')),
-    'lane_brush': ('chop', (520, 610, 'right')),
+    'lane_brush': ('chop', (486, 600, 'right')),
     'driftwood': ('kneel', (365, 555, 'right')),
     'launch_look': ('mirror', (330, 600, 'right')),
     # the torch held out at the cave (round 3: "I hold the torch to it" with nothing shown): every Look or use with the

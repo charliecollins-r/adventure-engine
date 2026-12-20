@@ -82,7 +82,7 @@ FLOORS = {
 # the crash room before the lane is cut open (owner, Dec 19 2026: the brush across the head of the lane, cut with the
 # machete): the same floor stopping at the foot of the clearing; its walk_area_variant holds until `lane_cut`
 FLOORS['crash_uncut'] = ([p for p in FLOORS['crash'][0] if p not in ((650, 628), (668, 700), (532, 700), (548, 632))],
-                         FLOORS['crash'][1])
+                         FLOORS['crash'][1] + [(516, 552, 170, 168)])   # round 10: the fallen tops sit higher
 PAINTING = {'crash_uncut': 'crash'}
 
 

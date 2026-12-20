@@ -2480,7 +2480,8 @@
   {
    "take": "audio/voice/source/v2/intro_narr_06.mp3",
    "clip": "intro_narr_06",
-   "text": "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules. Water. Fire. Get found."
+   "text": "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules.",
+   "end": 6.85
   },
   {
    "take": "audio/voice/source/nell_rest/i_should_talk_to.mp3",
