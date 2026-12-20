@@ -1581,9 +1581,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
 
   const finishWalk = useCallback((job: WalkJob) => {
     if (job.endAt) {
-      // the engine put him at the end when the traverse began; a turn since (its `then`, his talk_facing for a line
-      // said on the way) is his facing now, so it isn't stamped back to the facing the route started with
-      engine.setCharacterPosition({ x: job.endAt.x, y: job.endAt.y, facing: engine.getCharacterPlacement()?.facing ?? job.endAt.facing });
+      // the engine put him at the end, facing and all, when the traverse began, and a turn or a move since (its
+      // `then`, his talk_facing for a line said on the way) is the engine's too: the drawing only lets him go. It
+      // never writes the engine here: this is the animation's own clock, and in co-op a state change at one
+      // screen's moment (not the host's) left the games apart, for good once the game was over
       walkRef.current = null; setPose(null); bump();
       return;
     }

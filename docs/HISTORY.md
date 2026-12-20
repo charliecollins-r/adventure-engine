@@ -10,6 +10,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+### Dec 20 2026: co-op: a traverse's end is the host's moment, not the drawing's
+
+Round 10's panel saw Follow the Water's co-op route fail in driver mode on its last step (the mirror on the launch): both screens won with 22 points and played the same end card, but their fingerprints never agreed. The cause: a `traverse` with no `facing` left his facing open, and AdventurePlayer's `finishWalk` filled it in (`setCharacterPosition`) when its animation of the route ended, on that screen's own clock, outside co-op timing. The finale's game over came 0.4 s after the walk onto the gravel ended, so one screen's drawing got there first and the other's didn't, and with the game over no fingerprint is sent again, so nothing healed it (mid-game the same race showed as a heal: the route's own rope crossing, a facing-less traverse, left one tab's position without a facing). Now the engine decides the end's facing as the traverse runs (`facing`, else `set_character`'s, else the room's: what he was drawn with anyway), and `finishWalk` no longer writes the engine at all. Test: `AdventureEngine.traversehere.test.ts` ("a traverse decides where he ends up as it runs"). Files: `client/src/engine/AdventureEngine.ts`, `client/src/components/AdventurePlayer.tsx`, docs/ADVENTURE_SCHEMA.md, TECHNICAL_DEEP_DIVE.md.
+
 ### Dec 20 2026: Follow the Water: panel round 10 (8.89) and its fixes
 
 Round 10 (eleven personas, on the owner's later changes: the animated deaths, Rough Camp, twenty drops of Water, the lane and the mail sack) scored 8.89 (critic 9.0, veteran 9.1, casual 9.0, designer 9.0; builder, art and sound, streamer 8.9; agent, skeptic 8.8; director, polish 8.7); the cards are `reviews/follow-the-water/round-10.json`. Its fixes, commit 0138612:

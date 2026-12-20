@@ -3119,7 +3119,12 @@ export class AdventureEngine {
             let path = routePts.map(([x, y]) => ({ x, y }));
             // `at` is where his feet end up when the route is drawn from another point (hands on a rope)
             const last = path[path.length - 1];
-            const end = { x: e.at?.x ?? last.x, y: e.at?.y ?? last.y, ...((e.at?.facing ?? e.facing) ? { facing: e.at?.facing ?? e.facing } : {}) };
+            // his facing there is decided now, with the rest of his end: the route's, else the one he is drawn with
+            // when he stands with none of his own (set_character's, else the room's). Left open, the player filled it
+            // in when its animation ended, on its own clock: in co-op one screen did and another (the game over by
+            // then) didn't, and the two never agreed again (Follow the Water's finale, Dec 2026)
+            const endFacing = e.at?.facing ?? e.facing ?? this._characterOverride?.facing ?? this.getCurrentView().character?.facing;
+            const end = { x: e.at?.x ?? last.x, y: e.at?.y ?? last.y, ...(endFacing ? { facing: endFacing } : {}) };
             this._characterPos = end;
             // a route with (next to) no length is no walk at all: he turns to its facing where he stands, no walk
             // frames, and its `then` comes at once (a walk to the spot he is already on never runs on in place)
