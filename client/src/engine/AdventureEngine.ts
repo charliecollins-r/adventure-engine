@@ -153,7 +153,15 @@ export class AdventureEngine {
   private heroPoses = new Set<string>();
   /** play_pose with `sprite_set`: the hero's own set played on him where he stands (a collapse); `frame` once the game
    *  ended under it (the death card shows him on its last frame). Null: his own look. */
-  private _heroPose: { set: string; frame?: number } | null = null;
+  private _heroPose: { set: string; frame?: number; speed?: number } | null = null;
+  /** Poses the player has watched to the end (a key per pose and room). In memory only: never in a snapshot, a save
+   *  or the state fingerprint, so replaying one faster changes nothing but how long it shows. */
+  private seenPoses = new Set<string>();
+  /** The pose objects being played faster right now, and how much (getPoseSpeed). */
+  private poseSpeeds = new Map<string, number>();
+  /** Effect lists being applied that also hold timed effects (delay_then, sequence, traverse, move_object), and
+   *  sequence beats being applied: a pose staged against either always plays at full length. */
+  private stagedDepth = 0;
   /** Counts the hero-set poses put on him: a pose goes on only while its own is still the one on him. */
   private _heroPoseRun = 0;
   private _closeupImage: string | null;
@@ -611,6 +619,29 @@ export class AdventureEngine {
 
   /** The hero sprite set a play_pose is playing on him (or holding under the end card), or null. */
   getHeroPoseSet(): string | null { return this._heroPose?.set ?? null; }
+  /** How many times faster the player draws a pose (1: as authored): a pose object's sprite, or with no id the set
+   *  played on the hero. More than 1 only for a pose seen before (setting.pose_replay_speed). */
+  getPoseSpeed(object?: string): number {
+    if (object !== undefined) return this._posing.has(object) ? this.poseSpeeds.get(object) ?? 1 : 1;
+    return this._heroPose && this._heroPose.frame === undefined ? this._heroPose.speed ?? 1 : 1;
+  }
+  /** The speed to replay this pose at: 1 unless it was watched to the end before, this is a single-player game on
+   *  real timers, and nothing else is timed against it (a timed effect beside it, a sequence, timed work under way). */
+  private replaySpeed(key: string, own: number | undefined): number {
+    const raw = own ?? this.adventure.setting.pose_replay_speed ?? 2;
+    const speed = Number.isFinite(raw) ? Math.min(4, Math.max(1, raw)) : 1;
+    if (speed <= 1 || !this.seenPoses.has(key)) return 1;
+    if (this.timing !== 'none' || this.immediateDelays) return 1;
+    if (this.stagedDepth > 0 || this.pendingWork > 0 || this._traverse || this._walkIn || this.getObjectMoves().length > 0) return 1;
+    return speed;
+  }
+  /** Once a faster pose's last step is over, it ends when the line being said has finished, or at the latest when
+   *  the pose would have ended at full length (`left` seconds): a death card never cuts in on the hero's line sooner. */
+  private afterLine(left: number, fn: () => void): void {
+    if (left <= 0 || !this.isTalking()) { fn(); return; }
+    const wait = Math.min(0.1, left);
+    this.later(wait, () => this.afterLine(left - wait, fn));
+  }
 
   /** A hero-set pose ends (a walk, a physical action, a room change, a hiding): he is back in his own look. */
   private endHeroPose(): void {
@@ -2152,7 +2183,8 @@ export class AdventureEngine {
       if (view && this._currentViewId !== view) return out;
       this.beatSaid = null;
       this.beatUnvoiced = [];
-      out.push(...this.applyEffects(b.effects ?? []));
+      this.stagedDepth++;
+      try { out.push(...this.applyEffects(b.effects ?? [])); } finally { this.stagedDepth--; }
       // the voiced line this beat said: a top-level message, or one inside a conditional_effect's branch
       const line = this.beatSaid ?? (b.effects ?? []).find((d) => d.type === 'message' && d.voice);
       if (line || !(b as SequenceStep & { keep_voice?: boolean }).keep_voice) {
@@ -2169,15 +2201,20 @@ export class AdventureEngine {
    *  hiding pose (`object`; none: he is out of sight) and `then`. It goes on only while he is still hiding in the
    *  step it showed and no newer start_hiding has begun (`run`): a walk, a physical action, stop_hiding, a play_pose
    *  or another hiding ends it, and `then` never runs. On later() like play_pose, so at once in the soft-lock search. */
-  private enterHiding(run: number, steps: PoseStep[], pose: string | null, then: Effect[]): string[] {
+  private enterHiding(run: number, steps: PoseStep[], pose: string | null, then: Effect[], ownSpeed?: number): string[] {
     const out: string[] = [];
+    const key = `hide:${this._currentViewId}:${steps.map((st) => st.object).join('>')}`;
+    const fast = this.replaySpeed(key, ownSpeed);
+    const full = steps.reduce((n, st) => n + st.seconds, 0);
     const still = (o: string) => run === this._hideRun && this._isHiding && this._hidePose === o;
     const show = (st: PoseStep) => {
       this.showHeroPose(st.object!);
       this._posing.add(st.object!);
+      this.poseSpeeds.set(st.object!, fast);
       if (st.sound) this._pendingSounds.push(this.adventure.setting.sounds?.[st.sound] ?? st.sound);
     };
     const settle = (last: string) => {
+      this.seenPoses.add(key);
       this._posing.delete(last);
       if (pose) this.showHeroPose(pose);
       else { this.objectVisibility[last] = false; this._hidePose = null; }
@@ -2186,13 +2223,14 @@ export class AdventureEngine {
     };
     const step = (i: number) => {
       const cur = steps[i].object!;
-      this.later(steps[i].seconds, () => {
+      this.later(steps[i].seconds / fast, () => {
         if (!still(cur)) { this._posing.delete(cur); return; }
         if (i + 1 < steps.length) {
           this._posing.delete(cur);
           show(steps[i + 1]);
           step(i + 1);
-        } else settle(cur);
+        } else if (fast > 1) this.afterLine(full - full / fast, () => { if (still(cur)) settle(cur); else this._posing.delete(cur); });
+        else settle(cur);
       });
     };
     show(steps[0]);
@@ -2206,7 +2244,10 @@ export class AdventureEngine {
    *  A step with `sprite_set` plays one of his own sets on him where he stands (getCharacterPlacement draws him in it):
    *  it ends as the pose does, or when he walks, acts, hides or changes room. If the game has ended by then, or ends
    *  in `then`, he stays on the set's last frame under the end card. */
-  private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[]; insteadOf?: string[] }): string[] {
+  private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[]; insteadOf?: string[]; speed?: number }): string[] {
+    const key = `pose:${this._currentViewId}:${run.steps.map((st) => st.object ?? `set ${st.sprite_set}`).join('>')}`;
+    const fast = this.replaySpeed(key, run.speed);
+    const full = run.steps.reduce((n, st) => n + st.seconds, 0);
     for (const o of run.also) this.objectVisibility[o] = true;
     // what the pose stands in for (the sleeping cat while her peek plays): put away now, back when it ends
     const stoodIn = (run.insteadOf ?? []).filter((o) => this.objectVisibility[o]);
@@ -2219,13 +2260,14 @@ export class AdventureEngine {
         // on the hero himself: an object pose of this play_pose in his place is put away first, so he is drawn
         if (inPlace && this._hidePose === inPlace) this.endHiding();
         inPlace = null;
-        this._heroPose = { set: st.sprite_set };
+        this._heroPose = fast > 1 ? { set: st.sprite_set, speed: fast } : { set: st.sprite_set };
         heroRun = ++this._heroPoseRun;
       } else if (st.object) {
         const o = st.object;
         if (run.hero) { this.endHeroPose(); this._isHiding = true; this.showHeroPose(o); this._hidePose = o; inPlace = o; }
         this.objectVisibility[o] = true;
         this._posing.add(o);
+        this.poseSpeeds.set(o, fast);
       }
       if (st.sound) this._pendingSounds.push(this.adventure.setting.sounds?.[st.sound] ?? st.sound);
     };
@@ -2258,9 +2300,11 @@ export class AdventureEngine {
       if (!st?.effects?.length) return;
       const fps = st.sprite_set ? sets[st.sprite_set]?.frame_rate ?? 6 : this.objectIndex.get(st.object ?? '')?.sprite?.frame_rate ?? 0;
       const at = st.at_frame && fps > 0 ? Math.min(st.at_frame / fps, st.seconds) : 0;
-      if (at > 0) this.later(at, () => cue(i, true)); else cue(i, timed);
+      if (at > 0) this.later(at / fast, () => cue(i, true)); else cue(i, timed);
     };
     const finish = (last: PoseStep) => {
+      // watched to the end (not cut short by a walk or a room change): next time it may play faster
+      if (still(last)) this.seenPoses.add(key);
       for (let i = 0; i < run.steps.length; i++) cue(i, true);
       let held: string | null = null;
       if (last.sprite_set) {
@@ -2288,13 +2332,14 @@ export class AdventureEngine {
     };
     const step = (i: number) => {
       const cur = run.steps[i];
-      this.later(cur.seconds, () => {
+      this.later(cur.seconds / fast, () => {
         if (i + 1 < run.steps.length && still(cur)) {
           putAway(cur);
           show(run.steps[i + 1]);
           cueStep(i + 1, true);
           step(i + 1);
-        } else finish(cur);
+        } else if (fast > 1 && still(cur)) this.afterLine(full - full / fast, () => finish(cur));
+        else finish(cur);
       });
     };
     show(run.steps[0]);
@@ -3063,7 +3108,12 @@ export class AdventureEngine {
     this.deliverLine(e, this.timedDepth > 0);
   }
 
-  private applyEffects(effects: Effect[]): string[] {
+  private applyEffects(effects: Effect[], counted = false): string[] {
+    // a pose beside timed effects is staged against them: it never plays faster (replaySpeed)
+    if (!counted && effects.some((e) => e.type === 'delay_then' || e.type === 'sequence' || e.type === 'traverse' || e.type === 'move_object')) {
+      this.stagedDepth++;
+      try { return this.applyEffects(effects, true); } finally { this.stagedDepth--; }
+    }
     const messages: string[] = [];
     // a line that comes with the game's end is said now: queued, it would be dropped by the end screen
     const ending = effects.some((x) => x.type === 'game_over');
@@ -3378,7 +3428,7 @@ export class AdventureEngine {
           if (steps.length) {
             // the way in (sit on the edge, swing the legs up): each step's pose in his place in turn, then the
             // hiding pose itself and `then` (ADVENTURE_SCHEMA → Getting into and out of a hiding pose)
-            messages.push(...this.enterHiding(run, steps, e.object ?? null, e.then ?? []));
+            messages.push(...this.enterHiding(run, steps, e.object ?? null, e.then ?? [], e.replay_speed));
             break;
           }
           // a new hiding replaces the last one: its pose, or (no object: he is out of sight) the pose he was in
@@ -3434,7 +3484,7 @@ export class AdventureEngine {
             if (this._characterPos) this._characterPos = { ...this._characterPos, facing: e.facing };
             else this._characterOverride = { ...this._characterOverride, facing: e.facing };
           }
-          if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [], insteadOf: e.instead_of ?? [] }));
+          if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [], insteadOf: e.instead_of ?? [], speed: e.replay_speed }));
           break;
         }
 

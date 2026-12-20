@@ -20,6 +20,8 @@ interface EquippedOverlay {
 interface CharacterSpriteProps {
   config: CharacterConfig;
   placement: CharacterPlacement;
+  /** How many times faster his set plays (a pose seen before: engine.getPoseSpeed()). Default 1. */
+  rate?: number;
   adventureId: string;
   scaleX: number;
   scaleY: number;
@@ -67,6 +69,7 @@ function preloadSheets(adventureId: string, config: CharacterConfig) {
 export function CharacterSprite({
   config,
   placement,
+  rate,
   adventureId,
   scaleX,
   scaleY,
@@ -131,7 +134,7 @@ export function CharacterSprite({
   const scale = talkSet || !sized
     ? (spriteSet.scale ?? config.scale ?? 1) * (pixelArt ? 1 : sizeMul)
     : sized.scale;
-  const frameRate = spriteSet.frame_rate ?? 6;
+  const frameRate = (spriteSet.frame_rate ?? 6) * (rate && rate > 1 ? rate : 1);
   const isStatic = placement.frame !== undefined || frameRate <= 0;
 
   const directions = spriteSet.directions ?? ['down', 'left', 'right', 'up'];

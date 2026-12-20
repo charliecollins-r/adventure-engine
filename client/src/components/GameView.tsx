@@ -398,6 +398,7 @@ export function GameView({
     <CharacterSprite
       config={charConfig}
       placement={placement}
+      rate={engine.getPoseSpeed()}
       adventureId={adventureId}
       scaleX={SCALE_X}
       scaleY={SCALE_Y}
@@ -435,12 +436,17 @@ export function GameView({
     const sp = obj.sprite!, pick = pickSize(sp, k, pixelArt);
     return { ...sp, file: pick.file, frame_width: pick.frame_width, frame_height: pick.frame_height, scale: pick.scale };
   };
+  // a pose seen before plays faster (setting.pose_replay_speed): its frames keep step with its shorter steps
+  const paced = (obj: (typeof objects)[number], sp: NonNullable<(typeof objects)[number]['sprite']>) => {
+    const fast = engine.getPoseSpeed(obj.id);
+    return fast > 1 ? { ...sp, frame_rate: sp.frame_rate * fast } : sp;
+  };
   const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number }) => (
     <SpriteObject
       key={at ? `${obj.id}:running` : `${obj.id}:${run ?? engine.getAnimationRun(obj.id)}`}
       fadingOut={fadingOut}
       objectId={obj.id}
-      sprite={depthSprite(obj, at?.x ?? obj.position.x, at?.y ?? obj.position.y)}
+      sprite={paced(obj, depthSprite(obj, at?.x ?? obj.position.x, at?.y ?? obj.position.y))}
       shadow={obj.shadow}
       adventureId={adventureId}
       x={at?.x ?? obj.position.x}

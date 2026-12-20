@@ -232,6 +232,12 @@ export interface Setting {
    *  hiding, with a patrol near, or in a shared game. A view's own `quick_exit: false` turns it off there. See
    *  ADVENTURE_SCHEMA → Quick exits. */
   quick_exit?: boolean;
+  /** How fast a pose the player has already watched once plays again (play_pose, start_hiding's way in): its steps
+   *  and `at_frame` cues take 1/this of their time and its sprites animate this many times faster. Default 2; 1 turns
+   *  it off; at most 4. Presentation only: every step effect, sound and `then` still lands, in order. The first
+   *  showing is always at full length; never in a shared game, beside timed effects or inside a `sequence`. See
+   *  ADVENTURE_SCHEMA → Poses seen before play faster. */
+  pose_replay_speed?: number;
   /** What a click on open floor does. `"walk"` (the default): he walks there whichever verb is up (a click on a thing
    *  still does the verb; a click off the floor, on sky or a wall, still gets the verb's `empty` line). `"verb"`: the
    *  older rule, only Move walks and every other verb says its `empty` line. Presentation only: a walk is the walk
@@ -1108,6 +1114,9 @@ export interface Effect {
   hide_at_end?: boolean;
   /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
   also?: string[];
+  /** play_pose, start_hiding with `steps`: this pose's own replay speed (setting.pose_replay_speed); 1 = always at
+   *  full length (a climax worth watching every time). */
+  replay_speed?: number;
   /** play_pose: false = the hero stays drawn (a sequence of sheets played by another character). Default true. */
   hide_player?: boolean;
   /** play_pose: objects the pose stands in for (the sleeping cat while her peek plays): hidden as it starts and shown
