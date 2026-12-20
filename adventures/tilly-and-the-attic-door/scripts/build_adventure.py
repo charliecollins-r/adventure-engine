@@ -874,7 +874,7 @@ metadata = {
     "author": "builder",
     "difficulty": "easy",
     "audience": "young",   # the validator holds it to the kids' rules (no deaths)
-    "estimated_minutes": 10,
+    "estimated_minutes": 15,
     # what makes it distinct (ADVENTURE_SCHEMA → Tags): chips on its card, later its Steam Workshop tags
     "tags": ["theme: for kids", "theme: one-room escape", "feature: color-code lock", "style: painterly",
              "feature: poses", "theme: no deaths", "style: fully voiced"],
@@ -901,7 +901,7 @@ metadata = {
         {"n": "2", "label": "songs made for it"},
         {"n": str(len(GIGGLES)), "label": "secret giggles to find"},
     ],
-    "play_time": "5–15 min",
+    "play_time": "10-20 min",   # a first play; the full-score route replayed with its voices is 11.4 min (Dec 20 2026)
     "difficulty_rating": 2,
     "credits": "Voices by ElevenLabs (elevenlabs.io): Tilly by Aspyn, Grandpa by Frank Sullivan, recorded on a paid plan for the license. Music: \"Attic Door Adventure\" and \"The "
                "Secret Round Door\", made for this game. Rain: ElevenLabs Sound Effects, made for this game. Applause: "

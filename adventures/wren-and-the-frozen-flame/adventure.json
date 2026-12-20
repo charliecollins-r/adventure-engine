@@ -6,9 +6,9 @@
     "description": "Apprentice dragon breeder Wren is minding the barn while Master Oda is away, and Cinder, her favorite dragon, has gone cold: no flame, frosty whiskers, and gray smoke for sneezes. Work out what's wrong and brew a cure, across three cozy rooms.",
     "tagline": "A young dragon's flame has gone out, and nobody can say why.",
     "difficulty": "easy",
-    "estimated_minutes": 20,
+    "estimated_minutes": 18,
     "difficulty_rating": 3,
-    "play_time": "15–25 min",
+    "play_time": "15-20 min",
     "tags": [
       "cozy",
       "dragons",
@@ -42,7 +42,7 @@
     "made_note": "The first adventure built outside the project. A player gave the Build page's agent prompt a couple of lines (the prompt below) and barely steered it: the agent wrote the story, the rooms, the puzzles and the JSON, and drew the art with Gemini. That was the foundation, and it could be won as it came. The love came after: every picture redrawn as pixel art to sit beside the other adventures, the three rooms made richer and warmer, a cover cut for its card, and its floors, poses and room life fitted to the new pictures.",
     "made_prompt": "You're a dragon breeder and something is wrong with one of your dragons and you have to figure out how to save them.",
     "rooms": 3,
-    "credits": "Story and art direction by the game's author. Redrawn as 480x270 VGA pixel art (Dec 16 2026): the rooms, Wren, Cinder, the items, the poses, the open doors and the win picture drawn with Gemini. The hearth fire, the room life, every sound and the music made by code for this game (tools/advkit, tools/sfx.py, tools/chiptune.py).",
+    "credits": "Story and art direction by the game's author. Redrawn as 480x270 VGA pixel art (Dec 16 2026): the rooms, Wren, Cinder, the items, the poses, the open doors and the win picture drawn with Gemini. The hearth fire, the room life, every sound and the music made by code for this game (tools/advkit, tools/sfx.py, tools/chiptune.py). The opening is read by David, the platform narrator (ElevenLabs); everyone else speaks in subtitles.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",

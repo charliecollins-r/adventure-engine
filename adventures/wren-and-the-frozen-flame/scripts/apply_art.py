@@ -224,7 +224,8 @@ m = d['metadata']
 m['credits'] = ("Story and art direction by the game's author. Redrawn as 480x270 VGA pixel art (Dec 16 2026): "
                 "the rooms, Wren, Cinder, the items, the poses, the open doors and the win picture drawn with Gemini. "
                 "The hearth fire, the room life, every sound and the music made by code for this game (tools/advkit, "
-                "tools/sfx.py, tools/chiptune.py).")
+                "tools/sfx.py, tools/chiptune.py). The opening is read by David, the platform narrator (ElevenLabs); "
+                "everyone else speaks in subtitles.")
 fit = m.setdefault('lint', {}).setdefault('pose_fit', {})
 for oid in list(fit):
     fit[oid] = ("kneeling on one knee, the frame cropped to her; drawn on the game's grid and sized so her head "

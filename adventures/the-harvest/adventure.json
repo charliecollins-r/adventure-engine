@@ -47,7 +47,7 @@
     "showcase": true,
     "made_by": "an AI agent, plus some human love",
     "difficulty_rating": 8,
-    "play_time": "2–4 hours",
+    "play_time": "1-2 hours",
     "rooms": "39",
     "made_stats_title": "By the numbers",
     "made_note": "A point-and-click horror adventure: 39 screens on and around the ship, from a spacewalk to the specimen hold, through the vents where a parasite colony lives, to an airlock over Earth. A person chose the story, made and picked most pictures in Gemini, cast the voices and played it through; AI agents wrote, built, painted the rest and tested it.",
@@ -61,11 +61,11 @@
         "label": "paintings"
       },
       {
-        "n": "188",
-        "label": "of 1076 lines voiced"
+        "n": "222",
+        "label": "of 1116 lines voiced"
       },
       {
-        "n": "6",
+        "n": "7",
         "label": "ways to die"
       },
       {

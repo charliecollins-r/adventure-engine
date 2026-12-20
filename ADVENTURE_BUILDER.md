@@ -1580,7 +1580,7 @@ Every adventure is shown on the Play an adventure page with the same card. It re
   "cover": "covers/cover.webp",
   "cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"],
   "difficulty_rating": 2,
-  "play_time": "5–15 min",
+  "play_time": "10-20 min",
   "made_note": "An AI agent built a rough playable draft from one sentence; a person shaped it over many rounds of notes.",
   "made_stats": [ { "n": "1", "label": "attic, one round door" } ],
   "credits": "Music: Nursery Rhyme by PMBROWNE (freesound.org/s/221674), CC BY 4.0."

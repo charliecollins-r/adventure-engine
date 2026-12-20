@@ -1218,9 +1218,9 @@ adventure = {
                         "back into the sky."),
         "tagline": "The Moon has fallen into the millpond with the hiccups, and a heron says she's his.",
         "difficulty": "medium",
-        "estimated_minutes": 20,
+        "estimated_minutes": 25,
         "difficulty_rating": 5,
-        "play_time": "15-25 min",
+        "play_time": "20-30 min",   # a first play; the direct route replayed is 9.5 min (Dec 20 2026)
         "tags": ["theme: fairy tale", "style: pixel art", "feature: rhythm puzzle", "feature: wearable items",
                  "feature: items that change", "feature: four rooms", "feature: fair deaths", "wry"],
         "version": "1.0",
@@ -1240,7 +1240,7 @@ adventure = {
         "made_by": "an AI agent, plus some human love",
         "made_note": ("An AI agent made the story, the puzzles, the words and the code. It drew every picture by "
                       "writing prompts for Google Gemini (41 calls in all, about $2.35, with the redraw on a finer grid, "
-                      "Tamsin's two new looks and two more screens), cast and recorded the five voiced lines through "
+                      "Tamsin's two new looks and two more screens), cast and recorded five payoff lines through "
                       "ElevenLabs (292 credits, the casting included) and made the music and sounds in code. Its first "
                       "two-room version took 50 minutes, timed: a foundation, proved winnable. Then a person played it "
                       "and steered it: Tamsin redressed until she belonged in her mill, real danger for grown-up "
@@ -1251,7 +1251,8 @@ adventure = {
         "rooms": 4,
         "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
                     "Gemini through the agent (41 calls, about $2.35); the voices of Tamsin, the Moon and Sir Gideon "
-                    "by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles); "
+                    "by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles), "
+                    "and David, the platform narrator, reading the opening, the death cards and the win's last word; "
                     "music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),

@@ -1240,9 +1240,9 @@ adventure = {
                         "gallons of kerosene, a hot stove and a November gale: a careless keeper won't see morning."),
         "tagline": "The lamp is dark, a gale is rising, and a schooner is making for the ledge.",
         "difficulty": "medium",
-        "estimated_minutes": 15,
+        "estimated_minutes": 20,
         "difficulty_rating": 4,
-        "play_time": "10-20 min",
+        "play_time": "15-25 min",   # a first play; the direct route replayed with its voices is 8.4 min (Dec 20 2026)
         "tags": ["theme: lighthouse", "theme: 1890s Maine", "style: pixel art", "feature: four rooms",
                  "feature: fully voiced", "feature: fair deaths"],
         "version": "2.1",

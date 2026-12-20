@@ -1003,9 +1003,9 @@ adventure = {
                         "exactly as big as they look."),
         'tagline': "A postwoman, a shy giant, and a valley where everything is exactly as big as it looks.",
         'difficulty': 'medium',
-        'estimated_minutes': 20,
+        'estimated_minutes': 15,
         'difficulty_rating': 5,
-        'play_time': '20-30 min',
+        'play_time': '10-20 min',   # a first play; the direct route replayed is 5.5 min (Dec 20 2026)
         'tags': ['theme: perspective', 'theme: wry fairy tale', 'style: pixel art', 'feature: size play',
                  'feature: forced perspective', 'feature: intro cinematic', 'comic deaths', 'classic adventure'],
         'version': '1.0',
@@ -1038,7 +1038,9 @@ adventure = {
                         "has them really big. Some play on the extremes of that."),
         'rooms': 4,
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
+                    "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py). "
+                    "The opening, the death cards and the win's last word are read by David, the platform narrator "
+                    "(ElevenLabs); everyone else speaks in subtitles."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
     },

@@ -8,6 +8,30 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: every card's play time measured, and its facts recounted
+
+The owner: "need to update the menu tiles with the latest expected finish times, etc now that the adventures grew." Each winning route was replayed and timed (its lines' voice lengths, or reading time when unvoiced, plus 6 s a step); a first play is about two to three times that, and the cards now say so in one dash style (a plain hyphen):
+
+| Adventure | Direct route | Card was | Card is |
+|---|---|---|---|
+| Follow the Water | 18.7 min | 20-30 min | 40-60 min |
+| The Wreck of the Marguerite | 19.0 min | 45-60 min | 45-60 min |
+| The Light at Halfmoon Ledge | 8.4 min | 10-20 min | 15-25 min |
+| Blackmarsh Supermax | 39.0 min | 45–90 min | 1.5-2 hours |
+| Tilly and the Attic Door | 11.4 min (full score) | 5–15 min | 10-20 min |
+| As Big as It Looks | 5.5 min | 20-30 min | 10-20 min |
+| The Moon Fell in the Millpond | 9.5 min | 15-25 min | 20-30 min |
+| The Harvest | 20.4 min (shortest win, 85 of 141 points) | 2–4 hours | 1-2 hours |
+| Wren and the Frozen Flame | 7.0 min | 15–25 min | 15-20 min |
+
+Six cards changed in this commit, each in its generator (`metadata.play_time`, `estimated_minutes`); Follow the Water's, the Marguerite's and Blackmarsh's wait for the agents working in those folders. Stale facts fixed on the way, each counted from the built game:
+- **The Harvest**: "ways to die" was 6 for 7 (`card_stats` in `scripts/first_floor/game.py` never read `pursuers`, so the Curator's "Collected" was left out; it now reads pursuers, meters and cycles too), and the voiced count left out the spacewalk (`intro_*` views): 222 of 1,116 lines, the whole game, where it said 188 of 1,076. `play_time` is now the generator's (`CARD`), not a hand edit.
+- **As Big as It Looks**, **the Millpond** and **Wren**: the credits name David, the platform narrator, who reads their openings (and the first two's death cards and win close) since Dec 19; As Big's README line no longer says "no voices yet".
+- **Halfmoon**: the README said six payoff lines were voiced; every line is. **Tilly**: 181 of 188 lines are voiced, so the README says "nearly every line".
+- The docs' `play_time` examples use the hyphen too (ADVENTURE_SCHEMA, ADVENTURE_BUILDER).
+
+Checked: the validator on all six (The Harvest with `--views act1`), `check-docs.mjs`, `route-check.mjs` on each, and the Play page's cards and About panels at 1440x900 and 390x844 (`playthrough-out/cardtimes/`).
+
 ## Dec 20 2026: Blackmarsh, round 21's fixes
 
 Panel round 21 (six reviewers) was red at 8.52. Its agent fixes, all in the generator (`scripts/parts/`), no new pictures and no paid generation:

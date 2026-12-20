@@ -6,9 +6,9 @@
     "description": "In the valley of Further you are exactly as big as you look: walk away and you shrink, come close and you grow. Dot, the new postwoman, has one letter on her first morning, for the shy giant at the Very Far House, and the footbridge is out. Four screens where every puzzle is a matter of size, and so is every way to come to grief: rivers, bluffs, bees and sheep are all exactly as big as they look.",
     "tagline": "A postwoman, a shy giant, and a valley where everything is exactly as big as it looks.",
     "difficulty": "medium",
-    "estimated_minutes": 20,
+    "estimated_minutes": 15,
     "difficulty_rating": 5,
-    "play_time": "20-30 min",
+    "play_time": "10-20 min",
     "tags": [
       "theme: perspective",
       "theme: wry fairy tale",
@@ -60,7 +60,7 @@
     "made_note": "An AI agent laid the foundation: the story, the puzzles, the engine's new size feature it needed, the prompts for every picture (made through the Gemini API), and the music and sounds in code. Then a person played it and sent it back, round after round: a letterbox you couldn't click, sizes that jumped instead of flowing, danger that needed a warning first. The agent fixed each one, until Dot grew and shrank as smoothly as the idea deserved.",
     "made_prompt": "Play with perspective: a zoomed-out world with a tiny little character, and then one room has them really big. Some play on the extremes of that.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py).",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py). The opening, the death cards and the win's last word are read by David, the platform narrator (ElevenLabs); everyone else speaks in subtitles.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
