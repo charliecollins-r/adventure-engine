@@ -1479,17 +1479,21 @@ HOSE_FROM = {
     'stern': (0, 520),          # from the funnel
     'staircase': HALL_PORTHOLE, # the porthole she came in by
     'ballroom': (40, 690),      # from the stair hall, behind the camera on the left
-    'cabin14': (95, 400),       # the cabin door, from the ballroom
-    'dining': (55, 360),        # the doorway from the stair hall
-    'galley': (95, 330),        # the arch from the dining saloon
-    'music': (60, 330),         # the doorway from the stair hall
-    'purser': (35, 380),        # the arch from the music salon
+    'cabin14': (85, 470),       # the cabin door's sill, from the ballroom
+    'dining': (55, 482),        # the doorway's foot, from the stair hall: under the tables, never across them
+    'galley': (200, 462),       # the arch's foot, from the dining saloon
+    'music': (70, 402),         # the doorway's foot, from the stair hall
+    'purser': (25, 600),        # the arch's foot, from the music salon: along the boards in front of the desk
     'wireless': (215, 655),     # up out of the shaft's hole in the floor
-    'bridge': (35, 360),        # the door from the wireless room
-    'hold': (112, 30),          # down through the hatch at the ladder's head
-    'engine': (105, 380),       # the doorway from the hold
-    'boiler': (110, 330),       # the round hatch from the engine room
-}
+    'bridge': (35, 482),        # the door's foot, from the wireless room: under the wheel, never across it
+    'hold': (135, 480),         # down the ladder from the hatch, off its foot (a line from the hatch crossed the car)
+    'engine': (70, 612),        # the doorway's foot, from the hold: along the floor in front of the desk and cage
+    'boiler': (100, 512),       # the round hatch's lower lip, from the engine room: down to the floor, under the
+}                               # catwalk railing and round the ladder's foot
+# Round 6: a hose drawn from a doorway's middle cut across the desk, the cage door and the catwalk railing. Where it
+# comes in at a door's foot it is given more slack, so it lies along the floor in front of the furniture and rises
+# only to her helmet.
+HOSE_SAG = dict.fromkeys(('purser', 'engine', 'boiler', 'cabin14', 'dining', 'galley', 'music', 'bridge', 'hold'), 120)
 
 
 def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_from=None, float_area=True):
@@ -1501,7 +1505,8 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
         if hose_from:
             # the hose clips onto her helmet on every frame (the sets' `hose` anchors, build_sprites.py): through a
             # fall or a sink the body stays where it lies and the line follows the helmet down
-            v['character']['tether'] = {'from': list(hose_from), 'attach': [0.5, 0.18], 'anchor': 'hose', 'sag': 60,
+            v['character']['tether'] = {'from': list(hose_from), 'attach': [0.5, 0.18], 'anchor': 'hose',
+                                        'sag': HOSE_SAG.get(id, 60),
                                         'color': list(HOSE), 'width': 3}
         v['walk_area'] = area(id)
         if float_area and have(f'backgrounds/floor_masks/{id}_float.png'):

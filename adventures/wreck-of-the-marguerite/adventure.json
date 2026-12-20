@@ -3906,10 +3906,10 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [95, 400],
+          "from": [85, 470],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 60,
+          "sag": 120,
           "color": [
             30,
             32,
@@ -4235,10 +4235,10 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [55, 360],
+          "from": [55, 482],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 60,
+          "sag": 120,
           "color": [
             30,
             32,
@@ -4569,10 +4569,10 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [95, 330],
+          "from": [200, 462],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 60,
+          "sag": 120,
           "color": [
             30,
             32,
@@ -4922,10 +4922,10 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [60, 330],
+          "from": [70, 402],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 60,
+          "sag": 120,
           "color": [
             30,
             32,
@@ -5260,10 +5260,10 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [35, 380],
+          "from": [25, 600],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 60,
+          "sag": 120,
           "color": [
             30,
             32,
@@ -5928,10 +5928,10 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [35, 360],
+          "from": [35, 482],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 60,
+          "sag": 120,
           "color": [
             30,
             32,
@@ -6255,10 +6255,10 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [112, 30],
+          "from": [135, 480],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 60,
+          "sag": 120,
           "color": [
             30,
             32,
@@ -6594,10 +6594,10 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [105, 380],
+          "from": [70, 612],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 60,
+          "sag": 120,
           "color": [
             30,
             32,
@@ -6931,10 +6931,10 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [110, 330],
+          "from": [100, 512],
           "attach": [0.5, 0.18],
           "anchor": "hose",
-          "sag": 60,
+          "sag": 120,
           "color": [
             30,
             32,
@@ -10382,7 +10382,8 @@
                                   "item": "pocket_watch"
                                 }
                               ],
-                              "text": "Odile wears her father's watch on a ribbon. She never winds it: it says eleven fifty-two, and that is the time she means."
+                              "text": "Odile wears her father's watch on a ribbon. She never winds it: it says eleven fifty-two, and that is the time she means.",
+                              "voice": "audio/voice/narr_d73b7fce.mp3"
                             },
                             {
                               "when": [
@@ -10391,7 +10392,8 @@
                                   "item": "locket"
                                 }
                               ],
-                              "text": "The locket goes back round her mother's neck in the Port Ilse almshouse, after twenty-one years in the purser's safe."
+                              "text": "The locket goes back round her mother's neck in the Port Ilse almshouse, after twenty-one years in the purser's safe.",
+                              "voice": "audio/voice/narr_5c9c4598.mp3"
                             },
                             {
                               "when": [
@@ -10400,7 +10402,8 @@
                                   "item": "log_page"
                                 }
                               ],
-                              "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry."
+                              "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry.",
+                              "voice": "audio/voice/narr_767d8a28.mp3"
                             },
                             {
                               "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
@@ -10658,7 +10661,8 @@
                                   "item": "pocket_watch"
                                 }
                               ],
-                              "text": "Odile wears her father's watch on a ribbon. She never winds it: it says eleven fifty-two, and that is the time she means."
+                              "text": "Odile wears her father's watch on a ribbon. She never winds it: it says eleven fifty-two, and that is the time she means.",
+                              "voice": "audio/voice/narr_d73b7fce.mp3"
                             },
                             {
                               "when": [
@@ -10667,7 +10671,8 @@
                                   "item": "locket"
                                 }
                               ],
-                              "text": "The locket goes back round her mother's neck in the Port Ilse almshouse, after twenty-one years in the purser's safe."
+                              "text": "The locket goes back round her mother's neck in the Port Ilse almshouse, after twenty-one years in the purser's safe.",
+                              "voice": "audio/voice/narr_5c9c4598.mp3"
                             },
                             {
                               "when": [
@@ -10676,7 +10681,8 @@
                                   "item": "log_page"
                                 }
                               ],
-                              "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry."
+                              "text": "The loose page from the bridge log, in its different ink, is read into the record of the new inquiry.",
+                              "voice": "audio/voice/narr_767d8a28.mp3"
                             },
                             {
                               "text": "And so the sea gave back the one thing worth salvaging: a good man's name. Not a bad day's work, Ida Varga.",
@@ -22591,8 +22597,8 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [105, 380],
-          "sag": 60,
+          "from": [70, 612],
+          "sag": 120,
           "color": [
             30,
             32,
@@ -22631,8 +22637,8 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [105, 380],
-          "sag": 60,
+          "from": [70, 612],
+          "sag": 120,
           "color": [
             30,
             32,
@@ -22671,8 +22677,8 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [105, 380],
-          "sag": 60,
+          "from": [70, 612],
+          "sag": 120,
           "color": [
             30,
             32,
@@ -22711,8 +22717,8 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [112, 30],
-          "sag": 60,
+          "from": [135, 480],
+          "sag": 120,
           "color": [
             30,
             32,
@@ -22752,8 +22758,8 @@
         "pass_through": true,
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
-          "from": [110, 330],
-          "sag": 60,
+          "from": [100, 512],
+          "sag": 120,
           "color": [
             30,
             32,
