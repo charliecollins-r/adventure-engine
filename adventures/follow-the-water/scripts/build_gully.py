@@ -8,6 +8,8 @@ Writes sprites/nell_descend.png     backing down the near bank, fists on the lin
        sprites/nell_climb.png       up (or down) the far bank's roots, no line
        sprites/nell_climb_line.png  the same frames with `hands`: hauling up the near bank on the line (the way back)
        sprites/nell_haul.png        over the lip on one knee
+       sprites/nell_kneel_line.png  the same frame with `hands`: kneeling on the near lip, fists on the line, before
+                                    she backs down it
        sprites/nell_brow.png        standing, the back of a wrist to her brow
        sprites/liana_laid.png       the hand line on the ground: two turns round the ceiba, a knot, down the near bank,
                                     across the stream to a stake at the far bank's foot (drawn here on the game grid)
@@ -141,8 +143,12 @@ climb_hands = [[[round(hx + x0, 1), round(hy + y0, 1)] for (hx, hy), (x0, y0)
                 in zip([hands(CLIMB_A, 'up'), hands(CLIMB_B, 'up')], o)]]
 save(climb, 'nell_climb', 3)
 save(climb, 'nell_climb_line', 3, {'hands': climb_hands})
-haul, _ = frames([HAUL])
+haul, o = frames([HAUL])
 save(haul, 'nell_haul', 0)
+# round 12 (Polish Lead): before she backs down the near bank she kneels on its lip, fists on the line (the haul
+# frame with `hands`, so the line runs from the knot to them); her seat no longer hangs in the air on the first step
+save(haul, 'nell_kneel_line', 0, {'hands': [[[round(hx + x0, 1), round(hy + y0, 1)] for (hx, hy), (x0, y0)
+                                              in zip([hands(HAUL, 'right')], o)]]})
 brow, _ = frames([BROW])
 save(brow, 'nell_brow', 0)
 

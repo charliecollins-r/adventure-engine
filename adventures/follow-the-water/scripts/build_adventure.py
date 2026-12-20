@@ -125,7 +125,7 @@ character = {
         'talk': S('nell_talk', anchors={'hand': HANDS['nell_talk']}),
         # the gully crossing's beats (build_gully.py): down the near bank on the line, the wade, the far bank's
         # roots (and the near bank back up on the line), over the lip, a wipe of the brow
-        **{n: S(f'nell_{n}') for n in ('descend', 'ford', 'climb', 'climb_line', 'haul', 'brow')},
+        **{n: S(f'nell_{n}') for n in ('descend', 'ford', 'climb', 'climb_line', 'haul', 'kneel_line', 'brow')},
         'collapse': S('nell_collapse'),          # the faint, played where she stands (FALL below); held under a death card
         'croc_attack': S('nell_croc_attack'),    # the reservoir's crocodile bursting out beside her (CROC_DEATH below)
         **{n: S(f'nell_{n}') for n in DEATH_SETS},   # every death its own moment (build_sprites.py; DEATH below)
@@ -738,7 +738,10 @@ def SFX_ONE(name):
 
 CROSS = [ENERGY(-1),
          *_beats(([], [(420, 474), (462, 452), (496, 432)], 1.0, 'walk', {'facing': 'left'}),
-                 (['gully_squelch', 'gully_creak'], [(498, 432), (528, 468), (558, 506), (588, 540)], 3.0, 'descend',
+                 # round 12: down on one knee on the lip, fists on the line, then her boots go over first (the
+                 # descend starts a little down the bank's face, so her seat is at the lip, not out over the drop)
+                 (['gully_creak'], [(496, 432), (499, 436)], 0.8, 'kneel_line', {'route_facing': 'left'}),   # 5 units: a route under 4 is no walk
+                 (['gully_squelch'], [(500, 440), (528, 470), (558, 506), (588, 540)], 2.8, 'descend',
                   {'route_facing': 'left'}),
                  (['gully_wade'], [(590, 543), (628, 545)], 1.4, 'ford', {'route_facing': 'right'}),
                  (['gully_squelch'], [(634, 540), (652, 500), (670, 460), (686, 422)], 2.6, 'climb',
