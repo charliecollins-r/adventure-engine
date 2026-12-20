@@ -120,7 +120,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   ├── new-adventure.mjs          ← Scaffold a winnable one-room adventure (--generated: a script-built package)
 │   ├── puzzle-graph.mjs          ← Main puzzle chain as a Mermaid chart
 │   ├── preview-hotspots.mjs      ← Render a view with hotspots/sprites/floor drawn on (--image, --grid, --floor, --ghosts, --walks (ghosts along every walk), --clean; --check [--mask] proves a floor)
-│   ├── check-pixel-art.py        ← Pixel-art games: every picture in whole, flat game pixels (exit 1 if not)
+│   ├── check-pixel-art.py        ← Pixel-art games: every picture in whole, flat game pixels (exit 1 if not); warns on a sprite drawn coarser than the grid (`metadata.lint.coarse_sprites`)
 │   ├── review-check.mjs          ← A panel round's quoted word fixes (cuts, rewrites) checked against adventure.json (+ tools/test/)
 │   ├── check-docs.mjs            ← Docs drift lint: retired facts must not come back; schema docs in step with types.ts; the Build page's numbers counted from BuildMatrix's lists, in step with schema-keys.json; one repository name everywhere (client/package.json's `repository`); the agent-guide sections the Build page's prompt names still exist; each FEATURES.md row's ids are in its "Built by" module (a driver generator read with its parts folder); no studio, series or console names in the README or a card's words; no public copy claiming a finished game from one prompt (+ tools/test/)
 │   ├── make-menu-music.py, make-menu-sfx.py ← The menu's title theme (mastered from the owner's recording) and UI sounds
