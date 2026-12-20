@@ -4,7 +4,427 @@
 
 Every picture was made by the agent through the Gemini API (scripts/prompts/pictures.json) and every line was voiced on Dec 19 2026 (scripts/voice_takes.json). What is left is the lines written since, for the agent to record on the owner's go: Don Tito is the old man until he says his name (owner, Dec 19 2026). Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).
 
-## 1. David's reworded death card (Pretty as Beads, for a player who never met Tito)
+## 1. Nell's silent lines (written since the batch)
+
+**67 lines, one take each. Prompt:**
+
+```text
+ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc), Eleven v4, no tag, as in voice_takes.json. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
+
+1. [dry, warm, matter-of-fact] A hummingbird working the red heliconia, a green spark on a wire. Something in this clearing still flies better than the Cub.
+2. [dry, warm, matter-of-fact] It's gone before my hand is up, at a speed I'd have liked on the way down.
+3. [dry, warm, matter-of-fact] Sorry about the noise this morning. It hangs there, unimpressed, then goes back to the flowers.
+4. [dry, warm, matter-of-fact] A blue morpho, blue as a gas flame. Wings shut, it's a dead brown leaf; open, you could see it from the air.
+5. [dry, warm, matter-of-fact] I reach and it's off, flicking up through the bamboo like a struck match.
+6. [dry, warm, matter-of-fact] Stay put. I'm not after you; I'm after the water.
+7. [dry, warm, matter-of-fact] A tree frog with red eyes and orange feet, stuck to the leaf like a stamp. Frogs mean water close by. I'd noticed.
+8. [dry, warm, matter-of-fact] It sticks to my finger for a second, thinks better of it, and hops off into the leaves.
+9. [dry, warm, matter-of-fact] It has the look of a frog that has heard it all before.
+10. [dry, warm, matter-of-fact] A kingfisher on the lip of the falls. Every so often it drops straight down the water into the pool below and comes up with a fish. The water goes on down there, and so must I.
+11. [dry, warm, matter-of-fact] It's on the lip of a fifty-foot drop. So, no.
+12. [dry, warm, matter-of-fact] Take me with you. It dives without me.
+13. [dry, warm, matter-of-fact] A yellow butterfly drinking off the wet rock in the spray. Butterflies puddle where there's water. There's plenty here.
+14. [dry, warm, matter-of-fact] Off it goes, out over the edge. Which is more than I'm doing.
+15. [dry, warm, matter-of-fact] Mind the edge. Advice I'm taking myself.
+16. [dry, warm, matter-of-fact] A yellow butterfly sunning on the leaves: the only thing at this fig not trying to rob me.
+17. [dry, warm, matter-of-fact] It loops away up the trunk, high over the monkey's head.
+18. [dry, warm, matter-of-fact] If you see a little silver mirror up there, it's mine.
+19. [dry, warm, matter-of-fact] A keel-billed toucan on the branch beside me, beak like a painted banana. It keeps turning that beak west, to the silver line in the trees. Even the birds know where the water is.
+20. [dry, warm, matter-of-fact] It hops twice along the branch, decides I'm not fruit, and flaps off west toward the river.
+21. [dry, warm, matter-of-fact] Which way's the river? It points that beak west. Show-off.
+22. [dry, warm, matter-of-fact] A yellow butterfly on the old man's thatch, sipping at the damp. They come for the salt where people live.
+23. [dry, warm, matter-of-fact] It lifts off in a yellow flutter and goes round the shelter.
+24. [dry, warm, matter-of-fact] Tell him I'm coming back. It doesn't.
+25. [dry, warm, matter-of-fact] Howler monkeys in the dead pines, roaring at me like lions with colds. Howlers live in big trees, and the big trees grow down where the water is.
+26. [dry, warm, matter-of-fact] They're up a dead tree, and I'd rather they stayed there.
+27. [dry, warm, matter-of-fact] I roar back. They roar louder. Fair enough: it's their ridge.
+28. [dry, warm, matter-of-fact] Another one up the tall snag, keeping watch. They roar to tell the next troop where they are. All of them down the slope, where it's green.
+29. [dry, warm, matter-of-fact] Forty feet up a dead pine. It can keep its ridge.
+30. [dry, warm, matter-of-fact] Shh. It roars at me anyway.
+31. [dry, warm, matter-of-fact] A frog on the wet rock at the cave's mouth. Even it won't go further in without a light.
+32. [dry, warm, matter-of-fact] It hops back into the ferns, away from the dark. Sensible frog.
+33. [dry, warm, matter-of-fact] After you. No? Thought not.
+34. [dry, warm, matter-of-fact] Here! Over here!
+35. [dry, warm, matter-of-fact] Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss.
+36. [dry, warm, matter-of-fact] Not across that water, I'm not.
+37. [dry, warm, matter-of-fact] Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes.
+38. [dry, warm, matter-of-fact] A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't lick.
+39. [dry, warm, matter-of-fact] It plops into the river and goes off downstream, the lucky thing.
+40. [dry, warm, matter-of-fact] If you see a boat, wave.
+41. [dry, warm, matter-of-fact] Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here.
+42. [dry, warm, matter-of-fact] I clap. They clack their teeth at me and trot off into the roots. Points to them.
+43. [dry, warm, matter-of-fact] Leave me a jobo or two. They don't look up. That's a no.
+44. [dry, warm, matter-of-fact] A blue morpho over the spring, flashing on and off as it flaps: blue, brown, blue. Like a signal lamp with a loose wire.
+45. [dry, warm, matter-of-fact] It flickers away over the water and is gone into the green.
+46. [dry, warm, matter-of-fact] Show me how you do that flash. I've a mirror and nobody to aim it at.
+47. [dry, warm, matter-of-fact] A frog sitting where the cold water spills out of the pool. The best seat in the house.
+48. [dry, warm, matter-of-fact] It's off the stone and into the outflow with a plop.
+49. [dry, warm, matter-of-fact] Don't get up. It doesn't.
+50. [dry, warm, matter-of-fact] A vulture on the snapped tops, looking me over like a menu. Dry season, a crashed plane, a woman with no water: he's done the sums. I'll keep my bamboo full.
+51. [dry, warm, matter-of-fact] Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are.
+52. [dry, warm, matter-of-fact] Not today. He looks unconvinced.
+53. [dry, warm, matter-of-fact] An agouti, a sort of rabbit-sized guinea pig, stealing the chiclero's fallen zapotes. We're in the same line of work.
+54. [dry, warm, matter-of-fact] One step toward it and it's off into the ferns with a zapote in its teeth.
+55. [dry, warm, matter-of-fact] Save some for me. It doesn't.
+56. [dry, warm, matter-of-fact] Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do.
+57. [dry, warm, matter-of-fact] They trot off up the stair with their tails up, offended.
+58. [dry, warm, matter-of-fact] Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.
+59. [dry, warm, matter-of-fact] A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly.
+60. [dry, warm, matter-of-fact] It goes off over the reeds, well clear of the pond.
+61. [dry, warm, matter-of-fact] Keep away from the edge. Both of us.
+62. [dry, warm, matter-of-fact] A frog on the reeds, very still. Everything here is very still. I don't like it.
+63. [dry, warm, matter-of-fact] It plops into the pond. Nothing else moves. Good.
+64. [dry, warm, matter-of-fact] Anything big down there? It isn't saying.
+65. [dry, warm, matter-of-fact] A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile.
+66. [dry, warm, matter-of-fact] It drifts off over the terrace's edge and down toward the water.
+67. [dry, warm, matter-of-fact] You can fly over the pond. Show-off.
+```
+
+**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
+
+```json
+[
+ {
+  "take": "audio/voice/source/nell_rest/a_hummingbird_working_the.mp3",
+  "clip": "a_hummingbird_working_the",
+  "text": "A hummingbird working the red heliconia, a green spark on a wire. Something in this clearing still flies better than the Cub."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_s_gone_before.mp3",
+  "clip": "it_s_gone_before",
+  "text": "It's gone before my hand is up, at a speed I'd have liked on the way down."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/sorry_about_the_noise.mp3",
+  "clip": "sorry_about_the_noise",
+  "text": "Sorry about the noise this morning. It hangs there, unimpressed, then goes back to the flowers."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_blue_morpho_blue.mp3",
+  "clip": "a_blue_morpho_blue",
+  "text": "A blue morpho, blue as a gas flame. Wings shut, it's a dead brown leaf; open, you could see it from the air."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_reach_and_it.mp3",
+  "clip": "i_reach_and_it",
+  "text": "I reach and it's off, flicking up through the bamboo like a struck match."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/stay_put_i_m.mp3",
+  "clip": "stay_put_i_m",
+  "text": "Stay put. I'm not after you; I'm after the water."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_tree_frog_with.mp3",
+  "clip": "a_tree_frog_with",
+  "text": "A tree frog with red eyes and orange feet, stuck to the leaf like a stamp. Frogs mean water close by. I'd noticed."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_sticks_to_my.mp3",
+  "clip": "it_sticks_to_my",
+  "text": "It sticks to my finger for a second, thinks better of it, and hops off into the leaves."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_has_the_look.mp3",
+  "clip": "it_has_the_look",
+  "text": "It has the look of a frog that has heard it all before."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_kingfisher_on_the.mp3",
+  "clip": "a_kingfisher_on_the",
+  "text": "A kingfisher on the lip of the falls. Every so often it drops straight down the water into the pool below and comes up with a fish. The water goes on down there, and so must I."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_s_on_the.mp3",
+  "clip": "it_s_on_the",
+  "text": "It's on the lip of a fifty-foot drop. So, no."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/take_me_with_you.mp3",
+  "clip": "take_me_with_you",
+  "text": "Take me with you. It dives without me."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_yellow_butterfly_drinking.mp3",
+  "clip": "a_yellow_butterfly_drinking",
+  "text": "A yellow butterfly drinking off the wet rock in the spray. Butterflies puddle where there's water. There's plenty here."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/off_it_goes_out.mp3",
+  "clip": "off_it_goes_out",
+  "text": "Off it goes, out over the edge. Which is more than I'm doing."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/mind_the_edge_advice.mp3",
+  "clip": "mind_the_edge_advice",
+  "text": "Mind the edge. Advice I'm taking myself."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_yellow_butterfly_sunning.mp3",
+  "clip": "a_yellow_butterfly_sunning",
+  "text": "A yellow butterfly sunning on the leaves: the only thing at this fig not trying to rob me."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_loops_away_up.mp3",
+  "clip": "it_loops_away_up",
+  "text": "It loops away up the trunk, high over the monkey's head."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/if_you_see_a.mp3",
+  "clip": "if_you_see_a",
+  "text": "If you see a little silver mirror up there, it's mine."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_keel_billed_toucan.mp3",
+  "clip": "a_keel_billed_toucan",
+  "text": "A keel-billed toucan on the branch beside me, beak like a painted banana. It keeps turning that beak west, to the silver line in the trees. Even the birds know where the water is."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_hops_twice_along.mp3",
+  "clip": "it_hops_twice_along",
+  "text": "It hops twice along the branch, decides I'm not fruit, and flaps off west toward the river."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/which_way_s_the.mp3",
+  "clip": "which_way_s_the",
+  "text": "Which way's the river? It points that beak west. Show-off."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_yellow_butterfly_on.mp3",
+  "clip": "a_yellow_butterfly_on",
+  "text": "A yellow butterfly on the old man's thatch, sipping at the damp. They come for the salt where people live."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_lifts_off_in.mp3",
+  "clip": "it_lifts_off_in",
+  "text": "It lifts off in a yellow flutter and goes round the shelter."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/tell_him_i_m.mp3",
+  "clip": "tell_him_i_m",
+  "text": "Tell him I'm coming back. It doesn't."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/howler_monkeys_in_the.mp3",
+  "clip": "howler_monkeys_in_the",
+  "text": "Howler monkeys in the dead pines, roaring at me like lions with colds. Howlers live in big trees, and the big trees grow down where the water is."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/they_re_up_a.mp3",
+  "clip": "they_re_up_a",
+  "text": "They're up a dead tree, and I'd rather they stayed there."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_roar_back_they.mp3",
+  "clip": "i_roar_back_they",
+  "text": "I roar back. They roar louder. Fair enough: it's their ridge."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/another_one_up_the.mp3",
+  "clip": "another_one_up_the",
+  "text": "Another one up the tall snag, keeping watch. They roar to tell the next troop where they are. All of them down the slope, where it's green."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/forty_feet_up_a.mp3",
+  "clip": "forty_feet_up_a",
+  "text": "Forty feet up a dead pine. It can keep its ridge."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/shh_it_roars_at.mp3",
+  "clip": "shh_it_roars_at",
+  "text": "Shh. It roars at me anyway."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_frog_on_the.mp3",
+  "clip": "a_frog_on_the",
+  "text": "A frog on the wet rock at the cave's mouth. Even it won't go further in without a light."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_hops_back_into.mp3",
+  "clip": "it_hops_back_into",
+  "text": "It hops back into the ferns, away from the dark. Sensible frog."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/after_you_no_thought.mp3",
+  "clip": "after_you_no_thought",
+  "text": "After you. No? Thought not."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/here_over_here.mp3",
+  "clip": "here_over_here",
+  "text": "Here! Over here!"
+ },
+ {
+  "take": "audio/voice/source/nell_rest/two_white_egrets_fishing.mp3",
+  "clip": "two_white_egrets_fishing",
+  "text": "Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/not_across_that_water.mp3",
+  "clip": "not_across_that_water",
+  "text": "Not across that water, I'm not."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/keep_an_eye_out.mp3",
+  "clip": "keep_an_eye_out",
+  "text": "Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_tree_frog_on.mp3",
+  "clip": "a_tree_frog_on",
+  "text": "A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't lick."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_plops_into_the.mp3",
+  "clip": "it_plops_into_the",
+  "text": "It plops into the river and goes off downstream, the lucky thing."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/if_you_see_a_2.mp3",
+  "clip": "if_you_see_a_2",
+  "text": "If you see a boat, wave."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/two_peccaries_at_the.mp3",
+  "clip": "two_peccaries_at_the",
+  "text": "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/i_clap_they_clack.mp3",
+  "clip": "i_clap_they_clack",
+  "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/leave_me_a_jobo.mp3",
+  "clip": "leave_me_a_jobo",
+  "text": "Leave me a jobo or two. They don't look up. That's a no."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_blue_morpho_over.mp3",
+  "clip": "a_blue_morpho_over",
+  "text": "A blue morpho over the spring, flashing on and off as it flaps: blue, brown, blue. Like a signal lamp with a loose wire."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_flickers_away_over.mp3",
+  "clip": "it_flickers_away_over",
+  "text": "It flickers away over the water and is gone into the green."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/show_me_how_you.mp3",
+  "clip": "show_me_how_you",
+  "text": "Show me how you do that flash. I've a mirror and nobody to aim it at."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_frog_sitting_where.mp3",
+  "clip": "a_frog_sitting_where",
+  "text": "A frog sitting where the cold water spills out of the pool. The best seat in the house."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_s_off_the.mp3",
+  "clip": "it_s_off_the",
+  "text": "It's off the stone and into the outflow with a plop."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/don_t_get_up.mp3",
+  "clip": "don_t_get_up",
+  "text": "Don't get up. It doesn't."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_vulture_on_the.mp3",
+  "clip": "a_vulture_on_the",
+  "text": "A vulture on the snapped tops, looking me over like a menu. Dry season, a crashed plane, a woman with no water: he's done the sums. I'll keep my bamboo full."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/shoo_he_flaps_off.mp3",
+  "clip": "shoo_he_flaps_off",
+  "text": "Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/not_today_he_looks.mp3",
+  "clip": "not_today_he_looks",
+  "text": "Not today. He looks unconvinced."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/an_agouti_a_sort.mp3",
+  "clip": "an_agouti_a_sort",
+  "text": "An agouti, a sort of rabbit-sized guinea pig, stealing the chiclero's fallen zapotes. We're in the same line of work."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/one_step_toward_it.mp3",
+  "clip": "one_step_toward_it",
+  "text": "One step toward it and it's off into the ferns with a zapote in its teeth."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/save_some_for_me.mp3",
+  "clip": "save_some_for_me",
+  "text": "Save some for me. It doesn't."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/two_coatis_rooting_round.mp3",
+  "clip": "two_coatis_rooting_round",
+  "text": "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/they_trot_off_up.mp3",
+  "clip": "they_trot_off_up",
+  "text": "They trot off up the stair with their tails up, offended."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/good_morning_they_keep.mp3",
+  "clip": "good_morning_they_keep",
+  "text": "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_blue_morpho_flicking.mp3",
+  "clip": "a_blue_morpho_flicking",
+  "text": "A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_goes_off_over.mp3",
+  "clip": "it_goes_off_over",
+  "text": "It goes off over the reeds, well clear of the pond."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/keep_away_from_the.mp3",
+  "clip": "keep_away_from_the",
+  "text": "Keep away from the edge. Both of us."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_frog_on_the_2.mp3",
+  "clip": "a_frog_on_the_2",
+  "text": "A frog on the reeds, very still. Everything here is very still. I don't like it."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_plops_into_the_2.mp3",
+  "clip": "it_plops_into_the_2",
+  "text": "It plops into the pond. Nothing else moves. Good."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/anything_big_down_there.mp3",
+  "clip": "anything_big_down_there",
+  "text": "Anything big down there? It isn't saying."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_yellow_butterfly_on_2.mp3",
+  "clip": "a_yellow_butterfly_on_2",
+  "text": "A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/it_drifts_off_over.mp3",
+  "clip": "it_drifts_off_over",
+  "text": "It drifts off over the terrace's edge and down toward the water."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/you_can_fly_over.mp3",
+  "clip": "you_can_fly_over",
+  "text": "You can fly over the pond. Show-off."
+ }
+]
+```
+
+**Then:** Say the budget; the agent records them in takes per room, cuts them at the word timings and installs them with tools/advkit/voice.py.
+
+## 2. David's reworded death card (Pretty as Beads, for a player who never met Tito)
 
 **1 line, one take each. Prompt:**
 
