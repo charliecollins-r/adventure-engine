@@ -10,6 +10,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ## Log
 
+### Dec 20 2026: Follow the Water: panel round 10 (8.89) and its fixes
+
+Round 10 (eleven personas, on the owner's later changes: the animated deaths, Rough Camp, twenty drops of Water, the lane and the mail sack) scored 8.89 (critic 9.0, veteran 9.1, casual 9.0, designer 9.0; builder, art and sound, streamer 8.9; agent, skeptic 8.8; director, polish 8.7); the cards are `reviews/follow-the-water/round-10.json`. Its fixes, commit 0138612:
+- **The finale**: after "Hold on, I'm coming in!" the launch runs in along the bank, left of the fire, to the bar (`move_object` on `launch_wave`), Nell walks up to its side on the gravel (she used to walk across the water onto its bow and vanish), and the card comes up out of a `fade_to_black`.
+- **The opening, 42.5 s to 30.5 s measured** (`scripts/playthrough/intro.cjs`): tighter breaths, no hold past the lines, "Two hundred miles of trees. One engine." moved onto the valley (it lands on the cough, "It picked a poor place to quit" on the dive), the mountains shot Pruitt's line alone, the Cub's roll 5 s in so it is on the strip as line 2 names her. Captions at 1.1, 6.2, 12.0, 20.4, 24.8 and 28.7 s.
+- **Pruitt's line** ends at "three rules." (the take re-cut with `voice.py`'s `end`, no credits): her own first line names them.
+- **Signal smoke**: the river's column and the valley's crash smoke are dense, narrow columns of overlapping puffs that widen as they climb, not a scatter of grey squares.
+- **The fallen tops** sit at the head of the lane (a 28-row redraw), clear of the subtitle box, with a warm light at the lane's foot; their lines and the blocked lane's show at the top (`message.position`).
+- **The capuchin trade** is staged: she holds a banana up under the branch (the poses sheet's unused `reach_high`, a banana drawn in her fist by `build_sprites.py`), he drops the mirror, swings down with empty hands (his own begging frames, `capuchin_beg`) and snatches it, and is back on the branch eating while she stands empty-handed.
+- Small: the mail sack's stand spot clear of the snapped stump; the grove's way back says "Don Tito's camp" once she knows his name (one line for takes, `RUNBOOK.md`).
+- **`intro.cjs`** reads the scenes from the adventure (each line once and in order, each scene's sound once, 20-32 s); it had twelve failures against the four-scene opening.
+- **The proof**: milestones don't shrink it. From the safe-water shortcut, a goal two moves away (meeting Tito) still caps at 2 M states, and from the start the fire lit (six moves) does too: the space is free roaming over fifteen views times Energy's five values (and Water's twenty before it is solved), whatever the goal. See CLAUDE.md's Follow the Water row for what would.
+
 ### Dec 19 2026: Follow the Water: panel rounds 8-9, the crocodile, Water as a milestone, food everywhere
 
 Commits bcbbe82, 0f1760c, 9e6e1c8, 0a1e918, f4e2d64, 6f0c5fb, 42efff9, ea7745d, f25d563, 656b453, f09d6a1, b8f0d29, 5de99d0, 5082f27, 98d34f0, bef1d9c. Round 8 (eleven personas, one reviewer each in turn) 8.70, up from round 7's 8.56; round 9 re-review 8.85 (three at 9.0, eight of eleven ready); the agent items left (ripples where the lure stone lands, the crossing walked on screen) are worth under 0.1 together, so the loop stopped. The voices it asked for came right after (the main session's full batch), so what is left for the owner is a recorded score, and a round 10 to judge the later changes. What changed:
