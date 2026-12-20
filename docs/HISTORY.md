@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: the Play page stops talking about how the adventures were made
+
+The owner: the line under "Choose an adventure", "Made by an AI agent, plus some human love", could be friction for some players, and the playable side shouldn't overlap the builder side so much. The Play page now has no maker line (`data-lobby-made` gone, `MAKER_LINE` removed), and a card's About panel drops "How it was made" (`madeStats`), its note and "The prompt it started from" with its "Try this prompt" button (`tryPrompt` gone from the loader). About keeps the small maker line and the credits. The disclosure moved to the Build page's first step: "Every adventure on the Play page was made this way: an AI agent laid the foundation, and people spent many rounds playing and polishing it." `tools/playthrough/menu.cjs` now checks there is no maker line (237 passed). Files: `client/src/components/AdventureCard.tsx`, `AdventureLoader.tsx`, `tools/playthrough/menu.cjs`, CLAUDE.md.
+
 ## Dec 20 2026: Follow the Water's cave scored
 
 The cave was one of the last two chiptune cues. One ElevenLabs Music take through the API (`audio/music/source/cave_v1.mp3`, 32 s, asked at 72 BPM in D minor in the area themes' palette: low gourd marimba, a far clay ocarina, a muffled log-drum heartbeat, echoing drips over a drone) is cut on its phrase line into a 30 s seamless loop by the new `scripts/make_music.py` (`advkit.audio` `loop_point`/`make_loop`, mastered to the themes' -20.4 LUFS at 96 kbps; -23.4 through a small speaker, 3 dB under, so no lift; the wrap 100 ms -24.3 dB against -16.6 over 4 s, no click). `CAVE_MUSIC` in the generator plays it while she is in the cave, the chiptune `music_cave.mp3` only without it (`make_audio.py` writes it only then; the old file removed). The card's credits and `audio/CREDITS.md` name it. The package is 28.8 MB; its budget is 29.3 (`pack.json`, measured + 0.5).
