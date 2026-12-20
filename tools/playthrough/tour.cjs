@@ -42,7 +42,10 @@
 //   "code_banner": true (show the banner of a password the stop's state has reached; by default it counts as shown
 //   when the player got there, as a phase does: a code reached by the stop's steps still shows),
 //   "fade": true (keep the room's fade up from black and the opening's wake: the tour hides the one and waits out the
-//   other before any stop, settle 0 excepted) }
+//   other before any stop, settle 0 excepted),
+//   "film": true | seconds | {"every": s, "max": s} (after the steps, a frame every 2 s or `every` s, written as
+//   <name>_film_01.png…, with the subtitles on screen logged in index.md, until the game comes to rest or `max` s
+//   (default 90): a climax or a finale filmed beat by beat; then the stop's own wait, expect and shot as usual) }
 // The tour hides the room's fade up from black (its state jumps aren't arrivals; "fade": true keeps it, and the shot
 // then waits it out), and a frame under 3% mean brightness is a step error unless the stop is marked "dark"
 // (Blackmarsh's round 12 tour shot fifteen stops mid-fade, as near-black squares).
@@ -63,6 +66,10 @@ const USAGE = 'usage: node tools/playthrough/tour.cjs <adventure-id> <out-dir> [
 const kindOf = (stop) => stop.kind || (/(?:^|[-_\d])(death|pose|win)(?=$|[-_])/.exec(stop.name || '') || [])[1] || null;
 /** The checks a stop of that kind should carry. */
 const NEEDS = { death: '"game_over": "lose" (and "reason")', win: '"game_over": "win"', pose: '"pose" and "heroes": 1' };
+
+/** A stop's "film": true (a frame every 2 s, up to 90 s), a number (every that many seconds) or {every, max}. */
+const filmOf = (f) => ({ every: Math.max(0.5, Number(typeof f === 'object' ? f.every : f === true ? 2 : f) || 2),
+  max: Math.max(1, Number(typeof f === 'object' ? f.max : 0) || 90) });
 
 /** Why the element a selector names is not drawn in the picture now ('' if it is): missing, outside the window,
  *  no size, hidden, or see-through (its opacity, times its parents', under 0.1). */
@@ -309,6 +316,29 @@ async function main(argv) {
     for (const w of [].concat(stop.wait_for || [])) {
       const why = await waitDrawn(page, w, stop.wait_for_ms ?? 10000, stepped);
       if (why) r.bad.push(`wait_for ${w}: ${why}`);
+    }
+    if (stop.film) {
+      // "film": a frame every few seconds of a moment that plays out (a climax, a finale), its captions logged, until
+      // the game is at rest (no line said or waiting, no timed work, no voice) or the film's cap; then the stop's shot
+      const { every, max } = filmOf(stop.film);
+      if (stepped) r.bad.push('film: not with capture "on_expect" (the film needs the game running)');
+      else {
+        const frames = [];
+        const t0 = Date.now();
+        for (let n = 1; ; n++) {
+          const f = `${stop.name}_film_${String(n).padStart(2, '0')}.png`;
+          await page.screenshot({ path: path.join(out, f) });
+          const at = ((Date.now() - t0) / 1000).toFixed(1);
+          frames.push(`${f} (${at} s)${(await subsNow()) ? `: "${(await subsNow()).slice(0, 90)}"` : ''}`);
+          const busy = await page.evaluate(() => {
+            const e = window.__engine;
+            return !!(e && ((e.isTalking && e.isTalking()) || (e.getQueuedLines && e.getQueuedLines().length) || e.isBusy({ lines: false })));
+          }).catch(() => false);
+          if (!busy || Date.now() - t0 >= max * 1000) break;
+          await page.waitForTimeout(every * 1000);
+        }
+        index.push(`- **${stop.name}** film, ${frames.length} frame(s) every ${every} s:`, ...frames.map((x) => `  - ${x}`));
+      }
     }
     if (stop.until_end_card) {
       // The card waits for the ending's last line to be read, so first wait while a voice is still playing (or a line
