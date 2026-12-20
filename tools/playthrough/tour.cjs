@@ -33,7 +33,7 @@
 //   "dark": true (the frame is meant to be near black: a dark room before the light),
 //   "clicks": true (play the stop's steps through the player's own clicks, as play.cjs does: he walks to his stand
 //   spot and into look/talk range first, so the shot shows him where a player would see him; not with capture
-//   "on_expect"),
+//   "on_expect"; a {"do": "walk", "to": [x, y]} step walks him there as a click on the floor),
 //   "score_ok": true (a win card may show a score of 0; otherwise a scored game's win card at 0 is a step error),
 //   "phase_on_enter": true (run an advance_phase in the stop's effects as the game does, its on_enter lines and all; by
 //   default a stop's phase is set first and silently, since a state's phase is where the game is, not a change seen
@@ -258,7 +258,8 @@ async function main(argv) {
             const d = e.getDialogue();
             const i = d ? d.choices.findIndex((c) => c.label.toLowerCase().includes(s.label.toLowerCase())) : -1;
             if (i >= 0) e.selectDialogueChoice(i); else bad.push(`no choice containing "${s.label}"`);
-          } else bad.push(`unknown step "do": ${JSON.stringify(s.do)}`);
+          } else if (s.do === 'walk') bad.push('a walk step needs "clicks": true');
+          else bad.push(`unknown step "do": ${JSON.stringify(s.do)}`);
         } catch (err) { bad.push(String(err)); }
       }
       window.__playPending && window.__playPending();   // the voices start with their lines, as after a click
@@ -283,6 +284,8 @@ async function main(argv) {
           if (st.do === 'combine') { const res = w.__playerCombine(st.a, st.b); return res && res.success === false ? `${st.a} and ${st.b} don't combine` : null; }
           if (st.do === 'examine') { w.__playerExamine(st.item); return null; }
           if (st.do === 'back') { w.__playerBack(); return null; }
+          // a walk to a spot on the floor, as a player's click there (a floor zone that sets a flag: the Marguerite's moray)
+          if (st.do === 'walk') return w.__playerWalk && w.__playerWalk(st.to[0], st.to[1]) ? null : `the walk to ${st.to} was refused`;
           if (st.do === 'choose') {
             const d = e.getDialogue(); const i = d ? d.choices.findIndex((c) => c.label.toLowerCase().includes(st.label.toLowerCase())) : -1;
             if (i < 0) return `no choice containing "${st.label}"`;

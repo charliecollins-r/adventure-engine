@@ -276,6 +276,8 @@ def I(o, verb, item=None):
 
 
 AFLOAT = [{'type': 'set_flag', 'flag': 'afloat', 'value': 'true'}]
+# a state jump sets the flag but not how she is drawn: an afloat stop also puts her in her floating set
+FLOAT = AFLOAT + [{'type': 'set_character', 'sprite_set': 'float'}]
 TOUR = [
     # the launch
     dict(name='launch-morning', at=('start',), wait=1500, expect={'visible': ['teo', 'odile']}),
@@ -291,7 +293,7 @@ TOUR = [
          wait=1500),
     # the promenade
     dict(name='promenade-net', at=('after', 'bow_to_promenade', 'move'), wait=1500, expect={'visible': ['ghost_net']}),
-    dict(name='promenade-afloat', at=('after', 'ghost_net', 'use_item', 'knife'), wait=1500,
+    dict(name='promenade-afloat', at=('after', 'ghost_net', 'use_item', 'knife'), extra=FLOAT, wait=1500,
          expect={'visible': ['net_cleared']}),
     dict(name='promenade-net-cut', at=('after', 'ida', 'hand'), steps=[I('ghost_net', 'use_item', 'knife')], wait=2000,
          expect={'visible': ['net_cleared']}),     # net_drift is a move_object run: hidden at its end in the state
@@ -314,7 +316,7 @@ TOUR = [
          steps=[I('stern_hull', 'use_item', 'morse_card')], wait_for='widget', wait_for_ms=15000, wait=600),
     dict(name='stern-charge-lifted', at=('before', 'Up the shot line'), go='stern', wait=3000),
     # inside: the stair hall and the ballroom
-    dict(name='staircase-afloat', at=('after', 'porthole', 'hand'), wait=1500),
+    dict(name='staircase-afloat', at=('after', 'porthole', 'hand'), extra=FLOAT, wait=1500),
     dict(name='staircase-deck-plan', at=('after', 'porthole', 'hand'), steps=[I('deck_plan', 'look')],
          wait=1500),
     dict(name='ballroom-grouper', at=('after', 'to_ballroom', 'move'), wait=1500, expect={'visible': ['grouper']}),
@@ -354,7 +356,8 @@ TOUR = [
     dict(name='engine-hatch-open', at=('after', 'boiler_hatch', 'use_item', 'spanner'), wait=2500,
          expect={'visible': ['store_open', 'hatch_open']}),
     dict(name='boiler', at=('after', 'boiler_hatch', 'move'), wait=1500),
-    dict(name='pose-boiler-pry', at=('after', 'air_pocket', 'hand'), steps=[I('grating', 'use_item', 'crowbar')],
+    dict(name='pose-boiler-pry', at=('after', 'air_pocket', 'hand'),   # down off the ledge first, as the route goes
+         steps=[I('boiler_ladder', 'move'), I('grating', 'use_item', 'crowbar')],
          wait=4000, capture='on_expect', expect={'pose': 'grating_pry', 'heroes': 1}),
     dict(name='boiler-tin', at=('after', 'grating', 'use_item', 'crowbar'), wait=2500, expect={'visible': ['tin_obj']}),
     # the game over (no death in this game: she is hauled up): Sully Corbett finds her on the decks a second time
@@ -383,6 +386,12 @@ TOUR = [
          extra=[{'type': 'set_flag', 'flag': 'air_grace', 'value': 'true'}],   # Teo has pumped her back once already
          steps=[I('hold_to_engine', 'move'), I('engine_to_hold', 'move')] * 6, wait_for='game_over', wait_for_ms=20000, wait=1500,
          expect={'game_over': 'lose', 'reason': 'hand pump'}),
+    dict(name='death-moray', kind='death', clicks=True, at=('after', 'funnel_to_stern', 'move'),   # its doorstep twice
+         steps=[{'do': 'walk', 'to': [800, 650]}, {'do': 'walk', 'to': [800, 650]}], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'moray'}),
+    dict(name='death-scorpionfish', kind='death', clicks=True, at=('after', 'hatch', 'move'),
+         steps=[I('hold_crates', 'hand'), I('hold_crates', 'hand')], wait_for='game_over', wait=1500,
+         expect={'game_over': 'lose', 'reason': 'scorpionfish'}),
     dict(name='death-second-sinking', kind='death', clicks=True, at=('after', 'funnel_to_stern', 'move'),
          steps=[I('charge', 'hand'), I('charge', 'hand')], wait_for='game_over', wait=1500,
          expect={'game_over': 'lose', 'reason': 'firing wire'}),
