@@ -16230,9 +16230,30 @@
                   ]
                 },
                 {
-                  "wait": 0.4,
+                  "wait": 0.2,
                   "after_voice": true,
                   "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "wave",
+                          "seconds": 1.6300000000000001
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "right"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "message",
+                      "text": "Here! Over here!"
+                    },
                     {
                       "type": "move_object",
                       "object": "launch_wave",
@@ -16240,7 +16261,7 @@
                         [400, 452],
                         [300, 462]
                       ],
-                      "seconds": 3.5
+                      "seconds": 3.0
                     },
                     {
                       "type": "play_sound",
@@ -16249,7 +16270,7 @@
                   ]
                 },
                 {
-                  "wait": 1.4,
+                  "wait": 1.9,
                   "effects": [
                     {
                       "type": "traverse",
@@ -22936,6 +22957,19 @@
         "columns": 3,
         "rows": 1,
         "frame_rate": 2.5,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "wave": {
+        "file": "sprites/nell_wave.png",
+        "frame_width": 49,
+        "frame_height": 92,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 3,
         "scale": 2.0,
         "loop": false,
         "directions": [

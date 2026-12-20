@@ -295,6 +295,28 @@ for name, piece in zip(POSE_NAMES, ps):
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
 
+def sway_arm(cell, lean):
+    """The reach_high cell with the raised arm above her head leaned `lean` whole pixels at the hand (rows sheared,
+    0 at the head's top): a wave drawn from the one frame, crisp, nothing resampled."""
+    al = cell[..., 3] > 0
+    rows = [np.nonzero(r)[0] for r in al]
+    top = next(y for y, r in enumerate(rows) if len(r))
+    head = next(y for y, r in enumerate(rows) if len(r) and r[-1] - r[0] > 10)   # the hair: wider than an arm
+    pad = abs(lean)
+    out = np.pad(cell, ((0, 0), (pad, pad), (0, 0)))
+    for y in range(top, head):
+        d = round(lean * (head - y) / max(1, head - top))
+        out[y] = np.roll(out[y], d, axis=0)
+    return out
+
+
+# the finale's wave (round 12, Film Director): a hero set played where she stands as the boatman calls, her arm up
+# (reach_high) waving back and forth twice, feet on one point, facing the river (right)
+wave, WW, WH = S.cells([sway_arm(POSE_CELLS['reach_high'], d) for d in (-3, 4)], anchor='feet', pad=1)
+save([[wave[0], wave[1], wave[0], wave[1]]], 'nell_wave', frame_rate=3, loop=False, directions=['right'])
+POSES['wave'] = {'frame_width': WW, 'frame_height': WH}
+
+
 # ── the faint: a hero sprite set played where she stands (play_pose sprite_set; the collapses and the deaths that drop
 # her). Read at the step that makes the swaying first frame her standing height less a little (her knees give). Every
 # frame stands on one point: her boots in the first, where her knees land in the kneeling ones (a little ahead of the

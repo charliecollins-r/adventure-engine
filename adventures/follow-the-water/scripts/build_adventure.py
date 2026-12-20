@@ -131,6 +131,7 @@ character = {
         **{n: S(f'nell_{n}') for n in DEATH_SETS},   # every death its own moment (build_sprites.py; DEATH below)
         'sit': S('nell_sit'),                    # the opening: sitting against the Cub while she gets her breath
         'getup': S('nell_getup'),                # ... then onto her knees and up, a hand to her head (GET_UP below)
+        'wave': S('nell_wave'),                  # the finale: her arm up, waving to the boatman (FLASH below)
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 50, 'height': 9, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.7, 'offset_y': -2},
@@ -1029,6 +1030,9 @@ WIN_CARD = WIN('Follow the Water', WIN_LINE, image='backgrounds/win.webp', celeb
                           **({'voice': NV('win_narr', WIN_NARRATOR)} if NV('win_narr', WIN_NARRATOR) else {})}],
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}),
                **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
+HAIL_LINE = "Here! Over here!"
+WAVE = {'type': 'play_pose', 'steps': [{'sprite_set': 'wave', 'seconds': ANIM('wave') + 0.3}], 'facing': 'right',
+        'then': [{'type': 'set_character', 'sprite_set': 'idle', 'facing': 'right'}]}
 FLASH = [SF('flashed'), SCORE('flash', 2),
          SEQ(BEAT(SAY(FLASH_LINE, 'flash')),
              BEAT(CUE('flash', seconds=0.6, color=[255, 250, 220]), *SFX('horn'), HIDE('launch_look'),
@@ -1037,8 +1041,11 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
              # round 10 (Polish Lead, Film Director): the launch noses in to the bar and she walks down to meet it on
              # the gravel, never across the water; a held beat, then the card comes up out of a dip to black
              # (it runs in along the bank, left of the fire, to the bar where she stands, and she walks up to its side)
-             BEAT(MOVE_OBJ('launch_wave', [(400, 452), (300, 462)], 3.5), *SFX('engine'), after_voice=True, wait=0.4),
-             BEAT(TRAVERSE([(244, 528)], 1.8, 'walk', from_here=True, facing='up'), wait=1.4),
+             # round 12 (Film Director): she waves the moment he calls, arm up twice, then stands facing the river
+             # while it runs in (about 3 s), and walks down as it touches the bar; her call is a caption until a take
+             BEAT(WAVE, SAY(HAIL_LINE, 'hail'), MOVE_OBJ('launch_wave', [(400, 452), (300, 462)], 3.0),
+                  *SFX('engine'), after_voice=True, wait=0.2),
+             BEAT(TRAVERSE([(244, 528)], 1.8, 'walk', from_here=True, facing='up'), wait=1.9),
              BEAT(CUE('fade_to_black', seconds=1.4, hold=1.6, fade_back=0.8), wait=3.0),
              BEAT(WIN_CARD, wait=1.5), in_view=False)]
 # the fer-de-lance asleep at the foot of the heap (owner, Dec 17 2026: danger): seen in the Look, warned on the first
