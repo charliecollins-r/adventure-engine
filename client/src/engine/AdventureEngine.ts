@@ -2,7 +2,7 @@ import { depthScaleAt, facingFromDelta, findPath, floorPointAbove, lookDistance,
 import { lineRoute } from './lines';
 import { passwordEffects, passwordList } from './passwords';
 import { inRegion } from './sizes';
-import { enterPath, leavePath, runFade, runFlip, runSeconds, runSprite, sendsOff } from './comings';
+import { enterPath, leavePath, leaveWith, runFade, runFlip, runSeconds, runSprite, sendsOff } from './comings';
 import type {
   Facing,
   PointXY,
@@ -1645,19 +1645,29 @@ export class AdventureEngine {
     }
   }
 
-  /** object.leave: after an interaction of `obj` answered `verb`, it goes off if its leave answers that verb. */
+  /** object.leave: after an interaction of `obj` answered `verb`, it goes off if its leave answers that verb, and
+   *  the objects its `with` names go off too, each along its own leave path. */
   private goOff(obj: AdventureObject, verb: string): void {
+    if (!obj.leave || !sendsOff(obj.leave, verb) || this.immediateDelays) return;
+    const view = this.adventure.views.find((v) => v.objects.includes(obj.id));
+    if (!view || !this.sendOff(obj, view.id)) return;
+    for (const id of leaveWith(obj.leave, obj.id)) {
+      const other = view.objects.includes(id) ? this.objectIndex.get(id) : undefined;
+      if (other) this.sendOff(other, view.id);
+    }
+  }
+
+  /** One object's leave run in `room`: false when it can't go (no leave or sprite, hidden, already away). */
+  private sendOff(obj: AdventureObject, room: string): boolean {
     const leave = obj.leave;
-    if (!leave || !obj.sprite || !sendsOff(leave, verb) || this.immediateDelays) return;
-    if (this._away.has(obj.id) || !this.isObjectShown(obj.id)) return;
-    const room = this.adventure.views.find((v) => v.objects.includes(obj.id))?.id;
-    if (!room) return;
+    if (!leave || !obj.sprite || this._away.has(obj.id) || !this.isObjectShown(obj.id)) return false;
     const here = this.placed(obj)!;
     const path = leavePath(leave, here.position);
-    if (!path) return;
+    if (!path) return false;
     this._away.set(obj.id, room);
     const secs = runSeconds(leave, path, this.adventure.character?.walk_speed);
     if (secs > 0) this.startRun(here, leave.sprite, leave.facing, room, path, secs, runFade(leave.fade_out, secs), true);
+    return true;
   }
 
   /** A presentation run for the player to draw (like a move_object run), its sprite and facing swapped in. */

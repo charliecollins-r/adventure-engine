@@ -662,7 +662,7 @@ def prop(id, name, x, y, spr, visible=True, desc=None, **extra):
     return d
 
 def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter=None, room=None, flee=None, fly=None, size=(30, 30),
-             hide=True, fx=(), stateless=False, enter=None):
+             hide=True, fx=(), stateless=False, enter=None, group=None):
     """A small creature that answers Look, Hand and Talk where the hero stands, and goes off when she reaches for it
     (Ground Rule 25: a living world; Follow the Water's toucan, coatis and butterflies). Returns a list of objects:
     the creature, and its runner when it has one.
@@ -687,7 +687,10 @@ def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter=None, room=N
              time she comes in, with no hide, show or move in the game's state at all (so nothing for the soft-lock
              search, no on_enter and no `<id>_run` prop; `hide` doesn't apply). on_enter is not needed.
     enter=   with stateless=True: ([(x, y), ...], seconds, facing[, sprite]) the way it comes in to `at` each time she
-             enters its room (the points before `at`; sprite= the sheet drawn on the way, default `fly`)."""
+             enters its room (the points before `at`; sprite= the sheet drawn on the way, default `fly`).
+    group=   with stateless=True and flee: the ids of a pair or herd it belongs to (itself may be listed): a Hand on any
+             one sends the rest off too, each along its own flee path (`leave.with`), so a plural line ("They trot
+             off") is true whichever one she reaches for."""
     x, y = at
     room = room or id.split("_")[0]
     facing = "left" if spr.get("flip") else "right"
@@ -697,6 +700,11 @@ def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter=None, room=N
         if flee:
             path, secs, way = flee
             extra["leave"] = {"path": [list(p) for p in path], "seconds": secs, "facing": way, **({"sprite": fly} if fly else {})}
+            mates = [g for g in (group or ()) if g != id]
+            if mates:
+                extra["leave"]["with"] = mates
+        elif group:
+            raise ValueError(f"creature {id}: group= needs flee= (the way it goes)")
         if enter:
             path, secs, way, *rest = enter
             espr = rest[0] if rest else fly
@@ -706,8 +714,8 @@ def creature(id, name, desc, at, look, hand, talk, spr, *, on_enter=None, room=N
             I("hand", [*line(hand), *fx], in_place=True),
             I("talk", line(talk), in_place=True),
         ], sprite=spr, look_range=False, walk_to=False, **extra)]
-    if enter:
-        raise ValueError(f"creature {id}: enter= needs stateless=True")
+    if enter or group:
+        raise ValueError(f"creature {id}: {'enter' if enter else 'group'}= needs stateless=True")
     if on_enter is None:
         raise ValueError(f"creature {id}: on_enter= (a dict, view id -> effects) is needed unless stateless=True")
     away = []

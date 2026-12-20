@@ -447,6 +447,19 @@ def test_creature_stateless_leaves_and_enters_with_no_effects():
     assert own[0]["enter"]["sprite"] is run and "leave" not in own[0]
 
 
+def test_creature_group_leaves_together():
+    rest = sprite("sprites/peccary.png", 26, 20)
+    a, = creature("pool_peccary", "Peccaries", "P.", (668, 563), "L.", "They trot off.", "T.", rest,
+                  flee=([(700, 530)], 1.8, "right"), stateless=True, group=("pool_peccary", "pool_peccary2"))
+    assert a["leave"]["with"] == ["pool_peccary2"]                   # itself left out
+    lone, = creature("x_bird", "Bird", "B.", (1, 2), "L", "H", "T", rest, flee=([(0, 0)], 1, "left"), stateless=True)
+    assert "with" not in lone["leave"]
+    with pytest.raises(ValueError):                                  # a group needs a way to go, and the engine's leave
+        creature("x_bird", "Bird", "B.", (1, 2), "L", "H", "T", rest, stateless=True, group=("x_bird", "y"))
+    with pytest.raises(ValueError):
+        creature("x_bird", "Bird", "B.", (1, 2), "L", "H", "T", rest, on_enter={}, flee=([(0, 0)], 1, "left"), group=("y",))
+
+
 def test_creature_enter_needs_stateless_and_state_mode_needs_on_enter():
     rest = sprite("sprites/frog.png", 9, 6)
     with pytest.raises(ValueError):

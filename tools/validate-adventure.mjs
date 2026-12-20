@@ -480,7 +480,9 @@ for (const o of s.objects) {
   } else if (x < 0 || y < 0 || x + w > 960 || y + h > 720) warnings.push(`object ${o.id}: hotspot (${x},${y}) ${w}x${h} exceeds 960x720`);
   // object.enter / object.leave: a creature coming in and going off (presentation only; tools/lint/comings.mjs)
   if (o.enter !== undefined || o.leave !== undefined) {
-    const c = comings.checkObject(o, (sp, ctx) => { asset(sp.file, ctx); checkSheet(sp, ctx); });
+    const c = comings.checkObject(o, (sp, ctx) => { asset(sp.file, ctx); checkSheet(sp, ctx); },
+      (id) => s.objects.find((x) => x.id === id),
+      (a, b) => (s.views || []).some((v) => (v.objects || []).includes(a) && (v.objects || []).includes(b)));
     errors.push(...c.errors); warnings.push(...c.warnings);
     if (Array.isArray(o.enter?.when)) conds(o.enter.when, `object ${o.id} enter when`);
   }

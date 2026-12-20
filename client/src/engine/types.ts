@@ -1552,6 +1552,9 @@ export interface ObjectLeave {
   /** The verbs whose answer sends it off: "look", "hand", "talk", "move", "use_item". Default ["hand"]. It goes after
    *  the interaction's own effects, only when an interaction of this object answered the click. */
   verbs?: string[];
+  /** Objects in the same room that go off with it (a pair or a herd), each along its own `leave` path, all back
+   *  together the next visit. Those without a `leave` stay put. At most 8 ids. */
+  with?: string[];
 }
 
 /** object.exit_steps: one pose on the way out of a hiding pose (sitting up, standing). */

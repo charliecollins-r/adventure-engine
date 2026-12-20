@@ -963,11 +963,12 @@ A living thing that walks in as the player arrives, or runs off when she reaches
 | `when` | Condition[] | Enter only: it walks in only while these hold (else it is simply there). |
 | `verbs` | string[] | Leave only: the verbs that send it off, of `look`, `hand`, `talk`, `move`, `use_item` (default `["hand"]`; `take` counts as Hand). It goes off after the interaction's own effects run, and only if an interaction answered (a fallback line doesn't send it). |
 | `fade_out` | number | Leave only: seconds it fades over at the end of its run (a bird gone into the haze). |
+| `with` | string[] | Leave only: other objects in the same room that go off with it (a pair or a herd), each along its own `leave` path and back together next visit; one without a `leave` (or a sprite) stays put. At most 8 ids; the validator errors on an unknown id and warns on itself, one in another room or one with nothing to run. |
 
 - **When**: an enter runs each time the player comes into its room, if the object is shown then (and `when` holds); a leave runs once a visit, and the object is back in its place the next time she comes in. A restore into another room ends the visit; an Undo in the same room keeps it gone.
 - **No state, so no soft-lock cost**: a game's save, its co-op fingerprint and the soft-lock search never see a leave. The search therefore sees the thing there on every visit, which is why the click that sends it off should be words and sound only; the validator warns when that click also sets a flag, gives an item or changes a state (use `move_object` with a flag for a creature whose going matters). It also checks the path is numbers on the canvas, the times, the facing, the verbs and the run's sheet.
 - **Co-op**: each screen draws its own runs as timed work (like `move_object`); the shared state is untouched, so nothing can drift.
-- **Builders**: `advkit.adventure.creature(..., stateless=True, enter=...)` writes both from a creature's `flee` and `enter`.
+- **Builders**: `advkit.adventure.creature(..., stateless=True, enter=...)` writes both from a creature's `flee` and `enter`; `group=[ids]` writes `leave.with` (the others in the group, so a Hand on one coati sends both off under "They trot off").
 - **Not for**: a thing whose going is part of the puzzle (the cat that must be gone before the vent opens): use `move_object` with `hide_at_end` and a flag a condition reads.
 
 ### Object States
