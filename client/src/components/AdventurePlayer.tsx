@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
-import { capLines, bandTopFraction, bandAvoids, cornerCovers, portraitPlace, type FigureBox } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
@@ -3707,7 +3707,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const patrols = avoid ? engine.getPatrolSightings().map((p) => ({ x: p.x, y: p.y })) : [];
     // the box style's speaker name adds most of a line on top
     const boxExtra = boxSubs && shownLines.some((m) => engine.getSpeaker(m)) ? 0.6 : 0;
-    return bandAvoids(avoid, bandTopFraction(shownLines.length + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
+    // the lines as wrapped in the panel (fsLines: 60% of the picture, less its padding), not one per message
+    const wrapped = wrappedLineCount(shownLines, 960 * stageScale * 0.6 - 1.6 * fsLine, fsLine);
+    return bandAvoids(avoid, bandTopFraction(wrapped + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
   })();
   const linesUp = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
   // a speaker's portrait beside the line keeps off the hero: the side away from him, up with the line when he is low
