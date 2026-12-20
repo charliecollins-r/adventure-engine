@@ -2,18 +2,18 @@
   "adventure": "halfmoon-ledge",
   "title": "The Light at Halfmoon Ledge",
   "date": "2026-12-20",
-  "commit": "93ae8ad",
-  "round": 14,
+  "commit": "f2019fa",
+  "round": 15,
   "panel": 6,
   "status": "green",
   "bar": "green = all six reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
-  "reviewers": "A re-review of all six (none at 9.5), one reviewer playing each in turn on one gathered folder (playthrough-out/halfmoon-r14): route-check (40 steps, win, 23 of 23), play.cjs (40 steps, win, 0 page errors), tour.cjs (42 stops, 0 errors), intro.cjs (all passed, 26.8 s), script_dump.py, audio_facts.py (footsteps measured looped), validate --showcase --strict (0 errors, 0 warnings; checklist 21 pass, 0 fail, 7 by eye), make.py check --strict (passes). Round 13's fixes were checked where they land: the lamp room unlit and lit side by side (compare_lamp_unlit_lit.png), the lens at 200% (crop_lens_lit.png), the intro's landing against the first frame of play (compare_intro_landing.png), and both win variants' prose.",
-  "average": 9.22,
-  "why": "Green at 9.22 (round 13: 9.08): all six ready and at 9 or more, short of the 9.5 goal. Round 13's fixes all land; the lit lamp room is the biggest gain (designer, director, player). Without the owner, the honest ceiling is about 9.3: what the agent can still do is small (a tighter, pixel-grid lens glow, the win card's repeated 'schooner', a wake pose at the table once spend is allowed, and a fifth scenic screen after the panel settles). The rest of the gap to 9.5 is the owner's: Amos revoiced (29 of 35 route lines are subtitles) and a recorded score for the room and the climax.",
+  "reviewers": "A re-review of all six (none at 9.5), one reviewer playing each in turn on one gathered folder (playthrough-out/halfmoon-r15): route-check (40 steps, win, 23 of 23), play.cjs (40 steps, win, 0 page errors; its first rest logs 'still busy after 45 s' now the opening runs longer, harmless), tour.cjs (43 stops incl. wake-at-table, 0 errors), intro.cjs (all passed, 27.9 s), script_dump.py, audio_facts.py, voice.py --report (18 lines voiced, 381 not), validate --showcase --strict (0 errors, 0 warnings), make.py check --strict (passes). Round 14's fixes were checked where they land: the lit lens at 200% against round 14's crop (crop_lens_lit.png), the wake at the table at 200% (crop_wake.png) and in the intro's landing (montage_intro.png), and both win variants' prose.",
+  "average": 9.28,
+  "why": "Green at 9.28 (round 14: 9.22): all six ready and at 9 or more, short of the 9.5 goal. Round 14's fixes land: the lens glow on the pixel grid (director, polish, builder) and the wake at the table (critic, director). One landed only partly: the white-water win card still says 'schooner' three times, and its closing 'That letter I finished' contradicts the voiced line before it. Agent work can no longer move this meaningfully: what is left is about 0.05 (two unvoiced win-card lines, the flame's brightness, a lint) plus the fog-bell house (about 0.15, waits for spend), so the honest ceiling without the owner is about 9.3-9.35. The rest of the gap to 9.5 is the owner's: Amos revoiced (route lines first, after the Dec 30 reset) and a recorded room theme and finale cue.",
   "next": [
-    "Tighten the lens glow so the prisms keep their edges and the flame is the hottest point (build_adventure.py; no spend)",
-    "Draw sprite.glow in game pixels under setting.pixel_art (engine, schema, test)",
-    "Fix the win card's three 'schooner's: 'Her crew never knew how near they'd come.' (unvoiced)"
+    "Fix the two white-water win parts to open with 'She' and turn the closing line to 'That one, I left nothing out.' (build_adventure.py; unvoiced, no spend)",
+    "Brighten the lit flame's core on whole game pixels so it outshines the lens (build_idle_life.py; no spend)",
+    "A lint that assembles every end-card variant and flags a word said three times (tools/lint; helps every game)"
   ],
   "owner_asks": [
     "Owner ask (after the Dec 30 ElevenLabs reset): revoice Amos. The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Prompt: Casting, then one take per line (Eleven v4): Amos Pell, a lighthouse keeper on the Maine coast in 1891, about sixty, nineteen years on the rock. Dry, unhurried, wry; fed up with the Lighthouse Board, fond of his cat, quietly frightened for the schooner. Clear, neutral diction with a light down-east lilt; speaking indoors over a gale. Test line for casting: \"Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.\" Then the route lines in RUNBOOK.md step 1, in order.",
@@ -22,17 +22,51 @@
   "personas": [
     {
       "persona": "critic",
-      "score": 9.2,
-      "potential": 9.5,
+      "score": 9.3,
+      "potential": 9.6,
       "ready": true,
-      "verdict": "Round 13's fixes hold: the lit lamp room finally pays off the whole game, and the win card no longer trips on its 'she'. Its replacement repeats 'schooner' three times, and the hero wakes from a doze standing beside a chairless table, two small things a skeptic would clip. Held under 9.5 mostly by a hero silent on 29 of 35 route lines while the narrator speaks, and a chiptune stand-in under the climax (lens: AI Skeptic).",
+      "verdict": "The wake now earns its first line: Amos asleep on his arms at the table, sitting up rubbing his eyes as he says 'Dozed off over my letter', and the lens no longer looks like a smeared filter. Left for a skeptic to clip: the white-water win card still says 'schooner' three times and closes on 'That letter I finished' right after he finished the other one. Held under 9.5 by a hero silent on most of his route lines and a chiptune climax (lens: AI Skeptic).",
       "improvements": [
+        {
+          "title": "Round 14's 'schooner' fix landed on one variant only",
+          "summary": "The quiet ending now says 'Her crew never knew how near they'd come', but a player who lets her reach the white water still reads 'the schooner's lantern … The schooner had been in the white water … a schooner that turned': three in one paragraph, the variant the card shows for the most dramatic finish.",
+          "where": "scripts/build_adventure.py, the win's epilogue parts for {schooner_4} and {schooner_3, !schooner_4}",
+          "fix": "Open both with 'She', as round 14's card asked (they follow the main line's sentence about her lantern):\n- schooner_4: 'She'd been in the white water when the light found her. I'd heard her bell as she went about.'\n- schooner_3: 'She'd come near enough that I'd heard her bell as she went about.'\nBoth are unvoiced (not in voices.json), so no clip is lost. Add a tour check or a quick assert in make.py check that no assembled win card says 'schooner' more than twice.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Seen in tour/win-white-water.png. Small, but it is the last paragraph a player reads after the best finish.",
+          "attach": [
+            {
+              "label": "Now: the white-water win card",
+              "path": "../../playthrough-out/halfmoon-r15/tour/win-white-water.png",
+              "role": "now"
+            }
+          ]
+        },
+        {
+          "title": "'That letter I finished' contradicts the line before it",
+          "summary": "The voiced win line says 'In the morning I finished my letter to the Board', then the closing part says of the letter to his brother 'That letter I finished.', a contrast with nothing to contrast: both letters were finished. A careful reader trips on the button line.",
+          "where": "scripts/build_adventure.py, the win's last unconditioned epilogue part ('I wrote my brother the next night…')",
+          "fix": "Keep the brother letter and turn the button on what the voiced line already set up ('I left out the part about the key'): 'I wrote my brother the next night, about the Mary Pell's cat and a schooner that turned. That one, I left nothing out.' Unvoiced, so no clip is lost.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The Board letter's own thread (dozed off over it, the ink dried on 'Haskell', 'I left out the part about the key') is the game's best running joke; the closing line should land on it, not undercut it.",
+          "attach": [
+            {
+              "label": "Now: the quiet win card",
+              "path": "../../playthrough-out/halfmoon-r15/tour/win.png",
+              "role": "now"
+            }
+          ]
+        },
         {
           "title": "Owner ask (after the Dec 30 reset): revoice Amos",
           "summary": "Amos speaks only his three opening lines, the key and cat payoffs and the win; 29 of 35 lines on the winning route are subtitles, so the narrator (David) is heard more than the hero.",
           "where": "audio/voice/, scripts/voice_takes.json, RUNBOOK.md step 1",
           "fix": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
-          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset.",
+          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset. Carried from round 14, unchanged: still the largest part of the gap to 9.5.",
           "gain": 0.4,
           "effort": "L",
           "needs_owner": true,
@@ -57,7 +91,7 @@
           "summary": "The whole game plays one chiptune stand-in (music_room.mp3) and a stand-in finale; the climax, where the lamp catches and the schooner turns, is where a real score would land hardest.",
           "where": "audio/music_room.mp3, audio/music_finale.mp3 (scripts/make_audio.py)",
           "fix": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins.",
-          "detail": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins. Carried from round 11. Carried from round 12.",
+          "detail": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins. Carried from round 11. Carried from round 12. Carried from round 14, unchanged: still the largest part of the gap to 9.5.",
           "gain": 0.25,
           "effort": "S",
           "needs_owner": true,
@@ -76,40 +110,6 @@
               "role": "now"
             }
           ]
-        },
-        {
-          "title": "The win card says 'schooner' three times in one paragraph",
-          "summary": "Round 13 named the schooner to fix the stray 'she', and now the card reads 'the schooner's lantern … The schooner never knew how near she'd come … a schooner that turned' in five sentences. The pronoun stumble became a repeated noun.",
-          "where": "scripts/build_adventure.py, the win's epilogue part for !schooner_3 (and the two white-water variants: 'The schooner had been in the white water…', 'The schooner had come near enough…')",
-          "fix": "Name the people instead of the ship in the !schooner_3 part: 'Her crew never knew how near they'd come.' The two white-water parts follow a sentence about the schooner, so they can open with 'She' ('She'd been in the white water when the light found her. I'd heard her bell as she went about.'). All three parts are unvoiced (voices.json has 12 entries, none of them), so no clip is lost; check voices.json after the rebuild.",
-          "gain": 0.03,
-          "effort": "S",
-          "needs_owner": false,
-          "detail": "Small, but it is the last paragraph a player reads.",
-          "attach": [
-            {
-              "label": "Now: the win card",
-              "path": "../../playthrough-out/halfmoon-r14/tour/win.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "'Dozed off over my letter' and there is no chair",
-          "summary": "The opening's first voiced line is 'Mm. Dozed off over my letter to the Board.', said by a man already standing beside a table that has no chair. Round 2 proposed waking him at the table; it was never built. A streamer's chat notices: he dozed off standing up.",
-          "where": "the keeper's room (keepers_room), the wake sequence after the intro (setting.wake / the first phase's on_enter)",
-          "fix": "Stage the wake: a two-frame play_pose of Amos slumped at the table, head on his arm, straightening up on the first line, then into his idle at (366, 672); plus a ladder-back chair at the table as an object sprite, cut to the room's lamp light. Both on one Gemini sheet drawn with keeper_idle.png and the keeper's room attached, on the room's grid (about $0.07). The words stay (the line is voiced).",
-          "gain": 0.1,
-          "effort": "M",
-          "needs_owner": false,
-          "detail": "Agent work, but it spends one Gemini picture, so it waits for a round where spend is allowed (this round spends nothing). The pose's first frame must match the landing frame of the opening.",
-          "attach": [
-            {
-              "label": "Now: the first frame of play",
-              "path": "../../playthrough-out/halfmoon-r14/intro/intro_6_game.png",
-              "role": "now"
-            }
-          ]
         }
       ]
     },
@@ -118,14 +118,14 @@
       "score": 9.2,
       "potential": 9.5,
       "ready": true,
-      "verdict": "Nothing a player touches changed, but the payoff now feels like one: the lamp you spent ten minutes on fills the room with light. Still fair, readable and short, every death warned. A 9.5 needs his voice on the route lines (lens: Casual Player).",
+      "verdict": "Nothing a player touches changed; the opening now shows him wake, which reads naturally and costs only a few seconds before control. Still fair, readable and short, every death warned first. 9.5 needs his voice on the route lines (lens: Casual Player).",
       "improvements": [
         {
           "title": "Owner ask (after the Dec 30 reset): revoice Amos",
           "summary": "Amos speaks only his three opening lines, the key and cat payoffs and the win; 29 of 35 lines on the winning route are subtitles, so the narrator (David) is heard more than the hero.",
           "where": "audio/voice/, scripts/voice_takes.json, RUNBOOK.md step 1",
           "fix": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
-          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset.",
+          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset. Carried from round 14, unchanged: still the largest part of the gap to 9.5.",
           "gain": 0.4,
           "effort": "L",
           "needs_owner": true,
@@ -152,8 +152,25 @@
       "score": 9.2,
       "potential": 9.4,
       "ready": true,
-      "verdict": "The climax is now a reward screen: the lens glows, the floor warms, light crosses the windows, the schooner is in view. The chain is tight and the clock pays off. What holds it is the world's size, four screens with one job each and no breather (lens: World Builder).",
+      "verdict": "The letter thread now starts on screen (asleep over it) and pays off on the win card, a small, real setup and payoff, but the payoff line contradicts itself. The world is still four screens with one job each and no breather; that, not the chain, holds it (lens: World Builder).",
       "improvements": [
+        {
+          "title": "'That letter I finished' contradicts the line before it",
+          "summary": "The voiced win line says 'In the morning I finished my letter to the Board', then the closing part says of the letter to his brother 'That letter I finished.', a contrast with nothing to contrast: both letters were finished. A careful reader trips on the button line.",
+          "where": "scripts/build_adventure.py, the win's last unconditioned epilogue part ('I wrote my brother the next night…')",
+          "fix": "Keep the brother letter and turn the button on what the voiced line already set up ('I left out the part about the key'): 'I wrote my brother the next night, about the Mary Pell's cat and a schooner that turned. That one, I left nothing out.' Unvoiced, so no clip is lost.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "The Board letter's own thread (dozed off over it, the ink dried on 'Haskell', 'I left out the part about the key') is the game's best running joke; the closing line should land on it, not undercut it.",
+          "attach": [
+            {
+              "label": "Now: the quiet win card",
+              "path": "../../playthrough-out/halfmoon-r15/tour/win.png",
+              "role": "now"
+            }
+          ]
+        },
         {
           "title": "Room to grow: the fog-bell house at the tower's foot (proposal)",
           "summary": "The one scenic screen the world lacks: the bell house on the rock, reached from the keeper's room door, a breather with a clue and a danger.",
@@ -162,14 +179,14 @@
           "gain": 0.15,
           "effort": "L",
           "needs_owner": false,
-          "detail": "Carried from rounds 10-13. Build only after the panel settles (new content resets the review). It spends about $0.07-0.14 of Gemini, so it waits for the owner's go on spend; the agent does the rest."
+          "detail": "Carried from rounds 10-14. Build only after the panel settles (new content resets the review). It spends about $0.07-0.14 of Gemini, so it waits for the owner's go on spend; the agent does the rest."
         },
         {
           "title": "Owner ask (after the Dec 30 reset): revoice Amos",
           "summary": "Amos speaks only his three opening lines, the key and cat payoffs and the win; 29 of 35 lines on the winning route are subtitles, so the narrator (David) is heard more than the hero.",
           "where": "audio/voice/, scripts/voice_takes.json, RUNBOOK.md step 1",
           "fix": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
-          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset.",
+          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset. Carried from round 14, unchanged: still the largest part of the gap to 9.5.",
           "gain": 0.4,
           "effort": "L",
           "needs_owner": true,
@@ -193,46 +210,24 @@
     },
     {
       "persona": "director",
-      "score": 9.2,
-      "potential": 9.5,
+      "score": 9.3,
+      "potential": 9.6,
       "ready": true,
-      "verdict": "Both round-13 shots are fixed: the opening frame shows the reading lamp, and the lit lamp room looks lit. Left: the lens halo is a soft blur on a pixel screen that milks the prisms, the 'dozed off' line has no chair to doze in, and the owner's score and voice (lens: Film Director).",
+      "verdict": "Both round-14 shots are fixed: the opening lands on Amos asleep at a table with a chair under him, and the lit lens reads as glass and light in game pixels. Left in agent hands is the flame's value order; the rest is the owner's voice and a recorded score under the climax (lens: Film Director).",
       "improvements": [
         {
-          "title": "The lens glow is a smooth blur on a pixel-art screen",
-          "summary": "The lit lens now reads as lit (round 13's fix works), but its halo is a CSS blur: at 200% a soft, off-grid haze washes over the prisms so they read milky, and the flame inside is no brighter than the glass around it. The light source should be the brightest point, and every pixel on the 480x270 grid.",
-          "where": "scripts/build_adventure.py, life['lens_lit']['sprite']['glow'] and life['lamp_fire']['sprite']['glow'] (lines 870-875)",
-          "fix": "Tighten the lens's halo (radius 26 to about 12-14, brightness 1.25 to about 1.1, low 0.6 to 0.75) so the prisms keep their dark edges, and give the flame the stronger glow (brightness about 1.5) so it is the hottest point. Check at 200% against crop_lens_lit.png. If the engine grows a pixel-grid glow (the builder's card), switch to it.",
-          "gain": 0.05,
+          "title": "The lit flame is still dimmer than the glass round it",
+          "summary": "The glow now sits on the pixel grid and the prisms keep their edges (a clear gain), but at 200% the flame inside is a small pale blob no brighter than the white glass, so the eye reads 'lit lens' more than 'flame'. Round 14's goal was the flame as the hottest point.",
+          "where": "Lamp room, lit: sprites/idle/lens_lit.png (build_idle_life.py) and the flame sprite",
+          "fix": "In code, on whole game pixels: give the flame two or three more cells of near-white core with an orange rim (one cell), and pull the lens rings one value step down from white so the flame is the single brightest spot. No new picture.",
+          "gain": 0.02,
           "effort": "S",
           "needs_owner": false,
-          "detail": "No picture, no spend. The band of light crossing the windows and the warmer floor stay as they are.",
+          "detail": "Pixel samples left of the lens step 143 → 162 → 170 in four-pixel plateaus: the engine's rings are right. Only the art's value order is off.",
           "attach": [
             {
               "label": "Now: the lit lens at 200%",
-              "path": "../../playthrough-out/halfmoon-r14/crop_lens_lit.png",
-              "role": "now"
-            },
-            {
-              "label": "Now: unlit and lit side by side",
-              "path": "../../playthrough-out/halfmoon-r14/compare_lamp_unlit_lit.png",
-              "role": "now"
-            }
-          ]
-        },
-        {
-          "title": "'Dozed off over my letter' and there is no chair",
-          "summary": "The opening's first voiced line is 'Mm. Dozed off over my letter to the Board.', said by a man already standing beside a table that has no chair. Round 2 proposed waking him at the table; it was never built. A streamer's chat notices: he dozed off standing up.",
-          "where": "the keeper's room (keepers_room), the wake sequence after the intro (setting.wake / the first phase's on_enter)",
-          "fix": "Stage the wake: a two-frame play_pose of Amos slumped at the table, head on his arm, straightening up on the first line, then into his idle at (366, 672); plus a ladder-back chair at the table as an object sprite, cut to the room's lamp light. Both on one Gemini sheet drawn with keeper_idle.png and the keeper's room attached, on the room's grid (about $0.07). The words stay (the line is voiced).",
-          "gain": 0.1,
-          "effort": "M",
-          "needs_owner": false,
-          "detail": "Agent work, but it spends one Gemini picture, so it waits for a round where spend is allowed (this round spends nothing). The pose's first frame must match the landing frame of the opening.",
-          "attach": [
-            {
-              "label": "Now: the first frame of play",
-              "path": "../../playthrough-out/halfmoon-r14/intro/intro_6_game.png",
+              "path": "../../playthrough-out/halfmoon-r15/crop_lens_lit.png",
               "role": "now"
             }
           ]
@@ -242,7 +237,7 @@
           "summary": "The whole game plays one chiptune stand-in (music_room.mp3) and a stand-in finale; the climax, where the lamp catches and the schooner turns, is where a real score would land hardest.",
           "where": "audio/music_room.mp3, audio/music_finale.mp3 (scripts/make_audio.py)",
           "fix": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins.",
-          "detail": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins. Carried from round 11. Carried from round 12.",
+          "detail": "Unchanged from round 9: two pieces from a music generator or a musician, mastered by the agent to -22 LUFS and swapped in for the stand-ins. Carried from round 11. Carried from round 12. Carried from round 14, unchanged: still the largest part of the gap to 9.5.",
           "gain": 0.25,
           "effort": "S",
           "needs_owner": true,
@@ -267,7 +262,7 @@
           "summary": "Amos speaks only his three opening lines, the key and cat payoffs and the win; 29 of 35 lines on the winning route are subtitles, so the narrator (David) is heard more than the hero.",
           "where": "audio/voice/, scripts/voice_takes.json, RUNBOOK.md step 1",
           "fix": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text.",
-          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset.",
+          "detail": "The owner wants Halfmoon revoiced after the ElevenLabs reset (75 credits left until Dec 30; nothing to spend now). Then: a casting page with 2-3 candidate keeper voices (dry, weathered Maine, clear diction), each reading three of his real lines, the owner picks one; then the batch, route lines first (29 lines, about 2,400 characters, roughly 1,100 credits at 0.45 a character), then every line (about 19,000 characters, roughly 8,500 credits), the owner approving the credits first. Re-record the existing six in the chosen voice so he sounds like one man. Takes go in audio/voice/source/ and scripts/voice_takes.json; make.py audio installs them and attaches them by exact text. Carried from rounds 10-13; nothing to spend until the reset. Carried from round 14, unchanged: still the largest part of the gap to 9.5.",
           "gain": 0.4,
           "effort": "L",
           "needs_owner": true,
@@ -291,29 +286,41 @@
     },
     {
       "persona": "polish",
-      "score": 9.2,
+      "score": 9.3,
       "potential": 9.4,
       "ready": true,
-      "verdict": "The start spot is clean (the lamp clear of his cap, the dish and stove clear of his feet), and the opening lands him on the same spot and facing. One new find at 200%: the lens glow is a smooth, off-grid halo that washes the prisms milky and leaves the flame no brighter than the glass. 42 tour stops otherwise clean: no fringes, seams or covered hotspots.",
+      "verdict": "At 200% the glow is stepped rings on the 480x270 grid, cut to the glass, rain clear behind it; the doze sheet sits on the chair's anchor with the dish and table legs clear, and the standing start keeps the same chair behind him. 43 tour stops, 0 errors; one find, the flame no brighter than the glass, plus the white-water card's repeat.",
       "improvements": [
         {
-          "title": "The lens glow is a smooth blur on a pixel-art screen",
-          "summary": "The lit lens now reads as lit (round 13's fix works), but its halo is a CSS blur: at 200% a soft, off-grid haze washes over the prisms so they read milky, and the flame inside is no brighter than the glass around it. The light source should be the brightest point, and every pixel on the 480x270 grid.",
-          "where": "scripts/build_adventure.py, life['lens_lit']['sprite']['glow'] and life['lamp_fire']['sprite']['glow'] (lines 870-875)",
-          "fix": "Tighten the lens's halo (radius 26 to about 12-14, brightness 1.25 to about 1.1, low 0.6 to 0.75) so the prisms keep their dark edges, and give the flame the stronger glow (brightness about 1.5) so it is the hottest point. Check at 200% against crop_lens_lit.png. If the engine grows a pixel-grid glow (the builder's card), switch to it.",
-          "gain": 0.05,
+          "title": "The lit flame is still dimmer than the glass round it",
+          "summary": "The glow now sits on the pixel grid and the prisms keep their edges (a clear gain), but at 200% the flame inside is a small pale blob no brighter than the white glass, so the eye reads 'lit lens' more than 'flame'. Round 14's goal was the flame as the hottest point.",
+          "where": "Lamp room, lit: sprites/idle/lens_lit.png (build_idle_life.py) and the flame sprite",
+          "fix": "In code, on whole game pixels: give the flame two or three more cells of near-white core with an orange rim (one cell), and pull the lens rings one value step down from white so the flame is the single brightest spot. No new picture.",
+          "gain": 0.02,
           "effort": "S",
           "needs_owner": false,
-          "detail": "No picture, no spend. The band of light crossing the windows and the warmer floor stay as they are.",
+          "detail": "Pixel samples left of the lens step 143 → 162 → 170 in four-pixel plateaus: the engine's rings are right. Only the art's value order is off.",
           "attach": [
             {
               "label": "Now: the lit lens at 200%",
-              "path": "../../playthrough-out/halfmoon-r14/crop_lens_lit.png",
+              "path": "../../playthrough-out/halfmoon-r15/crop_lens_lit.png",
               "role": "now"
-            },
+            }
+          ]
+        },
+        {
+          "title": "Round 14's 'schooner' fix landed on one variant only",
+          "summary": "The quiet ending now says 'Her crew never knew how near they'd come', but a player who lets her reach the white water still reads 'the schooner's lantern … The schooner had been in the white water … a schooner that turned': three in one paragraph, the variant the card shows for the most dramatic finish.",
+          "where": "scripts/build_adventure.py, the win's epilogue parts for {schooner_4} and {schooner_3, !schooner_4}",
+          "fix": "Open both with 'She', as round 14's card asked (they follow the main line's sentence about her lantern):\n- schooner_4: 'She'd been in the white water when the light found her. I'd heard her bell as she went about.'\n- schooner_3: 'She'd come near enough that I'd heard her bell as she went about.'\nBoth are unvoiced (not in voices.json), so no clip is lost. Add a tour check or a quick assert in make.py check that no assembled win card says 'schooner' more than twice.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false,
+          "detail": "Seen in tour/win-white-water.png. Small, but it is the last paragraph a player reads after the best finish.",
+          "attach": [
             {
-              "label": "Now: unlit and lit side by side",
-              "path": "../../playthrough-out/halfmoon-r14/compare_lamp_unlit_lit.png",
+              "label": "Now: the white-water win card",
+              "path": "../../playthrough-out/halfmoon-r15/tour/win-white-water.png",
               "role": "now"
             }
           ]
@@ -322,20 +329,20 @@
     },
     {
       "persona": "builder",
-      "score": 9.3,
+      "score": 9.4,
       "potential": 9.5,
       "ready": true,
-      "verdict": "Every gate green on one folder: validator --showcase --strict 0 warnings (21 pass, 0 fail, 7 by eye), make.py check --strict passes, route-check and play win in 40 steps, tour 42 stops 0 errors, intro all passed; audio_facts now measures footsteps looped (each floor heard the same) and takes a path. Left: sprite.glow draws a blur in pixel-art games and nothing flags it (lens: AI Agent).",
+      "verdict": "Every gate green on one folder: validator --showcase --strict 0 errors and 0 warnings, make.py check --strict passes (no drift, runbook current), route-check and play.cjs win in 40 steps (23 of 23), tour 43 stops 0 errors, intro all passed (27.9 s). sprite.glow now honours setting.pixel_art with tests and docs, a real engine gain. Left: nothing reads every win-card variant, which is how round 14's fix missed two (lens: AI Agent).",
       "improvements": [
         {
-          "title": "sprite.glow ignores setting.pixel_art",
-          "summary": "sprite.glow is a CSS drop-shadow with a blur radius, so in a pixel-art game it draws a smooth gradient that is on no grid. The Polish Lead's lens find comes from the engine, not the adventure, and every pixel-art game that uses glow (the Harvest's override button is painterly; the next pixel game won't be) will repeat it. No lint catches it.",
-          "where": "client/src/components/SpriteObject.tsx (glow as CSS); docs/ADVENTURE_SCHEMA.md → sprite.glow",
-          "fix": "Under setting.pixel_art, draw the glow in game pixels: stepped rings (two or three bands of falling alpha, each one game pixel thick, at the grid's scale) instead of a blur, with the same color/radius/period/brightness keys. Document it in the schema's glow entry, add a test, and re-shoot Halfmoon's climax at 200%.",
-          "gain": 0.05,
+          "title": "No check reads the win card as a player sees it",
+          "summary": "Round 14's fix was applied to one epilogue variant and the two others kept the repeat, because nothing assembles each card a player can get (reason + each combination of shown parts) and reads it whole.",
+          "where": "tools/lint/ (new, e.g. epilogue-read.mjs) or tools/lint/repetition.mjs",
+          "fix": "For each end card, enumerate the epilogue parts' condition sets that can hold together (parts with no condition always in; mutually exclusive conditions pruned), join the text as the card shows it, and warn on a content word (not a stop word or the hero's or game's name) said three or more times, and on 'finished'/'never'-style contradictions only by eye. Print each assembled card into the --showcase checklist as a by-eye row so a reviewer reads every variant once.",
+          "gain": 0.03,
           "effort": "M",
           "needs_owner": false,
-          "detail": "An engine change: it helps every pixel-art game, and it is what makes the lens fix above fully clean."
+          "detail": "Helps every game with epilogue variants (Blackmarsh's four parts, Follow the Water's). Also seen: play.cjs logs 'still busy after 45 s' before step 1 now the opening is about 5 s longer (intro 27.9 s + the wake + four locked lines); harmless, but the first rest could wait for the opening's end instead of a fixed 45 s."
         }
       ]
     }
