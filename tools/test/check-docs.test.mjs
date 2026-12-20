@@ -1,7 +1,7 @@
 // The guides carry no retired facts (tools/check-docs.mjs): a fact someone retired must not come back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { findRetired, RETIRED, schemaDrift, buildNumbersDrift, repoDrift, promptSectionsDrift, featuresDrift, publicNames } from '../check-docs.mjs';
+import { findRetired, RETIRED, schemaDrift, buildNumbersDrift, repoDrift, promptSectionsDrift, featuresDrift, publicNames, readmeDrift, panelAverage } from '../check-docs.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -135,4 +135,31 @@ test('public copy may not claim a finished game from one prompt (owner, Dec 19 2
   assert.equal(out.length, 1);
   assert.match(out[0], /README\.md:2: claims a game from one prompt/);
   assert.deepEqual(oneShotClaims(), []);
+});
+
+test("the README's blurbs, play times and panel averages are the data's", () => {
+  assert.deepEqual(readmeDrift(), []);
+});
+
+test('a stale README score, play time or blurb order is caught', () => {
+  const root = mkdtempSync(join(tmpdir(), 'readme-drift-'));
+  const adv = (id, play_time) => { mkdirSync(join(root, 'adventures', id), { recursive: true }); writeFileSync(join(root, 'adventures', id, 'adventure.json'), JSON.stringify({ metadata: { play_time } })); };
+  const review = (id, data) => { mkdirSync(join(root, 'reviews', id), { recursive: true }); writeFileSync(join(root, 'reviews', id, 'latest.json'), JSON.stringify(data)); };
+  mkdirSync(join(root, 'adventures'), { recursive: true });
+  writeFileSync(join(root, 'adventures', 'manifest.json'), JSON.stringify(['river', 'tower', 'cellar']));
+  adv('river', '40-60 min'); adv('tower', '15-25 min'); adv('cellar', '1-2 hours');
+  review('river', { personas: [{ score: 9.4 }, { score: 9.42 }] });   // mean 9.41
+  review('tower', { average: 8.5, personas: [{ score: 1 }] });        // a written average wins
+  const good = ['**River** (`river`): *Wet.* 40-60 min of it.', '', '**Tower** (`tower`): *Tall.* 15-25 min.', '', '**Cellar** (`cellar`): *Dark.* 1-2 hours.', '',
+    '**How they are reviewed.** River stands at 9.41 and Tower at 8.50.', '<img src="docs/images/readme-panel.svg" alt="rising (now 9.41 and 8.50), six reviewers" />'].join('\n');
+  assert.deepEqual(readmeDrift({ root, readme: good }), []);
+  const has = (readme, re) => { const out = readmeDrift({ root, readme }); assert.ok(out.some((l) => re.test(l)), out.join('\n') || '(nothing reported)'); };
+  has(good.replace('40-60 min', '40–60 min'), /`river`'s blurb doesn't say its card's play time, "40-60 min"/);
+  has(good.replace('stands at 9.41', 'stands at 8.89'), /doesn't give `river`'s newest panel average, 9\.41/);
+  has(good.replace('(now 9.41 and', '(now 8.64 and'), /alt text says 8\.64/);
+  has(good.split('\n').slice(2).join('\n'), /no blurb for `river`/);
+  const swapped = good.split('\n'); [swapped[0], swapped[2]] = [swapped[2], swapped[0]];
+  has(swapped.join('\n'), /blurbs are in the order tower, river, cellar/);
+  assert.equal(panelAverage({ personas: [] }), null);
+  assert.deepEqual(readmeDrift({ root, readme: 'No blurbs here.' }), []);
 });
