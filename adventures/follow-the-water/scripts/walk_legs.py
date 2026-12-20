@@ -22,6 +22,18 @@ lets cloth reach into that band (stockings to the shoe). `donor`: a frame of the
 near-leg stride for a stride) whose legs' colours are used, for a frame drawn lighter or darker than its row.
 `paint_leg` recolours one leg as a donor frame's leg: for a sheet drawn with both legs lit alike (the Millpond's
 strides), the far leg's colours from the one frame that shows them.
+
+Three more for a hero whose drawn half falls short (Follow the Water's Nell, Dec 20 2026, on the owner's word that her
+legs were still wrong beside the Marguerite's Ida):
+    swap_arms(cell, skin=<fn>) -> cell         the arms' skin traded front for back, so the made far-leg stride swings
+                                               the NEAR arm forward (opposite the leading leg); Gemini drew both strides
+                                               with the far arm forward, so the colour trade alone made her amble
+    far_pass(cell, donor, cloth=<fn>) -> cell  the second pass stands on the FAR leg: the standing shin's front, below a
+                                               line from the knee down to the heel, and the standing boot take the
+                                               donor's back-leg colours, the lifted boot behind its front boot's (the
+                                               near leg swinging through on top keeps the thigh lit)
+    mirror_legs(cell) -> cell                  a step toward or away from us with the OTHER foot: the legs below the
+                                               hands mirrored about the hips (a sheet with one step drawn that way)
 """
 import numpy as np
 
@@ -264,4 +276,89 @@ def paint_leg(cell, side, donor, donor_side, cloth, legs_from=0.55, boots_from=0
             rgb[src & (sl == b)] = bc[np.argmin(((bc - med) ** 2).sum(1))]
     out = cell.copy()
     out[..., :3] = rgb.astype(np.uint8)
+    return out
+
+
+def _recolour(rgb, src, drgb, dst, levels=4):
+    """Pixels of `src` take `dst`'s colours (in `drgb`) at the same brightness rank, in a few flat bands."""
+    out = rgb.copy()
+    if src.sum() < 2 or dst.sum() < 2:
+        return out
+    Ls, Ld = lum(rgb), lum(drgb)
+    k = min(levels, int(src.sum()), int(dst.sum()))
+    se = np.quantile(Ls[src], np.linspace(0, 1, k + 1)[1:-1])
+    de = np.quantile(Ld[dst], np.linspace(0, 1, k + 1)[1:-1])
+    sl, dl = np.digitize(Ls, se), np.digitize(Ld, de)
+    sl = calm(sl, src)
+    for b in range(k):
+        band = dst & (dl == b)
+        if not band.any():
+            continue
+        bc = drgb[band].astype(int)
+        med = np.median(bc, 0)
+        out[src & (sl == b)] = bc[np.argmin(((bc - med) ** 2).sum(1))]
+    return out
+
+
+def swap_arms(cell, skin, rows=(0.3, 0.62), centre_at=0.6, levels=4):
+    """The arms' skin traded between the arm in front of the body and the arm behind it (rows: the band of the figure's
+    height the hands and forearms swing in; the body's middle is the middle of the figure at `centre_at`, the hips).
+    For the made far-leg stride: the drawn stride swings the far arm forward, and with the far leg now leading that is
+    the same side's arm and leg (an amble); traded, the lit near arm is the one in front."""
+    rgb = cell[..., :3].astype(int)
+    a = cell[..., 3] > 0
+    H, W = a.shape
+    y0, y1 = _rows(a)
+    yy, xx = np.mgrid[0:H, 0:W]
+    band = (yy > y0 + (y1 - y0) * rows[0]) & (yy < y0 + (y1 - y0) * rows[1])
+    sk = a & band & skin(rgb)
+    xs = np.nonzero(a[int(y0 + (y1 - y0) * centre_at)])[0]
+    cx = (xs[0] + xs[-1]) / 2
+    out = cell.copy()
+    out[..., :3] = quantile_swap(rgb, sk & (xx > cx), sk & (xx < cx), levels).astype(np.uint8)
+    return out
+
+
+def far_pass(cell, donor, cloth, knee=0.62, legs_from=0.55, boots_from=0.86):
+    """A pass on the FAR leg from a drawn pass on the near leg (standing leg straight, the other boot lifted behind,
+    the legs overlapping). The near leg swings through on top, so the thighs stay lit; below a line from the front of
+    the knee (`knee`, a fraction of the height) down to the heel, the standing shin's front and the standing boot take
+    `donor`'s back-leg colours (a contact frame with the far leg behind), and the lifted boot behind its front boot's.
+    The standing leg then alternates lit, shaded from pass to pass, and no line runs straight across the knee."""
+    rgb = cell[..., :3].astype(int)
+    a = cell[..., 3] > 0
+    H, W = a.shape
+    y0, y1 = _rows(a)
+    yy, xx = np.mgrid[0:H, 0:W]
+    kt = int(y0 + (y1 - y0) * knee)
+    bt = int(y0 + (y1 - y0) * boots_from)
+    heel = int(np.nonzero(a[y1])[0][0])              # the standing boot's heel, on the ground row
+    front = int(np.nonzero(a[kt])[0][-1])            # the front of the knee
+    cl = cloth(rgb, a) & a
+    boot = a & (yy >= bt) & ~cl & (lum(rgb) > 30)
+    line = front + (heel - front) * np.clip((yy - kt) / max(1, bt - kt), 0, 1)
+    shin = cl & (yy >= kt) & (yy < bt + 3) & (xx >= line)
+    d = masks(donor, 'contact', cloth, None, legs_from, boots_from)
+    out = _recolour(rgb, shin, d['rgb'], d['cb'])
+    out = _recolour(out, boot & (xx >= heel), d['rgb'], d['bb'], 3)
+    out = _recolour(out, boot & (xx < heel), d['rgb'], d['bf'], 3)
+    res = cell.copy()
+    res[..., :3] = out.astype(np.uint8)
+    return res
+
+
+def mirror_legs(cell, below=0.62):
+    """The same step with the other foot, toward or away from us: the figure below `below` (under the hands)
+    mirrored about the middle of the hips there; above it the frame is as drawn."""
+    a = cell[..., 3] > 0
+    H, W = a.shape
+    y0, y1 = _rows(a)
+    yc = int(y0 + (y1 - y0) * below)
+    xs = np.nonzero(a[yc])[0]
+    twice_mid = xs[0] + xs[-1]
+    out = cell.copy()
+    out[yc:] = 0
+    for x in range(W):
+        if 0 <= twice_mid - x < W:
+            out[yc:, twice_mid - x] = cell[yc:, x]
     return out

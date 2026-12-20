@@ -11,12 +11,13 @@ pictures.
 
     sprites/raw/nell_model.png       front, side and back, standing (scripts/prompts/nell_model.txt): the idle frames
                                      and the identity reference for every other sheet of her
-    sprites/raw/nell_side_walk.png   near-leg stride, pass, the same stride with the near arm forward, pass
-                                     (prompts/nell_side_walk.txt; refs nell_model.png and ref_pose_guide.png, which
-                                     scripts/pose_guide.py draws). Frames 3 and 4 become the far-leg frames here, by
-                                     trading the legs' colours (walk_legs.swap_legs: the method from Halfmoon Ledge's
-                                     walk fix, made general)
-    sprites/raw/nell_front_back.png  four toward us, three away (prompts/nell_front_back.txt)
+    sprites/raw/nell_side_walk.png   near-leg stride, pass, the same stride, pass (prompts/nell_side_walk.txt; refs
+                                     nell_model.png and ref_pose_guide.png, which scripts/pose_guide.py draws; Gemini
+                                     drew the far arm forward on both strides). Frames 3 and 4 become the far-leg
+                                     frames here (walk_legs: swap_legs with the hip split from the front, swap_arms,
+                                     far_pass; the cycle is the Marguerite's, see "the cycle" below)
+    sprites/raw/nell_front_back.png  four toward us (standing, right foot, left foot, right foot), three away (standing,
+                                     left foot, standing) (prompts/nell_front_back.txt)
     sprites/raw/nell_poses.png       kneel-reach, machete up, machete down, reach high, rope grip, mirror aimed,
                                      drinking, sitting, torch held (prompts/nell_poses.txt)
     sprites/raw/tito.png             Don Tito sitting (still, still, talking, pointing) + his portrait (prompts/tito.txt)
@@ -154,7 +155,7 @@ def breath(cell):
 # are two colour families, olive where lit and a dark teal-green in shade: the front leg's olive and the back leg's
 # teal trade by brightness rank, and the boots trade by the gap between the feet (Dec 18 2026: the copy here used to
 # count the teal shade and a hanging hand as boot leather, so the far-leg stride had green boots and an olive hand).
-from walk_legs import swap_legs, lum
+from walk_legs import swap_legs, swap_arms, far_pass, mirror_legs, lum
 
 
 def trousers(rgb, a):
@@ -190,9 +191,24 @@ k_sw = k_md * float(np.median([h(p) for p in sw])) / h(md[1])     # walking as t
 k_fb = k_md * float(np.median([h(p) for p in fb])) / h(md[0])
 idle_front, idle_side, idle_back = [read(md_rgb, p, k) for p, k in zip(md, (k_md, k_md, k_md))]
 A, B, C, D = [read(sw_rgb, p, k_sw) for p in sw]
-walk_r = [A, B, swap_legs(C, 'contact', **LEGS), swap_legs(D, 'pass', smooth=3, **LEGS)]
-walk_d = [read(fb_rgb, fb[i], k_fb) for i in (0, 1, 2, 3)]
-walk_u = [read(fb_rgb, fb[i], k_fb) for i in (4, 5, 6, 5)]
+# The cycle, Ida's (the Marguerite) on every row (Dec 20 2026, the owner: "her legs are still not correct ... I think you
+# did Marguerite correctly"): stride, pass, stride, pass, each leg leading in turn, the footsteps on 0 and 2.
+#   right: A near leg in front (far arm forward); B the pass on the near leg as drawn; C the far leg in front: the legs'
+#          colours traded with the split run from the FRONT of the hip (`wedge`, as Ida's), so the near leg, now
+#          behind, overlaps the far thigh as it does in life (from the middle of the hip the far thigh took half her
+#          hips and read as the lit leg turned dark), and the arms' skin traded so the NEAR arm swings forward
+#          opposite the leading leg (Gemini drew both strides with the far arm forward: traded legs alone ambled);
+#          D the pass on the FAR leg: the standing shin's front and boot shaded, the lifted boot lit (`far_pass`; the
+#          old trade by colour left lit and shaded patches on the shins and the far boot lifted on both passes)
+#   down:  her right foot forward, the stance, her left foot forward, the stance (the sheet's 2nd, 1st, 3rd, 1st: the
+#          old order (stand, right, left, right) stepped the right foot twice and planted the first step on the stance)
+#   up:    her left foot forward, the stance, the same step with the right foot (`mirror_legs`: the sheet draws one
+#          step away from us), the stance (the old order stepped the left foot on both)
+SKIN = lambda rgb: (rgb[..., 0] - rgb[..., 1] > 48) & (rgb[..., 1] >= rgb[..., 2] - 12)    # not the khaki sleeves
+walk_r = [A, B, swap_arms(swap_legs(C, 'contact', wedge=0.1, **LEGS), SKIN), far_pass(D, A, trousers)]
+walk_d = [read(fb_rgb, fb[i], k_fb) for i in (1, 0, 2, 0)]
+walk_u = [read(fb_rgb, fb[5], k_fb), read(fb_rgb, fb[4], k_fb), mirror_legs(read(fb_rgb, fb[5], k_fb)),
+          read(fb_rgb, fb[6], k_fb)]
 
 
 def mouth_at(cell):
