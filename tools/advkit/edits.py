@@ -29,12 +29,20 @@ painting) on a pixel-art game's own grid: each hole pixel gets a whole pixel cop
 picture (exemplar inpainting, the border first, each patch matched on the pixels already known around it), so the
 clouds, waves and dither carry on with no ghost and no seam. Never rank-fill or blend a hole: the old shape's dither
 survives as a ghost, and a copy shifted by a fixed offset leaves a box (Halfmoon Ledge's opening, round 10).
+
+seam_report(img, hole) checks a hole filled in code (by patch_fill or anything else) the way a reviewer finds one at
+200%: long straight seams (a vertical or horizontal run of the hole's rim, at least `min_run` pixels, where the
+brightness steps across the rim and not, or far less, across the lines a few pixels either side of it), and
+a box (the fill, row by row, lighter or darker than the ring of picture around it, or smoother: less pixel-to-pixel
+contrast). It returns a list of findings, empty when the fill is clean. Check every filled hole's rim, not only its
+inside: Halfmoon Ledge's ship hole was filled from a source that left out the dark cloud bands, so it came back a
+lighter, smoother box with a straight seam on its right edge, and two fix passes that looked only inside it missed it.
 """
 import cv2
 import numpy as np
 
 __all__ = ["match_sharpness", "magenta", "keep_outside", "align", "warp", "changed_near", "weight", "blend", "merge", "region_from_mask",
-           "recolour_dot", "patch_fill"]
+           "recolour_dot", "patch_fill", "seam_report"]
 
 
 def magenta(img):
@@ -285,3 +293,94 @@ def patch_fill(img, target, source, half=3, row_window=8, same_row=None):
         f[sl][hole] = best[hole]
         target[sl] = target[sl] & ~hole
     return f.astype(np.uint8)
+
+
+def _band_steps(lum, band, axis):
+    """d[y, x] = mean of the `band` pixels from x on minus the mean of the `band` pixels before x (axis 1: across a
+    vertical line between columns x-1 and x); axis 0 the same across a horizontal line between rows. NaN where a band
+    would leave the picture."""
+    a = lum if axis == 1 else lum.T
+    H, W = a.shape
+    c = np.concatenate([np.zeros((H, 1)), np.cumsum(a, 1)], 1)
+    d = np.full((H, W), np.nan)
+    x = np.arange(band, W - band + 1)
+    d[:, x] = ((c[:, x + band] - c[:, x]) - (c[:, x] - c[:, x - band])) / band
+    return d if axis == 1 else d.T
+
+
+def seam_report(img, hole, min_run=10, band=4, step=9.0, box_step=7.0, smooth_ratio=0.6, ring=8, ignore=None):
+    """Findings for a hole filled in code. `img` is the filled picture (H x W x 3, one value per game pixel), `hole`
+    the filled pixels (bool H x W), `ignore` pixels never read (a tower, a sprite drawn over it). Each finding is a dict:
+
+      {"kind": "seam", "axis": "v"|"h", "at": x or y of the line, "from": .., "to": .. (the run along it),
+       "step": inside minus outside}             a straight run of the hole's rim, `min_run`+ pixels long, where the
+                                                 brightness steps across the rim by `step`+ and by twice what it
+                                                 steps across the lines `2*band` pixels either side of it
+      {"kind": "box", "step": ..}                the fill, row by row, `box_step`+ lighter or darker than the `ring`
+                                                 pixels of picture around it on the same rows
+      {"kind": "smooth", "ratio": ..}            the fill's pixel-to-pixel contrast under `smooth_ratio` of the ring's
+
+    Pure NumPy and deterministic; `img` and `hole` are left untouched."""
+    if img.ndim != 3 or hole.shape != img.shape[:2]:
+        raise ValueError("img must be H x W x 3 and hole H x W")
+    hole = hole.astype(bool)
+    H, W = hole.shape
+    ign = np.zeros_like(hole) if ignore is None else ignore.astype(bool)
+    lum = img.astype(np.float64).mean(2)
+    found = []
+    if not hole.any():
+        return found
+    for axis, name in ((1, "v"), (0, "h")):
+        d = _band_steps(lum, band, axis)
+        hl, dd, ig = (hole.T, d.T, ign.T) if axis == 1 else (hole, d, ign)   # [line, pos]: lines across the rim
+        L, n = hl.shape
+        # the rim: a line between two picture lines where the hole starts (+1: the hole after it) or ends (-1)
+        edge = np.zeros((L, n), np.int8)
+        edge[1:] = hl[1:].astype(np.int8) - hl[:-1].astype(np.int8)
+        for line in range(band, L - band):
+            for sgn in (1, -1):
+                e = edge[line] == sgn
+                pos = 0
+                while pos < n:
+                    if not e[pos]:
+                        pos += 1
+                        continue
+                    end = pos
+                    while end + 1 < n and e[end + 1]:
+                        end += 1
+                    if end - pos + 1 >= min_run:
+                        rows = np.arange(pos, end + 1)
+                        rows = rows[~ig[line, rows] & ~ig[line - 1, rows]]
+                        if len(rows) >= min_run:
+                            # inside minus outside across the rim, and the same across lines 2*band out and 2*band
+                            # in: the picture's own texture steps about as much there; a seam steps only on the rim
+                            at = lambda ln: np.nanmean(dd[ln, rows]) * sgn if 0 <= ln < L else 0.0
+                            rim = at(line)
+                            others = [abs(at(line - 2 * band * sgn)), abs(at(line + 2 * band * sgn))]
+                            others = [o for o in others if not np.isnan(o)] or [0.0]
+                            if not np.isnan(rim) and abs(rim) >= step and abs(rim) >= 2 * max(others):
+                                found.append({"kind": "seam", "axis": name, "at": int(line), "from": int(rows[0]),
+                                              "to": int(rows[-1]), "step": round(float(rim), 1)})
+                    pos = end + 1
+    # the box: the fill against the picture round it, row by row (a sky darkens with height, so rows are compared
+    # with their own rows only)
+    ringm = cv2.dilate(hole.astype(np.uint8), np.ones((2 * ring + 1,) * 2, np.uint8)).astype(bool) & ~hole & ~ign
+    fillm = hole & ~ign
+    diffs, weights = [], []
+    for y in range(H):
+        a, b = fillm[y], ringm[y]
+        if a.sum() >= 4 and b.sum() >= 4:
+            diffs.append(lum[y, a].mean() - lum[y, b].mean())
+            weights.append(a.sum())
+    if diffs:
+        m = float(np.average(diffs, weights=weights))
+        if abs(m) >= box_step:
+            found.append({"kind": "box", "step": round(m, 1)})
+    gx = np.abs(np.diff(lum, axis=1))
+    pair_in = fillm[:, 1:] & fillm[:, :-1]
+    pair_ring = ringm[:, 1:] & ringm[:, :-1]
+    if pair_in.sum() >= 16 and pair_ring.sum() >= 16:
+        ci, cr = gx[pair_in].mean(), gx[pair_ring].mean()
+        if cr > 0 and ci / cr < smooth_ratio:
+            found.append({"kind": "smooth", "ratio": round(float(ci / cr), 2)})
+    return found

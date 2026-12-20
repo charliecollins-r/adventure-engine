@@ -195,3 +195,67 @@ class PatchFill(unittest.TestCase):
         hole[5:10, 5:10] = True
         with self.assertRaises(ValueError):
             edits.patch_fill(img, hole, np.zeros_like(hole))
+
+
+class SeamReport(unittest.TestCase):
+    def sky(self, H=90, W=160, seed=3):
+        """A pixel-art 'sky': ragged cloud blobs of three palette colours over a darkening gradient, one value a pixel."""
+        rng = np.random.default_rng(seed)
+        pal = np.array([[34, 40, 70], [60, 66, 110], [96, 98, 150]], np.float64)
+        noise = cv2.resize(rng.random((H // 6, W // 6)), (W, H), interpolation=cv2.INTER_CUBIC)
+        idx = np.clip((noise * 3).astype(int), 0, 2)
+        img = pal[idx] - np.arange(H)[:, None, None] * 0.15
+        return np.clip(img, 0, 255).astype(np.uint8)
+
+    def box(self):
+        hole = np.zeros((90, 160), bool)
+        hole[20:70, 100:140] = True
+        return hole
+
+    def test_a_clean_picture_reports_nothing(self):
+        img = self.sky()
+        self.assertEqual(edits.seam_report(img, self.box()), [])
+
+    def test_a_lighter_block_is_a_box_with_seams_on_its_straight_rim(self):
+        img = self.sky()
+        hole = self.box()
+        broken = img.copy()
+        broken[hole] = np.clip(img[hole].astype(int) + 30, 0, 255)
+        found = edits.seam_report(broken, hole)
+        kinds = {f["kind"] for f in found}
+        self.assertIn("box", kinds)
+        seams = {(f["axis"], f["at"]) for f in found if f["kind"] == "seam"}
+        self.assertIn(("v", 140), seams)                   # the right edge, as Halfmoon's ship hole had
+        self.assertIn(("h", 20), seams)                    # the flat top
+        self.assertTrue(np.array_equal(broken[~hole], img[~hole]))   # untouched
+
+    def test_a_flat_fill_is_smooth(self):
+        img = self.sky()
+        hole = self.box()
+        flat = img.copy()
+        flat[hole] = np.round(img[hole].reshape(-1, 3).mean(0)).astype(np.uint8)
+        self.assertIn("smooth", {f["kind"] for f in edits.seam_report(flat, hole)})
+
+    def test_a_patch_filled_hole_is_clean(self):
+        img = self.sky()
+        hole = self.box()
+        broken = img.copy()
+        broken[hole] = (250, 220, 150)
+        out = edits.patch_fill(broken, hole, np.ones_like(hole), half=4)
+        self.assertEqual([f for f in edits.seam_report(out, hole) if f["kind"] != "smooth"], [])
+
+    def test_a_real_edge_that_carries_on_is_left_alone_when_ignored(self):
+        img = self.sky()
+        img[:, :60] = (10, 10, 12)                          # a tower
+        hole = np.zeros((90, 160), bool)
+        hole[20:70, 60:90] = True                           # a hole right against it
+        out = img.copy()
+        out[hole] = img[20:70, 90:120].reshape(-1, 3)       # its own sky, shifted
+        tower = np.zeros_like(hole)
+        tower[:, :60] = True
+        self.assertFalse(any(f["kind"] == "seam" and f["axis"] == "v" and f["at"] == 60
+                             for f in edits.seam_report(out, hole, ignore=tower)))
+
+    def test_shapes_are_checked(self):
+        with self.assertRaises(ValueError):
+            edits.seam_report(np.zeros((4, 4), np.uint8), np.zeros((4, 4), bool))
