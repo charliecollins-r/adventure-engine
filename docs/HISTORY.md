@@ -8,6 +8,16 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: Follow the Water's cave scored
+
+The cave was one of the last two chiptune cues. One ElevenLabs Music take through the API (`audio/music/source/cave_v1.mp3`, 32 s, asked at 72 BPM in D minor in the area themes' palette: low gourd marimba, a far clay ocarina, a muffled log-drum heartbeat, echoing drips over a drone) is cut on its phrase line into a 30 s seamless loop by the new `scripts/make_music.py` (`advkit.audio` `loop_point`/`make_loop`, mastered to the themes' -20.4 LUFS at 96 kbps; -23.4 through a small speaker, 3 dB under, so no lift; the wrap 100 ms -24.3 dB against -16.6 over 4 s, no click). `CAVE_MUSIC` in the generator plays it while she is in the cave, the chiptune `music_cave.mp3` only without it (`make_audio.py` writes it only then; the old file removed). The card's credits and `audio/CREDITS.md` name it. The package is 28.8 MB; its budget is 29.3 (`pack.json`, measured + 0.5).
+
+Not done: the finale's cue. The ElevenLabs account read 130,925 of 131,000 credits used after the cave take (the API returns no per-call cost to this key, so the cave's own cost is unknown), so a second take was not recorded; the finale stays chiptune until the credits reset.
+
+## Dec 20 2026: Follow the Water's opening without "The rest is up to you."
+
+The owner: remove the line. The narrator's last line (`intro_narr_05b`) is cut from `INTRO_LINES` in `scripts/build_adventure.py`; the crash room's shot is now the ticking engine and the smoke alone, its hold shortened from 2.6 s to 2.2 s so no silent gap opens before the cut into play and her first line. The opening is six lines (`metadata.lint.opening.max_lines` 7 → 6) and about 39 s by `scripts/playthrough/intro.cjs`; design.md's opening says so. The clip stays on disk and in `voices.json`. `make.py check --strict` passes (the tour 63 stops, no errors), route-check wins. `scripts/README.md` gains the row for `croc-exits.cjs` that `make.py check` asks for.
+
 ## Dec 20 2026: Play together from a game begun alone
 
 The owner: "It'd be cool if you could just pull someone in the middle of your game", then "Wire it up". A late friend could already join a lobby game, but a game started alone with a card's Play was plain single player, and the ☰ Play together button behind `startCoop` was never passed.

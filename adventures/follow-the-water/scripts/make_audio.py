@@ -246,7 +246,13 @@ cave_song = {
         {'voice': 'bell', 'volume': 0.25, 'notes': 'r:2 B4:2 r:2 G4:2 | r:4 E5:4 | r:2 A4:2 r:2 F#4:2 | r:4 E4:4'},
     ],
 }
-s2 = chiptune.write(cave_song, os.path.join(A, 'music_cave.mp3'))
+# the recorded cave cue (audio/music/cave.mp3, Dec 20 2026, make_music.py) replaces this one; written only without it
+if os.path.exists(os.path.join(A, 'music', 'cave.mp3')):
+    s2 = 0.0
+    if os.path.exists(os.path.join(A, 'music_cave.mp3')):
+        os.remove(os.path.join(A, 'music_cave.mp3'))
+else:
+    s2 = chiptune.write(cave_song, os.path.join(A, 'music_cave.mp3'))
 finale = {
     'tempo': 84, 'loop': False, 'loudness': -22,
     'tracks': [

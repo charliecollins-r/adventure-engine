@@ -2002,11 +2002,14 @@ COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
 # heard across a stretch of screens, in one earthy palette (gourd marimba, clay ocarina, log drums, shakers). ElevenLabs
 # takes, each cut on its own phrase line into a seamless loop (raw takes in audio/music/source/): the jungle theme on
 # most screens, the water theme by the creek, falls, pool and river, the ancient one (the fig's loop for now) at the
-# fig, the ruin and the reservoir; the opening has its own piece. The cave and the finale keep the code-made chiptune.
+# fig, the ruin and the reservoir; the opening has its own piece; the cave its own cue (Dec 20 2026). The finale keeps
+# the code-made chiptune.
 # RECORDED_MUSIC = False puts the chiptune back everywhere.
 RECORDED_MUSIC = all(have(f) for f in ('audio/music/jungle_intro.mp3', 'audio/music/area_jungle.mp3'))
 AREA_MUSIC = {'water': ('creek', 'falls', 'pool', 'river'), 'ancient': ('fig', 'ruin', 'aguada', 'aguada_hill')}
 AREA_FILE = {'water': 'audio/music/area_water.mp3', 'ancient': 'audio/music/jungle_fig.mp3'}
+# the cave's own recorded cue (Dec 20 2026, scripts/make_music.py), else the chiptune
+CAVE_MUSIC = ('audio/music/cave.mp3' if RECORDED_MUSIC and have('audio/music/cave.mp3') else 'audio/music_cave.mp3')
 
 # ── the intro cinematic (setting.intro_scenes, about 20 s): three scenes that blend like a film, read by the narrator ──
 # The platform standard (owner, Dec 19 2026): 15-20 s, two or three scenes joined by dissolves, a few lines of back story
@@ -2038,8 +2041,8 @@ INTRO_LINES = [   # (clip, text): the batch file and the intro read the same wor
     ('intro_narr_02', "Twice a week, Nell Ferris flew the mail over the Maya Mountains."),
     ('intro_narr_03', "Two hundred miles of trees. One engine."),
     ('intro_narr_04', "It picked a poor place to quit."),
-    # owner, Dec 19 2026: "She walked away from it. Mostly." cut (the wry laugh didn't sit there); the last line alone
-    ('intro_narr_05b', "The rest is up to you."),
+    # owner, Dec 19 2026: "She walked away from it. Mostly." cut (the wry laugh didn't sit there); Dec 20 2026: "The
+    # rest is up to you." (intro_narr_05b) cut too, so the crash room is the ticking engine and her first line
     # who Pruitt is and what he taught her (owner, Dec 19 2026: "I don't know who Pruitt is"; Dec 20 2026: "he says she
     # was taught 3 things, and then it goes into the next scene without saying anything"): the rule itself, said over
     # the mountains, so her first line, "Pruitt's rules, then", pays off what we heard
@@ -2166,7 +2169,7 @@ def _mountains_scene():
                      'size': 12, 'alpha': 0.25, 'speed': 5}],
         # Pruitt and his rule here, a breath between (about 17 s from the dissolve in to the dissolve out); "Two hundred
         # miles of trees. One engine." is the valley's, where the engine dies
-        'lines': [{**NL[5], 'pause': 0.5}, {**NL[6], 'pause': 0.4}],
+        'lines': [{**NL[4], 'pause': 0.5}, {**NL[5], 'pause': 0.4}],
         'hold': 0, 'tail': 0.3,
         'transition': 'dissolve', 'transition_seconds': 1.4,
     }
@@ -2214,9 +2217,9 @@ INTRO = [
                  {**{k: S('nell_sit')[k] for k in ('file', 'frame_width', 'frame_height', 'columns')},
                   'frame_rate': 0, 'frames': [0], 'scale': S('nell_sit')['scale'], 'at': list(SIT_AT)},
                  *CRASH_FRONT],
-     # the smoke and the ticking engine first, then the hand-over to the player alone (Pruitt is told over the mountains)
-     'lines': [{**NL[4], 'pause': 0.5}],
-     'hold': 2.6, 'tail': 0.4, 'transition': 'cut'},
+     # the smoke and the ticking engine, no words (the owner cut "The rest is up to you.", Dec 20 2026): a short hold,
+     # then the cut into play and her first line
+     'hold': 2.2, 'tail': 0.4, 'transition': 'cut'},
 ]
 
 # ── the opening ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2558,7 +2561,7 @@ adventure = {
                  'stand_spot_cut': True,
                  # the owner asked for Pruitt's rule said in the opening, over the 20-30 s bar (Dec 20 2026)
                  'opening': {'reason': "the owner's ask: Pruitt's rule said in David's voice over the mountains (Dec 20 2026)",
-                             'max_seconds': 42, 'max_lines': 7},
+                             'max_seconds': 42, 'max_lines': 6},
                  # round 13: design.md's opening section is checked against setting.intro_scenes (tools/lint/design-opening.mjs)
                  'design_opening': True,
                  # what is still captions (round 13: every speaker but Nell is fully voiced; 491 of 570 lines)
@@ -2581,8 +2584,8 @@ adventure = {
         'rooms': 15,
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
                     "Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area "
-                    "themes and the opening's piece made with ElevenLabs Music from a direction a person chose; the "
-                    "cave and finale music and every sound made by code (tools/chiptune.py, tools/sfx.py); full list "
+                    "themes, the opening's piece and the cave's cue made with ElevenLabs Music from a direction a person "
+                    "chose; the finale's music and every sound made by code (tools/chiptune.py, tools/sfx.py); full list "
                     "in audio/CREDITS.md."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
@@ -2640,7 +2643,7 @@ adventure = {
         **({'music': 'audio/music/area_jungle.mp3', 'music_volume': 0.21} if RECORDED_MUSIC
            else {'music': 'audio/music_jungle.mp3', 'music_volume': 0.21} if have('audio/music_jungle.mp3') else {}),
         'music_variants': [*([{'when': [F('smoke')], 'music': 'audio/music_finale.mp3'}] if have('audio/music_finale.mp3') else []),
-                           *([{'when': [INV('cave')], 'music': 'audio/music_cave.mp3'}] if have('audio/music_cave.mp3') else []),
+                           *([{'when': [INV('cave')], 'music': CAVE_MUSIC}] if have(CAVE_MUSIC) else []),
                            *([{'when': [{'type': 'any_of', 'conditions': [INV(v) for v in vs]}], 'music': AREA_FILE[a]}
                               for a, vs in AREA_MUSIC.items() if have(AREA_FILE[a])] if RECORDED_MUSIC else [])],
     },
