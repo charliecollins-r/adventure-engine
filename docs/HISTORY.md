@@ -8,6 +8,31 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: Halfmoon Ledge, panel round 18 (review only): 9.47
+
+A full six-reviewer round on the recorded score and round 17's fixes (commits 094fd43, 71a8bf0); nothing fixed,
+nothing spent. `reviews/halfmoon-ledge/round-18.json`; material in `playthrough-out/halfmoon-r18/`.
+
+- **Scores:** critic 9.55, player 9.5, designer 9.35, director 9.55, polish 9.35, builder 9.5; average 9.47
+  (round 17: 9.40), green, all six ready, short of the 9.5 goal.
+- **What held up:** route-check and play.cjs win in 40 steps, the tour's 43 stops and the game's own intro suite pass
+  (the theme starts once under the tower and is handed to the room), the loudness table has 0 off, `--showcase
+  --strict` 0 errors. Filmed after a skipped intro, each wake line's caption is on from its voice's start to its end
+  and stays at the top: both of round 17's caption finds are gone. No wrong-item try is silent.
+- **What the music measures as (no reviewer can hear):** `keeper_song.mp3` and `lamp_lit.mp3` carry 93% of their
+  energy between 60 and 125 Hz, everything above 250 Hz 24 dB or more under it, in the untouched source take too.
+  Through a 200 Hz high-pass (small speakers) the file reads -39.7 LUFS against -23.4, heard about -53 under a storm
+  bed at -39. The loop is 31.5 s of a 36 s take, and `lamp_lit.mp3` is the same loop turned 17.9 s (circular
+  correlation 0.99). The gale piece is balanced. The loudness table passed all three: LUFS alone doesn't see a
+  mix with no mids.
+- **Agent cards (zero spend):** lift the theme's tune before mastering and add a small-speaker music reading to
+  `advkit.audio --check`; wider per-item fallback pools (two generic lines fill 10 of 16 slots); the lamp room's
+  `hook` 73% under `sea_window`; the verb nudge cycling over the locked opening; the shared
+  `tools/playthrough/intro.cjs` failing this game falsely on its handed-off theme; tour stops shot before the
+  opening ends.
+- **Owner:** four minutes of listening on small speakers and headphones; a go on about 321 credits for the 13 lines
+  `--takes-wanted` lists, and on a longer theme and a finale of its own.
+
 ## Dec 20 2026: player feel, the safe set (captions, verbs, the ☰ menu, walking)
 
 From the human-feel audit of the shared player (findings 2, 4, 7-10, 14). Nothing changes what a click on a thing does; no schema key, no new co-op message, nothing new stored.
