@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: the review panel goes from twelve personas to six reviewers
+
+The owner asked for a cheaper, quicker panel without losing quality, guessing the twelve overlapped. They did: several played the same game through near-identical lenses, and each gathered and reread the same material. The panel is now six reviewers, each carrying the folded personas' checklists as lenses: the Critic (with the AI Skeptic and the Streamer), the Player (Casual Player and Adventure Veteran), the Designer (Game Designer and World Builder), the Director (Film Director and Art and Sound Director), the Polish Lead, and the Builder (Builder and AI Agent). The material is gathered once per round and shared; after a fix round only the reviewers under the goal, or whose area the fixes touched, review again, and the rest carry their scores forward (a full panel at least every third round). The first six-reviewer round is the new baseline for the 9.5 goal (review-dashboard skill, the agent guide's Review Panel, CLAUDE.md).
+
+A slip while editing: a script of mine opened the agent guide for writing before reading it and emptied the working-tree copy. It was restored from HEAD within minutes; the two running fixers were told to re-apply any uncommitted lines of theirs. The rule: read a file fully before opening it for writing, and check the result's size.
+
 ## Dec 20 2026: the Play page's new order and two new card covers
 
 The owner's order for the Play page: Follow the Water, the Marguerite, The Light at Halfmoon Ledge, Blackmarsh, Tilly, As Big as It Looks, the Millpond, then The Harvest and Wren (`adventures/manifest.json`), so the lighthouse is the third card in view. Halfmoon's card is now the opening's first shot, the tower lit with its beam out over the storm (`advkit.cover` gained painting panels, `"image"`, for a shot that is no view; such a card has no hover loop, so its `cover_video` is gone). Blackmarsh's card is the chow hall as he first walks in (Shoes behind the steaming counter, the CO with his wand, the red floor under green light) in place of the blue night cell, and its hover loop was filmed again.

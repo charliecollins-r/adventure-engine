@@ -162,7 +162,7 @@ Nine adventures ship with the engine, each a different kind of game, listed here
 
 <br clear="right"/>
 
-**How they are reviewed.** Each build is played start to finish by a panel of eleven AI-played personas, who score it out of 10 and list what would raise it. The agents fix what they can between rounds; the owner supplies the pictures and voices only a person can. A game is finished when every persona scores it 9 or more. Every round's scores and findings are saved in [`reviews/`](reviews/), and [`tools/make-readme-panel.py`](tools/make-readme-panel.py) draws this chart from them.
+**How they are reviewed.** Each build is played start to finish by a panel of six AI-played reviewers (critic, player, designer, director, polish lead, builder; until Dec 20 2026 twelve personas, consolidated so each round costs about half as much and checks as much), who score it out of 10 and list what would raise it. The agents fix what they can between rounds; the owner supplies the pictures and voices only a person can. A game is finished when every reviewer scores it 9 or more. Every round's scores and findings are saved in [`reviews/`](reviews/), and [`tools/make-readme-panel.py`](tools/make-readme-panel.py) draws this chart from them.
 
 <p align="center">
   <img src="docs/images/readme-panel.svg" width="860" alt="The review panel round by round for Follow the Water, The Wreck of the Marguerite and Blackmarsh: each average score rising toward the bar of 9 (now 8.64, 8.35 and 8.13), with the spread from the lowest persona to the highest; and the eleven panelists: critic, adventure veteran, casual player, builder, art and sound, AI agent, AI skeptic, game designer, film director, polish lead, streamer" />
