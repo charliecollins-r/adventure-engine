@@ -369,6 +369,23 @@ while it is on, and a friend who joins during a game is taken straight into it.
   chip, a player asks for it (**Ask to drive** → **Give** on the driver's chip), the host can always take it back, and
   a driver who leaves gives it back to the host. **Everyone drives** lets every click play, and drops the same click
   from two players at once (two players grabbing the yo-yo take it once). TECHNICAL_DEEP_DIVE → Driver mode.
+- **Play together mid-game** (owner, Dec 20 2026: "pull someone in the middle of your game"). A game played alone
+  shows **Play together** in ☰ wherever co-op can run (the desktop app with Steam; a tabs lobby,
+  `?lobby=host&room=…`): pressed, the game becomes this player's lobby game, already on. `useLobby.hostGame` opens a
+  Steam lobby if there is none (as Invite does), chooses and starts the adventure in it without loading anything (the
+  game on screen is it: no restart, no opening), and opens Steam's invite window; the game's co-op session starts as
+  host with no one to wait for. A friend who joins is a late joiner like any other: their app loads its own copy (the
+  hash checked), and the host's session welcomes them with its state (room, items, flags, clock, score, a dialogue,
+  lock or close-up open) and the command number. It is offered only past the opening and any prologue, never at a
+  game-over, as a guest in someone else's lobby, or for a game a friend couldn't load: the adventure must be served
+  at `/adventures/<id>/` at the same version (`coop/hostMidGame.ts` `servedCopyMatches`), so a dropped .zip package
+  never offers it, and a Workshop item does (the lobby names it, and each guest's app fetches it as milestone 8 does).
+  The switch waits until the game is at rest, best with no timed work left (2 s); a plain timer started alone and
+  still due (Tilly's kettle, a minute in) is announced by the engine when it runs under an id no guest holds, so a
+  friend who joined before then takes the host's state once. **End co-op** on the chip ends the friends' game (back to
+  their lobby) and the host plays on alone; **Back to the lobby** ends it for everyone, as a lobby game does. Saves
+  are the host's; the Test go-to-room list and codes are off while it is co-op. Tested in two tabs by
+  `node tools/playthrough/midgame-join.cjs tilly-and-the-attic-door`; untested against Steam's servers, as all co-op.
 - **Text chat.** The lobby has a chat panel once a friend is in; over a lobby game, **T** opens it, Enter sends, and a
   new line shows bottom left for a few seconds and fades. Plain text only, 200 characters, 5 lines per 10 s per player,
   kept in memory only. Voice is Steam's own (the Steam overlay's Friends chat or a group call) or Discord: see below.
@@ -384,7 +401,8 @@ while it is on, and a friend who joins during a game is taken straight into it.
   `playing`).
 - **Invite**: `lobby.openInviteDialog()`. **Join**: `GameLobbyJoinRequested`, or `+connect_lobby <id>` in the app's
   command line when Steam started it to join.
-- **Joining mid-game** is allowed: the host sends the newcomer a snapshot and the current command number.
+- **Joining mid-game** is allowed: the host sends the newcomer a snapshot and the current command number. A game
+  begun alone can be opened to friends the same way (☰ Play together, above).
 - **Rich presence**: "Playing Tilly and the Attic Door, 3 players", and joinable from the friends list while the lobby
   is joinable. (The display strings are a localisation file uploaded in Steamworks.)
 
@@ -593,6 +611,7 @@ choice.
 | 6 | **Workshop, play side.** Subscribed folders on the Play grid with the same card; the Workshop panel (browse, subscribe); updates and versions. Built Dec 17 2026 (`desktop/workshop.cjs`, `client/src/workshop.ts`): subscribed items listed, checked and served as `ws-<item>`, download progress, Unsubscribe, the Workshop page in the overlay or Steam; not built: an in-app browse panel, save versions. | An item published privately by the owner appears, plays, updates ("Testing the Workshop"). | Agent; owner publishes the first item |
 | 7 | **Workshop, publish side.** `publish-workshop.mjs` with the gate, tags, preview, `proof.json`, dry run; the Build page's Publish button. Built Dec 17 2026 except the Build page's button; a dry run passes on Tilly. | A dry run on every shipped adventure; one real private upload. | Agent; owner's first upload |
 | 8 | **Workshop in co-op.** Hash check, automatic subscribe and download in the lobby. Built Dec 17 2026 (the guest's app fetches only what the joined lobby's host names; Begin waits for everyone; honest failures), tested with fakes and two tabs. | Two machines, one without the item, start together. | Agent; owner tests |
+| 8b | **Play together mid-game.** ☰ Play together turns a game played alone into a lobby game it hosts, already on; friends join it late. Built Dec 20 2026 (`useLobby.hostGame`, `coop/hostMidGame.ts`), tested in two tabs (`midgame-join.cjs`). | On Spacewar: one player alone in Tilly invites a friend partway through; both screens match. | Agent; owner tests |
 | 9 | **Cloud saves, achievements, Deck.** | Saves follow the player between two machines; the Deck plays with its default layout. | Agent; owner tests on a Deck if there is one |
 | 9b | **The Supporter Pack.** Cursor sets as data, the Moonsilver set, ownership through the bridge, the Play page's banner, the Cursors panel, sets in co-op. Built Dec 17 2026 (stand-in DLC answers). | The owner buys the DLC on a test account: the banner turns to thanks, Moonsilver can be worn, a friend sees it. | Agent; owner creates the DLC and tests |
 | 10 | **Release.** Store page, AI disclosure, Workshop rules, review by Valve. | Live. | Owner |

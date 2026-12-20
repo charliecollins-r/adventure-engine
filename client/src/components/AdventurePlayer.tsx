@@ -53,6 +53,7 @@ import { adventureHash, stateHash } from '../coop/stateHash';
 import { dialogueKey, snapshotFits, validateCmd } from '../coop/validate';
 import { CoopChip, RemoteCursors, SuggestionMarks, suggestionText, type RemoteCursor, type ShownSuggestion } from '../coop/CoopLayer';
 import { CoopWaiting } from '../coop/CoopWaiting';
+import { whenSettled } from '../coop/hostMidGame';
 import { TestStartsPanel } from './TestStartsPanel';
 import { loadTestStarts, fullSnap, type TestStart } from '../testStarts';
 import { heroMouthMoves, npcMouthNames, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
@@ -66,7 +67,8 @@ interface AdventurePlayerProps {
   startPassword?: string;
   /** Play together (docs/STEAM.md → Part 3): this player hosts, or follows `hostId`'s game, from the start. */
   coop?: CoopSetup;
-  /** Offered in ☰ when this game can start hosting mid-game (the desktop app with Steam): a session, or null. */
+  /** ☰ Play together, offered when this game played alone can start hosting mid-game (the desktop app with Steam, or a
+   *  tabs lobby; App.tsx): the co-op setup the game switches to, kept as it is, or null. */
   startCoop?: () => Promise<CoopSetup | null>;
   /** What ☰'s Exit and the end card's Main menu say ("Back to the lobby" in a lobby game). */
   exitLabel?: string;
@@ -3494,6 +3496,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       )}
 
       {/* Game over: the end screen (components/EndScreen.tsx) */}
+      {/* ☰ Play together on its way, or why it couldn't open (a game still played alone) */}
+      {!coopOn && !coop && coopStatus.text && (
+        <div data-coop-status role="status" style={{ position: 'fixed', left: 12, bottom: 12, zIndex: 2700, background: 'rgba(20,14,8,0.82)',
+          border: '1px solid rgba(200,160,90,0.55)', borderRadius: 8, padding: '5px 10px', font: '600 12px/1.2 system-ui, sans-serif',
+          color: coopStatus.ok ? '#bfe3a6' : '#ffb0a0' }}>{coopStatus.text}</div>
+      )}
       {(coopOn || (coop && coopStatus.text)) && (
         <CoopChip players={coopOn ? coopPlayers : []} mySlot={coopSlot} status={coopStatus.text} statusOk={coopStatus.ok}
           role={coop?.role ?? 'host'} onInvite={coopOn ? coop?.onInvite : undefined}
@@ -3577,13 +3585,29 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
             </button>
           )}
           {/* co-op (docs/STEAM.md → Part 3): host this game for friends (the desktop app with Steam) */}
-          {startCoop && !coop && !cinematicUp && !prologueActive && !engine.isGameOver() && (
+          {/* a game played alone turns into a lobby game this player hosts, the game kept as it is (coop/hostMidGame.ts) */}
+          {startCoop && !coop && !cinematicUp && !prologueActive && !openingBusyRef.current && !engine.isGameOver() && (
             <button data-coop-start style={fullscreen ? { ...menuButton, width: '100%' } : { ...menuButton, whiteSpace: 'nowrap' }}
               onClick={() => {
                 setHudMenuOpen(false);
                 setCoopStatus({ text: 'Opening a game for friends…', ok: true });
-                void startCoop().then((c) => { if (c) setCoop(c); else setCoopStatus({ text: "Couldn't start co-op (is Steam running?).", ok: false }); },
-                  () => setCoopStatus({ text: "Couldn't start co-op (is Steam running?).", ok: false }));
+                const failed = (text = "Couldn't open the game to friends (is Steam running?).") => {
+                  setCoopStatus({ text, ok: false });
+                  window.setTimeout(() => setCoopStatus((st) => (st.text === text ? { text: '', ok: true } : st)), 6000);
+                };
+                // at rest, as a co-op host checks its state, and best with no timed work left at all (a moment's
+                // wait); a plain timer still due (a kettle in a minute) may stay: the engine announces it when it runs,
+                // and a friend who joined before then takes the host's state once
+                const settled = () => engineRef.current.isAtRest() && !walkRef.current && !openingBusyRef.current && !engineRef.current.isGameOver();
+                const idle = () => settled() && !engineRef.current.isBusy({ lines: false });
+                void whenSettled(idle, { timeoutMs: 2000 }).then((clean) => clean || whenSettled(settled)).then((ok) => {
+                  if (!ok) { failed('Busy right now. Try Play together again in a moment.'); return; }
+                  return startCoop().then((c) => {
+                    if (!c) { failed(); return; }
+                    setCoop(c);
+                    noteRef.current(c.onInvite ? 'Friends you invite join this game as it is.' : 'Friends who join the lobby join this game as it is.');
+                  });
+                }).catch(() => failed());
               }}>
               Play together
             </button>

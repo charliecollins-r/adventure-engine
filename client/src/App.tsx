@@ -10,6 +10,7 @@ import { LoopbackTransport } from './coop/transport';
 import { useLobby } from './coop/useLobby';
 import { InviteCard } from './coop/InviteCard';
 import { ChatOverlay } from './coop/ChatOverlay';
+import { servedCopyMatches } from './coop/hostMidGame';
 import { startCursorChoice } from './cursorChoice';
 
 // ?coop=host|join&room=<name>[&name=<player>]: co-op between tabs of this browser (LoopbackTransport), for building
@@ -85,6 +86,17 @@ function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  // Play together from a game played alone (coop/hostMidGame.ts): offered only when a friend's app could load this
+  // very adventure as a lobby guest does (not a dropped package), and co-op can run here (useLobby.canHostGame)
+  const [shareable, setShareable] = useState<Adventure | null>(null);
+  useEffect(() => {
+    setShareable(null);
+    if (!adventure) return;
+    let on = true;
+    void servedCopyMatches(adventure).then((ok) => { if (on && ok) setShareable(adventure); });
+    return () => { on = false; };
+  }, [adventure]);
+
   // a package's files are blob: URLs; once its game has gone (unmounted), revoke them
   useEffect(() => { if (!adventure) unloadPackage(); }, [adventure]);
 
@@ -101,9 +113,17 @@ function App() {
     endGameRef.current = exit;
     // a lobby game: the lobby's chat over it (T to talk). Rendered before the player, in the same commit, so its key
     // listener comes first and keys typed into the chat never reach the game (coop/ChatOverlay.tsx)
+    // ☰ Play together: the game on screen becomes this player's lobby game, already on, and friends join it late
+    const startCoop = !lobbyGame && !coop && shareable === adventure && lobby.canHostGame ? async () => {
+      const setup = await lobby.hostGame(adventure);
+      if (!setup) return null;
+      lobbyGameRef.current = true; setLobbyGame(true);
+      // End co-op on the chip: the game goes on here alone (Play together offered again)
+      return { ...setup, onEnd: (reason: string) => { setup.onEnd?.(reason); if (reason === 'left') { lobbyGameRef.current = false; setLobbyGame(false); } } };
+    } : undefined;
     const chat = lobbyGame ? <ChatOverlay key={`chat:${coopKey}`} lines={lobby.chat} onSend={lobby.sendChat} /> : null;
     return <>{inviteCard}{chat}<AdventurePlayer key={`${adventure.metadata.id}:${password ?? ''}:${continueSave}:${coopKey}`} adventure={adventure} startPassword={password} startSave={continueSave}
-      coop={coop} exitLabel={lobbyGame ? 'Back to the lobby' : undefined} onExit={exit} /></>;
+      coop={coop} startCoop={startCoop} exitLabel={lobbyGame ? 'Back to the lobby' : undefined} onExit={exit} /></>;
   }
 
   return <>{inviteCard}<AdventureLoader lobby={lobby.view} openPlay={lobby.openPlay || undefined} onLoad={(s, opts) => {

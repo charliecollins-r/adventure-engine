@@ -8,6 +8,16 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: Play together from a game begun alone
+
+The owner: "It'd be cool if you could just pull someone in the middle of your game", then "Wire it up". A late friend could already join a lobby game, but a game started alone with a card's Play was plain single player, and the ☰ Play together button behind `startCoop` was never passed.
+
+- **The switch** (`client/src/coop/useLobby.ts` `hostGame`, `canHostGame`; `client/src/App.tsx`): in a game played alone, ☰ Play together turns it into this player's lobby game, already on. Without a lobby, a Steam lobby is opened as Invite does; the adventure is chosen and started in the lobby without loading anything (the lobby's game effect skips that game number), Steam's invite window opens, and the game's `CoopSession` starts as host over the running engine: no restart, no opening. A friend who joins is a late joiner (their own copy, hash checked; the welcome's snapshot and command number).
+- **When it is offered**: wherever co-op runs (the desktop app with Steam, or a tabs lobby `?lobby=host&room=…`), never in a plain browser; past the opening and a prologue, not at a game-over, not as a guest in another lobby, and only for an adventure a friend's app can load at the same version (`client/src/coop/hostMidGame.ts` `servedCopyMatches`: a dropped package never; a Workshop item yes, named in the lobby's data as milestone 8 does). It waits for the game to be at rest (`whenSettled`), best with no timed work left.
+- **Timed work started alone** (`AdventureEngine` `gate()`): a plain timer from before the switch that runs once the engine leads (Tilly's kettle, a minute in) is announced under an id no guest holds, so a friend who joined before it ran takes the host's state once instead of drifting until the fingerprint check.
+- **End co-op** on the chip ends the friends' game (back to their lobby) and the host plays on alone, Play together offered again; **Back to the lobby** ends it for everyone. Saves stay the host's; Test go-to-room stays off in co-op.
+- **Tests**: `client/src/coop/hostMidGame.test.ts` (the served-copy check, the wait, the lobby naming the game before anyone joins, a host session over a game already played welcoming a friend late); `tools/playthrough/midgame-join.cjs` (two tabs, Tilly: alone, Play together, join, compare, play together, compare, End co-op, again, Back to the lobby). Untested against Steam's servers, as all co-op.
+
 ## Dec 20 2026: Follow the Water, round 16's agent fixes and the crocodile's bank
 
 Round 16 scored 9.46, all six ready; its agent fixes and the owner's crocodile note, nothing spent.

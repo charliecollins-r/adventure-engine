@@ -232,6 +232,8 @@ export class AdventureEngine {
   // made from where it was scheduled (the command, the clock step or the timed work that scheduled it, and its
   // number there), so the ids agree on every machine without being sent. 'none': a game of one, as always.
   private timing: 'none' | 'lead' | 'follow' = 'none';
+  /** Timed work started under 'none' that ran under 'lead' (gate): numbers its announcement. */
+  private aloneRuns = 0;
   private onTimed: ((id: string, v: number) => void) | null = null;
   private gateScope = { id: 'x', n: 0 };
   /** follow: timed work waiting for the host's word; `due`: its own timer or voice has come (it is late, not idle). */
@@ -463,7 +465,9 @@ export class AdventureEngine {
   private gate(kind: string, fn: (v: number) => void): { trigger: (v?: number) => void; now: (v?: number) => void; drop: () => void; skip: () => void } {
     if (this.timing === 'none') {
       let ran = false;
-      const run = (v = 0) => { if (!ran) { ran = true; fn(v); } };
+      // work started alone that runs after the game began leading co-op (☰ Play together mid-game): announced under
+      // an id no guest holds, so a guest that joined before it ran asks for the host's state once it is done
+      const run = (v = 0) => { if (!ran) { ran = true; if (this.timing === 'lead') this.onTimed?.(gateId(`alone/${++this.aloneRuns}`), v); fn(v); } };
       return { trigger: run, now: run, drop: () => { ran = true; }, skip: () => { ran = true; } };
     }
     const id = gateId(`${this.gateScope.id}/${++this.gateScope.n}`);

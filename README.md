@@ -25,7 +25,7 @@ Up to four people play the same adventure at once, each with their own cursor on
 </p>
 
 - **Two ways to play.** *One driver*: one player clicks and the others point and suggest; the wheel can be passed, or asked for. *Everyone drives*: anyone can click. The host chooses in the lobby and can switch during the game.
-- **A lobby on the Play page.** Invite Steam friends to the seats, suggest an adventure (the host sees "Cy likes this"), chat, and press **Begin for everyone**. A friend who joins late is taken straight into the game, and when the host leaves the game, everyone is back in the lobby together.
+- **A lobby on the Play page.** Invite Steam friends to the seats, suggest an adventure (the host sees "Cy likes this"), chat, and press **Begin for everyone**. A friend who joins late is taken straight into the game, and when the host leaves the game, everyone is back in the lobby together. Playing alone, **Play together** in the game's ☰ menu opens your game to friends as it stands: Steam's invite window opens, and a friend who accepts joins you where you are, with nothing restarted.
 - **Chat in the game.** Press **T**, type, and press Enter. While you type, no key reaches the game.
 - **Everyone sees the same game.** The host's game makes every decision: each move and each timed event. The other games replay it in the same order and check a fingerprint of the game state after each step. Puzzles, keypads, deaths and endings all happen for everyone at the same moment.
 - **Over Steam, with no server of ours.** Messages go peer to peer through Steam lobbies. It runs today in the desktop app on Valve's test app, until the game has its own Steam ID. On one machine, `?lobby=host` and `?lobby=join&room=<name>` play it across browser tabs, for testing.

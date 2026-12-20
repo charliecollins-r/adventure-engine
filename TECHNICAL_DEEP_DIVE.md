@@ -1304,6 +1304,17 @@ Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). 
   the adventure's hash on the guest's own copy. An accepted invite goes through `offerInvite`: with nothing to
   leave it joins at once, else `InviteCard` asks; `joinFriend` ends the game (`endGame`, App's exit), closes the
   lobby session (`lbye` while still a member), waits 400 ms for the goodbyes, then connects and seats the player.
+- **Play together mid-game.** A game played alone gets `startCoop` from App.tsx when `useLobby.canHostGame` (a lobby
+  this player hosts with no game on, or Steam to open one) and `coop/hostMidGame.ts` `servedCopyMatches` (the
+  adventure at `/adventures/<id>/` hashes the same, as a guest would load it: no dropped package). ☰ Play together
+  waits until the game is at rest (`whenSettled`: up to 2 s for no timed work at all, else at rest), then
+  `useLobby.hostGame` opens a Steam lobby if needed, `choose`s and `startGame`s the adventure (`started` set to that
+  game's number, so the lobby's game effect never loads it again here), and returns a host `CoopSetup` with no
+  `expect`; AdventurePlayer's `setCoop` starts the `CoopSession` over the running engine (gate `off`, timing `lead`).
+  App marks it a lobby game without remounting the player. Friends join as late joiners (the welcome's snapshot).
+  Timed work started under `'none'` that runs once the engine leads is announced by `gate()` under an `alone/<n>`
+  id no guest holds, so a guest who joined before it ran asks for the host's state (the usual heal). End co-op on
+  the chip (`onEnd('left')`) ends the lobby's game and leaves the host playing alone; ☰'s exit is `leaveGame`.
 - **The start gate.** A co-op game's engine is created with `{begin: false}` and nothing of the adventure runs (not
   its opening, music or clock) until the session starts it: a host given `expect` (the lobby's players, by transport
   id) sends `start` once all of them have joined, or on `startNow()`; with no one to wait for it starts at once.
