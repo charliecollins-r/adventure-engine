@@ -60,7 +60,7 @@ it, the AI Skeptic whether it looks like a stock AI template (generic copy, mism
 
 ## 3. Run the panel
 
-Eleven sub-agents in parallel, each with fresh eyes and only the material above (method: the agent guide,
+Twelve sub-agents in parallel, each with fresh eyes and only the material above (method: the agent guide,
 `.claude/skills/adventure-builder/SKILL.md`, "The Review Panel"):
 
 | Persona | Judges |
@@ -76,6 +76,7 @@ Eleven sub-agents in parallel, each with fresh eyes and only the material above 
 | `director` | A film director: the game as a piece of screen storytelling. Composition and staging of every shot (framing, where the eye goes, the hero's size and place in frame, depth), the setting established before the action, scene transitions and rhythm, performances and timing of the voices, music and sound as score, and the emotional arc from the first shot to the last. See "The Film Director persona" below. |
 | `polish` | A pixel-polish lead (a QA lead for art and motion) who checks every frame of every screen at 100% and 200%: each sprite's feet on the painted floor (no float, no sinking), contact shadows, scale against depth and the hero, occlusion and draw order (in front of / behind the right things), light and palette match, keying fringes and stray pixels, pixel grid crispness, poses lining up frame to frame with the walk, every transition and room change played, life on every screen (something moving or breathing in each room), hotspots matching the painting, UI and subtitles never covering what matters, typos. See "The Polish Lead persona" below. |
 | `streamer` | A Steam reviewer and streamer playing it live in front of a skeptical chat after reading "made by an AI agent": the first ten minutes as a show, every clip-able flaw the chat would mock, whether they'd keep playing, refund-equivalent moments in a free game, and the one-line review they'd write. See "The Streamer persona" below. |
+| `world` | The World Builder: the keeper of the living-world principles (agent guide, Ground Rule 25; owner, Dec 20 2026). Every room's balance and purpose (each one a clue, a joke, a danger, a vista or a payoff, and none empty or padded), life on every screen (animals and passers-by nobody has to click, idle creatures that react), small characters with one purpose, optional side trades for points, threats on the clock, and where the world should grow. It drives those features: its improvements are the batch of new rooms (mostly scenic with one clue or detail, preferably with something to do), new creature interactions in rooms that already exist, and more life in static scenes, each costed. See "The World Builder persona" below. |
 
 ### The Polish Lead persona
 
@@ -108,6 +109,17 @@ the screenshot (`role: "now"`), the exact object or frame, and the fix:
 
 `score` answers: "would a picky player find nothing to screenshot and mock?" A 9 means a full pass at 200% found
 nothing a player would notice.
+
+### The World Builder persona
+
+The `world` persona (added Dec 20 2026, the owner's ask) holds the game to the living-world principles of the old King's Quest games, the agent guide's Ground Rule 25, and **drives the features that follow from them**: it is where new rooms, creatures and life are proposed, so the world grows on purpose instead of by accident. From the room map, the tour of every room in every state, the playthrough (minute by minute) and the script dump, it judges:
+
+- **Balance and purpose, room by room.** A table with one row per room: what the room is for (clue, joke, danger, vista, payoff, a puzzle step), what can be done there, what lives in it, and how long a player spends in it. A room with no job is a finding (give it one or cut it); a room doing too many jobs, or a long run of puzzle rooms with no breather, is a finding too.
+- **Life on every screen.** Something moving or reacting in each room, and creatures that answer when looked at, touched, talked to or offered something (a quiet answer is enough), never a still painting with hotspots on it.
+- **Room to grow.** Where the world feels small or a stretch feels thin: a scenic screen between two puzzle rooms (mostly visual, with one clue or a detail worth a Look, preferably something to do), a small character with one purpose, an optional trade for points, an animal to meet, or a threat on the clock. Prefer new rooms with interaction over more lines in old ones; prefer giving existing static scenes life over adding nothing.
+- **No bloat.** Every addition it proposes names its job (clue, joke, danger, vista, payoff), never gates the win, keeps the no-soft-lock proof whole, and carries its cost: pictures (about $0.07 each), a sprite sheet, voiced lines (credits), and the agent time.
+
+`score` answers: "does this feel like a world worth wandering, where every screen earns its place?" Its improvements are ready-to-build cards: what and where (the room, or the new room between which two), its job, what the player does there, the sprites, lines and sounds it needs, its cost, and whether it needs the owner. They are added in a batch after the panel settles (new content resets the review), then proved and reviewed.
 
 ### The Streamer persona
 

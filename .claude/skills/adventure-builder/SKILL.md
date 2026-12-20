@@ -37,7 +37,7 @@ This guide is long; this is the path through it. Do the steps in order and don't
 | 8 | Voices, payoffs first; install and attach with `advkit.voice`; lines that follow lines with `voice.talk` | Sound and Voices | `voice.py --report`: 0 reworded (`--payoff`: the unvoiced payoff lines to record first); validator: no voice cut off |
 | 9 | The card and the cover | The Showcase Recipe → The card | `validate-adventure --showcase` |
 | 10 | Prove it, play it, tour it | 10. Validate and Prove Solvable | validator, soft-lock search, `route-check.mjs`, `play.cjs`, `tour.cjs` |
-| 11 | The First-Try Checklist read line by line against the game, then the eleven-persona panel, three rounds | First-Try Checklist; The Review Panel | 🟢: all ready, every persona 9+ |
+| 11 | The First-Try Checklist read line by line against the game, then the twelve-persona panel, three rounds | First-Try Checklist; The Review Panel | 🟢: all ready, every persona 9+ |
 
 From the first step to the last, keep the builder's **one-page progress dashboard** current (Progress Dashboard, below): it is how the person follows the build without asking.
 
@@ -325,7 +325,7 @@ Every line below is a mistake a review panel found in a shipped adventure (Tilly
 | Keypads | Colour keys (`keys[].color`), the clue a picture to notice | Any |
 | Card | `difficulty_rating` 1 to 3 | Honest |
 
-**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the eleven-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel). Keep going until the panel's average is at least 8.0: that is the bar before the owner plays it for the first time (and near 9 before anyone outside their circle does).
+**The human's part is taste, not testing.** Before any "first look", prove it, audit the script, play it through and check the sound yourself (The Human's Part Is Taste, Not Testing). Then run the twelve-persona review panel for three rounds of fixes and report with a 🟢/🔴 verdict at the top (The Review Panel). Keep going until the panel's average is at least 8.0: that is the bar before the owner plays it for the first time (and near 9 before anyone outside their circle does).
 
 **Art goes through scripts.** Keep every raw picture untouched and turn it into game art with a script you can re-run; when a picture itself is wrong, re-prompt instead of repairing it. See Build Scripts: Let Code Line Up the Art (section 3).
 
@@ -349,7 +349,7 @@ You lay the foundation fast, and you make it solid: the human brings an idea, th
 
 ### The Review Panel: Nine Personas, Three Rounds
 
-The panel takes your foundation as far as it can go before a person spends any time on it: a loose idea goes in, and a winnable, checked, already polished adventure comes out. To get there on your own, **review your work through a panel of eleven personas, fix what they find, and do it three times.** Only then report to the human. The panel doesn't replace the human's play: it makes sure their rounds go on taste, not on bugs.
+The panel takes your foundation as far as it can go before a person spends any time on it: a loose idea goes in, and a winnable, checked, already polished adventure comes out. To get there on your own, **review your work through a panel of twelve personas, fix what they find, and do it three times.** Only then report to the human. The panel doesn't replace the human's play: it makes sure their rounds go on taste, not on bugs.
 
 **The panel.** Run each persona as its own sub-agent, in parallel, with fresh eyes. Hand each one the playthrough material (below), never your own opinion of the game.
 
@@ -366,6 +366,7 @@ The panel takes your foundation as far as it can go before a person spends any t
 | **The Film Director** | Directs for the screen and reads every room as a shot. | Composition (framing, where the eye goes first, the hero's size and place in frame, depth), the setting established before the story needs it, staging and blocking (where people stand and face as they talk, things told in words that should be shown), rhythm and transitions between rooms, the voices' performances and timing, music and silence as score, and the emotional arc from the first shot to the last. |
 | **The Polish Lead** | The last pair of eyes before a ship, at 200% on every frame. | Every sprite's feet on the painted floor, contact shadows, scale against depth, draw order and occlusion, light and palette match, keying fringes, pixel grid, poses lining up with the walk, every room change played, life on every screen, hotspots not covered, subtitles never over what matters, typos. |
 | **The Streamer** | Plays it live for a chat that just read "made by an AI agent". | The first ten minutes as a show, every flaw chat would clip and mock, whether deaths are fun to die on, whether they'd finish it on stream, and the one-line review. |
+| **The World Builder** | Keeps the living-world principles of the old King's Quest games (Ground Rule 25) and drives what follows from them. | Each room's balance and purpose (a clue, a joke, a danger, a vista or a payoff; none empty, none overloaded), life on every screen, creatures that answer, small characters with one purpose, optional trades, threats on the clock, and where the world should grow: it proposes the new rooms (mostly scenic, with a clue and something to do), creature interactions and life for static scenes, each with its job and cost, added in a batch after the panel settles. |
 
 Add personas when an adventure needs them (a parent for a kids' game, a horror fan for a horror game), but never drop the Critic or the AI Skeptic.
 
