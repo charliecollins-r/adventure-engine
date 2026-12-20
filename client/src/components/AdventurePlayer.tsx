@@ -1113,6 +1113,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         stopVoice();
         voiceRef.current = audio;
         audio.dataset.voiceFile = file;
+        audio.dataset.startedAt = String(performance.now());
         lastSayAt.current = performance.now();
         // timed lines (a delay_then, an event, a patrol warning) wait until this clip has finished
         engineRef.current.voiceStarted(file);
@@ -1370,7 +1371,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   useEffect(() => {
     const currentView = engine.currentViewId;
     if (prevViewRef.current !== currentView) {
-      stopVoice();
+      // the last room's line stops; a line said by the very action that changed the room (a door's first-time line,
+      // "said on the way") started a moment ago, in the same click, and keeps playing in the new room
+      const said = voiceRef.current;
+      if (!said || performance.now() - Number(said.dataset.startedAt ?? 0) > 250) stopVoice();
       // set_view's own `sound`, else the new view's enter_sound, else setting.sounds.room_transition (null/"" = silent)
       const asked = engine.takeTransitionSound();
       const enter = engine.getCurrentView().enter_sound;
