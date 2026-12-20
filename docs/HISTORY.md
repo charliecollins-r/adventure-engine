@@ -8,14 +8,14 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
-## Dec 20 2026: The Marguerite's batch v5 voiced (1,071 of 1,093)
+## Dec 20 2026: The Marguerite fully voiced: batch v5 (1,093 of 1,093)
 
 The owner asked for the game to be fully voiced. Everything written after the first batches was a caption: the stokehold, the far liner on the reef, the two bonus keepsakes and their win-card parts, the hawksbill that turns up the button, the reef's sea life, the tenants, the Morse retry lines and three combination lines (117 lines by `voice.py --report`, 96 different texts).
 
-- **Recorded** (Eleven v4 through the API, one generation per line, never retried; the cast's own voices and tags: Ida "Emese", Teo "Géza" `[warm, weathered]` on the hose telephone's band, Odile "Nathalie", Sully "Steve", and David for the two win-card parts): 82 takes, 3,493 credits of a 3,500 cap (0.45 a character), each checked by length against its words (the key can't transcribe). Raw takes in `audio/voice/source/v5/`, listed in `scripts/voice_takes.json`, installed by `tools/advkit/voice.py`.
+- **Recorded** (Eleven v4 through the API, one generation per line, never retried; the cast's own voices and tags: Ida "Emese", Teo "Géza" `[warm, weathered]` on the hose telephone's band, Odile "Nathalie", Sully "Steve", and David for the two win-card parts): 96 takes, 4,034 credits (0.45 a character): 82 for 3,493 under a first 3,500 cap, then the last fourteen tenant lines for 541 under 800 more, each checked by length against its words (the key can't transcribe). Raw takes in `audio/voice/source/v5/`, listed in `scripts/voice_takes.json`, installed by `tools/advkit/voice.py`.
 - **Generator** (`scripts/build_adventure.py`): a combination's `message` gets its take on `voice` (`voicekit.attach` reads `text` keys only), and the `payoff-voice` accept is gone: the keepsakes' pickups are voiced.
-- **Left as captions**: fourteen tenant lines the cap didn't reach (the seahorse's Talk and catch-all, the pufferfish's four, the octopus's four, the spiny lobster's Look, Hand, Talk and catch-all; about 650 credits to finish). No catch-all in the game has `{item}` or `{object}` in it.
-- **Package**: 29.2 MB, the budget in `make.py pack` raised from 27.1 to 30.2 (the measured size + 1).
+- **Nothing left as a caption**: the last fourteen (the seahorse's Talk and catch-all, the pufferfish's four, the octopus's four, the spiny lobster's Look, Hand, Talk and catch-all) are in too; no catch-all in the game has `{item}` or `{object}` in it.
+- **Package**: 29.7 MB, the budget in `make.py pack` raised from 27.1 to 30.2 (the measured size + 1).
 - **Narrator batch** (`docs/voice/narrator_batch.json`): the Marguerite's death cards and win close marked recorded (they were, on Dec 19), and the two win parts added.
 
 ## Dec 20 2026: Follow the Water fully voiced, and its finale scored

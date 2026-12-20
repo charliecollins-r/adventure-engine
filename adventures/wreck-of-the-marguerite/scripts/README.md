@@ -9,7 +9,7 @@ Every picture was made by the agent through the Gemini API (`tools/advkit/imageg
 references and its cost are in `prompts/pictures.json`). The game is pixel art on a 480x270 grid, sprites at
 `scale: 2.0`: every picture is read on its own pixel grid (`tools/advkit/pixgrid.py`), one value per cell, never
 averaged or resampled. The bubbles, fish, gulls and the close-ups' words are drawn in code. The sound is stand-in
-(`make_audio.py`); 1,071 of 1,093 lines are voiced (`voice_takes.json`, installed by `tools/advkit/voice.py`; batch v5, Dec 20 2026, took the 82 lines written since; fourteen tenant lines, the seahorse's last two, the pufferfish, the octopus and the lobster's own four, wait for takes: the batch's 3,500-credit cap ran out); the narrator's lines (the opening, the death cards, the win's closing line) are in `docs/voice/narrator_batch.json`.
+(`make_audio.py`); every line is voiced, 1,093 of 1,093 (`voice_takes.json`, installed by `tools/advkit/voice.py`; batch v5, Dec 20 2026, took the 96 lines written since the first batches); the narrator's lines (the opening, the death cards, the win's closing line) are in `docs/voice/narrator_batch.json`.
 
 | Command | What it does |
 | --- | --- |

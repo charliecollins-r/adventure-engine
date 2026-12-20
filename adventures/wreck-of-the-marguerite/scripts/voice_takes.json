@@ -1,5 +1,5 @@
 {
- "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text. Dec 20 2026, batch v5 (the lines written since: the stokehold, the far liner, the keepsakes and their win parts, the hawksbill, the tenants and the reef's sea life, the Morse retry lines and three combination lines): 82 takes, 3,493 credits of a 3,500 cap, the same voices and tags; the two win parts in David. Fourteen tenant lines (the seahorse's last two, the pufferfish, the octopus, the lobster's own four) wait for takes: the cap ran out.",
+ "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text. Dec 20 2026, batch v5 (the lines written since: the stokehold, the far liner, the keepsakes and their win parts, the hawksbill, the tenants and the reef's sea life, the Morse retry lines and three combination lines): 96 takes, 4,034 credits (82 for 3,493, then the last fourteen tenant lines for 541), the same voices and tags; the two win parts in David.",
  "target_lufs": -16,
  "takes": [
   {
@@ -2873,6 +2873,76 @@
    "take": "audio/voice/source/v5/ida_05aefafd.mp3",
    "clip": "ida_05aefafd",
    "text": "I reach out and it turns its back on me, slowly, like a duchess."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_e19518a6.mp3",
+   "clip": "ida_e19518a6",
+   "text": "'Was this your cabin?' It turns away, as if I'd asked its age."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_1d806331.mp3",
+   "clip": "ida_1d806331",
+   "text": "It turns its back on that, the way a duchess turns from a tradesman."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_6fc3efb0.mp3",
+   "clip": "ida_6fc3efb0",
+   "text": "A pufferfish dawdling by the boiler's end, spotted like a thrush's egg. Teo says they're poison right through."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_07c33f30.mp3",
+   "clip": "ida_07c33f30",
+   "text": "I touch it and it swells into a prickly ball twice its size, glaring. I take my glove back."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_f3e11ac0.mp3",
+   "clip": "ida_f3e11ac0",
+   "text": "'Boo.' It puffs up. Then it lets the water out with a look, and goes back to dawdling."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_5a837836.mp3",
+   "clip": "ida_5a837836",
+   "text": "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_91535307.mp3",
+   "clip": "ida_91535307",
+   "text": "An octopus has made her nest on the range, under the copper pans. She's had the kitchen to herself since 1901, and arranged it the way she likes."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_628423da.mp3",
+   "clip": "ida_628423da",
+   "text": "She squirts a cloud of ink and is gone in it. When it thins she's back on the range, looking at me as if I'd come in without knocking."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_bd69fbe0.mp3",
+   "clip": "ida_bd69fbe0",
+   "text": "'Sorry to barge in.' A puff of ink. Apology not accepted."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_1086d7e2.mp3",
+   "clip": "ida_1086d7e2",
+   "text": "Ink, all over the stove. She's quicker than any cook."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_f40440ac.mp3",
+   "clip": "ida_f40440ac",
+   "text": "A spiny lobster on top of the pigeonholes, feelers out over the post. The office has a new clerk."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_4fd6e71d.mp3",
+   "clip": "ida_4fd6e71d",
+   "text": "He backs off with a rattle and waves his feelers at me. Office hours are over."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_ef650fb5.mp3",
+   "clip": "ida_ef650fb5",
+   "text": "'Any letters for Marchand?' He backs away into the dark. No forwarding address."
+  },
+  {
+   "take": "audio/voice/source/v5/ida_cd4c3c0b.mp3",
+   "clip": "ida_cd4c3c0b",
+   "text": "He scuttles back out of reach, feelers twitching. The post is safe with him."
   }
  ]
 }

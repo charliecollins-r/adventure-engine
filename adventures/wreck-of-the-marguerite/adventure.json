@@ -26047,7 +26047,8 @@
             },
             {
               "type": "message",
-              "text": "'Was this your cabin?' It turns away, as if I'd asked its age."
+              "text": "'Was this your cabin?' It turns away, as if I'd asked its age.",
+              "voice": "audio/voice/ida_e19518a6.mp3"
             }
           ]
         },
@@ -26066,7 +26067,8 @@
             },
             {
               "type": "message",
-              "text": "It turns its back on that, the way a duchess turns from a tradesman."
+              "text": "It turns its back on that, the way a duchess turns from a tradesman.",
+              "voice": "audio/voice/ida_1d806331.mp3"
             }
           ]
         },
@@ -26085,7 +26087,8 @@
             },
             {
               "type": "message",
-              "text": "It turns its back on that, the way a duchess turns from a tradesman."
+              "text": "It turns its back on that, the way a duchess turns from a tradesman.",
+              "voice": "audio/voice/ida_1d806331.mp3"
             }
           ]
         }
@@ -26156,7 +26159,10 @@
       },
       "fallbacks": {
         "use_item": [
-          "It turns its back on that, the way a duchess turns from a tradesman."
+          {
+            "text": "It turns its back on that, the way a duchess turns from a tradesman.",
+            "voice": "audio/voice/ida_1d806331.mp3"
+          }
         ]
       },
       "look_range": false,
@@ -26187,7 +26193,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A pufferfish dawdling by the boiler's end, spotted like a thrush's egg. Teo says they're poison right through."
+              "text": "A pufferfish dawdling by the boiler's end, spotted like a thrush's egg. Teo says they're poison right through.",
+              "voice": "audio/voice/ida_6fc3efb0.mp3"
             }
           ]
         },
@@ -26205,7 +26212,8 @@
             },
             {
               "type": "message",
-              "text": "I touch it and it swells into a prickly ball twice its size, glaring. I take my glove back."
+              "text": "I touch it and it swells into a prickly ball twice its size, glaring. I take my glove back.",
+              "voice": "audio/voice/ida_07c33f30.mp3"
             }
           ]
         },
@@ -26223,7 +26231,8 @@
             },
             {
               "type": "message",
-              "text": "'Boo.' It puffs up. Then it lets the water out with a look, and goes back to dawdling."
+              "text": "'Boo.' It puffs up. Then it lets the water out with a look, and goes back to dawdling.",
+              "voice": "audio/voice/ida_f3e11ac0.mp3"
             }
           ]
         },
@@ -26242,7 +26251,8 @@
             },
             {
               "type": "message",
-              "text": "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today."
+              "text": "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today.",
+              "voice": "audio/voice/ida_5a837836.mp3"
             }
           ]
         },
@@ -26261,7 +26271,8 @@
             },
             {
               "type": "message",
-              "text": "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today."
+              "text": "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today.",
+              "voice": "audio/voice/ida_5a837836.mp3"
             }
           ]
         }
@@ -26332,7 +26343,10 @@
       },
       "fallbacks": {
         "use_item": [
-          "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today."
+          {
+            "text": "It blows itself up into a ball of spines at the sight of that. Nobody's getting poisoned today.",
+            "voice": "audio/voice/ida_5a837836.mp3"
+          }
         ]
       },
       "look_range": false,
@@ -26363,7 +26377,8 @@
           "then": [
             {
               "type": "message",
-              "text": "An octopus has made her nest on the range, under the copper pans. She's had the kitchen to herself since 1901, and arranged it the way she likes."
+              "text": "An octopus has made her nest on the range, under the copper pans. She's had the kitchen to herself since 1901, and arranged it the way she likes.",
+              "voice": "audio/voice/ida_91535307.mp3"
             }
           ]
         },
@@ -26381,7 +26396,8 @@
             },
             {
               "type": "message",
-              "text": "She squirts a cloud of ink and is gone in it. When it thins she's back on the range, looking at me as if I'd come in without knocking."
+              "text": "She squirts a cloud of ink and is gone in it. When it thins she's back on the range, looking at me as if I'd come in without knocking.",
+              "voice": "audio/voice/ida_628423da.mp3"
             }
           ]
         },
@@ -26399,7 +26415,8 @@
             },
             {
               "type": "message",
-              "text": "'Sorry to barge in.' A puff of ink. Apology not accepted."
+              "text": "'Sorry to barge in.' A puff of ink. Apology not accepted.",
+              "voice": "audio/voice/ida_bd69fbe0.mp3"
             }
           ]
         },
@@ -26418,7 +26435,8 @@
             },
             {
               "type": "message",
-              "text": "Ink, all over the stove. She's quicker than any cook."
+              "text": "Ink, all over the stove. She's quicker than any cook.",
+              "voice": "audio/voice/ida_1086d7e2.mp3"
             }
           ]
         },
@@ -26437,7 +26455,8 @@
             },
             {
               "type": "message",
-              "text": "Ink, all over the stove. She's quicker than any cook."
+              "text": "Ink, all over the stove. She's quicker than any cook.",
+              "voice": "audio/voice/ida_1086d7e2.mp3"
             }
           ]
         }
@@ -26507,7 +26526,10 @@
       },
       "fallbacks": {
         "use_item": [
-          "Ink, all over the stove. She's quicker than any cook."
+          {
+            "text": "Ink, all over the stove. She's quicker than any cook.",
+            "voice": "audio/voice/ida_1086d7e2.mp3"
+          }
         ]
       },
       "look_range": false,
@@ -26588,7 +26610,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A spiny lobster on top of the pigeonholes, feelers out over the post. The office has a new clerk."
+              "text": "A spiny lobster on top of the pigeonholes, feelers out over the post. The office has a new clerk.",
+              "voice": "audio/voice/ida_f40440ac.mp3"
             }
           ]
         },
@@ -26606,7 +26629,8 @@
             },
             {
               "type": "message",
-              "text": "He backs off with a rattle and waves his feelers at me. Office hours are over."
+              "text": "He backs off with a rattle and waves his feelers at me. Office hours are over.",
+              "voice": "audio/voice/ida_4fd6e71d.mp3"
             }
           ]
         },
@@ -26624,7 +26648,8 @@
             },
             {
               "type": "message",
-              "text": "'Any letters for Marchand?' He backs away into the dark. No forwarding address."
+              "text": "'Any letters for Marchand?' He backs away into the dark. No forwarding address.",
+              "voice": "audio/voice/ida_ef650fb5.mp3"
             }
           ]
         },
@@ -26643,7 +26668,8 @@
             },
             {
               "type": "message",
-              "text": "He scuttles back out of reach, feelers twitching. The post is safe with him."
+              "text": "He scuttles back out of reach, feelers twitching. The post is safe with him.",
+              "voice": "audio/voice/ida_cd4c3c0b.mp3"
             }
           ]
         },
@@ -26662,7 +26688,8 @@
             },
             {
               "type": "message",
-              "text": "He scuttles back out of reach, feelers twitching. The post is safe with him."
+              "text": "He scuttles back out of reach, feelers twitching. The post is safe with him.",
+              "voice": "audio/voice/ida_cd4c3c0b.mp3"
             }
           ]
         }
@@ -26732,7 +26759,10 @@
       },
       "fallbacks": {
         "use_item": [
-          "He scuttles back out of reach, feelers twitching. The post is safe with him."
+          {
+            "text": "He scuttles back out of reach, feelers twitching. The post is safe with him.",
+            "voice": "audio/voice/ida_cd4c3c0b.mp3"
+          }
         ]
       },
       "look_range": false,
