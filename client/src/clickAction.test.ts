@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clickActionKey, isNextLineClick } from './clickAction';
+import { clickActionKey, emptyClickWalks, isNextLineClick } from './clickAction';
 
 describe('clickActionKey: what counts as the same click (Skipping talk)', () => {
   it('the same thing, verb and item is the same click', () => {
@@ -26,5 +26,37 @@ describe('isNextLineClick', () => {
     expect(isNextLineClick(a, a, true)).toBe(true);
     expect(isNextLineClick(a, a, false)).toBe(false);
     expect(isNextLineClick('', '', true)).toBe(false);
+  });
+});
+
+describe('emptyClickWalks: a click on no thing (setting.floor_click)', () => {
+  const on = { hasItem: false, walkable: true, onFloor: true, talking: false, onSelf: false };
+  it('open floor walks under every verb', () => {
+    for (const verb of ['look', 'move', 'hand', 'talk', 'auto']) expect(emptyClickWalks({ ...on, verb })).toBe(true);
+  });
+  it('off the floor only Move walks (snapped onto it, as before); the others say their empty line', () => {
+    expect(emptyClickWalks({ ...on, verb: 'move', onFloor: false })).toBe(true);
+    expect(emptyClickWalks({ ...on, verb: 'auto', onFloor: false })).toBe(true);
+    for (const verb of ['look', 'hand', 'talk']) expect(emptyClickWalks({ ...on, verb, onFloor: false })).toBe(false);
+  });
+  it('never in a room with no floor, nor with an item in hand', () => {
+    for (const verb of ['look', 'move', 'hand', 'talk']) {
+      expect(emptyClickWalks({ ...on, verb, walkable: false })).toBe(false);
+      expect(emptyClickWalks({ ...on, verb, hasItem: true })).toBe(false);
+    }
+  });
+  it('while a line is being said a Look, Hand or Talk click skips the line; Move walks off, as it always has', () => {
+    expect(emptyClickWalks({ ...on, verb: 'look', talking: true })).toBe(false);
+    expect(emptyClickWalks({ ...on, verb: 'hand', talking: true })).toBe(false);
+    expect(emptyClickWalks({ ...on, verb: 'move', talking: true })).toBe(true);
+  });
+  it('a click on the hero himself is his own line, not a walk', () => {
+    expect(emptyClickWalks({ ...on, verb: 'look', onSelf: true })).toBe(false);
+    expect(emptyClickWalks({ ...on, verb: 'talk', onSelf: true })).toBe(false);
+  });
+  it('floor_click "verb" keeps the older rule: only Move walks', () => {
+    expect(emptyClickWalks({ ...on, verb: 'look', floorClick: 'verb' })).toBe(false);
+    expect(emptyClickWalks({ ...on, verb: 'move', floorClick: 'verb' })).toBe(true);
+    expect(emptyClickWalks({ ...on, verb: 'look', floorClick: 'walk' })).toBe(true);
   });
 });

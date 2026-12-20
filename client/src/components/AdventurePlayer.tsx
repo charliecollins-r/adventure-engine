@@ -3,11 +3,11 @@ import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, 
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
-import { depthScaleAt, facingFromDelta, findPath, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
+import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { GameView } from './GameView';
-import { clickActionKey, isNextLineClick } from '../clickAction';
+import { clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
 import { useCursors } from '../cursors';
 import { CursorPanel } from './CursorPanel';
 import { createPortal } from 'react-dom';
@@ -2047,9 +2047,22 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   );
 
 
+  /** Does a click here, on no thing, walk him there? (clickAction.ts `emptyClickWalks`: Move always, any other verb
+   *  on open floor.) The same answer on every screen's own click; the walk itself is the host-ordered `walk`. */
+  const emptyWalks = (point?: { x: number; y: number }): boolean => {
+    const area = point ? walkableNow() : null;
+    if (!point || !area) return false;
+    const plain = activeVerb === 'move' || activeVerb === 'auto';
+    return emptyClickWalks({
+      verb: activeVerb, hasItem: !!selectedItem, walkable: true, floorClick: adventure.setting.floor_click,
+      onFloor: plain || isOnFloor(area, point), talking: !plain && talkingNow(), onSelf: !plain && onCharacter(point),
+    });
+  };
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
-    if (!selectedItem) markVerbUsed(activeVerb);
-    if (point && (activeVerb === 'move' || activeVerb === 'auto') && !selectedItem && walkableNow()) {
+    // a floor click under Look, Hand or Talk is a walk, not a use of that verb (the badge's count stays honest)
+    const walks = emptyWalks(point);
+    if (!selectedItem && (!walks || activeVerb === 'move' || activeVerb === 'auto')) markVerbUsed(activeVerb);
+    if (point && walks) {
       cutTalk('walk');   // walking off is a new action: the rest of what was being said is dropped
       startWalk(point, null);
       bump();
@@ -2111,7 +2124,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       engine.showMessage(pick(pool));
       bump();
     }
-  }, [engine, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter, skipTalk, cutTalk, playPendingSounds]);
+  }, [engine, adventure, activeVerb, plainVerb, selectedItem, bump, walkableNow, startWalk, prologueActive, onCharacter, skipTalk, cutTalk, playPendingSounds, talkingNow]);
 
   const VERB_ORDER = simpleVerbs ? ['auto', 'look', 'move', 'hand', 'talk'] : ['look', 'move', 'hand', 'talk'];
 
@@ -3124,8 +3137,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     send({ k: 'click', obj: objectId, verb, ...(itemId ? { item: itemId } : {}), ...(pt ? { x: Math.round(pt.x), y: Math.round(pt.y) } : {}) });
   } : handleObjectClick;
   const onEmptyClickUI = coopOn ? (point?: { x: number; y: number }) => {
-    if (point && (activeVerb === 'move' || activeVerb === 'auto') && !selectedItem && walkableNow()) {
-      markVerbUsed(activeVerb);
+    if (point && emptyWalks(point)) {
+      if (activeVerb === 'move' || activeVerb === 'auto') markVerbUsed(activeVerb);
       send({ k: 'walk', x: Math.round(point.x), y: Math.round(point.y) });
       return;
     }

@@ -222,6 +222,11 @@ export interface Setting {
    *  thing in the room the player can click (a dot) and every way out (an arrow) for as long as it's held. Default
    *  true; false turns it off. An object's `reveal: false` keeps a secret out of it. */
   hotspot_reveal?: boolean;
+  /** What a click on open floor does. `"walk"` (the default): he walks there whichever verb is up (a click on a thing
+   *  still does the verb; a click off the floor, on sky or a wall, still gets the verb's `empty` line). `"verb"`: the
+   *  older rule, only Move walks and every other verb says its `empty` line. Presentation only: a walk is the walk
+   *  Move makes. See ADVENTURE_SCHEMA → Interaction Verbs. */
+  floor_click?: 'walk' | 'verb';
   /** The journal: every line shown this game, newest first, with key lines (message `journal: true`) pinned on top.
    *  Players open it with ☰ → Journal or the J key. Default on; `false` hides it. See ADVENTURE_SCHEMA → Journal. */
   journal?: boolean;

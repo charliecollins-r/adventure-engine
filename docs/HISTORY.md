@@ -33,6 +33,12 @@ nothing spent. `reviews/halfmoon-ledge/round-18.json`; material in `playthrough-
 - **Owner:** four minutes of listening on small speakers and headphones; a go on about 321 credits for the 13 lines
   `--takes-wanted` lists, and on a longer theme and a finale of its own.
 
+## Dec 20 2026: player feel, the five play changes (the owner's go)
+
+The audit's held changes, approved by the owner, one commit each. None changes the co-op command stream, a save or what the soft-lock search sees.
+
+- **A click on the floor always walks** (`emptyClickWalks` in `client/src/clickAction.ts`, `setting.floor_click`): under Look, Hand or Talk a click on open floor said the verb's `empty` line and he stayed put ("I clicked over there and she told me about ferns"). Now it walks, as Move does; a click on a thing still does the verb, and a click off the floor still says the line. Not with an item in hand, not while a line is being said (that click skips it), not on the hero. In co-op it is the `walk` command Move already sends. `"verb"` keeps the older rule.
+
 ## Dec 20 2026: player feel, the safe set (captions, verbs, the ☰ menu, walking)
 
 From the human-feel audit of the shared player (findings 2, 4, 7-10, 14). Nothing changes what a click on a thing does; no schema key, no new co-op message, nothing new stored.
