@@ -1,8 +1,8 @@
 {
   "file": "sprites/fire.png",
-  "frame_width": 18,
+  "frame_width": 16,
   "frame_height": 16,
-  "columns": 4,
+  "columns": 6,
   "rows": 1,
   "frame_rate": 8,
   "scale": 2.0

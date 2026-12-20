@@ -4984,7 +4984,7 @@
       "sprite": {
         "file": "sprites/pit_tinder.png",
         "frame_width": 18,
-        "frame_height": 10,
+        "frame_height": 9,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -5019,9 +5019,9 @@
       },
       "sprite": {
         "file": "sprites/fire.png",
-        "frame_width": 18,
+        "frame_width": 16,
         "frame_height": 16,
-        "columns": 4,
+        "columns": 6,
         "rows": 1,
         "frame_rate": 8,
         "scale": 2.0,
@@ -14547,9 +14547,9 @@
       },
       "sprite": {
         "file": "sprites/fire_big.png",
-        "frame_width": 27,
-        "frame_height": 24,
-        "columns": 4,
+        "frame_width": 30,
+        "frame_height": 34,
+        "columns": 6,
         "rows": 1,
         "frame_rate": 8,
         "scale": 2.0,

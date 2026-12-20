@@ -54,7 +54,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
                                 two frames backwards; hero sprite sets for the opening)
     sprites/nell_collapse.png   the faint, four frames facing right (a hero sprite set: play_pose `sprite_set` where
                                 she stands)
-    sprites/fire.png        a small camp fire, four frames, drawn here pixel by pixel; fire_big.png the signal fire
+    sprites/fire.png        a small camp fire, six frames, drawn here one cell per game pixel; fire_big.png the signal fire
     sprites/morpho.png, sulphur.png, frog.png   butterflies resting on flowers and a blinking tree frog, drawn here
     sprites/bird.png                           an egret's two flap frames, flushed out of the trees in the opening's crash shot
     sprites/croc.png                           the reservoir crocodile at rest: eyes and snout above the water, drawn here
@@ -571,15 +571,10 @@ def small(name, cells_wide):
 
 save([small('mirror', 9)], 'prop_mirror', frame_rate=0)
 
-# ── fire, drawn here pixel by pixel on the game grid ─────────────────────────────────────────────────────────────
+# ── fire, drawn here one cell per game pixel (round 12: the old 9x8 drawing was scaled up 2x and 3x, a blob at three
+# times the game's pixel size beside the rooms' own pixels) ────────────────────────────────────────────────────────
 FIRE_PIX = {'y': (255, 236, 120), 'o': (255, 160, 40), 'r': (214, 70, 30), 'd': (120, 40, 26), 'w': (255, 252, 214),
-            'l': (88, 58, 36), 'L': (56, 36, 24)}
-FIRE = [
-    ['....o....', '...oyo...', '..oyyo...', '..oywyo..', '.royyyor.', '.roywyor.', 'LllrrrllL', '.LLlllLL.'],
-    ['...o.....', '...oo.o..', '..oyyoo..', '.roywyo..', '.royyyor.', 'rroyyyorr', 'LllrrrllL', '.LLlllLL.'],
-    ['.....o...', '..o.oyo..', '..oyyyo..', '..oywyor.', '.royywor.', '.royyyor.', 'LllrrrllL', '.LLlllLL.'],
-    ['....o....', '...oyo.o.', '..oyyyoo.', '.royywyo.', '.roywyyor', '.rooyyor.', 'LllrrrllL', '.LLlllLL.'],
-]
+            'l': (88, 58, 36), 'L': (56, 36, 24), 'e': (255, 120, 40), 'E': (170, 52, 28)}
 
 
 def pix(rows, pal, k=1):
@@ -591,14 +586,74 @@ def pix(rows, pal, k=1):
     return np.repeat(np.repeat(a, k, 0), k, 1) if k > 1 else a
 
 
-save([pix(f, FIRE_PIX, 2) for f in FIRE], 'fire', frame_rate=8)
-save([pix(f, FIRE_PIX, 3) for f in FIRE], 'fire_big', frame_rate=8)
+def fire_frames(w, h, tongues, log_rows, frames=6, sparks=3, seed=1):
+    """A fire `w` x `h` game pixels (k=1), `frames` frames that loop seamlessly (each frame is a phase of one turn).
+    `tongues` are flame tongues (centre x, half width at the foot, height in pixels, phase): each licks up and down,
+    its tip sways more than its foot, and on part of the cycle a tip splits off and rises a pixel or two. The heat
+    of a cell (how central and how low in its tongue) picks white-yellow core, yellow, orange or red tips. A few
+    one-pixel sparks rise and go out. Under the flames, `log_rows` (L/l bark, '*' an ember) are the crossed logs,
+    their embers brightening and fading through the cycle."""
+    rng = np.random.default_rng(seed)
+    base = h - len(log_rows)
+    top = max(t[2] for t in tongues)
+    spk = [(rng.uniform(0.25, 0.75) * w, rng.uniform(0, 1), rng.uniform(0.7, 1.0)) for _ in range(sparks)]
+    embers = [(x, y, rng.uniform(0, 2 * np.pi)) for y, r in enumerate(log_rows) for x, ch in enumerate(r) if ch == '*']
+    off = (w - max(len(r) for r in log_rows)) // 2
+    out = []
+    for t in range(frames):
+        ph = 2 * np.pi * t / frames
+        heat = np.zeros((h, w))
+        for i, (cx, hw, ht, p0) in enumerate(tongues):
+            hh = ht * (0.78 + 0.22 * np.sin(ph * (1 + i % 2) + p0))
+            sway = 2.0 * np.sin(ph + p0 * 1.7)
+            for y in range(base):
+                f = (base - 1 - y) / max(hh, 1)            # 0 at the flame's foot, 1 at its tip
+                if f >= 1:
+                    continue
+                c, half = cx + sway * f * f, hw * (1 - f) ** 0.85 + 0.4
+                d = np.abs(np.arange(w) + 0.5 - c) / half
+                v = np.where(d < 1, np.clip(1 - d, 0, 1) ** 0.8 * (0.45 + 0.65 * (1 - f) ** 1.5), 0)
+                heat[y] = np.maximum(heat[y], v)
+            k = (np.sin(ph * 2 + p0) + 1) / 2
+            if k > 0.55 and hh > 4:                           # the tip splitting off
+                ty, tx = int(round(base - 2 - hh - 2 * (k - 0.55) / 0.45)), int(round(cx + sway * 1.3))
+                if 0 <= ty < h and 0 <= tx < w:
+                    heat[ty, tx] = max(heat[ty, tx], 0.3)
+        a = np.zeros((h, w, 4), np.uint8)
+        for lo, ch in ((0.16, 'r'), (0.4, 'o'), (0.68, 'y'), (0.9, 'w')):
+            a[heat > lo] = (*FIRE_PIX[ch], 255)
+        for sx, s0, sp in spk:
+            u = (s0 + t / frames * sp) % 1
+            yy, xx = int(round(base - 1 - top * (0.5 + 0.9 * u))), int(round(sx + np.sin(ph + s0 * 6) * 1.5))
+            if u <= 0.8 and 0 <= yy < h and 0 <= xx < w and a[yy, xx, 3] == 0:
+                a[yy, xx] = (*FIRE_PIX['y' if u < 0.4 else 'o' if u < 0.65 else 'r'], 255)
+        for y, r in enumerate(log_rows):
+            for x, ch in enumerate(r):
+                if ch in 'lL':
+                    a[base + y, off + x] = (*FIRE_PIX[ch], 255)
+        for x, y, p in embers:
+            v = np.sin(ph + p)
+            a[base + y, off + x] = (*FIRE_PIX['e' if v > 0.3 else 'E' if v > -0.5 else 'l'], 255)
+        out.append(a)
+    return out
+
+
+# the crash fire, 16x16 (three tongues on two crossed sticks), and the signal fire on the driftwood, 30x34 (five
+# tongues, four sparks, the driftwood's embers)
+save(fire_frames(16, 16, [(5.5, 2, 8, 0.0), (8.5, 2.8, 12, 1.3), (11.5, 2, 9, 2.6)],
+                 ['.LLl*lLLl*lL..', 'LLll*LLLll*lLL', '.LLLllLLLlLL..'], sparks=2, seed=5), 'fire', frame_rate=8)
+save(fire_frames(30, 34, [(9, 3.2, 16, 0.0), (15, 4.8, 27, 1.3), (21, 3.4, 19, 2.6), (12, 2.2, 21, 4.0),
+                          (18.5, 2.4, 23, 5.1)],
+                 ['....LLll*lLLLlll*lLL....', '..LLl*lllLLLLlll*lllLL..', 'LLlll*llLLl*LLllll*lllLL',
+                  '.LLLlllLLL..LLLlll*LLL..'], sparks=4), 'fire_big', frame_rate=8)
 # the ring laid but not lit (owner, Dec 19 2026: "distinct from empty and distinct from being on fire"): a heap of pale
 # termite-nest crumbs with spruce splinters off the wing spar leaned over it, on the fire's footprint, so it sits where
 # the fire will (crash_fire's anchor); no flame, no glow
 TINDER_PIX = {'s': (222, 200, 150), 'S': (168, 140, 98), 'c': (164, 126, 86), 'C': (118, 86, 58), 'k': (70, 50, 34)}
-TINDER = ['...s.S...', '..sS.sS..', '..sCcSs..', '.cCcCcCc.', 'kcCcCcCck']
-save([pix(TINDER, TINDER_PIX, 2)], 'pit_tinder')
+TINDER = ['......s.....S.....', '.....sS....sS.....', '....s.S...sS..s...', '....sS..SsS..sS...',
+          '...ccCsSCcSsCc....', '..cCcCcCSCcCcCc...', '.cCkcCcCcCkcCcCc..', 'kcCcCkcCcCcCkcCcck',
+          '.kkCkkCkkCkkCkkk..']   # one cell per game pixel (round 12: it was a 9x5 drawing scaled up 2x)
+save([pix(TINDER, TINDER_PIX)], 'pit_tinder')
 
 
 # the lane south (owner, Dec 19 2026: going to the swath must read as a direction): a strip of torn earth the Cub's

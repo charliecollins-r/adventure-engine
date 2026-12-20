@@ -25,6 +25,7 @@ The owner's order for the Play page: Follow the Water, the Marguerite, The Light
 Round 12 scored 9.17 (Polish 8.9, the World Builder 8.8); its cards are `reviews/follow-the-water/round-12.json`. All agent work but the recorded finale and cave cues, which stay the owner's.
 
 - **Arrivals**: the chicle grove's arrival and default spot moved out of the chiclero's fire to (470, 598), left of the pot on the trodden earth, and the cauldron's floor cut grown to the stones' front plus her waist (`build_floors.py`: [590, 420, 150, 175]; proved with `--walks`); the reservoir's default spot is (300, 598), below the crocodile's zone (the tour set the view without a spot and stood her on the bank); the tour's Don Tito stop waits 20 s for his dialogue (the talk-range walk).
+- **Fires on the game's grid**: the signal fire, the crash fire and the laid tinder were small drawings scaled up 2x and 3x (blobs at three times the game's pixel size); now drawn one cell per game pixel in code (`build_sprites.py` `fire_frames()`): six frames that loop, flame tongues that lick, sway and split at the tip, a white-yellow core through orange to red tips, one-pixel sparks that rise and go out, and embers glowing on the logs (the signal fire 30x34, the crash fire 16x16, the tinder 18x9). Don Tito's smudge is painted into the room, so it needed nothing.
 
 ### Dec 20 2026: The Wreck of the Marguerite: panel round 6 fixes
 
