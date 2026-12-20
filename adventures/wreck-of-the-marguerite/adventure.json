@@ -19485,8 +19485,8 @@
       "name": "Open safe",
       "description": "The open safe.",
       "position": {
-        "x": 752,
-        "y": 491
+        "x": 730,
+        "y": 581
       },
       "size": {
         "width": 1,
@@ -19612,8 +19612,8 @@
       },
       "sprite": {
         "file": "sprites/safe_open.png",
-        "frame_width": 172,
-        "frame_height": 129,
+        "frame_width": 150,
+        "frame_height": 135,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,

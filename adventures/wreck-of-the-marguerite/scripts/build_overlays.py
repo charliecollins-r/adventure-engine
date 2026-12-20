@@ -29,7 +29,7 @@ def _engine_root():
     return os.path.normpath(os.path.join(HERE, "../../.."))
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 from advkit import pixgrid as P, sprites as S
 
@@ -111,8 +111,21 @@ patch('wireless', 'wireless_card', 'card_gone', (35, 60, 110, 140))
 # hatch in half); the store's ends at the hatch leaf, so an open store beside a shut hatch has no stray leaf.
 m, a, b = patch('engine', 'engine_open', 'store_open', (220, 98, 362, 236), close=4)
 patch('engine', 'engine_open', 'hatch_open', (362, 92, 474, 226), close=4)
-# the purser's office: the safe open
-patch('purser', 'purser_safe', 'safe_open', (290, 55, 462, 184))
+# the purser's office: the safe open. Only the safe's own outline (round 7: the window took the edit's redrawn coral
+# above and right of the safe and stopped at row 184, so at 200% the coral changed along straight lines and the open
+# door's foot was cut off): the box and its swung door, down past the door's foot, in game pixels
+SAFE_OUTLINE = [(290, 82), (370, 87), (440, 97), (436, 170), (430, 205), (400, 217), (360, 201), (290, 201)]
+
+
+def in_outline(points):
+    def keep(m, b, a):
+        im = Image.new('1', (m.shape[1], m.shape[0]), 0)
+        ImageDraw.Draw(im).polygon(points, fill=1)
+        return np.asarray(im, bool)
+    return keep
+
+
+patch('purser', 'purser_safe', 'safe_open', (290, 55, 462, 220), keep=in_outline(SAFE_OUTLINE))
 # the spanner on its hook inside the store: the icon read small
 icon = np.asarray(Image.open('items/spanner.png').convert('RGBA'))
 k = max(icon.shape[:2]) / 18                       # a big spanner: as long as the two gauges beside the hook are wide

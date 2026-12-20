@@ -120,6 +120,10 @@ for room in ROOMS:
         n = GAME[0] - low.shape[1]
         low = np.pad(low, ((0, 0), (n // 2, n - n // 2)) + ((0, 0),) * (low.ndim - 2), mode='reflect')
     low = P.fit(low, GAME) if room != 'intro_sea' else low
+    if room == 'death_grouper':
+        # the one death card on a full-brightness picture (round 7: the red title and cream words sat over the
+        # chandelier and the bright bow): every game pixel at 55%, so the card reads; still whole cells, no blur
+        low = (low.astype(float) * 0.55).round().astype(low.dtype)
     if room in SETTLE:
         # the Corbetts' launch on the horizon was drawn with its whole hull clear of the sea, keel stripe and all (the
         # owner, Dec 17 2026: boats float above the water). Its bottom rows go under: the game pixels below its
