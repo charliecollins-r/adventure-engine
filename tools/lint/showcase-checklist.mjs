@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { deep, list, condsDeep } from './util.mjs';
 import { SMALL, boxOf } from './look-range.mjs';
+import { check as npcMouthCheck } from './npc-mouth.mjs';
 
 const SAYS = new Set(['message', 'random_message']);
 /** Every effect list in the adventure (any array of objects with a `type`), flattened through nested lists. */
@@ -188,6 +189,13 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
   const talkFix = !talks && heroTalk && ch.talk_facing !== 'camera' ? ' (metadata.lint.hero_talk waives the talk set only with character.talk_facing "camera")' : '';
   if (!heroMiss.length && talkWaived) rows.push({ status: 'pass', item: HERO_ROW, detail: `no talk set, by decision (metadata.lint.hero_talk): ${heroTalk}; he faces the camera for his lines (talk_facing "camera")` });
   else row(!heroMiss.length, HERO_ROW, `character.sprite_sets lacks ${heroMiss.join(', ')} (advkit.sprites.standin_hero draws a stand-in of all three)${talkFix}`);
+
+  // Everyone else who speaks on screen moves their mouth too (Ground Rule 26). The npc-mouth lint already warns per
+  // speaker, so the row is printed, not a second warning (warn false).
+  const stillMouths = npcMouthCheck(s, { prefix }).map((w) => w.replace(/^npc mouth: (.*?) says .*/, '$1'));
+  rows.push({ status: stillMouths.length ? 'fail' : 'pass', warn: false,
+    item: 'Everyone who speaks on screen has a moving mouth (sprite.speaker with a talk_overlay, talk or mouth)',
+    detail: stillMouths.length ? `still while they speak: ${list(stillMouths, 6)} (advkit.sprites.drawn_mouth_overlay; the npc-mouth warnings)` : '' });
 
   // 3. Puzzles: the clue is shown once it is held, the points add up to about 20
   for (const w of s.puzzle_widgets || []) {

@@ -1652,3 +1652,33 @@ test('covered hotspot: a small thing listed before the big thing on it, a nav_ b
   sc.objects[2].interactions.push({ verb: 'hand', then: [{ type: 'show_object', object: 'flap' }] });
   assert.ok(check(sc).some((w) => /`flap` .*`curtain`/.test(w)));
 });
+
+test('npc mouth: someone seen speaking voiced lines needs a sprite naming them with mouth art', async () => {
+  const nm = await import('../lint/npc-mouth.mjs');
+  const sc = clone(BASE);
+  sc.character = { ...(sc.character || {}), name: 'Nell' };
+  sc.setting = { ...(sc.setting || {}), speakers: { tito: { name: 'The old man', variants: [{ when: [], portrait: { image: 'p.png', name: 'Don Tito' } }] } } };
+  const sprite = { file: 'sprites/tito.png', frame_width: 57, frame_height: 61, columns: 4, rows: 1, frame_rate: 1, scale: 2 };
+  const say = (extra = {}) => ({ type: 'message', text: 'Boil it first.', voice: 'audio/voice/t.mp3', speaker: 'tito', ...extra });
+  sc.views[0].objects.push('tito', 'tito_sprite');
+  sc.objects.push(obj('tito', [{ verb: 'talk', when: [], then: [say(), say({ style: 'radio' }), say({ lip_sync: false })] }]),
+    obj('tito_sprite', [], { name: 'Old man', sprite }));
+  let ws = nm.check(sc);
+  assert.ok(has(ws, /^npc mouth: tito says 1 voiced line\(s\) on screen in .*tito_sprite/));   // radio and lip_sync false don't count
+  // mouth art but no speaker: it would move on the hero's lines
+  sc.objects.find((o) => o.id === 'tito_sprite').sprite = { ...sprite, talk_overlay: { file: 'm.png', frame_width: 3, frame_height: 2, shapes: 3, anchor: [[27, 17]] } };
+  assert.ok(has(nm.check(sc), /tito_sprite has mouth art but no sprite.speaker/));
+  // named through a setting.speakers alias, it moves: fine
+  sc.objects.find((o) => o.id === 'tito_sprite').sprite.speaker = ['Don Tito'];
+  assert.deepEqual(nm.check(sc), []);
+  // heard but not seen: no sprite draws them in that room
+  delete sc.objects.find((o) => o.id === 'tito_sprite').sprite;
+  assert.deepEqual(nm.check(sc), []);
+  // a hero line and an accepted speaker never warn
+  sc.objects.find((o) => o.id === 'tito_sprite').sprite = sprite;
+  sc.metadata = { ...(sc.metadata || {}), lint: { npc_mouth: { 'The old man': 'seen from behind' } } };
+  assert.deepEqual(nm.check(sc), []);
+  delete sc.metadata.lint;
+  sc.objects.find((o) => o.id === 'tito').interactions[0].then = [say({ speaker: 'Nell' })];
+  assert.deepEqual(nm.check(sc), []);
+});
