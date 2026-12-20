@@ -9209,7 +9209,19 @@
         "columns": 2,
         "rows": 1,
         "frame_rate": 1.4,
-        "scale": 2.0
+        "scale": 2.0,
+        "speaker": "teo",
+        "talk_overlay": {
+          "file": "sprites/teo_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [10, 20],
+            [10, 22]
+          ]
+        }
       },
       "look_range": false,
       "shadow": {
@@ -9668,7 +9680,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "speaker": "odile",
+        "talk_overlay": {
+          "file": "sprites/odile_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [14, 18]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -9711,7 +9734,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "speaker": "odile",
+        "talk_overlay": {
+          "file": "sprites/odile_doll_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [13, 18]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -11213,7 +11247,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "speaker": "odile",
+        "talk_overlay": {
+          "file": "sprites/odile_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [14, 18]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -11249,7 +11294,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "speaker": "odile",
+        "talk_overlay": {
+          "file": "sprites/odile_listen_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [13, 18]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -11338,6 +11394,18 @@
         "scale": 2.0,
         "pass_through": true,
         "flip": true,
+        "speaker": "teo",
+        "talk_overlay": {
+          "file": "sprites/teo_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [10, 20],
+            [10, 22]
+          ]
+        },
         "sequence": [
           0
         ]
@@ -11377,6 +11445,17 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "speaker": "sully",
+        "talk_overlay": {
+          "file": "sprites/sully_boat_mouth.png",
+          "frame_width": 2,
+          "frame_height": 1,
+          "shapes": 2,
+          "columns": 1,
+          "anchor": [
+            [102, 22]
+          ]
+        },
         "fade_in": 1.0
       },
       "initial_state": "default",
@@ -11406,7 +11485,18 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "speaker": "sully",
+        "talk_overlay": {
+          "file": "sprites/sully_boat_cap_mouth.png",
+          "frame_width": 2,
+          "frame_height": 1,
+          "shapes": 2,
+          "columns": 1,
+          "anchor": [
+            [102, 23]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false

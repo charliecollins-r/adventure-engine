@@ -50,6 +50,17 @@ def S(name, **kw):
     return sheet(f'sprites/{name}.png', root=SCN, **kw)
 
 
+def MOUTH(name, w, h, shapes, anchor):
+    """A talking mouth drawn by code (build_sprites.py, advkit.sprites.drawn_mouth_overlay): the `talk_overlay` an
+    object sprite with a `speaker` moves on that speaker's voiced lines."""
+    return {'file': f'sprites/{name}_mouth.png', 'frame_width': w, 'frame_height': h, 'shapes': shapes,
+            'columns': 1, 'anchor': anchor}
+
+
+TEO_M = MOUTH('teo', 3, 2, 3, [[10, 20], [10, 22]])
+ODILE_M = MOUTH('odile', 3, 2, 3, [[14, 18]])
+
+
 def PATCH(id, name, sprite_name, visible=False, **kw):
     """A changed piece of a room (build_overlays.py cut it from an edit, read on the room's grid), standing on
     the anchor its sidecar gives, so it lands exactly over the painting."""
@@ -428,7 +439,7 @@ launch_objs = [
                     ODILE("A key. 'Eng. Store.' His store, in the engine room. Ida, please.")]),
         U('photograph', TEO_HERE("Pretty girl. Keep it dry.")),
         U('sealed_cylinder', TEO_HERE("Not up here. Give it to her yourself, when we're ready.")),
-    ], walk_to=(400, 600, 'left'), sprite=S('teo'), look_range=False),
+    ], walk_to=(400, 600, 'left'), sprite=S('teo', speaker='teo', talk_overlay=TEO_M), look_range=False),
     obj('odile', 'Odile Marchand', 'Odile Marchand, sitting on the deck by the phonograph.', 566, 343, 68, 157, [
         I('look', SAY("Odile Marchand, a schoolteacher from Port Ilse. She paid for today with her savings and "
                       "has been sick over the side twice. She keeps her hat on all the same.")),
@@ -443,9 +454,11 @@ launch_objs = [
         U('sealed_cylinder', ODILE("Not here, in the wind. When we're ready.")),
     ], walk_to=(520, 560, 'right'), look_range=False),
     # her picture: on her own, then (once Pomme is home) with the doll in her lap; the hotspot above answers clicks
-    prop('odile_plain', 'Odile Marchand', 600, 500, S('odile', pass_through=True), visible_when=[NF('pomme_home')]),
+    prop('odile_plain', 'Odile Marchand', 600, 500, S('odile', pass_through=True, speaker='odile', talk_overlay=ODILE_M),
+         visible_when=[NF('pomme_home')]),
     # once Pomme is home, Odile sits with her in her lap
-    prop('odile_doll', 'Odile Marchand', 600, 501, S('odile_doll', pass_through=True),
+    prop('odile_doll', 'Odile Marchand', 600, 501, S('odile_doll', pass_through=True, speaker='odile',
+                                                      talk_overlay=MOUTH('odile_doll', 3, 2, 3, [[13, 18]])),
          visible_when=[F('pomme_home')]),
     obj('pump', 'Air pump', 'A brass two-wheel air pump on a crate.', 120, 240, 175, 330, [
         I('look', SAY("Siebe Gorman, two cylinders, two wheels. Every breath I take down there, Teo turns by hand.")),
@@ -1408,13 +1421,20 @@ FINALE = SEQ(
 # take her out of the room (every line locks input), and the last beat is the win card
 ENDING_UP[1]['then'].append(FINALE)   # the finale plays as she comes up the line: one chain from the climb to the card
 SUNSET = lambda name, **kw: S(name, pass_through=True, **kw)
-sunset_objs = [prop('odile_sunset', 'Odile', *FS.ODILE, SUNSET('odile')),           # on the coiled hose
-               prop('odile_listen', 'Odile', *FS.ODILE, SUNSET('odile_listen'), visible=False),
+sunset_objs = [prop('odile_sunset', 'Odile', *FS.ODILE, SUNSET('odile', speaker='odile', talk_overlay=ODILE_M)),
+               prop('odile_listen', 'Odile', *FS.ODILE,
+                    SUNSET('odile_listen', speaker='odile', talk_overlay=MOUTH('odile_listen', 3, 2, 3, [[13, 18]])),
+                    visible=False),
                prop('ida_sunset', 'Ida', *FS.IDA, SUNSET('ida_bare')),               # bareheaded, her helmet on the bench
                prop('ida_sunset_hand', 'Ida', *FS.IDA, SUNSET('ida_bare_hand'), visible=False),
-               prop('teo_sunset', 'Teo', *FS.TEO, {**SUNSET('teo', flip=True), 'sequence': [0]}),   # bent over the Edison
-               prop('sully_boat', "The Corbetts' launch", *FS.BOAT_FROM, {**SUNSET('sully_boat'), 'fade_in': 1.0}, visible=False),
-               prop('sully_boat_cap', "The Corbetts' launch", *FS.BOAT_AT, SUNSET('sully_boat_cap'), visible=False)]
+               prop('teo_sunset', 'Teo', *FS.TEO,   # bent over the Edison
+                    {**SUNSET('teo', flip=True, speaker='teo', talk_overlay=TEO_M), 'sequence': [0]}),
+               prop('sully_boat', "The Corbetts' launch", *FS.BOAT_FROM,
+                    {**SUNSET('sully_boat', speaker='sully', talk_overlay=MOUTH('sully_boat', 2, 1, 2, [[102, 22]])),
+                     'fade_in': 1.0}, visible=False),
+               prop('sully_boat_cap', "The Corbetts' launch", *FS.BOAT_AT,
+                    SUNSET('sully_boat_cap', speaker='sully', talk_overlay=MOUTH('sully_boat_cap', 2, 1, 2, [[102, 23]])),
+                    visible=False)]
 
 # ── views ────────────────────────────────────────────────────────────────────────────────────────────────────────
 def area(name, inset=(24, 14)):

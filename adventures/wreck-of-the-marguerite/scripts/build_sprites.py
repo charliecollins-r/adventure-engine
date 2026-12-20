@@ -681,6 +681,19 @@ bh = max(c.shape[0] for c in boats_s)
 boats_s = [np.concatenate([np.zeros((bh - c.shape[0],) + c.shape[1:], np.uint8), c]) for c in boats_s]
 save([boats_s[0]], 'sully_boat', frame_rate=0)
 save([boats_s[1]], 'sully_boat_cap', frame_rate=0)
+# ── talking mouths for the people who speak on screen (the owner, Dec 20 2026): drawn by code on each sheet's own
+# grid from one mouth point per column (the row under the moustache or the lip line, measured at 8-24x), no new
+# pictures. Teo's second column bobs down 2 px; odile_doll is odile one pixel left; Sully's face is about 5 px.
+S.drawn_mouth_overlay('sprites/teo.png', 40, 77, 2, [(11, 20), (11, 22)], width=3, shapes=3, out='sprites/teo_mouth.png')
+S.drawn_mouth_overlay('sprites/odile.png', 34, 59, 1, [(15, 18)], width=3, shapes=3, out='sprites/odile_mouth.png')
+S.drawn_mouth_overlay('sprites/odile_doll.png', 34, 59, 1, [(14, 18)], width=3, shapes=3,
+                      out='sprites/odile_doll_mouth.png')
+S.drawn_mouth_overlay('sprites/odile_listen.png', 30, 59, 1, [(14, 18)], width=3, shapes=3,
+                      out='sprites/odile_listen_mouth.png')
+S.drawn_mouth_overlay('sprites/sully_boat_cap.png', 113, 51, 1, [(103, 23)], width=2, shapes=2,
+                      out='sprites/sully_boat_cap_mouth.png')
+S.drawn_mouth_overlay('sprites/sully_boat.png', 113, 51, 1, [(103, 22)], width=2, shapes=2,
+                      out='sprites/sully_boat_mouth.png')
 # ── icons ───────────────────────────────────────────────────────────────────────────────────────────────────────
 NAMES_A = ['hammer', 'knife', 'photograph', 'clamp', 'lamp', 'pomme', 'store_key', 'crowbar',
            'spanner', 'lard', 'ledger_page', 'oilskin']
