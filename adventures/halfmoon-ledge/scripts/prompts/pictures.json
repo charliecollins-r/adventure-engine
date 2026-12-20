@@ -1,6 +1,6 @@
 {
   "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect>",
-  "total_usd_est": 1.65,
+  "total_usd_est": 1.71,
   "pictures": [
     {
       "out": "backgrounds/raw/room_a.png",
@@ -275,6 +275,18 @@
       "aspect": "16:9",
       "usd_est": 0.067,
       "use": "the gallery outside the lamp room (an atmosphere screen), with the anchor room and the ending attached"
+    },
+    {
+      "out": "sprites/raw/keeper_doze.png",
+      "prompt": "scripts/prompts/keeper_doze.txt",
+      "refs": [
+        "sprites/raw/keeper_model.png",
+        "backgrounds/raw/room_480.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "round 14: Amos asleep at the table on a ladder-back chair, then sitting up rubbing his eye, and the chair alone (the wake pose and the chair, first try)"
     }
   ]
 }

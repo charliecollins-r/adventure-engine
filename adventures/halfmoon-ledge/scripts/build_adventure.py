@@ -195,6 +195,9 @@ START = (366, 672)              # where play begins: on the open boards between 
                                 # clear of Commodore's dish (round 10: he started standing on it), his head left of the
                                 # reading lamp (round 13: at x 404 his cap hid the room's warmest light), facing the table
 START_FACING = 'right'
+DOZE_AT = tuple(sheet('sprites/keeper_doze.png', root=R, at=True)[1].values())   # the chair (build_sprites.py:
+                                # his fingertips asleep on the tabletop by his letter, the chair at the table's end)
+RISE = (354, 612)               # where he stands up from the chair, on the floor's edge in front of its seat
 STOVE_FLANK = (292, 668)        # right of the stove, its top and the drying matchbox in view
 STAIR_FOOT = (800, 682)         # in front of the stair's bottom tread
 HATCH_FRONT = (470, 692)        # the lamp room: stepped off the hatch, clear of it, in front of the pedestal
@@ -272,11 +275,12 @@ WIN_NARRATOR = ('win_narr', "And the light on Halfmoon Ledge burned till morning
 WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
                # the parts look back from the morning of his voiced line, in time order (round 12: 'that night too'
                # straight after 'In the morning' read as a jump back): her bell in the night, the cat since midnight,
-               # then the next night's letter; all unvoiced, so rewording costs no take. Each opens on "The schooner"
-               # (round 13: a bare "She" after his line's Board and key made a reader look back for her)
+               # then the next night's letter; all unvoiced, so rewording costs no take. The white-water parts open on
+               # "The schooner" (round 13: a bare "She" after his line's Board and key made a reader look back for
+               # her); the quiet ending names her crew instead (round 14: three 'schooner's in five sentences)
                epilogue=[{'when': [F('schooner_4')], 'text': "The schooner had been in the white water when the light found her. I'd heard her bell as she went about."},
                          {'when': [F('schooner_3'), NF('schooner_4')], 'text': "The schooner had come near enough that I'd heard her bell as she went about."},
-                         {'when': [NF('schooner_3')], 'text': "The schooner never knew how near she'd come."},
+                         {'when': [NF('schooner_3')], 'text': "Her crew never knew how near they'd come."},
                          {'text': "Commodore had been back on the wick box since midnight."},
                          # the Mary Pell (the cat's look, the window's second stage, his own look) paid off
                          {'text': "I wrote my brother the next night, about the Mary Pell's cat and a schooner that "
@@ -547,6 +551,13 @@ down = [
     prop('cat_leap', 'Commodore jumping down', *CAT_AT, S('cat_leap', pass_through=True), visible=False),
     kneel('kneel_dish', DISH_SPOT, 'keeper_kneel_dish_l'), kneel('kneel_tap', TAP_SPOT, 'keeper_kneel_tap_r'),
     kneel('kneel_fill', TAP_SPOT, 'keeper_kneel_fill_r'), kneel('kneel_box', BOX_SPOT, 'keeper_kneel_box_r'),
+    # his chair at the table's end (round 14), and the opening's two poses on it (WAKE): one sheet lined up on the
+    # chair, so all three stand at its sidecar's anchor
+    prop('chair', 'Chair', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[2])),
+    prop('doze_asleep', 'Amos asleep at the table', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[0]),
+         visible=False),
+    prop('doze_woken', 'Amos waking at the table', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[1]),
+         visible=False),
     obj('coat_hook', 'Coat Hook', 'An iron nail in the wall: my coat hook.', *U2(82, 92), 36, 44, [
         I('look', SAY("My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's "
                       "where the matches got their soaking.")),
@@ -868,10 +879,12 @@ for k, o in life.items():
         o['initially_visible'] = False
         o['sprite']['loop'] = False
 # the lit lens and its flame give light (sprite.glow, round 13): a slow warm halo round the lens's own pixels, and a
-# smaller quicker one round the flame; both are shown only once the lamp is lit (visible_when), so no `when`
-life['lens_lit']['sprite']['glow'] = {'color': [255, 214, 140], 'radius': 26, 'period': 2.6, 'brightness': 1.25,
-                                      'low': 0.6}
-life['lamp_fire']['sprite']['glow'] = {'color': [255, 190, 100], 'radius': 12, 'period': 0.9, 'brightness': 1.3,
+# smaller quicker one round the flame; both are shown only once the lamp is lit (visible_when), so no `when`. Round 14:
+# the lens's halo tight and barely brighter, so its prisms keep their dark edges, and the flame the hottest point; in
+# this pixel-art game the engine draws both as stepped rings on the game grid, not a blur
+life['lens_lit']['sprite']['glow'] = {'color': [255, 214, 140], 'radius': 13, 'period': 2.6, 'brightness': 1.1,
+                                      'low': 0.75}
+life['lamp_fire']['sprite']['glow'] = {'color': [255, 190, 100], 'radius': 12, 'period': 0.9, 'brightness': 1.5,
                                        'low': 0.5}
 # the gulls take a Look (round 10): the only life on the gallery a player can ask about; a 40-unit click pad at least
 # (round 11), so a flapping bird is easy to hit
@@ -963,6 +976,11 @@ COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
 
 # ── the opening: dropped into the room (setting.wake), then Amos speaking, each line after the last one's voice ─────
 # The three recorded lines set the stakes; what the lamp needs is found upstairs, from the lamp and the log.
+# He wakes where the line says (round 14: "Dozed off over my letter" was said standing, by a table with no chair):
+# asleep on his arms at the table as the room fades in from the opening, sitting up as he says it, then on his feet
+# and a step out from the table to his spot (a walk drawn with his walk set, from the chair's front to START).
+WAKE = play_pose(steps=[('doze_asleep', 2.5), ('doze_woken', 2.4)], instead_of=['chair'],
+                 then=[TRAVERSE([RISE, START], seconds=0.9, sprite_set='walk', facing=START_FACING)])
 opening = SEQ(
     BEAT(SAY(OPENING[0][1], OPENING[0][0], lock=True), wait=2.4),
     *[BEAT(SAY(t, c, lock=True), after_voice=True, wait=0.35) for c, t in OPENING[1:]],
@@ -1071,14 +1089,16 @@ def intro_scenes():
            'effects': [rain, {'type': 'shake', 'amount': 4, 'delay': 9.1, 'until': 9.6}],
            'lines': [{**NL[2], 'pause': 1.4}, {**NL[3], 'pause': 0.9}],
            'hold': 9.5, 'tail': 0.1, 'transition': 'flash'}
-    figures = sorted((o for o in down + list(life.values()) if VIEW_OF.get(o['id']) == 'room' and _shown_at_start(o)),
-                     key=lambda o: o['position']['y'])
+    # every sprite the room shows at the start except the chair, which the first frame of his wake pose stands in
+    # for (WAKE's instead_of): he lands asleep at the table, the pose's own first frame
+    figures = sorted((o for o in down + list(life.values()) if VIEW_OF.get(o['id']) == 'room' and _shown_at_start(o)
+                      and o['id'] != 'chair'), key=lambda o: o['position']['y'])
+    asleep = _by_id['doze_asleep']
     room = {'background': PAINTING,
             'loop': 'audio/ambient_room.mp3',
             'fade_in': 0.5,
             'sprites': [*(_landing(o['sprite'], [o['position']['x'], o['position']['y']]) for o in figures),
-                        _landing({**IDLE, 'filter': None}, list(START), frames=[0],
-                                 row=IDLE['directions'].index(START_FACING))],   # his idle at the start's facing
+                        _landing(asleep['sprite'], [asleep['position']['x'], asleep['position']['y']])],
             'hold': 1.6, 'tail': 0, 'transition': 'cut'}
     return [*lit, sea, room]
 INTRO = intro_scenes()
@@ -1357,7 +1377,7 @@ adventure = {
     'objects': objects,
     'character': character,
     'events': events,
-    'phases': [{'id': 'start', 'name': 'The keeper’s room', 'on_enter': [ADD('wet_matches'), opening]}],   # his matches, in his pocket from the start
+    'phases': [{'id': 'start', 'name': 'The keeper’s room', 'on_enter': [ADD('wet_matches'), WAKE, opening]}],   # his matches, in his pocket from the start
 }
 
 if __name__ == '__main__':

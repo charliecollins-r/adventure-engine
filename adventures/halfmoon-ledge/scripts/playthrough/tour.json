@@ -1,7 +1,24 @@
 [
   {
+    "name": "wake-at-table",
+    "wait": 600,
+    "expect": {
+      "visible": [
+        "doze_woken"
+      ],
+      "hidden": [
+        "chair"
+      ]
+    }
+  },
+  {
     "name": "room-start",
-    "wait": 1500
+    "wait": 7500,
+    "expect": {
+      "visible": [
+        "chair"
+      ]
+    }
   },
   {
     "name": "scissors-on-table",
@@ -3361,7 +3378,8 @@
     "kind": "win",
     "until_end_card": true,
     "expect": {
-      "game_over": "win"
+      "game_over": "win",
+      "reason": "Her crew never knew how near they'd come."
     }
   },
   {

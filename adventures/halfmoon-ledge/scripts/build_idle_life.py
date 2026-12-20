@@ -283,14 +283,22 @@ def lamp_fire():
     return out
 
 LENS_BOX = (200, 26, 300, 160)       # the lens and its open door
+# the lens's own outline in the box (its domed prisms, then its body and open door), so the window glass and the rain
+# streaks behind the dome are not lit with it (round 14: sprite.glow ringed them, a warm outline round the rain)
+LENS_SHAPE = [(29, 0), (54, 0), (79, 54), (100, 56), (100, 134), (0, 134), (0, 56), (3, 50)]
 def lens_lit(frames=10):
-    """The lens catching the flame: every glass pixel (cool and bright) warmed toward lamp-gold, and a brighter band
-    turning across the prisms, so the lens reads as lit and turning. Brass and the frame stay as painted."""
+    """The lens catching the flame: every glass pixel (cool and bright) inside the lens's outline warmed toward
+    lamp-gold, and a brighter band turning across the prisms, so the lens reads as lit and turning. Brass and the
+    frame stay as painted."""
+    from PIL import Image, ImageDraw
     lo = np.asarray(sprites.load_rgb(UPPER)).astype(float)
     x0, y0, x1, y1 = LENS_BOX
     crop = lo[y0:y1, x0:x1]
     lum = crop.mean(2)
-    glass = (np.maximum(crop[..., 1], crop[..., 2]) > crop[..., 0] + 12) & (lum > 60)   # the pale green-blue glass
+    shape = Image.new('L', (x1 - x0, y1 - y0), 0)
+    ImageDraw.Draw(shape).polygon(LENS_SHAPE, fill=255)
+    glass = ((np.maximum(crop[..., 1], crop[..., 2]) > crop[..., 0] + 12) & (lum > 60)   # the pale green-blue glass
+             & (np.asarray(shape) > 0))
     gold = np.array([255, 238, 170.0])
     h, w = glass.shape
     xs = np.arange(w)[None, :].repeat(h, 0)

@@ -14,6 +14,8 @@ resampled), so one sprite pixel is one room pixel at `scale: 2.0` (the house sty
     sprites/raw/keeper_poses.png          3x3: a stoop, kneels reaching low and at the waist; a match held up, the can
                                           tipped to pour, thrown back by a blast; falling, knocked out on the floor,
                                           braced against a gale (prompts/keeper_poses.txt)
+    sprites/raw/keeper_doze.png           asleep at the table on a ladder-back chair, sitting up rubbing an eye, the
+                                          chair alone (prompts/keeper_doze.txt)
     sprites/raw/cat_480.png               Commodore: three loaves, a leap, two crouches eating (prompts/cat_480.txt)
     items/raw/items_480.png               ten objects in two rows of five (prompts/items_480.txt)
 
@@ -26,6 +28,9 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/keeper_strike.png, keeper_pour.png, keeper_gale.png, keeper_blast.png   his own sprite sets, played where
                               he stands (play_pose sprite_set): the match held to the burner, the can tipped into the
                               font, braced against the gale, and thrown back, falling, knocked out (held under the card)
+    sprites/keeper_doze.png   3 columns on one cell, lined up on the chair: asleep at the table, sitting up, the chair
+                              alone; its sidecar's anchor is where it stands (his hands on the tabletop), the painted
+                              dish cut out of every frame so it stays in front of the chair's back leg
     sprites/cat_loaf.png, cat_eat.png, cat_leap.png
     sprites/prop_*.png        the scissors lying on the keeper's table, a kipper for the dish, the oil can on its side, the padlock shut and open (from the
                               icons' art), the matchbox drying (pixel by pixel), the empty plate (the room's own plate
@@ -363,6 +368,56 @@ for name, frames_, kw in (('keeper_strike', [strike], {}), ('keeper_pour', [pour
                           ('keeper_blast', [recoil, fall, lying], {'frame_rate': 3, 'loop': False})):
     cs, _, _ = S.cells(frames_, anchor='feet', pad=1)
     save(cs, name, **({'frame_rate': 0} | kw), directions=['right'])
+
+# ── the doze at the table (round 14: "Dozed off over my letter" was said standing beside a table with no chair) ──
+# sprites/raw/keeper_doze.png: one row, facing right: asleep on a ladder-back chair, his head on his folded arms on an
+# undrawn tabletop; sitting up rubbing an eye; the chair alone (prompts/keeper_doze.txt). Read at the step that makes
+# him sitting about three quarters of his standing height, so his forearms rest at the table's height; the three are
+# lined up on the chair (each frame's chair found where the chair alone fits its pixels), and placed so his hands on
+# frame 1 lie on the tabletop by his letter. The chair stands at the table's end, its back legs behind Commodore's
+# painted dish: the dish's own pixels are cut out of every frame, so the dish stays in front with no foreground mask
+# (the opening's last shot shows the same frame).
+SEATED = 0.76                                                         # seated, cap to boots, of his standing height
+DOZE_HANDS = (216, 157)                                               # his fingertips on the tabletop, game pixels
+def chair_offset(frame, chair):
+    """Where the chair alone sits in `frame` (top-left, game pixels): the offset where most of the chair's pixels are
+    on the frame's and the fewest fall outside it (the chair is behind him, so it is never wholly visible)."""
+    fa, ca = frame[..., 3] > 0, chair[..., 3] > 0
+    best = None
+    for dy in range(0, fa.shape[0] - ca.shape[0] + 1):
+        for dx in range(0, max(1, fa.shape[1] // 2) - 0):
+            if dx + ca.shape[1] > fa.shape[1]:
+                break
+            win = fa[dy:dy + ca.shape[0], dx:dx + ca.shape[1]]
+            score = int((win & ca).sum()) - 2 * int((~win & ca).sum())
+            if best is None or score > best[0]:
+                best = (score, dx, dy)
+    return best[1], best[2]
+
+dz_rgb, dz = grid_figures('sprites/raw/keeper_doze.png', 1, 3)
+assert len(dz) == 3, len(dz)
+k_dz = h(dz[1]) / (HERO_H * SEATED)
+doze, woke, chair = [read(dz_rgb, p, k_dz) for p in dz]
+offs = [chair_offset(doze, chair), chair_offset(woke, chair), (0, 0)]
+dzc, DW, DH, _ = S.align([doze, woke, chair], offs, pad=1)
+al = dzc[0][..., 3] > 0                                               # frame 1's fingertips: its right-most pixels
+tip_x = int(np.nonzero(al.any(0))[0][-1])
+tip_y = float(np.nonzero(al[:, tip_x])[0].mean())
+DZ_X, DZ_Y = int(round(DOZE_HANDS[0] - tip_x)), int(round(DOZE_HANDS[1] - tip_y))   # the cells' top-left on the room
+room_low = np.asarray(Image.open('backgrounds/source/room_low.png').convert('RGB')).astype(int)
+from scipy import ndimage as _nd
+DISH_BOX = (136, 201, 172, 216)                                       # x0, y0, x1, y1: the dish on the floor
+bx = np.zeros(room_low.shape[:2], bool)
+bx[DISH_BOX[1]:DISH_BOX[3], DISH_BOX[0]:DISH_BOX[2]] = True
+dish = bx & ((room_low[..., 2] >= room_low[..., 0] - 2) | (room_low.sum(2) < 45))   # tin and rim: no wood's red
+dish = _nd.binary_fill_holes(dish)
+lab, n = _nd.label(dish)
+dish = lab == 1 + int(np.argmax(_nd.sum(dish, lab, range(1, n + 1))))
+cover = dish[DZ_Y:DZ_Y + DH, DZ_X:DZ_X + DW]
+for c in dzc:
+    c[:cover.shape[0], :cover.shape[1], 3][cover] = 0
+save(dzc, 'keeper_doze', frame_rate=0,
+     anchor=[(DZ_X + DW / 2) * 2, (DZ_Y + DH) * 8 / 3])                # 960x720 units, the cells' bottom-centre
 
 # ── Commodore ───────────────────────────────────────────────────────────────────────────────────────────────────
 # sprites/raw/cat_480.png: two rows of three, every frame facing right: loaf (eyes half open), loaf (shut), loaf (an

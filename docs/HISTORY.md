@@ -23,6 +23,17 @@ Round 13 scored 9.27 with all six reviewers ready, short of the 9.5 goal (`revie
 
 Checks: the validator `--showcase --strict` (above); `make.py check --strict` passed (the tour 61 stops, 0 errors); route-check wins (89 steps); play.cjs and play.cjs `--mouse` win (89 steps, 0 errors); intro.cjs all passed; footsteps 27 of 27 on a plant frame; the tool tests, advkit tests and check-docs pass; test-starts refreshed. The proof (`make.py prove`): 2,805,721 states, exhaustive, 0 soft-locked, a win, 30 min: the same count as round 12, so the creatures added no state.
 
+## Dec 20 2026: The Light at Halfmoon Ledge, round 14's fixes
+
+Round 14 scored 9.22 with all six reviewers ready, short of the 9.5 goal (`reviews/halfmoon-ledge/round-14.json`, dashboard rows hm-r14-01..04). Its four agent fixes:
+
+- **A tight lens glow (hm-r14-01).** `lens_lit`'s glow is radius 13, brightness 1.1, low 0.75 (was a 26-unit halo); the flame (`lamp_fire`) is the hottest point at brightness 1.5. The lit lens sprite is cut to the glass's own shape (`LENS_SHAPE` in `build_idle_life.py`), so neither the brightening nor the rings reach the window and rain behind the dome.
+- **The engine draws `sprite.glow` in game pixels under `setting.pixel_art` (hm-r14-02).** `SpriteObject.tsx`: up to three stepped rings, each one or more whole game pixels thick, grown from the sprite's opaque pixels by an SVG filter (`feMorphology` dilations by whole grid steps, a hard alpha threshold, the glow colour) and pulsed in four steps; the sprite itself gets only the brightness. Painted games keep the blurred drop-shadow halo unchanged. Every number from the JSON is sanitised (`pixelGlowRings`, `glowCss`); tests in `SpriteObject.glow.test.ts`. Checked on Follow the Water (pixel: rings) and The Harvest (painted: unchanged). ADVENTURE_SCHEMA → Object Sprites (glow), TECHNICAL_DEEP_DIVE → Engine-drawn art.
+- **"Schooner" once on the win card (hm-r14-03).** The quiet ending's part (she was never in the white water) reads "Her crew never knew how near they'd come." (unvoiced; no clip lost). The tour's win stop expects it.
+- **He wakes at the table (hm-r14-04).** His first line says he dozed off over his letter; now he is seen doing it. One Gemini sheet (`sprites/raw/keeper_doze.png`, first try, $0.067; prompt `scripts/prompts/keeper_doze.txt`, his model sheet and the room attached): asleep on his arms on a ladder-back chair, sitting up rubbing an eye, the chair alone. `build_sprites.py` reads it at his seated height, aligns the frames on the chair, puts his hands on the tabletop and cuts Commodore's painted dish out of every frame so it stays in front. `build_adventure.py`: a `chair` prop (frame 2) and `WAKE`, a `play_pose` (asleep 2.5 s, waking 2.4 s, `instead_of` the chair) whose `then` is a short `traverse` to his start spot; the opening's last shot lands on the asleep frame. A tour stop (`wake-at-table`) expects it.
+
+Spend: one Gemini picture, $0.067 (Halfmoon $1.71 in all, 26 pictures). No ElevenLabs.
+
 ## Dec 20 2026: The Light at Halfmoon Ledge, round 13's fixes
 
 Round 13 scored 9.08, green on the 9 bar with all six ready, short of the 9.5 goal (`reviews/halfmoon-ledge/round-13.json`, dashboard rows hm-r13-01..04). Its four agent fixes are below. Amos's revoice and the recorded score are still the owner's (hm-r12-06). No Gemini call, no ElevenLabs credits.
