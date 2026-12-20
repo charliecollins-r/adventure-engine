@@ -101,6 +101,10 @@ the screenshot (`role: "now"`), the exact object or frame, and the fix:
   poses, a rope climb), mirrored for left; the card's still and hover loop show the same line.
 - **Pose starts:** a pose set's first frame against the frame before it (his idle or float at that facing): same spot,
   same size, same facing, feet on the ground row.
+- **Talking mouths:** everyone seen speaking moves their mouth on their own voiced lines (the hero, and every person
+  drawn in the room, the opening, cutscenes and win staging included: a sprite with `speaker` and a `talk_overlay`),
+  and only theirs (no mouth moving on someone else's line); a mid-line frame at 200% reads as a mouth on the grid.
+  The validator's `npc-mouth` warnings list the still ones (agent guide, Ground Rule 26).
 
 `score` answers: "would a picky player find nothing to screenshot and mock?" A 9 means a full pass at 200% found
 nothing a player would notice.

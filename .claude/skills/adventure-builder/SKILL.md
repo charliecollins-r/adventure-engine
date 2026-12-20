@@ -48,6 +48,7 @@ More than one room, a day loop, people seen through slits, or a soft-lock search
 Every line below is a mistake a review panel found in a shipped adventure (Tilly, Blackmarsh, The Harvest, Halfmoon Ledge, As Big as It Looks; Dec 2026), written as the rule that avoids it and the feature or tool that does the work. Design to it before step 2, check it again before step 11, and you skip the rounds that only rediscover these. The longer reasons are in the sections linked; the build log is `docs/HISTORY.md`.
 
 **Staging and payoff**
+- (Owner, Dec 20 2026) **Every person seen speaking moves their mouth.** Follow the Water's Don Tito talked with a still face while the hero's mouth moved on her lines; give each on-screen speaker's sprite `speaker` and a `talk_overlay` (`advkit.sprites.drawn_mouth_overlay` draws a pixel-art one from a mouth point per column), and run the validator: its `npc-mouth` warning names every still mouth (Ground Rule 26).
 - (Owner, Dec 16 and 19 2026) **Open on what happened, never on black, and never cold.** Every game starts with 20-30 s of `setting.intro_scenes`: two or three scenes that blend like a film (`transition: "dissolve"`), 3-6 short lines of back story read by the platform narrator (who, where, when, why the hero is there), the inciting event shown (a plane going down, a sprite moving, particles) with stand-in sounds and an impact cue, ending on the first room's painting with `transition: "cut"`. The same narrator reads every death card and closes the win card (The Showcase Recipe → The Opening Cinematic; the `--showcase` checklist's opening row).
 - (Owner, Dec 19 2026) **A room change by rope, ladder or shaft lands on the floor, never past it.** A `traverse` path is the feet of a feet-anchored set; a top-anchored set (`anchor: "top"`, for hanging under a line) reads the path as its hands, and the route's end snaps the feet to the last point, so a descent drawn that way runs past the floor and pops back up (the Marguerite's shot line). Come in from beyond the picture's edge (feet above the top), stop on the floor at the line's foot, take a pace off the line, and make the hand-over from the room above a dip to black (advkit `FADE`, the `set_view` and the `traverse` inside the hold). A one-point `traverse` path is no move at all: start it where the hero stands. Screenshot every frame of the route's last second before calling it done.
 - The climax plays on screen, in the room: the deed (`traverse` or `play_pose`), a cue (`visual_cue` flash, the music cut by `music_when`), the world answering (`move_object` on the threat, a `lighting_variants` on the flag), a beat, then the card. Never a `fade_to_black` over it (Halfmoon round 1: every persona). [Land the ending](#ground-rules-read-these-first) (Ground Rule 15).
@@ -311,6 +312,7 @@ Every line below is a mistake a review panel found in a shipped adventure (Tilly
     - **Optional trades for points**: side chains that reward exploring and never gate the win (Follow the Water's mail sack), or whose item can always be got again. Never a dead end: the no-soft-lock rule (13) stands and the proof covers every addition.
     - **Threats on the clock, not random**: a creature seen at a set time and warned (a patrol with `warn_seconds`, a hiding spot), so co-op stays in step and the proof can see it.
     Leave behind: dead ends, random deaths, mazes of empty screens, pixel hunts, long walks with nothing in them. Budget it like everything else: a scenic screen is one picture (about $0.07) and a few voiced lines; a small character a sheet, a portrait and 300-800 credits. Add a batch after the panel settles (new content resets the review), then re-prove and run a round on it.
+26. **Everyone who speaks on screen has a moving mouth (owner, Dec 20 2026: "an immersion thing").** The hero's mouth moves on his lines, and every other person drawn in the room moves theirs on their own voiced lines: the object sprite that draws them names them in `sprite.speaker` (the same name as their lines' `speaker`, or any name their `setting.speakers` entry shows) and carries mouth art, a `talk_overlay` (a painted face: cut from a talking sheet with `advkit.sprites.talk_overlay`; a pixel-art face: drawn by code with `advkit.sprites.drawn_mouth_overlay`, no new pictures), a `talk` sheet or `mouth` points. That covers the opening, cutscene and win staging too wherever a person stands in the picture while they speak. Only people heard and not seen (a radio, a voice through a door) or a face too small for a mouth go without, accepted with a reason in `metadata.lint.npc_mouth`. The validator's `npc-mouth` check warns on every still mouth, and the `--showcase` checklist has it as a row (ADVENTURE_SCHEMA → Lip movement for other people).
 
 **Audience.** Pick it first; it changes several settings at once. Set `metadata.audience` so the validator holds you to it.
 
@@ -1846,6 +1848,18 @@ one is off the table (put it in `make.py check`, as Tilly does).
 - **A small pixel-art hero** (a face a few game pixels across, Blackmarsh's Gus): `mouth` points on the `idle` and `walk` sets (one point per frame column, in frame pixels, at the middle of the closed mouth, plus `width` and `open`): the engine opens a small dark mouth there with the voice's loudness, no art needed. Draw the points on a copy of the sheet and look before you ship them.
 
 Set `character.lip_sync: "always"` when the hero narrates out loud (most first-person heroes); the default moves it only for lines in quotation marks.
+
+**Everyone else who speaks on screen moves their mouth too** (Ground Rule 26). Give the object sprite that draws a person `speaker` (their lines' `speaker`; a list, or any name their `setting.speakers` entry shows, for someone with two names) and mouth art. A person's lines are said out loud by default, so their mouth moves on every voiced line of theirs unless the line has `lip_sync: false`; the hero's stays still on them. In a pixel-art game draw the mouth by code, no new picture: measure the middle of the closed mouth on each column of the sheet (crop the face at 8x with a grid; the row just under a moustache or the lip line), then
+
+```python
+from advkit.sprites import drawn_mouth_overlay
+_, spec = drawn_mouth_overlay("sprites/tito.png", 57, 61, 4, [(28, 17), (28, 17), (28, 17), (23, 17)],
+                              width=3, shapes=3, out="sprites/tito_mouth.png")
+spec["file"] = "sprites/tito_mouth.png"
+tito_sprite["sprite"].update(speaker="tito", talk_overlay=spec)
+```
+
+(width 3 and two open shapes on a face about 8 pixels wide; 4 shapes add a three-pixel opening with a lip for a bigger face). Screenshot one open mid-line at 200% next to the hero: it must read as a mouth, on the grid, in the face's own colours.
 
 
 ### Music and Effects From Code
