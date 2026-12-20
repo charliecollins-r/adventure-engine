@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AdventureEngine } from './AdventureEngine';
-import { revealMarkers } from './hotspotReveal';
+import { hoverName, hoverable, revealMarkers } from './hotspotReveal';
 import type { Adventure } from './types';
 
 const obj = (id: string, x: number, y: number, w: number, h: number, extra: Record<string, unknown> = {}, interactions: unknown[] = []) => ({
@@ -37,5 +37,42 @@ describe('revealMarkers', () => {
 
   it('setting.hotspot_reveal false turns it off', () => {
     expect(revealMarkers(new AdventureEngine(adventure({ hotspot_reveal: false })))).toEqual([]);
+  });
+});
+
+describe('hoverName (setting.hover_names)', () => {
+  it('names a shown thing, a way out and a sprite', () => {
+    const e = new AdventureEngine(adventure());
+    expect(hoverName(e, 'scalpel')).toBe('scalpel');
+    expect(hoverName(e, 'door')).toBe('door');
+    expect(hoverName(e, 'drone')).toBe('drone');
+  });
+  it('never a hidden thing, a secret, a pass-through sprite, a backdrop, or nothing at all', () => {
+    const e = new AdventureEngine(adventure());
+    for (const id of ['hidden', 'secret', 'pose', 'backdrop', 'no_such_thing', null, undefined]) expect(hoverName(e, id)).toBeNull();
+  });
+  it('a thing shown later is named only once it shows, and not after it is hidden again', () => {
+    const e = new AdventureEngine(adventure());
+    expect(hoverName(e, 'hidden')).toBeNull();
+    e.runEffects([{ type: 'show_object', object: 'hidden' }] as never);
+    expect(hoverName(e, 'hidden')).toBe('hidden');
+    e.runEffects([{ type: 'hide_object', object: 'scalpel' }] as never);
+    expect(hoverName(e, 'scalpel')).toBeNull();
+  });
+  it('object.hover false keeps one thing quiet; setting.hover_names false all of them', () => {
+    const a = adventure();
+    (a.objects.find((o) => o.id === 'scalpel') as unknown as { hover: boolean }).hover = false;
+    const e = new AdventureEngine(a);
+    expect(hoverName(e, 'scalpel')).toBeNull();
+    expect(hoverName(e, 'door')).toBe('door');
+    const off = new AdventureEngine(adventure({ hover_names: false }));
+    expect(hoverName(off, 'door')).toBeNull();
+    expect(hoverable(off, off.getVisibleObjects()[0])).toBe(false);
+  });
+  it('changes nothing in the game: the state is the same after any number of hovers', () => {
+    const e = new AdventureEngine(adventure());
+    const before = JSON.stringify(e.snapshot());
+    for (const id of ['scalpel', 'door', 'hidden', 'secret']) hoverName(e, id);
+    expect(JSON.stringify(e.snapshot())).toBe(before);
   });
 });

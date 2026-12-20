@@ -1402,7 +1402,7 @@ Objects are clickable hotspots. They have a position, size, visual, state, and i
 | Talk | Speak, listen, read aloud. | `"talk"` |
 | Use Item | Implicit — player selects inventory item, clicks object. | `"use_item"` (with `"item"` field) |
 
-There are no verb buttons: the player right-clicks to cycle look → move → hand → talk (or presses 1-4, turns the wheel, clicks the verb chip). A click on open floor walks under every verb, so write `fallbacks.empty` lines for what lies off the floor (sky, walls, water): bare floor no longer says them. `hand` also falls back to legacy `"take"` interactions.
+There are no verb buttons: the player right-clicks to cycle look → move → hand → talk (or presses 1-4, turns the wheel, clicks the verb chip). A click on open floor walks under every verb, so write `fallbacks.empty` lines for what lies off the floor (sky, walls, water): bare floor no longer says them. The mouse over a thing shows its `name` (`setting.hover_names`): every object's name must be one the player may read at that moment (never "Hidden lever", never a person's name before the hero learns it; `hover: false` for a deliberate secret). `hand` also falls back to legacy `"take"` interactions.
 
 ### Interactions
 

@@ -222,6 +222,11 @@ export interface Setting {
    *  thing in the room the player can click (a dot) and every way out (an arrow) for as long as it's held. Default
    *  true; false turns it off. An object's `reveal: false` keeps a secret out of it. */
   hotspot_reveal?: boolean;
+  /** Hovering a thing with the mouse lights the cursor and shows the thing's `name` beside it (mouse only: nothing on
+   *  touch). Default true; false turns it off for the whole adventure. Never shown for a hidden thing, a pass-through
+   *  sprite, a backdrop over half the picture, or an object with `hover: false` or `reveal: false`. See
+   *  ADVENTURE_SCHEMA → Hover names. */
+  hover_names?: boolean;
   /** What a click on open floor does. `"walk"` (the default): he walks there whichever verb is up (a click on a thing
    *  still does the verb; a click off the floor, on sky or a wall, still gets the verb's `empty` line). `"verb"`: the
    *  older rule, only Move walks and every other verb says its `empty` line. Presentation only: a walk is the walk
@@ -1484,6 +1489,9 @@ export interface AdventureObject {
   /** setting.hotspot_reveal: false keeps this thing out of the "show me what I can click" markers (a secret the player
    *  should find by looking). Default true. */
   reveal?: boolean;
+  /** setting.hover_names: false keeps this thing's name and the lit cursor off when the mouse is over it (a deliberate
+   *  secret, or a name that would give something away). Default true; `reveal: false` implies it. */
+  hover?: boolean;
   /** A hiding pose (a start_hiding `object`): how he gets out of it when the player clicks to walk away. The player
    *  shows each step's pose in his place in turn, then he walks from start_hiding's `at`. Presentation only: the
    *  hiding ends at once, as without it; clicks during it change where he walks; reduced motion skips it. See

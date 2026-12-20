@@ -179,6 +179,7 @@ Each adventure folder holds its design doc and the scripts that generate its `ad
 | **1**-**4**, the mouse wheel, or a click on the verb chip | Pick a verb another way: 1 Look, 2 Move, 3 Hand, 4 Talk; the wheel steps both ways |
 | An item, then a thing | Use the item on it, or on another item to combine them |
 | The **?** button | A hint: a nudge first, the answer if you ask again |
+| Move the mouse over a thing | The cursor lights up and the thing's name shows |
 | Hold **Tab** or Space | Show everything you can click |
 | **I** | Keep the item strip open |
 | **J** | The journal: every line shown, key lines pinned |

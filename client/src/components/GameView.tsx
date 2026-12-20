@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
-import { revealMarkers } from '../engine/hotspotReveal';
+import { hoverName, hoverable, revealMarkers } from '../engine/hotspotReveal';
 import { resolveAsset } from '../engine/assetResolver';
 import type { CharacterPlacement, AdventureObject } from '../engine/types';
 import { depthScaleAt } from '../engine/walkable';
@@ -227,7 +227,8 @@ export function GameView({
   reveal = false,
 }: GameViewProps) {
   const itemCursor = useItemCursor(engine, selectedItem);
-  const verbCursors = useCursors().verbs; // the worn cursor set (cursorChoice.ts)
+  const wornCursors = useCursors(); // the worn cursor set (cursorChoice.ts)
+  const verbCursors = wornCursors.verbs;
   const [hoveredObject, setHoveredObject] = useState<string | null>(null);
   const [transitioning, setTransitioning] = useState(false);
   const prevViewRef = useRef<string | null>(null);
@@ -294,6 +295,37 @@ export function GameView({
   const cursor = selectedItem
     ? itemCursor
     : verbCursors[activeVerb] ?? 'default';
+
+  // setting.hover_names: over a thing the player can click the cursor is lit (the same drawing with a light halo); an
+  // item in hand keeps its own picture. The CSS cursor only shows for a mouse, so touch gets nothing.
+  const litCursor = selectedItem ? itemCursor : wornCursors.lit[activeVerb] ?? cursor;
+  const cursorFor = (obj: AdventureObject) => (hoverable(engine, obj) ? litCursor : cursor);
+  // The name beside the cursor: one label, moved with the pointer without a render (a ref), filled from hoveredObject
+  const hoverLabelRef = useRef<HTMLDivElement>(null);
+  const hoverAt = useRef({ x: 0, y: 0 });
+  const placeHoverLabel = () => {
+    const el = hoverLabelRef.current;
+    if (!el) return;
+    const { x, y } = hoverAt.current;
+    // right of and under the cursor; left of it near the right edge, over it near the bottom
+    const left = x > 720, up = y > 470;
+    el.style.left = `${Math.round(left ? x - 12 : x + 18)}px`;
+    el.style.top = `${Math.round(up ? y - 14 : y + 24)}px`;
+    el.style.transform = `translate(${left ? '-100%' : '0'}, ${up ? '-100%' : '0'})`;
+  };
+  const overThing = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;   // a finger has no hover: nothing on touch
+    const r = e.currentTarget.getBoundingClientRect();
+    if (r.width && r.height) hoverAt.current = { x: ((e.clientX - r.left) / r.width) * 960, y: ((e.clientY - r.top) / r.height) * 540 };
+    placeHoverLabel();
+    const el = (e.target as HTMLElement).closest?.('[data-object-id], [data-object-hit-pad]');
+    const id = el?.getAttribute('data-object-id') ?? el?.getAttribute('data-object-hit-pad') ?? null;
+    setHoveredObject((was) => (was === id ? was : id));
+  };
+  const hoverText = hoverName(engine, hoveredObject);
+  // a way out with setting.exit_hints names the room it leads to instead (the hint below)
+  const exitHinted = !!hoveredObject && !!engine.getAdventure().setting.exit_hints && !selectedItem && !!engine.exitHint(hoveredObject);
+  useEffect(() => { placeHoverLabel(); });
 
   const cursorLabel = selectedItem
     ? `Use ${engine.getInventory().find((it) => it.id === selectedItem)?.name ?? selectedItem} on...`
@@ -410,7 +442,7 @@ export function GameView({
       y={at?.y ?? obj.position.y}
       scaleX={SCALE_X}
       scaleY={SCALE_Y}
-      cursor={cursor}
+      cursor={at ? cursor : cursorFor(obj)}
       onClick={() => onObjectClick(obj.id)}
       glint={!at && obj.visual?.animation === 'glimmer'}
       passThrough={!!at || !!obj.sprite!.pass_through}
@@ -483,6 +515,8 @@ export function GameView({
       onClick={handleViewportClick}
       onClickCapture={(e) => onClickPoint?.(toWorld(e))}
       onContextMenu={handleContextMenu}
+      onPointerMove={overThing}
+      onPointerLeave={() => setHoveredObject(null)}
     >
       {grain && <SpriteGrainDefs grain={grain} />}
       {/* Background image */}
@@ -642,7 +676,7 @@ export function GameView({
           obj.size.width,
           obj.size.height,
           isHovered,
-          cursor,
+          cursorFor(obj),
           isNav,
           debugMode,
         );
@@ -669,8 +703,6 @@ export function GameView({
               overflow: 'visible',
             }}
             onClick={() => onObjectClick(obj.id)}
-            onMouseEnter={() => setHoveredObject(obj.id)}
-            onMouseLeave={() => setHoveredObject(null)}
           >
             {showGlint && (
               <div style={{ position: 'absolute', top: '30%', left: '40%', width: '0px', height: '0px', pointerEvents: 'none', animation: 'glint-flash 8s ease-in-out infinite' }}>
@@ -719,6 +751,15 @@ export function GameView({
           </div>
         );
       })}
+
+      {/* setting.hover_names: the name of the thing under the mouse, beside the cursor (never a hidden thing: hoverName) */}
+      {hoverText && !exitHinted && !hideVerbLabel && !engine.getDialogue() && !engine.getActiveWidget() && !engine.isGameOver() && (
+        <div ref={hoverLabelRef} data-hover-name={hoveredObject ?? undefined} aria-hidden style={{
+          position: 'absolute', left: 0, top: 0, padding: '2px 9px', borderRadius: 4, background: 'rgba(13,13,10,0.82)',
+          border: '1px solid rgba(240,210,122,0.45)', color: '#f4ead0', fontFamily: 'Georgia, serif', fontSize: '13px',
+          whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 17, textShadow: '0 1px 2px #000',
+        }}>{hoverText}</div>
+      )}
 
       {/* setting.exit_hints: hovering a way out names the room it leads to */}
       {engine.getAdventure().setting.exit_hints && hoveredObject && !selectedItem && (() => {

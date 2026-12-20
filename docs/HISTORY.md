@@ -38,6 +38,7 @@ nothing spent. `reviews/halfmoon-ledge/round-18.json`; material in `playthrough-
 The audit's held changes, approved by the owner, one commit each. None changes the co-op command stream, a save or what the soft-lock search sees.
 
 - **A click on the floor always walks** (`emptyClickWalks` in `client/src/clickAction.ts`, `setting.floor_click`): under Look, Hand or Talk a click on open floor said the verb's `empty` line and he stayed put ("I clicked over there and she told me about ferns"). Now it walks, as Move does; a click on a thing still does the verb, and a click off the floor still says the line. Not with an item in hand, not while a line is being said (that click skips it), not on the hero. In co-op it is the `walk` command Move already sends. `"verb"` keeps the older rule.
+- **Hovering a thing lights the cursor and names it** (`setting.hover_names`, `object.hover`; `hoverName` in `client/src/engine/hotspotReveal.ts`, `CursorSet.lit` in `cursors.ts`, `GameView.tsx`): the cursor was the same over floor, hotspot and sky. Mouse only; the same things the Tab reveal marks (never a hidden thing, a `reveal: false` secret, a pose or a backdrop); a way out with `exit_hints` still shows where it leads. Halfmoon's keeper's room: 16 things named, each the thing a click there reaches.
 
 ## Dec 20 2026: player feel, the safe set (captions, verbs, the ☰ menu, walking)
 
