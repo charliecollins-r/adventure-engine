@@ -67,15 +67,14 @@
       "pose_fit": {
         "motor_car_kneel": "a kneel, cropped to the figure",
         "boiler_hatch_kneel": "a kneel, cropped to the figure"
-      },
-      "hero_talk": "Her face is behind a brass faceplate: she speaks through the helmet and the speaking line, so no mouth moves (talk_facing camera turns her to us)."
+      }
     },
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
     "made_by": "an AI agent, plus some human love",
-    "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the music and sounds in code. Then a person played it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to the bottom, how a fall looks. The agent fixed each one, round after round. A person chose every voice from casting pages, one character at a time.",
+    "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to the bottom, how a fall looks. The agent fixed each one, round after round. A person chose every voice from casting pages, one character at a time, and the three pieces of music, made for this game with ElevenLabs Music.",
     "rooms": 19,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py). Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), from ElevenLabs, cast by a person.",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its directions chosen by a person and cut into loops by the agent; the dusk pulse and the sound made by code (tools/chiptune.py, tools/sfx.py). Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), from ElevenLabs, cast by a person.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -201,6 +200,8 @@
         "background": "backgrounds/intro_sea.webp",
         "fade_in": 0.8,
         "sound": "audio/intro_night.mp3",
+        "music": "audio/music/ghost_waltz.mp3",
+        "music_volume": 0.3,
         "camera": {
           "from": {
             "zoom": 1.15,
@@ -447,6 +448,8 @@
       {
         "background": "backgrounds/launch.webp",
         "sound": "audio/intro_splash.mp3",
+        "music": "audio/music/salvage_folk.mp3",
+        "music_volume": 0.3,
         "loop": "audio/ambient_launch.mp3",
         "camera": {
           "from": {
@@ -1400,7 +1403,7 @@
       "win": "audio/win.mp3",
       "death": "audio/death.mp3"
     },
-    "music": "audio/music_reef.mp3",
+    "music": "audio/music/deep_water.mp3",
     "music_volume": 0.26,
     "music_variants": [
       {
@@ -1412,6 +1415,15 @@
           }
         ],
         "music": "audio/leak_whistle.mp3"
+      },
+      {
+        "when": [
+          {
+            "type": "view_is",
+            "view": "sunset"
+          }
+        ],
+        "music": "audio/music/salvage_folk.mp3"
       },
       {
         "when": [
@@ -1429,33 +1441,62 @@
             "conditions": [
               {
                 "type": "view_is",
-                "view": "hold"
+                "view": "launch"
               },
               {
                 "type": "view_is",
-                "view": "engine"
-              },
-              {
-                "type": "view_is",
-                "view": "boiler"
-              },
-              {
-                "type": "view_is",
-                "view": "stokehold"
+                "view": "sunset"
               }
             ]
           }
         ],
-        "music": "audio/music_deep.mp3"
+        "music": "audio/music/salvage_folk.mp3"
       },
       {
         "when": [
           {
-            "type": "view_is",
-            "view": "launch"
+            "type": "any_of",
+            "conditions": [
+              {
+                "type": "view_is",
+                "view": "staircase"
+              },
+              {
+                "type": "view_is",
+                "view": "ballroom"
+              },
+              {
+                "type": "view_is",
+                "view": "cabin14"
+              },
+              {
+                "type": "view_is",
+                "view": "dining"
+              },
+              {
+                "type": "view_is",
+                "view": "galley"
+              },
+              {
+                "type": "view_is",
+                "view": "music"
+              },
+              {
+                "type": "view_is",
+                "view": "purser"
+              },
+              {
+                "type": "view_is",
+                "view": "wireless"
+              },
+              {
+                "type": "view_is",
+                "view": "bridge"
+              }
+            ]
           }
         ],
-        "music": "audio/music_launch.mp3"
+        "music": "audio/music/ghost_waltz.mp3"
       }
     ]
   },
@@ -1484,7 +1525,7 @@
       "character": {
         "x": 470,
         "y": 640,
-        "facing": "left",
+        "facing": "down",
         "sprite_set": "idle",
         "object_id": "ida"
       },
@@ -26882,6 +26923,20 @@
               [28, 12]
             ]
           ]
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_idle_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [27, 19],
+            [27, 18]
+          ],
+          "directions": [
+            "down"
+          ]
         }
       },
       "walk": {
@@ -26959,7 +27014,23 @@
             ]
           ]
         },
-        "walk_stride": 49.0
+        "walk_stride": 49.0,
+        "talk_overlay": {
+          "file": "sprites/ida_walk_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 4,
+          "anchor": [
+            [32, 19],
+            [30, 19],
+            [35, 19],
+            [32, 19]
+          ],
+          "directions": [
+            "down"
+          ]
+        }
       },
       "float": {
         "file": "sprites/ida_float.png",
@@ -27010,6 +27081,17 @@
         "bob": {
           "amount": 3,
           "period": 2.4
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_float_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 2,
+          "anchor": [
+            [61, 2],
+            [61, 2]
+          ]
         }
       },
       "swim": {
@@ -27072,6 +27154,21 @@
         "bob": {
           "amount": 2,
           "period": 2.4
+        },
+        "talk_overlay": {
+          "file": "sprites/ida_swim_voice.png",
+          "frame_width": 14,
+          "frame_height": 16,
+          "shapes": 4,
+          "columns": 6,
+          "anchor": [
+            [61, 2],
+            [61, 2],
+            [61, 2],
+            [61, 2],
+            [61, 2],
+            [61, 2]
+          ]
         }
       },
       "rope": {
@@ -27688,6 +27785,7 @@
     },
     "walk_speed": 123,
     "talk_facing": "camera",
+    "lip_sync": "always",
     "walk_in": 100,
     "footsteps": {
       "sounds": [

@@ -1,0 +1,20 @@
+{
+  "file": "sprites/ida_idle_mouth.png",
+  "frame_width": 3,
+  "frame_height": 2,
+  "shapes": 3,
+  "columns": 1,
+  "anchor": [
+    [
+      27,
+      19
+    ],
+    [
+      27,
+      18
+    ]
+  ],
+  "directions": [
+    "down"
+  ]
+}

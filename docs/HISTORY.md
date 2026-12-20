@@ -112,6 +112,34 @@ The owner picked the score's direction on a casting page ("a keeper sea-song jus
 
 No flag, item or condition changed: the proof is still 1,177 states, 0 soft-locked.
 
+## Dec 20 2026: Ida's voice shows on her, and a mouth audit of every game
+
+The owner: "Ida's mouth doesn't move when she talks. The other characters seem to be working well. Do an audit." Nothing spent.
+
+- **Why.** Ida had no talk cue on any sprite set, waived by `metadata.lint.hero_talk` ("her face is behind a brass faceplate"), and no `character.lip_sync`, so her unquoted first-person lines would not have moved a mouth anyway. But her face is drawn in the open faceplate whenever she faces us.
+- **The fix, in code** (`scripts/build_talk.py`, in `make.py art`): a three-shape mouth through the faceplate on the `idle` and `walk` sets' down rows (`advkit.sprites.drawn_mouth_overlay`); `talk_facing: "camera"` already turns her from a side or her back; `lip_sync: "always"`. Afloat she is prone and side-on with the grille port toward us, no face at all, so the honest cue is a hard-hat diver's: exhaust bubbles off the back of the helmet, none to three, growing with her voice (`talk_overlay` on `float` and `swim`, the helmet found per frame as the biggest copper shape, never drawn over her own pixels). The waiver is gone and the showcase rows pass on real cues.
+- **Seen in the browser** (`playthrough-out/mouth-audit/marguerite/talk.cjs`): standing facing us, after a walk to a side on the launch and on the seabed (she turns and the mouth runs through its three shapes), afloat facing each way (the bubble shapes 0-3).
+- **An engine gap found on the way.** `turnToTalk` does nothing for a hero who has not moved since entering a room at its own spot (`_characterPos` is null), so the game's very first lines played side-on with a still face. The launch's start facing is now `down`; the gap is written up for the engine in the audit.
+- **The audit** (`playthrough-out/mouth-audit/REPORT.md`, eight menu games, every speaker): everyone drawn who has a voice moves, with three exceptions: Nell's first lines seated under the wing (her `sit` set has no cue: a drawn overlay, no spend, Follow the Water's agent), Gus (the owner's decision, Dec 8 2026), and the games not yet voiced (As Big, most of the Millpond, Wren), where a mouth has nothing to follow yet.
+- **Lesson (agent guide, First-Try Checklist):** a `hero_talk` waiver is the owner's to give, never the agent's; check the cue in every set the hero speaks in, and set `lip_sync: "always"` for a hero whose lines are thoughts.
+
+## Dec 20 2026: the Marguerite's recorded score
+
+The owner chose three directions on a music casting page ("I like the piano for like the piano room maybe, and deeper rooms in that ... that French one ... for the surface boat scene"), one ElevenLabs Music take each, all in A minor, and they replace the chiptune stand-ins:
+- **salvage folk** (musette accordion, nylon guitar, low clarinet, a ship's bell; 72 BPM in three) topside: the launch and the sunset finale. A 25.0 s loop (ten bars, before the take's fade-out).
+- **ghost waltz** (detuned grand piano, glass harmonica, cello; 66 BPM in three) on the passenger decks inside the wreck: the stair hall, ballroom, cabin 14, dining room, galley, music salon, purser's office, wireless room and bridge. A 21.7 s loop (eight bars; at twelve, the 100 ms round the wrap fell 11 dB under the bars round it, a hole).
+- **deep and spacious** (bowed vibraphone, harp, a far-off horn, a heartbeat bass; 60 BPM in four) in open water (the descent and the outer decks) and in the four lowest rooms, the hold, engine room, boiler room and stokehold (the owner left "deeper" to the agent: they are the rooms under the passenger decks, where the air gauge shows): `setting.music`. A 32.0 s loop (eight bars).
+
+`scripts/make_audio.py` `recorded_loop()` cuts each from `audio/music/source/` (`advkit.audio.loop_point`, `make_loop`, mastered to -23 LUFS) and exits on a click or a hole at the wrap (`seam_steps`: every wrap's sample step is under the largest inside the piece, and its 100 ms within 3.5 dB of the 4 s round it), or when the loop through a 200 Hz high-pass reads more than 8 dB under the whole (Halfmoon's round 18 lesson). The generator's `MUSIC_AREAS`/`MUSIC_FILE` wire them: the leak's whistle first (the music drops out), the folk band at the sunset, the dusk pulse (still chiptune, the tense stretch at the stern, and the launch at dusk as before), then topside, then the passenger decks; the deep piece is the default. The opening plays the waltz from its first frame through the sinking and the folk band on its cut to the launch, handed to the room still playing (intro `music_volume` 0.3). The old `music_reef`, `music_deep` and `music_launch` are gone.
+
+| Loop | Length | LUFS | Through 200 Hz high-pass | Peak | Step at the wrap (largest inside) |
+| --- | --- | --- | --- | --- | --- |
+| `salvage_folk` | 24.98 s | -23.4 | -26.2 | -11.8 dB | 0.027 (0.388) |
+| `ghost_waltz` | 21.74 s | -23.0 | -26.7 | -10.7 dB | 0.018 (0.042) |
+| `deep_water` | 32.00 s | -23.0 | -26.0 | -11.4 dB | 0.011 (0.025) |
+
+Heard at `music_volume` 0.26: about -35 LUFS, beside the dusk pulse's -34 (`audio.py --check`), nineteen dB under the voices. A browser pass walked every room and read the playing file: the launch and the sunset the folk band, the descent, bow, promenade, funnel and stern the deep piece, the nine passenger-deck rooms the waltz, the hold, engine room, boiler room and stokehold the deep piece, the whistle with the leak, the pulse at dusk. Credits, the About note and README name ElevenLabs Music and the person who chose the directions. Nothing spent; no puzzle logic changed.
+
 ## Dec 20 2026: the Marguerite, round 9's fixes
 
 Round 9 (six reviewers) scored 9.18, all six ready (`reviews/wreck-of-the-marguerite/round-9.json`, dashboard rows marg-r9-01..03). Its three agent cards, one Gemini sheet ($0.067; 51 pictures, $3.19 in all), no ElevenLabs:

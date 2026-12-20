@@ -58,6 +58,13 @@ def MOUTH(name, w, h, shapes, anchor):
             'columns': 1, 'anchor': anchor}
 
 
+def TALK(name):
+    """One of Ida's talk cues (build_talk.py): the overlay's sidecar is its whole `talk_overlay` block. Nothing until
+    the overlay is built."""
+    p = os.path.join(SCN, 'sprites', f'{name}.json')
+    return {'talk_overlay': json.load(open(p))} if os.path.exists(p) else {}
+
+
 TEO_M = MOUTH('teo', 3, 2, 3, [[10, 20], [10, 22]])
 ODILE_M = MOUTH('odile', 3, 2, 3, [[14, 18]])
 
@@ -213,15 +220,19 @@ def hero_set(name, **kw):
 character = {
     'name': 'Ida',
     'sprite_sets': {
-        'idle': hero_set('ida_idle'),
-        'walk': hero_set('ida_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE),
+        # her talk cues (build_talk.py, drawn by code; the owner, Dec 20 2026: "Ida's mouth doesn't move when she
+        # talks"): toward us her face is in the open faceplate and its mouth opens with her voice; side-on or from
+        # behind on her feet `talk_facing: "camera"` turns her to us for her own lines; afloat, prone with the grille
+        # port toward us, her voice breaks as exhaust bubbles from the back of the helmet
+        'idle': {**hero_set('ida_idle'), **TALK('ida_idle_mouth')},
+        'walk': {**hero_set('ida_walk', frame_rate=PACE['frame_rate'], walk_stride=STRIDE), **TALK('ida_walk_mouth')},
         # one bob period for floating and swimming (three strokes), so starting or stopping a swim never jumps her:
         # both bobs run on the document's clock, in step, and only their height differs. Afloat she is always the
         # prone swim, side-on (owner, Dec 20 2026): one row each, and the sidecars carry the click box and the
         # shadow build_sprites.py measured on the body (`hitbox`, `shadow`), so a click just under her body reaches
         # what is there instead of her, and her shadow lies under her, not a body length below
-        'float': {**hero_set('ida_float'), 'walk': 'swim', 'bob': {'amount': 3, 'period': 2.4}},
-        'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}},
+        'float': {**hero_set('ida_float'), 'walk': 'swim', 'bob': {'amount': 3, 'period': 2.4}, **TALK('ida_float_voice')},
+        'swim': {**hero_set('ida_swim'), 'bob': {'amount': 2, 'period': 2.4}, **TALK('ida_swim_voice')},
         'rope': {**S('ida_rope', directions=['right']), 'bob': {'amount': 2, 'period': 0.9}},   # feet-anchored: a path point is her boots; the bob is each hand-over-hand pull
         # the deaths: she goes down where she stands (play_pose sprite_set, held on the last frame under the card)
         # (a row per facing, each starting on the frame she shows there; the sidecars give the directions)
@@ -246,6 +257,7 @@ character = {
     'shadow': {'width': 54, 'height': 9, 'color': 'rgba(10,30,50,0.55)', 'opacity': 0.55, 'offset_y': -2},
     'walk_speed': PACE['walk_speed'],
     'talk_facing': 'camera',
+    'lip_sync': 'always',   # she talks down the speaking line to Teo all dive long: every voiced line of hers moves it
     'walk_in': 100,     # she walks a few steps in from the door or edge she came through (ladders and shafts opt out)
     **({'footsteps': {'sounds': STEPS, 'volume': 0.4}} if all(have(s) for s in STEPS) else {}),
 }
@@ -260,6 +272,14 @@ BOOTS_ONLY = ['boiler', 'stokehold']
 FLOAT_ROOMS = [r for r in INSIDE if r not in BOOTS_ONLY] + ['promenade']
 AFLOAT, BOOTED = F('afloat'), NF('afloat')
 IN_ANY = lambda rooms: ANY(*[INV(r) for r in rooms])
+# the recorded score's three areas (Dec 20 2026, the owner's picks: the piano for the piano room and the wreck's rooms,
+# "that French one ... for the surface boat scene", and a deeper piece for the deeper rooms): the folk band topside,
+# the ghost waltz on the passenger decks inside the liner (the stair hall and the music salon up to the bridge), and
+# the deep-water piece below them in her working spaces (DEEP: the hold, engine room, boiler room and stokehold) and
+# in open water (the descent and the outer decks), where it is the setting's own music
+MUSIC_FILE = {'surface': 'audio/music/salvage_folk.mp3', 'wreck': 'audio/music/ghost_waltz.mp3',
+              'deep': 'audio/music/deep_water.mp3'}
+MUSIC_AREAS = {'surface': ['launch', 'sunset'], 'wreck': [r for r in INSIDE if r not in DEEP]}
 
 # the lift and the settle play side-on the way she faces (the lift: up off the floor, tipping forward into the
 # glide; the settle: the same backwards), at their sheets' own pace, then she is herself (afloat or booted) again
@@ -1864,7 +1884,7 @@ DUSK = [{'when': [PHASE('dusk')], 'lighting': {'flicker': False, 'lights': [
 OUT_LIGHT = lights(BEAM(0.4, 0.1, 0.3), BEAM(0.7, 0.15, 0.2), variants=DUSK)
 SURFACE = motes([[300, 0], [700, 0], [640, 520], [360, 520]], 12, (220, 255, 245), 0.3)
 views = [
-    view('launch', "Teo's Launch", launch_objs, (470, 640, 'left'),
+    view('launch', "Teo's Launch", launch_objs, (470, 640, 'down'),
          [twinkle({'x': 300, 'y': 210, 'width': 660, 'height': 160}, 12, (255, 255, 255), 190)],
          lights(light(0.9, 0.05, 0.3, [255, 245, 210], 0.2, 0.1, 0.1),
                 # at dusk the noon sea goes violet and the sun low and gold behind the island
@@ -2346,9 +2366,14 @@ BOW_CAM = ({'zoom': 1.2, 'x': -70, 'y': 10}, {'zoom': 1.2, 'x': 55, 'y': 10})
 LINER_X = 525
 SINK_FPS = 5.5
 SINK_END = round(4.7 + (2 + LINER_D['columns']) / SINK_FPS, 2)
+INTRO_MUSIC = 0.3   # the opening's music gain (the intro's own mixer; the rooms play it at music_volume)
 INTRO = [
     {'background': 'backgrounds/intro_sea.webp', 'fade_in': 0.8,
      **({'sound': 'audio/intro_night.mp3'} if have('audio/intro_night.mp3') else {}),
+     # the ghost waltz from the first frame, the salon's piano as she steams in (the intro's mixer ducks it under
+     # David); it plays on over her bow on the bottom, and the launch's shot turns to the folk band, which is handed
+     # to the launch still playing
+     **({'music': MUSIC_FILE['wreck'], 'music_volume': INTRO_MUSIC} if have(MUSIC_FILE['wreck']) else {}),
      'camera': {'from': {'zoom': 1.15, 'x': -20, 'y': -40}, 'to': SEA_CAM_END, 'seconds': 10},
      # night (round 7: at 0.72 the painting's day sky read as dusk under "at night"): the lit liner and the reef's surf
      # are sprites, drawn over the shade, so they stand out of the dark
@@ -2397,6 +2422,7 @@ INTRO = [
     # (LAUNCH_SPRITES fills the sprites once the objects exist)
     {'background': 'backgrounds/launch.webp',
      **({'sound': 'audio/intro_splash.mp3'} if have('audio/intro_splash.mp3') else {}),
+     **({'music': MUSIC_FILE['surface'], 'music_volume': INTRO_MUSIC} if have(MUSIC_FILE['surface']) else {}),
      **({'loop': 'audio/ambient_launch.mp3'} if have('audio/ambient_launch.mp3') else {}),
      'camera': {'from': {'zoom': 1.2, 'x': 0, 'y': -60}, 'to': {'zoom': 1.0, 'x': 0, 'y': 0}, 'seconds': 4.0},
      'lines': [NARR("Saint Ilse, 1922. Somebody is finally going down to ask her.", 'intro_narr_04', pause=0.6)],
@@ -2634,20 +2660,22 @@ adventure = {
                                'moray': "the whoosh is the moray's snap, not her deed: her glove only comes near"},
                  'pose_fit': {'motor_car_kneel': 'a kneel, cropped to the figure',
                               'boiler_hatch_kneel': 'a kneel, cropped to the figure'},
-                 'hero_talk': "Her face is behind a brass faceplate: she speaks through the helmet and the "
-                              "speaking line, so no mouth moves (talk_facing camera turns her to us).",
                  },
         'generated_by': 'scripts/build_adventure.py',
         'audience': 'all',
         'made_by': 'an AI agent, plus some human love',
         'made_note': ("An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every "
-                      "picture (made through the Gemini API), and the music and sounds in code. Then a person played "
+                      "picture (made through the Gemini API), and the sounds in code. Then a person played "
                       "it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to "
                       "the bottom, how a fall looks. The agent fixed each one, round after round. A person chose every "
-                      "voice from casting pages, one character at a time."),
+                      "voice from casting pages, one character at a time, and the three pieces of music, made for "
+                      "this game with ElevenLabs Music."),
         'rooms': 19,
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py). "
+                    "Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in "
+                    "A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its "
+                    "directions chosen by a person and cut into loops by the agent; the dusk pulse and the sound "
+                    "made by code (tools/chiptune.py, tools/sfx.py). "
                     "Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), "
                     "from ElevenLabs, cast by a person."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
@@ -2689,15 +2717,22 @@ adventure = {
         'dev_skip': DEV_SKIP,
         'passwords': PASSWORDS,
         **({'sounds': SOUNDS} if SOUNDS else {}),
-        **({'music': 'audio/music_reef.mp3', 'music_volume': 0.26} if have('audio/music_reef.mp3') else {}),
+        # the recorded score (Dec 20 2026, the owner's picks; scripts/make_audio.py cuts the loops, MUSIC_AREAS says
+        # where each plays): the deep-water piece in open water and in the lowest rooms (the setting's own music), the
+        # folk band topside, the ghost waltz on the passenger decks. The first variant that holds plays: the leak's
+        # whistle, then the sunset finale's folk band, then the dusk pulse (everywhere else once the rival crew sets
+        # the charge, the launch too, as before), then topside, then the passenger decks
+        **({'music': MUSIC_FILE['deep'], 'music_volume': 0.26} if have(MUSIC_FILE['deep']) else {}),
         'music_variants': [*([{'when': [F('leak')], 'music': 'audio/leak_whistle.mp3'}]
                              if have('audio/leak_whistle.mp3') else []),
+                           *([{'when': [INV('sunset')], 'music': MUSIC_FILE['surface']}]
+                             if have(MUSIC_FILE['surface']) else []),
                            *([{'when': [PHASE('dusk')], 'music': 'audio/music_dusk.mp3'}]
                              if have('audio/music_dusk.mp3') else []),
-                           *([{'when': [IN_ANY(DEEP)], 'music': 'audio/music_deep.mp3'}]
-                             if have('audio/music_deep.mp3') else []),
-                           *([{'when': [INV('launch')], 'music': 'audio/music_launch.mp3'}]
-                             if have('audio/music_launch.mp3') else [])],
+                           *([{'when': [IN_ANY(MUSIC_AREAS['surface'])], 'music': MUSIC_FILE['surface']}]
+                             if have(MUSIC_FILE['surface']) else []),
+                           *([{'when': [IN_ANY(MUSIC_AREAS['wreck'])], 'music': MUSIC_FILE['wreck']}]
+                             if have(MUSIC_FILE['wreck']) else [])],
     },
     'views': views,
     'items': items,

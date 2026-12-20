@@ -1,0 +1,28 @@
+{
+  "file": "sprites/ida_walk_mouth.png",
+  "frame_width": 3,
+  "frame_height": 2,
+  "shapes": 3,
+  "columns": 4,
+  "anchor": [
+    [
+      32,
+      19
+    ],
+    [
+      30,
+      19
+    ],
+    [
+      35,
+      19
+    ],
+    [
+      32,
+      19
+    ]
+  ],
+  "directions": [
+    "down"
+  ]
+}

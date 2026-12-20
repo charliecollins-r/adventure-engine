@@ -274,6 +274,35 @@ The win card ends on his closing line, under Ida's words (an epilogue part with 
   between the marks of a letter and raised between letters (`scripts/morse.py`, one table for her, Sully and the
   sound). The rest of the climax follows the strike (the pose's `then`), so a slow machine never runs it under
   Sully's next beat. The round 8 `hammer_tap` set (the kneeling pose mirrored) is gone.
+## Music (Dec 20 2026)
+
+The owner's picks from a music casting page, three ElevenLabs Music takes in A minor, each cut into a seamless loop
+by `scripts/make_audio.py` (`recorded_loop()`), wired by `MUSIC_AREAS` in the generator:
+
+- **Topside** (the launch, the sunset finale): *salvage folk*, musette accordion, nylon guitar, low clarinet and a
+  ship's bell, 72 BPM in three ("that French one ... for the surface boat scene").
+- **The passenger decks inside the wreck** (the stair hall, ballroom, cabin 14, dining room, galley, music salon,
+  purser's office, wireless room and bridge): *ghost waltz*, a detuned grand piano, glass harmonica and cello, 66 BPM
+  in three ("the piano for the piano room"): the rooms where people once danced and dined.
+- **Open water and the lowest rooms** (the descent, the bow, promenade, funnel and stern; the hold, engine room,
+  boiler room and stokehold): *deep and spacious*, bowed vibraphone, harp, a far-off horn and a heartbeat bass, 60 BPM
+  in four ("deeper rooms in that"). The four rooms under the passenger decks are the ones where the air gauge shows
+  (`DEEP`), so the heartbeat bass is the pressure she is under; the piano stays upstairs with the ghosts.
+
+The first variant that holds plays: the leak's whistle (the music drops out under it), the folk band at the sunset
+finale, the code-made dusk pulse once the rival crew sets the charge (the launch too), then topside, then the
+passenger decks; the deep piece is `setting.music`. All at `music_volume` 0.26 (about -35 LUFS as heard, the dusk
+pulse -34).
+
+**The opening has music too**: the ghost waltz from its first frame through the sinking (scenes 1 and 2, intro
+`music_volume` 0.3, ducked under the narrator), the folk band on the cut to the launch, handed to the room still
+playing (the same file as the launch's variant, so it does not restart).
+
+**Loops as measured** (`recorded_loop()` prints them and exits on a click, a hole, or a small-speaker reading more
+than 8 dB under the whole): salvage_folk 25.0 s, -23.4 LUFS (-26.2 through a 200 Hz high-pass), peak -11.8 dB;
+ghost_waltz 21.7 s, -23.0 (-26.7), peak -10.7 dB; deep_water 32.0 s, -23.0 (-26.0), peak -11.4 dB. Every wrap's
+sample step is under the largest inside its piece. No EQ was needed: all three carry their tune above the bass.
+
 ## Going down and coming up (owner, Dec 19 2026)
 
 The ladder is a played room change: she walks to it, the picture dips to black with the splash, and she comes down
@@ -300,3 +329,17 @@ stops and the points land on that step. At the basket line she stands beside the
   slot in when recorded.
 - The soft-lock search could not leave a close-up sub-view opened (an item's examine) from inside another close-up:
   every close-up here is a `show_closeup` picture instead.
+
+## Ida's voice on screen (Dec 20 2026)
+
+The owner: "Ida's mouth doesn't move when she talks." She had no talk cue on any sprite set (a waiver said her face
+was behind the faceplate), but her face is drawn in the open faceplate whenever she faces us. Now:
+
+- **Standing or walking toward us**: a mouth drawn in code through the faceplate (`scripts/build_talk.py`,
+  `advkit.sprites.drawn_mouth_overlay`: three shapes, closed to open, on the `idle` and `walk` sets' down rows).
+- **Standing side-on or with her back to us**: `character.talk_facing: "camera"` turns her to face us for her line,
+  so the mouth shows.
+- **Afloat (always prone, side-on, the grille port, no face)**: the honest cue for a hard-hat diver, exhaust
+  bubbles off the back of the helmet that grow with her voice (four shapes, none to three bubbles, on the `float`
+  and `swim` sets, never over her own pixels).
+- `character.lip_sync: "always"`: her lines are thoughts with no quote marks, and they are all voiced.
