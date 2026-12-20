@@ -1986,6 +1986,15 @@ export class AdventureEngine {
     return !this._dialoguePrompt && !this._activeWidgetId && !this._gameOver;
   }
 
+  /** Is something staged being shown now: a pose in someone's place, one of the hero's own sets played on him, a
+   *  traverse or walk-in the UI has still to take, a ride along a line, an object's run? Words and timers don't count.
+   *  (Skip intro waits for it before it skips a locked line, so a line said under a pose is skipped where the pose
+   *  ends, as it would have ended.) */
+  isStaging(): boolean {
+    return this._posing.size > 0 || (!!this._heroPose && this._heroPose.frame === undefined) || !!this._traverse || !!this._walkIn
+      || this._lineRider !== null || this.getObjectMoves().length > 0;
+  }
+
   /** The UI tells the engine a voice clip has started playing: timed lines wait until it ends (voiceEnded/voiceStopped). */
   voiceStarted(voice: string): void {
     this.voicePlaying = { file: voice, at: Date.now() };

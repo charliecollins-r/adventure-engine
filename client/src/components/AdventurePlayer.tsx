@@ -9,6 +9,7 @@ import { resolveAsset } from '../engine/assetResolver';
 import { GameView } from './GameView';
 import { clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
+import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
 import { CursorPanel } from './CursorPanel';
 import { createPortal } from 'react-dom';
@@ -1017,6 +1018,27 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // for the playthrough harness: it waits, like a player must, while a lock_input line holds the picture
   (window as unknown as Record<string, unknown>).__inputLocked = () => inputLockedRef.current;
   const lockTimer = useRef(0);
+  // Skip intro also skips the landing's locked lines (openingSkip.ts): set while that run goes on
+  const openingSkipRef = useRef<OpeningSkip | null>(null);
+  // every line the player must hear, by its words (voiced or not): is the line on screen one of them?
+  const lockLines = useRef<Set<string> | null>(null);
+  const stagingNow = () => engineRef.current.isStaging() || !!walkRef.current || !!exitRef.current;
+  const lockedLineNow = () => {
+    if (!lockLines.current) {
+      const set = new Set<string>();
+      const walk = (x: unknown) => {
+        if (Array.isArray(x)) { x.forEach(walk); return; }
+        if (x && typeof x === 'object') {
+          const o = x as Record<string, unknown>;
+          if (o.lock_input === true && typeof o.text === 'string') set.add(o.text);
+          Object.values(o).forEach(walk);
+        }
+      };
+      walk(adventure);
+      lockLines.current = set;
+    }
+    return inputLockedRef.current || engineRef.current.getMessages().some((t) => lockLines.current!.has(t));
+  };
   const lockVoices = useRef<Set<string> | null>(null);
   const isLockVoice = useCallback((file: string) => {
     if (!lockVoices.current) {
@@ -1214,6 +1236,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         const ended = () => { engineRef.current.voiceEnded(file); bump(); };
         audio.onended = () => { voiceRef.current = null; if (locks) releaseLock(1200); ended(); };
         audio.onerror = () => { if (locks) releaseLock(0); ended(); };
+        // Skip intro is skipping the landing's locked lines: this one is skipped within a tick, so it makes no sound
+        // (one said under a pose or a walk is heard until that ends: openingSkipStep waits for the staging)
+        if (locks && openingSkipRef.current && !stagingNow()) audio.muted = true;
         if (locks) {
           setInputLocked(true);
           releaseLock(30000);   // never stuck: a clip that never ends still lets go
@@ -2625,8 +2650,39 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
    *  prologue keeps its own skip button), else straight to the start (introSkipLands). */
   const skipIntro = useCallback(() => {
     if (introSkipLands(!!(prologueActive && prologue)) === 'prologue') handleIntroComplete(true);
-    else skipPrologue();
+    else { openingSkipRef.current = startOpeningSkip(performance.now()); setOpeningSkipping(true); skipPrologue(); }
   }, [prologueActive, prologue, handleIntroComplete, skipPrologue]);
+  // Skip intro also skips the lines the landing locks input for (the player asked to skip; a single player's game
+  // only: a shared game's opening has no Skip). Each is skipped as his own click would skip it (skipTalk →
+  // engine.skipLine): never an effect, and a beat waiting on the voice goes on as if the clip had ended, so the game
+  // ends up exactly where it would have. It stops at the first line that doesn't lock input, when nothing is staged
+  // any more, when the player clicks or presses a key, or after 45 s.
+  const [openingSkipping, setOpeningSkipping] = useState(false);
+  const skipTalkRef = useRef(skipTalk);
+  skipTalkRef.current = skipTalk;
+  useEffect(() => {
+    if (!openingSkipping) return;
+    const startedAt = performance.now();
+    let took = false;
+    const stop = () => { openingSkipRef.current = null; setOpeningSkipping(false); };
+    const mine = (e: Event) => { if (e.isTrusted && performance.now() - startedAt > 400 && !(e as KeyboardEvent).repeat) took = true; };
+    window.addEventListener('pointerdown', mine, true);
+    window.addEventListener('keydown', mine, true);
+    const t = window.setInterval(() => {
+      const s = openingSkipRef.current;
+      const e = engineRef.current;
+      if (!s) { stop(); return; }
+      const step = openingSkipStep(s, performance.now(), {
+        talking: talkingNow(), lockedLine: lockedLineNow(),
+        busy: e.isBusy({ lines: false }) || !!walkRef.current || !!exitRef.current || openingBusyRef.current || inputLockedRef.current,
+        staging: stagingNow(), over: took || e.isGameOver() || !!coopRef.current,
+      });
+      if (step === 'skip') skipTalkRef.current(false);
+      else if (step === 'done') stop();
+    }, 60);
+    return () => { window.clearInterval(t); window.removeEventListener('pointerdown', mine, true); window.removeEventListener('keydown', mine, true); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openingSkipping]);
   /** A cutscene ended (or was skipped): its `then` effects, and the wake-up if it asked for one. */
   const handleCutsceneEnd = useCallback(() => {
     cancelAnimationFrame(rafRef.current);
