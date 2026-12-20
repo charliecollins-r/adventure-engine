@@ -1,8 +1,8 @@
 {
-  "_note": "Read by tools/pack-adventure.mjs on every pack (make.py pack or by hand). Raise the budget only with a reason. 28.6 MB since Dec 19 2026: every line voiced (659 takes, mono 48 kbps: 17.3 MB of sound) and the recorded-music experiment (four 30-40 s loops at 96 kbps, 1.5 MB); measured 27.6 MB + 1.",
+  "_note": "Read by tools/pack-adventure.mjs on every pack (make.py pack or by hand). Raise the budget only with a reason. 28.6 MB since Dec 19 2026: every line voiced (659 takes, mono 48 kbps: 17.3 MB of sound) and the recorded-music experiment (four 30-40 s loops at 96 kbps, 1.5 MB); measured 27.6 MB + 1. 29.3 MB since Dec 20 2026: the cave's recorded cue (audio/music/cave.mp3, 30 s) in place of the chiptune, and the takes and sounds added since; measured 28.8 MB + 0.5.",
   "args": [
     "--compact-audio",
     "--budget",
-    "28.6"
+    "29.3"
   ]
 }
