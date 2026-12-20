@@ -66,7 +66,7 @@ def py(script, *args):
 # reef's second cast set swimming, the rooms' changed states cut from the edits (they read the rooms' game pixels and
 # items/spanner.png, hammer.png, knife.png), the close-ups
 # (they read the rooms and sprites/odile_doll.png), the floor masks; last the picture log, from every raw folder.
-ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_sea_life.py', 'build_overlays.py', 'build_closeups.py',
+ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_win.py', 'build_sea_life.py', 'build_overlays.py', 'build_closeups.py',
        'build_floors.py', 'log_pictures.py']
 
 

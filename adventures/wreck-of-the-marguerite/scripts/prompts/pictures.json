@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 2.791,
- "count": 45,
+ "total_usd_est": 2.858,
+ "count": 46,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -565,6 +565,19 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "Ida's death sheet: twelve one-off poses (clutching the cut hose, fouled in the net, blown back, the moray's recoil, the falling rail, the grouper's yank, the scorpionfish sting, the last gasp, up like a cork, hauled up) cut into her die_* sets by build_sprites.py"
+  },
+  {
+   "at": "2026-12-20T01:45:58Z",
+   "out": "sprites/raw/sprites/raw/finale_people.png",
+   "prompt": "scripts/prompts/finale_people.txt",
+   "refs": [
+    "backgrounds/raw/launch.png",
+    "sprites/raw/poses_people3.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "finale_people"
   }
  ]
 }

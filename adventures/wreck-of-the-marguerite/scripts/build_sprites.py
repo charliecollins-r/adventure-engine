@@ -615,6 +615,72 @@ for k in range(SINK_FRAMES):
         cell[wl - 1, xs[::3], :3] = (150, 172, 204)
     frames.append(cell)
 save(frames, 'liner_dark', frame_rate=6)
+
+# ── the finale on the launch (finale_people.png, Dec 20 2026, one Gemini call: prompts/finale_people.txt, refs the
+# launch painting and poses_people3.png): Ida with her helmet off (standing, and her hand on her breastplate), Odile
+# with her hands to her mouth, and Sully bareheaded in his boat (cap on, cap in hand). Gemini drew them twice the
+# game's size on a coarser grid, so each is read at the step that makes it its height here (step_for()).
+F_RGB, FS = figures('sprites/raw/finale_people.png', 1200, row_height=300, pure=True, group=4)
+assert len(FS) == 5, len(FS)
+BARE_H = HERO_H - 9                               # her bare head stands lower than the helmet's dome
+k_bare = step_for(FS[0:2], BARE_H)
+bare = [read(F_RGB, FS[i], k_bare) for i in (0, 1)]
+bc, _, _ = S.cells(bare, anchor='feet', pad=1)
+save([bc[0]], 'ida_bare', frame_rate=0)
+save([bc[1]], 'ida_bare_hand', frame_rate=0)
+# Odile's hands to her mouth: read at the sitting Odile's height (both sheets cut her skirt at their bottom edge,
+# which rests flat on the deck), so the swap keeps her size
+k_ol = step_for([FS[2]], ODILE_H)
+save([S.crop_to_content(read(F_RGB, FS[2], k_ol))], 'odile_listen', frame_rate=0)
+SULLY_BOAT_H = 34                                 # Sully standing in his launch, cap to soles, a boat's length off
+k_sb = step_for(FS[3:5], SULLY_BOAT_H)
+sb = [read(F_RGB, FS[i], k_sb) for i in (3, 4)]
+# The Corbetts' launch (boats.png, the black one), turned to face left (it comes in from the right, to her), its smoke
+# gone (the engine is off: it drifts in), cut at its waterline like the liner so it sits IN the sea, and Sully standing
+# at its stern, his legs below the gunwale hidden by the hull.
+BOAT_W = 120
+boat = S.mirror(read(bt_rgb, bt[3], w(bt[3]) / BOAT_W))
+al = boat[..., 3] > 0
+al &= ~(boat[..., :3].astype(int).min(2) > 150)   # the white puffs over the funnel, then every speck off the boat
+boat[~al] = 0
+lab_b, n_b = ndimage.label(al)
+boat[lab_b != 1 + int(np.argmax(ndimage.sum(al, lab_b, range(1, n_b + 1))))] = 0
+boat = S.crop_to_content(boat)
+bys = np.nonzero((boat[..., 3] > 0).any(1))[0]
+hull_top = int(np.nonzero((boat[..., 3] > 0).sum(1) > boat.shape[1] * 0.8)[0][0])    # the gunwale: the first full row
+BOAT_WL = bys[-1] - max(2, (bys[-1] - hull_top) // 3)
+
+
+def in_boat(fig):
+    """The boat with Sully standing aft (on its right, the stern), his feet a few rows under the gunwale."""
+    sink = 9                                      # rows of him hidden behind the hull
+    fh, fw = fig.shape[:2]
+    pad = max(0, fh - (hull_top + sink))
+    out = np.zeros((boat.shape[0] + pad, boat.shape[1], 4), np.uint8)
+    x = boat.shape[1] - fw - 6
+    feet = pad + hull_top + sink                  # his soles' row, under the gunwale
+    out[feet - fh:feet, x:x + fw][fig[..., 3] > 0] = fig[fig[..., 3] > 0]
+    hull = boat.copy()
+    hull[:hull_top] = 0                           # the hull (gunwale and below) in front of his legs
+    cabin = boat.copy()
+    cabin[hull_top:] = 0                          # the funnel and cabin behind him
+    under = out[pad:pad + boat.shape[0]]
+    m = (cabin[..., 3] > 0) & (under[..., 3] == 0)
+    under[m] = cabin[m]
+    m = hull[..., 3] > 0
+    under[m] = hull[m]
+    cell = out[:pad + BOAT_WL + 1].copy()
+    xs = np.nonzero(cell[-1, :, 3] > 0)[0]
+    for xx in xs[::2]:
+        cell[-1, xx, :3] = (150, 120, 150)        # the sunset sea lapping along the waterline
+    return cell
+
+
+boats_s = [in_boat(f) for f in sb]
+bh = max(c.shape[0] for c in boats_s)
+boats_s = [np.concatenate([np.zeros((bh - c.shape[0],) + c.shape[1:], np.uint8), c]) for c in boats_s]
+save([boats_s[0]], 'sully_boat', frame_rate=0)
+save([boats_s[1]], 'sully_boat_cap', frame_rate=0)
 # ── icons ───────────────────────────────────────────────────────────────────────────────────────────────────────
 NAMES_A = ['hammer', 'knife', 'photograph', 'clamp', 'lamp', 'pomme', 'store_key', 'crowbar',
            'spanner', 'lard', 'ledger_page', 'oilskin']

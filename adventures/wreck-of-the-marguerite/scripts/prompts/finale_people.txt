@@ -1,0 +1,18 @@
+Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game: five small figures in two rows (two in the top row, three in the bottom row), widely spaced, none touching.
+
+The two attached pictures, in order:
+1. A room of this game, the deck of a small salvage launch. Draw with exactly its pixel size: every pixel a hard square block exactly as big as the blocks in that room (480 blocks across the whole picture), with its crisp dark outlines and no anti-aliasing.
+2. The people of this game, already drawn: copy their designs, block size, colours and simple, bold way of drawing exactly. The copper-helmeted diver in the oatmeal canvas dress is Ida; the diver in the green helmet and dark brown dress is Sully; the young woman sitting in the straw cloche hat is Odile.
+
+How to draw everyone: SIMPLE and BOLD, like the sprites of a 1990s Sierra or LucasArts adventure, exactly like picture 2. A clean dark outline, one block wide, all the way round each figure and round each big shape. Big flat areas of colour, each with only one lit tone and one shadow tone: no dithering on the people, no speckle, no fine texture. Hands as clear mitten shapes with a thumb.
+
+The people:
+Ida: a young woman salvage diver of 1922, twenty-three, her copper diving HELMET TAKEN OFF (no helmet anywhere on the sheet): her head is bare, dark brown hair pinned up in a damp knot with a few loose strands, a pale oval face with dark eyes and dark brows, serious and tired. She still wears the rest of her diving dress from picture 2: the copper breastplate edged in brass round her neck and shoulders, the baggy oatmeal canvas dress with a teal-grey shadow, the dark brown belt with a knife in a brown sheath, brass cuffs, bare hands, heavy slate-grey boots with brass toes.
+Odile: exactly the Odile of picture 2: a slim schoolteacher of twenty-eight, dark hair in a short bob under a small straw cloche hat, a white high-collared blouse, a thin gold chain at her throat, a long navy skirt.
+Sully: the rival diver of picture 2 with his green helmet and breastplate TAKEN OFF: a broad, clean-shaven man of thirty-five with short black hair, a ruddy, weathered face, a heavy jaw, in the same dark brown-black rubberised canvas diving dress with a black belt, and a flat dark grey wool cap.
+
+The five frames:
+Row 1, Ida, standing, each about 94 blocks from the top of her head to her soles, exactly as tall as the standing Ida in picture 2: frame 1, standing side-on facing RIGHT, three-quarter view so her face shows, arms hanging at her sides, listening; frame 2, the same, her head bowed a little and her near hand pressed flat to the front of her breastplate.
+Row 2: frame 3, Odile sitting on a low bench (the bench NOT drawn), facing the viewer, the same size and pose as the sitting Odile in picture 2, but both hands raised and pressed to her mouth, eyes shining, listening; frames 4 and 5, Sully drawn SMALL, only 40 blocks from the top of his cap to his soles (less than half as tall as Ida), standing side-on facing LEFT: frame 4 with his cap on his head and his arms at his sides; frame 5 the same but bareheaded, the cap held against his chest in both hands, his head bowed.
+
+Lit from the right with warm orange sunset light, cool blue-violet shadows on the left. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, no shadow on the ground, no floor, no boat, no scenery, no water. No text, no letters, numbers or labels anywhere.

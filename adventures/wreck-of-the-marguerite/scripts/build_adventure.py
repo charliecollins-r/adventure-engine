@@ -1348,7 +1348,10 @@ boiler_objs = [
 # ── the ending: the launch at sunset ────────────────────────────────────────────────────────────────────────────
 WIN_NARR_TEXT = ("And so the sea gave back the one thing worth salvaging: a good man's name. "
                  "Not a bad day's work, Ida Varga.")
+# Ida's own line first (round 6: the card had no word from her), a take she already recorded for the island
+IDA_WIN = "Saint Ilse. Home, if a salvage launch has a home."
 EPILOGUE = [
+    {'text': IDA_WIN, **({'voice': VOICES[IDA_WIN]} if IDA_WIN in VOICES else {})},
     {'when': [HAS('pocket_watch')], 'text': "Odile wears her father's watch on a ribbon. She never winds it: it "
                                             "says eleven fifty-two, and that is the time she means."},
     {'when': [HAS('locket')], 'text': "The locket goes back round her mother's neck in the Port Ilse almshouse, "
@@ -1360,36 +1363,54 @@ EPILOGUE = [
     {'text': WIN_NARR_TEXT, 'narrator': True,
      **({'voice': 'audio/voice/win_narr.mp3'} if have('audio/voice/win_narr.mp3') else {})},
 ]
-WIN_CARD = WIN('The Wreck of the Marguerite',
+WIN_CARD = WIN('Stayed on Purpose',                # Anton's words on the cylinder, not the game's own name
                "The inquiry was reopened in the spring and Anton Marchand's name was cleared. The Marguerite was "
                "never blasted; she is a protected reef now, and the grouper still lives in her ballroom.",
-               image='backgrounds/win.webp' if have('backgrounds/win.webp') else None, celebrate=False,
-               epilogue=EPILOGUE)
+               # the finale's last moment, everyone at the Edison (build_win.py), else the empty deck
+               image=next((f for f in ('backgrounds/win_card.webp', 'backgrounds/win.webp') if have(f)), None),
+               celebrate=False, epilogue=EPILOGUE, voice_parts=True)
 if WIN_CARD.get('image') is None:
     WIN_CARD.pop('image')
 ANTON = lambda t, **kw: SAY(t, speaker='anton', style='radio', **kw)
+import finale_spots as FS
+ZOOM_IN = {'type': 'camera_zoom', 'focus': list(FS.FOCUS), 'zoom': FS.ZOOM, 'seconds': 2.4}
+# The finale, staged (round 6: "the climax plays on an empty deck"): Ida stands bareheaded beside Odile (Teo has her
+# helmet off: it sits on the bench), the camera eases in to 1.25 on the three of them, the Edison and the bench, Odile
+# puts her hands to her mouth and Ida a hand to her breastplate on Anton's last words, and the Corbetts' launch drifts in
+# from the right before Sully speaks, his cap coming off in his hands as he does.
 FINALE = SEQ(
     BEAT(SAY("Up the line, into the gold. Teo unscrews my helmet, and the air smells of salt and evening.",
              lock=True), MSET('air', 10)),
     BEAT(SAY("Odile unties the oilskin, and Teo winds the cylinder onto his old Edison, slow as a clock in a "
              "sickroom.", lock=True), after_voice=True, wait=0.3),
-    BEAT({'type': 'camera_zoom', 'focus': [630, 330], 'zoom': 1.6, 'seconds': 2.4}, *SFX('crackle'), ANTON("This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. "
+    BEAT(ZOOM_IN, *SFX('crackle'), ANTON("This is Anton Marchand, chief engineer of the Marguerite. It is eleven forty-five. "
                                 "We struck the Lantern Reef at full ahead.", lock=True), after_voice=True, wait=0.5),
     BEAT(ANTON("The captain rang full ahead into the passage for the Line's prize. I refused it on the speaking "
                "tube and he overruled me. Whatever the log says, write that down.", lock=True),
          after_voice=True, wait=0.6),
     BEAT(ANTON("I'm going back to the pumps. There are people in the stokehold. Tell my Odile I stayed on "
                "purpose. Tell her Pomme has a secret.", lock=True), after_voice=True, wait=0.6),
-    BEAT({'type': 'camera_zoom', 'focus': [800, 220], 'zoom': 1.5, 'seconds': 2.0}, SAY("The Corbetts' launch has drifted close. Sully takes off his cap.", lock=True), after_voice=True, wait=0.6),
+    # "Tell my Odile" (3.6 s into his clip): her hands go to her mouth, Ida's to her breastplate
+    BEAT(HIDE('odile_sunset'), SHOW('odile_listen'), HIDE('ida_sunset'), SHOW('ida_sunset_hand'), at_voice=3.6),
+    BEAT(SHOW('sully_boat'), MOVE_OBJ('sully_boat', [FS.BOAT_AT], FS.BOAT_SECONDS), after_voice=True, wait=0.5),
+    BEAT(SAY("The Corbetts' launch has drifted close. Sully takes off his cap.", lock=True), wait=FS.BOAT_SECONDS - 1.0),
+    BEAT(HIDE('sully_boat'), SHOW('sully_boat_cap'), at_voice=3.4),     # "takes off his cap"
     BEAT(SULLY("He pulled me out of the stokehold. I was fourteen. I never knew what he went back for.", lock=True),
          after_voice=True, wait=0.8),
     BEAT(ODILE("For you, Mr Corbett. And for the rest of them.", lock=True), after_voice=True, wait=0.6),
     BEAT({'type': 'camera_zoom', 'focus': [480, 360], 'zoom': 1, 'seconds': 1.6}, after_voice=True, wait=0.6),
-    BEAT(WIN_CARD, wait=2.2), in_view='sunset')   # 2.2 s after the zoom back (1.6 s) begins: the beat before says nothing
-# Teo and Odile on the deck at sunset (the hero is not drawn: the sunset is what she sees, her helmet on the bench)
+    BEAT(WIN_CARD, wait=2.2), in_view=False)   # 2.2 s after the zoom back (1.6 s) begins: the beat before says nothing
+# in_view=False: the staging rides later beats (Odile's hands, the launch coming in) and must play out; nothing can
+# take her out of the room (every line locks input), and the last beat is the win card
 ENDING_UP[1]['then'].append(FINALE)   # the finale plays as she comes up the line: one chain from the climb to the card
-sunset_objs = [prop('teo_sunset', 'Teo', 560, 580, {**S('teo', pass_through=True), 'sequence': [0]}),   # bent over the Edison
-               prop('odile_sunset', 'Odile', 450, 610, S('odile', pass_through=True))]
+SUNSET = lambda name, **kw: S(name, pass_through=True, **kw)
+sunset_objs = [prop('odile_sunset', 'Odile', *FS.ODILE, SUNSET('odile')),           # on the coiled hose
+               prop('odile_listen', 'Odile', *FS.ODILE, SUNSET('odile_listen'), visible=False),
+               prop('ida_sunset', 'Ida', *FS.IDA, SUNSET('ida_bare')),               # bareheaded, her helmet on the bench
+               prop('ida_sunset_hand', 'Ida', *FS.IDA, SUNSET('ida_bare_hand'), visible=False),
+               prop('teo_sunset', 'Teo', *FS.TEO, {**SUNSET('teo', flip=True), 'sequence': [0]}),   # bent over the Edison
+               prop('sully_boat', "The Corbetts' launch", *FS.BOAT_FROM, {**SUNSET('sully_boat'), 'fade_in': 1.0}, visible=False),
+               prop('sully_boat_cap', "The Corbetts' launch", *FS.BOAT_AT, SUNSET('sully_boat_cap'), visible=False)]
 
 # ── views ────────────────────────────────────────────────────────────────────────────────────────────────────────
 def area(name, inset=(24, 14)):
@@ -1730,7 +1751,9 @@ for v in views:
         v['walk_area']['zones'] = [{'flag': 'moray_door', 'region': MORAY_DOOR}]
 for v in views:
     if v['id'] == 'sunset':
-        v['background_file'] = 'backgrounds/win.webp' if have('backgrounds/win.webp') else 'backgrounds/launch.webp'
+        # the win picture without the far launch (build_rooms.py): the Corbetts' launch comes in as a sprite
+        v['background_file'] = next(f for f in ('backgrounds/sunset.webp', 'backgrounds/win.webp',
+                                                'backgrounds/launch.webp') if have(f))
     if v['id'].startswith('closeup_'):
         v['hints'] = []
 

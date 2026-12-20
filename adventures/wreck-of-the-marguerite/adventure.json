@@ -7298,10 +7298,15 @@
       "id": "sunset",
       "name": "Sunset",
       "background_key": "sunset",
-      "background_file": "backgrounds/win.webp",
+      "background_file": "backgrounds/sunset.webp",
       "objects": [
+        "odile_sunset",
+        "odile_listen",
+        "ida_sunset",
+        "ida_sunset_hand",
         "teo_sunset",
-        "odile_sunset"
+        "sully_boat",
+        "sully_boat_cap"
       ],
       "hints": [],
       "sprite_filter": "sepia(0.25) saturate(1.1) brightness(0.92)",
@@ -10208,8 +10213,8 @@
                       "effects": [
                         {
                           "type": "camera_zoom",
-                          "focus": [630, 330],
-                          "zoom": 1.6,
+                          "focus": [576, 424],
+                          "zoom": 1.25,
                           "seconds": 2.4
                         },
                         {
@@ -10255,20 +10260,65 @@
                       ]
                     },
                     {
-                      "wait": 0.6,
+                      "at_voice": 3.6,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "odile_sunset"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "odile_listen"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "ida_sunset"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "ida_sunset_hand"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
-                          "type": "camera_zoom",
-                          "focus": [800, 220],
-                          "zoom": 1.5,
-                          "seconds": 2.0
+                          "type": "show_object",
+                          "object": "sully_boat"
                         },
+                        {
+                          "type": "move_object",
+                          "object": "sully_boat",
+                          "path": [
+                            [790, 318]
+                          ],
+                          "seconds": 4.5
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 3.5,
+                      "effects": [
                         {
                           "type": "message",
                           "text": "The Corbetts' launch has drifted close. Sully takes off his cap.",
                           "lock_input": true,
                           "voice": "audio/voice/ida_9202d4fd.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "at_voice": 3.4,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "sully_boat"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "sully_boat_cap"
                         }
                       ]
                     },
@@ -10316,11 +10366,15 @@
                         {
                           "type": "game_over",
                           "result": "win",
-                          "title": "The Wreck of the Marguerite",
+                          "title": "Stayed on Purpose",
                           "reason": "The inquiry was reopened in the spring and Anton Marchand's name was cleared. The Marguerite was never blasted; she is a protected reef now, and the grouper still lives in her ballroom.",
-                          "image": "backgrounds/win.webp",
+                          "image": "backgrounds/win_card.webp",
                           "celebrate": false,
                           "epilogue": [
+                            {
+                              "text": "Saint Ilse. Home, if a salvage launch has a home.",
+                              "voice": "audio/voice/ida_1de05adf.mp3"
+                            },
                             {
                               "when": [
                                 {
@@ -10354,12 +10408,13 @@
                               "voice": "audio/voice/narr_win.mp3"
                             }
                           ],
+                          "voice_parts": true,
                           "voice": "audio/voice/narrator_5b5a4da6.mp3"
                         }
                       ]
                     }
                   ],
-                  "in_view": "sunset"
+                  "in_view": false
                 }
               ]
             }
@@ -10434,8 +10489,8 @@
                       "effects": [
                         {
                           "type": "camera_zoom",
-                          "focus": [630, 330],
-                          "zoom": 1.6,
+                          "focus": [576, 424],
+                          "zoom": 1.25,
                           "seconds": 2.4
                         },
                         {
@@ -10481,20 +10536,65 @@
                       ]
                     },
                     {
-                      "wait": 0.6,
+                      "at_voice": 3.6,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "odile_sunset"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "odile_listen"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "ida_sunset"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "ida_sunset_hand"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.5,
                       "after_voice": true,
                       "effects": [
                         {
-                          "type": "camera_zoom",
-                          "focus": [800, 220],
-                          "zoom": 1.5,
-                          "seconds": 2.0
+                          "type": "show_object",
+                          "object": "sully_boat"
                         },
+                        {
+                          "type": "move_object",
+                          "object": "sully_boat",
+                          "path": [
+                            [790, 318]
+                          ],
+                          "seconds": 4.5
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 3.5,
+                      "effects": [
                         {
                           "type": "message",
                           "text": "The Corbetts' launch has drifted close. Sully takes off his cap.",
                           "lock_input": true,
                           "voice": "audio/voice/ida_9202d4fd.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "at_voice": 3.4,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "sully_boat"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "sully_boat_cap"
                         }
                       ]
                     },
@@ -10542,11 +10642,15 @@
                         {
                           "type": "game_over",
                           "result": "win",
-                          "title": "The Wreck of the Marguerite",
+                          "title": "Stayed on Purpose",
                           "reason": "The inquiry was reopened in the spring and Anton Marchand's name was cleared. The Marguerite was never blasted; she is a protected reef now, and the grouper still lives in her ballroom.",
-                          "image": "backgrounds/win.webp",
+                          "image": "backgrounds/win_card.webp",
                           "celebrate": false,
                           "epilogue": [
+                            {
+                              "text": "Saint Ilse. Home, if a salvage launch has a home.",
+                              "voice": "audio/voice/ida_1de05adf.mp3"
+                            },
                             {
                               "when": [
                                 {
@@ -10580,12 +10684,13 @@
                               "voice": "audio/voice/narr_win.mp3"
                             }
                           ],
+                          "voice_parts": true,
                           "voice": "audio/voice/narrator_5b5a4da6.mp3"
                         }
                       ]
                     }
                   ],
-                  "in_view": "sunset"
+                  "in_view": false
                 }
               ]
             }
@@ -10989,51 +11094,12 @@
       "look_range": false
     },
     {
-      "id": "teo_sunset",
-      "name": "Teo",
-      "description": "Teo.",
-      "position": {
-        "x": 560,
-        "y": 580
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/teo.png",
-        "frame_width": 40,
-        "frame_height": 77,
-        "columns": 2,
-        "rows": 1,
-        "frame_rate": 1.4,
-        "scale": 2.0,
-        "pass_through": true,
-        "sequence": [
-          0
-        ]
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "shadow": {
-        "width": 50,
-        "height": 9,
-        "color": "rgba(40,20,10,0.5)",
-        "opacity": 0.5,
-        "offset_y": -2
-      }
-    },
-    {
       "id": "odile_sunset",
       "name": "Odile",
       "description": "Odile.",
       "position": {
-        "x": 450,
-        "y": 610
+        "x": 360,
+        "y": 612
       },
       "size": {
         "width": 10,
@@ -11062,6 +11128,192 @@
         "opacity": 0.5,
         "offset_y": -2
       }
+    },
+    {
+      "id": "odile_listen",
+      "name": "Odile",
+      "description": "Odile.",
+      "position": {
+        "x": 360,
+        "y": 612
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/odile_listen.png",
+        "frame_width": 30,
+        "frame_height": 59,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "ida_sunset",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 450,
+        "y": 627
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_bare.png",
+        "frame_width": 40,
+        "frame_height": 85,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true
+    },
+    {
+      "id": "ida_sunset_hand",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 450,
+        "y": 627
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_bare_hand.png",
+        "frame_width": 40,
+        "frame_height": 85,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "teo_sunset",
+      "name": "Teo",
+      "description": "Teo.",
+      "position": {
+        "x": 560,
+        "y": 580
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/teo.png",
+        "frame_width": 40,
+        "frame_height": 77,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.4,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true,
+        "sequence": [
+          0
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "shadow": {
+        "width": 50,
+        "height": 9,
+        "color": "rgba(40,20,10,0.5)",
+        "opacity": 0.5,
+        "offset_y": -2
+      }
+    },
+    {
+      "id": "sully_boat",
+      "name": "The Corbetts' launch",
+      "description": "The Corbetts' launch.",
+      "position": {
+        "x": 955,
+        "y": 318
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sully_boat.png",
+        "frame_width": 113,
+        "frame_height": 51,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "fade_in": 1.0
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "sully_boat_cap",
+      "name": "The Corbetts' launch",
+      "description": "The Corbetts' launch.",
+      "position": {
+        "x": 790,
+        "y": 318
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sully_boat_cap.png",
+        "frame_width": 113,
+        "frame_height": 51,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "basket_line",

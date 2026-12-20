@@ -132,5 +132,24 @@ for room in ROOMS:
     if room in EDITS and os.path.exists(os.path.join(SCN, EDITS[room][0])):
         low = merge_edit(low, grid, *EDITS[room])
     P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
-    P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
+    if room != 'win':       # the win picture itself is only a source now: the game shows sunset.webp and win_card.webp
+        P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
     print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')
+    if room == 'win':
+        # The finale's room (view `sunset`): the win picture without the Corbetts' launch on the horizon, so the
+        # launch can come alongside as a sprite (sully_boat, move_object) instead of being said over a speck. Each row
+        # of its box runs from the colour just left of it to the colour just right of it (the sky's glow falls off
+        # from the sun), with the grain of the clear sky and sea just right of it on top, the sun's path untouched.
+        import numpy as np
+        x0, x1, _ = SETTLE['win']
+        a, b = x0 - 4, x1 + 4
+        sun = low.copy()
+        f = low.astype(float)
+        for r in range(56, 94):
+            left, right = f[r, a - 4:a].mean(0), f[r, b:b + 4].mean(0)
+            grain = f[r, a + 44:b + 44] - f[r, a + 44:b + 44].mean(0)
+            t = np.linspace(0, 1, b - a)[:, None]
+            sun[r, a:b] = np.clip(left * (1 - t) + right * t + grain, 0, 255).round().astype(low.dtype)
+        P.save(sun, os.path.join(SCN, 'backgrounds/source/sunset_low.png'))
+        P.save(P.upscale(sun, 4), os.path.join(SCN, 'backgrounds/sunset.webp'))
+        print('sunset: the win picture without the far launch -> backgrounds/sunset.webp')
