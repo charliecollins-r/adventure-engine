@@ -98,7 +98,8 @@ INK = {'H': (16, 14, 22, 255), 'D': (126, 94, 58, 255), 'M': (84, 90, 108, 255),
        'Y': (236, 206, 132, 255), 'y': (184, 150, 92, 255),
        # the lamp room's own drawings: brass, a cotton wick, a flame
        'k': (30, 24, 22, 255), 'c': (70, 52, 40, 255), 'w': (226, 218, 196, 255), 'v': (170, 160, 140, 255),
-       'f': (255, 236, 170, 255), 'o': (255, 186, 84, 255), 'r': (214, 110, 40, 255)}
+       'f': (255, 236, 170, 255), 'o': (255, 186, 84, 255), 'r': (214, 110, 40, 255),
+       'F': (255, 252, 236, 255)}   # the flame's near-white core: the hottest pixels on the screen (round 15)
 
 def draw(rows):
     """A tiny picture from rows of letters (INK; '.' is clear), one letter a game pixel."""
@@ -257,12 +258,15 @@ def burner_clean():
 WICK = ['....',  # the new wick, flat cotton standing a pixel proud of the burner, in the stub's place
         '.ww.',
         'wvvw']
-FLAME = [['.....f.....', '....ffo....', '....fff....', '...ffffo...', '...fffoo...', '...offor...', '....oor....',
-          '....kww....'],
-         ['....f......', '....ff.....', '...fffo....', '...ffffo...', '...fffoo...', '...offor...', '....oor....',
-          '....kww....'],
-         ['......f....', '.....ff....', '....offf...', '...offff...', '...offoo...', '...offor...', '....oor....',
-          '....kww....']]
+# Round 15: the flame read as a pale blob no brighter than the lit glass. Now a near-white core (F) three cells wide at
+# its belly, yellow round it, a one-cell orange rim, and the lens's glass held a value step under it (lens_lit's cap), so
+# the flame is the single brightest spot in the lamp room. Three frames: upright, leaning left, leaning right.
+FLAME = [['.....o.....', '.....fo....', '....ofo....', '....fFfo...', '...ofFFfo..', '..ofFFFfo..', '..ofFFFfo..',
+          '...ofFFfo..', '....ofFfo..', '....oorr...', '....kww....'],
+         ['....o......', '....fo.....', '...ofo.....', '...ofFfo...', '...ofFFfo..', '..ofFFFfo..', '..ofFFFfo..',
+          '...ofFFfo..', '....ofFfo..', '....oorr...', '....kww....'],
+         ['......o....', '.....of....', '.....ofo...', '....ofFfo..', '...ofFFfo..', '..ofFFFfo..', '..ofFFFfo..',
+          '...ofFFfo..', '....ofFfo..', '....oorr...', '....kww....']]
 def wick_new():
     x0, y0, x1, y1 = STUB_BOX
     f = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
@@ -300,6 +304,7 @@ def lens_lit(frames=10):
     glass = ((np.maximum(crop[..., 1], crop[..., 2]) > crop[..., 0] + 12) & (lum > 60)   # the pale green-blue glass
              & (np.asarray(shape) > 0))
     gold = np.array([255, 238, 170.0])
+    cap = gold - 24                                       # a value step under the flame's yellow (round 15)
     h, w = glass.shape
     xs = np.arange(w)[None, :].repeat(h, 0)
     out = []
@@ -307,7 +312,7 @@ def lens_lit(frames=10):
         cx = -10 + (w + 20) * i / frames
         band = np.clip(1 - np.abs(xs - cx) / 9.0, 0, 1)
         k = (0.78 + 0.2 * band)[..., None]                    # glass full of light, not tinted: the climax must read
-        rgb = crop * (1 - k) + gold * k * (0.72 + 0.28 * lum[..., None] / 255)
+        rgb = np.minimum(crop * (1 - k) + gold * k * (0.72 + 0.28 * lum[..., None] / 255), cap)
         f = np.zeros((h, w, 4), np.uint8)
         f[glass, :3] = np.clip(np.round(rgb[glass] / 8) * 8, 0, 255).astype(np.uint8)   # palette steps, not a gradient
         f[glass, 3] = 255

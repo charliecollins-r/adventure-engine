@@ -275,16 +275,18 @@ WIN_NARRATOR = ('win_narr', "And the light on Halfmoon Ledge burned till morning
 WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
                # the parts look back from the morning of his voiced line, in time order (round 12: 'that night too'
                # straight after 'In the morning' read as a jump back): her bell in the night, the cat since midnight,
-               # then the next night's letter; all unvoiced, so rewording costs no take. The white-water parts open on
-               # "The schooner" (round 13: a bare "She" after his line's Board and key made a reader look back for
-               # her); the quiet ending names her crew instead (round 14: three 'schooner's in five sentences)
-               epilogue=[{'when': [F('schooner_4')], 'text': "The schooner had been in the white water when the light found her. I'd heard her bell as she went about."},
-                         {'when': [F('schooner_3'), NF('schooner_4')], 'text': "The schooner had come near enough that I'd heard her bell as she went about."},
+               # then the next night's letter; all unvoiced, so rewording costs no take. Every part says "she" or
+               # "her crew", never "the schooner" again (round 15: round 14 fixed the quiet card only, and the
+               # white-water card still said 'schooner' three times; the end-card lint now reads each variant whole),
+               # and the brother letter turns on his voiced "I left out the part about the key" (round 15: "That
+               # letter I finished" contradicted the Board letter he had just finished)
+               epilogue=[{'when': [F('schooner_4')], 'text': "She'd been in the white water when the light found her. I'd heard her bell as she went about."},
+                         {'when': [F('schooner_3'), NF('schooner_4')], 'text': "She'd come near enough that I'd heard her bell as she went about."},
                          {'when': [NF('schooner_3')], 'text': "Her crew never knew how near they'd come."},
                          {'text': "Commodore had been back on the wick box since midnight."},
                          # the Mary Pell (the cat's look, the window's second stage, his own look) paid off
                          {'text': "I wrote my brother the next night, about the Mary Pell's cat and a schooner that "
-                                  "turned. That letter I finished."},
+                                  "turned. That one, I left nothing out."},
                          # the narrator closes the book, as he opened it (owner, Dec 19 2026: every win card)
                          NARR(*WIN_NARRATOR, narrator=True)],
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}), **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
@@ -881,8 +883,9 @@ for k, o in life.items():
 # the lit lens and its flame give light (sprite.glow, round 13): a slow warm halo round the lens's own pixels, and a
 # smaller quicker one round the flame; both are shown only once the lamp is lit (visible_when), so no `when`. Round 14:
 # the lens's halo tight and barely brighter, so its prisms keep their dark edges, and the flame the hottest point; in
-# this pixel-art game the engine draws both as stepped rings on the game grid, not a blur
-life['lens_lit']['sprite']['glow'] = {'color': [255, 214, 140], 'radius': 13, 'period': 2.6, 'brightness': 1.1,
+# this pixel-art game the engine draws both as stepped rings on the game grid, not a blur. Round 15: the lens's own
+# pixels are no longer brightened (brightness 1.0, its rings only), so its glass stays a value step under the flame
+life['lens_lit']['sprite']['glow'] = {'color': [255, 214, 140], 'radius': 13, 'period': 2.6, 'brightness': 1.0,
                                       'low': 0.75}
 life['lamp_fire']['sprite']['glow'] = {'color': [255, 190, 100], 'radius': 12, 'period': 0.9, 'brightness': 1.5,
                                        'low': 0.5}
