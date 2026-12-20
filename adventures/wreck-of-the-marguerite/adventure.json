@@ -37,6 +37,9 @@
       "pop_in": {
         "grouper_roost": "put on his roost as the funnel rings (phase noon), while she is out at the funnel; he swam out of it on screen there, and is already up in the chandelier when she next comes into the ballroom"
       },
+      "traverse_floor": [
+        "music_to_purser"
+      ],
       "accept": {
         "sprite-not-lit-like-its-room": {
           "count": 3,
@@ -1685,15 +1688,16 @@
       "background_key": "descent",
       "background_file": "backgrounds/descent.webp",
       "objects": [
-        "descent_jelly_3",
-        "descent_barracuda_2",
-        "descent_jacks_1",
-        "descent_turtle_0",
         "shot_line",
         "launch_hull",
         "old_wreck",
+        "far_liner",
         "descent_to_bow",
-        "ida"
+        "ida",
+        "descent_turtle_0",
+        "descent_jacks_1",
+        "descent_barracuda_2",
+        "descent_jelly_3"
       ],
       "character": {
         "x": 548,
@@ -1716,17 +1720,15 @@
       },
       "walk_area": {
         "floor": [
-          [838, 634],
           [827, 564],
           [823, 562],
           [740, 567],
           [725, 596],
           [707, 607],
-          [422, 608],
-          [316, 615],
-          [292, 641],
-          [317, 674],
-          [770, 674]
+          [502, 615],
+          [502, 674],
+          [770, 674],
+          [838, 634]
         ]
       },
       "particles": [
@@ -2296,7 +2298,7 @@
       ],
       "character": {
         "x": 230,
-        "y": 624,
+        "y": 628,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "ida",
@@ -2315,15 +2317,18 @@
       },
       "walk_area": {
         "floor": [
-          [196, 266],
-          [192, 619],
+          [276, 266],
+          [276, 602],
+          [270, 610],
+          [256, 617],
+          [192, 618],
           [224, 674],
-          [767, 673],
-          [796, 622],
-          [786, 609],
-          [786, 598],
-          [799, 558],
-          [775, 266]
+          [768, 672],
+          [795, 624],
+          [777, 611],
+          [770, 602],
+          [774, 548],
+          [764, 266]
         ],
         "motion": "smooth",
         "footsteps": false,
@@ -2340,12 +2345,11 @@
           ],
           "walk_area": {
             "floor": [
-              [192, 616],
+              [192, 618],
               [224, 674],
               [766, 674],
-              [796, 622],
-              [785, 611],
-              [193, 611]
+              [795, 626],
+              [787, 618]
             ]
           }
         }
@@ -10773,7 +10777,7 @@
                   "type": "set_view",
                   "view": "descent",
                   "at": {
-                    "x": 486,
+                    "x": 514,
                     "y": 660
                   },
                   "walk_in": false
@@ -10793,7 +10797,54 @@
                         [486, 664],
                         [548, 664]
                       ],
-                      "facing": "right"
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "tips_said",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "tips_said",
+                              "value": "true"
+                            },
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to me to talk to Teo on the line.",
+                                      "lock_input": true,
+                                      "voice": "audio/voice/ida_5a0b5354.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, inside her, do I float.",
+                                      "lock_input": true,
+                                      "voice": "audio/voice/ida_cb736b7f.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -10824,7 +10875,7 @@
                   "type": "set_view",
                   "view": "descent",
                   "at": {
-                    "x": 486,
+                    "x": 514,
                     "y": 660
                   },
                   "walk_in": false
@@ -10844,7 +10895,54 @@
                         [486, 664],
                         [548, 664]
                       ],
-                      "facing": "right"
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "tips_said",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "tips_said",
+                              "value": "true"
+                            },
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to me to talk to Teo on the line.",
+                                      "lock_input": true,
+                                      "voice": "audio/voice/ida_5a0b5354.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, inside her, do I float.",
+                                      "lock_input": true,
+                                      "voice": "audio/voice/ida_cb736b7f.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -11744,7 +11842,7 @@
         }
       ],
       "walk_to": {
-        "x": 486,
+        "x": 514,
         "y": 660,
         "facing": "up"
       },
@@ -11788,12 +11886,12 @@
       "name": "Wreckage",
       "description": "Plates torn off the hull when she struck.",
       "position": {
-        "x": 60,
-        "y": 230
+        "x": 104,
+        "y": 500
       },
       "size": {
-        "width": 380,
-        "height": 330
+        "width": 356,
+        "height": 160
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -11808,8 +11906,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Hull plates the reef peeled off her when she struck, lying where they fell. Thirty feet of iron, folded like paper.",
-              "voice": "audio/voice/ida_1c4f1f53.mp3"
+              "text": "Hull plates the reef peeled off her when she struck, lying where they fell.",
+              "voice": "audio/voice/ida_1c4f1f53_fell.mp3"
             }
           ]
         },
@@ -11939,6 +12037,68 @@
                   ]
                 }
               ]
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "far_liner",
+      "name": "The Marguerite",
+      "description": "The liner, far along the reef.",
+      "position": {
+        "x": 560,
+        "y": 245
+      },
+      "size": {
+        "width": 330,
+        "height": 115
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "The Marguerite"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "There she is, the whole length of her along the reef, bow toward me. Twenty-one years down, and she still looks as if she means to arrive."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Too far to touch from here. Along the reef to the right, and I'll have my glove on her bow."
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Too far to touch from here. Along the reef to the right, and I'll have my glove on her bow."
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Marguerite. I've come about Anton Marchand.\" She keeps her own counsel."
             }
           ]
         }
@@ -13118,7 +13278,7 @@
               "view": "promenade",
               "at": {
                 "x": 230,
-                "y": 624
+                "y": 628
               }
             }
           ]
@@ -13132,7 +13292,7 @@
               "view": "promenade",
               "at": {
                 "x": 230,
-                "y": 624
+                "y": 628
               }
             }
           ]
@@ -13987,7 +14147,7 @@
       ],
       "walk_to": {
         "x": 640,
-        "y": 624,
+        "y": 628,
         "facing": "up"
       },
       "hiding_spot": true,
@@ -14089,7 +14249,7 @@
       ],
       "walk_to": {
         "x": 740,
-        "y": 624,
+        "y": 628,
         "facing": "up"
       },
       "hiding_spot": true,
@@ -14189,8 +14349,8 @@
         }
       ],
       "walk_to": {
-        "x": 212,
-        "y": 632,
+        "x": 208,
+        "y": 628,
         "facing": "left"
       },
       "look_range": false
@@ -14290,7 +14450,7 @@
       ],
       "walk_to": {
         "x": 778,
-        "y": 632,
+        "y": 636,
         "facing": "right"
       },
       "look_range": false
@@ -14680,7 +14840,7 @@
               "view": "promenade",
               "at": {
                 "x": 776,
-                "y": 636
+                "y": 640
               }
             }
           ]
@@ -14694,7 +14854,7 @@
               "view": "promenade",
               "at": {
                 "x": 776,
-                "y": 636
+                "y": 640
               }
             }
           ]
@@ -16655,7 +16815,7 @@
                       "view": "promenade",
                       "at": {
                         "x": 470,
-                        "y": 624
+                        "y": 628
                       },
                       "walk_in": false
                     },
@@ -16779,7 +16939,7 @@
                       "view": "promenade",
                       "at": {
                         "x": 470,
-                        "y": 624
+                        "y": 628
                       },
                       "walk_in": false
                     },
@@ -16848,7 +17008,7 @@
                   "view": "promenade",
                   "at": {
                     "x": 470,
-                    "y": 624
+                    "y": 628
                   },
                   "walk_in": false
                 },
@@ -16915,7 +17075,7 @@
                   "view": "promenade",
                   "at": {
                     "x": 470,
-                    "y": 624
+                    "y": 628
                   },
                   "walk_in": false
                 },
@@ -19622,15 +19782,39 @@
               "walk_in": false
             },
             {
-              "type": "traverse",
-              "path": [
-                [70, 700],
-                [330, 700],
-                [476, 640]
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
               ],
-              "seconds": 2.4,
-              "sprite_set": "walk",
-              "facing": "right"
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [70, 700],
+                    [330, 700],
+                    [476, 640]
+                  ],
+                  "seconds": 2.4,
+                  "sprite_set": "walk",
+                  "facing": "right"
+                }
+              ],
+              "else": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [60, 560],
+                    [300, 540],
+                    [476, 520]
+                  ],
+                  "seconds": 2.6,
+                  "facing": "right"
+                }
+              ]
             }
           ]
         },
@@ -19648,15 +19832,39 @@
               "walk_in": false
             },
             {
-              "type": "traverse",
-              "path": [
-                [70, 700],
-                [330, 700],
-                [476, 640]
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
               ],
-              "seconds": 2.4,
-              "sprite_set": "walk",
-              "facing": "right"
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [70, 700],
+                    [330, 700],
+                    [476, 640]
+                  ],
+                  "seconds": 2.4,
+                  "sprite_set": "walk",
+                  "facing": "right"
+                }
+              ],
+              "else": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [60, 560],
+                    [300, 540],
+                    [476, 520]
+                  ],
+                  "seconds": 2.6,
+                  "facing": "right"
+                }
+              ]
             }
           ]
         }
@@ -21413,7 +21621,6 @@
                         [572, 628]
                       ],
                       "seconds": 0.9,
-                      "sprite_set": "walk",
                       "facing": "left"
                     }
                   ]
@@ -21464,7 +21671,6 @@
                         [572, 628]
                       ],
                       "seconds": 0.9,
-                      "sprite_set": "walk",
                       "facing": "left"
                     }
                   ]
@@ -23766,20 +23972,58 @@
     },
     {
       "id": "descent_turtle_0",
-      "name": "Turtle",
-      "description": "Turtle.",
+      "name": "Sea turtle",
+      "description": "A sea turtle, rowing through the light.",
       "position": {
         "x": 770,
         "y": 250
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 30,
+        "height": 30
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Sea turtle"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A sea turtle, rowing through the light shafts with all the time in the world. Hers is the only unhurried job on this reef."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I put a glove out. She tips one flipper, banks round me like a tram on a corner, and rows off over the plates. No offence taken, I think."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Good morning. Have you seen a ship?\" One old eye, and no answer. She has seen every ship."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/turtle.png",
         "frame_width": 32,
@@ -23788,28 +24032,78 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
-        "pass_through": true,
+        "pass_through": false,
+        "hit_min": 40,
         "flip": true
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false,
+      "leave": {
+        "path": [
+          [520, 150],
+          [-90, 70]
+        ],
+        "seconds": 5.5,
+        "facing": "left"
+      }
     },
     {
       "id": "descent_jacks_1",
       "name": "Jacks",
-      "description": "Jacks.",
+      "description": "A school of jacks.",
       "position": {
         "x": 300,
         "y": 250
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 30,
+        "height": 30
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Jacks"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A school of jacks, turning all at once like a flag in the wind. Silver, then gone, then silver."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I reach out, and the whole school is somewhere my glove isn't. Good drill. Better than the Corbetts'."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"Carry on.\" They do. Nobody down here needs my leave."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/jacks.png",
         "frame_width": 145,
@@ -23818,27 +24112,69 @@
         "rows": 1,
         "frame_rate": 6,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 30
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "descent_barracuda_2",
       "name": "Barracuda",
-      "description": "Barracuda.",
+      "description": "A barracuda, hanging still.",
       "position": {
         "x": 700,
         "y": 360
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 30,
+        "height": 30
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Barracuda"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A barracuda, hanging still over the plates with his jaw stuck out like a magistrate's. He's watching my brass."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "No. He likes bright things, and my helmet is the brightest thing on this reef. I keep my hands to myself."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"I'm only passing through.\" He doesn't blink. They can't, Teo says, which doesn't help."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/barracuda.png",
         "frame_width": 72,
@@ -23847,27 +24183,69 @@
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 30
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "descent_jelly_3",
       "name": "Jellyfish",
-      "description": "Jellyfish.",
+      "description": "A jellyfish, pulsing past.",
       "position": {
         "x": 610,
         "y": 200
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 30,
+        "height": 30
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Jellyfish"
       },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A jellyfish, opening and closing like a lady's parasol on its way down."
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Teo's rule: nothing down here that looks like lace gets touched. I let it pulse past."
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/blub.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "\"After you.\" It has no ears and no hurry."
+            }
+          ],
+          "in_place": true
+        }
+      ],
+      "walk_to": false,
       "sprite": {
         "file": "sprites/jelly.png",
         "frame_width": 9,
@@ -23876,10 +24254,10 @@
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false,
+        "hit_min": 34
       },
-      "initial_state": "default",
-      "initially_visible": true
+      "look_range": false
     },
     {
       "id": "bow_ray_0",
@@ -29547,28 +29925,6 @@
                   "speaker": "teo",
                   "style": "radio",
                   "voice": "audio/voice/teo_2992de8d.mp3"
-                }
-              ]
-            },
-            {
-              "wait": 0.6,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to me to talk to Teo on the line.",
-                  "voice": "audio/voice/ida_5a0b5354.mp3"
-                }
-              ]
-            },
-            {
-              "wait": 0.4,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, inside her, do I float.",
-                  "voice": "audio/voice/ida_cb736b7f.mp3"
                 }
               ]
             }

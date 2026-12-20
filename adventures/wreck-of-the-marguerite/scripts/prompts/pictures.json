@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 3.193,
- "count": 51,
+ "total_usd_est": 3.528,
+ "count": 56,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -645,6 +645,76 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "round 9: Ida side-on with the hammer (raised behind her helmet, half-way, the blow straight out), laid out by layout_guide.py strike and read by build_sprites.py into her strike_up/mid/hit sets: the climax's answer struck in Morse on the stern's plating"
+  },
+  {
+   "at": "2026-12-20T20:35:13Z",
+   "out": "backgrounds/edit_raw/descent_one_ship.png",
+   "prompt": "scripts/prompts/edit_descent_one_ship.txt",
+   "refs": [
+    "backgrounds/raw/descent.png",
+    "backgrounds/edit_masks/descent_one_ship.png",
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "descent_one_ship"
+  },
+  {
+   "at": "2026-12-20T20:35:21Z",
+   "out": "backgrounds/edit_raw/promenade_one_ship.png",
+   "prompt": "scripts/prompts/edit_promenade_one_ship.txt",
+   "refs": [
+    "backgrounds/raw/promenade.png",
+    "backgrounds/edit_masks/promenade_one_ship.png",
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "promenade_one_ship"
+  },
+  {
+   "at": "2026-12-20T20:35:30Z",
+   "out": "backgrounds/edit_raw/funnel_one_ship.png",
+   "prompt": "scripts/prompts/edit_funnel_one_ship.txt",
+   "refs": [
+    "backgrounds/raw/funnel.png",
+    "backgrounds/edit_masks/funnel_one_ship.png",
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "funnel_one_ship"
+  },
+  {
+   "at": "2026-12-20T21:04:39Z",
+   "out": "backgrounds/edit_raw/descent_debris.png",
+   "prompt": "scripts/prompts/edit_descent_debris.txt",
+   "refs": [
+    "backgrounds/raw/descent.png",
+    "backgrounds/edit_masks/descent_debris.png",
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "descent_debris"
+  },
+  {
+   "at": "2026-12-20T21:04:48Z",
+   "out": "backgrounds/edit_raw/promenade_hull.png",
+   "prompt": "scripts/prompts/edit_promenade_hull.txt",
+   "refs": [
+    "backgrounds/raw/promenade.png",
+    "backgrounds/edit_masks/promenade_hull.png",
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "promenade_hull"
   }
  ]
 }

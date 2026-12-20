@@ -56,14 +56,33 @@ EDITS = {'staircase': ('backgrounds/edit_raw/staircase_porthole.png', 'backgroun
          # and the grating a coal chute down from the deck above to the bunkers. The open door and the chute's top
          # run past the mask, so every cell the edit changed inside those two boxes is taken too
          'stokehold': ('backgrounds/edit_raw/stokehold_own.png', 'backgrounds/edit_masks/stokehold_own.png',
-                       [], [(10, 60, 116, 230), (215, 8, 300, 130)])}
+                       [], [(10, 60, 116, 230), (215, 8, 300, 130)]),
+         # the outside is ONE ship (owner, Dec 20 2026: "what ship is being shown behind there?"). The reef under the
+         # launch, two edits: from the first only the whole liner lying small and hazy in the far water at the right,
+         # bow toward us, where the way "along the reef" leads (its last field: take nothing outside that box); from
+         # the second the wreckage, which read as a second, smaller boat and in the first edit as plates too big for
+         # the frame: a few small scraps of her plating scattered on the sand (what its Look and its death always said)
+         'descent': [('backgrounds/edit_raw/descent_debris.png', 'backgrounds/edit_masks/descent_debris.png',
+                      [], (24, 82, 362, 244)),      # and the old wreck's ends that stuck out past the mask
+                     ('backgrounds/edit_raw/descent_one_ship.png', 'backgrounds/edit_masks/descent_one_ship.png',
+                      [], [(272, 84, 452, 134), (336, 134, 452, 160)], [(232, 80, 452, 134), (336, 134, 452, 160)])],
+         # the promenade: the teak deck stopped at both sides with open water past it, like a shed on the sand. It
+         # sits in her iron now: black riveted plating with a brass port either side, a white frame edge where iron
+         # meets teak, and the deck's white girder along the foot of the planks (the second edit; the first only ran
+         # the planks off both edges, and the hull's framing was too quiet)
+         'promenade': ('backgrounds/edit_raw/promenade_hull.png', 'backgrounds/edit_masks/promenade_hull.png',
+                       [], [(0, 0, 76, 212), (392, 0, 480, 206), (60, 190, 392, 212)]),
+         # the funnel: the hull behind it was blue-grey, another ship's; it is the bow's black riveted plating with
+         # rust streaks, a white rail band and brass ports
+         'funnel': ('backgrounds/edit_raw/funnel_one_ship.png', 'backgrounds/edit_masks/funnel_one_ship.png',
+                    [], None)}
 # the stair hall (owner, Dec 19 2026: two portholes where neither made sense): one open porthole set in the back wall, the
 # dome gone. Its light falls across the panelling and the carpet outside the mask, so inside the last box (game pixels)
 # every cell the edit changed by more than CHANGED is taken too; cells it only re-rendered stay the room's.
 CHANGED = 60
 
 
-def merge_edit(low, grid, edit, mask, ellipses, changed_in=None):
+def merge_edit(low, grid, edit, mask, ellipses, changed_in=None, within=None):
     import numpy as np
     from PIL import Image
     b = P.fit(P.sample(P.load(os.path.join(SCN, edit)), *grid), GAME)
@@ -78,8 +97,42 @@ def merge_edit(low, grid, edit, mask, ellipses, changed_in=None):
         diff = np.abs(b[..., :3].astype(int) - low[..., :3].astype(int)).sum(2) > CHANGED
         for x0, y0, x1, y1 in [changed_in] if isinstance(changed_in[0], (int, float)) else changed_in:   # a box, or several
             take |= diff & (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
+    if within:                                   # an edit used for one part only: nothing outside these boxes
+        keep = np.zeros_like(take)
+        for x0, y0, x1, y1 in [within] if isinstance(within[0], (int, float)) else within:
+            keep |= (xx >= x0) & (xx < x1) & (yy >= y0) & (yy < y1)
+        take &= keep
     out = low.copy()
     out[take] = b[take][..., :low.shape[2]] if b.shape[2] >= low.shape[2] else b[take]
+    return out
+
+
+def reef_sand(before, low, top=197, rows=(226, 240)):
+    """The descent's edits drew their sand a shade off the room's rippled blue-white, so a merged area ended in a pale
+    box. Every sand cell an edit brought in below `top` is the room's own sand again, a whole game pixel, never a
+    blend: the cell that was there if it was sand already, else (under the old wreck) the cell in the same column of
+    the clear sand in rows `rows`, tiled down, stepping sideways past a pebble or a weed."""
+    import numpy as np
+    from scipy import ndimage
+    is_sand = lambda a: (a.min(2) > 150) & (a.max(2) - a.min(2) < 80)
+    out = low.copy()
+    rgb, old = low[..., :3].astype(int), before[..., :3].astype(int)
+    new = (rgb != old).any(2)
+    sand, was = is_sand(rgb), is_sand(old)
+    lab, n = ndimage.label(new & ~sand & (np.arange(low.shape[0])[:, None] >= top))
+    if n:                                        # and the specks of its shading left alone in that sand
+        size = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        sand = sand | np.isin(lab, [i + 1 for i, k in enumerate(size) if k <= 8])
+    h = rows[1] - rows[0]
+    for y, x in zip(*np.nonzero(new & sand)):
+        if y < top:
+            continue
+        if was[y, x]:
+            out[y, x] = before[y, x]
+            continue
+        sy = rows[0] + (y - top) % h
+        sx = next((c for c in (x, x + 40, x - 40, x + 80, x - 80) if 0 <= c < low.shape[1] and was[sy, c]), x)
+        out[y, x] = before[sy, sx]
     return out
 
 
@@ -141,8 +194,12 @@ for room in ROOMS:
         low[wl:wl + 8, x0:x1] = low[wl + SINK:wl + 8 + SINK, x0:x1]
     if room == 'descent':
         low = hull_to_ceiling(low)
-    if room in EDITS and os.path.exists(os.path.join(SCN, EDITS[room][0])):
-        low = merge_edit(low, grid, *EDITS[room])
+    if room in EDITS:
+        before = low
+        for e in EDITS[room] if isinstance(EDITS[room], list) else [EDITS[room]]:
+            low = merge_edit(low, grid, *e)
+        if room == 'descent':
+            low = reef_sand(before, low)
     P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
     if room != 'win':       # the win picture itself is only a source now: the game shows sunset.webp and win_card.webp
         P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))

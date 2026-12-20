@@ -83,13 +83,33 @@ breastplate, lit (a glow light in the dark rooms' `lighting_variants`).
                        [purser] [wireless] ── [bridge]
 ```
 
+**One ship, read left to right (owner, Dec 20 2026: "what ship is being shown behind there?").** The outside is the
+liner's side seen from the sand, bow at the left and stern at the right, and every screen says so: from the reef
+under the launch she is seen whole, far off to the right with her bow toward us; walking right arrives at the left edge
+of the next screen (`bow` → `promenade` → `funnel` → `stern`) and left at the right edge; her hull is always behind the
+sand, never in front of it, in one palette (black riveted plating, rust-orange patches, a white rail, brass ports).
+The reef's wreckage is a few small scraps of her own plating on the sand left of the line (its Look and its death
+always said plates; the picture used to show a small second boat). The promenade's teak deck sits in her iron: plating
+with a brass port either side, a white frame edge where iron meets teak, the deck's white girder along the planks'
+foot. Five masked Gemini edits in two passes (`scripts/prompts/edit_*_one_ship.txt`, then `edit_descent_debris.txt`
+and `edit_promenade_hull.txt` on the owner's second look), each with the bow attached as her look, merged by
+`build_rooms.py` `EDITS`.
+
+**The reef's life answers (owner, Dec 20 2026).** The first water a player stands in: the sea turtle, the jacks, the
+barracuda and the jellyfish each show a name under the cursor and answer Look, Hand and Talk where she stands
+(`REEF_LIFE`, advkit `creature`, stateless); a Hand sends the turtle gliding off over the scraps, back on her next
+visit. The far liner answers too (`far_liner`). Captions until a voice batch (15 lines).
+
+**The bag and boots tip is said as she lands** (`LANDING_TIP`): the end of the walk off the shot line's foot, the
+first time down, input held; it used to trail the leak's lines at the bow, a room later.
+
 | View | What it is | Why it's there |
 | --- | --- | --- |
 | `launch` | Teo's launch at anchor over the wreck: the brass air pump, Teo, Odile, Teo's Edison phonograph on a crate, the diving ladder; the Corbetts' black launch across the water | The goal, the people; the ending plays here at sunset |
-| `descent` | Blue water and the shot line; turtles and a ray pass; the hull below | The going down (and up) |
+| `descent` | The reef under the launch: the shot line down to the sand, a few scraps of plating the reef tore off her hull, and the whole liner small and hazy far along the reef to the right, bow toward us; a sea turtle, jacks, a barracuda and a jellyfish that answer | The going down (and up); the first sight of her, and which way she lies |
 | `bow` | The bow lying on its side in white sand, coral-grown; the brass builder's plate; the anchor; the shot line's weight and Teo's basket | The leak and the basket; the year of the Line |
-| `promenade` | The promenade deck standing up like a wall of teak; deck chairs hanging; a lifeboat davit; the open porthole high up, fouled with a ghost net | Boots off for the first time; the way in |
-| `funnel` | The fallen funnel on the sand, a coral tunnel; fish | The noise that draws the grouper out; a hiding place |
+| `promenade` | The promenade deck standing up like a wall of teak, set in her iron hull (plating and a brass port either side, the deck's white girder at its foot); deck chairs hanging; a lifeboat davit; the open porthole high up, fouled with a ghost net | Boots off for the first time; the way in |
+| `funnel` | The fallen funnel on the sand, a coral tunnel, in front of her hull (the bow's black riveted plating, rust streaks, a white rail band, brass ports); fish | The noise that draws the grouper out; a hiding place |
 | `stern` | The rudder and the two bronze screws; the Corbetts' line; their charge at dusk | Sully's work; the climax |
 | `staircase` | The grand stair hall on its side, the hub: the deck plan, the shaft up, the hatch down is in the galley | Where everything inside starts |
 | `ballroom` | Chandeliers standing out like coral trees; Bartholomew the grouper in the forward doorway, later on his roost with a glittering hoard | The grouper; the spoon and the watch |

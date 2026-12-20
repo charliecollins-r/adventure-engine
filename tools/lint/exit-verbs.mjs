@@ -14,10 +14,16 @@ const SAYS = new Set(['message', 'random_message', 'play_sound']);
 /** The effects without first lines said on the way: a conditional_effect whose one condition is flag_not x and whose
  *  then only sets x and says things (Follow the Water's door into the reservoir: "That pond's too still, …"). */
 const arr = (x) => (Array.isArray(x) ? x : []);
-function stripFirstLines(effects) {
-  return arr(effects).filter((e) => !(e && e.type === 'conditional_effect' && !arr(e.else).length
-    && arr(e.when).length === 1 && e.when[0]?.type === 'flag_not'
-    && arr(e.then).every((x) => SAYS.has(x?.type) || (x?.type === 'set_flag' && x.flag === e.when[0].flag))));
+const saysOnly = (x) => SAYS.has(x?.type) || (x?.type === 'sequence' && arr(x.beats).every((b) => arr(b.effects).every(saysOnly)));
+const firstLine = (e) => e && e.type === 'conditional_effect' && !arr(e.else).length
+  && arr(e.when).length === 1 && e.when[0]?.type === 'flag_not'
+  && arr(e.then).every((x) => saysOnly(x) || (x?.type === 'set_flag' && x.flag === e.when[0].flag));
+/** At any depth: a first line said as a played walk ends (a traverse's `then`, the Marguerite's tip as Ida lands at the
+ *  foot of the shot line) is still a first line, and it may be a `sequence` of lines. */
+function stripFirstLines(x) {
+  if (Array.isArray(x)) return x.filter((e) => !firstLine(e)).map(stripFirstLines);
+  if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, stripFirstLines(v)]));
+  return x;
 }
 const sig = (c) => `${c.flag || c.item || c.object || ''}=${c.value ?? 'true'}`;
 

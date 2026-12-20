@@ -8,16 +8,6 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
-## Dec 20 2026: Follow the Water's cave scored
-
-The cave was one of the last two chiptune cues. One ElevenLabs Music take through the API (`audio/music/source/cave_v1.mp3`, 32 s, asked at 72 BPM in D minor in the area themes' palette: low gourd marimba, a far clay ocarina, a muffled log-drum heartbeat, echoing drips over a drone) is cut on its phrase line into a 30 s seamless loop by the new `scripts/make_music.py` (`advkit.audio` `loop_point`/`make_loop`, mastered to the themes' -20.4 LUFS at 96 kbps; -23.4 through a small speaker, 3 dB under, so no lift; the wrap 100 ms -24.3 dB against -16.6 over 4 s, no click). `CAVE_MUSIC` in the generator plays it while she is in the cave, the chiptune `music_cave.mp3` only without it (`make_audio.py` writes it only then; the old file removed). The card's credits and `audio/CREDITS.md` name it. The package is 28.8 MB; its budget is 29.3 (`pack.json`, measured + 0.5).
-
-Not done: the finale's cue. The ElevenLabs account read 130,925 of 131,000 credits used after the cave take (the API returns no per-call cost to this key, so the cave's own cost is unknown), so a second take was not recorded; the finale stays chiptune until the credits reset.
-
-## Dec 20 2026: Follow the Water's opening without "The rest is up to you."
-
-The owner: remove the line. The narrator's last line (`intro_narr_05b`) is cut from `INTRO_LINES` in `scripts/build_adventure.py`; the crash room's shot is now the ticking engine and the smoke alone, its hold shortened from 2.6 s to 2.2 s so no silent gap opens before the cut into play and her first line. The opening is six lines (`metadata.lint.opening.max_lines` 7 → 6) and about 39 s by `scripts/playthrough/intro.cjs`; design.md's opening says so. The clip stays on disk and in `voices.json`. `make.py check --strict` passes (the tour 63 stops, no errors), route-check wins. `scripts/README.md` gains the row for `croc-exits.cjs` that `make.py check` asks for.
-
 ## Dec 20 2026: Play together from a game begun alone
 
 The owner: "It'd be cool if you could just pull someone in the middle of your game", then "Wire it up". A late friend could already join a lobby game, but a game started alone with a card's Play was plain single player, and the ☰ Play together button behind `startCoop` was never passed.
@@ -53,6 +43,25 @@ The owner, on Tilly: "for the creaking of the stairs going downstairs, replace t
 - **Blackmarsh's cough and fence**: two ElevenLabs takes (`scripts/recorded_sources.json`, `audio/source/sfx/`, 55 credits) replace OwlStorm's "Cough (3)" and FartMuffin's chain-link fence (freesound, CC0) in `ambient_cell_night`, `cough_pipe`, `ambient_yard`, `fence_rattle` and `intro_gate` (`make_audio.py`); the originals are deleted. Blackmarsh's win had no applause any more (its win jingle is the fanfare alone), so the README's applause line was stale too.
 - **`tools/advkit/soundgen.py`** (tested): the fetcher both games use, one take per declared sound, never fetched twice, each call's `character-cost` logged.
 - **Checks**: `advkit/audio.py --check` 0 off the table in both games; `make.py check --strict` passes for both (Blackmarsh's proof is stale from earlier work, not this); Tilly's route wins (66 steps), `intro.cjs` passes (one run measured the opening at 32.4 s against the 30 s bar plus overhead, the next at 31.5: page timing), the package is 11.1 MB of 12. Before and after files: `playthrough-out/tilly-sfx/`, `playthrough-out/blackmarsh-sfx/`.
+
+## Dec 20 2026: the Marguerite's outside reads as one ship; the reef's life answers; the tip on landing; swimming in
+
+Four owner asks on the Marguerite, one commit.
+
+**One ship.** "When we drop down from the first scene into the water, what ship is being shown behind there? … I see the bow, and then the promenade deck is to the right. But is that the same ship?" It wasn't drawn as one. The reef under the launch showed a small wooden wreck with a pipe (the words called it hull plates), the promenade's teak wall ended at both sides with open water past it like a shed, and the funnel's hull was blue-grey where the bow's is black and rust. The exits were already right (bow left, stern right, leave right and arrive left), so only pictures changed.
+
+- Five masked Gemini edits in two passes, each with the bow attached as the ship's look, $0.335 of a $0.40 allowance; 56 pictures, $3.53 of the $5 cap. Pass one (`edit_descent_one_ship.txt`, `edit_promenade_one_ship.txt`, `edit_funnel_one_ship.txt`): the funnel's hull was right first try. The owner's second look: the reef's plates were big and blocky and crowded the left, and the promenade's hull was too quiet. Pass two, re-prompted, not repaired (`edit_descent_debris.txt`, `edit_promenade_hull.txt`): a few small scraps of plating on the sand, and the teak deck set in her iron (plating and a brass port either side, a white frame edge, the deck's girder along the planks' foot). The first promenade edit is not used and its picture is deleted; from the first reef edit only the far liner is kept (`EDITS` takes a list of edits per room, and a `within` box list).
+- Merged in game pixels by `build_rooms.py` (masked cells and the changed cells in boxes round them). The edits' sand came back a shade off the room's, so `reef_sand()` returns each sand cell they brought in to the room's own (the cell that was there, or under the old wreck a cell from the clear rows below): a merge seam, not a repair of the drawing.
+- The wreckage's Look was "… lying where they fell. Thirty feet of iron, folded like paper."; the second sentence described the old picture, so the line is its first sentence, cut from the same recorded take at the pause (`voice_takes.json` `end`; no credits). Its box is the scraps'; the reef's floor starts right of them, at the line's foot; the promenade's floors sit between her iron walls and below the girder.
+- Left as it came: the promenade's iron curves away at both top corners with a sliver of water past it. A third try would have gone over the allowance.
+
+**The reef's life answers.** "I want to be able to eye and hand or whatever the sea turtle in the first water scene." The four creatures there were pass-through scenery. They are things now (`REEF_LIFE`, advkit `creature`, stateless: nothing in the saves or the proof): a name under the cursor, Look, Hand and Talk in Ida's words, a click pad for the small ones, listed over the scraps' and the far liner's boxes. A Hand sends the turtle gliding off (object `leave`), back on her next visit. The far liner answers too. Fifteen new lines, captions until a take.
+
+**The tip on landing.** The voiced bag-and-boots tip was two beats at the end of the bow's leak event, a room after the landing and behind two other lines; the owner never heard it where it was wanted. It is the landing walk's own `then` (`LANDING_TIP`): as she steps off the line's foot the first time, input held, once a game. Checked in the browser through the opening and with Skip intro; not said on a second trip down. `tools/lint/exit-verbs.mjs` now sees a first line at any depth (a traverse's `then`) and as a `sequence`, with a test.
+
+**Swimming in.** "In the purser's office … even if we swam into the room, like walks into the room and then starts swimming." The office's played way in (along the front of the desk) named the `walk` set. Afloat she swims in over the desk now; the same slip on the last step off the hold's ladder into the galley. Every door audited afloat and on foot in the browser (36 doors, 72 entrances, the sheet she is drawn with from the first frame): no other switch; the hall porthole's swim, settle and boots on outside is the design.
+
+Checks: `make.py check --strict`, the three floors with `preview-hotspots.mjs --check --mask --ghosts --walks`, route-check (103 steps, wins, 37), the 21 outside and purser tour stops with 0 errors, the proof re-run.
 
 ## Dec 20 2026: the narrator closes Wren's and Tilly's win cards
 

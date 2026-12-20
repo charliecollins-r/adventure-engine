@@ -208,7 +208,7 @@ The owner's ask (Dec 16 2026): a short animated opening that shows what happened
 Dec 19 2026 (the owner: "a kind of back story/lead in with a few lines so that it's not going in cold … a couple scenes
 in the intro that blend together like a movie", a homage to Sierra) it is the platform's model opening, and since round
 11 (Dec 20 2026) it runs longer than the 20-30 s bar on the owner's word, so Pruitt's rule is said in the narrator's
-voice (`metadata.lint.opening`: up to 42 s and 6 lines). Four scenes joined by dissolves and six lines read by the
+voice (`metadata.lint.opening`: up to 42 s and 7 lines). Four scenes joined by dissolves and seven lines read by the
 platform narrator, David (`audio/voice/intro_narr_*.mp3`, every one recorded):
 
 1. **Flores at dawn** (`backgrounds/strip.webp`, one Gemini call, $0.067, drawn with the valley attached): the island
@@ -225,8 +225,8 @@ platform narrator, David (`audio/voice/intro_narr_*.mp3`, every one recorded):
    that grow as they rise, born one by one after the crash. *"Two hundred miles of trees. One engine."* (the joke lands
    on the cough) *"It picked a poor place to quit."* The smoke dissolves (1.3 s) into the smoke off the cowling on the
    same spot of the frame: a match dissolve.
-4. **The crash room** itself, the engine ticking as it cools, Nell sitting under the wing, no words (the owner
-   cut "The rest is up to you.", Dec 20 2026). It cuts (`transition: "cut"`) onto the same room as play begins, and her first voiced line follows.
+4. **The crash room** itself, the engine ticking as it cools, Nell sitting under the wing. *"The rest is up to you."*
+   It cuts (`transition: "cut"`) onto the same room as play begins, and her first voiced line follows.
 
 Sounds by code (`scripts/make_intro_audio.py`); timed in the browser by `scripts/playthrough/intro.cjs` (it reads the
 scenes from the adventure). The same narrator reads the thirteen death cards and closes the win card after Nell's own

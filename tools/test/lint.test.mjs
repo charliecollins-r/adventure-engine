@@ -120,6 +120,12 @@ test('exit verbs: a first line said on the way through keeps a Hand door a door'
   // one that also changes something else is still an action
   s.objects[2].interactions[1].then = [...go('cellar'), { ...first, then: [...first.then, { type: 'add_item', item: 'x' }] }];
   assert.ok(has(exitVerbs.check(s), /take you through on move only/));
+  // a first line said as the played walk in ends, as a sequence of lines (the Marguerite's landing tip)
+  const landed = [{ type: 'traverse', path: [[0, 0], [10, 10]], then: [{ ...first, then: [first.then[0],
+    { type: 'sequence', beats: [{ effects: [{ type: 'message', text: 'My bag.' }] }, { after_voice: true, effects: [{ type: 'message', text: 'My boots.' }] }] }] }] }];
+  s.objects[2].interactions = [{ verb: 'move', when: [], then: [...go('cellar'), ...landed] },
+                               { verb: 'hand', when: [], then: [...go('cellar'), ...landed] }];
+  assert.deepEqual(exitVerbs.check(s), []);
 });
 
 const huntAdventure = () => {

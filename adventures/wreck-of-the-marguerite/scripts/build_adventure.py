@@ -464,9 +464,23 @@ ODILE_TALK = DLG("Odile looks up at me from under her hat brim.", [
 LINE_X = 494                                  # the painted shot line in descent.webp, 960 units
 LINE_FOOT = (LINE_X - 8, 664)                 # her boots at the line's foot, on the floor
 REEF_SPOT = (548, 664)                        # a pace off the line toward the reef, so she never stands on it
+TIP_BAG = ("My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to "
+           "me to talk to Teo on the line.")
+TIP_BOOTS = ("The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, "
+             "inside her, do I float.")
+# Her bag and her boots, in her own voice, the moment her boots are on the sand for the first time (the owner, Dec 20
+# 2026: "once you land on the ground, then she kind of introduces her inventory and her suit"). It was two beats at the
+# end of the bow's leak event, a room later and behind two other lines, so a player who looked round the reef first
+# never heard it there. It is the landing walk's own `then` now: after the pace off the line, with input held so no
+# other line starts over it (a click still skips a line), once a game (`tips_said`; a game started
+# past it from a code hears it on its first trip down the line, once). Nothing to do with the opening, so Skip intro
+# can't swallow it.
+LANDING_TIP = IF([NF('tips_said')],
+                 [SF('tips_said'), SEQ(BEAT(SAY(TIP_BAG, lock=True)),
+                                       BEAT(SAY(TIP_BOOTS, lock=True), after_voice=True, wait=0.4))])
 DOWN_THE_LINE = FADE([VIEW('descent', at=LINE_FOOT, walk_in=False),
                       TRAVERSE([(LINE_FOOT[0], -12), LINE_FOOT], 4.6, 'rope',
-                               then=[TRAVERSE([LINE_FOOT, REEF_SPOT], facing='right')])],
+                               then=[TRAVERSE([LINE_FOOT, REEF_SPOT], facing='right', then=[LANDING_TIP])])],
                      seconds=0.5, hold=0.5, back=1.0)
 DOWN_THE_LINE = [*SFX('intro_splash'), *DOWN_THE_LINE]
 UP_TO_LAUNCH = [TRAVERSE([LINE_FOOT, (LINE_FOOT[0], -12)], 4.0, 'rope',
@@ -565,9 +579,10 @@ descent_objs = [
     obj('launch_hull', "Teo's launch", 'The launch\'s keel, far above.', 355, 0, 275, 110, [
         I('look', SAY("The launch, from underneath: a dark leaf on a ceiling of light.")),
     ], look_range=False),
-    obj('old_wreck', 'Wreckage', 'Plates torn off the hull when she struck.', 60, 230, 380, 330, [
-        I('look', SAY("Hull plates the reef peeled off her when she struck, lying where they fell. Thirty feet "
-                      "of iron, folded like paper.")),
+    # scraps of her plating scattered on the sand left of the line (the box is the scraps'; the Look is the first
+    # sentence of its recorded take, cut at the pause: "Thirty feet of iron" was the old picture's big wreck)
+    obj('old_wreck', 'Wreckage', 'Plates torn off the hull when she struck.', 104, 500, 356, 160, [
+        I('look', SAY("Hull plates the reef peeled off her when she struck, lying where they fell.")),
         I('hand', HAZARD('plates_warned',
                          [SAY("I put a glove on the plates. The weed hides the edges, and one of them "
                               "opens the glove's leather to my palm. I take my hand back, slowly.")],
@@ -577,6 +592,15 @@ descent_objs = [
                          "under weed is sharper than it looks. Leave the wreckage to the fish.",
                          staging=lambda card: DIE_POSE('cut', card, lead=[SF('hose_cut'), *SFX('hiss'),
                                                                           CUE('shake', seconds=0.6)]))),
+    ], look_range=False),
+    # the liner herself, small and far along the reef (the outside is one ship: the plates here are hers, and the way
+    # right leads to her bow); listed after the plates, whose box she overlaps
+    obj('far_liner', 'The Marguerite', 'The liner, far along the reef.', 560, 245, 330, 115, [
+        I('look', SAY("There she is, the whole length of her along the reef, bow toward me. Twenty-one years down, "
+                      "and she still looks as if she means to arrive.")),
+        I('hand', SAY("Too far to touch from here. Along the reef to the right, and I'll have my glove on her bow.")),
+        I('move', SAY("Too far to touch from here. Along the reef to the right, and I'll have my glove on her bow.")),
+        I('talk', SAY("\"Marguerite. I've come about Anton Marchand.\" She keeps her own counsel.")),
     ], look_range=False),
     exit_obj('descent_to_bow', 'Along the reef', 'The reef, toward the bow.', (860, 420, 100, 280), (820, 640, 'right'),
              [VIEW('bow', at=(450, 660))], "Along the reef to the right, the Marguerite's bow."),
@@ -1197,8 +1221,12 @@ galley_objs = [
 
 # Into the purser's office from its left-hand arch: his desk fills the floor by the door, so she comes in through the
 # arch and along the front of the desk (a played walk, below its base) to the open floor, never popping up mid-room.
+# Afloat she swims in over the desk instead (the owner, Dec 20 2026: "even if we swam into the room, like walks into
+# the room and then starts swimming": the played walk named the `walk` set, so a floating Ida was drawn on foot until
+# it ended). A scripted way in names no set unless only one mode can use it: she comes in as she is.
 PURSER_IN = [VIEW('purser', at=(476, 620), walk_in=False),
-             TRAVERSE([(70, 700), (330, 700), (476, 640)], 2.4, 'walk', facing='right')]
+             IF([BOOTED], [TRAVERSE([(70, 700), (330, 700), (476, 640)], 2.4, 'walk', facing='right')],
+                [TRAVERSE([(60, 560), (300, 540), (476, 520)], 2.6, facing='right')])]
 # ── the music salon: the dictating machine ──────────────────────────────────────────────────────────────────────
 music_objs = [
     obj('dictating', 'Dictating machine', "The purser's dictating machine.", 520, 240, 100, 125, [
@@ -1355,7 +1383,7 @@ hold_objs = [
              [TRAVERSE([HOLD_FOOT, HOLD_TOP, (HOLD_TOP[0] - 20, -30)], 2.6, 'rope', facing='right', hide_at_end=True,
                        then=[VIEW('galley', at=GALLEY_STAND, walk_in=False),
                              TRAVERSE([(GALLEY_RAIL[0], 830), GALLEY_RAIL], 1.6, 'rope', facing='right',
-                                      then=[TRAVERSE([GALLEY_RAIL, GALLEY_STAND], 0.9, 'walk', facing='left')])])],
+                                      then=[TRAVERSE([GALLEY_RAIL, GALLEY_STAND], 0.9, facing='left')])])],   # as she is: afloat she swims off the rail
              "The ladder, up to the galley."),
     exit_obj('hold_to_engine', 'Engine room', 'A doorway aft.', (790, 150, 130, 290), (780, 560, 'right'),
              [VIEW('engine', at=(220, 600))], "Aft, the engine room."),
@@ -1996,10 +2024,47 @@ LIFE = {
 LIFE_NAMES = {'fish': 'Fish', 'turtle': 'Turtle', 'ray': 'Ray', 'gull': 'Gull', 'jacks': 'Jacks',
               'angelfish': 'Angelfish', 'parrotfish': 'Parrotfish', 'barracuda': 'Barracuda', 'jelly': 'Jellyfish',
               'lobster': 'Lobster', 'octopus': 'Octopus'}
+# The reef under the launch is the first water a player stands in (owner, Dec 20 2026: "I want to be able to eye and
+# hand or whatever the sea turtle in the first water scene"): its four creatures are things, not scenery. Each shows
+# its name under the cursor and answers Look, Hand and Talk where she stands (advkit `creature`, stateless: nothing
+# for the saves or the soft-lock search). A Hand sends the turtle gliding off over the plates (object `leave`); she
+# is back on Ida's next visit. Captions until a voice batch. Listed last in the view, over the plates' and the far
+# liner's boxes, with a click pad (`hit_min`) for the small ones.
+REEF_LIFE = {
+    'turtle': ('Sea turtle', 'A sea turtle, rowing through the light.', 40,
+               "A sea turtle, rowing through the light shafts with all the time in the world. Hers is the only "
+               "unhurried job on this reef.",
+               "I put a glove out. She tips one flipper, banks round me like a tram on a corner, and rows off over "
+               "the plates. No offence taken, I think.",
+               "\"Good morning. Have you seen a ship?\" One old eye, and no answer. She has seen every ship.",
+               ([(520, 150), (-90, 70)], 5.5, 'left')),
+    'jacks': ('Jacks', 'A school of jacks.', 30,
+              "A school of jacks, turning all at once like a flag in the wind. Silver, then gone, then silver.",
+              "I reach out, and the whole school is somewhere my glove isn't. Good drill. Better than the Corbetts'.",
+              "\"Carry on.\" They do. Nobody down here needs my leave.", None),
+    'barracuda': ('Barracuda', 'A barracuda, hanging still.', 30,
+                  "A barracuda, hanging still over the plates with his jaw stuck out like a magistrate's. He's "
+                  "watching my brass.",
+                  "No. He likes bright things, and my helmet is the brightest thing on this reef. I keep my hands "
+                  "to myself.",
+                  "\"I'm only passing through.\" He doesn't blink. They can't, Teo says, which doesn't help.", None),
+    'jelly': ('Jellyfish', 'A jellyfish, pulsing past.', 34,
+              "A jellyfish, opening and closing like a lady's parasol on its way down.",
+              "Teo's rule: nothing down here that looks like lace gets touched. I let it pulse past.",
+              "\"After you.\" It has no ears and no hurry.", None),
+}
 LIFE_OBJS = []
 for v in views:
     for n, (spr, x, y, flip) in enumerate(LIFE.get(v['id'], [])):
         if not have(f'sprites/{spr}.png'):
+            continue
+        if v['id'] == 'descent' and spr in REEF_LIFE:
+            name, desc, hit, look, hand, talk, flee = REEF_LIFE[spr]
+            o = creature(f'descent_{spr}_{n}', name, desc, (x, y), SAY(look), SAY(hand), SAY(talk),
+                         S(spr, pass_through=False, hit_min=hit, **({'flip': True} if flip else {})),
+                         room='descent', flee=flee, stateless=True, fx=() if flee else SFX('blub'))[0]
+            LIFE_OBJS.append(o)
+            v['objects'].append(o['id'])
             continue
         o = prop(f'{v["id"]}_{spr}_{n}', LIFE_NAMES[spr], x, y,
                  S(spr, pass_through=True, **({'flip': True} if flip else {})))
@@ -2546,10 +2611,6 @@ PHASES = [
 LEAK_EVERY = 20
 LEAK_CYCLE = {'id': 'leak_tick', 'when': [F('leak')],
               'phases': [{'id': 'hold', 'seconds': LEAK_EVERY - 1}, {'id': 'drip', 'seconds': 1}]}
-TIP_BAG = ("My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to "
-           "me to talk to Teo on the line.")
-TIP_BOOTS = ("The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, "
-             "inside her, do I float.")
 EVENTS = [
     {'id': 'leak_drain', 'one_shot': False,
      'trigger': ALL({'type': 'cycle_is', 'cycle': 'leak_tick', 'phase': 'drip'}, F('leak'),
@@ -2558,16 +2619,12 @@ EVENTS = [
     {'id': 'leak_breath', 'trigger': ALL(F('leak'), AIR_BELOW(8)), 'one_shot': True,
      'effects': [SAY("Every breath I take, half of it bubbles out of that coupling. Teo's basket line: one tug, "
                      "before the helmet's empty.")]},
-    # the first landing on the seabed: the leak, then (the owner's ask, round 6) the bag and boots tip in her own
-    # voice, here where it matters instead of popping with Teo's tools on the boat; a shortcut or a code that starts
-    # past it has leak_seen set, so it is never said twice
+    # her first arrival at the bow: the leak (the bag and boots tip is said on the reef, as she lands: LANDING_TIP)
     {'id': 'leak_starts', 'trigger': ALL(INV('bow'), NF('leak_seen')), 'one_shot': True,
      'effects': [SF('leak'), SF('leak_seen'), ADD('leak'), *SFX('hiss'), CUE('shake', seconds=0.5),
                  SEQ(BEAT(SAY("A hiss behind my head, thin and high. Bubbles stream past the faceplate.")),
                      BEAT(TEO("I hear it too. Your hose coupling's weeping. I'll send a clamp down the basket "
-                              "line: give it a tug."), after_voice=True, wait=0.4),
-                     BEAT(SAY(TIP_BAG), after_voice=True, wait=0.6),
-                     BEAT(SAY(TIP_BOOTS), after_voice=True, wait=0.4))]},
+                              "line: give it a tug."), after_voice=True, wait=0.4))]},
     {'id': 'inside_first', 'trigger': INV('staircase'), 'one_shot': True,
      'effects': [SCORE('inside', 2), SEQ(BEAT(SAY("Inside. The stair hall of the Marguerite, green and gold, and so quiet I can hear "
                               "Teo's pump in my helmet.")),
@@ -2638,6 +2695,9 @@ adventure = {
                  'pop_in': {'grouper_roost': "put on his roost as the funnel rings (phase noon), while she is out at "
                                              "the funnel; he swam out of it on screen there, and is already up in "
                                              "the chandelier when she next comes into the ballroom"},
+                 # the purser's way in starts in his arch, off the floor, on purpose: along the desk on foot, over it
+                 # afloat (PURSER_IN); the lint can't see a door walk inside a conditional
+                 'traverse_floor': ['music_to_purser'],
                  'accept': {
                      'sprite-not-lit-like-its-room': {'count': 3, 'why': "Ida's copper helmet and the grouper are warm "
                                                       "in cool water on purpose; a hue filter turns the copper teal"},
@@ -2711,7 +2771,7 @@ adventure = {
         'wake': {'hold_seconds': 0.4, 'fade_seconds': 1.6},
         'intro_title': False,
         'intro_scenes': INTRO,
-        'item_tip': False,   # said on the first landing instead (TIP_BAG, TIP_BOOTS in leak_starts)
+        'item_tip': False,   # said on the first landing instead (LANDING_TIP, on the reef)
         'actions': ACTIONS,
         'clock': {'show': False, 'hold_for_voice': True, 'hold_in_closeups': True},
         'dev_skip': DEV_SKIP,

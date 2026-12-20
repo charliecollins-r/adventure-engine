@@ -88,7 +88,7 @@
       "opening": {
         "reason": "the owner's ask: Pruitt's rule said in David's voice over the mountains (Dec 20 2026)",
         "max_seconds": 42,
-        "max_lines": 6
+        "max_lines": 7
       },
       "design_opening": true,
       "voice_pending": {
@@ -103,7 +103,7 @@
     "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it again and again and steered it: Nell waking under the wing of her plane, real danger for grown-up players, five more places to explore off the trail, and an opening told like a film. The agent built each change; the taste was the person's, the area themes' musical direction too (recorded with ElevenLabs Music).",
     "made_prompt": "You start in one area and can go left, right or up; open-world travel like the desert in a classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods.",
     "rooms": 15,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area themes, the opening's piece and the cave's cue made with ElevenLabs Music from a direction a person chose; the finale's music and every sound made by code (tools/chiptune.py, tools/sfx.py); full list in audio/CREDITS.md.",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area themes and the opening's piece made with ElevenLabs Music from a direction a person chose; the cave and finale music and every sound made by code (tools/chiptune.py, tools/sfx.py); full list in audio/CREDITS.md.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -767,7 +767,15 @@
             "at": [600, 720]
           }
         ],
-        "hold": 2.2,
+        "lines": [
+          {
+            "text": "The rest is up to you.",
+            "voice": "audio/voice/intro_narr_05b.mp3",
+            "volume": 0.75,
+            "pause": 0.5
+          }
+        ],
+        "hold": 2.6,
         "tail": 0.4,
         "transition": "cut"
       }
@@ -866,7 +874,7 @@
             "view": "cave"
           }
         ],
-        "music": "audio/music/cave.mp3"
+        "music": "audio/music_cave.mp3"
       },
       {
         "when": [
