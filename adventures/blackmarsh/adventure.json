@@ -22544,6 +22544,26 @@
         "frame_rate": 2,
         "scale": 2.0,
         "hit_min": 90,
+        "speaker": "Shoes",
+        "talk_overlay": {
+          "file": "sprites/face_shoes_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 10,
+          "anchor": [
+            [2, 30],
+            [2, 30],
+            [2, 30],
+            [2, 30],
+            [2, 30],
+            [2, 30],
+            [2, 30],
+            [2, 30],
+            [2, 30],
+            [2, 30]
+          ]
+        },
         "edge_ok": [
           "top",
           "left",
@@ -47895,7 +47915,30 @@
         "columns": 13,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.0
+        "scale": 2.0,
+        "speaker": "Preacher",
+        "talk_overlay": {
+          "file": "sprites/preacher_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 13,
+          "anchor": [
+            [19, 18],
+            [19, 18],
+            [19, 18],
+            [19, 18],
+            [19, 18],
+            [19, 18],
+            [19, 18],
+            [22, 19],
+            [22, 19],
+            [19, 18],
+            [19, 18],
+            [20, 18],
+            [20, 18]
+          ]
+        }
       },
       "shadow": {
         "width": 46,
@@ -54155,6 +54198,29 @@
         "rows": 1,
         "frame_rate": 1.5,
         "scale": 2.0,
+        "speaker": "Tank",
+        "talk_overlay": {
+          "file": "sprites/chow_tank_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 13,
+          "anchor": [
+            [29, 19],
+            [29, 19],
+            [29, 19],
+            [29, 19],
+            [29, 19],
+            [29, 19],
+            [29, 19],
+            [30, 19],
+            [30, 19],
+            [29, 19],
+            [29, 19],
+            [29, 19],
+            [29, 19]
+          ]
+        },
         "edge_ok": [
           "left",
           "right"
@@ -54477,6 +54543,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
+        "speaker": "Tank",
+        "talk_overlay": {
+          "file": "sprites/chow_tank_stand_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [32, 19]
+          ]
+        },
         "edge_ok": [
           "left",
           "right"
@@ -54997,6 +55074,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
+        "speaker": "Ruiz",
+        "talk_overlay": {
+          "file": "sprites/chow_ruiz_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [38, 27]
+          ]
+        },
         "edge_ok": [
           "left",
           "right"
@@ -56910,6 +56998,24 @@
         "frame_rate": 2,
         "scale": 2.0,
         "pass_through": true,
+        "speaker": "Dunleavy",
+        "talk_overlay": {
+          "file": "sprites/face_dunleavy_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 8,
+          "anchor": [
+            [2, 33],
+            [2, 33],
+            [2, 33],
+            [2, 33],
+            [2, 33],
+            [2, 33],
+            [2, 33],
+            [2, 33]
+          ]
+        },
         "edge_ok": [
           "top",
           "left",
@@ -56996,6 +57102,24 @@
         "frame_rate": 2,
         "scale": 2.0,
         "pass_through": true,
+        "speaker": "Kroll",
+        "talk_overlay": {
+          "file": "sprites/face_kroll_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 8,
+          "anchor": [
+            [2, 34],
+            [2, 34],
+            [2, 34],
+            [2, 34],
+            [2, 34],
+            [2, 34],
+            [2, 34],
+            [2, 34]
+          ]
+        },
         "edge_ok": [
           "top",
           "left",
@@ -58406,6 +58530,24 @@
         "frame_rate": 2,
         "scale": 2.0,
         "hit_min": 90,
+        "speaker": "Dunleavy",
+        "talk_overlay": {
+          "file": "sprites/face_dunleavy_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 8,
+          "anchor": [
+            [2, 33],
+            [2, 33],
+            [2, 33],
+            [2, 33],
+            [2, 33],
+            [2, 33],
+            [2, 33],
+            [2, 33]
+          ]
+        },
         "edge_ok": [
           "top",
           "left",
@@ -59688,7 +59830,37 @@
             ],
             "frame": 16
           }
-        ]
+        ],
+        "speaker": "Dunleavy",
+        "talk_overlay": {
+          "file": "sprites/dunleavy_smoke_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 20,
+          "anchor": [
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [26, 71],
+            [26, 71],
+            [26, 71],
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [21, 71],
+            [25, 73],
+            [25, 73],
+            [25, 73],
+            [25, 73]
+          ]
+        }
       },
       "talk_range": 60,
       "walk_to": {
@@ -60302,7 +60474,30 @@
         "columns": 13,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.0
+        "scale": 2.0,
+        "speaker": "Shoes",
+        "talk_overlay": {
+          "file": "sprites/chow_shoes_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 13,
+          "anchor": [
+            [28, 19],
+            [28, 19],
+            [28, 19],
+            [19, 19],
+            [19, 19],
+            [28, 19],
+            [28, 19],
+            [28, 19],
+            [28, 19],
+            [28, 19],
+            [28, 19],
+            [28, 20],
+            [28, 20]
+          ]
+        }
       },
       "talk_range": 60,
       "fallbacks": {
@@ -62333,6 +62528,36 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
+        "speaker": "Dunleavy",
+        "talk_overlay": {
+          "file": "sprites/shower_dunleavy_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 20,
+          "anchor": [
+            [24, 21],
+            [24, 21],
+            [24, 21],
+            [24, 21],
+            [24, 21],
+            [24, 21],
+            [24, 21],
+            [24, 21],
+            [24, 21],
+            [24, 21],
+            [26, 22],
+            [26, 22],
+            [26, 22],
+            [26, 22],
+            [26, 22],
+            [26, 22],
+            [24, 21],
+            [24, 21],
+            [24, 21],
+            [24, 21]
+          ]
+        },
         "edge_ok": [
           "left",
           "right"
@@ -63278,6 +63503,36 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
+        "speaker": "Kroll",
+        "talk_overlay": {
+          "file": "sprites/shower_kroll_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 20,
+          "anchor": [
+            [28, 24],
+            [28, 24],
+            [28, 24],
+            [28, 24],
+            [28, 24],
+            [29, 24],
+            [29, 24],
+            [29, 24],
+            [28, 24],
+            [28, 24],
+            [28, 24],
+            [28, 24],
+            [28, 24],
+            [28, 24],
+            [28, 24],
+            [28, 24],
+            [28, 24],
+            [27, 24],
+            [27, 24],
+            [27, 24]
+          ]
+        },
         "edge_ok": [
           "top",
           "left",

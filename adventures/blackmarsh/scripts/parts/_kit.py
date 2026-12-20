@@ -40,6 +40,15 @@ def sp(name, w, h, cols=1, fps=0, scale=2.0, **kw):
     sprite pixel per game pixel; the ones cut from the 1920-wide paintings at 0.5)."""
     return sprite(f"sprites/{name}.png", w, h, cols, 1, fps, scale, **kw)
 
+_MOUTHS = json.load(open(os.path.join(HERE, "mouths.json"), encoding="utf-8"))   # build_mouths.py
+
+
+def mouth(sheet, speaker):
+    """speaker + talk_overlay for a person's sheet (Ground Rule 26: their mouth moves on their own voiced lines), from
+    the overlays build_mouths.py draws; {} for a sheet it draws none for (Kroll's night sliver)."""
+    return {"speaker": speaker, "talk_overlay": _MOUTHS[sheet]} if sheet in _MOUTHS else {}
+
+
 def inv_item(id, name, desc, icon, look, art=True, examine_first=()):
     """advkit's inv_item(): built-in icon, and (art=True) the drawn icon items/<id>.png; examine_first= come before the Look."""
     d = kit.item(id, name, desc, look, icon=icon)

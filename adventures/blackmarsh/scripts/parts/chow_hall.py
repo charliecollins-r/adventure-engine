@@ -104,11 +104,11 @@ add(obj("tank", "Tank", "A very large man at the left table.", 128, 509.3, 124, 
     I("use_item", M("Tank already has a spoon. By the size of him he's had several of everybody's."), item="steel_spoon"),
     I("use_item", M("Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."), item="stamp_book"),
     I("talk", tank_talk()),
-], color=PERSON, sprite=sp("chow_tank", 60, 58, 13, 1.5), visible_when=[NF("tank_standing")], walk_to=AT_TANK))
+], color=PERSON, sprite=sp("chow_tank", 60, 58, 13, 1.5, **mouth("chow_tank", "Tank")), visible_when=[NF("tank_standing")], walk_to=AT_TANK))
 # Tank on his feet when told to get his own cornbread (build_props.py tank(): the same sheet as the seated Tank), in
 # his seat's place, the same table edge under him, as the Food Fight card comes up
 add(obj("tank_stand", "Tank", "A very large man, standing.", 127, 509.3, 138, 206, copy.deepcopy(the("tank")["interactions"]),
-        color=PERSON, sprite=sp("chow_tank_stand", 67, 77), visible_when=[F("tank_standing")], walk_to=AT_TANK))
+        color=PERSON, sprite=sp("chow_tank_stand", 67, 77, **mouth("chow_tank_stand", "Tank")), visible_when=[F("tank_standing")], walk_to=AT_TANK))
 
 def ruiz_takes_radio():
     return [M("I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."),
@@ -141,7 +141,7 @@ add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155,
     I("talk", DLG("\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"", ruiz_choices())),
     I("use_item", ruiz_radio_confirm(), [NF("marker_given")], item="fixed_radio"),
     I("use_item", M("\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"", speaker="Ruiz"), item="stamp_book"),
-], color=PERSON, sprite=sp("chow_ruiz", 64, 58), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
+], color=PERSON, sprite=sp("chow_ruiz", 64, 58, **mouth("chow_ruiz", "Ruiz")), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
 # Their shins and sandals under the tables, so they read as sitting, not as busts on the table top (owner, Dec 5 2026);
 # shown with the man (visible_with), answering like him. Tank's are his own legs, cut from the same figure as his bust
 # (build_props.py tank(), owner, Dec 19 2026: "Tank's legs don't match his body"), sitting and standing; Ruiz's are

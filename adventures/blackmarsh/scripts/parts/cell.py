@@ -179,7 +179,7 @@ add(obj("shoes_face", "Shoes", "Shoes, the trusty, at the window with his food c
     I("use_item", M("\"Still dead, man. Them contacts are green as a frog.\"", sfx="slot_clank"), item="broken_radio"),
     I("use_item", [M("\"Getting there? It still don't play.\"", sfx="slot_clank"), M("That snapped tab, then.")], item="cleaned_radio"),
     I("hand", M("I wave. He waves back with a ladle.", sfx="pipe_knock")),   # his ladle taps the glass
-], visible=True, color=PERSON, sprite=sp("face_shoes", 5, 47, 10, 2, hit_min=60), walk_to=AT_DOOR,
+], visible=True, color=PERSON, sprite=sp("face_shoes", 5, 47, 10, 2, hit_min=60, **mouth("face_shoes", "Shoes")), walk_to=AT_DOOR,
     visible_when=[NOT_PAY_DUE]))   # Dunleavy's face takes the window while he's due to be paid (dunleavy_waiting)
 
 # the slot sits in the middle of the door: at the hours the door opens, a Hand on it is a knock on the door
