@@ -29,13 +29,15 @@ export interface ResolvedEmitter {
   sway: number;
   gravity: number;
   layer: 'back' | 'front';
+  /** drift: 'puff' draws each particle as a round puff (smoke, steam), not a dot. */
+  shape: 'dot' | 'puff';
   seed: number;
   anchor: 'bright' | null;
   threshold: number;
 }
 
 /** What each kind does when a field is left out. */
-export const PARTICLE_DEFAULTS: Record<ParticleKind, Omit<ResolvedEmitter, 'kind' | 'poly' | 'bbox' | 'first' | 'layer' | 'seed' | 'anchor' | 'threshold'>> = {
+export const PARTICLE_DEFAULTS: Record<ParticleKind, Omit<ResolvedEmitter, 'kind' | 'poly' | 'bbox' | 'first' | 'layer' | 'shape' | 'seed' | 'anchor' | 'threshold'>> = {
   shooting_star: { count: 1, every: [6, 12], angle: 155, spread: 12, speed: 620, length: 110, size: [2, 2], color: [255, 250, 235], opacity: 0.9, period: [0, 0], sway: 0, gravity: 0 },
   twinkle: { count: 12, every: [0, 0], angle: 0, spread: 0, speed: 0, length: 0, size: [1.2, 2.4], color: [235, 240, 255], opacity: 0.85, period: [2.5, 6], sway: 0, gravity: 0 },
   drift: { count: 20, every: [0, 0], angle: 90, spread: 25, speed: 14, length: 0, size: [1, 2.5], color: [235, 235, 230], opacity: 0.35, period: [7, 13], sway: 5, gravity: 0 },
@@ -137,6 +139,7 @@ export function resolveEmitter(e: ParticleEmitter, fallbackSeed: number): Resolv
     sway: Math.max(0, num(e.sway, d.sway)),
     gravity: num(e.gravity, d.gravity),
     layer: e.layer === 'front' ? 'front' : 'back',
+    shape: e.shape === 'puff' ? 'puff' : 'dot',
     seed: (typeof e.seed === 'number' && Number.isFinite(e.seed) ? e.seed : fallbackSeed) >>> 0,
     anchor: e.anchor === 'bright' && (e.kind === 'twinkle' || e.kind === 'flash') ? 'bright' : null,
     threshold: clamp(num(e.threshold, 150), 0, 255),
@@ -183,6 +186,8 @@ export interface DrawParticle {
   tx?: number;
   ty?: number;
   kind: ParticleKind;
+  /** A drift particle drawn as a round puff (emitter `shape: "puff"`). */
+  puff?: boolean;
 }
 
 interface Live {
@@ -431,7 +436,7 @@ export class ParticleSystem {
           const b = e.bbox;
           const edge = Math.min(x - b.x, b.x + b.width - x, l.y - b.y, b.y + b.height - l.y);
           a *= clamp(edge / 20, 0, 1);
-          if (a > 0.003) out.push({ kind: e.kind, x, y: l.y, size: l.size, alpha: a, color: e.color });
+          if (a > 0.003) out.push({ kind: e.kind, x, y: l.y, size: l.size, alpha: a, color: e.color, ...(e.shape === 'puff' ? { puff: true } : {}) });
         } else if (e.kind === 'flash') {
           // a flicker: a quick first pulse, a dip, a softer second pulse, then gone
           const f = l.age / l.life;

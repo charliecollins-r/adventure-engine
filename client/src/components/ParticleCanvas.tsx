@@ -166,6 +166,16 @@ function drawPainted(ctx: CanvasRenderingContext2D, ps: DrawParticle[]) {
       }
       continue;
     }
+    if (p.puff) {
+      // a soft round puff: solid in the middle, thinning to nothing at its edge
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, rgba(p.color, p.alpha));
+      g.addColorStop(0.6, rgba(p.color, p.alpha * 0.8));
+      g.addColorStop(1, rgba(p.color, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      continue;
+    }
     // a dot in a faint halo; a bright twinkle also throws a thin cross glint
     const halo = ctx.createRadialGradient(x, y, 0, x, y, r * 3);
     halo.addColorStop(0, rgba(p.color, p.alpha));
@@ -212,6 +222,19 @@ function drawPixel(ctx: CanvasRenderingContext2D, ps: DrawParticle[], unit: numb
         if (ca <= 0) continue;
         ctx.fillStyle = rgba(p.color, ca);
         ctx.fillRect(Math.round(tx + (cx - tx) * f), Math.round(ty + (cy - ty) * f), s, s);
+      }
+      continue;
+    }
+    if (p.puff) {
+      // a round puff of whole game pixels: solid inside 0.6 of its radius, a step thinner out to its ragged edge
+      const R = Math.max(1, s / 2), ox = cx + s / 2, oy = cy + s / 2;
+      for (let dy = -Math.ceil(R); dy <= Math.ceil(R); dy++) for (let dx = -Math.ceil(R); dx <= Math.ceil(R); dx++) {
+        const d = Math.hypot(dx + 0.5, dy + 0.5) / R;
+        if (d > 1) continue;
+        const ca = step(a * (d < 0.6 ? 1 : 0.5));
+        if (ca <= 0) continue;
+        ctx.fillStyle = rgba(p.color, ca);
+        ctx.fillRect(Math.floor(ox + dx), Math.floor(oy + dy), 1, 1);
       }
       continue;
     }

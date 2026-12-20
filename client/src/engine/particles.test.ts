@@ -59,6 +59,13 @@ describe('ParticleSystem', () => {
       expect(p.y).toBeGreaterThanOrEqual(50); expect(p.y).toBeLessThanOrEqual(200);
     }
   });
+  it('a drift emitter with shape "puff" marks its particles as puffs; the default is a dot', () => {
+    const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'drift', region: box, shape: 'puff', count: 10 }, { kind: 'drift', region: box, count: 10, layer: 'front' }]));
+    run(sys, 5);
+    expect(sys.particles('back').length).toBeGreaterThan(0);
+    expect(sys.particles('back').every((p) => p.puff)).toBe(true);
+    expect(sys.particles('front').some((p) => p.puff)).toBe(false);
+  });
   it('a shooting star starts and ends inside a polygon region, head and tail', () => {
     const tri: [number, number][] = [[0, 0], [600, 0], [0, 400]];
     const sys = new ParticleSystem(resolveEmitters('v', [{ kind: 'shooting_star', region: tri, every: [0.5, 0.5], first: 0, length: 60 }]));

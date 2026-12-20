@@ -2286,7 +2286,7 @@ The soft-lock search treats each zone combination a floor can give as a place to
 |---|---|---|
 | `kind` | string | `shooting_star`, `twinkle`, `drift`, `sparks` or `flash` (required). |
 | `region` | box or polygon | Where they live, in 960x720: `{x, y, width, height}` (top-left, like a hotspot) or `[[x, y], …]`. Default: the whole picture. Draw it around open sky or air, leaving out anything a particle must not cross. |
-| `count` | number | How many at once (`twinkle`, `drift`), per burst (`sparks`) or per flash. At most 200. |
+| `count` | number | How many at once (`twinkle`, `drift`), per burst (`sparks`) or per flash. At most 200: more is drawn as 200 (the validator's `particle count` warning); split a bigger effect into two emitters. |
 | `every` | [min, max] | Seconds between one shooting star, burst or flash and the next. |
 | `first` | number | Seconds after the view appears (or the emitter's `when` turns true) for the first one, so the player sees one early. Default: one `every` gap. |
 | `angle`, `spread` | degrees | Direction of travel (0 = right, 90 = down, 180 = left, -90 = up) and its random ± variation. |
@@ -2296,6 +2296,7 @@ The soft-lock search treats each zone combination a floor can give as a place to
 | `color`, `opacity` | [r, g, b], 0-1 | The colour and the peak opacity. |
 | `period` | [min, max] | Seconds: a twinkle's cycle, a mote's or spark's lifetime, a flash's length. |
 | `sway`, `gravity` | number | A drifting mote's side-to-side sway; a spark's fall (units/s²). |
+| `shape` | `"dot"` or `"puff"` | `drift` only. `dot` (default): a small square or dot. `puff`: a soft round cloud, `size` its diameter: smoke and steam. In a pixel-art game it is a disc of whole game pixels, solid in its middle and half see-through at its rim; in a painted game, a radial gradient. Smoke that rises from behind something and in front of something else is two emitters: its foot on the `front` layer, its plume on the `back` (Follow the Water's river smoke). |
 | `anchor`, `threshold` | `"bright"`, 0-255 | `twinkle` and `flash` only: place them on the painting's bright pixels inside the region (local peaks brighter than `threshold` luminance, default 150). Preview the points first: they must land on stars or lights, not on a lit hull or a planet's rim; shape the region to leave those out. |
 | `layer` | `"back"` or `"front"` | `back` (default): over the painting, behind sprites and the hero. `front`: in front of everything, like `view.foreground` (dust near the camera). |
 | `when` | Condition[] | Only while these hold (snow after a flag, sparks while a cable is cut). It starts afresh, from `first`, each time it turns on. |

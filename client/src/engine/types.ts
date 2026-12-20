@@ -1390,6 +1390,9 @@ export interface ParticleEmitter {
   /** "back" (default): over the painting, behind sprites and the hero; "front": in front of everything, like
    *  view.foreground (dust near the camera). */
   layer?: 'back' | 'front';
+  /** drift: "puff" draws each particle as a round puff, solid in the middle and thinning to its edge (smoke, steam,
+   *  spray), on the game grid in a pixel-art game; default "dot" (dust, motes, embers). */
+  shape?: 'dot' | 'puff';
   /** Only while these hold. Default: always. */
   when?: Condition[];
   /** A number that fixes this emitter's randomness (default: from the view id and the emitter's place in the list). */
