@@ -15,7 +15,9 @@ The pipeline, in the order a build script uses it:
                   decal() (a flat thing laid on the floor in the room's perspective: scratches, a rug, a puddle)
     9. talking    blend_mouths(): generated talking frames' mouths lined up and blended onto the idle frame (only the
                   mouth moves); mouths_onto(): the same mouths on another pose sheet (sitting, riding);
-                  talk_overlay(): a full talking sheet cut down to the mouth patches (sprite `talk_overlay`)
+                  talk_overlay(): a full talking sheet cut down to the mouth patches (sprite `talk_overlay`);
+                  drawn_mouth_overlay(): a pixel-art person's mouth drawn by code from a mouth point per column
+                  (no new pictures; pair it with the object sprite's `speaker`)
    10. light      room_colour(painting, box) + shade_to(frame, colour): grade a figure toward the shade it sits in
    11. idle life  pulse(), flicker() (a painted light breathing or stuttering, cut from the painting), drip(),
                   motes(), orbit() (a moth at a lamp), steam(), glow(), passing_shadow() (boots past a lit
@@ -685,6 +687,105 @@ def talk_overlay(base_sheet, talk_sheet, frame_w, frame_h, columns, shapes, thre
         y0 = int(min(max(0, cy - ph // 2), frame_h - ph))
         anchors.append([x0, y0])
         patches.append([frame(talk, c, r)[y0:y0 + ph, x0:x0 + pw] for r in range(shapes)])
+    same = all(np.array_equal(np.stack(p), np.stack(patches[0])) for p in patches[1:])
+    cols_out = 1 if same else columns
+    sheet = np.zeros((shapes * ph, cols_out * pw, 4), np.uint8)
+    for c in range(cols_out):
+        for r in range(shapes):
+            sheet[r * ph:(r + 1) * ph, c * pw:(c + 1) * pw] = patches[c][r]
+    spec = {"frame_width": int(pw), "frame_height": int(ph), "shapes": int(shapes), "columns": int(cols_out),
+            "anchor": anchors}
+    if out:
+        save(sheet, out)
+        spec = {"file": out, **spec}
+    return sheet, spec
+
+
+def drawn_mouth_overlay(base_sheet, frame_w, frame_h, columns, mouths, width=3, shapes=4, colours=None, out=None):
+    """Give a pixel-art person a talking mouth with no new pictures: a `talk_overlay` sheet drawn by code from one
+    mouth point per column of their sheet, on the sheet's own pixel grid (never resampled).
+
+    base_sheet  RGBA array or path: the person's sheet, `columns` frames of frame_w x frame_h in one row, in the
+                game's pixels (a pixel-art game's sheets are: one sheet pixel is one game pixel).
+    mouths      one (x, y) per column, in frame pixels: the middle of the closed mouth's line (the pixel row the
+                mouth opens down from), or None for a column with no visible mouth (the face turned away: its
+                patch is the base, so nothing changes).
+    width       the open mouth's width in pixels (odd reads best: 3 on a face about 10 pixels wide).
+    shapes      overlay rows: row 0 closed (the base pixels), then an opening 1, 2, ... pixels tall (default 4:
+                closed, one, two, then three pixels).
+    colours     (dark, shade): the open mouth's colour and its lower lip/tongue tone, as RGB. Default: picked from
+                the sprite's own pixels around the mouth, the darkest opaque one and the next darker skin shadow,
+                so it never brings a colour the sheet doesn't have.
+
+    The open shapes are a `width`-wide block `k` pixels tall below the mouth line; from three pixels tall its
+    bottom corners are left as the face (rounded) and its bottom middle is the shade (a lip). Every pixel is a
+    whole sheet pixel. Returns (overlay_rgba, spec): spec is the JSON for `talk_overlay` minus `file` (one column
+    when every column's patch is the same picture, else one per column; `anchor` one per column). With `out=path`
+    it saves the sheet and puts the path in spec["file"]. Pair it with the object sprite's `speaker` (the names
+    whose lines move it): `{**block, "talk_overlay": spec, "speaker": "tito"}`.
+    """
+    base = np.asarray(Image.open(base_sheet).convert("RGBA")) if isinstance(base_sheet, str) else np.asarray(base_sheet)
+    if base.ndim != 3 or base.shape[2] != 4:
+        raise ValueError("drawn_mouth_overlay: base_sheet must be RGBA")
+    if base.shape[0] < frame_h or base.shape[1] < columns * frame_w:
+        raise ValueError(f"base sheet {base.shape[1]}x{base.shape[0]} is smaller than {columns} frames of {frame_w}x{frame_h}")
+    if len(mouths) != columns:
+        raise ValueError(f"drawn_mouth_overlay: {len(mouths)} mouth points for {columns} columns")
+    if shapes < 2:
+        raise ValueError("drawn_mouth_overlay: shapes must be 2 or more (closed and one open)")
+    width = max(1, int(width))
+    pw, ph = width, shapes - 1          # the patch: the mouth's width, as tall as the widest opening
+
+    def frame(c):
+        return base[:frame_h, c * frame_w:(c + 1) * frame_w]
+
+    def pick(c, x, y):
+        """The darkest opaque colour near the mouth, and the darkest that is lighter than it by a clear step."""
+        f = frame(c).astype(int)
+        y0, y1, x0, x1 = max(0, y - 4), min(frame_h, y + 5), max(0, x - 5), min(frame_w, x + 6)
+        near = f[y0:y1, x0:x1].reshape(-1, 4)
+        near = near[near[:, 3] > 0][:, :3]
+        if not len(near):
+            raise ValueError(f"drawn_mouth_overlay: no opaque pixels near the mouth point {x, y} in column {c}")
+        lum = near @ np.array([299, 587, 114])
+        order = np.argsort(lum, kind="stable")
+        dark = near[order[0]]
+        lighter = [near[i] for i in order if lum[i] - lum[order[0]] > 30000]
+        shade = lighter[0] if lighter else dark
+        return tuple(int(v) for v in dark), tuple(int(v) for v in shade)
+
+    anchors, patches = [], []
+    for c, m in enumerate(mouths):
+        if m is None:
+            anchors.append(None)
+            patches.append(None)
+            continue
+        x, y = int(m[0]), int(m[1])
+        x0 = int(min(max(0, x - width // 2), frame_w - pw))
+        y0 = int(min(max(0, y), frame_h - ph))
+        anchors.append([x0, y0])
+        dark, shade = colours if colours else pick(c, x, y)
+        under = frame(c)[y0:y0 + ph, x0:x0 + pw].copy()
+        rows = [under.copy()]
+        for k in range(1, shapes):
+            p = under.copy()
+            p[:k, :, :3] = dark
+            p[:k, :, 3] = 255
+            if k >= 3 and pw >= 3:
+                p[k - 1, 0] = under[k - 1, 0]
+                p[k - 1, pw - 1] = under[k - 1, pw - 1]
+                p[k - 1, 1:pw - 1, :3] = shade
+            rows.append(p)
+        patches.append(rows)
+    shown = [i for i, p in enumerate(patches) if p is not None]
+    if not shown:
+        raise ValueError("drawn_mouth_overlay: no mouth point in any column")
+    for c in range(columns):                            # a turned-away column: the base under a neighbour's spot
+        if patches[c] is None:
+            a = anchors[next(i for i in shown[::-1] if i < c)] if any(i < c for i in shown) else anchors[shown[0]]
+            anchors[c] = list(a)
+            under = frame(c)[a[1]:a[1] + ph, a[0]:a[0] + pw].copy()
+            patches[c] = [under.copy() for _ in range(shapes)]
     same = all(np.array_equal(np.stack(p), np.stack(patches[0])) for p in patches[1:])
     cols_out = 1 if same else columns
     sheet = np.zeros((shapes * ph, cols_out * pw, 4), np.uint8)

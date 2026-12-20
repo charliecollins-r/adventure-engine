@@ -556,3 +556,60 @@ class RunSheet(unittest.TestCase):
         self.assertAlmostEqual(r["scale"], 0.5)
         with self.assertRaises(ValueError):
             S.run_sheet(self.sheet(), 1, measure="width", min_px=500)
+
+
+class DrawnMouthOverlay(unittest.TestCase):
+    """drawn_mouth_overlay: a talking mouth drawn on a pixel-art sheet's own grid from a mouth point per column."""
+
+    def sheet(self):
+        skin, shadow, outline = (200, 150, 110), (150, 100, 70), (40, 20, 15)
+        a = np.zeros((20, 30, 4), np.uint8)
+        for c in range(3):
+            f = a[:, c * 10:(c + 1) * 10]
+            f[2:12, 1:9] = (*skin, 255)
+            f[9, 2:8] = (*shadow, 255)
+            f[2, 1:9] = (*outline, 255)
+        a[5, 25] = (0, 0, 255, 255)    # column 2 differs, so the patches are one per column
+        return a
+
+    def test_shapes_and_grid(self):
+        base = self.sheet()
+        sheet, spec = S.drawn_mouth_overlay(base, 10, 20, 3, [(4, 7), (4, 7), (5, 7)], width=3, shapes=4)
+        self.assertEqual(spec["frame_width"], 3)
+        self.assertEqual(spec["frame_height"], 3)
+        self.assertEqual(spec["shapes"], 4)
+        self.assertEqual(spec["anchor"], [[3, 7], [3, 7], [4, 7]])
+        self.assertEqual(sheet.shape, (12, 3 * spec["columns"], 4))
+        # row 0 is the base, pixel for pixel
+        np.testing.assert_array_equal(sheet[0:3, 0:3], base[7:10, 3:6])
+        # the colours come from the sprite itself: the darkest near the mouth is the jaw shadow, the lip is skin
+        used = {tuple(p) for p in sheet[..., :3].reshape(-1, 3)}
+        own = {tuple(p) for p in base[..., :3].reshape(-1, 3)}
+        self.assertTrue(used <= own)
+        # one pixel open, then two, then three with the corners kept and a lip in the middle
+        self.assertEqual(tuple(sheet[3, 1, :3]), (150, 100, 70))
+        self.assertEqual(tuple(sheet[4, 1, :3]), (200, 150, 110))
+        self.assertEqual(tuple(sheet[7, 1, :3]), (150, 100, 70))
+        self.assertEqual(tuple(sheet[11, 0, :3]), tuple(base[9, 3, :3]))
+        self.assertEqual(tuple(sheet[11, 1, :3]), (200, 150, 110))
+
+    def test_same_patch_folds_to_one_column_and_saves(self):
+        base = self.sheet()
+        base[5, 25] = base[5, 5]
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "m.png")
+            sheet, spec = S.drawn_mouth_overlay(base, 10, 20, 3, [(4, 7)] * 3, out=out)
+            self.assertEqual(spec["columns"], 1)
+            self.assertEqual(spec["file"], out)
+            self.assertEqual(Image.open(out).size, (3, 12))
+
+    def test_turned_away_column_keeps_the_base(self):
+        base = self.sheet()
+        sheet, spec = S.drawn_mouth_overlay(base, 10, 20, 3, [(4, 7), None, (4, 7)], shapes=3)
+        self.assertEqual(spec["anchor"][1], [3, 7])
+        for r in range(3):
+            np.testing.assert_array_equal(sheet[r * 2:(r + 1) * 2, 3:6], base[7:9, 13:16])
+
+    def test_rejects_wrong_counts(self):
+        with self.assertRaises(ValueError):
+            S.drawn_mouth_overlay(self.sheet(), 10, 20, 3, [(4, 7)])
