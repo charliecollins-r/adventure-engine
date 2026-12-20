@@ -1404,6 +1404,7 @@ The player character is an optional root-level `character` block of named sprite
 
 - Each row of a sheet is one direction, in the order of `directions`. With no `left` row, `"facing": "left"` mirrors the `right` row.
 - `frame_rate: 0` shows a static frame (pick it with `"frame": n` in the placement); `"loop": false` plays once and holds the last frame.
+- A set drawn another way in its frame (a prone swim drawn high in a wide frame, a crouch, a crawl) gives its own `hitbox` (the body's box in its frame pixels, `{x, y, width, height}`, or one per direction) and `shadow` (or `false` for none): clicks on him and his shadow follow the body, and a click beside it reaches what is behind him. Without them a set clicks and casts a shadow as a standing figure (ADVENTURE_SCHEMA → A click box and shadow per movement mode).
 - Leave `character` off close-up views; they show no player.
 - **Intro stand-up:** a set named exactly `standup` plays once during the opening fade-in, then the engine switches to the set named `idle`. Use those two names if you want this.
 - Change the sprite during play with `set_character` (The Harvest's helmet is a `wearable` on the item instead, that follows a `head` point on every frame: ADVENTURE_SCHEMA → Character Sprite → Wearables).

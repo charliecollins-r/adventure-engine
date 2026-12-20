@@ -144,6 +144,7 @@ Every line below is a mistake a review panel found in a shipped adventure (Tilly
 - A hole in the floor is the exit hotspot: put the box over the painted hole, not the furniture beside it.
 - A `traverse` puts the hero on its first point at once: a one-point path is a jump, not a swim. Start each path at the stand spot she walked to (as snapped), e.g. `TRAVERSE([(482, 440), PORTHOLE_IN], 1.4, ...)`. A lint could warn on a one-point `traverse` that isn't `from_here`.
 - Moving a sprite set's figure inside its frame (for the tether) moves every stand spot that set is used at: re-shoot the float spots (the Marguerite's tin spot moved down 100).
+- A prone or crouched set declares its own `hitbox` and shadow (owner, Dec 20 2026): the Marguerite's prone swim is drawn in the top half of a 162x98 frame, so without a `hitbox` her click box and shadow sat a body length below her and clicks just behind her hit herself. Measure the body's box per row from the sheet (frame pixels), give the set `hitbox` and a `shadow` under the body (or `false` in open water), and check it under `?dev` with Debug on (the box is outlined green). A swimming hero is always prone: no upright floating sets.
 - A room change chosen in a dialogue: say the hero's line in the room he is leaving, then change the room in a later
   `sequence` beat (`after_voice`, a short `wait`), so the walk-in plays from the door; never put the `set_view` in the
   same beat as the choice's line (it pops in under the line). Blackmarsh `walk_back()`.
@@ -1091,6 +1092,8 @@ convert right_row.png down_row.png -append full_sheet.png
 ```
 
 (These are The Harvest's real values. Its helmet is not another set: it is a `wearable` on the item that follows a `head` point in each set's `anchors`, so one picture covers idle, walk and talk.)
+
+**A set drawn another way in its frame** (a prone swim, a crouch, a crawl) gives its own `hitbox` (`{x, y, width, height}` in its frame pixels, or one per direction) and `shadow` (or `false`): the self-click, a clickable hero, the portrait's keep-off box and the stand-spot lint then use the body, not a standing figure's box, and a click beside the body reaches what is behind him (ADVENTURE_SCHEMA → A click box and shadow per movement mode).
 
 **Sprite set names that mean something:** if a set is named exactly `standup`, the game plays it once (`"loop": false` holds the last frame) during the opening fade-in and then switches to the set named `idle`. Name them that way if you want the intro stand-up; any other names are free.
 

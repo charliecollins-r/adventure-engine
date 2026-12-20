@@ -147,7 +147,28 @@ export function heroSet(s, v) {
   const name = v.character?.sprite_set ?? 'idle';
   const set = ch.sprite_sets?.[name] || ch.sprite_sets?.idle || {};
   return { name, fw: set.frame_width ?? ch.frame_width ?? 0, fh: set.frame_height ?? ch.frame_height ?? 0,
-    scale: (set.scale ?? ch.scale ?? 1) * (v.character?.scale ?? 1), directions: set.directions };
+    scale: (set.scale ?? ch.scale ?? 1) * (v.character?.scale ?? 1), directions: set.directions, hitbox: set.hitbox };
+}
+
+/** The set's `hitbox` for a facing, in frame pixels, mirrored with the frame (the engine's setHitbox in
+ *  client/src/engine/hitbox.ts), or null: then the figure is the frame's width × share, feet to the frame's top. */
+export function heroHitbox(hero, facing) {
+  const h = hero.hitbox;
+  if (!h) return null;
+  const dirs = hero.directions ?? ['down', 'left', 'right', 'up'], f = facing ?? 'down';
+  const row = Math.max(0, dirs.indexOf(f)), mirrored = f === 'left' && !dirs.includes('left');
+  const b = typeof h.width === 'number' ? h : h[dirs[row] ?? f];
+  if (!b || typeof b.width !== 'number') return null;
+  const x = b.x ?? 0;
+  return { x: mirrored ? hero.fw - x - b.width : x, y: b.y ?? 0, width: b.width, height: b.height };
+}
+
+/** His body box in world units with his feet at p: the set's hitbox placed on the frame, or null. */
+function hitFigure(hero, p, d, facing) {
+  const hb = heroHitbox(hero, facing);
+  if (!hb) return null;
+  const k = hero.scale * d;
+  return { x: p.x + (hb.x - hero.fw / 2) * k, y: p.y - ((hero.fh - hb.y) * k) / 0.75, w: hb.width * k, h: (hb.height * k) / 0.75 };
 }
 
 /** Where he ends up for a Hand/use on this object in this view (the engine's getApproach), or null when he doesn't walk. */
@@ -163,6 +184,8 @@ export function standSpot(s, v, o, share = FIGURE) {
   const facing = resolveFacing(want, hero.directions, f.x - stand.x);
   const d = depthScaleAt(area, stand.y, stand.x);
   const fig = hero.fw * hero.scale * d * share, h = (hero.fh * hero.scale * d) / 0.75;
+  const hit = hitFigure(hero, stand, d, facing);
+  if (hit) return { x: stand.x, y: stand.y, facing, want, heroW: hit.w, heroH: hit.h, figure: hit };
   return { x: stand.x, y: stand.y, facing, want, heroW: fig, heroH: h, figure: { x: stand.x - fig / 2, y: stand.y - h, w: fig, h } };
 }
 
@@ -240,6 +263,8 @@ function watched(s, o, objs) {
 /** His figure's box with his feet at p in view v (his idle set, the depth scale there). */
 export function figureAt(s, v, p, share = FIGURE) {
   const hero = heroSet(s, v), d = depthScaleAt(v.walk_area, p.y, p.x);
+  const hit = hitFigure(hero, p, d, p.facing ?? v.character?.facing);
+  if (hit) return hit;
   const w = hero.fw * hero.scale * d * share, h = (hero.fh * hero.scale * d) / 0.75;
   return { x: p.x - w / 2, y: p.y - h, w, h };
 }

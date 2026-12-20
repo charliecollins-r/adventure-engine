@@ -678,7 +678,7 @@ Both object sprites and character sprites can have shadows — dark ellipses ren
 
 **Object shadows**: Add `shadow` alongside `sprite` on the object definition.
 
-**Character shadows**: Set `shadow` on the top-level `character` config for global defaults. Override per-view by adding `shadow` to the view's `character` placement — the per-view shadow completely replaces the global one for that view.
+**Character shadows**: Set `shadow` on the top-level `character` config for global defaults. Override per-view by adding `shadow` to the view's `character` placement — the per-view shadow completely replaces the global one for that view. A sprite set's own `shadow` (or `false`) wins over both while that set is drawn: a prone swimmer's shadow under her body, not under her feet point ([A click box and shadow per movement mode](#a-click-box-and-shadow-per-movement-mode)). Offsets and sizes are in screen pixels at his depth (scaled by the floor's `depth_scale`, not by the set's `scale`).
 
 ### Character Sprite
 
@@ -703,10 +703,28 @@ An optional root-level `character` block defines the player sprite. Each view th
 | `sprite_sets` | object | yes | Named sheets. Each: `file`, `columns` (frames per row), `rows`, `frame_rate` (fps, `0` = static), `directions` (one row per direction, in order; default `["down","left","right","up"]`), `loop` (default `true`; `false` plays once and holds the last frame). | A set can also take its own `frame_width`, `frame_height` and `scale` (a sheet drawn at another size, like a spacesuit), `bob: {amount, period}` (a gentle float up and down, in pixels and seconds: drifting in orbit; every bob runs on one clock, so a tether's end and worn things stay on him, and two sets with the same `period` (floating and swimming) hand over without a jump), and `anchor: "top"`: the character's point is the top-centre of the frame (his hands on a rope he hangs from) instead of his feet, with no shadow; use it for hanging and climbing poses on a `traverse`. `anchors`: named points on the body per frame, `{"head": [[[x, y], …one per column], …one list per row]}` in frame pixels, that a worn item's `wearable.anchor` follows (see Wearables below) and a placement tether's `anchor` clips onto (the line from a diver's helmet: `"hose"`); a sheet's sidecar can carry them (`advkit.sprites.save_sheet(..., anchors={"hose": pts})`, read back by `advkit.adventure.sheet()`); `tools/advkit/anchors.py` → `head_points()` finds the head in every frame of a sheet. `walk_stride` (tools only, game units): the stride the walk set's art draws, the distance the planted foot travels per footstep (`advkit.walk.footfall`); the validator's walk-slide check warns when the footfall `walk_speed × (columns/2) / frame_rate` is more than 25% off it and names the `frame_rate` that fits (without it, the stride comes from `stride_px` in `sprites/hero.json` or the stand-in's `sprites/standin/hero.json`, × the set's scale). The check also warns on a walk set with an odd number of columns.
 | `frame_width`, `frame_height` | number | yes | Frame size in pixels, shared by every set unless a set gives its own. |
 | `sprite_sets.<name>.sizes` | array | no | The set drawn at other sizes, for a floor that makes him bigger or smaller (`depth_scale`, `walk_area.scale`): `[{ size, file?, frame_width?, frame_height?, scale? }]`. Needed for any size change in a pixel-art game. See [Size and perspective](#size-and-perspective). |
+| `sprite_sets.<name>.hitbox` | object | no | His click box while this set is drawn, in this set's frame pixels: `{x, y, width, height}` for every row, or one per drawn row's direction, `{"right": {…}, "down": {…}}` (a row with no entry keeps the default). See [A click box and shadow per movement mode](#a-click-box-and-shadow-per-movement-mode). |
+| `sprite_sets.<name>.shadow` | object \| `false` | no | His shadow while this set is drawn (the same fields as `shadow`), or `false` for none. Wins over the placement's and the character's shadow. |
 | `scale` | number | no | Render scale. On screen the sprite is `frame_width × scale` wide. |
 | `shadow` | object | no | Default shadow (see [Sprite Shadows](#sprite-shadows)). |
 
 **Placement** (`view.character`): `x`, `y` (the sprite's **bottom-center**, i.e. the feet, in 960x720 space), `sprite_set`, optional `facing` (`"down"`, `"left"`, `"right"`, `"up"`), `frame` (show one fixed frame), `flip_h`, `shadow`, `scale` (draw him bigger or smaller in this view, e.g. close to the camera in a close-up; multiplies the set's scale). If a sheet has no `left` row, `facing: "left"` mirrors the `right` row.
+
+#### A click box and shadow per movement mode
+
+Without a `hitbox`, a click counts as on him (a view's `fallbacks.self` line, "Ida Varga, twenty-three…") anywhere in the middle 64% of his frame's width from his feet to 95% of its height, and his shadow sits on his feet point: right for a standing figure. A set drawn another way in its frame (a prone swim in the top half of a wide frame, a crouch, a crawl) declares where the body really is, so that box takes the self-clicks and a click beside the body reaches the thing behind him:
+
+```json
+"swim": { "file": "sprites/ida_swim.png", "frame_width": 162, "frame_height": 98, "columns": 6, "rows": 1, "directions": ["right"],
+  "hitbox": { "x": 2, "y": 3, "width": 106, "height": 49 },
+  "shadow": { "width": 70, "height": 7, "offset_x": -26, "offset_y": -40, "opacity": 0.3 } }
+```
+
+- `hitbox` is in the set's own frame pixels, top-left plus size, placed the way the frame is drawn (bottom-centre on his feet; top-centre for `anchor: "top"`) and scaled with him (set scale, placement scale, depth, `sizes`). It is mirrored with the frame (facing left drawn from the right row, `flip_h`). One box serves every row; a per-direction map (`{"right": {…}, "down": {…}}`) is keyed by the row actually drawn (a facing the set doesn't draw shows its first row and takes that row's box).
+- The same box is used by everything that asks where his body is: the self-click, a clickable hero (placement `object_id`: only the box takes the click), the speaker portrait that keeps off him, and the validator's stand-spot check. The box follows the set at once: `set_character`, a walk's `walk` set, a pose's set.
+- `shadow` on the set wins over the placement's and the character's shadow, since it describes the pose; `false` draws none (open water with no seabed under her). Its `offset_x` is mirrored with the frame, so a shadow under a body drawn off-centre stays under it.
+- Under `?dev` with Debug on, the box is outlined green on him.
+- Unset: exactly the old figure and shadow, so nothing changes for a set that doesn't declare them.
 
 **Changing it at runtime**: the `set_character` effect overrides any of `x`, `y`, `facing`, `sprite_set`, `frame`, `flip_h` for the rest of the session (The Harvest switches to the `rope` set for the climb over the gap).
 
