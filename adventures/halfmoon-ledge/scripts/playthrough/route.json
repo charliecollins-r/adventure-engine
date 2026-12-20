@@ -83,7 +83,7 @@
     "do": "interact",
     "obj": "dish",
     "verb": "use_item",
-    "item": "kipper",
+    "item": "warm_kipper",
     "wait": 5000
   },
   {

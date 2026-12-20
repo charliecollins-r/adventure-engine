@@ -256,12 +256,21 @@ for i, (clip, text) in enumerate(STANDIN.items()):
 # The chiptune theme and finale these replace (tools/chiptune.py) are gone; the chimes, stings and beds stay in code.
 from advkit import audio as AU
 MUSIC_LUFS = -23.0
-def recorded_loop(src, dst, bpm, beats, start_beat=0, lufs=MUSIC_LUFS, crossfade=1.0):
+# The sea-song's take is nearly all bass: 93% of its energy at 60-125 Hz, so it read -23 LUFS whole and -40 through a
+# 200 Hz high-pass, which is what a phone or a laptop plays (round 18: the tune was under the storm bed there). The
+# tune is lifted before the loop is cut: everything under about 200 Hz turned down 18 dB on a smooth knee and a broad
+# 6 dB lift round 600 Hz, zero-phase over the whole take (advkit.audio.eq), so nothing pumps and the low-key feel
+# stays; mastering then brings the whole back to level. Measured after: about 8 dB between the two readings.
+LIFT_TUNE = dict(low_shelf=(200, -18), bell=(600, 6, 4))
+def recorded_loop(src, dst, bpm, beats, start_beat=0, lufs=MUSIC_LUFS, crossfade=1.0, tone=None):
     """`src` cut to a seamless loop of `beats` beats at `bpm` and mastered to `lufs` (stereo); `start_beat` turns the
     finished loop so it begins that many beats in (the seam then sits inside the file, already blended). Prints the
     length, the loudness and how the wrap reads; exits on a click or a hole."""
     import wave, tempfile
     x, sr = AU._load_stereo(os.path.join(A, 'music', 'source', src))
+    if tone:
+        x = AU.eq(x, sr, **tone)
+        x = x / max(1e-9, float(np.abs(x).max())) * 0.7
     cut = AU.loop_point(x, sr, bpm, beats)
     loop = AU.make_loop(x, sr, cut, crossfade)
     if start_beat:
@@ -285,13 +294,16 @@ def recorded_loop(src, dst, bpm, beats, start_beat=0, lufs=MUSIC_LUFS, crossfade
         if step > body or near < wide - 9:
             sys.exit(f'{dst}: the loop does not wrap cleanly at {at:.2f} s (100 ms {near:.1f} dB, 4 s {wide:.1f} dB, '
                      f'step {step:.3f} against {body:.3f} inside the piece)')
-    print(f'  audio/music/{dst}: {len(loop) / sr:.2f} s, {got:.1f} LUFS, wrap 100 ms {seams[0][1]:.1f} dB / 4 s '
+    small = AU.small_speaker(os.path.join(A, 'music', dst))
+    if got - small > AU.SMALL_SPEAKER_GAP:
+        sys.exit(f'{dst}: mostly bass: {small:.1f} LUFS through a 200 Hz high-pass against {got:.1f} whole')
+    print(f'  audio/music/{dst}: {len(loop) / sr:.2f} s, {got:.1f} LUFS ({small:.1f} on a small speaker), wrap 100 ms {seams[0][1]:.1f} dB / 4 s '
           f'{seams[0][2]:.1f} dB, step {seams[0][3]:.3f} (largest inside {body:.3f})')
     return len(loop) / sr
 os.makedirs(os.path.join(A, 'music'), exist_ok=True)
-secs = recorded_loop('keeper_song.mp3', 'keeper_song.mp3', 80, 42)
+secs = recorded_loop('keeper_song.mp3', 'keeper_song.mp3', 80, 42, tone=LIFT_TUNE)
 gsecs = recorded_loop('gale.mp3', 'gale.mp3', 75, 36)
-fsecs = recorded_loop('keeper_song.mp3', 'lamp_lit.mp3', 80, 42, start_beat=24, lufs=MUSIC_LUFS + 1)
+fsecs = recorded_loop('keeper_song.mp3', 'lamp_lit.mp3', 80, 42, start_beat=24, lufs=MUSIC_LUFS + 1, tone=LIFT_TUNE)
 for old in ('music_room.mp3', 'music_finale.mp3'):          # the chiptune stand-ins the recordings replace
     if os.path.exists(os.path.join(A, old)):
         os.remove(os.path.join(A, old))

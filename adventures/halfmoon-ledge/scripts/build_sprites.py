@@ -32,6 +32,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
                               alone; its sidecar's anchor is where it stands (his hands on the tabletop), the painted
                               dish cut out of every frame so it stays in front of the chair's back leg
     sprites/cat_loaf.png, cat_eat.png, cat_leap.png
+    items/warm_kipper.png     the kipper's icon a shade browner under three wisps of steam, drawn in code
     sprites/prop_*.png        the scissors lying on the keeper's table, a kipper for the dish, the oil can on its side, the padlock shut and open (from the
                               icons' art), the matchbox drying (pixel by pixel), the empty plate (the room's own plate
                               with the kipper painted out)
@@ -465,6 +466,22 @@ for (sl, own), name in zip(its, NAMES):
     if name in WORLD_ONLY:
         continue
     Image.fromarray(np.repeat(np.repeat(sq, k, 0), k, 1), 'RGBA').save(f'items/{name}.png')
+    if name == 'kipper':
+        # the warm kipper (what `transform_item` turns it into on the stove): the same fish a shade browner, with three
+        # wisps of steam over it, drawn cell by cell on the icon's own grid (no new picture)
+        warm = sq.copy()
+        on = warm[..., 3] > 0
+        rgb = warm[..., :3].astype(float)
+        rgb[on] = np.clip(rgb[on] * (0.96, 0.80, 0.62) + (12, 2, 0), 0, 255)
+        warm[..., :3] = rgb.astype(np.uint8)
+        cols = np.nonzero(on.any(0))[0]
+        for n, fx in enumerate((0.28, 0.52, 0.76)):
+            x = int(cols[0] + fx * (cols[-1] - cols[0]))
+            top = int(np.nonzero(on[:, x - 1:x + 2].any(1))[0][0])
+            for up in range(2, min(14, top + 1)):                # a wisp: two cells wide, leaning left then right
+                wx = x + (((up + 2 * n) // 3) % 2) * 2
+                warm[top - up, wx:wx + 2] = (240, 240, 232, 255 if up < 9 else 160)
+        Image.fromarray(np.repeat(np.repeat(warm, k, 0), k, 1), 'RGBA').save('items/warm_kipper.png')
 Image.open('items/oil_can.png').save('items/oil_can_full.png')        # the same can (an icon of its own would match)
 
 def small(name, cells_wide=None, cells_high=None, rotate=0):

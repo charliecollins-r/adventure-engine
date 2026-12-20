@@ -1484,8 +1484,8 @@
         "lamp",
         "up_shelf",
         "logbook",
-        "hook",
         "sea_window",
+        "hook",
         "gallery",
         "hatch",
         "up_schooner_light",
@@ -2701,12 +2701,16 @@
       ],
       "fallback": [
         {
-          "text": "Not tonight. I've a lamp to light.",
-          "voice": "audio/voice/amos_296.mp3"
+          "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
+          "voice": "audio/voice/amos_073.mp3"
         },
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "Dry, and warm from the stove. Not near the oil, mind.",
+          "voice": "audio/voice/amos_049.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
         }
       ]
     },
@@ -2732,6 +2736,10 @@
         {
           "text": "I'm desperate, not foolish.",
           "voice": "audio/voice/amos_155.mp3"
+        },
+        {
+          "text": "They've trimmed every wick on this rock. Tonight they might cut paper too.",
+          "voice": "audio/voice/amos_050.mp3"
         },
         {
           "text": "That can stay where it is.",
@@ -2763,8 +2771,12 @@
           "voice": "audio/voice/amos_166.mp3"
         },
         {
-          "text": "Not tonight. I've a lamp to light.",
-          "voice": "audio/voice/amos_296.mp3"
+          "text": "A brass key, and a padlock on the tap.",
+          "voice": "audio/voice/amos_017.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
         }
       ]
     },
@@ -2790,6 +2802,10 @@
         {
           "text": "Those two have nothing to say to each other.",
           "voice": "audio/voice/amos_299.mp3"
+        },
+        {
+          "text": "The oil can. It rattles: one dead moth, no oil.",
+          "voice": "audio/voice/amos_256.mp3"
         },
         {
           "text": "That can stay where it is.",
@@ -2821,6 +2837,10 @@
           "voice": "audio/voice/amos_099.mp3"
         },
         {
+          "text": "A full can. Enough to burn till sunrise.",
+          "voice": "audio/voice/amos_177.mp3"
+        },
+        {
           "text": "Not tonight. I've a lamp to light.",
           "voice": "audio/voice/amos_296.mp3"
         }
@@ -2846,12 +2866,49 @@
       ],
       "fallback": [
         {
-          "text": "Not tonight. I've a lamp to light.",
-          "voice": "audio/voice/amos_296.mp3"
+          "text": "My supper, a kippered herring. Commodore has strong views on who should eat it.",
+          "voice": "audio/voice/amos_054.mp3"
         },
         {
-          "text": "That can stay where it is.",
-          "voice": "audio/voice/amos_295.mp3"
+          "text": "Commodore doesn't move for words. He moves for supper.",
+          "voice": "audio/voice/amos_005.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
+      ]
+    },
+    {
+      "id": "warm_kipper",
+      "name": "Warm Kipper",
+      "description": "My supper, hot off the stove. Commodore has noticed.",
+      "icon_file": "items/warm_kipper.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's warm. Any warmer and it's his breakfast too.",
+              "voice": "audio/voice/amos_076.mp3"
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        {
+          "text": "My supper, a kippered herring. Commodore has strong views on who should eat it.",
+          "voice": "audio/voice/amos_054.mp3"
+        },
+        {
+          "text": "Commodore doesn't move for words. He moves for supper.",
+          "voice": "audio/voice/amos_005.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
         }
       ]
     },
@@ -2875,12 +2932,16 @@
       ],
       "fallback": [
         {
-          "text": "Up there is where it goes, in the burner.",
-          "voice": "audio/voice/amos_190.mp3"
+          "text": "A new wick, still warm from the cat. Fair trade for a kipper.",
+          "voice": "audio/voice/amos_142.mp3"
         },
         {
-          "text": "Not tonight. I've a lamp to light.",
-          "voice": "audio/voice/amos_296.mp3"
+          "text": "Flat cotton wick, a hand's width, and warm, because a cat slept on it.",
+          "voice": "audio/voice/amos_055.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
         }
       ]
     }
@@ -3237,6 +3298,18 @@
               "voice": "audio/voice/amos_070.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "warm_kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Wave a herring at a schooner? They have their own.",
+              "voice": "audio/voice/amos_069.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -3416,14 +3489,8 @@
         },
         {
           "verb": "use_item",
-          "item": "kipper",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "kipper_warm",
-              "value": "true"
-            }
-          ],
+          "item": "warm_kipper",
+          "when": [],
           "then": [
             {
               "type": "message",
@@ -3437,6 +3504,11 @@
           "item": "kipper",
           "when": [],
           "then": [
+            {
+              "type": "transform_item",
+              "item": "kipper",
+              "into": "warm_kipper"
+            },
             {
               "type": "set_flag",
               "flag": "kipper_warm",
@@ -3702,13 +3774,7 @@
         {
           "verb": "use_item",
           "item": "kipper",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "kipper_warm",
-              "value": "true"
-            }
-          ],
+          "when": [],
           "then": [
             {
               "type": "play_sound",
@@ -3723,12 +3789,12 @@
         },
         {
           "verb": "use_item",
-          "item": "kipper",
+          "item": "warm_kipper",
           "when": [],
           "then": [
             {
               "type": "remove_item",
-              "item": "kipper"
+              "item": "warm_kipper"
             },
             {
               "type": "set_flag",
@@ -3999,6 +4065,18 @@
         {
           "verb": "use_item",
           "item": "kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Back on the table, it stays my supper, and he stays on the box.",
+              "voice": "audio/voice/amos_100.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "warm_kipper",
           "when": [],
           "then": [
             {
@@ -4480,6 +4558,18 @@
               "voice": "audio/voice/amos_121.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "warm_kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It was there before. He's not fooled by that twice.",
+              "voice": "audio/voice/amos_121.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -4869,6 +4959,18 @@
               "voice": "audio/voice/amos_135.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "warm_kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The pages would smell of herring till Easter.",
+              "voice": "audio/voice/amos_135.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -5155,6 +5257,18 @@
               "voice": "audio/voice/amos_149.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "warm_kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Bait the box? He's already on it, and he's not getting up for a smell.",
+              "voice": "audio/voice/amos_148.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -5291,6 +5405,18 @@
         {
           "verb": "use_item",
           "item": "kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.",
+              "voice": "audio/voice/amos_154.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "warm_kipper",
           "when": [],
           "then": [
             {
@@ -5597,6 +5723,18 @@
               "type": "message",
               "text": "Soak it now and I'll leave a trail of kerosene the whole way up.",
               "voice": "audio/voice/amos_170.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "warm_kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Kipper in kerosene. Commodore would never forgive me.",
+              "voice": "audio/voice/amos_169.mp3"
             }
           ]
         }
@@ -5922,6 +6060,18 @@
               "voice": "audio/voice/amos_180.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "warm_kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Kipper in kerosene. Commodore would never forgive me.",
+              "voice": "audio/voice/amos_169.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -6123,6 +6273,18 @@
               "type": "message",
               "text": "Up there is where it goes, in the burner.",
               "voice": "audio/voice/amos_190.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "warm_kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He'd follow it up. I'd rather he followed it to his dish.",
+              "voice": "audio/voice/amos_189.mp3"
             }
           ]
         }
@@ -6523,7 +6685,8 @@
         ]
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "layer": "floor"
     },
     {
       "id": "doze_asleep",
@@ -7373,6 +7536,18 @@
               "voice": "audio/voice/amos_216.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "warm_kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Burn herring in the Board's lamp and the whole coast would smell it.",
+              "voice": "audio/voice/amos_216.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -7391,7 +7566,7 @@
         "y": 421
       },
       "size": {
-        "width": 206,
+        "width": 192,
         "height": 108
       },
       "visual": {
@@ -7559,105 +7734,6 @@
       "look_range": 60
     },
     {
-      "id": "hook",
-      "name": "Hook",
-      "description": "An iron hook on the window frame.",
-      "position": {
-        "x": 40,
-        "y": 187
-      },
-      "size": {
-        "width": 44,
-        "height": 36
-      },
-      "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "Hook"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "add_score",
-              "id": "b_hook",
-              "points": 1,
-              "bonus": true
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "aside_heard",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "aside_heard",
-                  "value": "true"
-                },
-                {
-                  "type": "sequence",
-                  "beats": [
-                    {
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them down. Tonight that was my supper table.",
-                          "voice": "audio/voice/amos_223.mp3"
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 10.3,
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
-                          "voice": "audio/voice/amos_096.mp3"
-                        }
-                      ]
-                    }
-                  ],
-                  "in_view": true
-                }
-              ],
-              "else": [
-                {
-                  "type": "message",
-                  "text": "The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them down. Tonight that was my supper table.",
-                  "voice": "audio/voice/amos_223.mp3"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Nothing on it but Haskell's good intentions.",
-              "voice": "audio/voice/amos_224.mp3"
-            }
-          ]
-        }
-      ],
-      "walk_to": {
-        "x": 78,
-        "y": 676,
-        "facing": "up"
-      },
-      "look_range": false
-    },
-    {
       "id": "sea_window",
       "name": "Window",
       "description": "The lantern glass, and the sea beyond it.",
@@ -7804,6 +7880,105 @@
       "look_range": false
     },
     {
+      "id": "hook",
+      "name": "Hook",
+      "description": "An iron hook on the window frame.",
+      "position": {
+        "x": 40,
+        "y": 187
+      },
+      "size": {
+        "width": 44,
+        "height": 36
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Hook"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "b_hook",
+              "points": 1,
+              "bonus": true
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "aside_heard",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "aside_heard",
+                  "value": "true"
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them down. Tonight that was my supper table.",
+                          "voice": "audio/voice/amos_223.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 10.3,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them down. Tonight that was my supper table.",
+                  "voice": "audio/voice/amos_223.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing on it but Haskell's good intentions.",
+              "voice": "audio/voice/amos_224.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 78,
+        "y": 676,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
       "id": "gallery",
       "name": "Gallery Door",
       "description": "The door out onto the gallery.",
@@ -7924,11 +8099,11 @@
       "name": "Hatch",
       "description": "The hatch down to the watch room.",
       "position": {
-        "x": 128,
+        "x": 232,
         "y": 448
       },
       "size": {
-        "width": 276,
+        "width": 172,
         "height": 236
       },
       "visual": {

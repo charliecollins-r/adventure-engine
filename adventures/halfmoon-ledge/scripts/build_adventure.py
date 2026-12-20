@@ -436,8 +436,10 @@ down = [
                           SAY("I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike."),
                           DELAY(14, [SF('matches_dry'), HIDE('matches_wet_prop'), SHOW('matches_prop'), *SFX('hiss'),
                                      SAY("The matchbox on the stove has stopped steaming.")])]),
-        U('kipper', SAY("It's warm. Any warmer and it's his breakfast too."), [F('kipper_warm')]),
-        U('kipper', [SF('kipper_warm'), *SFX('hiss'),
+        U('warm_kipper', SAY("It's warm. Any warmer and it's his breakfast too.")),
+        # warmed, it is another thing in his pocket (owner, Dec 20 2026): the item itself changes, in the same slot,
+        # so the Items strip shows what he did; `kipper_warm` stays for the hints
+        U('kipper', [{'type': 'transform_item', 'item': 'kipper', 'into': 'warm_kipper'}, SF('kipper_warm'), *SFX('hiss'),
                      SAY("I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick "
                          "box comes a long, interested rumble."),
                      DELAY(1.2, [*SFX('cat_grumble')])]),
@@ -452,8 +454,8 @@ down = [
         I('hand', SAY("Leave him be. A cat over his dinner bites.")),
         U('kipper', [*SFX('cat_grumble'),
                      SAY("I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it "
-                         "again. On the Mary Pell the cook warmed his.")], [NF('kipper_warm')]),
-        U('kipper', [REM('kipper'), SF('cat_fed'), SCORE('cat', 2),
+                         "again. On the Mary Pell the cook warmed his.")]),
+        U('warm_kipper', [REM('warm_kipper'), SF('cat_fed'), SCORE('cat', 2),
                      KNEEL('kneel_dish', 1.4, [SHOW('kipper_in_dish')], [STEP_ASIDE])]),
     ], walk_to=(*DISH_SPOT, 'left')),
     obj('table', 'Table', 'The keeper’s table.', *U2(186, 148), 228, 176, [
@@ -535,6 +537,7 @@ down = [
                    SAY("He growls before my hand gets there. I need both thumbs to light a lamp.")]),
         I('move', [*SFX('cat_grumble'), SAY("I put a hand under him to shift him. He becomes heavier. He can do that.")]),
         U('kipper', SAY("He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.")),
+        U('warm_kipper', SAY("He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.")),
         U('wick_scissors', SAY("I'm desperate, not foolish.")),
     ], sprite=S('cat_loaf'), walk_to=(*BOX_SPOT, 'right'), name_in_line='Commodore'),
     obj('barrel', 'Oil Butt', 'The oil butt.', *U2(338, 160), 112, 172, [
@@ -582,7 +585,10 @@ down = [
     kneel('kneel_fill', TAP_SPOT, 'keeper_kneel_fill_r'), kneel('kneel_box', BOX_SPOT, 'keeper_kneel_box_r'),
     # his chair at the table's end (round 14), and the opening's two poses on it (WAKE): one sheet lined up on the
     # chair, so all three stand at its sidecar's anchor
-    prop('chair', 'Chair', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[2])),
+    # The empty chair is on the floor layer, under every sorted sprite: Commodore eats at his dish beside its legs,
+    # and sorted by its foot (576, below his 571) the chair was drawn over him (owner, Dec 20 2026). The floor starts
+    # at y 593, so Amos is never behind it; the two poses on it stay sorted (the cat is on his box while they show).
+    prop('chair', 'Chair', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[2]), layer='floor'),
     prop('doze_asleep', 'Amos asleep at the table', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[0]),
          visible=False),
     prop('doze_woken', 'Amos waking at the table', *DOZE_AT, S('keeper_doze', pass_through=True, sequence=[1]),
@@ -642,7 +648,7 @@ up = [
         I('hand', SAY("Cold brass. It's been cold for an hour, which is an hour too long.")),
         I('talk', SAY("'Come on, old girl.' Nineteen years I've said it. She's never once answered.")),
     ], walk_to=(*LAMP_SPOT, 'left'), look_range=False),
-    obj('up_shelf', 'Shelf', 'The shelf under the window.', *U2(14, 158), 206, 108, [
+    obj('up_shelf', 'Shelf', 'The shelf under the window.', *U2(14, 158), 192, 108, [
         I('look', SAY("My shelf up here: the log, open at tonight's page, and a rag for the glass.")),
         I('hand', SAY("The shelf's bolted to the wall. The things on it aren't.")),
     ], walk_to=(*SHELF_SPOT, 'up')),
@@ -655,11 +661,6 @@ up = [
                         "Board wrote back to ask what sort.", 'b_log')),
         U('dry_matches', SAY("Not the log. The Board would want to know who burned it, and I'd have to write it in.")),
     ], walk_to=(*SHELF_SPOT, 'up'), look_range=60),    # read at the shelf, never stopped over the hatch
-    obj('hook', 'Hook', 'An iron hook on the window frame.', *U2(20, 70), 44, 36, [
-        I('look', ASIDE("The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them "
-                        "down. Tonight that was my supper table.", 'b_hook')),
-        I('hand', SAY("Nothing on it but Haskell's good intentions.")),
-    ], walk_to=(*SHELF_SPOT, 'up'), look_range=False),
     obj('sea_window', 'Window', 'The lantern glass, and the sea beyond it.', *U2(26, 30), 104, 288, [
         I('look', SAY("The beam's on the water, sweeping. Out past the ledge she's going about, hard to port."),
           [F('lamp_lit')]),
@@ -674,6 +675,12 @@ up = [
                       "water on the ledge, right across her course.")),
         I('hand', SAY("The glass is shaking in its frame. I'd rather it went on shaking than came in.")),
     ], walk_to=(*SHELF_SPOT, 'up'), look_range=False),
+    # listed after the window it hangs on, so a click on the hook is the hook's (round 18: 73% of it was the window's)
+    obj('hook', 'Hook', 'An iron hook on the window frame.', *U2(20, 70), 44, 36, [
+        I('look', ASIDE("The scissors' hook. Haskell's rule: scissors on the hook. My rule: wherever I put them "
+                        "down. Tonight that was my supper table.", 'b_hook')),
+        I('hand', SAY("Nothing on it but Haskell's good intentions.")),
+    ], walk_to=(*SHELF_SPOT, 'up'), look_range=False),
     obj('gallery', 'Gallery Door', 'The door out onto the gallery.', *U2(352, 74), 210, 380, [
         I('look', SAY("The gallery door, and the iron walkway round the lantern outside it. In fair weather I stand "
                       "out there to clean the glass. Tonight the wind's leaning on the door from outside.")),
@@ -682,7 +689,9 @@ up = [
                       "it.")),
         I('talk', SAY("I could shout from the gallery. She'd hear the sea. The light's the only voice she'll hear.")),
     ], walk_to=(*GALLERY_SPOT, 'right')),
-    obj('hatch', 'Hatch', 'The hatch down to the watch room.', *U2(64, 168), 276, 236, [
+    # the hatch's box is its rail and opening only (round 18: it began 100 units left of the rail and took 39% of the
+    # shelf's clicks); the shelf's box ends at its plank
+    obj('hatch', 'Hatch', 'The hatch down to the watch room.', *U2(116, 168), 172, 236, [
         I('look', SAY("The hatch, and the stair going down to the stove's warm. The light comes up it orange.")),
         I('move', DOWN_STAIRS()),
         I('hand', SAY("The rail's warm from the stove below. Everything up here is cold but that.")),
@@ -875,6 +884,7 @@ TRIES = {
         'oil_tap': "Soak it now and I'll drip kerosene up every step. It goes in dry.",
     },
 }
+TRIES['warm_kipper'] = dict(TRIES['kipper'])     # the same fish, warm: every answer still holds
 _by_id = {o['id']: o for o in objects}
 for item_id, lines in TRIES.items():
     for oid, text in lines.items():
@@ -974,6 +984,9 @@ items = [
            SAY("Full to the brim, and twice the weight it was.")),
     pocket('kipper', 'Kipper', 'My supper, which Commodore thinks is his.', 'note',
            SAY("My supper, a kippered herring. Commodore has strong views on who should eat it.")),
+    # what the kipper becomes on the stove (transform_item): its Look is a line he has recorded
+    pocket('warm_kipper', 'Warm Kipper', 'My supper, hot off the stove. Commodore has noticed.', 'note',
+           SAY("It's warm. Any warmer and it's his breakfast too.")),
     pocket('lamp_wick', 'Lamp Wick', 'A new lamp wick.', 'note',
            SAY("Flat cotton wick, a hand's width, and warm, because a cat slept on it.")),
 ]
@@ -984,19 +997,34 @@ items = [
 # OWN is the list to record (about 0.44 credits a character); nothing here is recorded by the build.
 NOT_TONIGHT, STAYS = "Not tonight. I've a lamp to light.", "That can stay where it is."
 ITEM_FALLBACK = {   # item: (OWN: its name-free line, waiting for a take; REUSE: voiced lines said till then)
+    # Round 18: the two shared lines filled 10 of 16 slots, so trying things sounded like two answers. Each pool now
+    # leads with two recorded lines about the item itself that hold in any of the four rooms (none says "up there" or
+    # "down here", none names a thing she isn't pointing at), and ends on one shared line: 8 of 23 slots.
     'wet_matches': ("Wet matches won't do a thing there. They won't do a thing at all.",
                     ["Wet matches. They'd smear on the box and I'd be striking till Easter.", NOT_TONIGHT]),
-    'dry_matches': ("Not there. One match, one lamp, at the top of the tower.", [NOT_TONIGHT, STAYS]),
-    'wick_scissors': ("Nothing there needs trimming tonight.", ["I'm desperate, not foolish.", STAYS]),
+    'dry_matches': ("Not there. One match, one lamp, at the top of the tower.",
+                    ["Dry matches. One strike's all I'll need, and I've got a dozen.",
+                     "Dry, and warm from the stove. Not near the oil, mind.", NOT_TONIGHT]),
+    'wick_scissors': ("Nothing there needs trimming tonight.",
+                      ["I'm desperate, not foolish.",
+                       "They've trimmed every wick on this rock. Tonight they might cut paper too.", STAYS]),
     'oil_key': ("The key's for Haskell's padlock, and nothing else on this rock.",
-                ["The padlock's on the tap, down at the front.", NOT_TONIGHT]),
+                ["The padlock's on the tap, down at the front.", "A brass key, and a padlock on the tap.", STAYS]),
     'oil_can': ("An empty can won't help there. Nor anywhere, till it's full.",
-                ["Those two have nothing to say to each other.", STAYS]),
+                ["Those two have nothing to say to each other.", "The oil can. It rattles: one dead moth, no oil.",
+                 STAYS]),
     'oil_can_full': ("Not a drop there. That's the lamp's oil.",
-                     ["Set it down and I'll forget it's there. It comes with me.", NOT_TONIGHT]),
-    'kipper': ("Nothing there eats herring. Commodore does.", [NOT_TONIGHT, STAYS]),
+                     ["Set it down and I'll forget it's there. It comes with me.",
+                      "A full can. Enough to burn till sunrise.", NOT_TONIGHT]),
+    'kipper': ("Nothing there eats herring. Commodore does.",
+               ["My supper, a kippered herring. Commodore has strong views on who should eat it.",
+                "Commodore doesn't move for words. He moves for supper.", NOT_TONIGHT]),
+    'warm_kipper': ("Nothing there eats herring. Commodore does.",
+                    ["My supper, a kippered herring. Commodore has strong views on who should eat it.",
+                     "Commodore doesn't move for words. He moves for supper.", NOT_TONIGHT]),
     'lamp_wick': ("The wick goes in the lamp up top, and nowhere else.",
-                  ["Up there is where it goes, in the burner.", NOT_TONIGHT]),
+                  ["A new wick, still warm from the cat. Fair trade for a kipper.",
+                   "Flat cotton wick, a hand's width, and warm, because a cat slept on it.", STAYS]),
 }
 def said(own, reuse):
     """The lines to use: `own` once it has a take, else the recorded lines in `reuse` (each must have a take: a
@@ -1034,7 +1062,7 @@ COMBOS = [COMBO(*c) for c in COMBO_LINES]
 # combination lines that are still captions, then each line whose place a recorded one is keeping
 STILL_SILENT = [c['message'] for c in COMBOS if 'voice' not in c]
 TAKES_WANTED = STILL_SILENT + [c[2] for c in COMBO_LINES if len(c) > 3 and c[2] not in VOICES] + \
-    [own for own, _ in ITEM_FALLBACK.values() if own not in VOICES]
+    [own for own in dict.fromkeys(own for own, _ in ITEM_FALLBACK.values()) if own not in VOICES]
 
 # ── the opening: dropped into the room (setting.wake), then Amos speaking, each line after the last one's voice ─────
 # The three recorded lines set the stakes; what the lamp needs is found upstairs, from the lamp and the log.

@@ -1,6 +1,7 @@
 [
   {
     "name": "wake-at-table",
+    "opening": true,
     "wait": 600,
     "expect": {
       "visible": [
@@ -13,7 +14,7 @@
   },
   {
     "name": "room-start",
-    "wait": 7500,
+    "wait": 800,
     "expect": {
       "visible": [
         "chair"
@@ -259,7 +260,7 @@
       },
       {
         "type": "add_item",
-        "item": "kipper"
+        "item": "warm_kipper"
       },
       {
         "type": "set_flag",
@@ -272,7 +273,7 @@
         "do": "interact",
         "obj": "dish",
         "verb": "use_item",
-        "item": "kipper"
+        "item": "warm_kipper"
       }
     ],
     "wait": 1500,
@@ -295,7 +296,7 @@
       },
       {
         "type": "add_item",
-        "item": "kipper"
+        "item": "warm_kipper"
       },
       {
         "type": "set_flag",
@@ -308,7 +309,7 @@
         "do": "interact",
         "obj": "dish",
         "verb": "use_item",
-        "item": "kipper"
+        "item": "warm_kipper"
       }
     ],
     "wait": 3000
@@ -351,6 +352,14 @@
         "type": "add_score",
         "id": "cat",
         "points": 2
+      },
+      {
+        "type": "set_view",
+        "view": "room",
+        "at": {
+          "x": 470,
+          "y": 640
+        }
       }
     ],
     "wait": 1500,
@@ -358,6 +367,16 @@
       "visible": [
         "cat_eating",
         "kipper_in_dish"
+      ],
+      "in_front": [
+        [
+          "cat_eating",
+          "chair"
+        ],
+        [
+          "kipper_in_dish",
+          "chair"
+        ]
       ]
     }
   },
