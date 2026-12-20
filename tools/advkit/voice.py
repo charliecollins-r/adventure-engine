@@ -40,6 +40,9 @@ CLI (from an adventure folder):  python3 <path to tools>/advkit/voice.py scripts
                                python3 <path to tools>/advkit/voice.py --report adventure.json [--views p] [--exclude p[,p]]
                                    [--payoff]   (also list the unvoiced lines said as the player scores, dies, wins
                                    or opens a phase: the batch to hand the owner first)
+                                   The counts include combination messages and the catch-alls (`fallbacks`, an
+                                   item's `fallback`); a catch-all with {item} or {object} in it is listed apart
+                                   as a caption by design.
                                python3 <path to tools>/advkit/voice.py --write-map adventure.json   (voices.json from
                                the lines' own voice fields, for an adventure that never kept one)
 Needs ffmpeg (install, master, seconds).
@@ -720,6 +723,46 @@ def _lines(node, out):
     return out
 
 
+TEMPLATED = re.compile(r"\{(item|object)\}", re.I)
+
+
+def _catch_alls(node, out=None):
+    """The lines _lines() doesn't see, for report(): a combination's `message` (with its `voice`), and every catch-all
+    written as a bare string or a `{text}` with no voice (setting, view and object `fallbacks`, an item's `fallback`;
+    a `{text, voice}` entry is already one of _lines()'s). Returns [(text field, voice field, owner dict, kind)] with
+    kind "combination", "catch-all" or "templated" (a catch-all with {item} or {object} in it: no take can say the
+    filled-in name, so it is a caption by design, counted on its own)."""
+    out = [] if out is None else out
+
+    def pool(p):
+        if isinstance(p, dict) and "text" not in p:        # fallbacks: {verb: [lines], empty: {...}, self: {...}}
+            for v in p.values():
+                pool(v)
+        elif isinstance(p, list):
+            for x in p:
+                pool(x)
+        elif isinstance(p, str) or (isinstance(p, dict) and isinstance(p.get("text"), str)
+                                    and "voice" not in p and "nudge" not in p):
+            n = {"text": p} if isinstance(p, str) else p
+            if n["text"].strip():
+                out.append(("text", "voice", n, "templated" if TEMPLATED.search(n["text"]) else "catch-all"))
+    if isinstance(node, dict):
+        for key in ("fallbacks", "fallback"):
+            if isinstance(node.get(key), (dict, list, str)):
+                pool(node[key])
+        if isinstance(node.get("combinations"), list):
+            for c in node["combinations"]:
+                if isinstance(c, dict) and isinstance(c.get("message"), str) and c["message"].strip():
+                    out.append(("message", "voice", c, "combination"))
+        for k, v in node.items():
+            if k not in ("fallbacks", "fallback", "combinations"):
+                _catch_alls(v, out)
+    elif isinstance(node, list):
+        for v in node:
+            _catch_alls(v, out)
+    return out
+
+
 def _head_of(text, recorded):
     """The clip says the line's first words exactly (a win card's first sentence voiced, the rest read): not reworded."""
     return isinstance(text, str) and any(text.startswith(r.rstrip()) and len(r.strip()) >= 12 for r in recorded)
@@ -734,14 +777,23 @@ def report(adventure, voices):
     """What is voiced. `voices` is the text -> clip map (audio/voice/voices.json). Returns a dict:
     voiced / unvoiced (line counts), reworded (lines whose `voice` is a clip recorded for other words: they say the
     old words; a clip that says the line's first words exactly is a voiced head, not reworded), could_attach (lines with a recorded take but no `voice`) and unused (clips in the map no line uses).
+    The counts include what a stuck player hears: combination messages and the catch-alls (setting, view and object
+    `fallbacks`, an item's `fallback`); `silent` says how many of the unvoiced are which ({"combination": n,
+    "catch-all": n}), and `templated` counts the catch-alls with {item} or {object} in them, which are captions by
+    design (no take can say the filled-in name) and are in neither count.
     Missing files are the validator's job."""
     by_clip = {}
     for text, clip in voices.items():
         by_clip.setdefault(clip, []).append(text)
-    voiced = unvoiced = 0
-    reworded, could, used = [], [], set()
-    for tk, vk, n in _lines(adventure, []):
+    voiced = unvoiced = templated = 0
+    reworded, could, used, silent = [], [], set(), {}
+    extra = _catch_alls(adventure)
+    templated = sum(1 for *_, kind in extra if kind == "templated")
+    kinds = {id(n): kind for _, _, n, kind in extra}
+    for tk, vk, n in _lines(adventure, []) + [x[:3] for x in extra if x[3] != "templated"]:
         text, clip = n.get(tk), n.get(vk)
+        if not clip and id(n) in kinds:
+            silent[kinds[id(n)]] = silent.get(kinds[id(n)], 0) + 1
         if clip:
             voiced += 1
             used.add(clip)
@@ -756,7 +808,7 @@ def report(adventure, voices):
                 could.append({"text": text, "voice": voices[text]})
     unused = sorted(c for c in by_clip if c not in used)
     return {"voiced": voiced, "unvoiced": unvoiced, "reworded": reworded, "could_attach": could, "unused": unused,
-            "rewordings": rewordings(adventure, voices, unused)}
+            "rewordings": rewordings(adventure, voices, unused), "silent": silent, "templated": templated}
 
 
 REWORDED_RATIO = 0.75
@@ -959,6 +1011,15 @@ def payoff(adventure):
 def print_report(r, log=print):
     log(f"voices: {r['voiced']} lines voiced, {r['unvoiced']} not; {len(r['reworded'])} reworded since recording, "
         f"{len(r['could_attach'])} could be attached, {len(r['unused'])} clips unused")
+    sil = r.get("silent") or {}
+    if sil:
+        log("  of the lines not voiced: " + ", ".join(
+            f"{n} {'combination line' if k == 'combination' else 'catch-all'}{'' if n == 1 else 's'}"
+            for k, n in sorted(sil.items())) + " (what a player hears trying an item on the wrong thing)")
+    if r.get("templated"):
+        log(f"  captions by design: {r['templated']} catch-all line{'' if r['templated'] == 1 else 's'} with "
+            f"{{item}} or {{object}} in {'it' if r['templated'] == 1 else 'them'} (no take can say the filled-in "
+            f"name; counted in neither number: a name-free line can be recorded)")
     for x in r["reworded"]:
         log(f"  reworded: \"{x['text'][:70]}\" plays {x['voice']} (recorded as \"{x['recorded'][:50]}\")")
     paired = {p["clip"] for p in r.get("rewordings", [])}
