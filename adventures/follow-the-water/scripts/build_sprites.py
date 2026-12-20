@@ -500,6 +500,13 @@ lc = [read(ln_rgb, p, (p[0][1].stop - p[0][1].start) / LAUNCH_W) for p in ln]
 lcc, LW, LH = S.cells(lc, anchor='feet', pad=1)
 save([lcc[0]], 'launch', frame_rate=0)
 save([lcc[1]], 'launch_look', frame_rate=0)
+# their mouths move on their own lines (object sprite.speaker + talk_overlay): mouth points measured on the sheets at
+# 8x (the row just under the moustache; Tito's 4th column turns his head); the boatman's face is about 6 px wide
+from advkit.sprites import drawn_mouth_overlay
+drawn_mouth_overlay('sprites/tito.png', 57, 61, 4, [(28, 17), (28, 17), (28, 17), (23, 17)],
+                    width=3, shapes=3, out='sprites/tito_mouth.png')
+drawn_mouth_overlay('sprites/launch_look.png', 100, 45, 1, [(55, 19)], width=2, shapes=2,
+                    out='sprites/launch_look_mouth.png')
 save([lcc[2]], 'launch_wave', frame_rate=0)
 
 # ── the Cub in flight, for the intro: propeller blurred, then stopped with smoke at the tail ─────────────────────────

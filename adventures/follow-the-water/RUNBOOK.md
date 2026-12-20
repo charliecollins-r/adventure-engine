@@ -4,31 +4,7 @@
 
 Every picture was made by the agent through the Gemini API (scripts/prompts/pictures.json) and every line was voiced on Dec 19 2026 (scripts/voice_takes.json). What is left is the lines written since, for the agent to record on the owner's go: Don Tito is the old man until he says his name (owner, Dec 19 2026). Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).
 
-## 1. Nell's silent lines (written since the batch)
-
-**1 line, one take each. Prompt:**
-
-```text
-ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc), Eleven v4, no tag, as in voice_takes.json. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
-
-1. [dry, warm, matter-of-fact] Back to Don Tito's camp.
-```
-
-**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
-
-```json
-[
- {
-  "take": "audio/voice/source/nell_rest/back_to_don_tito.mp3",
-  "clip": "back_to_don_tito",
-  "text": "Back to Don Tito's camp."
- }
-]
-```
-
-**Then:** Say the budget; the agent records them in takes per room, cuts them at the word timings and installs them with tools/advkit/voice.py.
-
-## 2. David's reworded death card (Pretty as Beads, for a player who never met Tito)
+## 1. David's reworded death card (Pretty as Beads, for a player who never met Tito)
 
 **1 line, one take each. Prompt:**
 

@@ -2,7 +2,7 @@
 // the adventure itself, so it never goes stale when the opening is re-cut: every narrator line comes on screen once,
 // in the scenes' order; every sound a scene names (its `sound`, `loop`, `sounds` and `music`) plays, and plays once
 // (a sound replayed on a scene change is a bug); every narrator take plays once; nothing of the game plays under it;
-// the whole opening lasts 20-32 s (the platform's 20-30 s, plus page overhead); it ends in the crash room with her
+// the whole opening lasts 20-40 s (the platform's 20-30 s; the owner asked for Pruitt's rule said in full, Dec 20 2026); it ends in the crash room with her
 // sitting against the Cub, her first line follows, and she gets up. Escape skips straight into the game.
 // Usage: node intro.cjs [screenshot-dir] [--base http://localhost:5173]   (dev server running)
 const fs = require('fs');
@@ -68,7 +68,7 @@ async function page(b) {
     const takes = SCENES.flatMap((s) => (s.lines || []).map((l) => base(l.voice))).filter(Boolean);
     for (const f of takes) check(count(f) === 1, `the narrator's ${f} plays once (${count(f)})`);
     check(!during.some((f) => f === FIRST || /^area_|^music_|^item_/.test(f)), `nothing of the game plays under the intro (${during.join(', ')})`);
-    check(secs >= 20 && secs <= 32, `the intro lasts ${secs.toFixed(1)} s (20-32)`);
+    check(secs >= 20 && secs <= 40, `the intro lasts ${secs.toFixed(1)} s (20-40: the owner asked for Pruitt's rule in full, Dec 20 2026, over the platform's 20-30 s, plus page overhead)`);
     console.log('     captions: ' + seen.map((s) => `${s.t.toFixed(1)} s "${s.text.slice(0, 32)}"`).join(' | '));
     check(await p.evaluate(() => window.__engine.currentViewId) === 'crash', 'the game starts in the crash room');
     check(await waitFor(p, () => /Still here/.test(document.body.innerText), 9000), 'her first line follows the wake-up');

@@ -69,6 +69,7 @@ Draws a view (or a raw new painting, `--image`) at 960x540 with every hotspot, s
 - `--check` proves the floor by numbers and exits 1, listing every failing spot: with `--mask`, where the floor is not 10 units (`--inset`) inside the painted floor; always, a start spot, `walk_to` or `set_view` "at" off the floor. It also notes where the floor reaches under a big object's base.
 - `--pose id[,id]` draws each pose sprite's first frame beside a ghost of the hero at the spot he plays it from, and prints both heights.
 - `--stands` draws a ghost of the hero at every Hand/use stand spot, facing the way he will, with a line to the thing, red where the stand-spot lint flags it, and prints a STAND line per spot.
+- `--walks` draws ghosts every 36 units along the real paths (the engine's own `findPath`) between the start, every arrival into the view and every stand spot, with the paths in yellow: the figure along every walk, not only where he stops, so a walk past a foreground plant shows. `--ghost-set <set>` draws the ghosts with another of his sprite sets.
 
 ### The smaller checks
 

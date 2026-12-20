@@ -2478,12 +2478,6 @@
    "text": "What should I watch out for?"
   },
   {
-   "take": "audio/voice/source/v2/intro_narr_06.mp3",
-   "clip": "intro_narr_06",
-   "text": "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules.",
-   "end": 6.85
-  },
-  {
    "take": "audio/voice/source/nell_rest/i_should_talk_to.mp3",
    "clip": "i_should_talk_to",
    "text": "I should talk to the old man. He knows this valley."
@@ -2597,6 +2591,21 @@
    "take": "audio/voice/source/narrator_rest/death_pretty_as_beads_unmet.mp3",
    "clip": "death_pretty_as_beads_unmet",
    "text": "Jumbie beads: red with a black eye, and one chewed seed is enough. Pruitt passed one round the class. The forest had figs and fruit in nearly every clearing."
+  },
+  {
+   "take": "audio/voice/source/v3/intro_narr_06c.mp3",
+   "clip": "intro_narr_06c",
+   "text": "Two years before, at the jungle school in Panama, a sergeant named Pruitt had drilled one rule into her."
+  },
+  {
+   "take": "audio/voice/source/v3/intro_narr_07.mp3",
+   "clip": "intro_narr_07",
+   "text": "If you come down in the trees, find water, and follow it. Streams find rivers. Rivers find people."
+  },
+  {
+   "take": "audio/voice/source/v3/nell_6140a531.mp3",
+   "clip": "nell_6140a531",
+   "text": "Back to Don Tito's camp."
   }
  ]
 }

@@ -87,6 +87,13 @@ def TITO(text):
     return M(text, speaker='tito')
 
 
+# the people's mouths on their own lines (build_sprites.py drawn_mouth_overlay)
+TITO_MOUTH = {"file": "sprites/tito_mouth.png", "frame_width": 3, "frame_height": 2, "shapes": 3, "columns": 4,
+              "anchor": [[27, 17], [27, 17], [27, 17], [22, 17]]}
+BOATMAN_MOUTH = {"file": "sprites/launch_look_mouth.png", "frame_width": 2, "frame_height": 1, "shapes": 2,
+                 "columns": 1, "anchor": [[54, 19]]}
+
+
 def S(name, **kw):
     return sheet(f'sprites/{name}.png', root=SCN, **kw)
 
@@ -723,7 +730,8 @@ trail_objs = [
         U('tube_creek', TITO("Not on my smudge, señora. It smokes, it does not boil. Make your own fire.")),
     ], walk_to=(255, 525, 'left'), talk_range=90,
         fallbacks={'use_item': ["He looks at the {item} politely and shakes his head."]}),
-    prop('tito_sprite', 'Old man', 200, 465, S('tito', pass_through=True, filter='brightness(0.5) saturate(0.9)')),
+    prop('tito_sprite', 'Old man', 200, 465, S('tito', pass_through=True, filter='brightness(0.7) saturate(0.9)',
+                                               speaker='tito', talk_overlay=TITO_MOUTH)),
     obj('champa', 'Shelter', 'A palm-thatch shelter on stilts.', 80, 110, 320, 200, [
         I('look', LESSON("His shelter stands on poles, a yard off the ground: snakes, ants and floods go under "
                          "it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the "
@@ -1043,7 +1051,8 @@ river_objs = [
         U('mirror', FLASH, [NF('flashed')]),
         U('torch', SAY("I wave the torch. In daylight it's a smudge.")),
         U('lighter', SAY("A spark, at three hundred yards. Even I'm laughing.")),
-    ], visible=False, look_range=False, sprite=S('launch_look', pass_through=False), walk_to=(330, 600, 'right')),
+    ], visible=False, look_range=False, sprite=S('launch_look', pass_through=False, speaker='boatman', talk_overlay=BOATMAN_MOUTH),
+        walk_to=(330, 600, 'right')),
     prop('launch_wave', 'Launch', 505, 435, S('launch_wave', pass_through=True), visible=False),
     obj('overhang', 'Stream outlet', 'Where the stream comes out from under the rock.', 0, 330, 120, 200, [
         I('look', SAY("Where the stream and I came out of the hill.")),
@@ -1668,9 +1677,11 @@ INTRO_LINES = [   # (clip, text): the batch file and the intro read the same wor
     ('intro_narr_04', "It picked a poor place to quit."),
     # owner, Dec 19 2026: "She walked away from it. Mostly." cut (the wry laugh didn't sit there); the last line alone
     ('intro_narr_05b', "The rest is up to you."),
-    # who Pruitt is (owner, Dec 19 2026: "I don't know who Pruitt is"): her first line, "Pruitt's rules, then", pays it off
-    ('intro_narr_06', "Two years before, at the jungle school in Panama, a Sergeant Pruitt had taught her three rules."),
-    # round 10: the take is cut after "three rules." (its "Water. Fire. Get found." went before her own first line)
+    # who Pruitt is and what he taught her (owner, Dec 19 2026: "I don't know who Pruitt is"; Dec 20 2026: "he says she
+    # was taught 3 things, and then it goes into the next scene without saying anything"): the rule itself, said over
+    # the mountains, so her first line, "Pruitt's rules, then", pays off what we heard
+    ('intro_narr_06c', "Two years before, at the jungle school in Panama, a sergeant named Pruitt had drilled one rule into her."),
+    ('intro_narr_07', "If you come down in the trees, find water, and follow it. Streams find rivers. Rivers find people."),
 ]
 NL = [NARR(c, t) for c, t in INTRO_LINES]
 
@@ -1681,16 +1692,16 @@ def _ease(k):
 def _plane_scene():
     pw = S('plane')
     plane = {k: pw[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
-    a_from, a_to, a_secs, cut = (-160, 150), (760, 230), 8.0, 4.2           # sprite A: level flight, cut at `cut` s
+    a_from, a_to, a_secs, cut = (-160, 150), (760, 230), 9.0, 5.4           # sprite A: level flight, cut at `cut` s
     ka = _ease(cut / a_secs)
     hand = (a_from[0] + (a_to[0] - a_from[0]) * ka, a_from[1] + (a_to[1] - a_from[1]) * ka)
-    b_to, b_secs, b_lead, b_show = (445, 445), 2.0, 0.5, 1.3               # sprite B: the dive, just west of the fig
+    b_to, b_secs, b_lead, b_show = (445, 445), 2.0, 0.5, 1.55               # sprite B: the dive, just west of the fig
     kb = _ease(b_lead / b_secs)
     b_from = tuple(round((h - kb * e) / (1 - kb), 1) for h, e in zip(hand, b_to))
     crash_at = cut + b_show
     return crash_at, {
         'background': 'backgrounds/valley.webp',
-        'camera': {'from': {'zoom': 1.06, 'x': -10, 'y': 0}, 'to': {'zoom': 1.14, 'x': -40, 'y': 20}, 'seconds': 8},
+        'camera': {'from': {'zoom': 1.06, 'x': -10, 'y': 0}, 'to': {'zoom': 1.14, 'x': -40, 'y': 20}, 'seconds': 9},
         'sprites': [
             {**plane, 'frame_rate': 4, 'frames': [0] * 11 + [1, 0, 1, 0, 0, 1, 1], 'loop': False, 'scale': 0.7,
              'at': list(a_from), 'move': {'to': list(a_to), 'seconds': a_secs}, 'bob': {'amount': 2, 'period': 1.7},
@@ -1719,9 +1730,10 @@ def _plane_scene():
             {'type': 'particles', 'motion': 'rise', 'area': [b_to[0] - 16, b_to[1] - 200, 32, 200], 'count': 130,
              'color': [156, 152, 144], 'size': 10, 'alpha': 0.6, 'speed': 28, 'grow': 1.8, 'delay': crash_at + 0.3},
         ],
-        # round 10: "One engine." lands on the cough (2.7 s), "It picked a poor place to quit" on the dive and the crash
+        # round 10: "One engine." lands on the cough (2.7 s); round 11: "It picked a poor place to quit." (4.5-6.75 s)
+        # over the glide and the dive, the crash landing just after "quit" (6.95 s), then the smoke climbs
         'lines': [{**NL[2], 'pause': 0.3}, {**NL[3], 'pause': 0.3}],
-        'hold': 6.6, 'tail': 0.15,
+        'hold': 8.0, 'tail': 0.15,
         # the smoke column out of the trees becomes the smoke off the cowling, on the same spot of the frame
         'transition': 'dissolve', 'transition_seconds': 1.3,
     }
@@ -1758,8 +1770,8 @@ def _strip_scene():
                      'size': 6, 'alpha': 0.45, 'speed': 14, 'delay': roll_at + 1.2, 'grow': 1.5}],
         # a breath before each line (owner, Dec 19 2026: space between the lines, a film's pace, not a reading)
         # round 10 (the opening ran 42.5 s; the platform's bar is 20-30): tighter breaths, no hold past the lines
-        'lines': [{**NL[0], 'pause': 0.6}, {**NL[1], 'pause': 0.5}],
-        'hold': 0, 'tail': 0.3,
+        'lines': [{**NL[0], 'pause': 0.5}, {**NL[1], 'pause': 0.4}],
+        'hold': 0, 'tail': 0.2,
         'transition': 'dissolve', 'transition_seconds': 1.4,
     }
 
@@ -1770,17 +1782,18 @@ def _mountains_scene():
     plane = {k: pw[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
     return {
         'background': 'backgrounds/mountains.webp',
-        'camera': {'from': {'zoom': 1.02, 'x': -14, 'y': 0}, 'to': {'zoom': 1.08, 'x': 24, 'y': 8}, 'seconds': 10},
+        'camera': {'from': {'zoom': 1.02, 'x': -14, 'y': 0}, 'to': {'zoom': 1.08, 'x': 24, 'y': 8}, 'seconds': 17},
         # in at the left edge within a third of a second, still crossing as the scene dissolves (round 10)
         'sprites': [{**plane, 'frame_rate': 0, 'frames': [0], 'scale': 0.95, 'at': [-20, 250],
-                     'move': {'to': [1060, 205], 'seconds': 12}, 'bob': {'amount': 2, 'period': 2.1}}],
+                     'move': {'to': [1060, 205], 'seconds': 19}, 'bob': {'amount': 2, 'period': 2.1}}],
         **({'sounds': [{'file': 'audio/intro_cruise.mp3', 'delay': 0, 'volume': 0.6}]} if have('audio/intro_cruise.mp3') else {}),
         # the valley mist drifting, far below
         'effects': [{'type': 'particles', 'motion': 'drift', 'area': [0, 470, 960, 110], 'count': 16, 'color': [232, 238, 244],
                      'size': 12, 'alpha': 0.25, 'speed': 5}],
-        # round 10: Pruitt alone here; "Two hundred miles of trees. One engine." moved onto the valley, where the engine dies
-        'lines': [{**NL[5], 'pause': 0.4}],
-        'hold': 7.5, 'tail': 0.4,
+        # Pruitt and his rule here, a breath between (about 17 s from the dissolve in to the dissolve out); "Two hundred
+        # miles of trees. One engine." is the valley's, where the engine dies
+        'lines': [{**NL[5], 'pause': 0.5}, {**NL[6], 'pause': 0.4}],
+        'hold': 0, 'tail': 0.3,
         'transition': 'dissolve', 'transition_seconds': 1.4,
     }
 
@@ -1828,8 +1841,8 @@ INTRO = [
                   'frame_rate': 0, 'frames': [0], 'scale': S('nell_sit')['scale'], 'at': list(SIT_AT)},
                  *CRASH_FRONT],
      # the smoke and the ticking engine first, then the hand-over to the player alone (Pruitt is told over the mountains)
-     'lines': [{**NL[4], 'pause': 0.9}],
-     'hold': 3.0, 'tail': 0.5, 'transition': 'cut'},
+     'lines': [{**NL[4], 'pause': 0.5}],
+     'hold': 2.6, 'tail': 0.4, 'transition': 'cut'},
 ]
 
 # ── the opening ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2035,7 +2048,9 @@ views = [
            'color': [200, 210, 220]}],
          {'sprite_filter': 'brightness(0.85)',
           'ambient_lighting': {'flicker': False, 'lights': [light(0.7, 0.12, 0.25, [255, 236, 170], 0.17, 0.12, 0.12),
-                                                             light(0.36, 0.68, 0.08, [255, 150, 70], 0.9, 0.25, 0.12)]}}),
+                                                             light(0.36, 0.68, 0.08, [255, 150, 70], 0.9, 0.25, 0.12),
+                                                             # the fire's glow on the old man under the shelter
+                                                             light(0.23, 0.6, 0.09, [255, 170, 90], 0.45, 0.2, 0.12)]}}),
     view('ridge', 'The Burnt Ridge', ridge_objs, (640, 660, 'left'),
          [motes({'x': 200, 'y': 250, 'width': 600, 'height': 300}, 6, color=(255, 250, 220), opacity=0.3)],
          {'ambient_lighting': {'flicker': False, 'lights': [light(0.6, 0.15, 0.35, [255, 245, 200], 0.15, 0.1, 0.1)]}}),
