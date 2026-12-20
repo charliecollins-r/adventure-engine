@@ -93,11 +93,13 @@ _lab, _n = ndimage.label(core, structure=np.ones((3, 3)))
 _root = np.unique(_lab[36:60, ROOT:ROOT + 3])
 core = np.isin(_lab, _root[_root > 0])           # only what touches the lantern: the beam, not a warm cloud
 rail = (xx < 147) & (yy >= 55)                   # the gallery rail under the lantern, kept
-fill = ndimage.binary_dilation(core, iterations=2) & (xx >= ROOT) & (yy < HORIZON + 2) & ~(rail & ~core) & ~hole
+fill = ndimage.binary_dilation(core, iterations=4) & (xx >= ROOT) & (yy < HORIZON + 2) & ~(rail & ~core) & ~hole
 source = np.zeros((H, W), bool)
 source[:HORIZON + 30, 152:] = True               # sky clear of the tower
 source[HORIZON - 6:, 215:] = True                # open sea clear of the spray on the rocks
 source &= ~((yy < SEA) & (lum > 170))            # and no fleck of spray carried up into the sky
+source &= ~((yy < HORIZON - 10) & (lum < 70))   # nor the dark cloud bands: beside the lantern the beam crossed
+#                                                  plain sky, and a dark band there reads as the beam's shadow
 out = edits.patch_fill(low, fill | hole, source, half=3, row_window=8,
                        same_row=lambda y: HORIZON - 10 <= y <= SEA + 8)   # the horizon stays on its row
 
@@ -113,6 +115,7 @@ shade = np.clip(((lum - 110) / 60).astype(int), 0, 2)
 out[lit] = GLASS[shade[lit]]
 # the lamp's glints on the gallery rail under it go out with it (they read as a light left on)
 glint = rail & (xx >= ROOT - 14) & (xx < 150) & (yy < 70) & (lum > 90) & (rgb[..., 0] - rgb[..., 2] > -24)
+glint &= ~(fill | hole)                          # the beam's own pixels there are sky now, not rail
 out[glint] = GLASS[0]
 
 # ── sea fog: a band over the horizon, dithered on the game grid (ordered 4x4 Bayer), thinning upward ─────────────────

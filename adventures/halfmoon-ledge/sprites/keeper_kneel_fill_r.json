@@ -1,8 +1,8 @@
 {
-  "file": "sprites/keeper_reach_high_r.png",
-  "frame_width": 89,
+  "file": "sprites/keeper_kneel_fill_r.png",
+  "frame_width": 102,
   "frame_height": 105,
-  "columns": 2,
+  "columns": 3,
   "rows": 1,
   "frame_rate": 3,
   "scale": 2.0,

@@ -28,11 +28,15 @@
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
     "made_by": "an AI agent, plus some human love",
-    "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos his voice through ElevenLabs, and made the music and sounds in code. Its first version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
+    "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the music and sounds in code. Its first version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65); the voice of Amos by ElevenLabs through the agent (six payoff lines; the other lines are subtitles); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
-    "cover": "covers/cover.webp"
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through the agent: Amos in six payoff lines (his opening, the key, the cat, the win; his other lines are subtitles), and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music and sound made by code (tools/chiptune.py, tools/sfx.py), with the platform's shared death sting.",
+    "cover": "covers/cover.webp",
+    "cover_video": [
+      "covers/cover_live.webm",
+      "covers/cover_live.mp4"
+    ]
   },
   "setting": {
     "initial_view": "room",
@@ -354,7 +358,7 @@
               0
             ],
             "scale": 2.0,
-            "at": [300, 630],
+            "at": [404, 636],
             "filter": "brightness(0.72) saturate(0.9) sepia(0.18)"
           }
         ],
@@ -494,6 +498,7 @@
         "cat_leap",
         "kneel_dish",
         "kneel_tap",
+        "kneel_fill",
         "kneel_box",
         "coat_hook",
         "matches_spot",
@@ -505,8 +510,8 @@
         "schooner_light_3"
       ],
       "character": {
-        "x": 300,
-        "y": 630,
+        "x": 404,
+        "y": 636,
         "facing": "down",
         "sprite_set": "idle"
       },
@@ -645,6 +650,40 @@
             {
               "type": "flag_not",
               "flag": "matches_dry",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 267,
+            "y": 296.7,
+            "width": 52,
+            "height": 22
+          },
+          "count": 7,
+          "angle": -80,
+          "spread": 40,
+          "speed": 14,
+          "sway": 4,
+          "period": [0.7, 1.3],
+          "size": 1,
+          "opacity": 0.7,
+          "color": [
+            226,
+            240,
+            246
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
               "value": "true"
             }
           ]
@@ -1048,6 +1087,40 @@
             255,
             200,
             140
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 267,
+            "y": 315.3,
+            "width": 52,
+            "height": 22
+          },
+          "count": 7,
+          "angle": -80,
+          "spread": 40,
+          "speed": 14,
+          "sway": 4,
+          "period": [0.7, 1.3],
+          "size": 1,
+          "opacity": 0.7,
+          "color": [
+            226,
+            240,
+            246
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
           ]
         }
       ],
@@ -1504,6 +1577,40 @@
             200,
             220
           ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 79,
+            "y": 296.7,
+            "width": 52,
+            "height": 22
+          },
+          "count": 7,
+          "angle": -80,
+          "spread": 40,
+          "speed": 14,
+          "sway": 4,
+          "period": [0.7, 1.3],
+          "size": 1,
+          "opacity": 0.7,
+          "color": [
+            226,
+            240,
+            246
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
+          ]
         }
       ],
       "hints": [
@@ -1930,6 +2037,40 @@
             230,
             244,
             250
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 435,
+            "y": 350.0,
+            "width": 52,
+            "height": 22
+          },
+          "count": 7,
+          "angle": -80,
+          "spread": 40,
+          "speed": 14,
+          "sway": 4,
+          "period": [0.7, 1.3],
+          "size": 1,
+          "opacity": 0.7,
+          "color": [
+            226,
+            240,
+            246
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
           ]
         }
       ],
@@ -2386,6 +2527,27 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "She's in the broken water now, white all round her. One more sea."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [
@@ -3108,13 +3270,20 @@
             },
             {
               "type": "play_pose",
-              "object": "kneel_dish",
-              "seconds": 1.4,
-              "then": [
+              "steps": [
                 {
-                  "type": "show_object",
-                  "object": "kipper_in_dish"
-                },
+                  "object": "kneel_dish",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "kipper_in_dish"
+                    }
+                  ],
+                  "at_frame": 2
+                }
+              ],
+              "then": [
                 {
                   "type": "traverse",
                   "path": [
@@ -3204,7 +3373,7 @@
       ],
       "walk_to": {
         "x": 403,
-        "y": 643,
+        "y": 636,
         "facing": "left"
       },
       "look_range": 150
@@ -4345,13 +4514,20 @@
           "then": [
             {
               "type": "play_pose",
-              "object": "kneel_box",
-              "seconds": 1.4,
-              "then": [
+              "steps": [
                 {
-                  "type": "add_item",
-                  "item": "lamp_wick"
-                },
+                  "object": "kneel_box",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "lamp_wick"
+                    }
+                  ],
+                  "at_frame": 2
+                }
+              ],
+              "then": [
                 {
                   "type": "add_score",
                   "id": "wick",
@@ -4444,7 +4620,7 @@
       ],
       "walk_to": {
         "x": 516,
-        "y": 641,
+        "y": 636,
         "facing": "right"
       }
     },
@@ -4647,7 +4823,7 @@
       ],
       "walk_to": {
         "x": 516,
-        "y": 641,
+        "y": 636,
         "facing": "right"
       },
       "sprite": {
@@ -4865,7 +5041,7 @@
       ],
       "walk_to": {
         "x": 605,
-        "y": 638,
+        "y": 631,
         "facing": "right"
       }
     },
@@ -4962,21 +5138,28 @@
             },
             {
               "type": "play_pose",
-              "object": "kneel_tap",
-              "seconds": 1.2,
+              "steps": [
+                {
+                  "object": "kneel_tap",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/padlock.mp3"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "padlock_prop"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "padlock_open_prop"
+                    }
+                  ],
+                  "at_frame": 2
+                }
+              ],
               "then": [
-                {
-                  "type": "play_sound",
-                  "sound": "audio/padlock.mp3"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "padlock_prop"
-                },
-                {
-                  "type": "show_object",
-                  "object": "padlock_open_prop"
-                },
                 {
                   "type": "message",
                   "text": "The key turns. The padlock drops open. Haskell would be appalled."
@@ -5020,7 +5203,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "kneel_tap",
+                  "object": "kneel_fill",
                   "seconds": 2.0,
                   "sound": "audio/pour.mp3"
                 }
@@ -5168,7 +5351,7 @@
       ],
       "walk_to": {
         "x": 605,
-        "y": 638,
+        "y": 631,
         "facing": "right"
       },
       "look_range": 150
@@ -5611,7 +5794,7 @@
       "description": "Amos kneeling.",
       "position": {
         "x": 403,
-        "y": 643
+        "y": 636
       },
       "size": {
         "width": 10,
@@ -5622,10 +5805,10 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/keeper_reach_low_l.png",
+        "file": "sprites/keeper_kneel_dish_l.png",
         "frame_width": 102,
         "frame_height": 105,
-        "columns": 2,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
@@ -5641,7 +5824,7 @@
       "description": "Amos kneeling.",
       "position": {
         "x": 605,
-        "y": 638
+        "y": 631
       },
       "size": {
         "width": 10,
@@ -5652,10 +5835,40 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/keeper_reach_low_r.png",
+        "file": "sprites/keeper_kneel_tap_r.png",
         "frame_width": 102,
         "frame_height": 105,
-        "columns": 2,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "kneel_fill",
+      "name": "Amos kneeling",
+      "description": "Amos kneeling.",
+      "position": {
+        "x": 605,
+        "y": 631
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/keeper_kneel_fill_r.png",
+        "frame_width": 102,
+        "frame_height": 105,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
@@ -5671,7 +5884,7 @@
       "description": "Amos kneeling.",
       "position": {
         "x": 516,
-        "y": 641
+        "y": 636
       },
       "size": {
         "width": 10,
@@ -5682,10 +5895,10 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/keeper_reach_high_r.png",
+        "file": "sprites/keeper_kneel_box_r.png",
         "frame_width": 89,
         "frame_height": 105,
-        "columns": 2,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
@@ -5989,7 +6202,7 @@
             },
             {
               "type": "message",
-              "text": "The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming out, then a new wick, then oil, then a match. The log will tell me I'm late."
+              "text": "The lamp. Burned down to a black stub, and the font dry as a biscuit. The log will tell me what the Board thinks I do about that."
             }
           ]
         },
@@ -6343,7 +6556,22 @@
                                   "when": [
                                     {
                                       "type": "flag_is",
+                                      "flag": "schooner_4",
+                                      "value": "true"
+                                    }
+                                  ],
+                                  "text": "She was in the white water when the light found her. I heard her bell as she went about."
+                                },
+                                {
+                                  "when": [
+                                    {
+                                      "type": "flag_is",
                                       "flag": "schooner_3",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "flag_not",
+                                      "flag": "schooner_4",
                                       "value": "true"
                                     }
                                   ],
@@ -6743,6 +6971,22 @@
           "when": [
             {
               "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "She's inside the white water, rolling her rail under. One more sea and she's on it."
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
               "flag": "schooner_3",
               "value": "true"
             }
@@ -7058,6 +7302,27 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The white water's round her now, from halfway up. I can hear her bell over the gale."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [
@@ -7426,8 +7691,19 @@
           "then": [
             {
               "type": "play_pose",
-              "object": "kneel_can",
-              "seconds": 1.1,
+              "steps": [
+                {
+                  "object": "kneel_can",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "oil_can_spot"
+                    }
+                  ],
+                  "at_frame": 2
+                }
+              ],
               "then": [
                 {
                   "type": "add_item",
@@ -7437,10 +7713,6 @@
                   "type": "set_flag",
                   "flag": "can_taken",
                   "value": "true"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "oil_can_spot"
                 },
                 {
                   "type": "message",
@@ -7453,7 +7725,7 @@
       ],
       "walk_to": {
         "x": 397,
-        "y": 654,
+        "y": 647,
         "facing": "right"
       },
       "sprite": {
@@ -7678,7 +7950,7 @@
       "description": "Amos kneeling.",
       "position": {
         "x": 397,
-        "y": 654
+        "y": 647
       },
       "size": {
         "width": 10,
@@ -7689,10 +7961,10 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/keeper_reach_low_r.png",
+        "file": "sprites/keeper_kneel_can_r.png",
         "frame_width": 102,
         "frame_height": 105,
-        "columns": 2,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
@@ -7880,6 +8152,27 @@
       "initial_state": "default",
       "initially_visible": true,
       "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "schooner_4",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "lamp_lit",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "She's in the broken water, and her bell's ringing like a church. One more sea."
+            }
+          ]
+        },
         {
           "verb": "look",
           "when": [
@@ -9770,6 +10063,39 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "schooner_4",
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "time_after",
+            "seconds": 720
+          },
+          {
+            "type": "flag_not",
+            "flag": "lamp_lit",
+            "value": "true"
+          }
+        ]
+      },
+      "one_shot": true,
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "schooner_4",
+          "value": "true"
+        },
+        {
+          "type": "play_sound",
+          "sound": "audio/ship_bell.mp3"
+        },
+        {
+          "type": "message",
+          "text": "That's her bell. She's in the broken water now, one more sea from the ledge."
         }
       ]
     }

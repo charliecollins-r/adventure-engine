@@ -146,9 +146,10 @@ cat_on_box = NF('cat_fed')
 LAMP_READY = [F('wick_fitted'), F('lamp_filled')]
 
 # ── poses: Amos kneeling and reaching, played in his place (play_pose) ─────────────────────────────────────────
-# sprites/keeper_reach_{low,high}_{l,r}.png (build_sprites.py): a stoop, then a kneel with both hands a forearm ahead.
-# keeper.json says where the hands are on the kneel frame (from the sprite's bottom-centre, facing right), so each
-# spot is worked out from the thing he touches: his hands land in the dish, on the tap, on the wick box's lid.
+# sprites/keeper_kneel_<deed>_{l,r}.png (build_sprites.py): a stoop, a kneel with both hands a forearm ahead, then his
+# hands down on the thing (frame 2, the deed's frame: what he does lands on it, `at_frame=2`), holding what he holds.
+# keeper.json says where the hands are on that frame (from the sprite's bottom-centre, facing right), so each spot is
+# worked out from the thing he touches: his hands land in the dish, on the tap, on the wick box's lid, on the can.
 REACH = KEEPER['reach']
 def spot(target, kind, facing):
     """Where he kneels so his hands are at `target` (x, y in 960x720)."""
@@ -161,10 +162,13 @@ TAP_SPOT = spot(TAP_HANDS, 'low', 'right')       # in front of the wick box, rea
 BOX_SPOT = spot(BOX_HANDS, 'high', 'right')      # left of the wick box, reaching to its lid
 CAN_SPOT = spot(CAN_HANDS, 'low', 'right')       # left of the can, reaching down to it
 STEP_BACK = (470, 676)                           # where he stands back to: clear of the leap and the dish
-def kneel(id, at, kind, side):
-    return prop(id, 'Amos kneeling', *at, S(f'keeper_reach_{kind}_{side}', pass_through=True), visible=False)
-def KNEEL(id, seconds, then):
-    return play_pose(id, seconds, then=then)
+DEED_FRAME = 2                                    # the hands-down frame of every kneel sheet
+def kneel(id, at, sheet):
+    return prop(id, 'Amos kneeling', *at, S(sheet, pass_through=True), visible=False)
+def KNEEL(id, seconds, deed=(), then=(), sound=None):
+    """He kneels in his place; `deed` lands as his hands come down (frame 2), `then` once he's up."""
+    return play_pose(steps=[pose_step(id, seconds, sound=sound, effects=deed, at_frame=DEED_FRAME if deed else None)],
+                     then=then)
 def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=()):
     """One of his own sprite sets played on him where he stands (play_pose sprite_set): a pose or a death."""
     st = {'sprite_set': sprite_set, 'seconds': seconds}
@@ -180,7 +184,9 @@ def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=()):
     return e
 
 # ── where he stands (960x720 units), each near the thing, mid-room, facing it ───────────────────────────────────
-BY_WINDOW = (300, 630)          # under the window, clear of the stove and the dish
+BY_WINDOW = (300, 630)          # under the window, clear of the stove
+START = (404, 636)              # where play begins: on the open boards between the window and the table, his boots
+                                # clear of Commodore's dish (round 10: he started standing on it)
 STOVE_FLANK = (292, 668)        # right of the stove, its top and the drying matchbox in view
 STAIR_FOOT = (800, 682)         # in front of the stair's bottom tread
 HATCH_FRONT = (470, 692)        # the lamp room: stepped off the hatch, clear of it, in front of the pedestal
@@ -253,7 +259,8 @@ WIN_NARRATOR = ('win_narr', "And the light on Halfmoon Ledge burned till morning
 
 # ── the ending: at the lamp, on screen, then the opening's shot answered, then the card ───────────────────────────
 WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
-               epilogue=[{'when': [F('schooner_3')], 'text': "She came near enough that I heard her bell as she went about."},
+               epilogue=[{'when': [F('schooner_4')], 'text': "She was in the white water when the light found her. I heard her bell as she went about."},
+                         {'when': [F('schooner_3'), NF('schooner_4')], 'text': "She came near enough that I heard her bell as she went about."},
                          {'when': [NF('schooner_3')], 'text': "She never knew how near she came."},
                          # the Mary Pell (the cat's look, the window's second stage, his own look) paid off
                          {'text': "I wrote my brother that night too, about the Mary Pell's cat and a schooner that "
@@ -359,6 +366,7 @@ SCISSORS_AT = U2(203.5, 159)     # lying flat on the tabletop, left of the readi
 # ── the keeper's room ────────────────────────────────────────────────────────────────────────────────────────────
 down = [
     obj('window', 'Window', 'The window over the sea.', *U2(126, 63), 88, 213, [
+        I('look', SAY("She's in the broken water now, white all round her. One more sea."), [F('schooner_4'), NF('lamp_lit')]),
         I('look', SAY("I can count her sails now. She can't see the rock under her, and she can't see me."),
           [F('schooner_3')]),
         I('look', SAY("Nearer, and rolling hard. Somebody's brother is on that deck. Mine sailed the Mary Pell past "
@@ -398,7 +406,7 @@ down = [
                      SAY("I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it "
                          "again. On the Mary Pell the cook warmed his.")], [NF('kipper_warm')]),
         U('kipper', [REM('kipper'), SF('cat_fed'), SCORE('cat', 2),
-                     KNEEL('kneel_dish', 1.4, [SHOW('kipper_in_dish'), STEP_ASIDE])]),
+                     KNEEL('kneel_dish', 1.4, [SHOW('kipper_in_dish')], [STEP_ASIDE])]),
     ], walk_to=(*DISH_SPOT, 'left')),
     obj('table', 'Table', 'The keeper’s table.', *U2(186, 148), 228, 176, [
         I('look', SAY("My table. Lamp, letter, ink and supper, and my wick scissors, where I trimmed the reading "
@@ -465,7 +473,7 @@ down = [
         I('look', SAY("The wick box, free of cats for the first time since September.")),
         I('hand', SAY("Not while he's on it. He'd take my thumb for the trouble."), [cat_on_box]),
         I('move', SAY("Not with a whole tom on the lid."), [cat_on_box]),
-        I('hand', [KNEEL('kneel_box', 1.4, [ADD('lamp_wick'), SCORE('wick', 2),
+        I('hand', [KNEEL('kneel_box', 1.4, [ADD('lamp_wick')], [SCORE('wick', 2),
                                              SAY("A new wick, still warm from the cat. Fair trade for a kipper.")])],
           [NHAS('lamp_wick'), NF('wick_fitted')]),
         I('hand', SAY("One wick will do. The Board counts them.")),
@@ -495,13 +503,13 @@ down = [
         I('hand', SAY("Padlocked. Haskell's padlock, Haskell's key, Haskell's lighthouse, apparently."), [tap_locked]),
         I('hand', SAY("Kerosene all over the floor won't light anything. It wants the can under it.")),
         U('oil_key', [SS('oil_tap', 'open'), REM('oil_key'),
-                      KNEEL('kneel_tap', 1.2, [*SFX('padlock'), HIDE('padlock_prop'), SHOW('padlock_open_prop'),
-                                               SAY("The key turns. The padlock drops open. Haskell would be appalled.")])],
+                      KNEEL('kneel_tap', 1.2, [*SFX('padlock'), HIDE('padlock_prop'), SHOW('padlock_open_prop')],
+                                              [SAY("The key turns. The padlock drops open. Haskell would be appalled.")])],
           [tap_locked]),
         U('oil_can', SAY("Padlocked. The can stays as empty as the lamp."), [tap_locked]),
         U('oil_can', [REM('oil_can'), SCORE('oil', 4),
-                      play_pose('kneel_tap', 2.0, sound='audio/pour.mp3',
-                                then=[ADD('oil_can_full'), SAY("A full can. Enough to burn till sunrise.")])]),
+                      KNEEL('kneel_fill', 2.0, sound='audio/pour.mp3',
+                            then=[ADD('oil_can_full'), SAY("A full can. Enough to burn till sunrise.")])]),
         U('oil_can_full', SAY("It's full. Any more and I'd be carrying it in my boots.")),
         *FIRE,
     ], state='locked', walk_to=(*TAP_SPOT, 'right')),
@@ -522,8 +530,8 @@ down = [
     # one cat: on the floor he is lit like the loaf on the box (the room's sprite_filter) and cut to his size
     prop('cat_eating', 'Commodore eating', *CAT_EATS, S('cat_eat', pass_through=True), visible=False),
     prop('cat_leap', 'Commodore jumping down', *CAT_AT, S('cat_leap', pass_through=True), visible=False),
-    kneel('kneel_dish', DISH_SPOT, 'low', 'l'), kneel('kneel_tap', TAP_SPOT, 'low', 'r'),
-    kneel('kneel_box', BOX_SPOT, 'high', 'r'),
+    kneel('kneel_dish', DISH_SPOT, 'keeper_kneel_dish_l'), kneel('kneel_tap', TAP_SPOT, 'keeper_kneel_tap_r'),
+    kneel('kneel_fill', TAP_SPOT, 'keeper_kneel_fill_r'), kneel('kneel_box', BOX_SPOT, 'keeper_kneel_box_r'),
     obj('coat_hook', 'Coat Hook', 'An iron nail in the wall: my coat hook.', *U2(82, 92), 36, 44, [
         I('look', SAY("My coat hook, right under the leak. The coat's on my back tonight, still wet through. That's "
                       "where the matches got their soaking.")),
@@ -552,8 +560,8 @@ def LAMP_LOOK():
         I('look', SAY("The burnt stub's trimmed out. Now a new wick goes in, and oil in the font."),
           [F('wick_trimmed'), NF('wick_fitted')]),
         I('look', [SF('lamp_seen'),
-                   SAY("The lamp. Burned down to a black stub, and the font dry as a biscuit. The stub wants trimming "
-                       "out, then a new wick, then oil, then a match. The log will tell me I'm late.")]),
+                   SAY("The lamp. Burned down to a black stub, and the font dry as a biscuit. The log will tell me what "
+                       "the Board thinks I do about that.")]),
     ]
 up = [
     obj('lamp', 'The Lamp', 'The light: its burner inside the great lens.', *U2(200, 26), 200, 360, [
@@ -600,6 +608,8 @@ up = [
     obj('sea_window', 'Window', 'The lantern glass, and the sea beyond it.', *U2(26, 30), 104, 288, [
         I('look', SAY("The beam's on the water, sweeping. Out past the ledge she's going about, hard to port."),
           [F('lamp_lit')]),
+        I('look', SAY("She's inside the white water, rolling her rail under. One more sea and she's on it."),
+          [F('schooner_4')]),
         I('look', SAY("From up here I can see her whole: both masts, her sails, her lantern swinging. She's on the "
                       "ledge's doorstep."), [F('schooner_3')]),
         I('look', SAY("Her hull's plain from up here, rolling hard. She's holding course for a light that isn't lit."),
@@ -628,6 +638,8 @@ up = [
 # sea, and the one thing he needs from it, the oil can he left here at noon.
 mid = [
     obj('w_window', 'Window', 'The watch window, over the sea.', *U2(125, 60), 92, 240, [
+        I('look', SAY("The white water's round her now, from halfway up. I can hear her bell over the gale."),
+          [F('schooner_4'), NF('lamp_lit')]),
         I('look', SAY("Her sails, from halfway up. Fore and main, both drawing, and the ledge right under her bow."),
           [F('schooner_3')]),
         I('look', SAY("Her hull now, black on the white water. She's rolling, and holding course for a dark tower."),
@@ -658,7 +670,7 @@ mid = [
     obj('oil_can_spot', 'Oil Can', 'The empty oil can.', *CAN_HANDS, 40, 30, [
         I('look', SAY("The lamp's oil can, where I set it down at noon on my way down to the butt. Empty, and the oil "
                       "is behind Haskell's padlock.")),
-        I('hand', KNEEL('kneel_can', 1.1, [ADD('oil_can'), SF('can_taken'), HIDE('oil_can_spot'),
+        I('hand', KNEEL('kneel_can', 1.1, [HIDE('oil_can_spot')], [ADD('oil_can'), SF('can_taken'),
                                            SAY("The oil can. It rattles: one dead moth, no oil.")])),
     ], sprite=S('prop_oil_can'), walk_to=(*CAN_SPOT, 'right'), look_range=150),
     obj('w_stair', 'Stairs Up', 'The iron stair on up to the lamp room.', *U2(340, 0), 134, 470, [
@@ -672,7 +684,7 @@ mid = [
         I('move', DOWN_TO_ROOM()),
         I('hand', SAY("Warm air coming up. The only warm air above the kitchen.")),
     ], walk_to=(*WATCH_FOOT, 'right')),
-    kneel('kneel_can', CAN_SPOT, 'low', 'r'),
+    kneel('kneel_can', CAN_SPOT, 'keeper_kneel_can_r'),
 ]
 
 # ── the gallery, outside the lamp room ───────────────────────────────────────────────────────────────────────────
@@ -696,6 +708,8 @@ out = [
         I('talk', SAY("I could shout at it. It's heard worse from better keepers.")),
     ], walk_to=(*RAIL_SPOT, 'right'), look_range=False),
     obj('g_sea', 'The Sea', 'The sea, and the schooner on it.', *U2(200, 100), 260, 160, [
+        I('look', SAY("She's in the broken water, and her bell's ringing like a church. One more sea."),
+          [F('schooner_4'), NF('lamp_lit')]),
         I('look', SAY("Her sails, plain as washing on a line. She's that near."), [F('schooner_3')]),
         I('look', SAY("Her hull, rising and falling, and never a yard off her course."),
           [F('schooner_2')]),
@@ -925,7 +939,16 @@ events = [
                                  [IF([NF('lamp_filled'), NHAS('oil_can_full')], [SAY("I can see her sails now. The lamp's font is still dry, and she's still coming.")],
                                      [IF([NHAS('dry_matches')], [SAY("Near enough to hit the ledge before I've a dry match to strike.")],
                                          [SAY("She's right on the ledge's edge. Up to the lamp, Amos, and strike.")])])])]),
+    # the fourth stage (round 10: the clock stopped rising after the third): her bell heard over the gale in every
+    # room, spray round her in each window (SPRAY_4), the Looks gone late. Still no timed death: a fair game.
+    SCHOONER('schooner_4', 720, [*SFX('ship_bell'),
+                                 SAY("That's her bell. She's in the broken water now, one more sea from the ledge.")]),
 ]
+# white water round her at the fourth stage, in each window's glass (her third-stage sprite stays): 960x720 units
+def SPRAY_4(x, y):
+    return {'kind': 'drift', 'region': {'x': x - 26, 'y': y - 18, 'width': 52, 'height': 22}, 'count': 7,
+            'angle': -80, 'spread': 40, 'speed': 14, 'sway': 4, 'period': [0.7, 1.3], 'size': 1, 'opacity': 0.7,
+            'color': [226, 240, 246], 'when': [F('schooner_4'), NF('lamp_lit')]}
 
 # ── the opening cinematic (setting.intro_scenes, about 24 s): three scenes that blend, read by the narrator ──────
 # The platform standard (owner, Dec 19 2026: "a good 20 to 30 second narrated intro, multi-scene", Follow the Water's
@@ -1010,7 +1033,7 @@ def intro_scenes():
             'loop': 'audio/ambient_room.mp3',
             'fade_in': 0.5,
             'sprites': [*(_landing(o['sprite'], [o['position']['x'], o['position']['y']]) for o in figures),
-                        _landing({**IDLE, 'filter': None}, list(BY_WINDOW), frames=[0])],
+                        _landing({**IDLE, 'filter': None}, list(START), frames=[0])],
             'hold': 1.6, 'tail': 0, 'transition': 'cut'}
     return [*lit, sea, room]
 INTRO = intro_scenes()
@@ -1034,6 +1057,15 @@ def payoff_cutscene():
                                        'size': 2, 'color': [170, 196, 214], 'alpha': 0.3, 'speed': 520}],
                           'hold': 7.0, 'tail': 0, 'transition': 'fade'}]}
 CUTSCENES = payoff_cutscene()
+
+# the recorded clips the card counts (credits): Amos's payoffs, and David the platform narrator's lines
+AMOS_CLIPS = [c for c in ('intro_1', 'intro_2', 'intro_3', 'key_found', 'cat_jumps', 'win') if have(f'audio/voice/{c}.mp3')]
+NARR_CLIPS = [c for c in [c for c, _ in INTRO_LINES] + [WIN_NARRATOR[0]] +
+              ['death_regulation_fifteen', 'death_flash_point', 'death_topped_up', 'death_noreaster', 'death_over_the_rail']
+              if have(f'audio/voice/{c}.mp3')]
+_WORDS = 'no one two three four five six seven eight nine ten eleven twelve'.split()
+def _n(clips):
+    return _WORDS[len(clips)] if len(clips) < len(_WORDS) else str(len(clips))
 
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}
 
@@ -1126,7 +1158,8 @@ adventure = {
         "audience": "all",
         "made_by": "an AI agent, plus some human love",
         "made_note": ("An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini "
-                      "API, gave Amos his voice through ElevenLabs, and made the music and sounds in code. Its first "
+                      "API, gave Amos and the narrator their voices through ElevenLabs, and made the music and sounds in "
+                      "code. Its first "
                       "version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. "
                       "The rest came from a person playing it and saying what felt off: it was redrawn on the finer "
                       "480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair "
@@ -1135,9 +1168,11 @@ adventure = {
                         "the 1890s Maine coast, in 1990 pixel art."),
         "rooms": 4,
         "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent (25 calls over two versions, about $1.65); the voice of Amos by "
-                    "ElevenLabs through the agent (six payoff lines; the other lines are subtitles); music and sound "
-                    "made by code (tools/chiptune.py, tools/sfx.py)."),
+                    "Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through "
+                    f"the agent: Amos in {_n(AMOS_CLIPS)} payoff lines (his opening, the key, the cat, the win; his other "
+                    f"lines are subtitles), and David, the platform narrator, in {_n(NARR_CLIPS)} (the opening's back "
+                    "story, every death card and the win's last word). Music and sound made by code (tools/chiptune.py, "
+                    "tools/sfx.py), with the platform's shared death sting."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
     },
@@ -1178,7 +1213,7 @@ adventure = {
     'views': [{
         'id': 'room', 'name': "The Keeper's Room", 'background_key': 'room', 'background_file': PAINTING,
         'objects': [o['id'] for o in objects if VIEW_OF[o['id']] == 'room'],
-        'character': {'x': BY_WINDOW[0], 'y': BY_WINDOW[1], 'facing': 'down', 'sprite_set': 'idle'},
+        'character': {'x': START[0], 'y': START[1], 'facing': 'down', 'sprite_set': 'idle'},
         'walk_area': walk_down,
         'ambient_lighting': {'flicker': False, 'lights': LIGHTS},
         'sprite_filter': SPRITE_FILTER,
@@ -1194,6 +1229,7 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 120, 'y': 404, 'width': 34, 'height': 62}, 'count': 6, 'angle': -90,
              'spread': 12, 'speed': 12, 'sway': 3, 'period': [2.0, 3.2], 'size': 2, 'opacity': 0.55,
              'color': [220, 220, 230], 'when': [F('matches_drying'), NF('matches_dry')]},
+            SPRAY_4(293, 314.7),
         ],
         'hints': DOWN_HINTS,
     }, {
@@ -1214,6 +1250,7 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 660, 'y': 420, 'width': 220, 'height': 200}, 'count': 8, 'angle': -90,
              'spread': 30, 'speed': 10, 'sway': 6, 'period': [3.0, 5.0], 'size': 1, 'opacity': 0.4,
              'color': [255, 200, 140]},
+            SPRAY_4(293, 333.3),
         ],
         'hints': MID_HINTS,
     }, {
@@ -1236,6 +1273,7 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 600, 'y': 60, 'width': 360, 'height': 300}, 'count': 12, 'angle': 106,
              'spread': 6, 'speed': 200, 'sway': 0, 'period': [0.8, 1.4], 'size': 1, 'opacity': 0.35,
              'color': [170, 200, 220]},
+            SPRAY_4(105, 314.7),
         ],
         'hints': UP_HINTS,
     }, {
@@ -1258,6 +1296,7 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 680, 'y': 360, 'width': 280, 'height': 100}, 'count': 14, 'angle': -70,
              'spread': 30, 'speed': 40, 'sway': 8, 'period': [0.8, 1.6], 'size': 2, 'opacity': 0.55,
              'color': [230, 244, 250]},
+            SPRAY_4(461, 368.0),
         ],
         'hints': OUT_HINTS,
     }],

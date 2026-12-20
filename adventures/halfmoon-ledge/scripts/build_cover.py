@@ -27,8 +27,9 @@ SPEC = {
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
     "panels": [{"image": "backgrounds/intro_sea_lit.webp", "centre": 560}],
     # the opening's first shot: the tower on its ledge, the lamp lit and its beam out over the storm (owner, Dec 20 2026:
-    # "a visually striking screenshot"); a painting, not a view, so the card has no hover loop (metadata.cover_video
-    # is left out once covers/cover_live.* are gone). Zoom 1 keeps the 480 grid whole, 4 screen pixels a game pixel.
+    # "a visually striking screenshot"); a painting, not a view: tools/cover-video.mjs films its hover loop in the
+    # opening's first scene, played alone (the rain, the spray, the lamp's glow; advkit.cover.film_scene). Zoom 1 keeps
+    # the 480 grid whole, 4 screen pixels a game pixel.
 }
 
 if __name__ == '__main__':
