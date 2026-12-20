@@ -2950,13 +2950,19 @@ export class AdventureEngine {
   /**
    * Start a fresh engine (made with `begin: false`) from a password: the game begins without its opening (no first
    * phase's on_enter, no prologue), then the password's effects run exactly as a setting.dev_skip shortcut's do
-   * (runEffects). Every password whose
-   * reveal_when already holds counts as shown, without the reveal (he typed one of them). The soft-lock search's
-   * --from-password starts the same way, so what it proves is what the player gets.
+   * (runEffects). The codes already reached count as shown, without the reveal (he typed one of them): this one,
+   * every password listed before it in setting.passwords (the earlier milestones, whose reveal flags a later state
+   * need not set: their banners used to pop up mid-game), and every one whose reveal_when already holds. The
+   * soft-lock search's --from-password starts the same way, so what it proves is what the player gets.
    */
   startFromPassword(p: Password): string[] {
     this.gameBegun = true;   // the opening (the first phase's on_enter) is not played: he is past it
     const messages = this.runEffects(passwordEffects(this.adventure, p));
+    const list = passwordList(this.adventure);
+    const at = list.findIndex((q) => q.id === p.id);
+    for (const [i, q] of list.entries()) {
+      if (i < at || (q.reveal_when?.length && this.evaluateConditions(q.reveal_when))) this.passwordsRevealed.add(q.id);
+    }
     this.passwordsRevealed.add(p.id);
     this.passwordReveals = [];
     return messages;

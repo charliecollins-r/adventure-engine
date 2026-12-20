@@ -634,7 +634,12 @@ export type IntroEffect = IntroEmitter | { cue?: IntroCue } & (
       fade_in?: number;
       /** Seconds over which the particles are born one by one, each from the emitter (a rise from the area's bottom, a
        *  fall from its top) instead of already spread over the area: smoke building after a crash. Default 0. */
-      grow?: number }
+      grow?: number;
+      /** Seconds into the scene (or after its cue) when the effect is gone: spray that stops when the ship has sunk.
+       *  Default: it runs to the scene's end. */
+      until?: number;
+      /** Seconds before `until` over which the whole effect fades out (default 0: it stops at once). */
+      fade_out?: number }
   /** Stars that wink out one by one over `seconds`, in a front that crosses the area from `from` ("right" default,
    *  "left", "top"): something vast passing between you and them. */
   | { type: 'stars_out'; area: [number, number, number, number]; count: number; seconds: number; from?: 'right' | 'left' | 'top';

@@ -85,6 +85,25 @@ describe('startFromPassword', () => {
     expect(e.getRevealedPasswords()).toContain('yard');
     expect(e.takePasswordReveals()).toEqual([]);
   });
+
+  it('counts every earlier code as reached, so its banner never pops up later in the game', () => {
+    // the yard code's state doesn't set kite_read: before, picking up the kite later revealed KITE-47 mid-game
+    const s = adventure();
+    const e = new AdventureEngine(s, { begin: false });
+    e.startFromPassword(findPassword(s, 'yard bird')!);
+    expect(e.getRevealedPasswords()).toEqual(expect.arrayContaining(['kite', 'yard']));
+    e.interact('kite_on_floor', 'hand');
+    expect(e.takePasswordReveals()).toEqual([]);
+  });
+
+  it('leaves later codes to be revealed when their moment comes', () => {
+    const s = adventure();
+    const e = new AdventureEngine(s, { begin: false });
+    e.startFromPassword(findPassword(s, 'kite47')!);
+    expect(e.getRevealedPasswords()).toEqual(['kite']);
+    e.interact('door', 'move');
+    expect(e.takePasswordReveals().map((p) => p.id)).toEqual(['yard']);
+  });
 });
 
 describe('revealing a password', () => {

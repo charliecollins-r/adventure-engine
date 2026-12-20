@@ -581,10 +581,16 @@ function drawLight(ctx: CanvasRenderingContext2D, light: LightSource, t: number)
   ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 }
 
-/** An intro particles effect's ramp-in at `local` seconds after its delay: `fade` (0..1, from `fade_in`) and when
- *  particle n is born (`grow`: spread evenly over the grow seconds; null while unborn; without grow, all at once). */
-export function particleRamp(e: { count: number; fade_in?: number; grow?: number }, local: number): { fade: number; born: (n: number) => number | null } {
-  const fade = e.fade_in && e.fade_in > 0 ? Math.max(0, Math.min(1, local / e.fade_in)) : 1;
+/** An intro particles effect's ramp at `local` seconds after its delay (`t`: seconds into the scene, or after its cue):
+ *  `fade` (0..1: up from `fade_in`, down to 0 at `until` over the `fade_out` seconds before it) and when particle n
+ *  is born (`grow`: spread evenly over the grow seconds; null while unborn; without grow, all at once). */
+export function particleRamp(e: { count: number; fade_in?: number; grow?: number; until?: number; fade_out?: number },
+  local: number, t = local): { fade: number; born: (n: number) => number | null } {
+  let fade = e.fade_in && e.fade_in > 0 ? Math.max(0, Math.min(1, local / e.fade_in)) : 1;
+  if (e.until != null) {
+    const left = e.until - t;
+    fade *= e.fade_out && e.fade_out > 0 ? Math.max(0, Math.min(1, left / e.fade_out)) : left > 0 ? 1 : 0;
+  }
   const grow = e.grow && e.grow > 0 ? e.grow : 0;
   return { fade, born: (n) => {
     if (!grow) return -Infinity;
@@ -670,7 +676,7 @@ function drawEffect(ctx: CanvasRenderingContext2D, e: IntroEffect, t: number, k:
     const [r, g, b] = e.color;
     const size = (e.size ?? 3) * SX;
     const speed = e.speed ?? 30;
-    const ramp = particleRamp(e, local);
+    const ramp = particleRamp(e, local, t);
     if (ramp.fade <= 0) return;
     for (let n = 0; n < e.count; n++) {
       const rx = hash01(k, n, 1), ry = hash01(k, n, 2), rs = hash01(k, n, 3);

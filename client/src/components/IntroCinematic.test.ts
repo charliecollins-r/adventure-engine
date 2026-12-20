@@ -20,6 +20,14 @@ describe('intro particles ramp-in', () => {
     const all = particleRamp({ count: 10, grow: 5 }, 5);
     expect(all.born(9)).toBe(4.5);
   });
+  it('until stops the effect at a scene time, fade_out easing it down over the seconds before', () => {
+    // delay 5: local 2 is scene time 7
+    expect(particleRamp({ count: 10, until: 8 }, 2, 7).fade).toBe(1);
+    expect(particleRamp({ count: 10, until: 8 }, 3, 8).fade).toBe(0);
+    expect(particleRamp({ count: 10, until: 8, fade_out: 2 }, 2, 7).fade).toBe(0.5);
+    expect(particleRamp({ count: 10, until: 8, fade_out: 2 }, 4, 9).fade).toBe(0);
+    expect(particleRamp({ count: 10, until: 8, fade_out: 2, fade_in: 2 }, 1, 6).fade).toBe(0.5);
+  });
 });
 
 describe('intro emitters (a particles effect written as a room emitter)', () => {
