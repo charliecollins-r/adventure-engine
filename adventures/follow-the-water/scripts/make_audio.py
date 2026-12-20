@@ -262,7 +262,13 @@ finale = {
          'notes': 'D5:2 G5:2 B5:3 A5:1 | G5:2 E5:2 C5:4 | D5:2 F#5:2 A5:3 C6:1 | B5:8'},
     ],
 }
-s3 = chiptune.write(finale, os.path.join(A, 'music_finale.mp3'))
+# the recorded finale cue (audio/music/finale.mp3, Dec 20 2026, make_music.py) replaces this one, as the cave's does
+if os.path.exists(os.path.join(A, 'music', 'finale.mp3')):
+    s3 = 0.0
+    if os.path.exists(os.path.join(A, 'music_finale.mp3')):
+        os.remove(os.path.join(A, 'music_finale.mp3'))
+else:
+    s3 = chiptune.write(finale, os.path.join(A, 'music_finale.mp3'))
 # ── round 7 (Dec 19 2026): the side views' own beds and the ruin stair's stone. Kept at the end of the file with their
 # own random generator, so nothing above draws a different number and every earlier sound stays byte for byte.
 R7 = np.random.default_rng(19)

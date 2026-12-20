@@ -4,7 +4,10 @@ Dec 20 2026 (the coordinator's ask: the cave and the finale were the last chiptu
 in the area themes' palette (gourd marimba, clay ocarina, log drum, drips), one take (`cave_v1.mp3`). Each loop is cut
 on its own phrase line (`advkit.audio.loop_point`), blended over its wrap, mastered to the area themes' level and read
 through a small speaker; the script exits on a click, a hole at the wrap or a cue that is mostly bass. A cue whose raw
-take is missing is skipped, and the generator keeps the chiptune (`audio/music_cave.mp3`) for it.
+take is missing is skipped, and the generator keeps the chiptune (`audio/music_cave.mp3`, `audio/music_finale.mp3`)
+for it. The finale's cue (`finale_v1.mp3`, Dec 20 2026, the owner: "record ending"): the rescue at the river, hopeful
+and rising in the same palette (gourd marimba carrying a climbing tune, clay ocarina answering, soft log drums and
+shakers, a river texture), G major like the area themes, 80 BPM, no brass; one take, never retried.
 
     python3 adventures/follow-the-water/scripts/make_music.py
 """
@@ -23,7 +26,7 @@ import audio as AU  # noqa: E402
 MUSIC_LUFS = -20.4          # the area themes' level (area_jungle.mp3 reads -20.4)
 
 # (raw take, loop file, BPM the take was asked for, beats in the loop)
-CUES = [('cave_v1.mp3', 'cave.mp3', 72, 36)]
+CUES = [('cave_v1.mp3', 'cave.mp3', 72, 36), ('finale_v1.mp3', 'finale.mp3', 80, 40)]
 
 
 def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0):

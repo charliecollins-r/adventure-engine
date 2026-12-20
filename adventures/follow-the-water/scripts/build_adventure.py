@@ -2002,14 +2002,16 @@ COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
 # heard across a stretch of screens, in one earthy palette (gourd marimba, clay ocarina, log drums, shakers). ElevenLabs
 # takes, each cut on its own phrase line into a seamless loop (raw takes in audio/music/source/): the jungle theme on
 # most screens, the water theme by the creek, falls, pool and river, the ancient one (the fig's loop for now) at the
-# fig, the ruin and the reservoir; the opening has its own piece; the cave its own cue (Dec 20 2026). The finale keeps
-# the code-made chiptune.
+# fig, the ruin and the reservoir; the opening has its own piece; the cave and the finale their own cues (Dec 20 2026).
 # RECORDED_MUSIC = False puts the chiptune back everywhere.
 RECORDED_MUSIC = all(have(f) for f in ('audio/music/jungle_intro.mp3', 'audio/music/area_jungle.mp3'))
 AREA_MUSIC = {'water': ('creek', 'falls', 'pool', 'river'), 'ancient': ('fig', 'ruin', 'aguada', 'aguada_hill')}
 AREA_FILE = {'water': 'audio/music/area_water.mp3', 'ancient': 'audio/music/jungle_fig.mp3'}
 # the cave's own recorded cue (Dec 20 2026, scripts/make_music.py), else the chiptune
 CAVE_MUSIC = ('audio/music/cave.mp3' if RECORDED_MUSIC and have('audio/music/cave.mp3') else 'audio/music_cave.mp3')
+# the finale's (the rescue at the river, hopeful and rising: once the smoke is up), else its chiptune
+FINALE_MUSIC = ('audio/music/finale.mp3' if RECORDED_MUSIC and have('audio/music/finale.mp3')
+                else 'audio/music_finale.mp3' if have('audio/music_finale.mp3') else None)
 
 # ── the intro cinematic (setting.intro_scenes, about 20 s): three scenes that blend like a film, read by the narrator ──
 # The platform standard (owner, Dec 19 2026): 15-20 s, two or three scenes joined by dissolves, a few lines of back story
@@ -2564,12 +2566,9 @@ adventure = {
                              'max_seconds': 42, 'max_lines': 6},
                  # round 13: design.md's opening section is checked against setting.intro_scenes (tools/lint/design-opening.mjs)
                  'design_opening': True,
-                 # what is still captions (round 13: every speaker but Nell is fully voiced; 491 of 570 lines)
-                 'voice_pending': {'hero': "every line on the way is voiced (Jessica Anne Bogart, Dec 19 2026); the round 12 "
-                                           "and 13 creature lines and the finale's \"Here! Over here!\" are captions until "
-                                           "the Dec 30 reset",
-                                   'narrator': "David reads the opening, every death card and the win card's close; nothing else is his",
-                                   'catch-alls': "the catch-alls are captions until the Dec 30 reset"}},
+                 # fully voiced since Dec 20 2026 (809 of 809 lines; only the four {item}/{object} catch-alls are
+                 # captions, by design); the narrator reads nothing else
+                 'voice_pending': {'narrator': "David reads the opening, every death card and the win card's close; nothing else is his"}},
         'generated_by': 'scripts/build_adventure.py',
         'audience': 'all',
         'made_by': 'an AI agent, plus some human love',
@@ -2584,8 +2583,8 @@ adventure = {
         'rooms': 15,
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
                     "Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area "
-                    "themes, the opening's piece and the cave's cue made with ElevenLabs Music from a direction a person "
-                    "chose; the finale's music and every sound made by code (tools/chiptune.py, tools/sfx.py); full list "
+                    "themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a "
+                    "direction a person chose; every sound made by code (tools/chiptune.py, tools/sfx.py); full list "
                     "in audio/CREDITS.md."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
@@ -2642,7 +2641,7 @@ adventure = {
         **({'ambient_audio': 'audio/ambient_jungle.mp3'} if have('audio/ambient_jungle.mp3') else {}),
         **({'music': 'audio/music/area_jungle.mp3', 'music_volume': 0.21} if RECORDED_MUSIC
            else {'music': 'audio/music_jungle.mp3', 'music_volume': 0.21} if have('audio/music_jungle.mp3') else {}),
-        'music_variants': [*([{'when': [F('smoke')], 'music': 'audio/music_finale.mp3'}] if have('audio/music_finale.mp3') else []),
+        'music_variants': [*([{'when': [F('smoke')], 'music': FINALE_MUSIC}] if FINALE_MUSIC else []),
                            *([{'when': [INV('cave')], 'music': CAVE_MUSIC}] if have(CAVE_MUSIC) else []),
                            *([{'when': [{'type': 'any_of', 'conditions': [INV(v) for v in vs]}], 'music': AREA_FILE[a]}
                               for a, vs in AREA_MUSIC.items() if have(AREA_FILE[a])] if RECORDED_MUSIC else [])],
@@ -2808,6 +2807,30 @@ def pose_props(adventure):
     return out
 
 
+def voice_catch_alls(adventure):
+    """The catch-alls (setting, view and object `fallbacks`, each item's `fallback`) and the combination misses with
+    a take (voices.json, by exact text) become voiced (Dec 20 2026: the game fully voiced). A catch-all is written
+    as a bare string, which voicekit.attach() can't carry a voice on, so it becomes {text, voice}; a line with
+    {item}/{object} in it has no take and stays words only (its take couldn't say the filled-in name)."""
+    def pool(p):
+        if isinstance(p, dict):
+            return {k: pool(v) for k, v in p.items()}
+        if isinstance(p, list):
+            return [{'text': x, 'voice': VOICES[x]} if isinstance(x, str) and x in VOICES else x for x in p]
+        return p
+    if adventure['setting'].get('fallbacks'):
+        adventure['setting']['fallbacks'] = pool(adventure['setting']['fallbacks'])
+    for node in adventure['views'] + adventure['objects']:
+        if node.get('fallbacks'):
+            node['fallbacks'] = pool(node['fallbacks'])
+    for it in adventure['items']:
+        if it.get('fallback'):
+            it['fallback'] = pool(it['fallback'])
+    for c in adventure.get('combinations', []):
+        if c.get('message') in VOICES and not c.get('voice'):
+            c['voice'] = VOICES[c['message']]
+
+
 if __name__ == '__main__':
     # one source for a posed thing's spot: its own walk_to must be the pose's (POSED once silently overrode it, which
     # undid a stand-spot fix; panel round 2, Builder)
@@ -2827,6 +2850,7 @@ if __name__ == '__main__':
     missing = {o['id'] for o in adventure['objects']} - set(seen) - {'nell'}
     assert not missing, f'objects in no view: {missing}'
     voicekit.attach(adventure, VOICES, keys=(('text', 'voice'), ('nudge', 'nudge_voice')))
+    voice_catch_alls(adventure)
     write_json(adventure, OUT)
     chars = {}
     for rank, who, clip, text in VOICE_PLAN:

@@ -64,7 +64,7 @@ def audio():
     run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'voice.py'), 'scripts/voice_takes.json'], SCN)
     run([sys.executable, os.path.join(SCRIPTS, 'make_audio.py')], SCN)
     run([sys.executable, os.path.join(SCRIPTS, 'make_steps.py')], SCN)       # her footsteps, by floor
-    run([sys.executable, os.path.join(SCRIPTS, 'make_music.py')], SCN)       # the recorded cave cue, cut into its loop
+    run([sys.executable, os.path.join(SCRIPTS, 'make_music.py')], SCN)       # the recorded cave and finale cues, cut into their loops
     run([sys.executable, os.path.join(SCRIPTS, 'make_intro_audio.py')], SCN)
 
 def readme_lists_every_script():

@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: Follow the Water fully voiced, and its finale scored
+
+The owner: "record ending. make sure … follow the water [is] fully voiced". Both through the environment's ElevenLabs API key (the owner's paid account; the connector's older account is used up).
+
+**The finale.** One ElevenLabs Music take (`audio/music/source/finale_v1.mp3`, 32 s, never retried): the rescue at the river, hopeful and rising, no brass, in the area themes' palette (gourd marimba carrying a climbing tune, clay ocarina answering, soft log drums and shakers, a river texture), asked in G major like the jungle and water themes (both measure G major) at 80 BPM. `scripts/make_music.py` cuts it on its phrase line into a 30.0 s loop (40 beats), mastered to the themes' -20.4 LUFS: -23.3 through the 200 Hz small-speaker filter (2.9 dB under the whole, not bass-heavy), wrap 100 ms -26.6 dB / 4 s -20.2 dB, step 0.021 against 0.496 inside. The generator plays `audio/music/finale.mp3` once the smoke is up (`FINALE_MUSIC`), the chiptune only without it; `make_audio.py` writes the chiptune only when the recording is missing, so `music_finale.mp3` is gone. Follow the Water has no chiptune left. The Music API returns no cost header, so the take's credits are unknown.
+
+**Every line voiced.** `voice.py --report` said 685 voiced, 124 not (114 different texts, every one Nell's): the creature lines of rounds 12-14, the finale's "Here! Over here!", the 23 name-free catch-alls and the 11 combination misses. One Eleven v4 take each in her cast voice ("Jessica Anne Bogart", no tag, as before), never retried: 8,054 characters, 3,547 credits summed from the `character-cost` headers (0.44 a character). Each take's length checked against its words (0.27-0.78 s a word, the short ones with their pauses); none redone. Raw takes in `audio/voice/source/v4/`, clips `nell_<sha1 of the text>`, installed by `tools/advkit/voice.py` (-16 LUFS). The generator's new `voice_catch_alls()` turns each catch-all with a take into `{text, voice}` and gives each combination its `voice` (attach() can't carry a voice on a bare string); `metadata.lint.voice_pending` keeps only the narrator's note. Now 809 of 809 (571 of 571 different lines); the four catch-alls with `{item}`/`{object}` stay captions by design. RUNBOOK.md drops the steps that are done; the card's credits name the finale's recording.
+
+The package grows from 28.8 to 32.3 MB (the voices mono 48 kbps): `pack.json`'s budget 29.3 → 32.8 (measured + 0.5).
+
+Checks: the validator 0 errors (3 warnings: the falls' advisory rainbow box, eight unused clips (the cut `intro_narr_05b` and seven untracked `standin/` murmurs), and `read-out foley` on "Here! Over here!" beside the launch's engine, a false positive: she is shouting to the boatman); route-check wins (89 steps, 22 points); `make.py check --strict`: no drift, RUNBOOK.md up to date; the tour 63 stops, 0 page or step errors; `advkit/audio.py --check` 0 off the table. The proof is unchanged (no logic touched).
+
 ## Dec 20 2026: the Marguerite's outside, a third pass: her iron to every edge
 
 The one-ship pass left the promenade's iron curving away at both top corners with a sliver of open water past it, so the deck still read as a box standing on the sand. The owner approved more Gemini spend, since the Marguerite's look matters most to them. A fresh look at all five outside views found two more slips. All three were fixed with one masked edit each, with the bow attached as her look:

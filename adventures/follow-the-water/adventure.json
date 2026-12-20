@@ -92,9 +92,7 @@
       },
       "design_opening": true,
       "voice_pending": {
-        "hero": "every line on the way is voiced (Jessica Anne Bogart, Dec 19 2026); the round 12 and 13 creature lines and the finale's \"Here! Over here!\" are captions until the Dec 30 reset",
-        "narrator": "David reads the opening, every death card and the win card's close; nothing else is his",
-        "catch-alls": "the catch-alls are captions until the Dec 30 reset"
+        "narrator": "David reads the opening, every death card and the win card's close; nothing else is his"
       }
     },
     "generated_by": "scripts/build_adventure.py",
@@ -103,7 +101,7 @@
     "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it again and again and steered it: Nell waking under the wing of her plane, real danger for grown-up players, five more places to explore off the trail, and an opening told like a film. The agent built each change; the taste was the person's, the area themes' musical direction too (recorded with ElevenLabs Music).",
     "made_prompt": "You start in one area and can go left, right or up; open-world travel like the desert in a classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods.",
     "rooms": 15,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area themes, the opening's piece and the cave's cue made with ElevenLabs Music from a direction a person chose; the finale's music and every sound made by code (tools/chiptune.py, tools/sfx.py); full list in audio/CREDITS.md.",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a direction a person chose; every sound made by code (tools/chiptune.py, tools/sfx.py); full list in audio/CREDITS.md.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -149,37 +147,67 @@
     },
     "fallbacks": {
       "look": [
-        "Green, and more green, and something calling in it.",
-        "Leaves. A whole world of leaves."
+        {
+          "text": "Green, and more green, and something calling in it.",
+          "voice": "audio/voice/nell_43f3f17f.mp3"
+        },
+        {
+          "text": "Leaves. A whole world of leaves.",
+          "voice": "audio/voice/nell_1fdd77d2.mp3"
+        }
       ],
       "hand": [
-        "I'll leave that be. In the jungle, what you touch touches back.",
-        "Not that. I want my hands for the things that matter."
+        {
+          "text": "I'll leave that be. In the jungle, what you touch touches back.",
+          "voice": "audio/voice/nell_87c01888.mp3"
+        },
+        {
+          "text": "Not that. I want my hands for the things that matter.",
+          "voice": "audio/voice/nell_0372bd3e.mp3"
+        }
       ],
       "talk": [
-        "The jungle doesn't answer. Something in it might."
+        {
+          "text": "The jungle doesn't answer. Something in it might.",
+          "voice": "audio/voice/nell_4e02f491.mp3"
+        }
       ],
       "move": [
-        "That's not going anywhere, and neither am I that way."
+        {
+          "text": "That's not going anywhere, and neither am I that way.",
+          "voice": "audio/voice/nell_bcbbfa99.mp3"
+        }
       ],
       "use_item": [
         "The {item} won't help there.",
         "That's no use for the {item}."
       ],
       "combine": [
-        "Those two don't go together."
+        {
+          "text": "Those two don't go together.",
+          "voice": "audio/voice/nell_a41b8400.mp3"
+        }
       ],
       "empty": {
         "look": [
-          "Ferns, leaf litter, a beetle the size of my thumb."
+          {
+            "text": "Ferns, leaf litter, a beetle the size of my thumb.",
+            "voice": "audio/voice/nell_0f01266b.mp3"
+          }
         ],
         "hand": [
-          "Leaf litter, wet through."
+          {
+            "text": "Leaf litter, wet through.",
+            "voice": "audio/voice/nell_2f42bc60.mp3"
+          }
         ]
       },
       "self": {
         "look": [
-          "Nell Ferris, thirty-four, mail pilot. Scraped, sunburned, alive."
+          {
+            "text": "Nell Ferris, thirty-four, mail pilot. Scraped, sunburned, alive.",
+            "voice": "audio/voice/nell_396c5f8f.mp3"
+          }
         ]
       }
     },
@@ -857,7 +885,7 @@
             "value": "true"
           }
         ],
-        "music": "audio/music_finale.mp3"
+        "music": "audio/music/finale.mp3"
       },
       {
         "when": [
@@ -3927,7 +3955,10 @@
         }
       ],
       "fallback": [
-        "Sparks won't do anything there."
+        {
+          "text": "Sparks won't do anything there.",
+          "voice": "audio/voice/nell_000d258f.mp3"
+        }
       ]
     },
     {
@@ -3949,7 +3980,10 @@
         }
       ],
       "fallback": [
-        "Not everything needs chopping."
+        {
+          "text": "Not everything needs chopping.",
+          "voice": "audio/voice/nell_e0a6e7fd.mp3"
+        }
       ]
     },
     {
@@ -3971,7 +4005,10 @@
         }
       ],
       "fallback": [
-        "The crumbs are for a fire."
+        {
+          "text": "The crumbs are for a fire.",
+          "voice": "audio/voice/nell_41d6ace6.mp3"
+        }
       ]
     },
     {
@@ -3993,7 +4030,10 @@
         }
       ],
       "fallback": [
-        "It's a pot, and it's empty. Creek water goes in it."
+        {
+          "text": "It's a pot, and it's empty. Creek water goes in it.",
+          "voice": "audio/voice/nell_a375b540.mp3"
+        }
       ]
     },
     {
@@ -4015,7 +4055,10 @@
         }
       ],
       "fallback": [
-        "That water's for boiling, not pouring around."
+        {
+          "text": "That water's for boiling, not pouring around.",
+          "voice": "audio/voice/nell_9d904b52.mp3"
+        }
       ]
     },
     {
@@ -4037,7 +4080,10 @@
         }
       ],
       "fallback": [
-        "Boiled water's for drinking. Me, not that."
+        {
+          "text": "Boiled water's for drinking. Me, not that.",
+          "voice": "audio/voice/nell_56fc83a3.mp3"
+        }
       ]
     },
     {
@@ -4059,7 +4105,10 @@
         }
       ],
       "fallback": [
-        "Bananas are for eating, or for trading with a monkey."
+        {
+          "text": "Bananas are for eating, or for trading with a monkey.",
+          "voice": "audio/voice/nell_3eca151e.mp3"
+        }
       ]
     },
     {
@@ -4081,7 +4130,10 @@
         }
       ],
       "fallback": [
-        "The mirror's for signalling. There's nobody there to signal."
+        {
+          "text": "The mirror's for signalling. There's nobody there to signal.",
+          "voice": "audio/voice/nell_3e4dcd8f.mp3"
+        }
       ]
     },
     {
@@ -4103,7 +4155,10 @@
         }
       ],
       "fallback": [
-        "Good rope. It needs something strong to tie to."
+        {
+          "text": "Good rope. It needs something strong to tie to.",
+          "voice": "audio/voice/nell_7b247175.mp3"
+        }
       ]
     },
     {
@@ -4125,7 +4180,10 @@
         }
       ],
       "fallback": [
-        "Fatwood needs a real flame."
+        {
+          "text": "Fatwood needs a real flame.",
+          "voice": "audio/voice/nell_196a090c.mp3"
+        }
       ]
     },
     {
@@ -4156,7 +4214,10 @@
         "auto_equip": true
       },
       "fallback": [
-        "The torch is for lighting the way, or lighting a fire."
+        {
+          "text": "The torch is for lighting the way, or lighting a fire.",
+          "voice": "audio/voice/nell_ba042048.mp3"
+        }
       ]
     },
     {
@@ -4178,7 +4239,10 @@
         }
       ],
       "fallback": [
-        "Green leaves are for smoke, on a fire, under open sky."
+        {
+          "text": "Green leaves are for smoke, on a fire, under open sky.",
+          "voice": "audio/voice/nell_fb4064cc.mp3"
+        }
       ]
     },
     {
@@ -4200,7 +4264,10 @@
         }
       ],
       "fallback": [
-        "The mail goes to the coast, not into the jungle."
+        {
+          "text": "The mail goes to the coast, not into the jungle.",
+          "voice": "audio/voice/nell_69b45852.mp3"
+        }
       ]
     }
   ],
@@ -4212,7 +4279,8 @@
       ],
       "result": "lighter",
       "consumes": false,
-      "message": "Not in my pocket. Tinder goes in a fire ring, on dry ground."
+      "message": "Not in my pocket. Tinder goes in a fire ring, on dry ground.",
+      "voice": "audio/voice/nell_066ff900.mp3"
     },
     {
       "items": [
@@ -4221,7 +4289,8 @@
       ],
       "result": "lighter",
       "consumes": false,
-      "message": "Sparks bounce off it. Fatwood needs a flame to get going."
+      "message": "Sparks bounce off it. Fatwood needs a flame to get going.",
+      "voice": "audio/voice/nell_e917809d.mp3"
     },
     {
       "items": [
@@ -4230,7 +4299,8 @@
       ],
       "result": "lighter",
       "consumes": false,
-      "message": "Green leaves don't burn. They smoke, once a fire's hot."
+      "message": "Green leaves don't burn. They smoke, once a fire's hot.",
+      "voice": "audio/voice/nell_db3e354c.mp3"
     },
     {
       "items": [
@@ -4239,7 +4309,8 @@
       ],
       "result": "machete",
       "consumes": false,
-      "message": "It's split already."
+      "message": "It's split already.",
+      "voice": "audio/voice/nell_0d101d5c.mp3"
     },
     {
       "items": [
@@ -4248,7 +4319,8 @@
       ],
       "result": "machete",
       "consumes": false,
-      "message": "It's cut. One more cut and it's a pipe instead of a pot."
+      "message": "It's cut. One more cut and it's a pipe instead of a pot.",
+      "voice": "audio/voice/nell_dbb1af7f.mp3"
     },
     {
       "items": [
@@ -4257,7 +4329,8 @@
       ],
       "result": "liana",
       "consumes": false,
-      "message": "Cut good rope shorter? It'll want all its length."
+      "message": "Cut good rope shorter? It'll want all its length.",
+      "voice": "audio/voice/nell_d48c2137.mp3"
     },
     {
       "items": [
@@ -4266,7 +4339,8 @@
       ],
       "result": "torch",
       "consumes": false,
-      "message": "That'd just put the torch out."
+      "message": "That'd just put the torch out.",
+      "voice": "audio/voice/nell_619c7346.mp3"
     },
     {
       "items": [
@@ -4275,7 +4349,8 @@
       ],
       "result": "torch",
       "consumes": false,
-      "message": "A torch won't boil water. It needs to sit in coals."
+      "message": "A torch won't boil water. It needs to sit in coals.",
+      "voice": "audio/voice/nell_690ffdd8.mp3"
     },
     {
       "items": [
@@ -4284,7 +4359,8 @@
       ],
       "result": "tinder",
       "consumes": false,
-      "message": "Both of them for a fire, but neither one lights the other."
+      "message": "Both of them for a fire, but neither one lights the other.",
+      "voice": "audio/voice/nell_8bf8b6f3.mp3"
     },
     {
       "items": [
@@ -4293,7 +4369,8 @@
       ],
       "result": "mirror",
       "consumes": false,
-      "message": "A mirror signals with the sun, not a torch."
+      "message": "A mirror signals with the sun, not a torch.",
+      "voice": "audio/voice/nell_a38c0782.mp3"
     },
     {
       "items": [
@@ -4302,7 +4379,8 @@
       ],
       "result": "bananas",
       "consumes": false,
-      "message": "They peel fine by hand."
+      "message": "They peel fine by hand.",
+      "voice": "audio/voice/nell_4056b48d.mp3"
     }
   ],
   "objects": [
@@ -5885,7 +5963,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A hummingbird working the red heliconia, a green spark on a wire. Something in this clearing still flies better than the Cub."
+              "text": "A hummingbird working the red heliconia, a green spark on a wire. Something in this clearing still flies better than the Cub.",
+              "voice": "audio/voice/nell_760e9d24.mp3"
             }
           ],
           "in_place": true
@@ -5896,7 +5975,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's gone before my hand is up, at a speed I'd have liked on the way down."
+              "text": "It's gone before my hand is up, at a speed I'd have liked on the way down.",
+              "voice": "audio/voice/nell_bd070084.mp3"
             }
           ],
           "in_place": true
@@ -5907,7 +5987,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Sorry about the noise this morning. It hangs there, unimpressed, then goes back to the flowers."
+              "text": "Sorry about the noise this morning. It hangs there, unimpressed, then goes back to the flowers.",
+              "voice": "audio/voice/nell_dcd01c7d.mp3"
             }
           ],
           "in_place": true
@@ -6637,7 +6718,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A blue morpho, blue as a gas flame. Wings shut, it's a dead brown leaf; open, you could see it from the air."
+              "text": "A blue morpho, blue as a gas flame. Wings shut, it's a dead brown leaf; open, you could see it from the air.",
+              "voice": "audio/voice/nell_5c0a7968.mp3"
             }
           ],
           "in_place": true
@@ -6648,7 +6730,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I reach and it's off, flicking up through the bamboo like a struck match."
+              "text": "I reach and it's off, flicking up through the bamboo like a struck match.",
+              "voice": "audio/voice/nell_ad13eded.mp3"
             }
           ],
           "in_place": true
@@ -6659,7 +6742,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Stay put. I'm not after you; I'm after the water."
+              "text": "Stay put. I'm not after you; I'm after the water.",
+              "voice": "audio/voice/nell_4a8a6613.mp3"
             }
           ],
           "in_place": true
@@ -6714,7 +6798,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A tree frog with red eyes and orange feet, stuck to the leaf like a stamp. Frogs mean water close by. I'd noticed."
+              "text": "A tree frog with red eyes and orange feet, stuck to the leaf like a stamp. Frogs mean water close by. I'd noticed.",
+              "voice": "audio/voice/nell_ec0df628.mp3"
             }
           ],
           "in_place": true
@@ -6725,7 +6810,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It sticks to my finger for a second, thinks better of it, and hops off into the leaves."
+              "text": "It sticks to my finger for a second, thinks better of it, and hops off into the leaves.",
+              "voice": "audio/voice/nell_7fe90f64.mp3"
             }
           ],
           "in_place": true
@@ -6736,7 +6822,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It has the look of a frog that has heard it all before."
+              "text": "It has the look of a frog that has heard it all before.",
+              "voice": "audio/voice/nell_3b19db9a.mp3"
             }
           ],
           "in_place": true
@@ -7224,7 +7311,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A kingfisher on the lip of the falls. Every so often it drops straight down the water into the pool below and comes up with a fish. The water goes on down there, and so must I."
+              "text": "A kingfisher on the lip of the falls. Every so often it drops straight down the water into the pool below and comes up with a fish. The water goes on down there, and so must I.",
+              "voice": "audio/voice/nell_32175b2d.mp3"
             }
           ],
           "in_place": true
@@ -7235,7 +7323,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's on the lip of a fifty-foot drop. So, no."
+              "text": "It's on the lip of a fifty-foot drop. So, no.",
+              "voice": "audio/voice/nell_fd8a2980.mp3"
             }
           ],
           "in_place": true
@@ -7246,7 +7335,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Take me with you. It dives without me."
+              "text": "Take me with you. It dives without me.",
+              "voice": "audio/voice/nell_98da5bda.mp3"
             }
           ],
           "in_place": true
@@ -7280,7 +7370,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A yellow butterfly drinking off the wet rock in the spray. Butterflies puddle where there's water. There's plenty here."
+              "text": "A yellow butterfly drinking off the wet rock in the spray. Butterflies puddle where there's water. There's plenty here.",
+              "voice": "audio/voice/nell_c6aba7ed.mp3"
             }
           ],
           "in_place": true
@@ -7291,7 +7382,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Off it goes, out over the edge. Which is more than I'm doing."
+              "text": "Off it goes, out over the edge. Which is more than I'm doing.",
+              "voice": "audio/voice/nell_374d175e.mp3"
             }
           ],
           "in_place": true
@@ -7302,7 +7394,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Mind the edge. Advice I'm taking myself."
+              "text": "Mind the edge. Advice I'm taking myself.",
+              "voice": "audio/voice/nell_f47f8fc2.mp3"
             }
           ],
           "in_place": true
@@ -8618,7 +8711,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A yellow butterfly sunning on the leaves: the only thing at this fig not trying to rob me."
+              "text": "A yellow butterfly sunning on the leaves: the only thing at this fig not trying to rob me.",
+              "voice": "audio/voice/nell_166ba5b1.mp3"
             }
           ],
           "in_place": true
@@ -8629,7 +8723,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It loops away up the trunk, high over the monkey's head."
+              "text": "It loops away up the trunk, high over the monkey's head.",
+              "voice": "audio/voice/nell_5b4d988d.mp3"
             }
           ],
           "in_place": true
@@ -8640,7 +8735,8 @@
           "then": [
             {
               "type": "message",
-              "text": "If you see a little silver mirror up there, it's mine."
+              "text": "If you see a little silver mirror up there, it's mine.",
+              "voice": "audio/voice/nell_96592dec.mp3"
             }
           ],
           "in_place": true
@@ -8987,7 +9083,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A keel-billed toucan on the branch beside me, beak like a painted banana. It keeps turning that beak west, to the silver line in the trees. Even the birds know where the water is."
+              "text": "A keel-billed toucan on the branch beside me, beak like a painted banana. It keeps turning that beak west, to the silver line in the trees. Even the birds know where the water is.",
+              "voice": "audio/voice/nell_ee27d5a3.mp3"
             }
           ],
           "in_place": true
@@ -8998,7 +9095,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It hops twice along the branch, decides I'm not fruit, and flaps off west toward the river."
+              "text": "It hops twice along the branch, decides I'm not fruit, and flaps off west toward the river.",
+              "voice": "audio/voice/nell_c839d5ee.mp3"
             }
           ],
           "in_place": true
@@ -9009,7 +9107,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Which way's the river? It points that beak west. Show-off."
+              "text": "Which way's the river? It points that beak west. Show-off.",
+              "voice": "audio/voice/nell_1ada6af9.mp3"
             }
           ],
           "in_place": true
@@ -11968,7 +12067,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A yellow butterfly on the old man's thatch, sipping at the damp. They come for the salt where people live."
+              "text": "A yellow butterfly on the old man's thatch, sipping at the damp. They come for the salt where people live.",
+              "voice": "audio/voice/nell_f3103152.mp3"
             }
           ],
           "in_place": true
@@ -11979,7 +12079,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It lifts off in a yellow flutter and goes round the shelter."
+              "text": "It lifts off in a yellow flutter and goes round the shelter.",
+              "voice": "audio/voice/nell_770d6794.mp3"
             }
           ],
           "in_place": true
@@ -11990,7 +12091,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Tell him I'm coming back. It doesn't."
+              "text": "Tell him I'm coming back. It doesn't.",
+              "voice": "audio/voice/nell_e2a790e2.mp3"
             }
           ],
           "in_place": true
@@ -12773,7 +12875,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Howler monkeys in the dead pines, roaring at me like lions with colds. Howlers live in big trees, and the big trees grow down where the water is."
+              "text": "Howler monkeys in the dead pines, roaring at me like lions with colds. Howlers live in big trees, and the big trees grow down where the water is.",
+              "voice": "audio/voice/nell_2e3edea4.mp3"
             }
           ],
           "in_place": true
@@ -12784,7 +12887,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I wave up at them and they roar down at me. They're up a dead tree, and I'd rather they stayed there."
+              "text": "I wave up at them and they roar down at me. They're up a dead tree, and I'd rather they stayed there.",
+              "voice": "audio/voice/nell_37c2caa8.mp3"
             },
             {
               "type": "play_sound",
@@ -12799,7 +12903,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I roar back. They roar louder. Fair enough: it's their ridge."
+              "text": "I roar back. They roar louder. Fair enough: it's their ridge.",
+              "voice": "audio/voice/nell_8426d2de.mp3"
             }
           ],
           "in_place": true
@@ -12893,7 +12998,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Another one up the tall snag, keeping watch. They roar to tell the next troop where they are. All of them down the slope, where it's green."
+              "text": "Another one up the tall snag, keeping watch. They roar to tell the next troop where they are. All of them down the slope, where it's green.",
+              "voice": "audio/voice/nell_e380ebb0.mp3"
             }
           ],
           "in_place": true
@@ -12904,7 +13010,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Forty feet up a dead pine, and it roars down at me for asking. It can keep its ridge."
+              "text": "Forty feet up a dead pine, and it roars down at me for asking. It can keep its ridge.",
+              "voice": "audio/voice/nell_efc1f919.mp3"
             },
             {
               "type": "play_sound",
@@ -12919,7 +13026,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Shh. It roars at me anyway."
+              "text": "Shh. It roars at me anyway.",
+              "voice": "audio/voice/nell_66bc9559.mp3"
             }
           ],
           "in_place": true
@@ -13849,7 +13957,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A frog on the wet rock at the cave's mouth. Even it won't go further in without a light."
+              "text": "A frog on the wet rock at the cave's mouth. Even it won't go further in without a light.",
+              "voice": "audio/voice/nell_f92afc81.mp3"
             }
           ],
           "in_place": true
@@ -13860,7 +13969,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It hops back into the ferns, away from the dark. Sensible frog."
+              "text": "It hops back into the ferns, away from the dark. Sensible frog.",
+              "voice": "audio/voice/nell_8c35ad79.mp3"
             }
           ],
           "in_place": true
@@ -13871,7 +13981,8 @@
           "then": [
             {
               "type": "message",
-              "text": "After you. No? Thought not."
+              "text": "After you. No? Thought not.",
+              "voice": "audio/voice/nell_92292470.mp3"
             }
           ],
           "in_place": true
@@ -14095,7 +14206,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A little bat hung by its toes from the lip of the arch, wrapped up tight. Every so often it drops off, flutters a figure-eight in the mouth and hangs itself up again, where the air moves."
+              "text": "A little bat hung by its toes from the lip of the arch, wrapped up tight. Every so often it drops off, flutters a figure-eight in the mouth and hangs itself up again, where the air moves.",
+              "voice": "audio/voice/nell_16f90d23.mp3"
             }
           ],
           "in_place": true
@@ -14106,7 +14218,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I reach up and it squeaks at me, thin as a pin, without opening its wings. Let it sleep."
+              "text": "I reach up and it squeaks at me, thin as a pin, without opening its wings. Let it sleep.",
+              "voice": "audio/voice/nell_209ed9fb.mp3"
             },
             {
               "type": "play_sound",
@@ -14121,7 +14234,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Goodnight. Or good morning, whichever it is for you."
+              "text": "Goodnight. Or good morning, whichever it is for you.",
+              "voice": "audio/voice/nell_ea89ff1b.mp3"
             }
           ],
           "in_place": true
@@ -16159,7 +16273,8 @@
                     },
                     {
                       "type": "message",
-                      "text": "Here! Over here!"
+                      "text": "Here! Over here!",
+                      "voice": "audio/voice/nell_9ad83cab.mp3"
                     },
                     {
                       "type": "move_object",
@@ -16561,7 +16676,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss."
+              "text": "Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss.",
+              "voice": "audio/voice/nell_2f1de059.mp3"
             }
           ],
           "in_place": true
@@ -16572,7 +16688,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I clap from the bar. One croaks back like a rusty gate and goes on fishing."
+              "text": "I clap from the bar. One croaks back like a rusty gate and goes on fishing.",
+              "voice": "audio/voice/nell_e3fcb8d8.mp3"
             },
             {
               "type": "play_sound",
@@ -16587,7 +16704,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes."
+              "text": "Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes.",
+              "voice": "audio/voice/nell_4eb4c982.mp3"
             }
           ],
           "in_place": true
@@ -16678,7 +16796,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss."
+              "text": "Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss.",
+              "voice": "audio/voice/nell_2f1de059.mp3"
             }
           ],
           "in_place": true
@@ -16689,7 +16808,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I clap from the bar. One croaks back like a rusty gate and goes on fishing."
+              "text": "I clap from the bar. One croaks back like a rusty gate and goes on fishing.",
+              "voice": "audio/voice/nell_e3fcb8d8.mp3"
             },
             {
               "type": "play_sound",
@@ -16704,7 +16824,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes."
+              "text": "Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes.",
+              "voice": "audio/voice/nell_4eb4c982.mp3"
             }
           ],
           "in_place": true
@@ -16795,7 +16916,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't lick."
+              "text": "A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't lick.",
+              "voice": "audio/voice/nell_d9db33e8.mp3"
             }
           ],
           "in_place": true
@@ -16806,7 +16928,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It plops into the river and goes off downstream, the lucky thing."
+              "text": "It plops into the river and goes off downstream, the lucky thing.",
+              "voice": "audio/voice/nell_4ebc4c83.mp3"
             }
           ],
           "in_place": true
@@ -16817,7 +16940,8 @@
           "then": [
             {
               "type": "message",
-              "text": "If you see a boat, wave."
+              "text": "If you see a boat, wave.",
+              "voice": "audio/voice/nell_3d8e5616.mp3"
             }
           ],
           "in_place": true
@@ -17389,7 +17513,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here."
+              "text": "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here.",
+              "voice": "audio/voice/nell_0ce16bd0.mp3"
             }
           ],
           "in_place": true
@@ -17400,7 +17525,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them."
+              "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them.",
+              "voice": "audio/voice/nell_33470fbb.mp3"
             }
           ],
           "in_place": true
@@ -17411,7 +17537,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Leave me a jobo or two. They don't look up. That's a no."
+              "text": "Leave me a jobo or two. They don't look up. That's a no.",
+              "voice": "audio/voice/nell_282bbd9a.mp3"
             }
           ],
           "in_place": true
@@ -17515,7 +17642,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here."
+              "text": "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here.",
+              "voice": "audio/voice/nell_0ce16bd0.mp3"
             }
           ],
           "in_place": true
@@ -17526,7 +17654,8 @@
           "then": [
             {
               "type": "message",
-              "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them."
+              "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them.",
+              "voice": "audio/voice/nell_33470fbb.mp3"
             }
           ],
           "in_place": true
@@ -17537,7 +17666,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Leave me a jobo or two. They don't look up. That's a no."
+              "text": "Leave me a jobo or two. They don't look up. That's a no.",
+              "voice": "audio/voice/nell_282bbd9a.mp3"
             }
           ],
           "in_place": true
@@ -17642,7 +17772,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A blue morpho over the spring, flashing on and off as it flaps: blue, brown, blue. Like a signal lamp with a loose wire."
+              "text": "A blue morpho over the spring, flashing on and off as it flaps: blue, brown, blue. Like a signal lamp with a loose wire.",
+              "voice": "audio/voice/nell_98ea50c5.mp3"
             }
           ],
           "in_place": true
@@ -17653,7 +17784,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It flickers away over the water and is gone into the green."
+              "text": "It flickers away over the water and is gone into the green.",
+              "voice": "audio/voice/nell_11f772e4.mp3"
             }
           ],
           "in_place": true
@@ -17664,7 +17796,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Show me how you do that flash. I've a mirror and nobody to aim it at."
+              "text": "Show me how you do that flash. I've a mirror and nobody to aim it at.",
+              "voice": "audio/voice/nell_cb2018ab.mp3"
             }
           ],
           "in_place": true
@@ -17719,7 +17852,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A frog sitting where the cold water spills out of the pool. The best seat in the house."
+              "text": "A frog sitting where the cold water spills out of the pool. The best seat in the house.",
+              "voice": "audio/voice/nell_69a94f10.mp3"
             }
           ],
           "in_place": true
@@ -17730,7 +17864,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It's off the stone and into the outflow with a plop."
+              "text": "It's off the stone and into the outflow with a plop.",
+              "voice": "audio/voice/nell_83db55fc.mp3"
             }
           ],
           "in_place": true
@@ -17741,7 +17876,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Don't get up. It doesn't."
+              "text": "Don't get up. It doesn't.",
+              "voice": "audio/voice/nell_1f821605.mp3"
             }
           ],
           "in_place": true
@@ -18398,7 +18534,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A vulture on the snapped tops, looking me over like a menu. Dry season, a crashed plane, a woman with no water: he's done the sums. I'll keep my bamboo full."
+              "text": "A vulture on the snapped tops, looking me over like a menu. Dry season, a crashed plane, a woman with no water: he's done the sums. I'll keep my bamboo full.",
+              "voice": "audio/voice/nell_46c0508a.mp3"
             }
           ],
           "in_place": true
@@ -18409,7 +18546,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are."
+              "text": "Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are.",
+              "voice": "audio/voice/nell_39d90ead.mp3"
             }
           ],
           "in_place": true
@@ -18420,7 +18558,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Not today. He looks unconvinced."
+              "text": "Not today. He looks unconvinced.",
+              "voice": "audio/voice/nell_f19ccfd5.mp3"
             }
           ],
           "in_place": true
@@ -18524,7 +18663,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Leafcutter ants in single file along the log, every other one carrying a scrap of green leaf over its head like a sail. They know exactly where they're going."
+              "text": "Leafcutter ants in single file along the log, every other one carrying a scrap of green leaf over its head like a sail. They know exactly where they're going.",
+              "voice": "audio/voice/nell_042d0c4c.mp3"
             }
           ],
           "in_place": true
@@ -18535,7 +18675,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Leafcutters bite. I hold my hand near and hear them, a dry ticking of leaf scraps. I leave them to it."
+              "text": "Leafcutters bite. I hold my hand near and hear them, a dry ticking of leaf scraps. I leave them to it.",
+              "voice": "audio/voice/nell_c7021443.mp3"
             },
             {
               "type": "play_sound",
@@ -18550,7 +18691,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Carry on. Somebody round here knows the way home."
+              "text": "Carry on. Somebody round here knows the way home.",
+              "voice": "audio/voice/nell_0391d5b8.mp3"
             }
           ],
           "in_place": true
@@ -19160,7 +19302,8 @@
           "then": [
             {
               "type": "message",
-              "text": "An agouti, a sort of rabbit-sized guinea pig, stealing the chiclero's fallen zapotes. We're in the same line of work."
+              "text": "An agouti, a sort of rabbit-sized guinea pig, stealing the chiclero's fallen zapotes. We're in the same line of work.",
+              "voice": "audio/voice/nell_838f1563.mp3"
             }
           ],
           "in_place": true
@@ -19171,7 +19314,8 @@
           "then": [
             {
               "type": "message",
-              "text": "One step toward it and it's off into the ferns with a zapote in its teeth."
+              "text": "One step toward it and it's off into the ferns with a zapote in its teeth.",
+              "voice": "audio/voice/nell_cb8d272f.mp3"
             },
             {
               "type": "hide_object",
@@ -19202,7 +19346,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Save some for me. It doesn't."
+              "text": "Save some for me. It doesn't.",
+              "voice": "audio/voice/nell_3f56eff1.mp3"
             }
           ],
           "in_place": true
@@ -19310,7 +19455,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A yellow butterfly on the red flowers, opening and shutting its wings, slow as a fan in a hot office."
+              "text": "A yellow butterfly on the red flowers, opening and shutting its wings, slow as a fan in a hot office.",
+              "voice": "audio/voice/nell_6e64fedf.mp3"
             }
           ],
           "in_place": true
@@ -19321,7 +19467,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My hand comes near and its wings whir. I'd only knock the petals off. I leave it be."
+              "text": "My hand comes near and its wings whir. I'd only knock the petals off. I leave it be.",
+              "voice": "audio/voice/nell_7600e29c.mp3"
             },
             {
               "type": "play_sound",
@@ -19336,7 +19483,8 @@
           "then": [
             {
               "type": "message",
-              "text": "You and me both, looking for something sweet."
+              "text": "You and me both, looking for something sweet.",
+              "voice": "audio/voice/nell_7bfca23b.mp3"
             }
           ],
           "in_place": true
@@ -20495,7 +20643,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do."
+              "text": "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do.",
+              "voice": "audio/voice/nell_43e0ce97.mp3"
             }
           ],
           "in_place": true
@@ -20506,7 +20655,8 @@
           "then": [
             {
               "type": "message",
-              "text": "They trot off up the stair with their tails up, offended."
+              "text": "They trot off up the stair with their tails up, offended.",
+              "voice": "audio/voice/nell_956f4411.mp3"
             }
           ],
           "in_place": true
@@ -20517,7 +20667,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting."
+              "text": "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.",
+              "voice": "audio/voice/nell_6a3f44db.mp3"
             }
           ],
           "in_place": true
@@ -20644,7 +20795,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do."
+              "text": "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do.",
+              "voice": "audio/voice/nell_43e0ce97.mp3"
             }
           ],
           "in_place": true
@@ -20655,7 +20807,8 @@
           "then": [
             {
               "type": "message",
-              "text": "They trot off up the stair with their tails up, offended."
+              "text": "They trot off up the stair with their tails up, offended.",
+              "voice": "audio/voice/nell_956f4411.mp3"
             }
           ],
           "in_place": true
@@ -20666,7 +20819,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting."
+              "text": "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.",
+              "voice": "audio/voice/nell_6a3f44db.mp3"
             }
           ],
           "in_place": true
@@ -21677,7 +21831,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly."
+              "text": "A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly.",
+              "voice": "audio/voice/nell_864324d2.mp3"
             }
           ],
           "in_place": true
@@ -21688,7 +21843,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It goes off over the reeds, well clear of the pond."
+              "text": "It goes off over the reeds, well clear of the pond.",
+              "voice": "audio/voice/nell_c54b33e0.mp3"
             }
           ],
           "in_place": true
@@ -21699,7 +21855,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Keep away from the edge. Both of us."
+              "text": "Keep away from the edge. Both of us.",
+              "voice": "audio/voice/nell_69afe5a1.mp3"
             }
           ],
           "in_place": true
@@ -21754,7 +21911,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A frog on the reeds, very still. Everything here is very still. I don't like it."
+              "text": "A frog on the reeds, very still. Everything here is very still. I don't like it.",
+              "voice": "audio/voice/nell_a9a29863.mp3"
             }
           ],
           "in_place": true
@@ -21765,7 +21923,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It peeps at me and shuffles round on its reed to face the water instead. Not going in either, then."
+              "text": "It peeps at me and shuffles round on its reed to face the water instead. Not going in either, then.",
+              "voice": "audio/voice/nell_74eb8cdd.mp3"
             },
             {
               "type": "play_sound",
@@ -21780,7 +21939,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Anything big down there? It isn't saying."
+              "text": "Anything big down there? It isn't saying.",
+              "voice": "audio/voice/nell_328b0ae9.mp3"
             }
           ],
           "in_place": true
@@ -22134,7 +22294,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile."
+              "text": "A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile.",
+              "voice": "audio/voice/nell_27f17bbe.mp3"
             }
           ],
           "in_place": true
@@ -22145,7 +22306,8 @@
           "then": [
             {
               "type": "message",
-              "text": "It drifts off over the terrace's edge and down toward the water."
+              "text": "It drifts off over the terrace's edge and down toward the water.",
+              "voice": "audio/voice/nell_c28ab005.mp3"
             }
           ],
           "in_place": true
@@ -22156,7 +22318,8 @@
           "then": [
             {
               "type": "message",
-              "text": "You can fly over the pond. Show-off."
+              "text": "You can fly over the pond. Show-off.",
+              "voice": "audio/voice/nell_458337ac.mp3"
             }
           ],
           "in_place": true
@@ -22211,7 +22374,8 @@
           "then": [
             {
               "type": "message",
-              "text": "An anole on the altar's rim, bobbing up and down and flashing a red throat at me. Whoever this place was built for, he's taken it over."
+              "text": "An anole on the altar's rim, bobbing up and down and flashing a red throat at me. Whoever this place was built for, he's taken it over.",
+              "voice": "audio/voice/nell_a61ed66b.mp3"
             }
           ],
           "in_place": true
@@ -22222,7 +22386,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My hand comes near and his claws scratch on the stone, ready to go. His altar, not mine."
+              "text": "My hand comes near and his claws scratch on the stone, ready to go. His altar, not mine.",
+              "voice": "audio/voice/nell_d615ed8e.mp3"
             },
             {
               "type": "play_sound",
@@ -22237,7 +22402,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Yes, your majesty. I'm only passing through."
+              "text": "Yes, your majesty. I'm only passing through.",
+              "voice": "audio/voice/nell_46b493bd.mp3"
             }
           ],
           "in_place": true
@@ -23618,7 +23784,8 @@
         },
         {
           "type": "message",
-          "text": "The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said."
+          "text": "The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said.",
+          "voice": "audio/voice/nell_dead34e3.mp3"
         },
         {
           "type": "traverse",
@@ -23668,7 +23835,8 @@
         },
         {
           "type": "message",
-          "text": "The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said."
+          "text": "The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said.",
+          "voice": "audio/voice/nell_dead34e3.mp3"
         },
         {
           "type": "traverse",
