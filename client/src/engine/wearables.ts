@@ -30,6 +30,12 @@ export function tetherAttach(tether: Tether, set: SpriteSet | undefined, row: nu
   return tether.attach ?? [0.5, 0.55];
 }
 
+/** Whether the tether is drawn on this frame: always, unless `only_with_anchor` asks for frames whose set gives the
+ *  `anchor` point (a hand line held only while she lowers herself on it). */
+export function tetherShown(tether: Tether, set: SpriteSet | undefined, row: number, column: number): boolean {
+  return !tether.only_with_anchor || !!anchorPoint(set, tether.anchor, row, column);
+}
+
 /**
  * Place a wearable on the hero's current frame.
  * - `anchor` (e.g. "head") and the set has that point for this row and column (`set.anchors`): the overlay's `pivot`

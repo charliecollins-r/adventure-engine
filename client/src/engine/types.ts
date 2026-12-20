@@ -1219,6 +1219,9 @@ export interface Tether {
    *  shape a wearable's `anchor` reads, e.g. "air_hose"); on a frame of a set that has the point the line clips on
    *  there (so it stays on a helmet through a fall), elsewhere at `attach`. */
   anchor?: string;
+  /** Drawn only on frames of a set that gives the `anchor` point, hidden otherwise: a hand line from a tree to her fists
+   *  while she lowers herself down a bank on it (the sets she walks in have no such point). Default false. */
+  only_with_anchor?: boolean;
   /** How loosely it curves, in 960x720 pixels (the middle hangs this far below the lower end). Default 30. */
   sag?: number;
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */

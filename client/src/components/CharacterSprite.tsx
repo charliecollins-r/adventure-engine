@@ -9,7 +9,7 @@ import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../en
 import { TetherLine } from './TetherLine';
 import { lockCssBobs } from '../bobClock';
 import { resolveAsset } from '../engine/assetResolver';
-import { placeWearable, tetherAttach } from '../engine/wearables';
+import { placeWearable, tetherAttach, tetherShown } from '../engine/wearables';
 import { setHitbox, heroShadow } from '../engine/hitbox';
 
 interface EquippedOverlay {
@@ -271,7 +271,7 @@ export function CharacterSprite({
   return (
     <>
       {shadowStyle && <div style={shadowStyle} />}
-      {placement.tether && (
+      {placement.tether && tetherShown(placement.tether, spriteSet, row, frame) && (
         <TetherLine tether={placement.tether} scaleX={scaleX}
           attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height)} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
           frameW={renderW} frameH={renderH} mirrored={flipH || mirrorFacing}
