@@ -1,8 +1,7 @@
-import { useState, useEffect, useRef, useSyncExternalStore, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import { useGridSnap } from '../pixelArt';
-import { talkSignal } from '../talkSignal';
 import type { ObjectSprite, CharacterShadow, SpriteGlow } from '../engine/types';
-import { Mouth } from './Mouth';
+import { Mouth, useSpriteMouth } from './Mouth';
 import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
 import { resolveAsset } from '../engine/assetResolver';
 import { withGrain } from '../spriteGrain';
@@ -93,8 +92,9 @@ export function SpriteObject({
 
   const { frame_width: fw, frame_height: fh, columns, frame_rate, scale } = sprite;
   const steps = sprite.sequence?.length || columns;
-  // sprite.talk: while a spoken line plays, the talking sheet's row follows how open the mouth is
-  const mouthOpen = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
+  // sprite.talk: while a spoken line plays, the talking sheet's row follows how open the mouth is (the hero's lines,
+  // or with sprite.speaker that person's)
+  const mouthOpen = useSpriteMouth(sprite.speaker);
   // sprite.talk_overlay wins: the frame keeps animating and only the mouth patch changes (TalkOverlayPatch below)
   const talking = !!sprite.talk && !sprite.talk_overlay && mouthOpen !== null;
   const file = talking ? sprite.talk!.file : sprite.file;
@@ -186,7 +186,7 @@ export function SpriteObject({
   const mouthLayer = sprite.talk_overlay
     ? <TalkOverlayPatch overlay={sprite.talk_overlay} adventureId={adventureId} baseColumns={columns} baseRows={1}
         column={shownFrame} row={0} openness={mouthOpen} scale={scale} />
-    : sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} />;
+    : sprite.mouth && <Mouth spec={sprite.mouth} column={shownFrame} scale={scale} speaker={sprite.speaker} />;
 
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();

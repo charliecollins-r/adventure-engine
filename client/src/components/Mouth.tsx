@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { MouthSpec } from '../engine/types';
-import { talkSignal } from '../talkSignal';
+import { talkSignal, npcTalkSignal } from '../talkSignal';
 
 export const MOUTH_COLOR = '#2a0f0c';
 
@@ -13,11 +13,21 @@ export function mouthShape(spec: MouthSpec, column: number, openness: number) {
 }
 
 /**
- * The player's mouth drawn over a DOM sprite (character or object), as a child of the sprite's own box so it
+ * How open a sprite's mouth is right now: with `speaker` (object sprite.speaker) only while that person's voice
+ * plays, else (no speaker: a sprite that shows the hero) while his does. null while silent.
+ */
+export function useSpriteMouth(speaker?: string | string[]): number | null {
+  const hero = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
+  const other = useSyncExternalStore(npcTalkSignal.subscribe, () => npcTalkSignal.openFor(speaker));
+  return speaker === undefined ? hero : other;
+}
+
+/**
+ * The player's (or with `speaker`, that person's) mouth drawn over a DOM sprite (character or object), as a child of the sprite's own box so it
  * follows its flip. `scale` is the sprite's render scale (screen px per frame px). Nothing while he is silent.
  */
-export function Mouth({ spec, column, scale }: { spec: MouthSpec; column: number; scale: number }) {
-  const open = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
+export function Mouth({ spec, column, scale, speaker }: { spec: MouthSpec; column: number; scale: number; speaker?: string | string[] }) {
+  const open = useSpriteMouth(speaker);
   if (open === null || open <= 0) return null;
   const m = mouthShape(spec, column, open);
   return (

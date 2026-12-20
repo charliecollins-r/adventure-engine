@@ -1268,6 +1268,11 @@ export interface ObjectSprite {
   talk?: { file: string; rows: number };
   /** Mouth patches over the current frame while a spoken line plays (wins over `talk`; far smaller files). */
   talk_overlay?: TalkOverlay;
+  /** Who this sprite is, for lip movement: the speaker names (as `message.speaker`, `show_dialogue.speaker`, a
+   *  portrait's `name` or a `setting.speakers` id; any name a `setting.speakers` entry shows counts as that entry)
+   *  whose voiced lines move its `talk_overlay`, `talk` or `mouth`. Without it those follow the hero's own lines
+   *  (a sprite that shows him). See ADVENTURE_SCHEMA → "Lip movement for other people". */
+  speaker?: string | string[];
   /** Seconds to fade in when the object appears (show_object): a door easing open, a lid lifting. Default 0 (pops in). */
   fade_in?: number;
   /** Seconds to fade out when the object is hidden (hide_object) while the player is in the room: a figure that

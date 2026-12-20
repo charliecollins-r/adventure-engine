@@ -55,19 +55,89 @@ export function heroMouthMoves(line: MouthLine, character?: { name?: string; lip
   return isSpoken(line.text, line.spoken);
 }
 
+/** setting.speakers, as far as naming goes: each speaker's id, its `name`, its portrait's and its variants' portrait names. */
+export type SpeakerNames = Record<string, { name?: string; portrait?: string | { name?: string }; variants?: { portrait: string | { name?: string } }[] }>;
+
+const norm = (s: string) => s.trim().toLowerCase();
+
+/** Every name a speaker goes by (lower case): the name itself, and when it is a `setting.speakers` id or one of the
+ *  names that entry shows (its `name`, a portrait's or a variant's portrait's `name`), all of that entry's names. So
+ *  Follow the Water's "tito" (shown as "The old man" until he says "Don Tito") is one person to a sprite naming any. */
+export function speakerAliases(who: string, speakers?: SpeakerNames): string[] {
+  const n = norm(who);
+  const out = new Set([n]);
+  for (const [id, def] of Object.entries(speakers ?? {})) {
+    const names = [id, def?.name, typeof def?.portrait === 'object' ? def.portrait?.name : undefined,
+      ...(def?.variants ?? []).map((v) => (typeof v?.portrait === 'object' ? v.portrait?.name : undefined))]
+      .filter((x): x is string => typeof x === 'string' && !!x.trim()).map(norm);
+    if (names.includes(n)) names.forEach((x) => out.add(x));
+  }
+  return [...out];
+}
+
+/**
+ * Whose mouth, other than the hero's, moves while this line's voice plays: the names (lower case, every alias) of
+ * the person it is said by, or null. Someone else's line (a `speaker`, else a portrait's `name`, that isn't the
+ * hero's `name`) is said out loud by default, quotation marks or not; `lip_sync: false` or `spoken: false` keeps
+ * it still, and radio and telepathic lines never move a mouth in the room. A line that moves the hero's mouth
+ * (heroMouthMoves) moves nobody else's.
+ */
+export function npcMouthNames(line: MouthLine, character?: { name?: string; lip_sync?: 'spoken' | 'always' },
+  speakers?: SpeakerNames): string[] | null {
+  if (line.lip_sync === false || line.spoken === false) return null;
+  if (line.style === 'radio' || line.style === 'telepathic') return null;
+  if (heroMouthMoves(line, character)) return null;
+  const portrait = line.portrait;
+  const who = line.speaker ?? (portrait && typeof portrait === 'object' ? portrait.name : undefined);
+  if (!who || !who.trim()) return null;
+  const hero = character?.name?.trim().toLowerCase();
+  if (hero && norm(who) === hero) return null;
+  return speakerAliases(who, speakers);
+}
+
+/**
+ * How open another person's mouth is while their voice plays: who is speaking (every name they go by, lower case)
+ * and the openness, or null when no one else is. A sprite with `speaker` reads it through useSpeakerMouth.
+ */
+type NpcTalk = { who: Set<string>; open: number } | null;
+let npc: NpcTalk = null;
+const npcListeners = new Set<Listener>();
+export const npcTalkSignal = {
+  get: (): NpcTalk => npc,
+  set(who: string[] | null, value: number | null) {
+    const next: NpcTalk = who && value !== null ? { who: npc && sameNames(npc.who, who) ? npc.who : new Set(who), open: value } : null;
+    if (next === npc || (next && npc && next.who === npc.who && next.open === npc.open)) return;
+    npc = next;
+    npcListeners.forEach((l) => l());
+  },
+  subscribe(l: Listener) {
+    npcListeners.add(l);
+    return () => { npcListeners.delete(l); };
+  },
+  /** The openness for a sprite naming these speakers (any of them), or null while none of them speaks. */
+  openFor(names: string | string[] | undefined): number | null {
+    if (!npc || names === undefined) return null;
+    const list = Array.isArray(names) ? names : [names];
+    return list.some((n) => typeof n === 'string' && npc!.who.has(norm(n))) ? npc.open : null;
+  },
+};
+function sameNames(a: Set<string>, b: string[]) { return a.size === b.length && b.every((x) => a.has(x)); }
+
 let stopCurrent: (() => void) | null = null;
 
 /**
- * Drive the mouth from a playing voice: `read()` returns the voice's RMS level right now (from a Web Audio
+ * Drive the mouth from a playing voice (the hero's, or with `who` another person's): `read()` returns the voice's RMS level right now (from a Web Audio
  * AnalyserNode). Every animation frame the level becomes an openness (quick to open, slower to close, in quarters).
  * Stops by itself when the clip ends, pauses or fails, or when another line starts.
  */
-export function startMouth(audio: HTMLAudioElement, read: () => number): () => void {
+export function startMouth(audio: HTMLAudioElement, read: () => number, who: string[] | null = null): () => void {
   stopCurrent?.();
   let raf = 0, level = 0, done = false;
+  // who: another person's names (their sprite's mouth moves, never the hero's); null: the hero's
+  const setOpen = (v: number | null) => { if (who) npcTalkSignal.set(v === null ? null : who, v); else talkSignal.set(v); };
   const stop = () => {
     if (done) return;
-    done = true; cancelAnimationFrame(raf); talkSignal.set(null);
+    done = true; cancelAnimationFrame(raf); setOpen(null);
     if (stopCurrent === stop) stopCurrent = null;
   };
   stopCurrent = stop;
@@ -77,7 +147,7 @@ export function startMouth(audio: HTMLAudioElement, read: () => number): () => v
     if (!audio.paused) {
       const target = Math.max(0, Math.min(1, (read() - 0.012) / 0.09));
       level += (target - level) * (target > level ? 0.6 : 0.35);
-      talkSignal.set(Math.round(level * 3) / 3);
+      setOpen(Math.round(level * 3) / 3);
     }
     raf = requestAnimationFrame(tick);
   };
