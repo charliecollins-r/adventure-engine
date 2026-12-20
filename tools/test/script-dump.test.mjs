@@ -19,3 +19,11 @@ test('script_dump: the win, its epilogue parts and nested then lines are listed'
   assert.match(md, /\[win\][^\n]*\[epilogue\]/, 'epilogue parts are listed as win rows');
   assert.match(md, /\[play_pose then\]/, 'lines in a pose\'s then are walked');
 });
+
+test('script_dump: an adventure.json path reads the same as its id (the validator\'s argument works here too)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'dump-'));
+  const byId = join(dir, 'id.md'), byPath = join(dir, 'path.md');
+  execFileSync('python3', [join(root, 'tools/playthrough/script_dump.py'), 'tilly-and-the-attic-door', byId], { stdio: 'pipe' });
+  execFileSync('python3', [join(root, 'tools/playthrough/script_dump.py'), join(root, 'adventures/tilly-and-the-attic-door/adventure.json'), byPath], { stdio: 'pipe' });
+  assert.equal(readFileSync(byPath, 'utf8'), readFileSync(byId, 'utf8'));
+});
