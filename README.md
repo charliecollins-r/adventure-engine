@@ -195,7 +195,7 @@ Each game shows you a password at its milestones. Type it under **Code** on the 
 
 | Parameter | Does |
 |---|---|
-| `?play=<id>` | Start an adventure straight away (`follow-the-water`, `wreck-of-the-marguerite`, `blackmarsh`, `as-big-as-it-looks`, `halfmoon-ledge`, `tilly-and-the-attic-door`, `moon-in-the-millpond`, `the-harvest`, `wren-and-the-frozen-flame`) |
+| `?play=<id>` | Start an adventure straight away (`follow-the-water`, `wreck-of-the-marguerite`, `halfmoon-ledge`, `blackmarsh`, `tilly-and-the-attic-door`, `as-big-as-it-looks`, `moon-in-the-millpond`, `the-harvest`, `wren-and-the-frozen-flame`) |
 | `?view=<view-id>` | With `?play`, start in that view |
 | `?skipIntro` | Skip the intro cinematic |
 | `?password=<id>` | With `?play`, start from that `setting.passwords` state, as a player who typed its code |

@@ -32,11 +32,7 @@
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
     "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65); the voice of Amos by ElevenLabs through the agent (six payoff lines; the other lines are subtitles); music and sound made by code (tools/chiptune.py, tools/sfx.py).",
-    "cover": "covers/cover.webp",
-    "cover_video": [
-      "covers/cover_live.webm",
-      "covers/cover_live.mp4"
-    ]
+    "cover": "covers/cover.webp"
   },
   "setting": {
     "initial_view": "room",

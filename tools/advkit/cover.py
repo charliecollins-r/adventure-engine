@@ -587,13 +587,23 @@ def _hero_arg(h):
     return h
 
 
+def _painting(p, root):
+    """A panel drawn from a painting alone (`"image": "backgrounds/intro_sea.webp"`): an opening or cutscene shot that
+    is no view. Its path stays inside the adventure folder."""
+    path = os.path.realpath(os.path.join(root, p["image"]))
+    if os.path.commonpath([path, os.path.realpath(root)]) != os.path.realpath(root):
+        raise ValueError(f"cover image {p['image']!r} is outside the adventure folder")
+    return Image.open(path).convert("RGB")
+
+
 def build_cover(spec, root=".", out=None):
     """The still: each panel drawn with room_as_played (props in, as the player first sees them) and cut on a slant
     with collage(). Writes spec["still"] (or `out`) under `root` and returns the image."""
     scen = os.path.join(root, spec.get("adventure", "adventure.json"))
     with open(scen, encoding="utf-8") as f:
         adventure = json.load(f)
-    panels = [_panel(room_as_played(adventure, p["view"], state=p.get("state"), hero=_hero_arg(p.get("hero")), root=root), p)
+    panels = [_panel(_painting(p, root) if "image" in p else
+                     room_as_played(adventure, p["view"], state=p.get("state"), hero=_hero_arg(p.get("hero")), root=root), p)
               for p in spec["panels"]]
     out = out or os.path.join(root, spec["still"])
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
@@ -657,6 +667,9 @@ def resolved_spec(spec, root="."):
     out = dict(spec)
     out["panels"] = []
     for p in spec["panels"]:
+        if "image" in p:
+            raise ValueError("a painting panel (\"image\") is no view, so it has no hover loop to film: leave "
+                             "metadata.cover_video out")
         st = play_state(adventure, p["view"], p.get("state"))
         view = next(v for v in adventure["views"] if v["id"] == p["view"])
         ids = view.get("objects", [])
