@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 20 2026: Follow the Water, panel round 16 (review only): 9.46
+
+Six reviewers, all re-reviewing (player, polish and builder in full), on round 15's fixes and the shared player changes. Nothing in the game changed. `reviews/follow-the-water/round-16.json`.
+
+- **Scores**: critic 9.45, player 9.45, designer 9.45, director 9.5, polish 9.4, builder 9.5; average 9.46 (round 15: 9.41), green, all six ready. Short of the 9.5 goal.
+- **Holds**: the pool's peccaries at pig size on dry sand, the ants' scraps, the falls on stone steps (footsteps as heard -33.0 to -33.3 on every floor), creatures on the engine's object `enter`/`leave` with the docs and kit to match, verb keys 1-4 and the wheel.
+- **Checks**: route-check 89 steps and a win at 22; `play.cjs` plain and `--mouse` 89 steps, 0 errors, a win each; `tour.cjs` 61 stops, 0 errors; validator `--showcase --strict` 0 errors, checklist 21 pass, 0 fail, 12 by eye; 0 sounds off the loudness table; 491 of 570 different lines voiced. The player changed during the round: the route check, script dump, audio and validator runs and the plain play predate the floor click, hover names, double-click exits and Skip intro; the tour, the probes, both intro checks and the mouse play have them.
+- **The intro's length, load or real**: both. The timeline is 37.2 s by its clips and plays in 40.1-40.4 s on a quiet machine (the validator's estimate: 40.2 s); the 42-45 s readings and failed sound rows were machine load. The game's own `scripts/playthrough/intro.cjs` still fails by 0.1 s because its bar is a hard 40 s, while `metadata.lint.opening` allows 42 and `tools/playthrough/intro.cjs` passes. One bar in one place is a builder card.
+- **New finds**: a Hand on one of a pair (the pool's peccaries, the ruin's coatis) sends off only the clicked one while the line says "They trot off" (the engine's `leave` is per object: a `with` list, or singular lines); the falls' river is 43% under the rainbow's box, so its bonus Look depends on where you click; the bat's dark body merges with the cave at play size; the leaving peccary is drawn over the foreground boulder; no gallery tile for coming and going.
+- **Flaky, not the game's**: one `--mouse` run was reloaded mid-route by another session's half-saved player edit, and a container restart killed another; the third ran clean.
+- **Owner's (carried)**: the voice batch (creature lines, "Here! Over here!", the catch-alls) and the recorded finale and cave cues. The agent cards are worth about 0.04 together.
+
 ## Dec 20 2026: the docs brought up to date from the data, and a lint that holds the README to it
 
 The owner: "Wherever you do mention those scores, they're still pretty stale... Do a systematic approach of getting all of that up to date with the latest, including the other docs." A fact table was built first from the data (each `reviews/<id>/latest.json` and round file, every card's `metadata`, `voice.py --report` for all nine, the music each game plays, `tools/schema-keys.json`, a count of every effect and condition `type` in the nine `adventure.json` files, the tools folders, four days of commits) and every doc was read against it.
