@@ -90,7 +90,7 @@ FLOORS = {
                F(240, 340, 615), F(420, 590, 632), F(590, 700, 610)]),   # the ferns along the foot
     'chicle': ([(140, 575), (300, 552), (400, 560), (560, 548), (600, 562), (740, 566), (860, 566), (885, 600),
                 (780, 632), (600, 640), (400, 645), (220, 640), (140, 610)],
-               [[600, 420, 130, 140],            # the cauldron on its stones
+               [[590, 420, 150, 175],            # the cauldron on its stones, down past her waist (round 12: she arrived in the fire)
                 [800, 560, 160, 160],            # the big foreground leaf at the right (round 7: she arrived on it)
                 F(708, 800, 552),                # the spiky brown plant (round 11: she arrived in it)
                 F(150, 250, 572), F(245, 330, 615), F(520, 708, 612)]),   # the ferns

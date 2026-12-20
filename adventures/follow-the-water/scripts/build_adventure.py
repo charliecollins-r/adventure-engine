@@ -839,7 +839,7 @@ trail_objs = [
     exit_obj('trail_to_crash', 'Back down to the crash', 'The trail back down to the Cub.', (160, 650, 280, 70),
              (264, 552, 'down'), [VIEW('crash', at=(485, 494))]),
     exit_obj('trail_to_chicle', 'Path behind the shelter', 'A path behind the shelter, into the trees.',
-             (0, 420, 100, 230), (232, 560, 'left'), [VIEW('chicle', at=(676, 588))]),
+             (0, 420, 100, 230), (232, 560, 'left'), [VIEW('chicle', at=(470, 598))]),
 ]
 
 # ── the ridge: the ocote stump, the red berries ──────────────────────────────────────────────────────────────────
@@ -1324,7 +1324,7 @@ ruin_objs = [
     exit_obj('ruin_to_fig', 'Back to the fig', 'The path back to the strangler fig.', (0, 420, 90, 200),
              (262, 548, 'left'), [VIEW('fig', at=(684, 540))]),
     exit_obj('ruin_to_aguada', 'Path on', 'A path going on east into the forest.', (900, 400, 60, 180),
-             (840, 489, 'right'), [VIEW('aguada', at=(294, 580))],
+             (840, 489, 'right'), [VIEW('aguada', at=(300, 598))],
              first=('aguada_seen', [SAY("That pond's too still, and one of the logs out in the lilies has eyes. "
                                         "I'll keep to the clay path, well back from the edge.")])),
 ]
@@ -2154,7 +2154,7 @@ views = [
     view('swath', 'The Swath', swath_objs, (480, 640, 'up'),
          [motes({'x': 250, 'y': 150, 'width': 460, 'height': 330}, 8, color=(255, 250, 220), opacity=0.3)],
          {'ambient_lighting': {'flicker': False, 'lights': [light(0.5, 0.35, 0.35, [255, 240, 190], 0.18, 0.1, 0.1)]}}),
-    view('chicle', 'The Chicle Grove', chicle_objs, (676, 588, 'left'),
+    view('chicle', 'The Chicle Grove', chicle_objs, (470, 598, 'left'),
          [{'kind': 'drift', 'region': {'x': 650, 'y': 280, 'width': 60, 'height': 160}, 'count': 10, 'angle': -90,
            'spread': 10, 'speed': 10, 'sway': 5, 'period': [5, 8], 'size': [2, 4], 'opacity': 0.35,
            'color': [210, 214, 220]},
@@ -2166,7 +2166,7 @@ views = [
          [motes([[420, 0], [580, 0], [560, 260], [440, 260]], 10, opacity=0.4)],
          {'sprite_filter': 'brightness(0.85)',
           'ambient_lighting': {'flicker': False, 'lights': [light(0.52, 0.28, 0.22, [255, 236, 170], 0.2, 0.12, 0.12)]}}),
-    view('aguada', 'The Old Reservoir', aguada_objs, (294, 580, 'right'),
+    view('aguada', 'The Old Reservoir', aguada_objs, (300, 598, 'right'),
          [{'kind': 'twinkle', 'region': {'x': 220, 'y': 350, 'width': 620, 'height': 170}, 'anchor': 'bright',
            'threshold': 120, 'count': 8, 'color': [230, 250, 255], 'opacity': 0.6},
           {'kind': 'drift', 'region': {'x': 200, 'y': 260, 'width': 600, 'height': 90}, 'count': 10, 'angle': 0,

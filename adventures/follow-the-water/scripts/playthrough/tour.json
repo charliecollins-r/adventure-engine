@@ -276,7 +276,8 @@
       }
     ],
     "wait_for": "dialogue",
-    "wait": 800
+    "wait": 800,
+    "wait_for_ms": 20000
   },
   {
     "name": "trail-line-tied",
