@@ -11,6 +11,14 @@ descent: the wreckage that read as another, smaller boat (her torn plates), and 
 promenade: the water beside the deck wall's two ends and over the hull's edge, so the wall runs off both sides.
 funnel: the hull behind the funnel: all of it above the funnel, and lower down the plating picked by colour (the
         funnel and the coral stay).
+
+The third pass (Dec 20 2026: the promenade's top corners still showed open water) is masked on each room AS MERGED,
+not on its raw picture: promenade_frame (every water cell above the sand joined to the frame's edge, and five cells
+of the hull's old rounded rim round it, never into the teak), funnel_frame (the water past the hull's rounded left
+end, and its rim) and descent_far_liner (the far liner and the water round her in her box, the coral in front left
+out). For these the room's game pixels are painted back onto its raw grid, cell for cell (refs/<room>_current.png,
+the first picture of the edit prompt), and the magenta goes on that. They read source/<room>_low.png before their
+edit is merged, so like funnel_one_ship they are not rebuilt once it is in.
 """
 import os, sys
 import numpy as np
@@ -71,13 +79,78 @@ def promenade_hull():
                  [(70, 196), (206, 196), (206, 208), (70, 208)], [(300, 196), (372, 196), (372, 206), (300, 206)])
 
 
+def water(a, rows, cols, thr=45):
+    # blue water above `rows`, in the column ranges, joined to the top or a side of the frame; holes closed
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    w = (b - r > thr) & (b > 90) & (g > r)
+    keep = np.zeros_like(w)
+    for x0, x1 in cols:
+        keep[:rows, x0:x1] = True
+    lab, _ = ndimage.label(w & keep)
+    edge = set(lab[0][lab[0] > 0]) | set(lab[:, 0][lab[:, 0] > 0]) | set(lab[:, -1][lab[:, -1] > 0])
+    return ndimage.binary_fill_holes(ndimage.binary_closing(np.isin(lab, list(edge)), iterations=2))
+
+
+def promenade_frame():
+    m = water(low('promenade'), 200, [(0, 90), (380, 480), (0, 480)])
+    d = ndimage.binary_dilation(m, iterations=5)                           # the hull's old rounded rim too
+    d[:, 70:410] &= m[:, 70:410] | (np.arange(GAME[1])[:, None] < 22)       # never into the teak
+    d[196:] = m[196:]
+    return d
+
+
+def funnel_frame():
+    m = water(low('funnel'), 175, [(0, 150)])
+    d = ndimage.binary_dilation(m, iterations=5)
+    d[:, 140:] = False
+    d[176:] = m[176:]
+    return d
+
+
+def descent_far_liner():
+    a = low('descent')
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    k = (r <= g + 5) & (b >= g - 20)                                        # water and ship, not coral or weed
+    box = np.zeros_like(k)
+    box[84:142, 270:452] = True
+    lab, n = ndimage.label(k & box)
+    k = lab == max(range(1, n + 1), key=lambda i: (lab == i).sum())
+    return ndimage.binary_fill_holes(ndimage.binary_closing(k, iterations=1))
+
+
+def on_room(room):
+    # the room as merged on its raw grid: each raw pixel takes the game pixel whose cell centre is nearest
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(SCN)), 'tools'))
+    from advkit import pixgrid as P
+    raw = P.load(os.path.join(SCN, f'backgrounds/raw/{room}.png'))
+    H, W = raw.shape[:2]
+    cen = P.fit(P.sample(np.stack(np.mgrid[:H, :W], -1), *P.grid_of(raw)), GAME)
+    ys = np.abs(np.arange(H)[:, None] - cen[:, 0, 0][None]).argmin(1)
+    xs = np.abs(np.arange(W)[:, None] - cen[0, :, 1][None]).argmin(1)
+    return ys, xs
+
+
+CURRENT = {'promenade_frame': ('promenade', promenade_frame), 'funnel_frame': ('funnel', funnel_frame),
+           'descent_far_liner': ('descent', descent_far_liner)}
 MASKS = {'descent_one_ship': ('descent', descent), 'promenade_one_ship': ('promenade', promenade),
          'funnel_one_ship': ('funnel', funnel), 'descent_debris': ('descent', descent_debris),
          'promenade_hull': ('promenade', promenade_hull)}
 if len(sys.argv) < 2:
     sys.exit('usage: build_outside_masks.py <mask> [...]   one of: ' + ', '.join(MASKS)
-             + '\n(funnel_one_ship reads the room as it was before its edit: it is not rebuilt once the edit is in)')
+             + ', ' + ', '.join(CURRENT)
+             + '\n(funnel_one_ship and the third pass read the room as it was before their edit: not rebuilt once it is in)')
 for name in sys.argv[1:]:
+    if name in CURRENT:
+        room, fn = CURRENT[name]
+        ys, xs = on_room(room)
+        base = low(room).astype(np.uint8)[ys][:, xs]
+        Image.fromarray(base).save(os.path.join(SCN, f'backgrounds/edit_raw/refs/{room}_current.png'))
+        m = fn()[ys][:, xs]
+        base = base.copy()
+        base[m] = (255, 0, 255)
+        Image.fromarray(base).save(os.path.join(SCN, f'backgrounds/edit_masks/{name}.png'))
+        print(f'{name}: {m.mean():.0%} masked -> backgrounds/edit_masks/{name}.png')
+        continue
     room, fn = MASKS[name]
     raw = Image.open(os.path.join(SCN, f'backgrounds/raw/{room}.png')).convert('RGB')
     m = Image.fromarray(fn().astype(np.uint8) * 255).resize(raw.size, Image.NEAREST)

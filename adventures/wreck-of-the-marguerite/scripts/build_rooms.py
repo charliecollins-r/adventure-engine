@@ -65,17 +65,34 @@ EDITS = {'staircase': ('backgrounds/edit_raw/staircase_porthole.png', 'backgroun
          'descent': [('backgrounds/edit_raw/descent_debris.png', 'backgrounds/edit_masks/descent_debris.png',
                       [], (24, 82, 362, 244)),      # and the old wreck's ends that stuck out past the mask
                      ('backgrounds/edit_raw/descent_one_ship.png', 'backgrounds/edit_masks/descent_one_ship.png',
-                      [], [(272, 84, 452, 134), (336, 134, 452, 160)], [(232, 80, 452, 134), (336, 134, 452, 160)])],
+                      [], [(272, 84, 452, 134), (336, 134, 452, 160)], [(232, 80, 452, 134), (336, 134, 452, 160)]),
+                     # and the far liner drawn again (the third edit): the second drew her pale, short and with one
+                     # funnel standing, a small steamer, while her funnel lies fallen on the sand two screens on.
+                     # Now she is long, low and dark with a row of ports, her bow at the left, a stump where the
+                     # funnel stood (edit_descent_far_liner.txt; masked on the room as merged, coral left in front)
+                     ('backgrounds/edit_raw/descent_far_liner.png', 'backgrounds/edit_masks/descent_far_liner.png', [])],
          # the promenade: the teak deck stopped at both sides with open water past it, like a shed on the sand. It
          # sits in her iron now: black riveted plating with a brass port either side, a white frame edge where iron
          # meets teak, and the deck's white girder along the foot of the planks (the second edit; the first only ran
          # the planks off both edges, and the hull's framing was too quiet)
-         'promenade': ('backgrounds/edit_raw/promenade_hull.png', 'backgrounds/edit_masks/promenade_hull.png',
-                       [], [(0, 0, 76, 212), (392, 0, 480, 206), (60, 190, 392, 212)]),
+         'promenade': [('backgrounds/edit_raw/promenade_hull.png', 'backgrounds/edit_masks/promenade_hull.png',
+                        [], [(0, 0, 76, 212), (392, 0, 480, 206), (60, 190, 392, 212)]),
+                       # and (the third edit) her iron to every edge: the hull drawn in the second still had rounded
+                       # top corners with a sliver of open water above and beside them, so it read as a box on the
+                       # sand. Every water cell above the sand, and the old rim round it, is her plating now, running
+                       # out of the top and both sides of the picture (edit_promenade_frame.txt; the mask was drawn on
+                       # the room as merged, refs/promenade_current.png)
+                       ('backgrounds/edit_raw/promenade_frame.png', 'backgrounds/edit_masks/promenade_frame.png', [])],
          # the funnel: the hull behind it was blue-grey, another ship's; it is the bow's black riveted plating with
          # rust streaks, a white rail band and brass ports
-         'funnel': ('backgrounds/edit_raw/funnel_one_ship.png', 'backgrounds/edit_masks/funnel_one_ship.png',
-                    [], None)}
+         'funnel': [('backgrounds/edit_raw/funnel_one_ship.png', 'backgrounds/edit_masks/funnel_one_ship.png',
+                     [], None),
+                    # and her hull no longer ends: it had a rounded end at the left with open water past it, a small
+                    # ship's stern in the middle of the liner (the promenade is that way). Rail, ports and seams run
+                    # on to the left edge (edit_funnel_frame.txt); every cell the edit changed in the top-left box is
+                    # taken too, so the old end's outline and its rail stub go
+                    ('backgrounds/edit_raw/funnel_frame.png', 'backgrounds/edit_masks/funnel_frame.png',
+                     [], (0, 0, 132, 172))]}
 # the stair hall (owner, Dec 19 2026: two portholes where neither made sense): one open porthole set in the back wall, the
 # dome gone. Its light falls across the panelling and the carpet outside the mask, so inside the last box (game pixels)
 # every cell the edit changed by more than CHANGED is taken too; cells it only re-rendered stay the room's.

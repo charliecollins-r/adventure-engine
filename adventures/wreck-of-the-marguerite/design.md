@@ -93,7 +93,11 @@ always said plates; the picture used to show a small second boat). The promenade
 with a brass port either side, a white frame edge where iron meets teak, the deck's white girder along the planks'
 foot. Five masked Gemini edits in two passes (`scripts/prompts/edit_*_one_ship.txt`, then `edit_descent_debris.txt`
 and `edit_promenade_hull.txt` on the owner's second look), each with the bow attached as her look, merged by
-`build_rooms.py` `EDITS`.
+`build_rooms.py` `EDITS`. A third pass (three more edits, each masked on the room as merged): her iron runs out of
+the promenade's top and both sides with no water anywhere above the sand (its hull had rounded top corners, a box on
+the sand), the hull behind the funnel runs on to the left edge instead of ending in a rounded stern mid-ship, and the
+far liner from the reef is long, low and dark with a row of ports and only a stump where her funnel stood (it lies
+fallen two screens on; the second pass drew her pale and short with a funnel standing, a small steamer).
 
 **The reef's life answers (owner, Dec 20 2026).** The first water a player stands in: the sea turtle, the jacks, the
 barracuda and the jellyfish each show a name under the cursor and answer Look, Hand and Talk where she stands
