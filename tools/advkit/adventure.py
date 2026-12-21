@@ -209,9 +209,16 @@ def MOVE_OBJ(obj_id, path, seconds=None, speed=None, facing=None, hide_at_end=Fa
         d["then"] = list(then)
     return d
 
-def PLAY_ANIM(obj_id):
-    """play_animation: restart an object's sprite from its first frame (a one-shot: a line bouncing)."""
-    return {"type": "play_animation", "object": obj_id}
+def PLAY_ANIM(obj_id, frames=None, fps=None):
+    """play_animation: restart an object's sprite from its first frame (a one-shot: a line bouncing). frames= (column
+    indexes of its sheet) play those once, at fps= (default the sprite's frame_rate), then its own loop again: a
+    character's reaction drawn on its idle sheet, a different one per verb."""
+    d = {"type": "play_animation", "object": obj_id}
+    if frames:
+        d["frames"] = [int(f) for f in frames]
+        if fps:
+            d["fps"] = fps
+    return d
 
 def CUE(cue, **kw):
     """visual_cue: "shake", "red_pulse", "flash", "flicker", "dim", "fade_to_black" (kw: seconds=, hold=, color=...)."""

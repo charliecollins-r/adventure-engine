@@ -67,7 +67,7 @@ def py(script, *args):
 # items/spanner.png, hammer.png, knife.png), the close-ups
 # (they read the rooms and sprites/odile_doll.png), the floor masks; last the picture log, from every raw folder.
 ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_talk.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
-       'build_intro_reef.py', 'build_overlays.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
+       'build_reactions.py', 'build_intro_reef.py', 'build_overlays.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
 def art():
@@ -321,6 +321,36 @@ TOUR = [
     # spot where the player opened it (round 9: from the arrival spot she struck the open water)
     dict(name='stern-climax-film', at=('after', 'stern_hull', 'use_item', 'morse_card'), solve='morse_card',
          stand='stern_hull', film={'every': 1.0, 'max': 60}, wait=500),
+    # Dec 21 2026: every character answers on screen (play_animation `frames`, build_reactions.py and
+    # build_tenants.py): each stop shot as the reaction's frame shows (`frames`), the best of them filmed
+    dict(name='react-sully-shove', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'hand')],
+         capture='on_expect', wait=3000, expect={'visible': ['sully_charge'], 'frames': {'sully_charge': 2}}),
+    dict(name='react-sully-talk', at=('after', 'funnel_to_stern', 'move'), steps=[I('sully_charge', 'talk')],
+         capture='on_expect', wait=3000, expect={'frames': {'sully_charge': 1}}),
+    dict(name='react-charge-warning', at=('after', 'funnel_to_stern', 'move'), steps=[I('charge', 'hand')],
+         film={'every': 0.5, 'max': 6}, wait=500, expect={'line': 'jabs a finger at the charge'}),
+    dict(name='react-moray-snap', at=('after', 'motor_car', 'hand'), go='stern', steps=[I('moray', 'hand')],
+         capture='on_expect', wait=3000, expect={'frames': {'moray': 4}}),
+    dict(name='react-moray-duck', at=('after', 'motor_car', 'hand'), go='stern',
+         steps=[I('moray', 'use_item', 'hammer')], capture='on_expect', wait=4000, expect={'frames': {'moray': 5}}),
+    dict(name='react-grouper-snap', at=('after', 'to_ballroom', 'move'), steps=[I('grouper', 'hand')],
+         capture='on_expect', wait=3000, expect={'frames': {'grouper': [2, 3]}}),
+    dict(name='react-grouper-snap-film', at=('after', 'to_ballroom', 'move'), steps=[I('grouper', 'hand')],
+         film={'every': 0.25, 'max': 3}, wait=500, expect={'line': 'gills flare'}),
+    dict(name='react-grouper-roost-turn', at=('after', 'funnel_obj', 'use_item', 'hammer'), go='ballroom',
+         steps=[I('grouper_roost', 'talk')], capture='on_expect', wait=4000, expect={'frames': {'grouper_roost': 5}}),
+    dict(name='react-scorpionfish-flare', at=('after', 'motor_car', 'hand'), steps=[I('hold_crates', 'hand')],
+         capture='on_expect', wait=4000, expect={'frames': {'scorpionfish': 1}}),
+    dict(name='react-crab-talk', at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'talk')],
+         capture='on_expect', wait=3000, expect={'frames': {'tenant_crab': 2}}),
+    dict(name='react-crab-hand', at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'hand')],
+         capture='on_expect', wait=3000, expect={'frames': {'tenant_crab': 0}}),
+    dict(name='react-octopus-ink', at=('after', 'dining_to_galley', 'move'), steps=[I('tenant_octopus', 'hand')],
+         capture='on_expect', wait=3000, expect={'frames': {'tenant_octopus': 0}}),
+    dict(name='react-teo-nod', at=('start',), steps=[I('teo', 'talk')], capture='on_expect', wait=3000,
+         expect={'frames': {'teo': 2}}),
+    dict(name='react-odile-nod', at=('start',), steps=[I('odile', 'talk')], capture='on_expect', wait=3000,
+         expect={'frames': {'odile_plain': 1}}),
     # inside: the stair hall and the ballroom
     dict(name='staircase-afloat', at=('after', 'porthole', 'hand'), extra=FLOAT, wait=1500),
     dict(name='staircase-deck-plan', at=('after', 'porthole', 'hand'), steps=[I('deck_plan', 'look')],

@@ -274,6 +274,8 @@ export class AdventureEngine {
   private _walkIn: { path: StandPoint[]; end: StandPoint } | null = null;
   /** play_animation counters per object: a change restarts that object's sprite from its first frame. */
   private animationRuns: Record<string, number> = {};
+  /** play_animation with `frames`: the one-shot the object's latest run plays before its own loop. */
+  private animationOnce: Record<string, { frames: number[]; fps?: number; at: number }> = {};
   /** Seconds of play (setting.clock); advanced by the UI with advanceClock(). */
   private _clock = 0;
   /** Patrol warnings already given ("patrol:sweep:stop"), so each is given once. */
@@ -2668,6 +2670,15 @@ export class AdventureEngine {
 
   /** Changes each time play_animation restarts this object's sprite. */
   getAnimationRun(objectId: string): number { return this.animationRuns[objectId] ?? 0; }
+  /** play_animation `frames`: the one-shot this object's current run plays before its own loop, while it is still
+   *  playing (`fallbackFps`: the sprite's own frame rate, used when the effect gave no `fps`); once it has played out,
+   *  undefined, so coming back to the room shows the loop, not the reaction again. */
+  getAnimationOnce(objectId: string, fallbackFps = 6): { frames: number[]; fps: number } | undefined {
+    const o = this.animationOnce[objectId];
+    if (!o) return undefined;
+    const fps = o.fps ?? (fallbackFps > 0 ? fallbackFps : 6);
+    return Date.now() - o.at <= (o.frames.length / fps) * 1000 + 250 ? { frames: o.frames, fps } : undefined;
+  }
 
   /** The view's lighting now: the first lighting_variants entry whose conditions hold, else ambient_lighting. */
   getLighting(view: { ambient_lighting?: unknown; lighting_variants?: { when: Condition[]; lighting: unknown }[] } = this.getCurrentView()) {
@@ -3389,6 +3400,9 @@ export class AdventureEngine {
             if (this.heroPoses.has(e.object)) this.showHeroPose(e.object);
             this.objectVisibility[e.object] = true;
             this.animationRuns[e.object] = (this.animationRuns[e.object] ?? 0) + 1;
+            const frames = Array.isArray(e.frames) ? e.frames.filter((f) => Number.isInteger(f) && f >= 0) : [];
+            if (frames.length) this.animationOnce[e.object] = { frames, fps: typeof e.fps === 'number' && e.fps > 0 ? e.fps : undefined, at: Date.now() };
+            else delete this.animationOnce[e.object];
           }
           break;
 

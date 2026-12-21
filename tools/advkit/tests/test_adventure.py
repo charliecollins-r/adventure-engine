@@ -210,6 +210,7 @@ def test_small_effect_helpers():
     assert TRAVERSE_ALONG("rope", 4, "climb", grip=24, get_on=[(1, 2)]) == {
         "type": "traverse", "along": "rope", "seconds": 4, "sprite_set": "climb", "grip": 24, "get_on": [[1, 2]]}
     assert PLAY_ANIM("x") == {"type": "play_animation", "object": "x"}
+    assert PLAY_ANIM("x", frames=[2, 3], fps=6) == {"type": "play_animation", "object": "x", "frames": [2, 3], "fps": 6}
     assert ANIM("x", "none") == {"type": "set_animation", "object": "x", "value": ""}
     assert ANIM("x", "pulse") == {"type": "set_animation", "object": "x", "value": "pulse"}
     assert CUE("shake") == {"type": "visual_cue", "cue": "shake"}

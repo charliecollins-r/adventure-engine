@@ -1,5 +1,5 @@
 {
- "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text. Dec 20 2026, batch v5 (the lines written since: the stokehold, the far liner, the keepsakes and their win parts, the hawksbill, the tenants and the reef's sea life, the Morse retry lines and three combination lines): 96 takes, 4,034 credits (82 for 3,493, then the last fourteen tenant lines for 541), the same voices and tags; the two win parts in David. Dec 21 2026, batch v6 (the upright pass: her side for the promenade deck, the collapsed grand stair, the boilers no longer 'on their sides'): 8 takes, 363 credits, the same voices and tags; the takes they replace removed.",
+ "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text. Dec 20 2026, batch v5 (the lines written since: the stokehold, the far liner, the keepsakes and their win parts, the hawksbill, the tenants and the reef's sea life, the Morse retry lines and three combination lines): 96 takes, 4,034 credits (82 for 3,493, then the last fourteen tenant lines for 541), the same voices and tags; the two win parts in David. Dec 21 2026, batch v6 (the upright pass: her side for the promenade deck, the collapsed grand stair, the boilers no longer 'on their sides'): 8 takes, 363 credits, the same voices and tags; the takes they replace removed. Dec 21 2026, batch v7 (Sully made clickable at the stern: Ida's Look, Talk, Hand, hammer and catch-all lines on him): 5 takes, about 240 credits, the same voice.",
  "target_lufs": -16,
  "takes": [
   {
@@ -2938,6 +2938,31 @@
    "take": "audio/voice/source/v6/ida_556b52bd.mp3",
    "clip": "ida_556b52bd",
    "text": "The grand stair goes up to the landing and stops: the upper flight came down in the sinking. Its gilt rail hangs off the broken end by one bracket, groaning when the swell moves it. The shaft's the only way up now."
+  },
+  {
+   "take": "audio/voice/source/v7/ida_4095df89.mp3",
+   "clip": "ida_4095df89",
+   "text": "He turns his glass to look at it, and back to the charge. It's not what he's listening for."
+  },
+  {
+   "take": "audio/voice/source/v7/ida_69fc3fe4.mp3",
+   "clip": "ida_69fc3fe4",
+   "text": "He turns his glass to the hammer. Not on him: on her plates, where he'll hear it."
+  },
+  {
+   "take": "audio/voice/source/v7/ida_79358f95.mp3",
+   "clip": "ida_79358f95",
+   "text": "I put a glove on his shoulder. He comes up off the charge and jabs a finger at it, then at me. Not with my hands, then."
+  },
+  {
+   "take": "audio/voice/source/v7/ida_c1d50a67.mp3",
+   "clip": "ida_c1d50a67",
+   "text": "Sully Corbett, on his knees at the charge with his glove on the wire. Whatever I say to him will have to go through iron."
+  },
+  {
+   "take": "audio/voice/source/v7/ida_e000234f.mp3",
+   "clip": "ida_e000234f",
+   "text": "Sully! Two helmets of copper between us. He turns his faceplate my way, and back to the charge. Iron carries; air doesn't."
   }
  ]
 }

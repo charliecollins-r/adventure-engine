@@ -68,6 +68,38 @@ def TALK(name):
 TEO_M = MOUTH('teo', 3, 2, 3, [[10, 20], [10, 22]])
 ODILE_M = MOUTH('odile', 3, 2, 3, [[14, 18]])
 
+# Every character interaction shows a reaction of the character's own (owner, Dec 21 2026: "what the words say, the
+# screen shows"): frames drawn on each sheet after its idle ones (build_reactions.py, build_tenants.py), played once by
+# play_animation `frames` and back to the idle loop. Presentation only: nothing is shown or hidden, so no state.
+def _reactions(name):
+    p = os.path.join(SCN, 'sprites', name)
+    return json.load(open(p)) if os.path.exists(p) else {}
+
+
+REACT = {**_reactions('reactions.json'), **_reactions('tenant_reactions.json')}
+REACT_FPS = 4
+
+
+def REACTS(obj_id, sheet, reaction, fps=REACT_FPS):
+    """play_animation of `obj_id`'s reaction `reaction` from its sheet `sheet`, or nothing before the art is built."""
+    frames = REACT.get(sheet, {}).get(reaction)
+    return [PLAY_ANIM(obj_id, frames=frames, fps=fps)] if frames else []
+
+
+def MOUTH_FRAMES(sheet, mouth):
+    """`mouth` (a MOUTH block) with one anchor per frame of a reaction sheet (a nodded or turned head moves it)."""
+    anchors = REACT.get(sheet, {}).get('mouth')
+    return {**mouth, 'anchor': anchors} if anchors else mouth
+
+
+def TEO_DOES(r):
+    return REACTS('teo', 'teo_react', r)
+
+
+def ODILE_DOES(r):
+    """Odile's reaction on whichever picture of her shows (on her own, or with Pomme in her lap)."""
+    return [IF([NF('pomme_home')], REACTS('odile_plain', 'odile_react', r), REACTS('odile_doll', 'odile_doll_react', r))]
+
 
 def PATCH(id, name, sprite_name, visible=False, **kw):
     """A changed piece of a room (build_overlays.py cut it from an edit, read on the room's grid), standing on
@@ -493,34 +525,39 @@ launch_objs = [
     obj('teo', 'Teo', 'Uncle Teo, at the air pump.', 0, 0, 1, 1, [
         I('look', SAY("Uncle Teo, forty years a diver, now the man on the pump. He says the pump is the harder "
                       "job. He's lying, and he knows I know.")),
-        I('talk', [SAY("Teo."), TEO_TALK]),
-        U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3),
-                    TEO_HERE("That's for Odile, not me. Here."), ODILE("Pomme!"),
+        I('talk', [*TEO_DOES('nod'), SAY("Teo."), TEO_TALK]),
+        U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3), *TEO_DOES('look'),
+                    TEO_HERE("That's for Odile, not me. Here."), *ODILE_DOES('nod'), ODILE("Pomme!"),
                     ODILE("Papa sewed a secret into her, so I'd never be scared of the dark. Look."),
                     ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), *SFX('item_pickup'),
                     ODILE("A key. 'Eng. Store.' His store, in the engine room. Ida, please.")]),
-        U('photograph', TEO_HERE("Pretty girl. Keep it dry.")),
-        U('sealed_cylinder', TEO_HERE("Not up here. Give it to her yourself, when we're ready.")),
-    ], walk_to=(400, 600, 'left'), sprite=S('teo', speaker='teo', talk_overlay=TEO_M), look_range=False),
+        U('photograph', [*TEO_DOES('nod'), TEO_HERE("Pretty girl. Keep it dry.")]),
+        U('sealed_cylinder', [*TEO_DOES('look'), TEO_HERE("Not up here. Give it to her yourself, when we're ready.")]),
+    ], walk_to=(400, 600, 'left'), sprite=S('teo_react' if REACT.get('teo_react') else 'teo', speaker='teo',
+                                            talk_overlay=MOUTH_FRAMES('teo_react', TEO_M)), look_range=False),
     obj('odile', 'Odile Marchand', 'Odile Marchand, sitting on the deck by the phonograph.', 566, 343, 68, 157, [
         I('look', SAY("Odile Marchand, a schoolteacher from Port Ilse. She paid for today with her savings and "
                       "has been sick over the side twice. She keeps her hat on all the same.")),
-        I('talk', [SAY("Miss Marchand."), ODILE_TALK]),
-        U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3), ODILE("Pomme!"),
+        I('talk', [*ODILE_DOES('nod'), SAY("Miss Marchand."), ODILE_TALK]),
+        U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3), *ODILE_DOES('nod'), ODILE("Pomme!"),
                     ODILE("Papa sewed a secret into her, so I'd never be scared of the dark. Look."),
                     ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), *SFX('item_pickup'),
                     ODILE("A key. 'Eng. Store.' His store, in the engine room. Ida, please.")]),
-        U('photograph', ODILE("Keep it. You'll know the cabin when you see it.")),
-        U('pocket_watch', ODILE("Not yet. Bring me what he said first.")),
-        U('locket', ODILE("Not yet. When it's over.")),
-        U('sealed_cylinder', ODILE("Not here, in the wind. When we're ready.")),
+        U('photograph', [*ODILE_DOES('nod'), ODILE("Keep it. You'll know the cabin when you see it.")]),
+        U('pocket_watch', [*ODILE_DOES('shake'), ODILE("Not yet. Bring me what he said first.")]),
+        U('locket', [*ODILE_DOES('shake'), ODILE("Not yet. When it's over.")]),
+        U('sealed_cylinder', [*ODILE_DOES('shake'), ODILE("Not here, in the wind. When we're ready.")]),
     ], walk_to=(520, 560, 'right'), look_range=False),
     # her picture: on her own, then (once Pomme is home) with the doll in her lap; the hotspot above answers clicks
-    prop('odile_plain', 'Odile Marchand', 600, 500, S('odile', pass_through=True, speaker='odile', talk_overlay=ODILE_M),
+    prop('odile_plain', 'Odile Marchand', 600, 500, S('odile_react' if REACT.get('odile_react') else 'odile',
+                                                       pass_through=True, speaker='odile',
+                                                       talk_overlay=MOUTH_FRAMES('odile_react', ODILE_M)),
          visible_when=[NF('pomme_home')]),
     # once Pomme is home, Odile sits with her in her lap
-    prop('odile_doll', 'Odile Marchand', 600, 501, S('odile_doll', pass_through=True, speaker='odile',
-                                                      talk_overlay=MOUTH('odile_doll', 3, 2, 3, [[13, 18]])),
+    prop('odile_doll', 'Odile Marchand', 600, 501, S('odile_doll_react' if REACT.get('odile_doll_react') else 'odile_doll',
+                                                      pass_through=True, speaker='odile',
+                                                      talk_overlay=MOUTH_FRAMES('odile_doll_react',
+                                                                                MOUTH('odile_doll', 3, 2, 3, [[13, 18]]))),
          visible_when=[F('pomme_home')]),
     obj('pump', 'Air pump', 'A brass two-wheel air pump on a crate.', 120, 240, 175, 330, [
         I('look', SAY("Siebe Gorman, two cylinders, two wheels. Every breath I take down there, Teo turns by hand.")),
@@ -812,6 +849,14 @@ funnel_objs = [
 # later beats, so the moment follows her if she swims off mid-climax (`in_view` false): the stern is never left with
 # the charge on her plates after it was lifted.
 CHARGE_UP = [(700, 470), (520, 440), (372, 380), (372, -60)]
+SULLY_LOOK = ("Sully Corbett, on his knees at the charge with his glove on the wire. Whatever I say to him will have "
+              "to go through iron.")
+SULLY_TALK = ("Sully! Two helmets of copper between us. He turns his faceplate my way, and back to the charge. Iron "
+              "carries; air doesn't.")
+SULLY_HAND = ("I put a glove on his shoulder. He comes up off the charge and jabs a finger at it, then at me. Not "
+              "with my hands, then.")
+SULLY_HAMMER = "He turns his glass to the hammer. Not on him: on her plates, where he'll hear it."
+SULLY_ITEM = "He turns his glass to look at it, and back to the charge. It's not what he's listening for."
 MARK = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))     # marks inside recorded lines (audio/voice/marks.json)
 # Round 8: she faces Sully through it (side-on: with no mouth to move, a side facing keeps her turned to him). Round 9:
 # she strikes her answer on the plating in Morse, on screen and side-on (her own `strike_*` sets, on her where she
@@ -887,8 +932,12 @@ MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5),
                                                 in_view=False)]),
                       after_voice=True, wait=0.8),
                  in_view=False)]
+# the warning shown on him (owner, Dec 21 2026): he comes up off the charge jabbing a finger as the line says, only
+# while he kneels at it (in the climax his other pictures stand in)
+SULLY_SHOVE = [IF([SHOWN('sully_charge')], REACTS('sully_charge', 'sully_stern', 'shove'))]
+SULLY_TURN = [IF([SHOWN('sully_charge')], REACTS('sully_charge', 'sully_stern', 'turn'))]
 CHARGE_GRAB = HAZARD('charge_warned',
-                     [SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
+                     [*SULLY_SHOVE, SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
                           "and jabs a finger at the charge, then at me. Touch that, and we all go.")],
                      'A Second Sinking',
                      "You grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and "
@@ -937,7 +986,16 @@ stern_objs = [
         U('knife', CHARGE_GRAB),
         U('hammer', SAY("Not on the gelignite! On the hull plates beside it, where he'll hear.")),
     ], sprite=S('prop_charge', edge_ok=['left']), visible=False, walk_to=(560, 600, 'right'), look_range=False),
-    prop('sully_charge', 'Sully Corbett', 640, 600, S('sully_charge', pass_through=True), visible=False),
+    # Sully at the charge answers too (Dec 21 2026): a Talk or an item turns his faceplate her way, a Hand shoves her
+    # off as the charge's warning does, never a death (the charge keeps the danger)
+    obj('sully_charge', 'Sully Corbett', 'Sully Corbett, kneeling at the charge.', 0, 0, 1, 1, [
+        I('look', SAY(SULLY_LOOK)),
+        I('talk', [*SULLY_TURN, SAY(SULLY_TALK)]),
+        I('hand', [*SULLY_SHOVE, SAY(SULLY_HAND)]),
+        U('hammer', [*SULLY_TURN, SAY(SULLY_HAMMER)]),
+    ], sprite=S('sully_stern' if REACT.get('sully_stern') else 'sully_charge'), visible=False,
+        walk_to=(560, 600, 'right'), look_range=False, talk_range=False,
+        fallbacks={'use_item': SULLY_ITEM}),
     prop('sully_turn', 'Sully Corbett', 640, 600, S('sully_turn', pass_through=True), visible=False),
     prop('sully_tap', 'Sully Corbett', 640, 600, tap_sprite('WHO'), visible=False),
     prop('sully_point', 'Sully Corbett', 640, 600, S('sully_point', pass_through=True), visible=False),
@@ -970,19 +1028,18 @@ stern_objs += [
                       "at me, over and over: that's just how they breathe, Teo says. It's also how they bite."),
           [NF('moray_warned')]),
         I('look', SAY("The moray, back in its hole, opening and shutting that mouth. I know what's in it now.")),
-        I('talk', SAY("Good afternoon, sir. It gapes at me. I'll take that as a no.")),
-        I('hand', [*SFX('whoosh'), SAY("I lift a glove toward it, and it snaps at the water between us, quick as a "
+        I('talk', [*REACTS('moray', 'moray_react', 'gape', fps=2),
+                   SAY("Good afternoon, sir. It gapes at me. I'll take that as a no.")]),
+        I('hand', [*REACTS('moray', 'moray_react', 'snap', fps=6), *SFX('whoosh'), SAY("I lift a glove toward it, and it snaps at the water between us, quick as a "
                                          "trap. Put my hand in front of that mouth? I'll admire it from here.")]),
         U('knife', SAY("Fight a moray on its own doorstep with Teo's father's knife? No.")),
-        U('hammer', SAY("Knock on its door? It already knows I'm here.")),
-    ], sprite=S('moray', flip=True, edge_ok=['right']), walk_to=(MORAY_BACK[0], MORAY_BACK[1], 'right'),
+        U('hammer', [*REACTS('moray', 'moray_react', 'duck'),
+                     SAY("Knock on its door? It already knows I'm here.")]),
+    ], sprite=S('moray_react' if REACT.get('moray_react') else 'moray', flip=True, edge_ok=['right']), walk_to=(MORAY_BACK[0], MORAY_BACK[1], 'right'),
         look_range=False, talk_range=False),
     prop('moray_lunge', 'Moray eel', MORAY_AT[0], MORAY_AT[1], S('moray_lunge', flip=True, pass_through=True),
          visible=False),
 ]
-for o in stern_objs:
-    if o['id'] == 'sully_charge':
-        o['interactions'] = []
 
 # ── the staircase: the hub inside ────────────────────────────────────────────────────────────────────────────────
 # Up the ventilator: she rises until her helmet is in the shaft, and comes up out of the square hole in the wireless
@@ -1054,14 +1111,15 @@ SPOON_TOSS = [REM('spoon'), SF('spoon_tossed'), HIDE('grouper_roost'), SHOW('gro
                        SAY("Bartholomew goes for it, fast as a fist. His hoard spills out of the crystals, and "
                            "something gold drops turning to the floor."), after_voice=True, wait=0.4),
                   BEAT(HIDE('watch_fall'), SHOW('watch'), after_voice=True), in_view=False)]
-def GROUPER_BITE(warn):
-    return HAZARD('grouper_warned', [SAY(warn)], "Bartholomew Keeps It",
+def GROUPER_BITE(warn, who='grouper'):
+    snap = REACTS(who, 'grouper_react', 'snap', fps=6)
+    return HAZARD('grouper_warned', [*snap, SAY(warn)], "Bartholomew Keeps It",
                   "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles "
                   "back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish "
                   "the size of a piano: make him curious, and let him leave on his own.",
                   image='backgrounds/death_grouper.webp',
                   staging=lambda card: DIE_POSE('yank', card, booted_only=False,
-                                                lead=[SF('grouper_bit'), *SFX('grouper'), *SFX('whoosh'),
+                                                lead=[*snap, SF('grouper_bit'), *SFX('grouper'), *SFX('whoosh'),
                                                       CUE('shake', seconds=0.8)]))
 
 
@@ -1070,7 +1128,8 @@ ballroom_objs = [
         I('look', [SF('met_grouper'),
                    SAY("A grouper the size of a piano, wedged in the forward doorway, the way to the cabins. He "
                        "looks at me the way a bishop looks at a choirboy.")]),
-        I('talk', [SF('met_grouper'), SAY("Excuse me. He opens his mouth wide enough to fit my helmet, and "
+        I('talk', [SF('met_grouper'), *REACTS('grouper', 'grouper_react', 'gulp', fps=2),
+                   SAY("Excuse me. He opens his mouth wide enough to fit my helmet, and "
                                           "closes it again.")]),
         I('hand', [SF('met_grouper'), *SFX('grouper'),
                    *GROUPER_BITE("I push his flank. It's like pushing a sofa. He snaps, an inch from my glove, and "
@@ -1082,17 +1141,19 @@ ballroom_objs = [
                                             "Something that rings, outside.")]),
         U('spoon', [SF('met_grouper'), SAY("He eyes the spoon, but he's wedged tight in the doorway. "
                                            "He'd have to come out first.")]),
-    ], sprite=S('grouper'), walk_to=(470, 620, 'right'), look_range=False),
+    ], sprite=S('grouper_react' if REACT.get('grouper_react') else 'grouper'), walk_to=(470, 620, 'right'),
+        look_range=False),
     obj('grouper_roost', 'Bartholomew', 'Bartholomew, settled in the great chandelier.', 0, 0, 1, 1, [
         I('look', SAY("Bartholomew, back from his walk, roosting in the great chandelier with his hoard round "
                       "him: anything that glitters, tucked in the crystals.")),
-        I('talk', [*SFX('grouper'), SAY("He gulps at me, a sound like a boot pulled out of mud, and turns his "
+        I('talk', [*SFX('grouper'), *REACTS('grouper_roost', 'grouper_react', 'turn', fps=2),
+                   SAY("He gulps at me, a sound like a boot pulled out of mud, and turns his "
                                          "back.")]),
         I('hand', [*SFX('grouper'), SAY(NEED_FLOAT)], [BOOTED]),
         I('hand', [*SFX('grouper'), *GROUPER_BITE("He snaps at my glove and misses by a finger. Not when he's "
-                                                  "guarding his treasure.")]),
+                                                  "guarding his treasure.", who='grouper_roost')]),
         U('spoon', SPOON_TOSS),
-    ], sprite=S('grouper'), visible=False, look_range=False),
+    ], sprite=S('grouper_react' if REACT.get('grouper_react') else 'grouper'), visible=False, look_range=False),
     prop('grouper_lunge', 'Bartholomew', 790, 330, S('grouper_gape', pass_through=True), visible=False),
     prop('watch_fall', 'Gold watch', 850, 300, S('prop_pocket_watch', pass_through=True), visible=False),
     obj('watch', 'Gold watch', 'A gold pocket watch on the floor.', 0, 0, 1, 1, [
@@ -1369,19 +1430,20 @@ hold_objs = [
         I('look', SAY("Crates, stencilled SAINT ILSE, and on the top one a scorpionfish pretending to be a rock again. "
                       "It's very good at it.")),
         I('hand', HAZARD('scorpion_warned',
-                         [SAY("I reach for the top crate, and the weedy lump on its lid flares open like a fan: "
+                         [*REACTS('scorpionfish', 'scorpionfish_react', 'flare'), SAY("I reach for the top crate, and the weedy lump on its lid flares open like a fan: "
                               "spines up, mouth open, a scorpionfish that was a rock a moment ago. I snatch my glove "
                               "back with an inch to spare.")],
                          'Not a Rock',
                          "You reach for the crate again, and the weedy lump on its lid turns out to have opinions. "
                          "A scorpionfish's spines go through canvas like a sail needle, the pain folds you in two, "
                          "and nobody climbs a ladder like that. On a wreck, a rock with eyes is not a rock.",
-                         staging=lambda card: DIE_POSE('sting', card, lead=[*SFX('whoosh'),
+                         staging=lambda card: DIE_POSE('sting', card, lead=[*REACTS('scorpionfish', 'scorpionfish_react', 'flare'), *SFX('whoosh'),
                                                                             CUE('red_pulse')]))),
         U('crowbar', SAY("Prise open a crate of swollen peaches, under a scorpionfish? Not for all the peaches in "
                          "Saint Ilse.")),
     ], look_range=False),
-    prop('scorpionfish', 'Scorpionfish', 322, 466, S('scorpionfish', pass_through=True)),
+    prop('scorpionfish', 'Scorpionfish', 322, 466, S('scorpionfish_react' if REACT.get('scorpionfish_react')
+                                                     else 'scorpionfish', pass_through=True)),
     exit_obj('hold_ladder', 'Ladder', 'The ladder up to the galley.', (65, 50, 140, 430), (HOLD_FOOT[0], HOLD_FOOT[1], 'up'),
              [TRAVERSE([HOLD_FOOT, HOLD_TOP, (HOLD_TOP[0] - 20, -30)], 2.6, 'rope', facing='right', hide_at_end=True,
                        then=[VIEW('galley', at=GALLEY_STAND, walk_in=False),
@@ -1400,7 +1462,8 @@ engine_objs = [
                       "tools, and nobody's business but his."), [ST('store', 'default')]),
         I('look', SAY("The store, open.")),
         # the conger in his pipe ducks at the rattle (round 8: the tenant's job, a nudge that the key was hidden)
-        I('hand', [SAY("Padlocked. Brass, and the key isn't on any hook in here."), PLAY_ANIM('tenant_eel'),
+        I('hand', [SAY("Padlocked. Brass, and the key isn't on any hook in here."),
+                   *REACTS('tenant_eel', 'tenant_eel', 'hand'),
                    *SFX('blub'), SAY("The conger ducks into his pipe at the rattle. Whoever kept that key kept it "
                                      "somewhere safer than a hook.")], [ST('store', 'default')]),
         U('store_key', [REM('store_key'), SS('store', 'open'), SHOW('store_open'), SHOW('spanner_hung'),
@@ -2066,7 +2129,8 @@ REEF_LIFE = {
     'jacks': ('Jacks', 'A school of jacks.', 30,
               "A school of jacks, turning all at once like a flag in the wind. Silver, then gone, then silver.",
               "I reach out, and the whole school is somewhere my glove isn't. Good drill. Better than the Corbetts'.",
-              "\"Carry on.\" They do. Nobody down here needs my leave.", None),
+              "\"Carry on.\" They do. Nobody down here needs my leave.",
+              ([(170, 190), (-150, 130)], 2.0, 'left')),        # Dec 21 2026: the school darts off as she reaches
     'barracuda': ('Barracuda', 'A barracuda, hanging still.', 30,
                   "A barracuda, hanging still over the plates with his jaw stuck out like a magistrate's. He's "
                   "watching my brass.",
@@ -2076,7 +2140,8 @@ REEF_LIFE = {
     'jelly': ('Jellyfish', 'A jellyfish, pulsing past.', 34,
               "A jellyfish, opening and closing like a lady's parasol on its way down.",
               "Teo's rule: nothing down here that looks like lace gets touched. I let it pulse past.",
-              "\"After you.\" It has no ears and no hurry.", None),
+              "\"After you.\" It has no ears and no hurry.",
+              ([(625, 130), (660, -50)], 6.0, 'right')),       # Dec 21 2026: it pulses up past her and away
 }
 LIFE_OBJS = []
 for v in views:
@@ -2096,6 +2161,11 @@ for v in views:
         LIFE_OBJS.append(o)
         v['objects'].insert(0, o['id'])
 
+# Characters that react to every item a player can hold, not only the ones with their own answer: an object's
+# catch-all `fallbacks` line carries no effects, so these get a use_item row per item (added once the items exist,
+# below): object id -> the effects for any item it has no row for.
+EVERY_ITEM = {'sully_charge': lambda: [*SULLY_TURN, SAY(SULLY_ITEM)]}
+
 # ── the tenants (round 7): a creature of its own in each interior, and the funnel's hawksbill, each answering ──────
 # Look, Hand, Talk, the hammer and the knife (Ground Rule 25: a joke or a payoff each, never padding). The reaction
 # is the start of the sprite's own loop (build_tenants.py: tucked in, the stripes, claws up, ducked, puffed, ink),
@@ -2104,16 +2174,19 @@ for v in views:
 # A tenant with a job (round 8) also takes `jobs`: (verb, line, conditions) answered first while they hold, the
 # same reaction pointing at a clue in its room. They read state the room already has and set nothing.
 def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound='blub', flip=False, jobs=()):
-    react = lambda line: [PLAY_ANIM(id), *SFX(sound), SAY(line)]
+    # Dec 21 2026: a reaction of its own for each verb (a Hand and the items the big one, a Talk a gentler one), no
+    # longer one reaction for all of them at the head of the idle loop (sprites/tenant_reactions.json)
+    react = lambda r, line: [*REACTS(id, spr, r), *SFX(sound), SAY(line)]
     o = obj(id, name, look.split('.')[0] + '.', at[0], at[1], 1, 1, [
-        *[I(verb, react(line), when) for verb, line, when in jobs],
+        *[I(verb, react(verb, line), when) for verb, line, when in jobs],
         I('look', SAY(look)),
-        I('hand', react(hand)),
-        I('talk', react(talk)),
-        U('hammer', react(item_line)),
-        U('knife', react(item_line)),
+        I('hand', react('hand', hand)),
+        I('talk', react('talk', talk)),
+        U('hammer', react('item', item_line)),
+        U('knife', react('item', item_line)),
     ], sprite=S(spr, **({'flip': True} if flip else {})), walk_to=stand, look_range=False, talk_range=False,
         fallbacks={'use_item': item_line})
+    EVERY_ITEM[id] = lambda: react('item', item_line)
     return view_id, o
 
 
@@ -2200,17 +2273,17 @@ TURTLE_OBJS = [
         I('look', SAY("An old hawksbill, roosting on the funnel, nosing at my air hose as if it might be weed. "
                       "Teo says a turtle will chase anything that flashes."), [NF('button_found')]),
         I('look', SAY("The old hawksbill, back on her funnel, very pleased with herself.")),
-        I('hand', [PLAY_ANIM('reef_turtle'), *SFX('blub'),
+        I('hand', [*REACTS('reef_turtle', 'tenant_turtle', 'hand'), *SFX('blub'),
                    SAY("I push her off my hose with the flat of my glove. She drifts off with one lazy stroke, and "
                        "settles back where she was.")]),
-        I('talk', [PLAY_ANIM('reef_turtle'), *SFX('blub'),
+        I('talk', [*REACTS('reef_turtle', 'tenant_turtle', 'talk'), *SFX('blub'),
                    SAY("'That's my air you're chewing.' She drifts off a little way, offended, and comes back.")]),
-        U('spoon', [PLAY_ANIM('reef_turtle'), *SFX('blub'), SF('button_found'), SHOW('brass_button_obj'),
+        U('spoon', [*REACTS('reef_turtle', 'tenant_turtle', 'hand'), *SFX('blub'), SF('button_found'), SHOW('brass_button_obj'),
                     SAY("I flash the spoon at her. She noses after it, loses interest, and noses into the sand "
                         "under the funnel's lip instead. Up comes something that glints.")], [NF('button_found')]),
         U('spoon', SAY("She's had her treasure hunt for today.")),
-        U('hammer', [PLAY_ANIM('reef_turtle'), SAY("Hit a turtle? She drifts off before I could, as if she knew.")]),
-        U('knife', [PLAY_ANIM('reef_turtle'), SAY("She drifts out of reach of the blade, unhurried. Fair enough.")]),
+        U('hammer', [*REACTS('reef_turtle', 'tenant_turtle', 'hand'), SAY("Hit a turtle? She drifts off before I could, as if she knew.")]),
+        U('knife', [*REACTS('reef_turtle', 'tenant_turtle', 'talk'), SAY("She drifts out of reach of the blade, unhurried. Fair enough.")]),
     ], sprite=S('tenant_turtle', flip=True), walk_to=(470, 600, 'up'), look_range=False, talk_range=False,
         fallbacks={'use_item': "She noses at it once and loses interest. It doesn't flash enough."}),
     obj('brass_button_obj', 'Brass button', 'A brass button in the sand.', 0, 0, 1, 1, [
@@ -2221,6 +2294,8 @@ TURTLE_OBJS = [
                        "engineer's jacket. Anton went over the side in his. I'll take it to Odile.")]),
     ], sprite=S('prop_brass_button'), visible=False, walk_to=(560, 650, 'up'), look_range=False),
 ]
+EVERY_ITEM['reef_turtle'] = lambda: [*REACTS('reef_turtle', 'tenant_turtle', 'item'), *SFX('blub'),
+                                     SAY("She noses at it once and loses interest. It doesn't flash enough.")]
 fv = next(v for v in views if v['id'] == 'funnel')
 for o in TURTLE_OBJS:
     fv['objects'].insert(len(fv['objects']) - 1, o['id'])
@@ -2716,14 +2791,21 @@ adventure = {
         'version': '1.0',
         'lint': {'locale': 'en-GB',
                  'stand_spot': {'tenant_lobster': "up on the pigeonholes, out of reach: a reach from the floor below "
-                                                  "startles him back, it never takes him"}, 'wearable_anchor': {'leak': 'the leak bubbles from the helmet where the hose clips on'}, 'no_portrait': ['anton', 'sully'],
-                 'pop_in': {'grouper_roost': "put on his roost as the funnel rings (phase noon), while she is out at "
+                                                  "startles him back, it never takes him",
+                                'screws': "a hiding spot from Sully's patrol in the afternoon; at dusk Sully kneels "
+                                          "at the charge there, and she hides from no one"}, 'wearable_anchor': {'leak': 'the leak bubbles from the helmet where the hose clips on'}, 'no_portrait': ['anton', 'sully'],
+                 'pop_in': {'sully_charge': "already kneeling at the charge as she comes into the stern at dusk (the "
+                                            "view's on_enter); his sheet's other frames are his reactions",
+                            'grouper_roost': "put on his roost as the funnel rings (phase noon), while she is out at "
                                              "the funnel; he swam out of it on screen there, and is already up in "
                                              "the chandelier when she next comes into the ballroom"},
                  # the purser's way in starts in his arch, off the floor, on purpose: along the desk on foot, over it
                  # afloat (PURSER_IN); the lint can't see a door walk inside a conditional
                  'traverse_floor': ['music_to_purser'],
                  'accept': {
+                     'unused-files': {'count': 4, 'why': "build_reactions.py's inputs (moray, scorpionfish, "
+                                      "sully_charge, odile_doll): the game shows their reaction sheets, and "
+                                      "build_win.py and build_closeups.py read odile_doll too"},
                      'sprite-not-lit-like-its-room': {'count': 3, 'why': "Ida's copper helmet and the grouper are warm "
                                                       "in cool water on purpose; a hue filter turns the copper teal"},
                      'exits-answer-different-verbs': {'count': 1, 'why': "the hall porthole's Hand is a door: it "
@@ -2848,7 +2930,12 @@ for v in views:
         v['ambient_audio'] = 'audio/ambient_hull.mp3'
 
 # sprite objects stand on their feet: (x, y) of each one's bottom-centre
-FEET = {'teo': (330, 562), 'grouper': (620, 480), 'grouper_roost': (790, 330),
+# every item a character has no row for gets its reaction too (EVERY_ITEM above): a use_item row per item
+for o in adventure['objects']:
+    if o['id'] in EVERY_ITEM:
+        answered = {i.get('item') for i in o['interactions'] if i.get('verb') == 'use_item'}
+        o['interactions'] += [U(it_['id'], EVERY_ITEM[o['id']]()) for it_ in items if it_['id'] not in answered]
+FEET = {'teo': (330, 562), 'grouper': (620, 480), 'grouper_roost': (790, 330), 'sully_charge': (640, 600),
         'watch': (760, 640), 'safe_open': ANCHOR('safe_open'), TIN: (612, 326), 'cap_badge_obj': (548, 588),
         'brass_button_obj': (560, 604)}
 for o in adventure['objects']:

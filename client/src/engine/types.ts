@@ -1144,6 +1144,12 @@ export interface Effect {
   hide_at_end?: boolean;
   /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
   also?: string[];
+  /** play_animation: these frames of the object's sheet (column indexes), played once at `fps`, then back to its own
+   *  loop (`sprite.sequence`, or every column) from its first step: a reaction drawn on the idle sheet (a crab's claws
+   *  up for a Hand, one claw for a Talk). Presentation only. Without it, the sprite restarts from its first frame. */
+  frames?: number[];
+  /** play_animation with `frames`: frames a second for the one-shot (default the sprite's `frame_rate`). */
+  fps?: number;
   /** play_pose, start_hiding with `steps`: this pose's own replay speed (setting.pose_replay_speed); 1 = always at
    *  full length (a climax worth watching every time). */
   replay_speed?: number;

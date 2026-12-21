@@ -390,3 +390,28 @@ was behind the faceplate), but her face is drawn in the open faceplate whenever 
   bubbles off the back of the helmet that grow with her voice (four shapes, none to three bubbles, on the `float`
   and `swim` sets, never over her own pixels).
 - `character.lip_sync: "always"`: her lines are thoughts with no quote marks, and they are all voiced.
+
+## Reactions (Dec 21 2026)
+
+The owner's principle, "what the words say, the screen shows": every character a player can click answers on
+screen, not only in words (the reaction audit had 45 of 144 answers with the character's own reaction).
+
+- **The four warned deaths are staged.** Sully at the charge (standing, his crate beside him, `sully_stern`) turns
+  his helmet to her on Talk and the hammer, and shoves on the warning grab (`sully_point`'s arm out); the grouper
+  snaps with its gills flared red on the poke's warning and on the bite, gulps on Talk and turns away at the roost;
+  the stern's moray lunges on a Hand, gapes on Talk and ducks into its hole at the hammer; the hold's scorpionfish
+  raises its spines on the warning and before the sting.
+- **Sully is a character at the stern**, not scenery: Look, Talk, Hand and the hammer each have Ida's own line
+  (batch v7, five takes), and every item gets his turn.
+- **Teo and Odile react**: Teo nods on Talk and the photograph and looks round at the cylinder and Pomme; Odile
+  nods on Talk, Pomme and the photograph and shakes her head at the watch, locket and cylinder (with Pomme or
+  without), their mouths still moving on their lines (a mouth point per reaction frame).
+- **The tenants answer every verb and every item**, a different reaction for Hand and for Talk (the hawksbill one
+  for an item too), played once with `play_animation` `frames` and back to a loop that is only resting: the
+  reaction no longer replays as they idle. The crab raises one claw to Talk, the lobster backs off, the octopus
+  inks on a Hand.
+- **The reef's fish scatter on a Hand**: the jacks dart off left, the jellyfish drifts up out of the frame; both
+  are back next visit (stateless `leave`).
+
+Everything is presentation (no flag reads one), drawn in code from frames the game had (`build_reactions.py`,
+`build_tenants.py`); no new picture.

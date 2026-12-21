@@ -31,6 +31,8 @@ interface SpriteObjectProps {
   patrolId?: string;
   /** Show this frame instead of animating (sprite.frame_when / sync_cycle, worked out by the engine). */
   fixedFrame?: number;
+  /** play_animation `frames`: played once at `fps` when this sprite mounts (each run remounts it), then its own loop. */
+  once?: { frames: number[]; fps: number };
   /** The view's sprite_filter (lights the sprite like the room); the sprite's own `filter` wins, "none" opts out. */
   roomFilter?: string;
   /** setting/view sprite_grain in force: paper grain on this sprite (unless its `grain: false` or `filter: "none"`). */
@@ -138,11 +140,16 @@ export function SpriteObject({
   grain,
   patrolId,
   fixedFrame,
+  once: onceProp,
   fadingOut,
   glow,
   onFrameSound,
 }: SpriteObjectProps) {
   const [currentFrame, setCurrentFrame] = useState(0);
+  // play_animation `frames`: the one-shot reaction, kept from mount (the engine stops offering it once it has played)
+  const [once] = useState(() => (onceProp && onceProp.frames.length ? onceProp : undefined));
+  const [onceStep, setOnceStep] = useState(0);
+  const inOnce = !!once && onceStep < once.frames.length;
   const [fadeIn] = useState(() => !!sprite.fade_in && performance.now() - viewEnteredAt > 300);
   const animRef = useRef<number>(0);
   const grid = useContext(PixelGrid);
@@ -162,7 +169,13 @@ export function SpriteObject({
   const talkRow = talking ? Math.round(Math.max(0, Math.min(1, mouthOpen ?? 0)) * (sprite.talk!.rows - 1)) : 0;
 
   useEffect(() => {
-    if (frame_rate <= 0 || fixedFrame !== undefined) return;
+    if (!inOnce || fixedFrame !== undefined) return;
+    const t = window.setTimeout(() => setOnceStep((n) => n + 1), 1000 / once!.fps);
+    return () => window.clearTimeout(t);
+  }, [inOnce, onceStep, fixedFrame !== undefined]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (frame_rate <= 0 || fixedFrame !== undefined || inOnce) return;
     let last = -1;
     const interval = 1000 / frame_rate;
     const tick = (time: number) => {
@@ -176,14 +189,15 @@ export function SpriteObject({
     };
     animRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animRef.current);
-  }, [frame_rate, steps, fixedFrame !== undefined]);
+  }, [frame_rate, steps, fixedFrame !== undefined, inOnce]);
 
   const renderW = fw * scale;
   const renderH = fh * scale;
   const snap = useGridSnap();
   const screenX = snap(x * scaleX);
   const screenY = snap(y * scaleY);
-  const shownFrame = fixedFrame ?? (sprite.sequence?.length ? sprite.sequence[currentFrame % sprite.sequence.length] : currentFrame);
+  const shownFrame = fixedFrame ?? (inOnce ? Math.min(once!.frames[onceStep], columns - 1)
+    : sprite.sequence?.length ? sprite.sequence[currentFrame % sprite.sequence.length] : currentFrame);
   // sprite.frame_sounds: a sound each time its frame shows (once per showing: a repeat render, or React's dev
   // double effect, is not a new frame)
   const soundedFrame = useRef(-1);

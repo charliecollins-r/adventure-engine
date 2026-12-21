@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 21 2026: The Marguerite: every character answers on screen
+
+The owner: "what the words say, the screen shows" (the reaction audit: 45 of the Marguerite's 144 character answers had the character's own reaction, 31%).
+
+- **Engine:** `play_animation` takes `frames` (column indexes) and `fps`: those frames once, then back to the sprite's own loop (`sequence`). Presentation only (not in the state, saves or the soft-lock search); a room entered after it ends shows the loop (`AdventureEngine.getAnimationOnce`, `SpriteObject` `once`; `AdventureEngine.animonce.test.ts`). `advkit.adventure.PLAY_ANIM(obj, frames=, fps=)`; the tour's `frames` expect reads the frame on screen.
+- **The four warned deaths staged:** Sully at the charge stands with his crate (`sully_stern`, `build_reactions.py`), turns his helmet to her on Talk and the hammer and shoves (`sully_point`'s arm) on the warning grab; the grouper snaps with its gills flared red on the warning and the bite, gulps on Talk, turns away at the roost; the moray lunges on a Hand, gapes on Talk, ducks into its hole at the hammer; the scorpionfish raises its spines on the warning and before the sting.
+- **Sully is clickable at the stern:** Look, Talk, Hand and the hammer in Ida's voice (five takes, batch v7, about 240 credits through the API, Emese, one generation each) and his turn for any item.
+- **Teo and Odile:** nods, a look round, head shakes (with Pomme or without), drawn from their own frames with a mouth point per frame so their lines still move their mouths.
+- **Tenants:** each answers every verb and every item (`EVERY_ITEM` in the generator), Hand and Talk with different reactions (`sprites/tenant_reactions.json`), and the loop is rest frames only, so the reaction no longer replays as they idle; the crab's one claw up and the lobster's back-off drawn in code. The reef's jacks dart off and the jellyfish drifts up out of frame on a Hand (stateless `leave`).
+- **Counts:** before 45 of 144 answers showed the character's own reaction; after, every Talk, Hand and item answer of the 20 characters does but the scenery-like ones listed in the report.
+- **Proof:** no flag reads anything new, but the logic fingerprint changed (new interactions), so `make.py prove` is stale until re-run.
+- Checks: validator `--showcase --strict`, `make.py check --strict`, `check-pixel-art.py`, route-check (103 steps, wins, 37), the tour's 14 `react-*` stops, `play.cjs --mouse`, the package 30.0 MB.
+
 ## Dec 21 2026: Follow the Water: every room's left edge its own
 
 The owner: "the left side in a lot of the jungle paintings is identical. It's a path leading up and to the left, literally duplicated. Make that unique per screen." Every room Gemini drew with the crash attached had copied the crash's left third: the dark puddled path climbing up and left between the same trunks, the same fronds at the top and the same two red heliconias at the foot. Measured on the game pixels (`backgrounds/source/<room>_low.png`, the share of exactly identical pixels in the left 30% against the crash, by fifths of the height): the creek, fig, trail and cave shared 17-42% of it top to bottom, the ruin, reservoir, chicle grove and swath 16-39% above their corner repaints; the worst pair was 43% (creek and cave). Now 10% at most (crash and creek: the shared fronds of the top rows).

@@ -462,6 +462,7 @@ export function GameView({
       grain={!!grain}
       layerZ={layered ? (obj.layer === 'floor' ? 2 : obj.layer === 'front' ? OBJ_FRONT_Z : depthZ(at?.y ?? obj.position.y)) : undefined}
       fixedFrame={engine.getSpriteFrame(obj)}
+      once={at ? undefined : engine.getAnimationOnce(obj.id, obj.sprite!.frame_rate)}
       glow={engine.isGlowing(obj) ? obj.sprite!.glow : undefined}
       onFrameSound={obj.sprite!.frame_sounds ? onFrameSound : undefined}
     />

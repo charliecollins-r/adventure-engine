@@ -46,6 +46,7 @@
 //   when the player got there, as a phase does: a code reached by the stop's steps still shows),
 //   "fade": true (keep the room's fade up from black and the opening's wake: the tour hides the one and waits out the
 //   other before any stop, settle 0 excepted),
+//   expect "frames": {object: n | [n, …]} (the sheet frame a sprite shows: a play_animation `frames` reaction),
 //   "film": true | seconds | {"every": s, "max": s} (after the steps, a frame every 2 s or `every` s, written as
 //   <name>_film_01.png…, with the subtitles on screen logged in index.md, until the game comes to rest or `max` s
 //   (default 90): a climax or a finale filmed beat by beat; then the stop's own wait, expect and shot as usual) }
@@ -417,6 +418,16 @@ async function main(argv) {
       for (const oid of [ex.pose, ...(ex.visible || [])].filter((x) => x && sprited.has(x))) {
         const why = await drawn(page, `[data-frame][data-object-id="${oid}"], [data-sprite-object="${oid}"]`);
         if (why) miss.push(`expect: ${oid} is shown by the engine but not drawn in the picture (${why})`);
+      }
+      // frames: {object: frame or [frames]}: the sheet column the sprite shows at the shot (a reaction played by
+      // play_animation `frames`: the crab's claws up, Sully pointing), read off the drawn element's data-frame
+      for (const [oid, want] of Object.entries(ex.frames || {})) {
+        const got = await page.evaluate((id) => {
+          const n = document.querySelector(`[data-frame][data-object-id="${id}"], [data-sprite-object="${id}"]`);
+          return n ? Number(n.getAttribute('data-frame')) : null;
+        }, oid);
+        const ok = Array.isArray(want) ? want.includes(got) : got === want;
+        if (!ok) miss.push(`expect: ${oid} shows frame ${got === null ? '(not drawn)' : got}, expected ${JSON.stringify(want)}`);
       }
       // in_front: [[a, b], …]: where sprite a's and sprite b's boxes overlap, a is the one drawn on top (the browser's
       // own answer, elementsFromPoint), so a chair can't be drawn over the cat eating beside it
