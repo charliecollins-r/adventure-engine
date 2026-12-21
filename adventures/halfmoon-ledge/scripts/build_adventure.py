@@ -258,7 +258,7 @@ CLOCK_SPOT = reach_spot((536, 462), 'left')     # the lamp room: right of the pe
 HOOK_SPOT = reach_spot((690, 350), 'right')     # the lamp room: under the window post right of the lens
 TUBE_SPOT = reach_spot((456, 336), 'right')     # the watch room: at the tube's little door
 TWINE_SPOT = reach_spot((604, 364), 'right')    # the watch room: at the nail over the chimney crate
-WSHELF_SPOT = (330, 600)                        # the watch room: in front of the low shelf under the window
+WSHELF_SPOT = (392, 600)                        # the watch room: before the bookcase's right end, under the green book
 def _box(b, pad=4):                              # a game-pixel box [x0, y0, x1, y1] as a hotspot (x, y, w, h) in units
     return (b[0] * 2 - pad, round(b[1] * 8 / 3) - pad, (b[2] - b[0]) * 2 + 2 * pad, round((b[3] - b[1]) * 8 / 3) + 2 * pad)
 BOOK_BOX, WSHELF_BOX = _box(CW['book_box']), _box(CW['shelf_box'], 0)
@@ -492,7 +492,6 @@ CLOCK_SHEET, CLOCK_AT = AT('prop_clockwork')
 TUBE_SHEET, TUBE_AT = AT('prop_weight_tube')
 _, HOOK_AT = AT('prop_lantern_hook')
 _, TWINE_AT = AT('prop_twine')
-WSHELF_SHEET, WSHELF_AT = AT('prop_watch_shelf')
 BOOKS_SHEET, BOOKS_AT = AT('prop_shelf_books')
 HOOK_LOOK = "My lantern hook. An iron S on a nail, bent like a fish hook."
 HOOK_TAKE = "Off its nail. A good hook, with nothing to hang from it."
@@ -869,13 +868,13 @@ mid = [
         I('hand', SAY("Warm air coming up. The only warm air above the kitchen.")),
     ], walk_to=(*WATCH_FOOT, 'right')),
     kneel('kneel_can', CAN_SPOT, 'keeper_kneel_can_r'),
-    # the low shelf under the window, by the fog desk, and on it the Board's green Instructions (the oil key's book;
-    # owner, Dec 21 2026: up here, where a keeper on watch is meant to read them)
-    obj('w_shelf', 'Watch Shelf', 'A low shelf under the watch window.', *WSHELF_BOX, [
+    # the low oak bookcase under the window, by the fog desk, painted into the room (build_room.py), and at the right
+    # end of its upper shelf the Board's green Instructions (the oil key's book; owner, Dec 21 2026: up here, where a
+    # keeper on watch is meant to read them, on a bookcase that stands on the boards, not a plank stuck on the wall)
+    obj('w_shelf', 'Watch Shelf', 'A low bookcase under the watch window.', *WSHELF_BOX, [
         I('look', SAY(WSHELF_LOOK)),
         I('hand', SAY("Nothing up there is going to fill a lamp.")),
     ], walk_to=(*WSHELF_SPOT, 'up'), look_range=150),
-    prop('w_shelf_art', 'The watch shelf', *WSHELF_AT.values(), WSHELF_SHEET, layer='floor'),
     obj('book', 'Green Book', 'Instructions to Light-Keepers.', *BOOK_BOX, [
         I('look', SAY("Instructions to Light-Keepers, the Board's own book, green as a seasick passenger."),
           [NF('read_notice')]),

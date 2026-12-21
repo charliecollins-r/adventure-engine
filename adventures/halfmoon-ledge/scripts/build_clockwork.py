@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Light at Halfmoon Ledge: the clockwork puzzle's things and the watch room's shelf, drawn in code on the house
+"""The Light at Halfmoon Ledge: the clockwork puzzle's things, drawn in code on the house
 grid (480x270 game pixels, one sheet pixel = one game pixel at scale 2), no new picture. Run from the adventure folder
 (make.py art runs it after build_sprites.py).
 
@@ -13,13 +13,12 @@ Writes (each sheet with its sidecar, advkit.sprites.save_sheet; `anchor` is wher
   sprites/prop_lantern_hook.png the storm lantern's S-hook on the lamp room's window post (the painted scissors' hook
                                 on the far post, copied pixel for pixel)
   sprites/prop_twine.png        a hank of tarred twine on a nail over the chimney crate
-  sprites/prop_watch_shelf.png  a low plank shelf on two brackets under the watch window: the light list, an almanac,
-                                a lying stack and, standing at its end, the Board's green Instructions
   sprites/prop_shelf_books.png  the keeper's room shelf's painted green book recoloured to the other spines' brown (the
                                 green Instructions live upstairs now; drawn over the painting, pass-through)
   sprites/keeper_reach.png      his hands-forward frame with the match taken out (hands at work at chin height)
   sprites/keeper_wind.png       two frames of it, the hands two pixels apart: turning a crank
-  sprites/clockwork.json        the stand spots and hand offsets build_adventure.py reads
+  sprites/clockwork.json        the stand spots and hand offsets build_adventure.py reads, and the boxes of the watch
+                                room's painted bookcase and its green book (build_room.py paints them)
   items/iron_hook.png, twine.png, hook_line.png, winding_crank.png   the icons
 """
 import json, os, sys
@@ -206,35 +205,9 @@ TWINE_X, TWINE_Y = 302, 144
 tw = pix(TWINE)
 save([tw], 'prop_twine', U(TWINE_X, TWINE_Y))
 
-# ── the watch shelf: a low plank on two brackets under the watch window, by the fog desk ────────────────────────
-SHELF = ['................................................kkkkkkk',
-         '..kkkk..kkkk..kkkk.............................kgGGGEk',
-         '.kRRrk.kooRk.kLLLk..kkkk.......................kgGEEEk',
-         '.kRRrk.kooRk.kLLLk.kRRrk.......................kgGGGEk',
-         '.kyyyk.kyyyk.kLLLk.kRRrk.......................kyyyyyk',
-         '.kRRrk.kooRk.kLLLk.kRRrk.......................kgGGGEk',
-         '.kRRrk.kooRk.kLLLk.kyyyk.........kkkkkkkkkkkkk.kgGEEEk',
-         '.kRRrk.kooRk.kLLLk.kRRrk........klllllllllllk.kgGGGEk',
-         '.kRRrk.kooRk.kLLLk.kRRrk........kRRRRRRRRRRRk.kgGEEEk',
-         '.kRRrk.kooRk.kLLLk.kRRrk........kkkkkkkkkkkkkkkgGGGEk',
-         '.kRRrk.kooRk.kLLLk.kRRrk........kllllllllllllkkgGEEEk',
-         '.kRRrk.kooRk.kLLLk.kRRrk........koooooooooooookgGGGEk',
-         '.kRRrk.kooRk.kLLLk.kRRrk........kkkkkkkkkkkkkkkgGEEEk',
-         '.kyyyk.kyyyk.kLLLk.kyyyk........kllllllllllllkkyyyyyk',
-         '.kRRrk.kooRk.kLLLk.kRRrk........kLLLLLLLLLLLLkkgGGGEk',
-         '.kkkkk.kkkkk.kkkkk.kkkkk........kkkkkkkkkkkkkkkkkkkkk',
-         'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-         'kQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQk',
-         'kPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPk',
-         'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk',
-         '....kPPk......................................kPPk......',
-         '....kkPPk.....................................kPPk......',
-         '.....kkPk.....................................kPkk......',
-         '......kkk.....................................kkk.......']
-SHELF_X, SHELF_Y = 126, 194                    # its left, and its brackets' foot, game pixels
-sh = pix(SHELF)
-save([sh], 'prop_watch_shelf', U(SHELF_X + even(sh).shape[1] / 2, SHELF_Y))
-BOOK_BOX = [SHELF_X + 48, SHELF_Y - len(SHELF), SHELF_X + 55, SHELF_Y - 8]   # the green spine, game pixels
+# ── the watch room's bookcase: painted (build_room.py merges a masked edit), so only its boxes are kept here ─────
+CASE_BOX = [117, 151, 213, 208]                 # the low oak bookcase under the window: its top board to its foot
+BOOK_BOX = [193, 157, 205, 177]                 # the green Instructions at the right end of its upper shelf
 
 # ── the keeper's room shelf's green book, recoloured to the brown of the spines beside it ──────────────────────
 bx0, by0, bx1, by1 = 300, 40, 340, 95
@@ -271,7 +244,7 @@ meta = {
     'reach_dx': round((hand_x + 0.5 - FW / 2) * 2),         # units right of his feet (facing right) his hands are
     'reach_dy': round((FH - hand_y) * 8 / 3),               # units above his feet
     'clock_shaft': U(SHAFT[0] + 4, SHAFT[1] + 1), 'tube_door': U(TUBE_X, DOOR_Y + 6), 'hook': U(HOOK_X + 4, HOOK_Y - 6),
-    'twine': U(TWINE_X, TWINE_Y - 6), 'book_box': BOOK_BOX, 'shelf_box': [SHELF_X, SHELF_Y - len(SHELF), SHELF_X + len(SHELF[0]), SHELF_Y],
+    'twine': U(TWINE_X, TWINE_Y - 6), 'book_box': BOOK_BOX, 'shelf_box': CASE_BOX,
 }
 json.dump(meta, open('sprites/clockwork.json', 'w'), indent=2)
 
@@ -353,4 +326,4 @@ for name, rows in ICONS.items():
     paste(sq, a, (side - a.shape[1]) // 2, (side - a.shape[0]) // 2)
     k = max(1, 200 // side)
     Image.fromarray(np.repeat(np.repeat(sq, k, 0), k, 1), 'RGBA').save(f'items/{name}.png')
-print('clockwork', CLOCK_AT, 'tube', TUBE_AT, 'hook', HOOK_AT, 'shelf', SHELF_X, SHELF_Y, 'books patch', px0, py1, meta)
+print('clockwork', CLOCK_AT, 'tube', TUBE_AT, 'hook', HOOK_AT, 'books patch', px0, py1, meta)

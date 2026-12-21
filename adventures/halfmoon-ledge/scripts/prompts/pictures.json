@@ -1,6 +1,6 @@
 {
   "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect>",
-  "total_usd_est": 1.71,
+  "total_usd_est": 1.777,
   "pictures": [
     {
       "out": "backgrounds/raw/room_a.png",
@@ -287,6 +287,17 @@
       "aspect": "16:9",
       "usd_est": 0.067,
       "use": "round 14: Amos asleep at the table on a ladder-back chair, then sitting up rubbing his eye, and the chair alone (the wake pose and the chair, first try)"
+    },
+    {
+      "out": "backgrounds/edits/watch_bookcase_edit.png",
+      "prompt": "scripts/prompts/watch_bookcase_edit.txt",
+      "refs": [
+        "backgrounds/edits/watch_bookcase_mask.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "the watch room's low bookcase under the window with the green Instructions (owner, Dec 21 2026: the code-drawn plank shelf made no sense); mask edit, merged in game pixels by build_room.py"
     }
   ]
 }

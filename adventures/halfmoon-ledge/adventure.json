@@ -1144,7 +1144,6 @@
         "stairwell",
         "kneel_can",
         "w_shelf",
-        "w_shelf_art",
         "book",
         "weight_tube",
         "tube_shut",
@@ -10591,14 +10590,14 @@
     {
       "id": "w_shelf",
       "name": "Watch Shelf",
-      "description": "A low shelf under the watch window.",
+      "description": "A low bookcase under the watch window.",
       "position": {
-        "x": 252,
-        "y": 453
+        "x": 234,
+        "y": 403
       },
       "size": {
-        "width": 110,
-        "height": 64
+        "width": 192,
+        "height": 152
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -10631,60 +10630,23 @@
         }
       ],
       "walk_to": {
-        "x": 330,
+        "x": 392,
         "y": 600,
         "facing": "up"
       },
       "look_range": 150
     },
     {
-      "id": "w_shelf_art",
-      "name": "The watch shelf",
-      "description": "The watch shelf.",
-      "position": {
-        "x": 308,
-        "y": 517
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_watch_shelf.png",
-        "frame_width": 56,
-        "frame_height": 24,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true,
-        "filter": "none",
-        "edge_ok": [
-          "left",
-          "right",
-          "top",
-          "bottom"
-        ]
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "layer": "floor"
-    },
-    {
       "id": "book",
       "name": "Green Book",
       "description": "Instructions to Light-Keepers.",
       "position": {
-        "x": 344,
-        "y": 449
+        "x": 382,
+        "y": 415
       },
       "size": {
-        "width": 22,
-        "height": 51
+        "width": 32,
+        "height": 61
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -10826,7 +10788,7 @@
         }
       ],
       "walk_to": {
-        "x": 330,
+        "x": 392,
         "y": 600,
         "facing": "up"
       },

@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 21 2026: Halfmoon Ledge: a real bookcase in the watch room
+
+The owner looked at the watch room: "The placement of that watch shelf doesn't make any sense." The plank shelf drawn in code floated flat on the curved stone wall at knee height under the window, with no perspective or contact. One masked Gemini edit of the watch room (`scripts/prompts/watch_bookcase_edit.txt`, mask `backgrounds/edits/watch_bookcase_mask.png`, $0.067, first try, on the anchor's 2.865-pixel grid) drew a waist-high oak bookcase standing on the boards under the window, its top just under the sill, its left side and top board in perspective, a contact shadow at its foot, lit like the room, with the green *Instructions* at the right end of its upper shelf. Gemini drew it wider than the mask, out across the weight tube, so `build_room.py` merges it in whole game pixels from three runs of its columns laid end to end (the left side and first books, the flat stack, the right end with the green book and its side board): it ends at x 213, clear of the tube, with the desk's back leg still in front. The code-drawn `prop_watch_shelf` sprite is gone; the shelf and book hotspots follow the painting (`CASE_BOX`, `BOOK_BOX` in `build_clockwork.py`, through `sprites/clockwork.json`), and he stands before the case's right end, under the book. No words changed (it is still "the watch shelf by the fog desk"), so no voice was re-recorded. Floors unchanged and proved (`preview-hotspots.mjs --check --mask`), the validator `--showcase --strict` clean, `make.py check --strict` passed, route-check wins at 26, the proof unchanged at 8,257 states, 0 soft-locked.
+
+---
+
 ## Dec 21 2026: The Marguerite: every character answers on screen
 
 The owner: "what the words say, the screen shows" (the reaction audit: 45 of the Marguerite's 144 character answers had the character's own reaction, 31%).
