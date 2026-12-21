@@ -256,7 +256,7 @@
       "snippet": {
         "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"add_item\", \"item\": \"oil_key\" },\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"key\", \"points\": 4 },\n    … 1 more\n  ]\n}",
         "note": false,
-        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+        "from": "The Light at Halfmoon Ledge · The Watch Room"
       },
       "webm": "/menu/clips/p_6.webm",
       "mp4": "/menu/clips/p_6.mp4",
@@ -1252,7 +1252,7 @@
       "snippet": {
         "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [{ \"type\": \"add_item\", \"item\": \"oil_key\" }, … 3 more]\n}",
         "note": false,
-        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+        "from": "The Light at Halfmoon Ledge · The Watch Room"
       },
       "webm": "/menu/clips/p_6.webm",
       "mp4": "/menu/clips/p_6.mp4",
@@ -1989,7 +1989,7 @@
       "snippet": {
         "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    … 1 before,\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    … 2 more\n  ]\n}",
         "note": false,
-        "from": "The Light at Halfmoon Ledge · The Keeper's Room"
+        "from": "The Light at Halfmoon Ledge · The Watch Room"
       },
       "webm": "/menu/clips/p_6.webm",
       "mp4": "/menu/clips/p_6.mp4",
@@ -3858,7 +3858,7 @@
       "room": "The Lamp Room",
       "doc": "interaction-resolution",
       "snippet": {
-        "text": "[\n  {\n    \"verb\": \"use_item\",\n    \"item\": \"dry_matches\",\n    \"when\": [{ \"type\": \"flag_not\", \"flag\": \"wick_trimmed\", \"value\": \"true\" }],\n    \"then\": [\n      {\n        \"type\": \"message\",\n        \"text\": \"Light a burnt stub? It'd smoke the lens black and go out.\",\n        \"voice\": \"audio/voice/amos_210.mp3\"\n      }\n    ]\n  },\n  … 2 more, each with its own when,\n  { \"verb\": \"use_item\", \"item\": \"dry_matches\", \"when\": [], \"then\": \"…\" }\n]",
+        "text": "[\n  {\n    \"verb\": \"use_item\",\n    \"item\": \"dry_matches\",\n    \"when\": [{ \"type\": \"flag_not\", \"flag\": \"wick_trimmed\", \"value\": \"true\" }],\n    \"then\": [\n      {\n        \"type\": \"message\",\n        \"text\": \"Light a burnt stub? It'd smoke the lens black and go out.\",\n        \"voice\": \"audio/voice/amos_210.mp3\"\n      }\n    ]\n  },\n  … 3 more, each with its own when,\n  { \"verb\": \"use_item\", \"item\": \"dry_matches\", \"when\": [], \"then\": \"…\" }\n]",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },
@@ -3886,8 +3886,14 @@
             "line": "A dry wick in a dry font burns half a minute and chars. Oil first."
           },
           {
-            "when": [],
+            "when": [
+              "flag_is clock_wound"
+            ],
             "line": "He strikes the match, and the lamp is lit."
+          },
+          {
+            "when": [],
+            "line": "Lit, and the lens standing still. A fixed light: that's not our mark. She'll steer for the wrong rock."
           }
         ]
       }
