@@ -8,9 +8,9 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
-## Dec 21 2026: Halfmoon Ledge: a legible padlock, the chair cleaned
+## Dec 21 2026: Halfmoon Ledge: a legible padlock and stencil, the chair cleaned
 
-The owner's two asks. The padlock on the oil butt's tap was a 7x10 brass smudge read off a sheet; it is now drawn by hand in game pixels (`PADLOCK`, `PADLOCK_OPEN` in `scripts/build_sprites.py`, 11x14 and 11x17): a steel shackle, an outlined brass body with a highlight, a shaded base and a keyhole; open, the shackle lifts out on the left. The keeper's ladder-back chair (`sprites/keeper_doze.png`, the opening's last shot and his wake) came back from Gemini with its open spaces filled grey-black: between the slats, under the seat and between the legs. In every frame, a fill pixel two or more pixels from anything else is now cleared, opened up to a one-pixel outline round the wood and the keeper, so the wall shows through; his coat's darks are navy and stay. No new pictures. Validator, route-check, `make.py check --strict` and the pixel-art check pass.
+The owner's two asks. The padlock on the oil butt's tap was a 7x10 brass smudge read off a sheet; it is now drawn by hand in game pixels (`PADLOCK`, `PADLOCK_OPEN` in `scripts/build_sprites.py`, 11x14 and 11x17): a steel shackle, an outlined brass body with a highlight, a shaded base and a keyhole; open, the shackle lifts out on the left. The keeper's ladder-back chair (`sprites/keeper_doze.png`, the opening's last shot and his wake) came back from Gemini with its open spaces filled grey-black: between the slats, under the seat and between the legs. In every frame, a fill pixel two or more pixels from anything else is now cleared, opened up to a one-pixel outline round the wood and the keeper, so the wall shows through; his coat's darks are navy and stay. No new pictures. Then the stencil on the butt's head ("REG 15", stamped by `scripts/build_room.py`) was moved six rows down into the head's widest part, clear of the inner rim it ran into, and redrawn in a crisper 3x5 stencil: a G with a spur and a flat-topped 5, so neither reads as O or S, and no shadow pixels. Validator, route-check, `make.py check --strict` and the pixel-art check pass.
 
 ## Dec 20 2026: The Marguerite fully voiced: batch v5 (1,093 of 1,093)
 

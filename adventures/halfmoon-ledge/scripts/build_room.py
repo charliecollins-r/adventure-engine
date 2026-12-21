@@ -76,21 +76,22 @@ for y, runs in ((111, [(282, 290), (291, 299)]), (114, [(282, 286), (287, 296), 
         room[y, a:b] = PRINT                                            # lines of print, broken into words
 room[129, 283:290:2] = INK; room[128, 284:291:2] = INK                  # the signature: E. Haskell
 room[127:131, 296:300] = SEAL; room[128:130, 297:299] = SEAL_DARK       # the Board's seal
-# Regulation Fifteen on the butt's head (x 340-372, y 167-215), above the tap
-STENCIL = ['##..###..##',
-           '#.#.#...#..',
-           '##..##..#.#',
-           '#.#.#...#.#',
-           '#.#.###..##',
-           '...........',
-           '...#..###..',
-           '..##..#....',
-           '...#..##...',
-           '...#....#..',
-           '..###.##...']
-stencil = [r for r in STENCIL]
-stencil[0] = 'w' + stencil[0][1:]; stencil[4] = stencil[4][:4] + 'w' + stencil[4][5:]; stencil[7] = stencil[7][:6] + 'w' + stencil[7][7:]
-stamp(room, stencil, 351, 175, {'#': (156, 138, 104), 'w': (112, 96, 74)})
+# Regulation Fifteen on the butt's head, stencilled in its widest part, clear of the inner rim (owner, Dec 21 2026:
+# it was "bleeding over the lip outline": the head's rim runs along y 173-175 and the oval is narrow there). The head
+# is x 350-366 inside its rim from y 181 down; REG on rows 181-185, 15 on 187-191, a G with a spur and a flat-topped
+# 5 so neither reads as O or S
+STENCIL = ['###.###..###',
+           '#.#.#...#...',
+           '##..##..#.##',
+           '#.#.#...#..#',
+           '#.#.###..###',
+           '............',
+           '...#..###...',
+           '..##..#.....',
+           '...#..###...',
+           '...#....#...',
+           '..###.##....']
+stamp(room, STENCIL, 351, 181, {'#': (164, 146, 110)})
 save(room, 'room')
 print('wrote backgrounds/room.webp (1920x1080, 480x270 game pixels)')
 
