@@ -1594,7 +1594,7 @@ Every adventure is shown on the Play an adventure page with the same card. It re
 - `cover_video` (optional): the cover come alive. While the pointer is on the card (or it has keyboard focus) a short muted loop fades in over the still: the sprites animate, the lights flicker, the card's slow push-in drifts the camera; it fades back out when the pointer leaves. `node tools/cover-video.mjs adventures/<id>` makes it from the same `SPEC`, filming each panel live in the running game (dev server on), so it lines up with the still: `"cover_video": ["covers/cover_live.webm", "covers/cover_live.mp4"]` (VP9 first, H.264 as the fallback; both get packed). Nothing downloads until the first hover, and players who prefer reduced motion keep the still.
 - `tagline`: two lines, no spoilers. `difficulty_rating` (1 to 10) and `play_time` fill the at-a-glance row with the points to earn (`setting.max_score`).
 - `made_note`, `made_stats`, `made_prompt` and `credits` go in the card's **About** panel. Keep the numbers honest and counted from the files. If an agent built your adventure, say so plainly and say what people added: an agent and a one-line prompt lay the foundation fast, and the playing, judging and polishing rounds after it are what make a game people want to play. Never present a finished game as one prompt's work: players won't believe it until they play it, and many won't try.
-- `status: "under_construction"` with a `status_note` puts a striped ribbon on the card and a short notice before play.
+- `status: "under_construction"` puts a small "Still being built" badge on the card and a short notice before play; players see no more detail than that (`status_note` is a note for builders only).
 - `tags`: a few short tags that say what makes your adventure distinct, with an optional family prefix that colours the chip: `"theme: prison break"`, `"feature: day loop"`, `"style: VGA pixel art"`, or a plain `"cozy"`. The card shows the first four as small chips under the tagline (all of them in **About**); later they become its Steam Workshop tags. At most 10, each 24 characters or fewer (ADVENTURE_SCHEMA → Tags).
 
 ### Killer AI (not built yet)
@@ -2122,11 +2122,6 @@ drawer, a key, a locked door). It also writes `design.md`, the manifest entry an
 Without `--generated` you get just `adventure.json`, `design.md` and a placeholder painting (`backgrounds/room.png`, "Replace me") to paint over, for editing by hand. `--author "Your Name"` puts your name on the card; `--locale en-GB` holds the lines to British spelling (en-US by default). `--out-dir <dir>` puts the
 adventure somewhere else, so you can try it in a scratch folder first. The manifest is only changed if that folder has
 one. `--force` writes into an existing folder, overwriting its files.
-
-From the menu: with the dev server running (`cd client && npm run dev`), **Build your own → Two ways to build → Build it
-by hand → Start a new adventure** does the same without a terminal. Type a title (the id follows it, or type your
-own), press **Create**, and it answers with **Play it** and **Open it in the editor**. It makes the plain one-room
-adventure (no `--generated`); an id that already exists is refused. A built or packaged copy of the menu doesn't show it.
 
 | File | What it is |
 | --- | --- |

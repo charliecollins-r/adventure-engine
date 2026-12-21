@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 21 2026: Menu: "Still being built", and no generator form on the Build page
+
+Two owner asks. An adventure still being built (`metadata.status: "under_construction"`) now says only "Still being built" on its card, in its About panel and in the notice before Play: no note on what is missing, no "unfinished rooms, missing voices" line (`AdventureCard.tsx`: `UC_LABEL`; `metadata.status_note` stays in the JSON for builders and is never shown). And the Build page's "Write it yourself" panel lost the dev-server "Start a new adventure" form (with its "A generator script" option): it lists the steps and the tools and links the builder's guide. The form's `/__editor/new-adventure` route in `client/vite.config.ts` went with it; `tools/new-adventure.mjs` stays as a command. `menu.cjs` checks both (234 passed).
+
 ## Dec 21 2026: Blackmarsh: Gus talks on screen, and the hero always does
 
 The owner: "whenever Gus is thinking out loud, especially in the cell, ... he's using his mouth. This aligns with Follow the Water style and Marguerite style. And maybe that could just be our theme." It reverses the Dec 8 2026 call that kept his mouth still.

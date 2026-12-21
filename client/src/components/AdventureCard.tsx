@@ -70,30 +70,26 @@ export function makerLine(a?: AdventureInfo): string {
 export function underConstruction(a?: { status?: string }): boolean {
   return a?.status === 'under_construction';
 }
-export const DEFAULT_STATUS_NOTE = 'Still being built: some of it may be missing or rough.';
-export function statusNote(a: AdventureInfo): string {
-  return a.statusNote?.trim() || DEFAULT_STATUS_NOTE;
+/** What the menu says about an adventure still being built: only that, never what is missing (owner, Dec 21 2026:
+ *  "just don't give any detail"). `metadata.status_note` stays in the JSON for builders and is not shown. */
+export const UC_LABEL = 'Still being built';
+export function statusNote(_a: AdventureInfo): string {
+  return UC_LABEL;
 }
 
-/** The note's first sentence, for the one line on the cover (the whole note is in About). */
-export function firstSentence(note: string): string {
-  return note.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? note;
-}
-
-/** Under construction is drawn one way everywhere (round 9): a small amber caps label (UC_TAG) and the note beside or
- *  under it, on a dark glass pill with a thin amber edge; never hazard tape. */
+/** An adventure still being built is marked one way everywhere (round 9): a small amber caps label (UC_TAG) saying only
+ *  "Still being built", on a dark glass pill with a thin amber edge; never hazard tape, never a note. */
 const UC_TAG: CSSProperties = {
   fontFamily: UI, fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#1a1408', background: '#e8b53a',
   borderRadius: '999px', padding: '2px 8px', whiteSpace: 'nowrap', flexShrink: 0,
 };
 
-/** One small badge at the cover's top: "Under construction" and what is playable so far (round 8: a striped
+/** One small badge at the cover's top: "Still being built", nothing more (round 8: a striped
  *  tape across a third of the painting was the loudest thing on the grid, and said it twice with the caption). */
 function ConstructionBadge({ a }: { a: AdventureInfo }) {
   return (
-    <div data-card-construction aria-label={`Under construction: ${statusNote(a)}`} style={s.coverNote} title={statusNote(a)}>
-      <span style={s.coverNoteTag}>Under construction</span>
-      <span data-card-status-note style={s.coverNoteText}>{firstSentence(statusNote(a))}</span>
+    <div data-card-construction aria-label={statusNote(a)} style={s.coverNote}>
+      <span style={s.coverNoteTag}>{UC_LABEL}</span>
     </div>
   );
 }
@@ -113,17 +109,15 @@ export function ConstructionNotice({ a, onPlay, onBack }: { a: AdventureInfo; on
   }, [onPlay, onBack]);
   const img = coverUrl(a);
   return (
-    <div data-construction-notice={a.id} className="ae-ui" role="dialog" aria-modal="true" aria-label={`${a.title} is under construction`} style={s.noticeBack}
+    <div data-construction-notice={a.id} className="ae-ui" role="dialog" aria-modal="true" aria-label={`${a.title} is still being built`} style={s.noticeBack}
       onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
       <div style={s.noticeBox}>
         <div style={{ ...s.noticeArt, backgroundImage: img ? `url("${img}")` : undefined }}>
           <div style={s.noticeArtShade} />
         </div>
         <div style={s.noticeBody}>
-          <div><span style={UC_TAG}>Under construction</span></div>
+          <div><span style={UC_TAG}>{UC_LABEL}</span></div>
           <div style={s.noticeTitle}>{a.title}</div>
-          <p data-construction-note style={s.noticeText}>{statusNote(a)}</p>
-          <p style={s.noticeSmall}>You may hit unfinished rooms, missing voices or stand-in art. Thanks for playing it early.</p>
           <div style={s.noticeActions}>
             <button data-construction-back onClick={onBack} className="ae-ghost">‹ Back</button>
             <button ref={playRef} data-construction-play onClick={onPlay} className="ae-cta" style={{ flex: 1 }}>▶ Play anyway</button>
@@ -445,8 +439,7 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
           </div>
           {building && (
             <div data-made-construction style={s.panelConstruction}>
-              <span style={UC_TAG}>Under construction</span>
-              <div style={{ fontSize: '13px', color: '#f0e2bc', lineHeight: 1.45 }}>{statusNote(a)}</div>
+              <span style={UC_TAG}>{UC_LABEL}</span>
             </div>
           )}
           {a.tagline && <p data-card-tagline style={s.panelTagline}>{a.tagline}</p>}
@@ -518,7 +511,7 @@ export function AdventureChip({ a, badge = true }: { a: AdventureInfo; badge?: b
         {/* the badges wrap under the title when the row is narrow (a phone), so the title is never squeezed */}
         <div data-chip-row style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', minWidth: 0 }}>
           <span data-chip-title style={s.chipTitle}>{a.title}</span><Badge showcase={a.showcase && badge} highlight={a.highlight} />
-          {underConstruction(a) && <span data-chip-construction title={statusNote(a)} style={s.chipTag}>Under construction</span>}
+          {underConstruction(a) && <span data-chip-construction style={s.chipTag}>{UC_LABEL}</span>}
         </div>
         <span data-chip-line style={s.chipBy}>{chipLine(a)}</span>
       </div>
@@ -631,7 +624,6 @@ const s: Record<string, CSSProperties> = {
     boxShadow: '0 0 0 1px rgba(232,181,58,0.5)', overflow: 'hidden', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
   } as CSSProperties,
   coverNoteTag: UC_TAG,
-  coverNoteText: { color: '#f6e2a8', minWidth: 0, fontWeight: 500, lineHeight: 1.3, paddingLeft: '0.35em', overflowWrap: 'anywhere' },
   panelConstruction: { display: 'grid', gap: '6px', justifyItems: 'start', padding: '9px 12px 10px', borderRadius: '10px', boxShadow: 'inset 0 0 0 1px rgba(232,181,58,0.5)', background: 'rgba(14,11,5,0.82)', flexShrink: 0 },
   chipTag: UC_TAG,
   // the notice before Play
@@ -648,8 +640,6 @@ const s: Record<string, CSSProperties> = {
   noticeArtShade: { position: 'absolute', inset: 0, background: 'linear-gradient(0deg, rgba(22,17,12,1) 0%, rgba(22,17,12,0.1) 65%)' },
   noticeBody: { display: 'grid', gap: '10px', padding: '6px 26px 24px' },
   noticeTitle: { fontFamily: DISPLAY, fontWeight: 700, fontSize: '30px', letterSpacing: '-0.01em', lineHeight: 1.1 },
-  noticeText: { margin: 0, fontSize: '16px', color: '#efe4cc', lineHeight: 1.5 },
-  noticeSmall: { margin: 0, fontSize: '13.5px', color: DIM, lineHeight: 1.5 },
   noticeActions: { display: 'flex', gap: '10px', marginTop: '8px', fontSize: '15px' },
   chip: { display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 },
   chipArt: { width: '64px', aspectRatio: '16 / 9', flexShrink: 0, borderRadius: '6px', backgroundSize: 'cover', backgroundPosition: 'center', backgroundColor: '#14110b', boxShadow: '0 0 0 1px rgba(255,255,255,0.12), 0 2px 8px rgba(0,0,0,0.6)' },

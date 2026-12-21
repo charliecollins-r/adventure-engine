@@ -53,11 +53,11 @@ export interface Metadata {
   menu_audio?: string;
   /** Its volume, 0..1. Default 0.7. */
   menu_audio_volume?: number;
-  /** Where the adventure stands. "under_construction": its card gets an "Under construction" ribbon and the note, and
-   *  Play from the menu shows a short notice (Play anyway / Back) first. Omit it for a finished adventure. */
+  /** Where the adventure stands. "under_construction": its card, About panel and a short notice before Play (Play
+   *  anyway / Back) say "Still being built", nothing more. Omit it for a finished adventure. */
   status?: 'under_construction';
-  /** One line on what is playable so far, shown on the card, in its About panel and in the notice, e.g.
-   *  "Much of Act 1 is playable; more acts are coming." */
+  /** A builder's note on what is playable so far. Not shown to players (owner, Dec 21 2026: the menu gives no
+   *  detail, only "Still being built"). */
   status_note?: string;
   /** Settings for the validator's lint checks (tools/lint/); the engine ignores them. `reveals`: a name the hero can't
    *  know yet → the flag that must be true before any line may use it, e.g. {"Curator": "curator_glimpsed"}.

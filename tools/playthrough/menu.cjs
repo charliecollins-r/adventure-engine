@@ -315,8 +315,8 @@ async function desktop(browser) {
   const order = await page.$$eval('[data-adventure-card]', (els) => els.map((c) => c.getAttribute('data-adventure-card')));
   const known = order.filter((id) => manifest.includes(id));
   check(known.every((id, k) => k === 0 || manifest.indexOf(id) > manifest.indexOf(known[k - 1])), 'the adventures are in the manifest order', JSON.stringify(order));
-  const status = await page.$$eval('[data-card-status-note]', (els) => els.map((e) => ({ t: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 })));
-  check(status.every((x) => !x.cut), "an under-construction card's cover note is whole (its first sentence)", JSON.stringify(status));
+  const ucText = await page.$$eval('[data-card-construction]', (els) => els.map((e) => e.textContent.trim()));
+  check(ucText.every((t) => t === 'Still being built'), 'a card still being built says only "Still being built", no detail (owner, Dec 21 2026)', JSON.stringify(ucText));
   const badgesOnCover = await page.$$eval('[data-under-construction] [data-card-cover]', (els) => els.map((c) => c.querySelectorAll('[data-card-construction]').length));
   check(badgesOnCover.every((n) => n === 1), 'an under-construction cover carries one small badge, no tape (round 8)', JSON.stringify(badgesOnCover));
   check(!/New here/.test(await page.$eval('[data-menu-page="community"]', (e) => e.textContent).catch(() => '')), '"New here?" is said on the door only, not again over the grid (round 8)');
@@ -377,22 +377,9 @@ async function desktop(browser) {
   }
   await page.click('[data-build-tab="ways"]');
   await page.waitForTimeout(500);
-  // "Start a new adventure" (dev server only): the id follows the title; an id that exists gets a clear 409 line
   check(/Share it/.test(await page.$eval('[data-route="hand"]', (e) => e.textContent)), 'Build it by hand ends with how to share it (round 8)');
   check(!!(await page.$('[data-build-bring]')), 'the agent route says what the builder brings (round 8)');
-  if (await page.$('[data-new-adventure]')) {
-    check(!!(await page.$('[data-new-template] option[value="showcase"]')), 'Start a new adventure can make the showcase generator (round 8)');
-    await page.fill('[data-new-title]', 'Tilly and the Attic Door');
-    check(await page.$eval('[data-new-id]', (e) => e.value) === 'tilly-and-the-attic-door', 'Start a new adventure: the id follows the title');
-    await page.focus('[data-new-title]');
-    await page.keyboard.press('Enter');
-    await page.waitForSelector('[data-new-error]', { timeout: 5000 }).catch(() => {});
-    check(/already an adventure/.test(await page.$eval('[data-new-error]', (e) => e.textContent).catch(() => '')), 'Start a new adventure: Enter submits, an existing id says so (409)');
-    check(await pageOpen(page) === 'build', 'Enter in the form stays on the Build page');
-    // the browser logs the expected 409 as a failed resource: not an error of the page's
-    for (let i = errors.length - 1; i >= 0; i--) if (/409 \(Conflict\)/.test(errors[i])) errors.splice(i, 1);
-    await page.fill('[data-new-title]', '');
-  } else check(false, 'Start a new adventure shows on the dev server');
+  check(!(await page.$('[data-new-adventure]')), 'Write it yourself has no generator form: the steps, the tools and the builder\'s guide (owner, Dec 21 2026)');
   await page.click('[data-copy-prompt]');
   await page.waitForTimeout(300);
   const clip = await page.evaluate(() => navigator.clipboard.readText().catch(() => ''));
