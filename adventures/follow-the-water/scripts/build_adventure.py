@@ -155,6 +155,10 @@ character = {
         'sit': S('nell_sit'),                    # the opening: sitting against the Cub while she gets her breath
         'getup': S('nell_getup'),                # ... then onto her knees and up, a hand to her head (GET_UP below)
         'wave': S('nell_wave'),                  # the finale: her arm up, waving to the boatman (FLASH below)
+        # her gestures for the deeds she describes, played on her where she stands so she isn't turned to the camera
+        # to tell them (owner, Dec 21 2026; build_reactions.py: drawn from her pose sheets in whole pixels)
+        **{n: S(f'nell_{n}') for n in ('reach', 'hand_out', 'kneel', 'eat', 'flinch', 'clap')},
+        **{n: S(f'nell_{n}_r', directions=['right']) for n in ('chop_up', 'chop_down', 'mirror', 'torch')},
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 50, 'height': 9, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.7, 'offset_y': -2},
@@ -662,18 +666,23 @@ fig_objs = [
     obj('capuchin', 'Capuchin', 'A white-faced capuchin on the branch.', 300, 215, 90, 60, [
         I('look', SAY("A white-faced capuchin with my signal mirror, flashing it at the sun. He's the thief: the "
                       "hand prints on my tin were his. Capuchins will trade, if you've got food."), [monkey_has_mirror]),
-        I('look', SAY("Busy with his banana. He's forgotten I exist.")),
         I('talk', [*SFX('monkey'), SAY("Give that back, you little burglar. He tilts the mirror and flashes me in the eye.")]),
         I('hand', [*SFX('monkey'), SAY("He's out of reach, and capuchins bite. Hard.")]),
         U('bananas', TRADE, [monkey_has_mirror]),
-        U('bananas', SAY("He's got one. Greedy, but not that greedy.")),
         U('machete', SAY("No. He has my mirror and I have a blade, and I'd still lose.")),
         U('lighter', SAY("Shiny, yes, but it's my only lighter. He'd never give it back either.")),
         U('liana', SAY("Lasso a monkey? He'd laugh at me. They do laugh.")),
         U('tinder', SAY("He doesn't even look. Crumbs are no use to a monkey.")),
     ], walk_to=(420, 560, 'left'), look_range=False,
         sprite=S('capuchin', pass_through=False)),
-    prop('capuchin_eat', 'Capuchin', 345, 270, S('capuchin_eat', pass_through=True), visible=False),
+    # after the trade (Dec 21 2026): the eating capuchin is the one she clicks (his lines were unreachable while the
+    # mirror capuchin was hidden and this one passed clicks through)
+    {**obj('capuchin_eat', 'Capuchin', 'A white-faced capuchin on the branch, eating a banana.', 300, 215, 90, 60, [
+        I('look', SAY("Busy with his banana. He's forgotten I exist.")),
+        I('hand', [*SFX('monkey'), SAY("He's out of reach, and capuchins bite. Hard.")]),
+        U('bananas', SAY("He's got one. Greedy, but not that greedy.")),
+    ], walk_to=(420, 560, 'left'), look_range=False, visible=False, sprite=S('capuchin_eat', pass_through=False)),
+     'position': {'x': 345, 'y': 270}},
     prop('mirror_drop', 'Mirror', 340, 262, S('prop_mirror', pass_through=True), visible=False),
     prop('capuchin_beg', 'Capuchin', 345, 270, S('capuchin_beg', pass_through=True), visible=False),
     prop('capuchin_offer', 'Nell', 420, 560, S('nell_offer_l', pass_through=True), visible=False),
@@ -1357,12 +1366,16 @@ def TUMBLE():
             *SFX('stone_tumble')]
 
 
-STAIR_WARN = [TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=[
-    *TUMBLE(), CUE('shake', seconds=0.3),
-    SAY("I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the "
-        "way a cat comes down a tree. The whole stair is sitting on roots and rot."),
-    # back down facing us, so the rest of her line is said to the player, not to the stair (round 11)
-    DELAY(0.9, [IF([NF('stair_fell')], [TRAVERSE([STAIR_FOOT], 1.0, 'walk', facing='down')])])])]
+# Dec 21 2026 (the owner: "anytime she's describing it like that, it doesn't make sense for her to be facing us
+# talking"): the fumble plays on her while she says it. Up three steps, the block rocks out under her boot (her `slip`
+# set on the stair, the block bouncing down past her, the shake) and the line starts on that step, so it is said over
+# the slip, not turned to the camera; then she backs down the stair still facing it, the way a cat comes down a tree.
+STAIR_WARN = [TRAVERSE(STAIR_UP, 1.1, 'walk', from_here=True, facing='up', then=[
+    {'type': 'play_pose', 'steps': [{'sprite_set': 'slip', 'seconds': 0.9, 'effects': [
+        *TUMBLE(), CUE('shake', seconds=0.3),
+        SAY("I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the "
+            "way a cat comes down a tree. The whole stair is sitting on roots and rot.")]}],
+     'then': [IF([NF('stair_fell')], [TRAVERSE([STAIR_FOOT], 1.8, 'walk', facing='up')])]}])]
 STAIR_DEATH = SEQ(BEAT(SF('stair_fell'), SAY("I'm four steps up when the block under me tips, and the next ten come down with me."),
                        TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=[
                            *TUMBLE(), CUE('shake', seconds=1.2),
@@ -2539,7 +2552,7 @@ adventure = {
                  'feature: open world', 'feature: rope crossing', 'feature: dialogue', 'feature: particles',
                  'feature: camera drift', 'feature: fair deaths'],
         'version': '1.0',
-        'lint': {'locale': 'en-US', 'no_portrait': ['boatman'], 'reveals': {'Tito': 'met_tito'},
+        'lint': {'locale': 'en-US', 'told_deed': True, 'reactions_strict': True, 'no_portrait': ['boatman'], 'reveals': {'Tito': 'met_tito'},
                  # what the side views' Looks say each painting shows, cropped beside the words by --showcase for the
                  # by-eye pass (round 7: the pole ladder was called a notched pole, the bank had slide marks it lacks)
                  'picture_facts': {
@@ -2833,6 +2846,245 @@ def voice_catch_alls(adventure):
             c['voice'] = VOICES[c['message']]
 
 
+# ── reactions: what the words say, the screen shows (owner, Dec 21 2026) ─────────────────────────────────────────────
+# "Any kind of character interaction has full cute little animations ... that kind of stuff is what brings these
+# things to life", and the capuchin's "He tilts the mirror and flashes me in the eye" with nothing happening. Every
+# person and creature answers on screen: its reaction sheet (build_reactions.py, whole pixels from its own frames)
+# shown in its place for a moment (play_pose, hide_player false, instead_of the creature), and Nell's own deed played
+# on her where she stands (play_pose with her sprite_set: a reach, a hand held out, a kneel, a hand to her mouth, a
+# clap), the line said over it (a line said over one of her sets doesn't turn her to the camera). Presentation only:
+# nothing here sets a flag, state or item, and every pose puts back what it stood in for, so the proof is unchanged.
+def _anim_secs(name):
+    d = json.load(open(os.path.join(SCN, 'sprites', f'{name}.json')))
+    return round(d['columns'] / max(1, d['frame_rate'] or 1) + 0.15, 2) if d.get('frame_rate') else 1.0
+
+
+def NELL(set_name, seconds=None, sound=None, facing=None):
+    """Her own deed on her where she stands (one of her gestures, or a pose sheet held `seconds`)."""
+    st = {'sprite_set': set_name, 'seconds': seconds or (_anim_secs(f'nell_{set_name}') if set_name in
+                                                           ('flinch', 'clap', 'wave') else 1.2)}
+    if sound:
+        st['sound'] = sound
+    return {'type': 'play_pose', 'steps': [st], **({'facing': facing} if facing else {})}
+
+
+# object -> {key: spec}; key is a verb, or (verb, item); spec: {'r': reaction sheet, 'on': the object it stands in for
+# (default the object), 'nell': (set, seconds) or set, 'sound': a sound on the reaction, 'when': only the interaction
+# with this exact condition list}
+CAPUCHIN_FLASH = {'r': 'react_capuchin_flash'}
+REACTIONS = {
+    'crash_hummingbird': {'look': {'r': 'react_hummingbird_look'}, 'talk': {'r': 'react_hummingbird_talk'},
+                          'hand': {'nell': 'hand_out'}},
+    'falls_kingfisher': {v: {'r': 'react_kingfisher', 'on': 'falls_kingfisher_dive', **({'nell': ('hand_out', 0.9)} if v == 'hand' else {})}
+                         for v in ('look', 'talk', 'hand')},
+    'capuchin': {'look': CAPUCHIN_FLASH,
+                 # the flash in her eye, staged on the words: he tilts the steel to the sun, the glint on her eye, her
+                 # hand up to her face (the reaction's step carries her flinch, timed to the blaze frame)
+                 'talk': {'r': 'react_capuchin_flash', 'nell_at': ('flinch', 2)},
+                 'hand': {'r': 'react_capuchin_hop', 'nell': 'reach'},
+                 ('use_item', 'machete'): {'r': 'react_capuchin_hop', 'nell': 'hand_out'},
+                 ('use_item', 'lighter'): {'r': 'react_capuchin_flash', 'nell': 'hand_out'},
+                 ('use_item', 'liana'): {'r': 'react_capuchin_laugh', 'nell': 'hand_out'},
+                 ('use_item', 'tinder'): {'nell': 'hand_out'}},
+    'capuchin_eat': {'look': {'r': 'react_capuchin_munch'}, 'hand': {'r': 'react_capuchin_turn', 'nell': 'reach'},
+                     ('use_item', 'bananas'): {'r': 'react_capuchin_turn', 'nell': 'reach'}},
+    'canopy_toucan': {'look': {'r': 'react_toucan_look'}, 'talk': {'r': 'react_toucan_talk'}, 'hand': {'nell': 'hand_out'}},
+    'ridge_howler': {'look': {'r': 'react_howler_roar', 'sound': 'howler_roar'}, 'talk': {'r': 'react_howler_roar'},
+                     'hand': {'r': 'react_howler_roar', 'nell': 'wave'}},
+    'ridge_howler2': {'look': {'r': 'react_howler_roar', 'sound': 'howler_roar'}, 'talk': {'r': 'react_howler_roar', 'sound': 'howler_roar'},
+                      'hand': {'r': 'react_howler_roar', 'nell': 'wave'}},
+    'cave_bat': {'look': {'r': 'react_bat_stir', 'on': 'cave_bat_loop'}, 'talk': {'r': 'react_bat_stir', 'on': 'cave_bat_loop'},
+                 'hand': {'r': 'react_bat_squeak', 'on': 'cave_bat_loop', 'nell': 'reach'}},
+    **{e: {'look': {'r': 'react_egret_look'}, 'hand': {'r': 'react_egret_croak', 'nell': 'clap'},
+           'talk': {'r': 'react_egret_foot'}} for e in ('river_egret', 'river_egret2')},
+    **{p: {'look': {'r': 'react_peccary_root'}, 'talk': {'r': 'react_peccary_root'}, 'hand': {'nell': 'clap'}}
+       for p in ('pool_peccary', 'pool_peccary2')},
+    'swath_vulture': {'look': {'r': 'react_vulture_look'}, 'talk': {'r': 'react_vulture_talk'}, 'hand': {'nell': 'wave'}},
+    'swath_ants': {'hand': {'r': 'react_ants_stop', 'nell': 'kneel'}, 'talk': {'r': 'react_ants_stop'}},
+    'chicle_agouti': {'look': {'r': 'react_agouti_look'}, 'talk': {'r': 'react_agouti_talk'}},
+    **{c: {'look': {'r': 'react_coati_look'}, 'talk': {'r': 'react_coati_talk'}, 'hand': {'nell': 'hand_out'}}
+       for c in ('ruin_coati', 'ruin_coati2')},
+    'aguada_hill_anole': {'look': {'r': 'react_anole_look'}, 'talk': {'r': 'react_anole_talk'},
+                          'hand': {'r': 'react_anole_talk', 'nell': 'hand_out'}},
+    'croc': {'look': {'r': 'react_croc_look'}, 'talk': {'r': 'react_croc_look'},
+             ('use_item', 'machete'): {'r': 'react_croc_look', 'nell': 'hand_out'},
+             ('use_item', 'bananas'): {'r': 'react_croc_look', 'nell': 'hand_out'}},
+    'snake': {'look': {'r': 'react_snake'}, 'talk': {'r': 'react_snake'},
+              ('use_item', 'mirror'): {'nell': ('mirror', 1.6)}},
+    'tito': {'look': {'r': 'react_tito_look', 'on': 'tito_sprite'},
+             'talk': {'r': 'react_tito_nod', 'on': 'tito_sprite'},
+             'hand': {'r': 'react_tito_nod', 'on': 'tito_sprite', 'nell': 'hand_out'},
+             **{('use_item', it): {'r': 'react_tito_nod', 'on': 'tito_sprite', 'nell': 'hand_out'}
+                for it in ('bananas', 'mirror', 'machete', 'liana', 'ocote', 'torch', 'lighter', 'tube_creek')}},
+    'launch_look': {'talk': {'r': 'react_boatman', 'nell': 'reach'}, 'hand': {'r': 'react_boatman', 'nell': 'wave'},
+                    ('use_item', 'torch'): {'r': 'react_boatman', 'nell': ('torch', 1.6)},
+                    ('use_item', 'lighter'): {'nell': 'hand_out'}},
+}
+# butterflies and frogs, wherever they are
+for _o in list(objects):
+    _k = _o['id']
+    if _k.endswith(('_morpho', '_sulphur')):
+        kind = 'morpho' if _k.endswith('_morpho') else 'sulphur'
+        REACTIONS[_k] = {'look': {'r': f'react_{kind}_look'}, 'talk': {'r': f'react_{kind}_talk'},
+                         'hand': ({'r': 'react_sulphur_hand', 'nell': 'hand_out'} if 'leave' not in _o else {'nell': 'reach'})}
+    elif _k.endswith('_frog'):
+        REACTIONS[_k] = {'look': {'r': 'react_frog_look'}, 'talk': {'r': 'react_frog_talk'},
+                         'hand': ({'r': 'react_frog_hand', 'nell': 'hand_out'} if 'leave' not in _o else {'nell': 'hand_out'})}
+
+# the people's mouths stay on through a reaction (their lines are said over it): the mouth points per reaction frame
+REACT_MOUTH = {n: json.load(open(os.path.join(SCN, 'sprites', f'{n}_mouth.json')))
+               for n in ('react_tito_nod', 'react_tito_look', 'react_boatman')}
+
+# Nell's own deeds that were told standing (first-person action lines): (object, verb[, item]) -> her steps
+NELL_DEEDS = {
+    ('machete_tin', 'hand'): [('hand_out', 1.2)],
+    ('waterfall', 'hand'): [('slip', 0.6), ('kneel', 0.8)],     # the boot slides toward the drop, she drops low and back
+    ('termite_nest', 'use_item', 'machete'): [('chop_up', 0.3), ('chop_down', 0.35), ('chop_up', 0.3), ('chop_down', 0.45), ('kneel', 1.0)],
+    ('snapped_trees', 'use_item', 'machete'): [('chop_up', 0.3), ('chop_down', 0.35), ('chop_up', 0.3), ('chop_down', 0.45)],
+    ('lianas', 'hand'): [('reach', 1.4)],
+    ('gully', 'move'): [('sit', 1.2), ('haul', 1.0)],
+    ('gully', 'hand'): [('sit', 1.2), ('haul', 1.0)],
+    ('driftwood', 'hand'): [('kneel', 1.4)],
+    ('snake', 'use_item', 'machete'): [('chop_up', 0.3), ('chop_down', 0.35), ('chop_up', 0.3), ('chop_down', 0.35)],   # the rap on the logs
+    ('river_water', 'move'): [('ford', 1.6)],
+    ('river_water', 'hand'): [('ford', 1.6)],
+    ('spring_pool', 'hand'): [('kneel', 0.9), ('eat', 1.2)],     # a splash on her face, her hands to it
+    ('spring_pool', 'use_item', 'bamboo_tube'): [('kneel', 1.4)],
+    ('cave_stream', 'use_item', 'bamboo_tube'): [('kneel', 1.4)],
+    ('creek_water', 'use_item', 'bamboo_tube'): [('kneel', 1.4)],
+    ('fire_pit', 'use_item', 'lighter'): [('kneel', 1.4)],      # the wheel spun over the wet stones, down at the ring
+    ('mushrooms', 'hand'): [('kneel', 0.9), ('hand_out', 0.6)],  # picked, then dropped as Pruitt's rule comes back
+    ('launch_look', 'talk'): None,     # (in REACTIONS)
+}
+_CHOP_SOUND = 'audio/chop.mp3' if have('audio/chop.mp3') else None
+
+
+def _matches(it, key):
+    verb, item = (key, None) if isinstance(key, str) else key
+    return it.get('verb') == verb and it.get('item') == item
+
+
+def _nell_steps(spec):
+    sets = spec if isinstance(spec, list) else [spec]
+    out = []
+    for x in sets:
+        name, secs = (x, None) if isinstance(x, str) else x
+        st = NELL(name, secs)['steps'][0]
+        if name == 'chop_down' and _CHOP_SOUND:
+            st['sound'] = _CHOP_SOUND
+        out.append(st)
+    return out
+
+
+def react_pass(adventure):
+    """Put REACTIONS and NELL_DEEDS on the interactions (each matching one, whatever its conditions), and add the
+    reaction props beside what they stand in for."""
+    objs = {o['id']: o for o in adventure['objects']}
+    view_of = {oid: v for v in adventure['views'] for oid in v['objects']}
+    made = {}
+    counts = {'reactions': 0, 'nell': 0}
+
+    def toward(oid):
+        """The side she turns to for a pose on her (her sets are drawn side-on): the way her walk_to faces when that is a
+        side, else the side the thing lies on from her spot; none when she isn't walked up to it."""
+        o = objs.get(oid) or {}
+        wt = o.get('walk_to')
+        if not wt:
+            return None
+        if wt.get('facing') in ('left', 'right'):
+            return wt['facing']
+        pos = o.get('position', {})
+        cx = pos.get('x', 0) + (0 if o.get('sprite') else pos.get('width', 0) / 2)
+        return 'left' if cx < wt['x'] else 'right'
+
+    def nell_pose(oid, **pose):
+        f = toward(oid)
+        return {'type': 'play_pose', **pose, **({'facing': f} if f else {})}
+
+    def prop_for(on, sheet):
+        pid = f'{on}__{sheet}'
+        if pid not in made:
+            src = objs[on]
+            spr = S(sheet, pass_through=True, **({'flip': True} if src.get('sprite', {}).get('flip') else {}),
+                    **{k: src['sprite'][k] for k in ('filter', 'grain') if k in src.get('sprite', {})})
+            if sheet in REACT_MOUTH:
+                spr['talk_overlay'] = REACT_MOUTH[sheet]
+                spr['speaker'] = src['sprite'].get('speaker', 'tito' if 'tito' in on else 'boatman')
+            p = prop(pid, src['name'], src['position']['x'], src['position']['y'], spr, visible=False,
+                     **({'layer': src['layer']} if src.get('layer') else {}))
+            adventure['objects'].append(p)
+            view_of[on]['objects'].append(pid)
+            made[pid] = p
+        return pid
+
+    for oid, table in REACTIONS.items():
+        o = objs[oid]
+        for key, spec in table.items():
+            hits = [it for it in o.get('interactions', []) if _matches(it, key)]
+            assert hits, f'{oid}: no {key} interaction for its reaction'
+            for it in hits:
+                then = it['then'] if isinstance(it['then'], list) else [it['then']]
+                add = []
+                if spec.get('r'):
+                    on = spec.get('on', oid)
+                    pid = prop_for(on, spec['r'])
+                    st = {'object': pid, 'seconds': _anim_secs(spec['r'])}
+                    if spec.get('sound') and have(f"audio/{spec['sound']}.mp3"):
+                        st['sound'] = f"audio/{spec['sound']}.mp3"
+                    if spec.get('nell_at'):
+                        name, frame = spec['nell_at']
+                        st['effects'] = [NELL(name, facing=toward(on))]
+                        st['at_frame'] = frame
+                    add.append({'type': 'play_pose', 'steps': [st], 'hide_player': False, 'instead_of': [on]})
+                    counts['reactions'] += 1
+                if spec.get('nell'):
+                    add.insert(0, nell_pose(oid, steps=_nell_steps(spec['nell'])))
+                    counts['nell'] += 1
+                it['then'] = add + then
+    for key, steps in NELL_DEEDS.items():
+        if not steps:
+            continue
+        oid, rest = key[0], key[1:]
+        k = rest[0] if len(rest) == 1 else (rest[0], rest[1])
+        hits = [it for it in objs[oid].get('interactions', []) if _matches(it, k)]
+        assert hits, f'{oid}: no {k} interaction for her deed'
+        for it in hits:
+            then = it['then'] if isinstance(it['then'], list) else [it['then']]
+            if any(e.get('type') in ('play_pose', 'traverse', 'game_over') for e in then):
+                continue          # already staged (a pose, a walk, a death)
+            st = _nell_steps(steps)
+            # the deed lands as her pose ends (the machete in her hand as she straightens up), not before it
+            moved = [e for e in then if e.get('type') in ('add_item', 'remove_item', 'hide_object', 'show_object',
+                                                          'move_object')]
+            if moved:
+                st[-1]['effects'] = moved
+            # the chop's sound is on the strokes now, not once beside them
+            dup = [e for e in then if e.get('type') == 'play_sound' and any(x.get('sound') == e.get('sound') for x in st)]
+            it['then'] = [nell_pose(oid, steps=st)] + [e for e in then if e not in moved and e not in dup]
+            counts['nell'] += 1
+    # food: every Hand that eats (Energy up) plays her eating it where she stands: down to it (up to the branch for the
+    # canopy's figs), a hand to her mouth; from her pockets (an item used on her), the hand to her mouth alone
+    for o in adventure['objects']:
+        for it in o.get('interactions', []):
+            then = it['then'] if isinstance(it['then'], list) else [it['then']]
+            eats = any(e.get('meter') == 'energy' and (e.get('type') == 'meter_set' or e.get('amount', 0) > 0)
+                       for e in then if isinstance(e, dict))
+            if not eats or any(e.get('type') == 'play_pose' for e in then):
+                continue
+            if o['id'] == 'nell' and it.get('verb') == 'use_item':
+                steps = [('eat', 1.6)]
+            elif it.get('verb') == 'hand':
+                steps = [('hand_out', 0.7), ('eat', 1.4)] if o['id'] in HIGH_FOOD else [('kneel', 0.8), ('eat', 1.4)]
+            else:
+                continue
+            it['then'] = [nell_pose(o['id'], steps=_nell_steps(steps))] + then
+            counts['nell'] += 1
+    return counts
+
+
+HIGH_FOOD = {'canopy_figs'}
+
+
 if __name__ == '__main__':
     # one source for a posed thing's spot: its own walk_to must be the pose's (POSED once silently overrode it, which
     # undid a stand-spot fix; panel round 2, Builder)
@@ -2841,6 +3093,7 @@ if __name__ == '__main__':
         assert (wt['x'], wt['y'], wt.get('facing')) == (x, y, facing), f'{oid}: walk_to {wt} is not its pose spot'
     snap_to_floors(adventure)
     pose_props(adventure)
+    REACTED = react_pass(adventure)
     check_score(adventure)
     # every object is in exactly one view, except the hero herself (character.object_id), who is in every walking one
     seen = {}

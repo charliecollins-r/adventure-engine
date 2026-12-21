@@ -178,6 +178,15 @@ describe('character.talk_facing', () => {
     say(e, { text: 'Another day.' });
     expect(e.getCharacterPlacement()?.facing).toBe('right');
   });
+  it('never turns him mid-action: a line said over one of his own sets playing on him keeps its facing', () => {
+    const e = make({ talk_facing: 'camera', sprite_sets: { idle: { file: 'i.png', columns: 1, rows: 3, directions: ['down', 'right', 'up'] },
+      slip: { file: 's.png', columns: 3, frame_rate: 6, loop: false, directions: ['right'] } } });
+    e.setCharacterPosition({ x: 300, y: 600, facing: 'up' });
+    e.runEffects([{ type: 'play_pose', steps: [{ sprite_set: 'slip', seconds: 1 }] } as never, { type: 'message', text: 'I slip.' }]);
+    expect(e.getCharacterPlacement()?.facing).toBe('up');
+    say(e, { text: 'Still on the stair.' });
+    expect(e.getCharacterPlacement()?.facing).toBe('up');   // the pose is still playing
+  });
   it("leaves him be for someone else's line, a side facing, or with no talk_facing", () => {
     let e = make({ talk_facing: 'side' });
     e.setCharacterPosition({ x: 300, y: 600, facing: 'up' });

@@ -1401,6 +1401,28 @@ test('reactions: a talk line where the thing reacts but nothing is shown or play
   assert.deepEqual(re.check(s), []);
 });
 
+test('reactions_strict: a sound answers a sound word, never a movement (the capuchin\'s flash)', async () => {
+  const re = await import('../lint/reactions.mjs');
+  const s = clone(BASE);
+  const lamp = s.objects.find((o) => o.id === 'lamp');
+  const line = { type: 'message', text: 'Give that back. He tilts the mirror and flashes me in the eye.' };
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'play_sound', sound: 'audio/monkey.mp3' }, line] }];
+  // off by default: the chatter counts, and "tilts" is not read
+  assert.deepEqual(re.check(s), []);
+  s.metadata.lint = { reactions_strict: true };
+  const ws = re.check(s);
+  assert.equal(ws.length, 1);
+  assert.match(ws[0], /lamp talk: "tilts"/);
+  // a sound word with its sound is fine under strict too
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'play_sound', sound: 'audio/creak.mp3' }, { type: 'message', text: 'It creaks.' }] }];
+  assert.deepEqual(re.check(s), []);
+  // shown: a reaction pose
+  lamp.interactions = [{ verb: 'talk', when: [], then: [{ type: 'play_pose', steps: [{ object: 'lamp', seconds: 1 }], hide_player: false }, line] }];
+  assert.deepEqual(re.check(s), []);
+  assert.deepEqual(re.reactionWords('He tilts the mirror.'), []);
+  assert.deepEqual(re.reactionWords('He tilts the mirror and flashes me.', true), ['tilts', 'flashes me']);
+});
+
 test('reworded: a take for the reason and one epilogue part pairs with the split card', () => {
   const s = clone(BASE);
   s.objects.find((o) => o.id === 'lamp').interactions = [{ verb: 'hand', when: [], then: [{ type: 'game_over', result: 'win', reason: 'I walked out, and for once,',

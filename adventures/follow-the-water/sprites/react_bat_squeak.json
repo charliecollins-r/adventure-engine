@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_bat_squeak.png",
+  "frame_width": 80,
+  "frame_height": 40,
+  "columns": 7,
+  "rows": 1,
+  "frame_rate": 6,
+  "scale": 2.0,
+  "loop": false
+}

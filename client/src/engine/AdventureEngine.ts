@@ -63,8 +63,7 @@ export interface EngineSnapshot {
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
   score: number; bonus?: number; scoredIds: string[];
   /** setting.secrets found this game, in the order found. */
-  secrets?: string[];
-  clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
+  secrets?: string[]; clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
   meters?: Record<string, number>; meterEmptied?: string[];
   pursuers?: Record<string, { distance: number; humming: boolean; hum: number }>;
   checkpoint?: Checkpoint | null;
@@ -1331,7 +1330,10 @@ export class AdventureEngine {
     const set = placed?.frame === undefined ? placed?.sprite_set : undefined;
     const mute = how === 'camera' && now !== 'up' && now !== 'down' && !this.mouthMoves(set, now) && this.mouthMoves(set, 'down');
     if (now !== 'up' && !mute) return;
-    if (this._isHiding || this._posing.size || e.style === 'radio' || e.style === 'telepathic') return;
+    // mid-action he is not turned to tell it: a pose object in his place, or one of his own sets playing on him
+    // (a slip on the stair, a hand to his mouth) keeps its facing while the line describing it is said over it
+    if (this._isHiding || this._posing.size || (this._heroPose && this._heroPose.frame === undefined)) return;
+    if (e.style === 'radio' || e.style === 'telepathic') return;
     const hero = this.adventure.character?.name?.trim().toLowerCase();
     const who = e.speaker ?? (e.portrait === undefined ? undefined : typeof e.portrait === 'string' ? '' : e.portrait.name ?? '');
     if (who !== undefined && (!hero || who.trim().toLowerCase() !== hero)) return;

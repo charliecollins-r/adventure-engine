@@ -1,0 +1,33 @@
+{
+  "file": "sprites/react_boatman_mouth.png",
+  "frame_width": 2,
+  "frame_height": 1,
+  "shapes": 2,
+  "columns": 1,
+  "anchor": [
+    [
+      54,
+      20
+    ],
+    [
+      54,
+      19
+    ],
+    [
+      54,
+      19
+    ],
+    [
+      54,
+      20
+    ],
+    [
+      54,
+      19
+    ],
+    [
+      54,
+      20
+    ]
+  ]
+}

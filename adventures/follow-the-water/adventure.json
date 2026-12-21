@@ -28,6 +28,8 @@
     "version": "1.0",
     "lint": {
       "locale": "en-US",
+      "told_deed": true,
+      "reactions_strict": true,
       "no_portrait": [
         "boatman"
       ],
@@ -975,7 +977,9 @@
         "nell",
         "fire_pit_kneel",
         "lane_brush_chop_up",
-        "lane_brush_chop_down"
+        "lane_brush_chop_down",
+        "crash_hummingbird__react_hummingbird_look",
+        "crash_hummingbird__react_hummingbird_talk"
       ],
       "character": {
         "x": 400,
@@ -1334,7 +1338,11 @@
         "bamboo_chop_up",
         "bamboo_chop_down",
         "bananas_plant_chop_up",
-        "bananas_plant_chop_down"
+        "bananas_plant_chop_down",
+        "creek_morpho__react_morpho_look",
+        "creek_morpho__react_morpho_talk",
+        "creek_frog__react_frog_look",
+        "creek_frog__react_frog_talk"
       ],
       "character": {
         "x": 656,
@@ -1520,7 +1528,10 @@
         "falls_kingfisher_dive",
         "falls_kingfisher",
         "falls_sulphur",
-        "nell"
+        "nell",
+        "falls_kingfisher_dive__react_kingfisher",
+        "falls_sulphur__react_sulphur_look",
+        "falls_sulphur__react_sulphur_talk"
       ],
       "character": {
         "x": 756,
@@ -1649,7 +1660,14 @@
         "lianas_chop_down",
         "water_vine_chop_up",
         "water_vine_chop_down",
-        "water_vine_drink"
+        "water_vine_drink",
+        "capuchin__react_capuchin_flash",
+        "capuchin__react_capuchin_hop",
+        "capuchin__react_capuchin_laugh",
+        "capuchin_eat__react_capuchin_munch",
+        "capuchin_eat__react_capuchin_turn",
+        "fig_sulphur__react_sulphur_look",
+        "fig_sulphur__react_sulphur_talk"
       ],
       "character": {
         "x": 286,
@@ -1811,7 +1829,9 @@
         "cub_below",
         "far_falls",
         "canopy_figs",
-        "canopy_toucan"
+        "canopy_toucan",
+        "canopy_toucan__react_toucan_look",
+        "canopy_toucan__react_toucan_talk"
       ],
       "particles": [
         {
@@ -1882,7 +1902,11 @@
         "trail_to_crash",
         "trail_to_chicle",
         "trail_sulphur",
-        "nell"
+        "nell",
+        "tito_sprite__react_tito_look",
+        "tito_sprite__react_tito_nod",
+        "trail_sulphur__react_sulphur_look",
+        "trail_sulphur__react_sulphur_talk"
       ],
       "character": {
         "x": 264,
@@ -2160,7 +2184,9 @@
         "ridge_howler2",
         "nell",
         "stump_chop_up",
-        "stump_chop_down"
+        "stump_chop_down",
+        "ridge_howler__react_howler_roar",
+        "ridge_howler2__react_howler_roar"
       ],
       "character": {
         "x": 640,
@@ -2332,7 +2358,11 @@
         "cave_bat",
         "nell",
         "crack_torch",
-        "passage_torch"
+        "passage_torch",
+        "cave_bat_loop__react_bat_stir",
+        "cave_bat_loop__react_bat_squeak",
+        "cave_frog__react_frog_look",
+        "cave_frog__react_frog_talk"
       ],
       "character": {
         "x": 306,
@@ -2532,7 +2562,17 @@
         "cane_chop_up",
         "cane_chop_down",
         "driftwood_kneel",
-        "launch_look_mirror"
+        "launch_look_mirror",
+        "river_egret__react_egret_look",
+        "river_egret__react_egret_croak",
+        "river_egret__react_egret_foot",
+        "river_egret2__react_egret_look",
+        "river_egret2__react_egret_croak",
+        "river_egret2__react_egret_foot",
+        "snake__react_snake",
+        "launch_look__react_boatman",
+        "river_frog__react_frog_look",
+        "river_frog__react_frog_talk"
       ],
       "character": {
         "x": 220,
@@ -2902,7 +2942,13 @@
         "pool_peccary2",
         "pool_morpho",
         "pool_frog",
-        "nell"
+        "nell",
+        "pool_peccary__react_peccary_root",
+        "pool_peccary2__react_peccary_root",
+        "pool_morpho__react_morpho_look",
+        "pool_morpho__react_morpho_talk",
+        "pool_frog__react_frog_look",
+        "pool_frog__react_frog_talk"
       ],
       "character": {
         "x": 380,
@@ -3091,7 +3137,10 @@
         "jumbie_beads",
         "swath_vulture",
         "swath_ants",
-        "nell"
+        "nell",
+        "swath_vulture__react_vulture_look",
+        "swath_vulture__react_vulture_talk",
+        "swath_ants__react_ants_stop"
       ],
       "character": {
         "x": 480,
@@ -3230,7 +3279,12 @@
         "chicle_agouti",
         "chicle_agouti_run",
         "chicle_sulphur",
-        "nell"
+        "nell",
+        "chicle_agouti__react_agouti_look",
+        "chicle_agouti__react_agouti_talk",
+        "chicle_sulphur__react_sulphur_look",
+        "chicle_sulphur__react_sulphur_talk",
+        "chicle_sulphur__react_sulphur_hand"
       ],
       "character": {
         "x": 470,
@@ -3446,7 +3500,11 @@
         "mushrooms",
         "ruin_coati",
         "ruin_coati2",
-        "nell"
+        "nell",
+        "ruin_coati__react_coati_look",
+        "ruin_coati__react_coati_talk",
+        "ruin_coati2__react_coati_look",
+        "ruin_coati2__react_coati_talk"
       ],
       "character": {
         "x": 300,
@@ -3624,7 +3682,13 @@
         "aguada_to_ruin",
         "aguada_morpho",
         "aguada_frog",
-        "nell"
+        "nell",
+        "croc__react_croc_look",
+        "aguada_morpho__react_morpho_look",
+        "aguada_morpho__react_morpho_talk",
+        "aguada_frog__react_frog_look",
+        "aguada_frog__react_frog_talk",
+        "aguada_frog__react_frog_hand"
       ],
       "character": {
         "x": 300,
@@ -3796,7 +3860,11 @@
         "cacao",
         "aguada_hill_sulphur",
         "aguada_hill_anole",
-        "nell"
+        "nell",
+        "aguada_hill_anole__react_anole_look",
+        "aguada_hill_anole__react_anole_talk",
+        "aguada_hill_sulphur__react_sulphur_look",
+        "aguada_hill_sulphur__react_sulphur_talk"
       ],
       "character": {
         "x": 320,
@@ -4584,6 +4652,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.6
+                }
+              ]
+            },
+            {
               "type": "remove_item",
               "item": "bananas"
             },
@@ -4935,6 +5012,16 @@
             }
           ],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "right"
+            },
             {
               "type": "message",
               "text": "I spin the wheel over the stones. Sparks, and they die on the wet litter. A spark needs tinder fine as dust to catch.",
@@ -5320,8 +5407,20 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "machete"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "machete"
+                    }
+                  ]
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "set_flag",
@@ -5962,6 +6061,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "crash_hummingbird__react_hummingbird_look",
+                  "seconds": 1.4
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "crash_hummingbird"
+              ]
+            },
+            {
               "type": "message",
               "text": "A hummingbird working the red heliconia, a green spark on a wire. Something in this clearing still flies better than the Cub.",
               "voice": "audio/voice/nell_760e9d24.mp3"
@@ -5974,6 +6086,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "It's gone before my hand is up, at a speed I'd have liked on the way down.",
               "voice": "audio/voice/nell_bd070084.mp3"
@@ -5985,6 +6106,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "crash_hummingbird__react_hummingbird_talk",
+                  "seconds": 2.27
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "crash_hummingbird"
+              ]
+            },
             {
               "type": "message",
               "text": "Sorry about the noise this morning. It hangs there, unimpressed, then goes back to the flowers.",
@@ -6717,6 +6851,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "creek_morpho__react_morpho_look",
+                  "seconds": 1.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "creek_morpho"
+              ]
+            },
+            {
               "type": "message",
               "text": "A blue morpho, blue as a gas flame. Wings shut, it's a dead brown leaf; open, you could see it from the air.",
               "voice": "audio/voice/nell_5c0a7968.mp3"
@@ -6729,6 +6876,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I reach and it's off, flicking up through the bamboo like a struck match.",
               "voice": "audio/voice/nell_ad13eded.mp3"
@@ -6740,6 +6896,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "creek_morpho__react_morpho_talk",
+                  "seconds": 1.27
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "creek_morpho"
+              ]
+            },
             {
               "type": "message",
               "text": "Stay put. I'm not after you; I'm after the water.",
@@ -6797,6 +6966,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "creek_frog__react_frog_look",
+                  "seconds": 0.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "creek_frog"
+              ]
+            },
+            {
               "type": "message",
               "text": "A tree frog with red eyes and orange feet, stuck to the leaf like a stamp. Frogs mean water close by. I'd noticed.",
               "voice": "audio/voice/nell_ec0df628.mp3"
@@ -6809,6 +6991,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "It sticks to my finger for a second, thinks better of it, and hops off into the leaves.",
               "voice": "audio/voice/nell_7fe90f64.mp3"
@@ -6820,6 +7011,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "creek_frog__react_frog_talk",
+                  "seconds": 2.4
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "creek_frog"
+              ]
+            },
             {
               "type": "message",
               "text": "It has the look of a frog that has heard it all before.",
@@ -6892,6 +7096,20 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "slip",
+                  "seconds": 0.6
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "set_flag",
               "flag": "lip_warned",
               "value": "true"
@@ -6913,6 +7131,20 @@
             }
           ],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "slip",
+                  "seconds": 0.6
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                }
+              ],
+              "facing": "left"
+            },
             {
               "type": "sequence",
               "beats": [
@@ -7228,6 +7460,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "meter_set",
               "meter": "energy",
               "value": "max"
@@ -7310,6 +7556,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "falls_kingfisher_dive__react_kingfisher",
+                  "seconds": 2.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "falls_kingfisher_dive"
+              ]
+            },
+            {
               "type": "message",
               "text": "A kingfisher on the lip of the falls. Every so often it drops straight down the water into the pool below and comes up with a fish. The water goes on down there, and so must I.",
               "voice": "audio/voice/nell_32175b2d.mp3"
@@ -7322,6 +7581,28 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 0.9
+                }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "falls_kingfisher_dive__react_kingfisher",
+                  "seconds": 2.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "falls_kingfisher_dive"
+              ]
+            },
+            {
               "type": "message",
               "text": "It's on the lip of a fifty-foot drop. So, no.",
               "voice": "audio/voice/nell_fd8a2980.mp3"
@@ -7333,6 +7614,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "falls_kingfisher_dive__react_kingfisher",
+                  "seconds": 2.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "falls_kingfisher_dive"
+              ]
+            },
             {
               "type": "message",
               "text": "Take me with you. It dives without me.",
@@ -7369,6 +7663,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "falls_sulphur__react_sulphur_look",
+                  "seconds": 1.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "falls_sulphur"
+              ]
+            },
+            {
               "type": "message",
               "text": "A yellow butterfly drinking off the wet rock in the spray. Butterflies puddle where there's water. There's plenty here.",
               "voice": "audio/voice/nell_c6aba7ed.mp3"
@@ -7381,6 +7688,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "Off it goes, out over the edge. Which is more than I'm doing.",
               "voice": "audio/voice/nell_374d175e.mp3"
@@ -7392,6 +7708,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "falls_sulphur__react_sulphur_talk",
+                  "seconds": 1.27
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "falls_sulphur"
+              ]
+            },
             {
               "type": "message",
               "text": "Mind the edge. Advice I'm taking myself.",
@@ -7601,6 +7930,34 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.35,
+                  "sound": "audio/chop.mp3"
+                },
+                {
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.45,
+                  "sound": "audio/chop.mp3"
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 1.0
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "message",
               "text": "I've a pocketful of crumbs already.",
               "voice": "audio/voice/nell_d2e956c0.mp3"
@@ -7613,12 +7970,38 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "tinder"
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/chop.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.35,
+                  "sound": "audio/chop.mp3"
+                },
+                {
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.45,
+                  "sound": "audio/chop.mp3"
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 1.0,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "tinder"
+                    }
+                  ]
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "message",
@@ -7680,6 +8063,16 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "right"
+            },
             {
               "type": "message",
               "text": "I hang my weight on one. It doesn't even creak. I'd have to cut it free.",
@@ -8022,6 +8415,19 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "capuchin__react_capuchin_flash",
+                  "seconds": 0.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "capuchin"
+              ]
+            },
+            {
               "type": "message",
               "text": "A white-faced capuchin with my signal mirror, flashing it at the sun. He's the thief: the hand prints on my tin were his. Capuchins will trade, if you've got food.",
               "voice": "audio/voice/nell_9e3b6c55.mp3"
@@ -8029,20 +8435,35 @@
           ]
         },
         {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Busy with his banana. He's forgotten I exist.",
-              "voice": "audio/voice/nell_b7133911.mp3"
-            }
-          ]
-        },
-        {
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "capuchin__react_capuchin_flash",
+                  "seconds": 0.9,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "flinch",
+                          "seconds": 1.65
+                        }
+                      ],
+                      "facing": "left"
+                    }
+                  ],
+                  "at_frame": 2
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "capuchin"
+              ]
+            },
             {
               "type": "play_sound",
               "sound": "audio/monkey.mp3"
@@ -8058,6 +8479,29 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "capuchin__react_capuchin_hop",
+                  "seconds": 0.95
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "capuchin"
+              ]
+            },
             {
               "type": "play_sound",
               "sound": "audio/monkey.mp3"
@@ -8178,21 +8622,32 @@
         },
         {
           "verb": "use_item",
-          "item": "bananas",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "He's got one. Greedy, but not that greedy.",
-              "voice": "audio/voice/nell_8eb12c05.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
           "item": "machete",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "capuchin__react_capuchin_hop",
+                  "seconds": 0.95
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "capuchin"
+              ]
+            },
             {
               "type": "message",
               "text": "No. He has my mirror and I have a blade, and I'd still lose.",
@@ -8206,6 +8661,29 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "capuchin__react_capuchin_flash",
+                  "seconds": 0.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "capuchin"
+              ]
+            },
+            {
               "type": "message",
               "text": "Shiny, yes, but it's my only lighter. He'd never give it back either.",
               "voice": "audio/voice/nell_ae485f85.mp3"
@@ -8218,6 +8696,29 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "capuchin__react_capuchin_laugh",
+                  "seconds": 1.27
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "capuchin"
+              ]
+            },
+            {
               "type": "message",
               "text": "Lasso a monkey? He'd laugh at me. They do laugh.",
               "voice": "audio/voice/nell_33b24f29.mp3"
@@ -8229,6 +8730,16 @@
           "item": "tinder",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
             {
               "type": "message",
               "text": "He doesn't even look. Crumbs are no use to a monkey.",
@@ -8257,18 +8768,124 @@
     {
       "id": "capuchin_eat",
       "name": "Capuchin",
-      "description": "Capuchin.",
+      "description": "A white-faced capuchin on the branch, eating a banana.",
       "position": {
         "x": 345,
         "y": 270
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 90,
+        "height": 60
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Capuchin"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "capuchin_eat__react_capuchin_munch",
+                  "seconds": 1.32
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "capuchin_eat"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Busy with his banana. He's forgotten I exist.",
+              "voice": "audio/voice/nell_b7133911.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "capuchin_eat__react_capuchin_turn",
+                  "seconds": 1.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "capuchin_eat"
+              ]
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/monkey.mp3"
+            },
+            {
+              "type": "message",
+              "text": "He's out of reach, and capuchins bite. Hard.",
+              "voice": "audio/voice/nell_50ed09fa.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bananas",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "capuchin_eat__react_capuchin_turn",
+                  "seconds": 1.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "capuchin_eat"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "He's got one. Greedy, but not that greedy.",
+              "voice": "audio/voice/nell_8eb12c05.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 420,
+        "y": 560,
+        "facing": "left"
       },
       "sprite": {
         "file": "sprites/capuchin_eat.png",
@@ -8278,10 +8895,9 @@
         "rows": 1,
         "frame_rate": 2,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": false
       },
-      "initial_state": "default",
-      "initially_visible": false
+      "look_range": false
     },
     {
       "id": "mirror_drop",
@@ -8657,6 +9273,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "meter_set",
               "meter": "energy",
               "value": "max"
@@ -8710,6 +9340,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "fig_sulphur__react_sulphur_look",
+                  "seconds": 1.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "fig_sulphur"
+              ]
+            },
+            {
               "type": "message",
               "text": "A yellow butterfly sunning on the leaves: the only thing at this fig not trying to rob me.",
               "voice": "audio/voice/nell_166ba5b1.mp3"
@@ -8722,6 +9365,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "It loops away up the trunk, high over the monkey's head.",
               "voice": "audio/voice/nell_5b4d988d.mp3"
@@ -8733,6 +9385,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "fig_sulphur__react_sulphur_talk",
+                  "seconds": 1.27
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "fig_sulphur"
+              ]
+            },
             {
               "type": "message",
               "text": "If you see a little silver mirror up there, it's mine.",
@@ -9034,6 +9699,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 0.7
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ]
+            },
+            {
               "type": "meter_set",
               "meter": "energy",
               "value": "max"
@@ -9082,6 +9760,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "canopy_toucan__react_toucan_look",
+                  "seconds": 2.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "canopy_toucan"
+              ]
+            },
+            {
               "type": "message",
               "text": "A keel-billed toucan on the branch beside me, beak like a painted banana. It keeps turning that beak west, to the silver line in the trees. Even the birds know where the water is.",
               "voice": "audio/voice/nell_ee27d5a3.mp3"
@@ -9094,6 +9785,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "It hops twice along the branch, decides I'm not fruit, and flaps off west toward the river.",
               "voice": "audio/voice/nell_c839d5ee.mp3"
@@ -9105,6 +9805,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "canopy_toucan__react_toucan_talk",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "canopy_toucan"
+              ]
+            },
             {
               "type": "message",
               "text": "Which way's the river? It points that beak west. Show-off.",
@@ -9174,6 +9887,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_look",
+                  "seconds": 1.82
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
               "type": "message",
               "text": "An old man in a straw hat, barefoot, with a coil of rope over his shoulder. A chiclero: they tap the sapodilla trees for chewing gum, months at a time out here.",
               "voice": "audio/voice/nell_b836977f.mp3"
@@ -9190,6 +9916,19 @@
             }
           ],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
             {
               "type": "set_flag",
               "flag": "met_tito",
@@ -9696,6 +10435,19 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
               "type": "show_dialogue",
               "prompt": "¿Qué tal, señora? Sit, sit.",
               "choices": [
@@ -10158,6 +10910,29 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
               "type": "message",
               "text": "I shake his hand. It's like shaking a tree root.",
               "voice": "audio/voice/nell_084fd59f.mp3"
@@ -10169,6 +10944,29 @@
           "item": "bananas",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
             {
               "type": "message",
               "text": "Thank you, no. I have more than the monkeys.",
@@ -10183,6 +10981,29 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
               "type": "message",
               "text": "Ah, you got it back. Good. Keep it in your pocket, not in the sun.",
               "speaker": "tito",
@@ -10195,6 +11016,29 @@
           "item": "machete",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
             {
               "type": "message",
               "text": "A good machete. Keep it sharp, keep it dry.",
@@ -10209,6 +11053,29 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
               "type": "message",
               "text": "Good bejuco. Round the ceiba, two turns, and a knot that does not slip.",
               "speaker": "tito",
@@ -10221,6 +11088,29 @@
           "item": "ocote",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
             {
               "type": "message",
               "text": "Good ocote. That will burn all day.",
@@ -10235,6 +11125,29 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
               "type": "message",
               "text": "Now you can see in the dark. Go well.",
               "speaker": "tito",
@@ -10248,6 +11161,29 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
               "type": "message",
               "text": "No gas? Then you need comején. The termite house.",
               "speaker": "tito",
@@ -10260,6 +11196,29 @@
           "item": "tube_creek",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
             {
               "type": "message",
               "text": "Not on my smudge, señora. It smokes, it does not boil. Make your own fire.",
@@ -10613,6 +11572,20 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "sit",
+                  "seconds": 1.2
+                },
+                {
+                  "sprite_set": "haul",
+                  "seconds": 1.0
+                }
+              ],
+              "facing": "right"
+            },
+            {
               "type": "set_flag",
               "flag": "gully_warned",
               "value": "true"
@@ -10639,6 +11612,20 @@
             }
           ],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "sit",
+                  "seconds": 1.2
+                },
+                {
+                  "sprite_set": "haul",
+                  "seconds": 1.0
+                }
+              ],
+              "facing": "right"
+            },
             {
               "type": "sequence",
               "beats": [
@@ -10719,6 +11706,20 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "sit",
+                  "seconds": 1.2
+                },
+                {
+                  "sprite_set": "haul",
+                  "seconds": 1.0
+                }
+              ],
+              "facing": "right"
+            },
+            {
               "type": "set_flag",
               "flag": "gully_warned",
               "value": "true"
@@ -10745,6 +11746,20 @@
             }
           ],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "sit",
+                  "seconds": 1.2
+                },
+                {
+                  "sprite_set": "haul",
+                  "seconds": 1.0
+                }
+              ],
+              "facing": "right"
+            },
             {
               "type": "sequence",
               "beats": [
@@ -12066,6 +13081,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "trail_sulphur__react_sulphur_look",
+                  "seconds": 1.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "trail_sulphur"
+              ]
+            },
+            {
               "type": "message",
               "text": "A yellow butterfly on the old man's thatch, sipping at the damp. They come for the salt where people live.",
               "voice": "audio/voice/nell_f3103152.mp3"
@@ -12078,6 +13106,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "It lifts off in a yellow flutter and goes round the shelter.",
               "voice": "audio/voice/nell_770d6794.mp3"
@@ -12089,6 +13126,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "trail_sulphur__react_sulphur_talk",
+                  "seconds": 1.27
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "trail_sulphur"
+              ]
+            },
             {
               "type": "message",
               "text": "Tell him I'm coming back. It doesn't.",
@@ -12874,6 +13924,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "ridge_howler__react_howler_roar",
+                  "seconds": 1.9,
+                  "sound": "audio/howler_roar.mp3"
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "ridge_howler"
+              ]
+            },
+            {
               "type": "message",
               "text": "Howler monkeys in the dead pines, roaring at me like lions with colds. Howlers live in big trees, and the big trees grow down where the water is.",
               "voice": "audio/voice/nell_2e3edea4.mp3"
@@ -12885,6 +13949,28 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "wave",
+                  "seconds": 1.65
+                }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "ridge_howler__react_howler_roar",
+                  "seconds": 1.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "ridge_howler"
+              ]
+            },
             {
               "type": "message",
               "text": "I wave up at them and they roar down at me. They're up a dead tree, and I'd rather they stayed there.",
@@ -12901,6 +13987,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "ridge_howler__react_howler_roar",
+                  "seconds": 1.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "ridge_howler"
+              ]
+            },
             {
               "type": "message",
               "text": "I roar back. They roar louder. Fair enough: it's their ridge.",
@@ -12997,6 +14096,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "ridge_howler2__react_howler_roar",
+                  "seconds": 1.9,
+                  "sound": "audio/howler_roar.mp3"
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "ridge_howler2"
+              ]
+            },
+            {
               "type": "message",
               "text": "Another one up the tall snag, keeping watch. They roar to tell the next troop where they are. All of them down the slope, where it's green.",
               "voice": "audio/voice/nell_e380ebb0.mp3"
@@ -13008,6 +14121,28 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "wave",
+                  "seconds": 1.65
+                }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "ridge_howler2__react_howler_roar",
+                  "seconds": 1.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "ridge_howler2"
+              ]
+            },
             {
               "type": "message",
               "text": "Forty feet up a dead pine, and it roars down at me for asking. It can keep its ridge.",
@@ -13024,6 +14159,20 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "ridge_howler2__react_howler_roar",
+                  "seconds": 1.9,
+                  "sound": "audio/howler_roar.mp3"
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "ridge_howler2"
+              ]
+            },
             {
               "type": "message",
               "text": "Shh. It roars at me anyway.",
@@ -13808,12 +14957,24 @@
           "when": [],
           "then": [
             {
-              "type": "remove_item",
-              "item": "bamboo_tube"
-            },
-            {
-              "type": "add_item",
-              "item": "tube_creek"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "bamboo_tube"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "tube_creek"
+                    }
+                  ]
+                }
+              ],
+              "facing": "right"
             },
             {
               "type": "play_sound",
@@ -13956,6 +15117,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cave_frog__react_frog_look",
+                  "seconds": 0.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "cave_frog"
+              ]
+            },
+            {
               "type": "message",
               "text": "A frog on the wet rock at the cave's mouth. Even it won't go further in without a light.",
               "voice": "audio/voice/nell_f92afc81.mp3"
@@ -13968,6 +15142,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "It hops back into the ferns, away from the dark. Sensible frog.",
               "voice": "audio/voice/nell_8c35ad79.mp3"
@@ -13979,6 +15162,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cave_frog__react_frog_talk",
+                  "seconds": 2.4
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "cave_frog"
+              ]
+            },
             {
               "type": "message",
               "text": "After you. No? Thought not.",
@@ -14205,6 +15401,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cave_bat_loop__react_bat_stir",
+                  "seconds": 1.75
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "cave_bat_loop"
+              ]
+            },
+            {
               "type": "message",
               "text": "A little bat hung by its toes from the lip of the arch, wrapped up tight. Every so often it drops off, flutters a figure-eight in the mouth and hangs itself up again, where the air moves.",
               "voice": "audio/voice/nell_16f90d23.mp3"
@@ -14216,6 +15425,28 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cave_bat_loop__react_bat_squeak",
+                  "seconds": 1.32
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "cave_bat_loop"
+              ]
+            },
             {
               "type": "message",
               "text": "I reach up and it squeaks at me, thin as a pin, without opening its wings. Let it sleep.",
@@ -14232,6 +15463,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cave_bat_loop__react_bat_stir",
+                  "seconds": 1.75
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "cave_bat_loop"
+              ]
+            },
             {
               "type": "message",
               "text": "Goodnight. Or good morning, whichever it is for you.",
@@ -14268,6 +15512,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "snake__react_snake",
+                  "seconds": 0.98
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "snake"
+              ]
+            },
+            {
               "type": "message",
               "text": "A thick brown snake coiled on the gravel just behind the driftwood: dark diamonds down its back, a yellow chin. A fer-de-lance. Barba amarilla, they call it here. The worst snake in Central America, asleep exactly where I need to build a fire.",
               "voice": "audio/voice/nell_17d4ddce.mp3"
@@ -14278,6 +15535,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "snake__react_snake",
+                  "seconds": 0.98
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "snake"
+              ]
+            },
             {
               "type": "message",
               "text": "Shoo. Its tongue flicks out and tastes the air between us. It isn't going anywhere.",
@@ -14383,38 +15653,60 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.35,
+                  "sound": "audio/chop.mp3"
+                },
+                {
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.35,
+                  "sound": "audio/chop.mp3",
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "snake"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "snake_slide"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "snake_slide",
+                      "path": [
+                        [706, 470],
+                        [734, 448]
+                      ],
+                      "seconds": 2.4,
+                      "facing": "right",
+                      "hide_at_end": true,
+                      "fade_out": 0.4
+                    }
+                  ]
+                }
+              ],
+              "facing": "right"
+            },
+            {
               "type": "set_flag",
               "flag": "snake_gone",
               "value": "true"
             },
             {
-              "type": "hide_object",
-              "object": "snake"
-            },
-            {
-              "type": "show_object",
-              "object": "snake_slide"
-            },
-            {
               "type": "add_score",
               "id": "snake",
               "points": 1
-            },
-            {
-              "type": "move_object",
-              "object": "snake_slide",
-              "path": [
-                [706, 470],
-                [734, 448]
-              ],
-              "seconds": 2.4,
-              "facing": "right",
-              "hide_at_end": true,
-              "fade_out": 0.4
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/chop.mp3"
             },
             {
               "type": "message",
@@ -14452,6 +15744,16 @@
           "item": "mirror",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "mirror",
+                  "seconds": 1.6
+                }
+              ],
+              "facing": "right"
+            },
             {
               "type": "message",
               "text": "A flash in its eyes. It doesn't even blink. Snakes can't.",
@@ -14603,6 +15905,16 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "right"
+            },
+            {
               "type": "message",
               "text": "Hot. I keep my distance.",
               "voice": "audio/voice/nell_caa7cb2b.mp3"
@@ -14624,6 +15936,16 @@
             }
           ],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "right"
+            },
             {
               "type": "set_flag",
               "flag": "snake_warned",
@@ -14651,6 +15973,16 @@
             }
           ],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "right"
+            },
             {
               "type": "sequence",
               "beats": [
@@ -15227,6 +16559,16 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "right"
+            },
             {
               "type": "message",
               "text": "Dry as old bones. One flame and it'll go up.",
@@ -15885,6 +17227,15 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "ford",
+                  "seconds": 1.6
+                }
+              ]
+            },
+            {
               "type": "set_flag",
               "flag": "river_warned",
               "value": "true"
@@ -15906,6 +17257,15 @@
             }
           ],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "ford",
+                  "seconds": 1.6
+                }
+              ]
+            },
             {
               "type": "sequence",
               "beats": [
@@ -15968,6 +17328,15 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "ford",
+                  "seconds": 1.6
+                }
+              ]
+            },
+            {
               "type": "set_flag",
               "flag": "river_warned",
               "value": "true"
@@ -15989,6 +17358,15 @@
             }
           ],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "ford",
+                  "seconds": 1.6
+                }
+              ]
+            },
             {
               "type": "sequence",
               "beats": [
@@ -16151,6 +17529,29 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "right"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "launch_look__react_boatman",
+                  "seconds": 2.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "launch_look"
+              ]
+            },
+            {
               "type": "message",
               "text": "I shout until my throat hurts. The engine's louder than I am.",
               "voice": "audio/voice/nell_48eb3ac2.mp3"
@@ -16161,6 +17562,29 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "wave",
+                  "seconds": 1.65
+                }
+              ],
+              "facing": "right"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "launch_look__react_boatman",
+                  "seconds": 2.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "launch_look"
+              ]
+            },
             {
               "type": "message",
               "text": "I wave both arms over my head. He's looking at the smoke. I'm a speck on a bright bar.",
@@ -16394,6 +17818,29 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "torch",
+                  "seconds": 1.6
+                }
+              ],
+              "facing": "right"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "launch_look__react_boatman",
+                  "seconds": 2.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "launch_look"
+              ]
+            },
+            {
               "type": "message",
               "text": "I wave the torch. In daylight it's a smudge.",
               "voice": "audio/voice/nell_456212c8.mp3"
@@ -16405,6 +17852,16 @@
           "item": "lighter",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "right"
+            },
             {
               "type": "message",
               "text": "A spark, at three hundred yards. Even I'm laughing.",
@@ -16622,6 +18079,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "meter_set",
               "meter": "energy",
               "value": "max"
@@ -16675,6 +18146,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "river_egret__react_egret_look",
+                  "seconds": 1.82
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "river_egret"
+              ]
+            },
+            {
               "type": "message",
               "text": "Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss.",
               "voice": "audio/voice/nell_2f1de059.mp3"
@@ -16686,6 +18170,28 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "clap",
+                  "seconds": 0.82
+                }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "river_egret__react_egret_croak",
+                  "seconds": 1.4
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "river_egret"
+              ]
+            },
             {
               "type": "message",
               "text": "I clap from the bar. One croaks back like a rusty gate and goes on fishing.",
@@ -16702,6 +18208,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "river_egret__react_egret_foot",
+                  "seconds": 2.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "river_egret"
+              ]
+            },
             {
               "type": "message",
               "text": "Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes.",
@@ -16795,6 +18314,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "river_egret2__react_egret_look",
+                  "seconds": 1.82
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "river_egret2"
+              ]
+            },
+            {
               "type": "message",
               "text": "Two white egrets fishing the shallows across the bar, still as posts. They'll be the first to see a boat, and the first to go if I make a fuss.",
               "voice": "audio/voice/nell_2f1de059.mp3"
@@ -16806,6 +18338,28 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "clap",
+                  "seconds": 0.82
+                }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "river_egret2__react_egret_croak",
+                  "seconds": 1.4
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "river_egret2"
+              ]
+            },
             {
               "type": "message",
               "text": "I clap from the bar. One croaks back like a rusty gate and goes on fishing.",
@@ -16822,6 +18376,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "river_egret2__react_egret_foot",
+                  "seconds": 2.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "river_egret2"
+              ]
+            },
             {
               "type": "message",
               "text": "Keep an eye out for a boat. One lifts a foot and puts it down again. I'll take that as a yes.",
@@ -16915,6 +18482,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "river_frog__react_frog_look",
+                  "seconds": 0.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "river_frog"
+              ]
+            },
+            {
               "type": "message",
               "text": "A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't lick.",
               "voice": "audio/voice/nell_d9db33e8.mp3"
@@ -16927,6 +18507,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "It plops into the river and goes off downstream, the lucky thing.",
               "voice": "audio/voice/nell_4ebc4c83.mp3"
@@ -16938,6 +18527,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "river_frog__react_frog_talk",
+                  "seconds": 2.4
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "river_frog"
+              ]
+            },
             {
               "type": "message",
               "text": "If you see a boat, wave.",
@@ -17010,6 +18612,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.9
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "message",
               "text": "Cold enough to make my wrist ache. I splash my face and the back of my neck. I don't drink it.",
               "voice": "audio/voice/nell_e49eb623.mp3"
@@ -17033,12 +18649,24 @@
           "when": [],
           "then": [
             {
-              "type": "remove_item",
-              "item": "bamboo_tube"
-            },
-            {
-              "type": "add_item",
-              "item": "tube_creek"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 1.4,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "bamboo_tube"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "tube_creek"
+                    }
+                  ]
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "play_sound",
@@ -17459,6 +19087,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "meter_set",
               "meter": "energy",
               "value": "max"
@@ -17512,6 +19154,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pool_peccary__react_peccary_root",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "pool_peccary"
+              ]
+            },
+            {
               "type": "message",
               "text": "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here.",
               "voice": "audio/voice/nell_0ce16bd0.mp3"
@@ -17524,6 +19179,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "clap",
+                  "seconds": 0.82
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them.",
               "voice": "audio/voice/nell_33470fbb.mp3"
@@ -17535,6 +19199,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pool_peccary__react_peccary_root",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "pool_peccary"
+              ]
+            },
             {
               "type": "message",
               "text": "Leave me a jobo or two. They don't look up. That's a no.",
@@ -17641,6 +19318,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pool_peccary2__react_peccary_root",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "pool_peccary2"
+              ]
+            },
+            {
               "type": "message",
               "text": "Two peccaries at the far edge, rooting in the sand: the pigs that eat the jobos. They smell like a wet goat from here.",
               "voice": "audio/voice/nell_0ce16bd0.mp3"
@@ -17653,6 +19343,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "clap",
+                  "seconds": 0.82
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I clap. They clack their teeth at me and trot off into the roots. Points to them.",
               "voice": "audio/voice/nell_33470fbb.mp3"
@@ -17664,6 +19363,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pool_peccary2__react_peccary_root",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "pool_peccary2"
+              ]
+            },
             {
               "type": "message",
               "text": "Leave me a jobo or two. They don't look up. That's a no.",
@@ -17771,6 +19483,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pool_morpho__react_morpho_look",
+                  "seconds": 1.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "pool_morpho"
+              ]
+            },
+            {
               "type": "message",
               "text": "A blue morpho over the spring, flashing on and off as it flaps: blue, brown, blue. Like a signal lamp with a loose wire.",
               "voice": "audio/voice/nell_98ea50c5.mp3"
@@ -17783,6 +19508,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "It flickers away over the water and is gone into the green.",
               "voice": "audio/voice/nell_11f772e4.mp3"
@@ -17794,6 +19528,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pool_morpho__react_morpho_talk",
+                  "seconds": 1.27
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "pool_morpho"
+              ]
+            },
             {
               "type": "message",
               "text": "Show me how you do that flash. I've a mirror and nobody to aim it at.",
@@ -17851,6 +19598,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pool_frog__react_frog_look",
+                  "seconds": 0.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "pool_frog"
+              ]
+            },
+            {
               "type": "message",
               "text": "A frog sitting where the cold water spills out of the pool. The best seat in the house.",
               "voice": "audio/voice/nell_69a94f10.mp3"
@@ -17863,6 +19623,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "It's off the stone and into the outflow with a plop.",
               "voice": "audio/voice/nell_83db55fc.mp3"
@@ -17874,6 +19643,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pool_frog__react_frog_talk",
+                  "seconds": 2.4
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "pool_frog"
+              ]
+            },
             {
               "type": "message",
               "text": "Don't get up. It doesn't.",
@@ -18041,6 +19823,29 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.35,
+                  "sound": "audio/chop.mp3"
+                },
+                {
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.45,
+                  "sound": "audio/chop.mp3"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "Later. I'm not hungry yet.",
               "voice": "audio/voice/nell_b3b67b8a.mp3"
@@ -18052,6 +19857,29 @@
           "item": "machete",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.35,
+                  "sound": "audio/chop.mp3"
+                },
+                {
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.45,
+                  "sound": "audio/chop.mp3"
+                }
+              ]
+            },
             {
               "type": "meter_set",
               "meter": "energy",
@@ -18533,6 +20361,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "swath_vulture__react_vulture_look",
+                  "seconds": 2.65
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "swath_vulture"
+              ]
+            },
+            {
               "type": "message",
               "text": "A vulture on the snapped tops, looking me over like a menu. Dry season, a crashed plane, a woman with no water: he's done the sums. I'll keep my bamboo full.",
               "voice": "audio/voice/nell_46c0508a.mp3"
@@ -18545,6 +20386,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "wave",
+                  "seconds": 1.65
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "Shoo! He flaps off over the trees, slow and heavy. He'll be back. They always are.",
               "voice": "audio/voice/nell_39d90ead.mp3"
@@ -18556,6 +20406,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "swath_vulture__react_vulture_talk",
+                  "seconds": 2.48
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "swath_vulture"
+              ]
+            },
             {
               "type": "message",
               "text": "Not today. He looks unconvinced.",
@@ -18674,6 +20537,28 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "swath_ants__react_ants_stop",
+                  "seconds": 2.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "swath_ants"
+              ]
+            },
+            {
               "type": "message",
               "text": "Leafcutters bite. I hold my hand near and hear them, a dry ticking of leaf scraps. I leave them to it.",
               "voice": "audio/voice/nell_c7021443.mp3"
@@ -18689,6 +20574,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "swath_ants__react_ants_stop",
+                  "seconds": 2.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "swath_ants"
+              ]
+            },
             {
               "type": "message",
               "text": "Carry on. Somebody round here knows the way home.",
@@ -19067,6 +20965,20 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "add_score",
               "id": "lesson_zapote",
               "points": 1,
@@ -19111,6 +21023,20 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "add_score",
               "id": "lesson_zapote",
               "points": 1,
@@ -19148,6 +21074,20 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "left"
+            },
             {
               "type": "meter_set",
               "meter": "energy",
@@ -19301,6 +21241,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "chicle_agouti__react_agouti_look",
+                  "seconds": 1.65
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "chicle_agouti"
+              ]
+            },
+            {
               "type": "message",
               "text": "An agouti, a sort of rabbit-sized guinea pig, stealing the chiclero's fallen zapotes. We're in the same line of work.",
               "voice": "audio/voice/nell_838f1563.mp3"
@@ -19344,6 +21297,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "chicle_agouti__react_agouti_talk",
+                  "seconds": 1.82
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "chicle_agouti"
+              ]
+            },
             {
               "type": "message",
               "text": "Save some for me. It doesn't.",
@@ -19454,6 +21420,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "chicle_sulphur__react_sulphur_look",
+                  "seconds": 1.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "chicle_sulphur"
+              ]
+            },
+            {
               "type": "message",
               "text": "A yellow butterfly on the red flowers, opening and shutting its wings, slow as a fan in a hot office.",
               "voice": "audio/voice/nell_6e64fedf.mp3"
@@ -19465,6 +21444,28 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "chicle_sulphur__react_sulphur_hand",
+                  "seconds": 0.82
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "chicle_sulphur"
+              ]
+            },
             {
               "type": "message",
               "text": "My hand comes near and its wings whir. I'd only knock the petals off. I leave it be.",
@@ -19481,6 +21482,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "chicle_sulphur__react_sulphur_talk",
+                  "seconds": 1.27
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "chicle_sulphur"
+              ]
+            },
             {
               "type": "message",
               "text": "You and me both, looking for something sweet.",
@@ -19582,47 +21596,54 @@
                 [480, 500],
                 [488, 474]
               ],
-              "seconds": 0.9,
+              "seconds": 1.1,
               "sprite_set": "walk",
               "from_here": true,
               "facing": "up",
               "then": [
                 {
-                  "type": "show_object",
-                  "object": "stone_block"
-                },
-                {
-                  "type": "move_object",
-                  "object": "stone_block",
-                  "path": [
-                    [512, 498],
-                    [522, 490],
-                    [540, 532],
-                    [552, 526],
-                    [578, 566]
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "slip",
+                      "seconds": 0.9,
+                      "effects": [
+                        {
+                          "type": "show_object",
+                          "object": "stone_block"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stone_block",
+                          "path": [
+                            [512, 498],
+                            [522, 490],
+                            [540, 532],
+                            [552, 526],
+                            [578, 566]
+                          ],
+                          "seconds": 1.2,
+                          "hide_at_end": true,
+                          "fade_out": 0.3
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/stone_tumble.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "shake",
+                          "seconds": 0.3
+                        },
+                        {
+                          "type": "message",
+                          "text": "I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.",
+                          "voice": "audio/voice/nell_16cca513.mp3"
+                        }
+                      ]
+                    }
                   ],
-                  "seconds": 1.2,
-                  "hide_at_end": true,
-                  "fade_out": 0.3
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/stone_tumble.mp3"
-                },
-                {
-                  "type": "visual_cue",
-                  "cue": "shake",
-                  "seconds": 0.3
-                },
-                {
-                  "type": "message",
-                  "text": "I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.",
-                  "voice": "audio/voice/nell_16cca513.mp3"
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 0.9,
-                  "effects": [
+                  "then": [
                     {
                       "type": "conditional_effect",
                       "when": [
@@ -19638,9 +21659,9 @@
                           "path": [
                             [470, 535]
                           ],
-                          "seconds": 1.0,
+                          "seconds": 1.8,
                           "sprite_set": "walk",
-                          "facing": "down"
+                          "facing": "up"
                         }
                       ]
                     }
@@ -19784,47 +21805,54 @@
                 [480, 500],
                 [488, 474]
               ],
-              "seconds": 0.9,
+              "seconds": 1.1,
               "sprite_set": "walk",
               "from_here": true,
               "facing": "up",
               "then": [
                 {
-                  "type": "show_object",
-                  "object": "stone_block"
-                },
-                {
-                  "type": "move_object",
-                  "object": "stone_block",
-                  "path": [
-                    [512, 498],
-                    [522, 490],
-                    [540, 532],
-                    [552, 526],
-                    [578, 566]
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "slip",
+                      "seconds": 0.9,
+                      "effects": [
+                        {
+                          "type": "show_object",
+                          "object": "stone_block"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "stone_block",
+                          "path": [
+                            [512, 498],
+                            [522, 490],
+                            [540, 532],
+                            [552, 526],
+                            [578, 566]
+                          ],
+                          "seconds": 1.2,
+                          "hide_at_end": true,
+                          "fade_out": 0.3
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/stone_tumble.mp3"
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "shake",
+                          "seconds": 0.3
+                        },
+                        {
+                          "type": "message",
+                          "text": "I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.",
+                          "voice": "audio/voice/nell_16cca513.mp3"
+                        }
+                      ]
+                    }
                   ],
-                  "seconds": 1.2,
-                  "hide_at_end": true,
-                  "fade_out": 0.3
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/stone_tumble.mp3"
-                },
-                {
-                  "type": "visual_cue",
-                  "cue": "shake",
-                  "seconds": 0.3
-                },
-                {
-                  "type": "message",
-                  "text": "I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the way a cat comes down a tree. The whole stair is sitting on roots and rot.",
-                  "voice": "audio/voice/nell_16cca513.mp3"
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 0.9,
-                  "effects": [
+                  "then": [
                     {
                       "type": "conditional_effect",
                       "when": [
@@ -19840,9 +21868,9 @@
                           "path": [
                             [470, 535]
                           ],
-                          "seconds": 1.0,
+                          "seconds": 1.8,
                           "sprite_set": "walk",
-                          "facing": "down"
+                          "facing": "up"
                         }
                       ]
                     }
@@ -20439,6 +22467,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "right"
+            },
+            {
               "type": "meter_set",
               "meter": "energy",
               "value": "max"
@@ -20509,6 +22551,20 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.9
+                },
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 0.6
+                }
+              ],
+              "facing": "left"
+            },
+            {
               "type": "set_flag",
               "flag": "mushroom_warned",
               "value": "true"
@@ -20530,6 +22586,20 @@
             }
           ],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.9
+                },
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 0.6
+                }
+              ],
+              "facing": "left"
+            },
             {
               "type": "sequence",
               "beats": [
@@ -20642,6 +22712,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "ruin_coati__react_coati_look",
+                  "seconds": 1.65
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "ruin_coati"
+              ]
+            },
+            {
               "type": "message",
               "text": "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do.",
               "voice": "audio/voice/nell_43e0ce97.mp3"
@@ -20654,6 +22737,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "They trot off up the stair with their tails up, offended.",
               "voice": "audio/voice/nell_956f4411.mp3"
@@ -20665,6 +22757,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "ruin_coati__react_coati_talk",
+                  "seconds": 1.65
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "ruin_coati"
+              ]
+            },
             {
               "type": "message",
               "text": "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.",
@@ -20794,6 +22899,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "ruin_coati2__react_coati_look",
+                  "seconds": 1.65
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "ruin_coati2"
+              ]
+            },
+            {
               "type": "message",
               "text": "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own the place. They probably do.",
               "voice": "audio/voice/nell_43e0ce97.mp3"
@@ -20806,6 +22924,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "They trot off up the stair with their tails up, offended.",
               "voice": "audio/voice/nell_956f4411.mp3"
@@ -20817,6 +22944,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "ruin_coati2__react_coati_talk",
+                  "seconds": 1.65
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "ruin_coati2"
+              ]
+            },
             {
               "type": "message",
               "text": "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.",
@@ -21176,6 +23316,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "croc__react_croc_look",
+                  "seconds": 1.82
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "croc"
+              ]
+            },
+            {
               "type": "message",
               "text": "Not a log. Two eyes and the knobs of a snout above the water, watching me without blinking. A crocodile, a big one, the kind that lives in these old ponds and waits for something thirsty.",
               "voice": "audio/voice/nell_a7d8c23a.mp3"
@@ -21186,6 +23339,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "croc__react_croc_look",
+                  "seconds": 1.82
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "croc"
+              ]
+            },
             {
               "type": "message",
               "text": "Nice crocodile. It says nothing, which is all a crocodile ever says.",
@@ -21228,6 +23394,29 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "right"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "croc__react_croc_look",
+                  "seconds": 1.82
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "croc"
+              ]
+            },
+            {
               "type": "message",
               "text": "Twenty inches of machete against twelve feet of crocodile. I'll let it win from where it is.",
               "voice": "audio/voice/nell_25b46ba5.mp3"
@@ -21239,6 +23428,29 @@
           "item": "bananas",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "right"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "croc__react_croc_look",
+                  "seconds": 1.82
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "croc"
+              ]
+            },
             {
               "type": "message",
               "text": "It doesn't eat bananas. It eats whatever comes to the water to drink.",
@@ -21830,6 +24042,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "aguada_morpho__react_morpho_look",
+                  "seconds": 1.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "aguada_morpho"
+              ]
+            },
+            {
               "type": "message",
               "text": "A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly.",
               "voice": "audio/voice/nell_864324d2.mp3"
@@ -21842,6 +24067,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "It goes off over the reeds, well clear of the pond.",
               "voice": "audio/voice/nell_c54b33e0.mp3"
@@ -21853,6 +24087,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "aguada_morpho__react_morpho_talk",
+                  "seconds": 1.27
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "aguada_morpho"
+              ]
+            },
             {
               "type": "message",
               "text": "Keep away from the edge. Both of us.",
@@ -21910,6 +24157,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "aguada_frog__react_frog_look",
+                  "seconds": 0.9
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "aguada_frog"
+              ]
+            },
+            {
               "type": "message",
               "text": "A frog on the reeds, very still. Everything here is very still. I don't like it.",
               "voice": "audio/voice/nell_a9a29863.mp3"
@@ -21921,6 +24181,28 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "aguada_frog__react_frog_hand",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "aguada_frog"
+              ]
+            },
             {
               "type": "message",
               "text": "It peeps at me and shuffles round on its reed to face the water instead. Not going in either, then.",
@@ -21937,6 +24219,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "aguada_frog__react_frog_talk",
+                  "seconds": 2.4
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "aguada_frog"
+              ]
+            },
             {
               "type": "message",
               "text": "Anything big down there? It isn't saying.",
@@ -22240,6 +24535,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "right"
+            },
+            {
               "type": "meter_set",
               "meter": "energy",
               "value": "max"
@@ -22293,6 +24602,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "aguada_hill_sulphur__react_sulphur_look",
+                  "seconds": 1.15
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "aguada_hill_sulphur"
+              ]
+            },
+            {
               "type": "message",
               "text": "A yellow butterfly on the terrace flowers, as calm as if there'd never been a crocodile.",
               "voice": "audio/voice/nell_27f17bbe.mp3"
@@ -22305,6 +24627,15 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "It drifts off over the terrace's edge and down toward the water.",
               "voice": "audio/voice/nell_c28ab005.mp3"
@@ -22316,6 +24647,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "aguada_hill_sulphur__react_sulphur_talk",
+                  "seconds": 1.27
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "aguada_hill_sulphur"
+              ]
+            },
             {
               "type": "message",
               "text": "You can fly over the pond. Show-off.",
@@ -22373,6 +24717,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "aguada_hill_anole__react_anole_look",
+                  "seconds": 1.65
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "aguada_hill_anole"
+              ]
+            },
+            {
               "type": "message",
               "text": "An anole on the altar's rim, bobbing up and down and flashing a red throat at me. Whoever this place was built for, he's taken it over.",
               "voice": "audio/voice/nell_a61ed66b.mp3"
@@ -22384,6 +24741,28 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "aguada_hill_anole__react_anole_talk",
+                  "seconds": 1.35
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "aguada_hill_anole"
+              ]
+            },
             {
               "type": "message",
               "text": "My hand comes near and his claws scratch on the stone, ready to go. His altar, not mine.",
@@ -22400,6 +24779,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "aguada_hill_anole__react_anole_talk",
+                  "seconds": 1.35
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "aguada_hill_anole"
+              ]
+            },
             {
               "type": "message",
               "text": "Yes, your majesty. I'm only passing through.",
@@ -23063,6 +25455,2046 @@
       },
       "initial_state": "default",
       "initially_visible": false
+    },
+    {
+      "id": "crash_hummingbird__react_hummingbird_look",
+      "name": "Hummingbird",
+      "description": "Hummingbird.",
+      "position": {
+        "x": 149,
+        "y": 603
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_hummingbird_look.png",
+        "frame_width": 45,
+        "frame_height": 22,
+        "columns": 10,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "crash_hummingbird__react_hummingbird_talk",
+      "name": "Hummingbird",
+      "description": "Hummingbird.",
+      "position": {
+        "x": 149,
+        "y": 603
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_hummingbird_talk.png",
+        "frame_width": 45,
+        "frame_height": 22,
+        "columns": 17,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "falls_kingfisher_dive__react_kingfisher",
+      "name": "Kingfisher",
+      "description": "Kingfisher.",
+      "position": {
+        "x": 404,
+        "y": 716
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_kingfisher.png",
+        "frame_width": 9,
+        "frame_height": 108,
+        "columns": 20,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "capuchin__react_capuchin_flash",
+      "name": "Capuchin",
+      "description": "Capuchin.",
+      "position": {
+        "x": 345,
+        "y": 270
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_capuchin_flash.png",
+        "frame_width": 40,
+        "frame_height": 29,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "capuchin__react_capuchin_hop",
+      "name": "Capuchin",
+      "description": "Capuchin.",
+      "position": {
+        "x": 345,
+        "y": 270
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_capuchin_hop.png",
+        "frame_width": 40,
+        "frame_height": 29,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 10,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "capuchin__react_capuchin_laugh",
+      "name": "Capuchin",
+      "description": "Capuchin.",
+      "position": {
+        "x": 345,
+        "y": 270
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_capuchin_laugh.png",
+        "frame_width": 40,
+        "frame_height": 29,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "capuchin_eat__react_capuchin_munch",
+      "name": "Capuchin",
+      "description": "Capuchin.",
+      "position": {
+        "x": 345,
+        "y": 270
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_capuchin_munch.png",
+        "frame_width": 40,
+        "frame_height": 29,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "capuchin_eat__react_capuchin_turn",
+      "name": "Capuchin",
+      "description": "Capuchin.",
+      "position": {
+        "x": 345,
+        "y": 270
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_capuchin_turn.png",
+        "frame_width": 40,
+        "frame_height": 29,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "canopy_toucan__react_toucan_look",
+      "name": "Toucan",
+      "description": "Toucan.",
+      "position": {
+        "x": 746,
+        "y": 566
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_toucan_look.png",
+        "frame_width": 28,
+        "frame_height": 28,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "canopy_toucan__react_toucan_talk",
+      "name": "Toucan",
+      "description": "Toucan.",
+      "position": {
+        "x": 746,
+        "y": 566
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_toucan_talk.png",
+        "frame_width": 28,
+        "frame_height": 30,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "ridge_howler__react_howler_roar",
+      "name": "Howler monkeys",
+      "description": "Howler monkeys.",
+      "position": {
+        "x": 463,
+        "y": 330
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_howler_roar.png",
+        "frame_width": 19,
+        "frame_height": 23,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "ridge_howler2__react_howler_roar",
+      "name": "Howler monkeys",
+      "description": "Howler monkeys.",
+      "position": {
+        "x": 752,
+        "y": 64
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_howler_roar.png",
+        "frame_width": 19,
+        "frame_height": 23,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "cave_bat_loop__react_bat_stir",
+      "name": "Bat",
+      "description": "Bat.",
+      "position": {
+        "x": 480,
+        "y": 320
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_bat_stir.png",
+        "frame_width": 80,
+        "frame_height": 40,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "cave_bat_loop__react_bat_squeak",
+      "name": "Bat",
+      "description": "Bat.",
+      "position": {
+        "x": 480,
+        "y": 320
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_bat_squeak.png",
+        "frame_width": 80,
+        "frame_height": 40,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "river_egret__react_egret_look",
+      "name": "Egrets",
+      "description": "Egrets.",
+      "position": {
+        "x": 500,
+        "y": 432
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_egret_look.png",
+        "frame_width": 13,
+        "frame_height": 25,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "river_egret__react_egret_croak",
+      "name": "Egrets",
+      "description": "Egrets.",
+      "position": {
+        "x": 500,
+        "y": 432
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_egret_croak.png",
+        "frame_width": 13,
+        "frame_height": 25,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "river_egret__react_egret_foot",
+      "name": "Egrets",
+      "description": "Egrets.",
+      "position": {
+        "x": 500,
+        "y": 432
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_egret_foot.png",
+        "frame_width": 13,
+        "frame_height": 25,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "river_egret2__react_egret_look",
+      "name": "Egrets",
+      "description": "Egrets.",
+      "position": {
+        "x": 630,
+        "y": 420
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_egret_look.png",
+        "frame_width": 13,
+        "frame_height": 25,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "river_egret2__react_egret_croak",
+      "name": "Egrets",
+      "description": "Egrets.",
+      "position": {
+        "x": 630,
+        "y": 420
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_egret_croak.png",
+        "frame_width": 13,
+        "frame_height": 25,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "river_egret2__react_egret_foot",
+      "name": "Egrets",
+      "description": "Egrets.",
+      "position": {
+        "x": 630,
+        "y": 420
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_egret_foot.png",
+        "frame_width": 13,
+        "frame_height": 25,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pool_peccary__react_peccary_root",
+      "name": "Peccaries",
+      "description": "Peccaries.",
+      "position": {
+        "x": 668,
+        "y": 563
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_peccary_root.png",
+        "frame_width": 28,
+        "frame_height": 21,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pool_peccary2__react_peccary_root",
+      "name": "Peccaries",
+      "description": "Peccaries.",
+      "position": {
+        "x": 724,
+        "y": 549
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_peccary_root.png",
+        "frame_width": 28,
+        "frame_height": 21,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "swath_vulture__react_vulture_look",
+      "name": "Vulture",
+      "description": "Vulture.",
+      "position": {
+        "x": 655,
+        "y": 254
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_vulture_look.png",
+        "frame_width": 12,
+        "frame_height": 18,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "swath_vulture__react_vulture_talk",
+      "name": "Vulture",
+      "description": "Vulture.",
+      "position": {
+        "x": 655,
+        "y": 254
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_vulture_talk.png",
+        "frame_width": 12,
+        "frame_height": 18,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "swath_ants__react_ants_stop",
+      "name": "Leafcutter ants",
+      "description": "Leafcutter ants.",
+      "position": {
+        "x": 664,
+        "y": 456
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_ants_stop.png",
+        "frame_width": 48,
+        "frame_height": 19,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "chicle_agouti__react_agouti_look",
+      "name": "Agouti",
+      "description": "Agouti.",
+      "position": {
+        "x": 378,
+        "y": 548
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_agouti_look.png",
+        "frame_width": 23,
+        "frame_height": 14,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "chicle_agouti__react_agouti_talk",
+      "name": "Agouti",
+      "description": "Agouti.",
+      "position": {
+        "x": 378,
+        "y": 548
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_agouti_talk.png",
+        "frame_width": 23,
+        "frame_height": 14,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "ruin_coati__react_coati_look",
+      "name": "Coatis",
+      "description": "Coatis.",
+      "position": {
+        "x": 520,
+        "y": 482
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_coati_look.png",
+        "frame_width": 19,
+        "frame_height": 22,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "ruin_coati__react_coati_talk",
+      "name": "Coatis",
+      "description": "Coatis.",
+      "position": {
+        "x": 520,
+        "y": 482
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_coati_talk.png",
+        "frame_width": 19,
+        "frame_height": 22,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "ruin_coati2__react_coati_look",
+      "name": "Coatis",
+      "description": "Coatis.",
+      "position": {
+        "x": 602,
+        "y": 478
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_coati_look.png",
+        "frame_width": 19,
+        "frame_height": 22,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "ruin_coati2__react_coati_talk",
+      "name": "Coatis",
+      "description": "Coatis.",
+      "position": {
+        "x": 602,
+        "y": 478
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_coati_talk.png",
+        "frame_width": 19,
+        "frame_height": 22,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "aguada_hill_anole__react_anole_look",
+      "name": "Anole",
+      "description": "Anole.",
+      "position": {
+        "x": 601,
+        "y": 379
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_anole_look.png",
+        "frame_width": 17,
+        "frame_height": 6,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "aguada_hill_anole__react_anole_talk",
+      "name": "Anole",
+      "description": "Anole.",
+      "position": {
+        "x": 601,
+        "y": 379
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_anole_talk.png",
+        "frame_width": 17,
+        "frame_height": 6,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "croc__react_croc_look",
+      "name": "Crocodile",
+      "description": "Crocodile.",
+      "position": {
+        "x": 620,
+        "y": 442
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_croc_look.png",
+        "frame_width": 22,
+        "frame_height": 6,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "snake__react_snake",
+      "name": "Snake",
+      "description": "Snake.",
+      "position": {
+        "x": 684,
+        "y": 486
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_snake.png",
+        "frame_width": 30,
+        "frame_height": 11,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tito_sprite__react_tito_look",
+      "name": "Old man",
+      "description": "Old man.",
+      "position": {
+        "x": 200,
+        "y": 465
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_tito_look.png",
+        "frame_width": 57,
+        "frame_height": 61,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "filter": "brightness(0.7) saturate(0.9)",
+        "talk_overlay": {
+          "file": "sprites/react_tito_look_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 5,
+          "anchor": [
+            [22, 17],
+            [22, 17],
+            [22, 17],
+            [22, 17],
+            [27, 17]
+          ]
+        },
+        "speaker": "tito"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tito_sprite__react_tito_nod",
+      "name": "Old man",
+      "description": "Old man.",
+      "position": {
+        "x": 200,
+        "y": 465
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_tito_nod.png",
+        "frame_width": 57,
+        "frame_height": 61,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "filter": "brightness(0.7) saturate(0.9)",
+        "talk_overlay": {
+          "file": "sprites/react_tito_nod_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 7,
+          "anchor": [
+            [22, 17],
+            [22, 17],
+            [22, 18],
+            [22, 17],
+            [22, 18],
+            [22, 17],
+            [27, 17]
+          ]
+        },
+        "speaker": "tito"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "launch_look__react_boatman",
+      "name": "Launch",
+      "description": "Launch.",
+      "position": {
+        "x": 505,
+        "y": 435
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_boatman.png",
+        "frame_width": 100,
+        "frame_height": 46,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/react_boatman_mouth.png",
+          "frame_width": 2,
+          "frame_height": 1,
+          "shapes": 2,
+          "columns": 1,
+          "anchor": [
+            [54, 20],
+            [54, 19],
+            [54, 19],
+            [54, 20],
+            [54, 19],
+            [54, 20]
+          ]
+        },
+        "speaker": "boatman"
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "creek_morpho__react_morpho_look",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 592,
+        "y": 285
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_morpho_look.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "creek_morpho__react_morpho_talk",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 592,
+        "y": 285
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_morpho_talk.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "creek_frog__react_frog_look",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 205,
+        "y": 332
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_frog_look.png",
+        "frame_width": 11,
+        "frame_height": 9,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "creek_frog__react_frog_talk",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 205,
+        "y": 332
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_frog_talk.png",
+        "frame_width": 11,
+        "frame_height": 9,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "falls_sulphur__react_sulphur_look",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 742,
+        "y": 590
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_sulphur_look.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "falls_sulphur__react_sulphur_talk",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 742,
+        "y": 590
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_sulphur_talk.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "fig_sulphur__react_sulphur_look",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 800,
+        "y": 318
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_sulphur_look.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "fig_sulphur__react_sulphur_talk",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 800,
+        "y": 318
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_sulphur_talk.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "trail_sulphur__react_sulphur_look",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 790,
+        "y": 318
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_sulphur_look.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "trail_sulphur__react_sulphur_talk",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 790,
+        "y": 318
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_sulphur_talk.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "cave_frog__react_frog_look",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 690,
+        "y": 440
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_frog_look.png",
+        "frame_width": 11,
+        "frame_height": 9,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "cave_frog__react_frog_talk",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 690,
+        "y": 440
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_frog_talk.png",
+        "frame_width": 11,
+        "frame_height": 9,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "river_frog__react_frog_look",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 162,
+        "y": 440
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_frog_look.png",
+        "frame_width": 11,
+        "frame_height": 9,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "river_frog__react_frog_talk",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 162,
+        "y": 440
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_frog_talk.png",
+        "frame_width": 11,
+        "frame_height": 9,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pool_morpho__react_morpho_look",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 128,
+        "y": 292
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_morpho_look.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pool_morpho__react_morpho_talk",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 128,
+        "y": 292
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_morpho_talk.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pool_frog__react_frog_look",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 300,
+        "y": 548
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_frog_look.png",
+        "frame_width": 11,
+        "frame_height": 9,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pool_frog__react_frog_talk",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 300,
+        "y": 548
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_frog_talk.png",
+        "frame_width": 11,
+        "frame_height": 9,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "chicle_sulphur__react_sulphur_look",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 591,
+        "y": 299
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_sulphur_look.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "chicle_sulphur__react_sulphur_talk",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 591,
+        "y": 299
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_sulphur_talk.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "chicle_sulphur__react_sulphur_hand",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 591,
+        "y": 299
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_sulphur_hand.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 12,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "aguada_morpho__react_morpho_look",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 806,
+        "y": 318
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_morpho_look.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "aguada_morpho__react_morpho_talk",
+      "name": "Blue morpho",
+      "description": "Blue morpho.",
+      "position": {
+        "x": 806,
+        "y": 318
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_morpho_talk.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "aguada_frog__react_frog_look",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 778,
+        "y": 478
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_frog_look.png",
+        "frame_width": 11,
+        "frame_height": 9,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "aguada_frog__react_frog_talk",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 778,
+        "y": 478
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_frog_talk.png",
+        "frame_width": 11,
+        "frame_height": 9,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "aguada_frog__react_frog_hand",
+      "name": "Tree frog",
+      "description": "Tree frog.",
+      "position": {
+        "x": 778,
+        "y": 478
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_frog_hand.png",
+        "frame_width": 11,
+        "frame_height": 9,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "aguada_hill_sulphur__react_sulphur_look",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 312,
+        "y": 364
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_sulphur_look.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "aguada_hill_sulphur__react_sulphur_talk",
+      "name": "Yellow butterfly",
+      "description": "Yellow butterfly.",
+      "position": {
+        "x": 312,
+        "y": 364
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_sulphur_talk.png",
+        "frame_width": 11,
+        "frame_height": 10,
+        "columns": 9,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     }
   ],
   "character": {
@@ -23467,6 +27899,132 @@
         "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "reach": {
+        "file": "sprites/nell_reach.png",
+        "frame_width": 45,
+        "frame_height": 92,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "hand_out": {
+        "file": "sprites/nell_hand_out.png",
+        "frame_width": 74,
+        "frame_height": 87,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "kneel": {
+        "file": "sprites/nell_kneel.png",
+        "frame_width": 64,
+        "frame_height": 61,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "eat": {
+        "file": "sprites/nell_eat.png",
+        "frame_width": 73,
+        "frame_height": 84,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "flinch": {
+        "file": "sprites/nell_flinch.png",
+        "frame_width": 73,
+        "frame_height": 89,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "clap": {
+        "file": "sprites/nell_clap.png",
+        "frame_width": 74,
+        "frame_height": 89,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "chop_up": {
+        "file": "sprites/nell_chop_up_r.png",
+        "frame_width": 73,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "chop_down": {
+        "file": "sprites/nell_chop_down_r.png",
+        "frame_width": 106,
+        "frame_height": 84,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "mirror": {
+        "file": "sprites/nell_mirror_r.png",
+        "frame_width": 73,
+        "frame_height": 84,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "torch": {
+        "file": "sprites/nell_torch_r.png",
+        "frame_width": 74,
+        "frame_height": 87,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
         "directions": [
           "right"
         ]

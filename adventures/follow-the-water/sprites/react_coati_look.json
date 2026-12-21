@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_coati_look.png",
+  "frame_width": 19,
+  "frame_height": 22,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0,
+  "loop": false
+}

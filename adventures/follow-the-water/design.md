@@ -279,6 +279,12 @@ Their words are captions until a voice batch.
 | aguada | blue morpho, tree frog | a warning (the crocodile) | flaps; blinks | flies out of the frame, still shown; peeps (a sound) |
 | aguada_hill (the Old Steps) | sulphur, anole | a joke (the altar's new king) | flaps; push-ups with its red dewlap out | flies off; claws scratch (a sound) |
 
+## Reactions (owner, Dec 21 2026: every character interaction shows one; what the words say, the screen shows)
+
+Every Look, Hand, Talk and item answer to a person or creature plays something on screen as the line is said (121 of 127; the snake refusals and the launch's and ants' Looks, already moving, are the rest). `scripts/build_reactions.py` draws each from the creature's existing frames in whole pixels (a head turned toward her, a hop, a blink, a flap, the howler's roar, the egret's foot lifted, Don Tito's nod with his mouth moving); `build_adventure.py` `REACTIONS` names which sheet plays on which verb and `react_pass()` plays it as a `play_pose` in the creature's place (`instead_of`), so no state changes and the proof is the same. The capuchin's Talk is the showpiece: he tilts the mirror, it flashes, and she flinches with a hand to her eyes on that frame (`nell_flinch`, `at_frame` 2).
+
+Her own deeds play on her, facing the thing, the deed landing as the pose ends (`NELL_DEEDS`): the machete off the tin (a hand out), the lianas (a reach), the termite nest and the fallen tops (chops), filling the bamboo (a kneel), eating (kneel, hand to mouth; up to the branch for the canopy's figs), a hand-off to Don Tito, the lighter at the wet ring, the white mushroom picked and dropped. The ruin stair's fumble is played: up the stair, her slip with the block tumbling and the line said inside the pose, then back down; a line said during one of her own sets keeps the pose's facing (the engine's `turnToTalk`). `metadata.lint.told_deed` and `reactions_strict` are on.
+
 ## Engine requests
 
 None so far. Eating and drinking use `character.object_id` (a click on the hero runs her object's interactions).
@@ -326,6 +332,8 @@ Fires, smoke, flames, drips, glints, the butterflies, the frog and the mouth are
 Stand-ins by code (`tools/chiptune.py`, `tools/sfx.py`): a jungle theme (marimba-like pluck and bell over bass, 90 bpm),
 a cave variant, a river finale; beds: jungle (insects, synthesised bird calls), creek, falls, cave drips, river; effects
 for every deed (chop, fire catch, boil, splash, monkey chatter, horn, launch engine, mirror flash).
+
+The music is recorded now (ElevenLabs Music, `scripts/make_music.py`, `audio/CREDITS.md`). The jungle theme that plays from the crash on was re-recorded hushed on Dec 21 2026 (the owner: too upbeat for a woman who just crashed): sparse marimba and a far ocarina over a low pad, no beat or swell, warm but unresolved.
 
 ## Voices (ElevenLabs, Eleven v4)
 

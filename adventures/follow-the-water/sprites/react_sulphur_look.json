@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_sulphur_look.png",
+  "frame_width": 11,
+  "frame_height": 10,
+  "columns": 8,
+  "rows": 1,
+  "frame_rate": 8,
+  "scale": 2.0,
+  "loop": false
+}

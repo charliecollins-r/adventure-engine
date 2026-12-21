@@ -1582,5 +1582,115 @@
     "expect": {
       "line": "stop worrying about"
     }
+  },
+  {
+    "name": "react-capuchin-flash",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "capuchin",
+        "verb": "talk"
+      }
+    ],
+    "clicks": true,
+    "film": {
+      "every": 0.5,
+      "max": 4
+    },
+    "wait": 300,
+    "expect": {
+      "line": "little burglar"
+    }
+  },
+  {
+    "name": "react-ruin-stair-fumble",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "ruin"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stair",
+        "verb": "move"
+      }
+    ],
+    "clicks": true,
+    "film": {
+      "every": 0.5,
+      "max": 5
+    },
+    "wait": 300,
+    "expect": {
+      "line": "cat comes down a tree"
+    }
+  },
+  {
+    "name": "react-fig-eat",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "fallen_figs",
+        "verb": "hand"
+      }
+    ],
+    "clicks": true,
+    "film": {
+      "every": 0.5,
+      "max": 3
+    },
+    "wait": 300,
+    "expect": {
+      "line": "pink seeds"
+    }
+  },
+  {
+    "name": "react-tito-machete",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "trail"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "tito",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "clicks": true,
+    "film": {
+      "every": 0.5,
+      "max": 3
+    },
+    "wait": 300,
+    "expect": {
+      "line": "Keep it sharp"
+    }
   }
 ]

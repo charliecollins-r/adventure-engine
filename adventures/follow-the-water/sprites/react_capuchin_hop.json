@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_capuchin_hop.png",
+  "frame_width": 40,
+  "frame_height": 29,
+  "columns": 8,
+  "rows": 1,
+  "frame_rate": 10,
+  "scale": 2.0,
+  "loop": false
+}

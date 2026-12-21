@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_vulture_talk.png",
+  "frame_width": 12,
+  "frame_height": 18,
+  "columns": 7,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "loop": false
+}

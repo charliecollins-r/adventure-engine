@@ -1,0 +1,37 @@
+{
+  "file": "sprites/react_tito_nod_mouth.png",
+  "frame_width": 3,
+  "frame_height": 2,
+  "shapes": 3,
+  "columns": 7,
+  "anchor": [
+    [
+      22,
+      17
+    ],
+    [
+      22,
+      17
+    ],
+    [
+      22,
+      18
+    ],
+    [
+      22,
+      17
+    ],
+    [
+      22,
+      18
+    ],
+    [
+      22,
+      17
+    ],
+    [
+      27,
+      17
+    ]
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_croc_look.png",
+  "frame_width": 22,
+  "frame_height": 6,
+  "columns": 5,
+  "rows": 1,
+  "frame_rate": 3,
+  "scale": 2.0,
+  "loop": false
+}

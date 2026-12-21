@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_bat_stir.png",
+  "frame_width": 80,
+  "frame_height": 40,
+  "columns": 8,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0,
+  "loop": false
+}

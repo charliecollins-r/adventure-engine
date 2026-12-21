@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_anole_talk.png",
+  "frame_width": 17,
+  "frame_height": 6,
+  "columns": 6,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0,
+  "loop": false
+}
