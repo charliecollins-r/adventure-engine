@@ -2003,6 +2003,8 @@ COMBOS = [combo(a, b, a, text, consumes=False) for a, b, text in [
 # takes, each cut on its own phrase line into a seamless loop (raw takes in audio/music/source/): the jungle theme on
 # most screens, the water theme by the creek, falls, pool and river, the ancient one (the fig's loop for now) at the
 # fig, the ruin and the reservoir; the opening has its own piece; the cave and the finale their own cues (Dec 20 2026).
+# The jungle theme was re-recorded hushed on Dec 21 2026 (the owner: after the crash it was "upbeat and motivational
+# almost"): dazed, wary, warm but unresolved, no beat (scripts/make_music.py writes area_jungle.mp3 from jungle_hush_v1).
 # RECORDED_MUSIC = False puts the chiptune back everywhere.
 RECORDED_MUSIC = all(have(f) for f in ('audio/music/jungle_intro.mp3', 'audio/music/area_jungle.mp3'))
 AREA_MUSIC = {'water': ('creek', 'falls', 'pool', 'river'), 'ancient': ('fig', 'ruin', 'aguada', 'aguada_hill')}

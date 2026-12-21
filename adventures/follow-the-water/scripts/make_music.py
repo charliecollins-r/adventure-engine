@@ -8,6 +8,11 @@ take is missing is skipped, and the generator keeps the chiptune (`audio/music_c
 for it. The finale's cue (`finale_v1.mp3`, Dec 20 2026, the owner: "record ending"): the rescue at the river, hopeful
 and rising in the same palette (gourd marimba carrying a climbing tune, clay ocarina answering, soft log drums and
 shakers, a river texture), G major like the area themes, 80 BPM, no brass; one take, never retried.
+The jungle theme (`jungle_hush_v1.mp3`, Dec 21 2026, the owner: the music after the crash was "upbeat and motivational
+almost", tone it down generally): the area theme on most screens, the crash room's included, re-recorded hushed, a
+little dazed and wary, warm but unresolved (sparse gourd marimba, a far clay ocarina, a low string pad, a few shaker
+brushes; no beat, no swell), G minor leaning to major, 72 BPM; it is cut into `area_jungle.mp3` in place of the first
+take (`area_jungle_v1.mp3`, kept in source/), so nothing else changes; one take, never retried.
 
     python3 adventures/follow-the-water/scripts/make_music.py
 """
@@ -23,10 +28,11 @@ A = os.path.join(HERE, '..', 'audio')
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'tools', 'advkit'))
 import audio as AU  # noqa: E402
 
-MUSIC_LUFS = -20.4          # the area themes' level (area_jungle.mp3 reads -20.4)
+MUSIC_LUFS = -20.4          # the area themes' level (the first jungle theme read -20.4)
 
 # (raw take, loop file, BPM the take was asked for, beats in the loop)
-CUES = [('cave_v1.mp3', 'cave.mp3', 72, 36), ('finale_v1.mp3', 'finale.mp3', 80, 40)]
+CUES = [('cave_v1.mp3', 'cave.mp3', 72, 36), ('finale_v1.mp3', 'finale.mp3', 80, 40),
+        ('jungle_hush_v1.mp3', 'area_jungle.mp3', 72, 36)]
 
 
 def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0):
