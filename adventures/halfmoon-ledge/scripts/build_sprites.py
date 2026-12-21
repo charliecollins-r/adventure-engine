@@ -414,6 +414,19 @@ dish = bx & ((room_low[..., 2] >= room_low[..., 0] - 2) | (room_low.sum(2) < 45)
 dish = _nd.binary_fill_holes(dish)
 lab, n = _nd.label(dish)
 dish = lab == 1 + int(np.argmax(_nd.sum(dish, lab, range(1, n + 1))))
+# the chair's open spaces (between the ladder-back's slats, under the seat, between the legs) came back filled with a
+# flat grey-black (owner, Dec 21 2026: "black in its background in between the chair arms"): in each frame, a fill
+# pixel two or more pixels from anything else is a gap, and the gap is opened up to a one-pixel outline left round
+# the wood and the keeper (his coat's darks are navy, not the fill, and its few black pixels sit beside navy)
+def _dark(c):                                                         # the fill: near-black and grey, never his navy
+    rgb = c[..., :3].astype(int)
+    return (c[..., 3] > 0) & (rgb.sum(2) < 100) & (rgb[..., 2] - rgb[..., 0] < 18)
+_cross = _nd.generate_binary_structure(2, 1)
+for c in dzc:
+    dk, solid = _dark(c), (c[..., 3] > 0) & ~_dark(c)
+    gap = dk & ~_nd.binary_dilation(solid, structure=np.ones((3, 3), bool))
+    gap = _nd.binary_dilation(gap, structure=_cross) & dk & ~_nd.binary_dilation(solid, structure=_cross)
+    c[..., 3][gap] = 0
 cover = dish[DZ_Y:DZ_Y + DH, DZ_X:DZ_X + DW]
 for c in dzc:
     c[:cover.shape[0], :cover.shape[1], 3][cover] = 0
@@ -498,7 +511,7 @@ def small(name, cells_wide=None, cells_high=None, rotate=0):
 # Drawn here pixel by pixel: the matchbox drying on the stove top (an 1890s Lucifer box on its side, red and yellow,
 # the white match heads at its open end; wet: darker and bluer). Read off the icons it came out a smudge.
 PIX = {'r': (178, 46, 38), 'R': (120, 28, 26), 'y': (226, 186, 70), 'w': (238, 232, 214), 'k': (24, 20, 30),
-       's': (196, 202, 210), 'S': (112, 118, 132)}
+       's': (196, 202, 210), 'S': (112, 118, 132), 'b': (176, 130, 44), 'B': (110, 74, 26), 'h': (250, 238, 176)}
 def pix(rows, wet=False):
     a = np.zeros((len(rows), max(len(r) for r in rows), 4), np.uint8)
     for y, r in enumerate(rows):
@@ -516,6 +529,40 @@ MATCHBOX = ['kkkkkkkkkkk',
             'kRRRRRRRRkk']
 # the wick scissors lying flat on the tabletop, seen from above at the table's slant: two black finger loops, the
 # steel blades closed to a point (a light upper blade, a shaded lower one). Read off the icons they stood upright.
+# Haskell's padlock on the oil butt's tap, shut and open: a steel shackle (it stands out against the butt's brown
+# staves, where brass alone did not) over an outlined brass body with a keyhole. Read off the icons it was 7x10 and
+# came out a smudge (owner, Dec 21 2026: "make that more legible").
+PADLOCK = ['...kkkkk...',
+           '..ksssssk..',
+           '.ksSkkkSsk.',
+           '.ksk...ksk.',
+           '.ksk...ksk.',
+           '.ksk...ksk.',
+           'kkkkkkkkkkk',
+           'khyyyyyyybk',
+           'kyyyykyyybk',
+           'kyyykkkyybk',
+           'kyyyykyyybk',
+           'kbbbbkbbbBk',
+           'kBBBBBBBBBk',
+           '.kkkkkkkkk.']
+PADLOCK_OPEN = ['...kkkkk...',              # the shackle up out of the body, its short leg free
+                '..ksssssk..',
+                '.ksSkkkSsk.',
+                '.ksk...ksk.',
+                '.ksk...ksk.',
+                '.ksk...kSk.',
+                '.ksk....k..',
+                '.ksk.......',
+                '.ksk.......',
+                'kkkkkkkkkkk',
+                'khyyyyyyybk',
+                'kyyyykyyybk',
+                'kyyykkkyybk',
+                'kyyyykyyybk',
+                'kbbbbkbbbBk',
+                'kBBBBBBBBBk',
+                '.kkkkkkkkk.']
 SCISSORS = ['.kk........',
             'k..kS......',
             '.kkkSsssss.',
@@ -577,7 +624,7 @@ for name, kneel_cell, items, anchor, mirror in (
                    'hand_dx': round((hx + 0.5 - KW / 2) * 2), 'hand_dy': round((KH - hy) * 720 / 270)}
 PROPS = {'prop_scissors': pix(SCISSORS),                                # lying on the table in the keeper's room
          'prop_oil_can': np.rot90(can, -1).copy(),                         # lying on its side where it rolled
-         'prop_padlock': small('padlock', cells_wide=7), 'prop_padlock_open': small('padlock_open', cells_wide=7),
+         'prop_padlock': pix(PADLOCK), 'prop_padlock_open': pix(PADLOCK_OPEN),
          'prop_kipper': small('kipper', cells_wide=12),                     # in the cat's dish by the stove
          'prop_matches': pix(MATCHBOX), 'prop_wet_matches': pix(MATCHBOX, wet=True),
          'prop_plate_empty': empty_plate()}

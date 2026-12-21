@@ -366,8 +366,8 @@
           },
           {
             "file": "sprites/prop_padlock.png",
-            "frame_width": 7,
-            "frame_height": 10,
+            "frame_width": 11,
+            "frame_height": 14,
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
@@ -6429,8 +6429,8 @@
       },
       "sprite": {
         "file": "sprites/prop_padlock.png",
-        "frame_width": 7,
-        "frame_height": 10,
+        "frame_width": 11,
+        "frame_height": 14,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -6458,8 +6458,8 @@
       },
       "sprite": {
         "file": "sprites/prop_padlock_open.png",
-        "frame_width": 7,
-        "frame_height": 12,
+        "frame_width": 11,
+        "frame_height": 17,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,

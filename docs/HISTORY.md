@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 21 2026: Halfmoon Ledge: a legible padlock, the chair cleaned
+
+The owner's two asks. The padlock on the oil butt's tap was a 7x10 brass smudge read off a sheet; it is now drawn by hand in game pixels (`PADLOCK`, `PADLOCK_OPEN` in `scripts/build_sprites.py`, 11x14 and 11x17): a steel shackle, an outlined brass body with a highlight, a shaded base and a keyhole; open, the shackle lifts out on the left. The keeper's ladder-back chair (`sprites/keeper_doze.png`, the opening's last shot and his wake) came back from Gemini with its open spaces filled grey-black: between the slats, under the seat and between the legs. In every frame, a fill pixel two or more pixels from anything else is now cleared, opened up to a one-pixel outline round the wood and the keeper, so the wall shows through; his coat's darks are navy and stay. No new pictures. Validator, route-check, `make.py check --strict` and the pixel-art check pass.
+
 ## Dec 20 2026: The Marguerite fully voiced: batch v5 (1,093 of 1,093)
 
 The owner asked for the game to be fully voiced. Everything written after the first batches was a caption: the stokehold, the far liner on the reef, the two bonus keepsakes and their win-card parts, the hawksbill that turns up the button, the reef's sea life, the tenants, the Morse retry lines and three combination lines (117 lines by `voice.py --report`, 96 different texts).
