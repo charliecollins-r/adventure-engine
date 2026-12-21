@@ -618,6 +618,8 @@ Done this way from the start, a nine-screen game costs about $1.10 in pictures: 
 
 **Before installing a room, check its grid**: `advkit.pixgrid.same_grid(new_raw, anchor_raw)` must say yes. A room on another grid is a re-prompt, never a resample.
 
+**Then check its edges against the others.** A room drawn with the anchor attached copies what the prompt leaves unsaid, and that is usually the frame: Follow the Water's jungle rooms all came back with the crash's left third (its dark path climbing up and left, the same trunks, fronds and red heliconias) until the owner saw it (Dec 21 2026). Say in every room prompt what stands at each edge, and once the rooms are in, compare every room's left and right 30% pairwise on the game pixels (the share of exactly identical pixels; above about 15% is a copy) and side by side by eye. Give a copy its own edge with a masked edit of that strip (the room as built, the strip magenta; a prompt naming that place's own plants or stone and forbidding the shared motifs, keeping any way out), merged with `advkit.edits` as Follow the Water's `build_rooms.py` does (`<room>_left_*`). Keep the strip narrow and off hotspots and floors, and say in the prompt that nothing spreads past it: a wide trunk asked for in a narrow strip comes back as a tree across half the room.
+
 ### The templates
 
 Copy them as they are and fill each `{{SLOT}}`. The slots are the only words that change between themes; everything else is what makes the look. Keep the prompts in `scripts/prompts/` (a shared `_style.txt` and `_end.txt` stop them drifting).

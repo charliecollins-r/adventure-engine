@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 3.744,
+ "total_usd_est": 4.347,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -614,6 +614,94 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the living world (panel round 12): a toucan, a kingfisher perched and diving, an egret, a hummingbird, a vulture, howler monkeys sitting and roaring, an agouti, coatis and a peccary on one sheet, read at each creature's own size by build_sprites.py (first try; 15 figures, all facing right though asked for left: the reads flip them)"
+  },
+  {
+   "out": "backgrounds/edit_raw/creek_left_edit.png",
+   "prompt": "scripts/prompts/creek_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/creek_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "creek's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): a limestone bluff with a trickle, the creek running out at the lower left (the way downstream to the falls)"
+  },
+  {
+   "out": "backgrounds/edit_raw/fig_left_edit.png",
+   "prompt": "scripts/prompts/fig_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/fig_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "fig's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): two tree ferns and hanging aerial roots, a dark gap in the undergrowth low on the left (the way back to the crash); second try"
+  },
+  {
+   "out": "backgrounds/edit_raw/trail_left_edit.png",
+   "prompt": "scripts/prompts/trail_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/trail_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "trail's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): a cluster of cohune palms, a footpath between their trunks low on the left (the way to the chicle grove)"
+  },
+  {
+   "out": "backgrounds/edit_raw/cave_left_edit.png",
+   "prompt": "scripts/prompts/cave_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/cave_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "cave's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): a wet limestone wall with a stone track climbing out at the lower left (the way back up to the ridge); the first call came back with no picture (not billed)"
+  },
+  {
+   "out": "backgrounds/edit_raw/ruin_left_edit.png",
+   "prompt": "scripts/prompts/ruin_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/ruin_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "ruin's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): the corner of a second, lower ruined platform gripped by strangler-fig roots"
+  },
+  {
+   "out": "backgrounds/edit_raw/aguada_left_edit.png",
+   "prompt": "scripts/prompts/aguada_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/aguada_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "aguada's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): thatch palms with fan leaves over tall reeds and sedges at the reservoir's old edge"
+  },
+  {
+   "out": "backgrounds/edit_raw/chicle_left_edit.png",
+   "prompt": "scripts/prompts/chicle_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/chicle_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "chicle's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): an old mahogany wrapped in philodendron, with bromeliads on its bark"
+  },
+  {
+   "out": "backgrounds/edit_raw/swath_left_edit.png",
+   "prompt": "scripts/prompts/swath_left_edit.txt",
+   "refs": [
+    "backgrounds/edit_raw/swath_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "swath's own left edge (owner, Dec 21 2026: every room drawn with crash.png attached copied its left side, the dark path climbing up and left; merged by build_rooms.py, the mask and a box beside it alone taken): a tree with its crown sheared off by the Cub, broken limbs and torn lianas, sky through the ripped canopy"
   }
  ],
  "rejected": [
@@ -659,6 +747,16 @@
    "aspect": "1:1",
    "usd_est": 0.067,
    "why": "the far leg in front for the side walk's second stride: every try drew the near leg in front again; not kept"
+  },
+  {
+   "out": "backgrounds/edit_raw/fig_left_edit.png",
+   "refs": [
+    "backgrounds/edit_raw/fig_left_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "why": "asked for a kapok trunk in the narrow strip: it drew a huge kapok and buttress over half the room and the water vine; re-prompted to stay inside the strip (tree ferns)"
   }
  ]
 }

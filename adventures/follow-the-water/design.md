@@ -370,6 +370,15 @@ until the next voice batch (the credits reset on Dec 30 2026), all of them Nell'
 - `aguada`: a dark lily pond across the middle, old stone blocks on the far bank at the right, a gap of blue sky above.
 - `river`: the stream comes out under rock at the left; a gravel bar with a heap of bleached driftwood; green cane at
   the right; the brown river beyond.
+- Every room's left edge is its own (Dec 21 2026, the owner: "the left side in a lot of the jungle paintings is
+  identical … literally duplicated"): the rooms drawn with the crash attached had copied its left third, the dark path
+  climbing up and left between the same trunks under the same fronds and red heliconias. The crash keeps it (its way to
+  the creek); the creek has a limestone bluff with a trickle, the creek running out at the lower left (downstream to the
+  falls); the fig two tree ferns and hanging roots, a dark gap low on the left (back to the crash); the trail cohune
+  palms with a footpath between their trunks (to the chicle grove); the cave a wet limestone wall with a stone track
+  climbing out (up to the ridge); the ruin the corner of a lower platform gripped by fig roots; the reservoir thatch
+  palms over reeds; the chicle grove an old mahogany in philodendron and bromeliads; the swath a tree with its crown
+  sheared off by the Cub. Every left exit's box still sits over its way out; no floor, hotspot or exit moved.
 
 ## Status
 

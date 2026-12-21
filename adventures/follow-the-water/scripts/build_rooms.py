@@ -40,32 +40,53 @@ from advkit import edits as E
 import cv2
 import numpy as np
 
-# room -> (mask, edit, box (x0, y0, x1, y1) on the raw picture where the edit may reach past the mask)
-EDITS = {'canopy': ('backgrounds/edit_raw/canopy_smoke_mask.png', 'backgrounds/edit_raw/canopy_smoke_edit.png',
-                    (960, 0, 1240, 420)),
+# room -> [(mask, edit, box (x0, y0, x1, y1) on the raw picture where the edit may reach past the mask), ...], merged in
+# order: each later mask was painted on the picture as the earlier edits left it
+EDITS = {'canopy': [('backgrounds/edit_raw/canopy_smoke_mask.png', 'backgrounds/edit_raw/canopy_smoke_edit.png',
+                     (960, 0, 1240, 420))],
          # panel round 8: every room wore the crash room's frame (red heliconia low left, orange flowers and glossy
          # leaves low right); each side view's two bottom corners are repainted with its own foreground, the mask
          # alone taken (Gemini also redrew things outside it)
-         **{room: (f'backgrounds/edit_raw/{room}_corners_mask.png', f'backgrounds/edit_raw/{room}_corners_edit.png', None)
+         **{room: [(f'backgrounds/edit_raw/{room}_corners_mask.png', f'backgrounds/edit_raw/{room}_corners_edit.png', None)]
             for room in ('pool', 'ruin', 'aguada', 'chicle', 'swath')}}
+# Dec 21 2026 (owner: "the left side in a lot of the jungle paintings is identical ... a path leading up and to the
+# left, literally duplicated"): every room drawn with crash.png attached copied its left edge (the dark path climbing
+# up and left between the same trunks, the same fronds, the same red heliconias). The crash keeps it (its way to the
+# creek); each other room gets its own left edge, the mask alone taken.
+# A box (or list of boxes) takes what the edit clearly changed beside the mask too: the mahogany's and the reeds' feet
+# behind the corner foreground (else they stop on a straight line), the trail's palm base, and on the fig the tree
+# ferns' crowns and the dark gap where the old path ran (never the vine: the second tree fern Gemini drew in front of
+# it is outside every box).
+LEFT_EDGES = {'creek': None, 'fig': [(0, 0, 520, 160), (0, 370, 215, 545)], 'trail': (0, 0, 330, 700), 'cave': None,
+              'ruin': None, 'aguada': (0, 0, 300, 640), 'chicle': (0, 0, 300, 640), 'swath': None}
+for room, box in LEFT_EDGES.items():
+    EDITS.setdefault(room, []).append((f'backgrounds/edit_raw/{room}_left_mask.png',
+                                       f'backgrounds/edit_raw/{room}_left_edit.png', box))
+
+
+def merged_raw(room, upto=None):
+    """Gemini's raw picture of a room with its edits merged in order (the first `upto` of them), as a BGR array."""
+    out = cv2.imread(os.path.join(SCN, f'backgrounds/raw/{room}.png'), cv2.IMREAD_COLOR)
+    for mask, edit, box in EDITS.get(room, [])[:upto]:
+        if not os.path.exists(os.path.join(SCN, edit)):
+            break                                                   # an edit not made yet (its mask is the ask)
+        ed = cv2.imread(os.path.join(SCN, edit), cv2.IMREAD_COLOR)
+        region = E.region_from_mask(cv2.imread(os.path.join(SCN, mask), cv2.IMREAD_COLOR), out.shape)
+        for b in ([box] if box and isinstance(box[0], int) else box or []):
+            region = np.maximum(region, E.changed_near(out, ed, b, threshold=60, close_px=9, grow_px=5))
+        out, info = E.merge(out, ed, region, feather=1.5, grow=3)
+        print(f'{room}: {os.path.basename(edit)} merged ({info["inliers"]} inliers, residual {info["resid"]:.1f})')
+    return out
 
 
 def raw_picture(room):
     path = os.path.join(SCN, f'backgrounds/raw/{room}.png')
     if room not in EDITS:
         return P.load(path)
-    mask, edit, box = (os.path.join(SCN, x) if isinstance(x, str) else x for x in EDITS[room])
-    orig = cv2.imread(path, cv2.IMREAD_COLOR)
-    ed = cv2.imread(edit, cv2.IMREAD_COLOR)
-    region = E.region_from_mask(cv2.imread(mask, cv2.IMREAD_COLOR), orig.shape)
-    if box:
-        region = np.maximum(region, E.changed_near(orig, ed, box, threshold=60, close_px=9, grow_px=5))
-    out, info = E.merge(orig, ed, region, feather=1.5, grow=3)
-    print(f'{room}: edit merged ({info["inliers"]} inliers, residual {info["resid"]:.1f})')
     import tempfile
     with tempfile.TemporaryDirectory() as tmp:
         merged = os.path.join(tmp, f'{room}_merged.png')
-        cv2.imwrite(merged, out)
+        cv2.imwrite(merged, merged_raw(room))
         return P.load(merged)
 
 
@@ -75,10 +96,11 @@ ROOMS = ['crash', 'creek', 'falls', 'fig', 'canopy', 'trail', 'ridge', 'cave', '
          'strip',                                                # the opening's first scene: Flores at dawn (Dec 19 2026)
          'mountains',                                            # the opening's second: over the Maya Mountains (Dec 19 2026)
          'aguada_hill']                                          # the terrace across the reservoir (the optional crossing)
-for room in ROOMS:
-    raw = raw_picture(room)
-    grid = P.grid_of(raw)
-    low = P.fit(P.sample(raw, *grid), GAME)
-    P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
-    P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
-    print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')
+if __name__ == '__main__':
+    for room in ROOMS:
+        raw = raw_picture(room)
+        grid = P.grid_of(raw)
+        low = P.fit(P.sample(raw, *grid), GAME)
+        P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
+        P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
+        print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')
