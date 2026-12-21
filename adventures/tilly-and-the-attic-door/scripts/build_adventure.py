@@ -979,6 +979,13 @@ setting = {
                      "text": f"Secret giggles: {len(found)} of {len(GIGGLES)}"}
                     for k in range(len(GIGGLES), 0, -1) for found in itertools.combinations(GIGGLES, k)],
     "bonus_format": "Secret giggles: {bonus} of {max_bonus}",
+    # secrets for replay (owner, Dec 21 2026): two quiet kindnesses off the way out, apart from the giggles (those keep
+    # their chip and line); the win card says how many, never what. Read from flags the game already sets: no new logic
+    "secrets_label": "Attic secrets",
+    "secrets": [
+        {"id": "bedtime", "title": "Night night, Mr. Buttons", "when": [F("teddy_said_night")]},
+        {"id": "back_note", "title": "Grandpa's note on the back", "when": [F("drawing_turned")]},
+    ],
     # none found: an invitation, never "0 of 6" (round 13's panel)
     # round 18 (the skeptic): the card shows once she is downstairs, so no "yet" and no "up here"
     "bonus_none": f"Secret giggles: none found. {['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][len(GIGGLES)]} are still hiding in the attic.",
