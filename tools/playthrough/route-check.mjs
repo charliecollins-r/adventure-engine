@@ -397,6 +397,11 @@ if (!end) {
   process.exit(1);
 }
 console.log(`route-check: ${adventure.metadata?.id ?? adventureFile}: ${route.length} steps, wins ("${end.title ?? ''}"), score ${e.getScore()}`);
+// setting.secrets: which the route happens to find (a note, never a failure: secrets are for replays)
+if ((adventure.setting?.secrets ?? []).length) {
+  const found = e.getSecretsFound();
+  console.log(`route-check: secrets found on the route: ${found.length} of ${adventure.setting.secrets.length}${found.length ? ` (${found.join(', ')})` : ''}`);
+}
 // a win short of setting.max_score (bonus points are apart): the route skips points, or a winning player can't get
 // them all (a warning, not a failure: the soft-lock search's --goal win says which)
 { const max = adventure.setting?.max_score;

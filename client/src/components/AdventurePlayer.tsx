@@ -40,9 +40,9 @@ import { isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheel
 import { PasswordReveal, PasswordScreen, codeLength, wrongCodeLine, type ReachedCode } from './PasswordScreen';
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
 import { codeBannerClose, codeBannerMayShow } from '../codeBanner';
-import { endBonusLine } from '../scoreLines';
+import { endBonusLine, secretToast, secretsTally } from '../scoreLines';
 import { SaveScreen } from './SaveScreen';
-import { latestSave, listSaves, recordFinish, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
+import { latestSave, listSaves, recordFinish, recordSecrets, saveFits, savesOn, writeSave, type SaveEntry } from '../saves';
 import { EndScreen } from './EndScreen';
 import { CoopSession, SUGGEST_MS, type Suggestion } from '../coop/session';
 import type { Transport } from '../coop/transport';
@@ -57,6 +57,7 @@ import { whenSettled } from '../coop/hostMidGame';
 import { TestStartsPanel } from './TestStartsPanel';
 import { loadTestStarts, fullSnap, type TestStart } from '../testStarts';
 import { heroMouthMoves, npcMouthNames, unnamedClipMoves, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
+import { uiSoundFile } from '../uiSound';
 
 interface AdventurePlayerProps {
   adventure: Adventure;
@@ -139,6 +140,12 @@ const styles: Record<string, CSSProperties> = {
     color: '#c0a030',
     letterSpacing: '2px',
   },
+  /** setting.secrets: the quiet toast as one is found (top centre, warm gold, gone in about 4 s) */
+  secretToast: {
+    position: 'fixed', left: '50%', top: '12px', transform: 'translateX(-50%)', zIndex: 54, padding: '7px 18px', borderRadius: '999px',
+    background: 'rgba(42,26,10,0.9)', border: '1px solid #d8b060', color: '#ffe9b0', fontSize: '14px', letterSpacing: '0.4px', fontStyle: 'italic',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.45)', pointerEvents: 'none', maxWidth: '90vw', textAlign: 'center', animation: 'ae-secret-toast 4.2s ease forwards',
+  } as React.CSSProperties,
   codeToast: {
     position: 'fixed', left: '50%', top: '12px', transform: 'translateX(-50%)', zIndex: 55, padding: '8px 18px', borderRadius: '4px',
     background: 'rgba(16,26,72,0.94)', border: '2px solid #9fb4ff', color: '#fff6d0', fontSize: '14px', letterSpacing: '0.5px',
@@ -1544,6 +1551,22 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     if (sc > prevScore.current) { const s = adventure.setting.sounds?.score ?? adventure.setting.sounds?.discovery; if (s) playSound(s); }
     prevScore.current = sc;
   });
+
+  // setting.secrets: a secret just found gets a soft chime and a quiet toast, and is remembered across plays (the
+  // card's "Secrets found"); co-op guests find it as their engine replays the host's commands, so every screen shows it
+  const [secretShown, setSecretShown] = useState<{ key: number; text: string } | null>(null);
+  useEffect(() => {
+    const found = engine.takeFoundSecrets();
+    if (!found.length) return;
+    if (!dev.isDev) recordSecrets(adventure.metadata.id, found.map((x) => x.id));
+    const last = found[found.length - 1];
+    setSecretShown({ key: Date.now(), text: secretToast(adventure.setting, last.title, last.points) });
+    const named = last.sound ?? adventure.setting.sounds?.secret;
+    const chime = named ? adventure.setting.sounds?.[named] ?? named : null;
+    if (chime) playSound(chime);
+    else if (!muted) { try { const a = new Audio(uiSoundFile('begin')); a.volume = 0.35; void a.play().catch(() => {}); } catch { /* no audio */ } }
+  });
+  useEffect(() => { if (!secretShown) return; const t = window.setTimeout(() => setSecretShown(null), 4300); return () => window.clearTimeout(t); }, [secretShown]);
 
   const prevItemCount = useRef(-1);
   const prevBegun = useRef(false);
@@ -3405,6 +3428,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       )}
       {cursorsOpen && <CursorPanel onClose={closeCursors} />}
       {/* Passwords (setting.passwords): the one just reached, and the password screen from the ☰ menu */}
+      {secretShown && !gameOverResult && (<>
+        <style>{'@keyframes ae-secret-toast{0%{opacity:0;transform:translate(-50%,-6px)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0}}'}</style>
+        <div key={secretShown.key} data-secret-toast role="status" style={styles.secretToast}>✦ {secretShown.text}</div>
+      </>)}
       {codeToast && !revealing && (
         <div data-code-started role="status" style={styles.codeToast}>{codeToast}</div>
       )}
@@ -3520,6 +3547,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           adventureId={adventure.metadata.id}
           scoreLine={(adventure.setting.max_score || engine.getScore() > 0) ? scoreText() : null}
           bonusLine={bonusText(gameOverResult.won)}
+          secrets={gameOverResult.won ? secretsTally(adventure.setting, engine.getSecretsFound()) : null}
           fullscreen={fullscreen}
           stageScale={stageScale}
           checkpointLabel={engine.getCheckpoint()?.label ?? null}

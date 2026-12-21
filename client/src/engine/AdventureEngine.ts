@@ -32,7 +32,7 @@ import type {
   Pursuer,
   RhythmConfig,
   PlayerAction,
-  CharacterShadow, Password, Fallbacks, FallbackPools, FallbackLine } from './types';
+  CharacterShadow, Password, Fallbacks, FallbackPools, FallbackLine, Secret } from './types';
 
 /** A patrol unit walking through the room the player is in, for the UI to draw. */
 export interface PatrolSighting {
@@ -61,7 +61,10 @@ export interface EngineSnapshot {
   heroPose?: { set: string; frame?: number };
   characterPos: StandPoint | null; posHistory: (StandPoint | null)[]; eventsFired: string[]; eventsActive: string[];
   widgetAttempts: Record<string, number>; solvedWidgets: Record<string, boolean>; equipped: [string, string][];
-  score: number; bonus?: number; scoredIds: string[]; clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
+  score: number; bonus?: number; scoredIds: string[];
+  /** setting.secrets found this game, in the order found. */
+  secrets?: string[];
+  clock: number; patrolStarted?: Record<string, number>; patrolShift?: Record<string, number>;
   meters?: Record<string, number>; meterEmptied?: string[];
   pursuers?: Record<string, { distance: number; humming: boolean; hum: number }>;
   checkpoint?: Checkpoint | null;
@@ -253,6 +256,11 @@ export class AdventureEngine {
   private _score = 0;
   /** Bonus points (add_score `bonus: true`): counted apart from the score and setting.max_score. */
   private _bonus = 0;
+  /** setting.secrets found this game, in the order found. Replaced, never mutated in place (the soft-lock search builds
+   *  engines on a shared prototype). Nothing in the adventure can read it: a secret never changes what can happen. */
+  private _secrets: string[] = [];
+  /** Secrets found since the player last asked (takeFoundSecrets): its toast and chime. */
+  private _secretsNew: string[] = [];
   private scoredIds = new Set<string>();
   /** Hints (view id + index) whose nudge the player has already seen: the next ask gives the full text. */
   private hintsNudged = new Set<string>();
@@ -1563,6 +1571,40 @@ export class AdventureEngine {
   getScore(): number { return this._score; }
   /** Bonus points (add_score with `bonus: true`): extras off the main path, never part of setting.max_score. */
   getBonus(): number { return this._bonus; }
+
+  /** setting.secrets: the ids found this game, in the order found. */
+  getSecretsFound(): string[] { return [...this._secrets]; }
+
+  /** The points the secrets found this game are worth (their own tally, never the score). */
+  getSecretPoints(): number {
+    const found = new Set(this._secrets);
+    return (this.adventure.setting.secrets ?? []).reduce((n, s) => n + (found.has(s.id) ? s.points ?? 0 : 0), 0);
+  }
+
+  /** Secrets found since the last call (for the toast and chime), oldest first; emptied by the call. */
+  takeFoundSecrets(): Secret[] {
+    if (!this._secretsNew.length) return [];
+    const all = this.adventure.setting.secrets ?? [];
+    const out = this._secretsNew.map((id) => all.find((s) => s.id === id)).filter((s): s is Secret => !!s);
+    this._secretsNew = [];
+    return out;
+  }
+
+  /** setting.secrets: find every secret whose conditions all hold now (once each). Run with the events, after every
+   *  action and clock step. Its line waits its turn like an event's; its chime is the player's (takeFoundSecrets). */
+  private checkSecrets(): void {
+    const list = this.adventure.setting.secrets;
+    if (!list?.length) return;
+    for (const sec of list) {
+      if (!sec?.id || this._secrets.includes(sec.id)) continue;
+      if (!Array.isArray(sec.when) || !sec.when.length || !this.evaluateConditions(sec.when)) continue;
+      this._secrets = [...this._secrets, sec.id];
+      this._secretsNew = [...this._secretsNew, sec.id];
+      if (sec.line?.text && !this._gameOver) {
+        this.timedLine(sec.line.text, sec.line.voice, false);
+      }
+    }
+  }
 
 
   // ── Meters, cycles, pursuers, checkpoints, sensing, actions ─────────────
@@ -3674,6 +3716,11 @@ export class AdventureEngine {
    * clock, so events are also checked as the clock runs (advanceClock).
    */
   private runEvents(): void {
+    this.runEventList();
+    this.checkSecrets();   // a secret found by this action (or by what its events did)
+  }
+
+  private runEventList(): void {
     for (const ev of this.adventure.events ?? []) {
       const t = ev.trigger as Condition | undefined;
       if (!t || typeof t.type !== 'string') continue;
@@ -3703,7 +3750,7 @@ export class AdventureEngine {
       heroPose: this._heroPose?.frame !== undefined ? this._heroPose : undefined,
       characterPos: this._characterPos, posHistory: this.posHistory, eventsFired: [...this.eventsFired], eventsActive: [...this.eventsActive],
       widgetAttempts: this.widgetAttempts, solvedWidgets: this.solvedWidgets, equipped: [...this.equippedItems],
-      score: this._score, bonus: this._bonus, scoredIds: [...this.scoredIds], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
+      score: this._score, bonus: this._bonus, scoredIds: [...this.scoredIds], secrets: [...this._secrets], clock: this._clock, patrolStarted: { ...this.patrolStarted }, patrolShift: { ...this.patrolShift },
       meters: this.meterValues, meterEmptied: [...this.meterEmptied], pursuers: this.pursuerState, checkpoint: this._checkpoint,
       hintsNudged: [...this.hintsNudged],
       journal: this.journalLog, journalPinned: this.journalPinned, journalSeq: this.journalSeq,
@@ -3782,7 +3829,8 @@ export class AdventureEngine {
     this._heroPose = s.heroPose ?? null; this._heroPoseRun++;
     this._characterPos = s.characterPos; this.posHistory = s.posHistory; this.eventsFired = new Set(s.eventsFired); this.eventsActive = new Set(s.eventsActive);
     this.widgetAttempts = s.widgetAttempts; this.solvedWidgets = s.solvedWidgets; this.equippedItems = new Map(s.equipped);
-    this._score = s.score; this._bonus = s.bonus ?? 0; this.scoredIds = new Set(s.scoredIds); this._transitionSound = undefined;
+    this._score = s.score; this._bonus = s.bonus ?? 0; this.scoredIds = new Set(s.scoredIds);
+    this._secrets = Array.isArray(s.secrets) ? s.secrets.filter((x) => typeof x === 'string') : []; this._secretsNew = []; this._transitionSound = undefined;
     this._clock = s.clock ?? 0; this.patrolSeen = {}; this.patrolSpared.clear(); this.patrolStarted = { ...(s.patrolStarted ?? {}) };
     if (s.meters) this.meterValues = s.meters;
     this.meterEmptied = new Set(s.meterEmptied ?? []);

@@ -111,3 +111,23 @@ export function savedAgo(at: string, now = Date.now()): string {
   if (s < 86400) return `${Math.round(s / 3600)} h ago`;
   return new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
+
+/** setting.secrets: every secret ever found in this adventure on this computer, across plays (`ae.secrets.<id>`), so the
+ *  card can say "Secrets found: 3 of 5" and a replayer knows there is more, never what. */
+const secretsKey = (id: string) => `ae.secrets.${id}`;
+
+export function secretsEverFound(id: string): string[] {
+  try {
+    const raw = window.localStorage.getItem(secretsKey(id));
+    const v = raw ? JSON.parse(raw) : [];
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch { return []; }
+}
+
+/** Add these secrets to the ones ever found (kept in the order first found). */
+export function recordSecrets(id: string, found: string[]): void {
+  const had = secretsEverFound(id);
+  const all = [...had, ...found.filter((x) => !had.includes(x))];
+  if (all.length === had.length) return;
+  try { window.localStorage.setItem(secretsKey(id), JSON.stringify(all)); } catch { /* no storage: nothing kept */ }
+}

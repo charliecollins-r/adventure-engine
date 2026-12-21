@@ -24,7 +24,7 @@
 14. [Phases](#phases)
 15. [Events](#events)
 16. [Killer AI](#killer-ai)
-17. [Win & Lose Conditions](#win--lose-conditions)
+17. [Win & Lose Conditions](#win--lose-conditions) · [Secrets](#secrets)
 18. [Hints](#hints) · [Journal](#journal) · [Portraits](#portraits) · [Pixel Art](#pixel-art) · [Size and perspective](#size-and-perspective) · [Particles](#particles)
 19. [Solution Paths](#solution-paths)
 20. [Validation Rules](#validation-rules)
@@ -237,6 +237,9 @@ The setting defines the visual environment. Every adventure has a main view (the
 | `max_bonus` | number | no | The bonus points on offer (`add_score` with `bonus: true`), never part of `max_score`. `advkit.adventure.check_score` fails when it differs from the bonus points in the file. |
 | `bonus_format` | string | no | The win card's bonus line, under the score (never on a death or lose card): `{bonus}` and `{max_bonus}` are filled in, e.g. Tilly's `"Secret giggles found: {bonus} of {max_bonus}"`. Default `"Bonus: {bonus} of {max_bonus}"`. Shown when a bonus point was earned; with none, `bonus_none` is shown instead. |
 | `bonus_none` | string | no | The win card's bonus line when none was found (`{max_bonus}` filled in), e.g. Tilly's `"Secret giggles: none yet. There are six hiding up here."`. Unset: no bonus line then, so a card never reads "0 of 6". |
+| `secrets` | array | no | Secrets for replay: named combinations a player can stumble on, each found once, never needed to win, never read by anything else. See [Secrets](#secrets). |
+| `secrets_reveal` | `"count"` \| `"titles"` \| `"none"` | no | What the win card tells about secrets. `"count"` (default): "Secrets: 2 of 5", the found ones by title, the rest `???`; `"titles"`: the unfound titles too, as hints; `"none"`: no tally (pure mystery). |
+| `secrets_label` | string | no | The adventure's word for its secrets on the toast and the card, e.g. `"Bush lore"`. Default `"Secrets"`. |
 | `allow_undo` | boolean | no | Death screens offer **Undo last move**, which puts the game back to just before the fatal action. Default `true`; set `false` for a hardcore adventure. |
 | `sounds` | object | no | Sound effect paths. `room_transition`, `item_pickup` and `intro_voice` are played by the engine on those events, `noise` whenever the noise level jumps by 3 or more, `combine` when two items are combined successfully (falls back to `item_pickup`), `death` when the game ends in a death (the music fades out under it) and `win` when it ends in a win; any other key (e.g. `discovery`) can be played by name with the `play_sound` effect. |
 | `tutorial` | object | no | First-play tips: `{ "steps": [{ "text": "...", "done_when": "verb_changed" }] }`. Shown one at a time in the top-left of the picture after the intro; each moves on when the player does what `done_when` names: `verb_changed`, `walked`, `looked`, `handled`, `talked`, `item_taken`, `items_opened`, `item_selected`, `hint_used`, or `next` (shows a button). The box is click-through, has **Skip tutorial**, and is remembered per adventure in the browser. Hidden in `?dev`/`?skipIntro` mode unless the URL has `?tutorial`. A step can also take `when` (conditions: the tip waits, hidden, until they hold, e.g. a `view_is`; a tip left behind in another room is passed over when a later one fits where the player is) and `prologue`: `"only"` (a prologue tip, dropped when the prologue ends) or `"if_skipped"` (shown only to a player who skipped the prologue, to repeat what it taught). Tips are numbered along the player's own route. `"style": "nudge"` shows no boxes at all: one quiet badge at the top of the picture (a mouse with its right button glowing, next to the verb icon turning through the four verbs) once the player has control, fading after three verb changes. If the player hasn't right-clicked for 8 s while it shows, it swells and glows once (and again every 8 s); the ☰ menu's Tips switch still turns it off. Use it when the icons explain themselves (The Harvest does). |
@@ -2385,6 +2388,36 @@ Restraint makes it beautiful: a shooting star every 6-12 seconds, a dozen twinkl
 The Harvest's spacewalk (`intro_spacewalk`, declared in `scripts/first_floor/opening.py`): a shooting star across the open sky at the upper left, the first 15 s in (after the opening fade), then every 6-12 s; the painted stars twinkle (`anchor: "bright"`); the night side's city lights shimmer warm and very faintly; a cloud at the terminator lights up now and then; six faint ice specks drift past in front.
 
 ---
+
+## Secrets
+
+`setting.secrets` (owner, Dec 21 2026: "the mystery is the point"): small combinations a player can find by playing curiously, named for the end card, so a replay is worth it. Eat every food in the jungle, hear every one of a neighbour's stories, live through three close shaves. The card says how many there are and which were found, never what the rest need: finding them is what people replay for (and compare notes on, in co-op and after).
+
+```json
+"secrets_label": "Bush lore",
+"secrets": [
+  { "id": "ate_everything", "title": "Ate everything she could",
+    "when": [{ "type": "flag_is", "flag": "ate_zapote" }, { "type": "flag_is", "flag": "ate_palm_heart" }],
+    "points": 2, "line": { "text": "That's the whole jungle menu.", "voice": "audio/voice/ate_all.mp3" } }
+]
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `id` | string | yes | Unique among the secrets. The ids ever found are remembered in the browser across plays (`ae.secrets.<adventure id>`), so the card's About can say "Secrets found (best): 3 of 5". |
+| `title` | string | yes | Its name on the toast and on the win card once found. Name the deed, never the recipe ("Ate everything she could", not "Eat the zapote, the palm heart and the fig"). |
+| `when` | Condition[] | yes | Found the first time all of these hold, checked where events are (after every action, clock step and zone change). An empty list is never found. Read them from what the game already sets (flags, states, items): a secret needs no logic of its own. |
+| `points` | number | no | Points on the secrets' own tally ("+3 points" on the card), never the score, `max_score` or the bonus line. |
+| `line` | `{text, voice?}` | no | A line said as it is found, queued like an event's line. |
+| `sound` | string | no | The chime (a file or a `setting.sounds` name). Default `setting.sounds.secret`, else a soft harp run. |
+
+**What a player sees.** A quiet toast at the top ("✦ A secret: Ate everything she could", or "✦ Bush lore: …" with `secrets_label`, "(+2)" with points) and the chime. On the win card, under the score and bonus lines: "Secrets: 2 of 5 · +3 points", then a chip per secret: the found ones by title, the rest `???` (with `secrets_reveal: "titles"`, the unfound titles in dashed chips; with `"none"`, nothing at all). Never on a death card.
+
+**Rules.**
+- **Inconsequential.** No condition type reads a secret, so a secret never changes what can happen. The soft-lock search leaves `setting.secrets` out entirely (its state, its reads and its logic fingerprint), so adding or rewording secrets re-proves nothing.
+- **Fair, never required.** Every secret is reachable by curious play, and never needed to win. The validator warns on a secret whose `flag_is` reads a flag nothing sets to that value (`secrets: … can never be found`), on duplicate ids, a missing title or an empty `when`, and on unknown keys in a secret.
+- **State.** The found ids are part of the engine's snapshot: saved games, Undo, checkpoints and co-op carry them (the co-op state hash includes them, so every screen shows the same toast and tally). An Undo back past the find un-finds it; finding it again counts once.
+- `route-check.mjs` notes which secrets the route happens to find ("secrets found on the route: 1 of 3"), never a failure. A secret the direct route finds is fine as the player's first taste; most should be off the route.
 
 ## Journal
 

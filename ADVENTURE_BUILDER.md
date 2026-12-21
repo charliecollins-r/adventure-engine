@@ -31,7 +31,7 @@ This guide takes you from an empty folder to a finished, shareable adventure. Yo
 13. [Visual Effects](#visual-effects)
 14. [Audio](#audio)
 15. [Phases](#phases)
-16. [Win & Lose Conditions](#win--lose-conditions)
+16. [Win & Lose Conditions](#win--lose-conditions) · [Secrets for Replay](#secrets-for-replay)
 17. [Advanced Features](#advanced-features): keypads, tutorial, dialogue, the character, walking, meters and hunters, [Words on Screen](#words-on-screen), [Poses and Staging](#poses-and-staging), [Endings](#endings), [Young Players and Pixel Art](#young-players-and-pixel-art), [Your Adventure's Card](#your-adventures-card), events, hints, status line, hiding
 18. [Builder Tools](#builder-tools)
 19. [Registration & Testing](#registration--testing)
@@ -1307,6 +1307,22 @@ End the game when conditions are met:
 ```
 
 Multiple win/lose conditions give players different endings. The engine checks these after every interaction. You can also trigger game over directly with the `game_over` effect inside any interaction.
+
+### Secrets for Replay
+
+A finished adventure is worth playing again when the end card says there was more: "Secrets: 2 of 5", with the two found by name and the rest as `???`. That's `setting.secrets` (ADVENTURE_SCHEMA → [Secrets](docs/ADVENTURE_SCHEMA.md#secrets)): each one a combination of things the game already tracks, found the first time its conditions all hold, with a soft chime and a quiet toast.
+
+```json
+"secrets": [
+  { "id": "close_shaves", "title": "Three close shaves", "points": 1,
+    "when": [{ "type": "flag_is", "flag": "light_warned" }, { "type": "flag_is", "flag": "steam_warned" }, { "type": "flag_is", "flag": "detector_warned" }] }
+]
+```
+
+- **Keep them inconsequential.** Nothing can read a secret, so it never opens a door or saves a life; it's a pat on the back. That's also why the soft-lock proof ignores them.
+- **Keep them fair.** Reachable by curious play (eat every food, hear every story, greet every creature), never a pixel hunt, never needed to win.
+- **Keep the mystery.** The title names the deed, not the recipe. The card shows how many and which were found, never what the rest need (`secrets_reveal: "titles"` names the unfound ones as hints; `"none"` hides the tally).
+- Three to five is plenty. One the direct route stumbles on teaches the player they exist; the rest belong off the beaten path.
 
 ---
 

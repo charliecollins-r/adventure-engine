@@ -33,6 +33,7 @@ export const KINDS = {
   patrol: 'Patrol', patrol_stop: 'PatrolStop',
   particle_emitter: 'ParticleEmitter',
   intro_emitter: 'IntroEmitter',
+  secret: 'Secret',
 };
 
 /** Keys a tool (not the engine) reads: the validator, the packer, the generators. Documented in ADVENTURE_SCHEMA. */

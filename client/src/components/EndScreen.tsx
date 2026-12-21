@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { GameOverResult } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
+import type { SecretsTally } from '../scoreLines';
 
 /**
  * The end screen (game_over). A death keeps the dark curtain with a red heading. A win is a celebration: the room
@@ -183,6 +184,12 @@ const win = {
     boxShadow: 'inset 0 1px 0 #fff4cf, 0 3px 10px rgba(120, 70, 10, 0.3)',
   } as CSSProperties,
   star: { color: '#c97a12', fontSize: '0.85em' } as CSSProperties,
+  secrets: { width: '100%', margin: '0 0 clamp(14px, 2.4vh, 28px)', display: 'grid', gap: 'clamp(4px, 0.7vh, 8px)', justifyItems: 'center' } as CSSProperties,
+  secretsHead: { fontSize: 'clamp(0.95rem, 1.15vw, 1.25rem)', color: '#5a3608', fontWeight: 600, letterSpacing: '0.02em' } as CSSProperties,
+  secretsPoints: { fontWeight: 400, fontStyle: 'italic', color: '#6a3e0c' } as CSSProperties,
+  secretsRow: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '6px', width: '92%' } as CSSProperties,
+  secretFound: { fontSize: 'clamp(0.8rem, 0.95vw, 1rem)', color: '#5a3608', background: '#fbe7b4', border: '1px solid #c8952e', borderRadius: 999, padding: '2px 10px' } as CSSProperties,
+  secretUnfound: { fontSize: 'clamp(0.8rem, 0.95vw, 1rem)', color: '#8a6a3c', border: '1px dashed #c8a46a', borderRadius: 999, padding: '2px 10px', letterSpacing: '0.08em' } as CSSProperties,
   bonus: { fontSize: 'clamp(0.98rem, 1.2vw, 1.3rem)', fontStyle: 'italic', color: '#6a3e0c', margin: '0 0 clamp(14px, 2.4vh, 28px)' } as CSSProperties,
   buttons: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12 } as CSSProperties,
   primary: {
@@ -204,6 +211,8 @@ export interface EndScreenProps {
   /** The bonus line ("Secret giggles: 2 of 6", setting.bonus_format), under the score on the win card only (a death
    *  card never shows it); null when there is none. */
   bonusLine?: string | null;
+  /** setting.secrets: the tally under the score (how many of how many, found titles, the rest "???"), win card only. */
+  secrets?: SecretsTally | null;
   /** Full-screen play: the death card's text grows with the picture's scale. */
   fullscreen: boolean;
   stageScale: number;
@@ -225,7 +234,7 @@ export function EndScreen(props: EndScreenProps) {
   return props.result.won ? <WinScreen {...props} /> : <DeathScreen {...props} />;
 }
 
-function WinScreen({ result, adventureId, scoreLine, bonusLine, onRestart, onExit, exitLabel }: EndScreenProps) {
+function WinScreen({ result, adventureId, scoreLine, bonusLine, secrets, onRestart, onExit, exitLabel }: EndScreenProps) {
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());
   const fit = result.imageFit ?? 'cover';
   const picMax = result.closing ? '31vh' : '44vh';
@@ -252,7 +261,17 @@ function WinScreen({ result, adventureId, scoreLine, bonusLine, onRestart, onExi
         {scoreLine && (
           <div data-end-score style={{ ...win.score, ...(bonusLine ? { marginBottom: 'clamp(6px, 1vh, 12px)' } : null) }}><span style={win.star}>★</span>{scoreLine}<span style={win.star}>★</span></div>
         )}
-        {bonusLine && <div data-end-bonus style={win.bonus}>{bonusLine}</div>}
+        {bonusLine && <div data-end-bonus style={{ ...win.bonus, ...(secrets ? { marginBottom: 'clamp(4px, 0.8vh, 10px)' } : null) }}>{bonusLine}</div>}
+        {secrets && (
+          <div data-end-secrets style={win.secrets}>
+            <div style={win.secretsHead}>{secrets.head}{secrets.points && <span style={win.secretsPoints}> · {secrets.points}</span>}</div>
+            <div style={win.secretsRow}>
+              {secrets.entries.map((e, i) => (
+                <span key={i} data-secret={e.found ? 'found' : 'unfound'} style={e.found ? win.secretFound : win.secretUnfound}>{e.found ? '✦ ' : ''}{e.title}</span>
+              ))}
+            </div>
+          </div>
+        )}
         <div style={win.buttons}>
           {onRestart && <button style={win.primary} onClick={onRestart} autoFocus>Play again</button>}
           <button style={win.secondary} onClick={onExit}>{exitLabel ?? 'Main menu'}</button>

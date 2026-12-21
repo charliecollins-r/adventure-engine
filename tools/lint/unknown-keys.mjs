@@ -94,6 +94,8 @@ export function check(s, ctx = {}, keys = loadSchemaKeys()) {
     (p.stops || []).forEach((st, i) => { node('patrol_stop', st, `patrol ${p.id} stop #${i + 1}`); conds(st.safe_when, `patrol ${p.id} stop #${i + 1}`); });
     conds(p.when, `patrol ${p.id}`); effs(p.on_caught, `patrol ${p.id} on_caught`);
   }
+  // setting.secrets: each secret's keys (its `when` is swept below with every other condition list)
+  if (known.secret) (Array.isArray(s.setting?.secrets) ? s.setting.secrets : []).forEach((x, i) => node('secret', x, `setting.secrets[${i}]${x?.id ? ` (${x.id})` : ''}`));
   // an intro particles effect written as a room emitter (`kind`): the emitter's keys, less those a scene can't read
   if (known.intro_emitter) {
     const INTRO_UNREAD = new Set(['when', 'anchor', 'threshold']);

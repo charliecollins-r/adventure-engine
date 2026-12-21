@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { resolveAsset } from '../engine/assetResolver';
 import { DIM, DISPLAY, GOLD, INK, UI } from './menuStyle';
+import { secretsEverFound } from '../saves';
 
 /**
  * The one way an adventure is shown, everywhere (CLAUDE.md: "One adventure card, everywhere"). Every adventure gets
@@ -42,6 +43,8 @@ export interface AdventureInfo {
   rooms?: number | string;
   /** setting.max_score: the points there are to earn */
   points?: number;
+  /** setting.secrets: how many there are (unset with secrets_reveal "none"); About says how many this computer has found */
+  secrets?: number;
   rating?: number;
   playTime?: string;
   /** metadata.status: "under_construction" puts a ribbon on the cover and a notice before Play */
@@ -457,6 +460,11 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
               {a.tags.map((x) => <TagChip key={x} tag={x} />)}
             </div>
           )}
+          {!!a.secrets && (() => {
+            // setting.secrets: how many found across every play on this computer (saves.ts), never which or how
+            const n = Math.min(a.secrets, secretsEverFound(a.id).length);
+            return <div data-card-secrets style={s.credits} title="Secrets are small things to find on a replay; the end card counts them">{n ? `Secrets found (best): ${n} of ${a.secrets}` : `Secrets to find: ${a.secrets}`}</div>;
+          })()}
           {a.credits && <div data-card-credits style={s.credits}>{a.credits}</div>}
           {workshop && (
             <div data-made-workshop style={s.wsPanel}>

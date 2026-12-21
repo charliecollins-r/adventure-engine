@@ -121,6 +121,8 @@ export interface SoundEffects {
   death?: string;
   /** Played when the game ends in a win (game_over result "win" or a win condition). */
   win?: string;
+  /** setting.secrets: the chime as a secret is found (a secret's own `sound` first). Default: a soft harp run. */
+  secret?: string;
   [key: string]: string | undefined;
 }
 
@@ -292,6 +294,18 @@ export interface Setting {
   /** The end screen's bonus line when none was found ({max_bonus} filled in), e.g. "Secret giggles: none yet. There
    *  are six hiding up here." Unset: no bonus line then, never "0 of 6". */
   bonus_none?: string;
+  /** Secrets for replay (owner, Dec 21 2026: "the mystery is the point"): named combinations a player can stumble on,
+   *  each found once, the first time all its `when` conditions hold (checked where events are, after every action and
+   *  clock step). Inconsequential by rule: nothing can read whether a secret was found (no condition type does), so a
+   *  secret never changes what can happen, and the soft-lock search leaves them out. A find adds its `points` to its
+   *  own tally (never the score or max_score), plays a soft chime and shows a quiet toast; the win card counts them
+   *  ("Secrets: 2 of 5"), naming the found ones and leaving the rest "???". */
+  secrets?: Secret[];
+  /** What the win card tells about secrets: "count" (default): how many of how many, the found ones by title and the
+   *  rest as "???"; "titles": the unfound titles too, as hints; "none": no tally at all (pure mystery). */
+  secrets_reveal?: 'none' | 'count' | 'titles';
+  /** The adventure's own word for its secrets on the toast and the card ("Bush lore"). Default "Secrets". */
+  secrets_label?: string;
   /** The end screen's score line in the adventure's own words: {score} and {max} are filled in (e.g. "{score} of {max}
    *  stars!"). Default "Score: {score} of {max}". */
   score_format?: string;
@@ -947,6 +961,22 @@ export interface Position {
 export interface Size {
   width: number;
   height: number;
+}
+
+/** setting.secrets: one secret a player can stumble on (a combination of things done), found once. */
+export interface Secret {
+  /** Unique among the secrets; remembered across plays in the browser (`ae.secrets.<adventure id>`). */
+  id: string;
+  /** Its name on the toast and the win card once found ("Ate everything she could"). Never says how. */
+  title: string;
+  /** Found the first time all of these hold. Read them as a player would: things done, never things merely seen. */
+  when: Condition[];
+  /** Points for finding it, on the secrets tally only (never the score or max_score). */
+  points?: number;
+  /** A line said as it is found (the hero's aside, in its words), with its voice when recorded. */
+  line?: { text: string; voice?: string };
+  /** The chime: a file or a setting.sounds name. Default setting.sounds.secret, else a soft harp run. */
+  sound?: string;
 }
 
 export interface Visual {

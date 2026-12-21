@@ -115,6 +115,7 @@ function metaFrom(m: AdventureMeta, data: unknown): AdventureMeta {
     tags: cardTags(md.tags),
     rooms: num(md.rooms) ?? str(md.rooms) ?? countRooms(views),
     points: num(st.max_score),
+    secrets: Array.isArray(st.secrets) && st.secrets_reveal !== 'none' ? st.secrets.length || undefined : undefined,
     madePrompt: str(md.made_prompt),
     rating: num(md.difficulty_rating),
     playTime: str(md.play_time) ?? (minutes ? `about ${minutes} min` : undefined),

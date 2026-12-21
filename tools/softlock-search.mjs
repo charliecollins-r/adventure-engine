@@ -234,6 +234,10 @@ const engineHash = () => sha(esbuild.buildSync({ entryPoints: [join(root, 'clien
   platform: 'node', format: 'cjs', write: false, minify: true, legalComments: 'none', logLevel: 'error' }).outputFiles[0].text);
 
 const adventure = JSON.parse(readFileSync(adventurePath, 'utf8'));
+// setting.secrets are write-only for logic: no condition can read whether one was found, so they never change what can
+// happen. They are left out of the search entirely (its state, its reads, its logic fingerprint), so a proof is the
+// same with or without them and adding secrets re-proves nothing.
+if (adventure.setting && 'secrets' in adventure.setting) delete adventure.setting.secrets;
 const DEV_SKIPS = [].concat(adventure.setting?.dev_skip ?? []);
 /** A fresh engine set up the way the search plays: delays at once, no patrols, cutscenes skipped to their effects. */
 function newEngine() {
