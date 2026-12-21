@@ -64,7 +64,6 @@
         "Gus",
         "CO"
       ],
-      "hero_talk": "owner: no mouth movement, Gus faces camera (Dec 8 2026)",
       "pose_fit": {
         "gus_lie_back": "lying on the bunk: shorter by design; anchored on the bunk, where he lies, not where he stands to get in",
         "gus_bunk_elbow": "propped on an elbow in the bunk: shorter by design",
@@ -10247,7 +10246,31 @@
           "down",
           "right",
           "up"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/gus_idle_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 12,
+          "anchor": [
+            [40, 22],
+            [40, 22],
+            [40, 22],
+            [41, 22],
+            [40, 22],
+            [40, 22],
+            [45, 22],
+            [40, 22],
+            [40, 22],
+            [40, 22],
+            [41, 22],
+            [41, 22]
+          ],
+          "directions": [
+            "down"
+          ]
+        }
       },
       "walk": {
         "file": "sprites/gus_walk.png",
@@ -10258,9 +10281,28 @@
           "right",
           "down",
           "up"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/gus_walk_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 6,
+          "anchor": [
+            [39, 23],
+            [40, 23],
+            [40, 23],
+            [40, 23],
+            [39, 23],
+            [40, 23]
+          ],
+          "directions": [
+            "down"
+          ]
+        }
       }
     },
+    "lip_sync": "always",
     "frame_width": 80,
     "frame_height": 124,
     "scale": 2.0,
@@ -59119,7 +59161,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/gus_kneel_talk_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [51, 34]
+          ]
+        }
       }
     },
     {
@@ -59191,7 +59243,18 @@
             ],
             "frame": 1
           }
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/gus_lie_back_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 2,
+          "anchor": [
+            [92, 12],
+            [92, 12]
+          ]
+        }
       },
       "exit_steps": [
         {
@@ -59278,6 +59341,16 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/gus_sit_edge_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [32, 21]
+          ]
+        },
         "edge_ok": [
           "right"
         ]
@@ -59324,7 +59397,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/gus_slot_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [52, 35]
+          ]
+        }
       }
     },
     {

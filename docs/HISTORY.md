@@ -8,6 +8,16 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 21 2026: Blackmarsh: Gus talks on screen, and the hero always does
+
+The owner: "whenever Gus is thinking out loud, especially in the cell, ... he's using his mouth. This aligns with Follow the Water style and Marguerite style. And maybe that could just be our theme." It reverses the Dec 8 2026 call that kept his mouth still.
+- **The mouth:** `scripts/build_gus_talk.py` draws it by code (`advkit.sprites.drawn_mouth_overlay`, his own pixels, closed and one and two game pixels open, no new pictures) on the idle and walk rows that face us (the idle loop's four drawings measured at 14-24x; the walk's six points found by matching the standing head into each frame) and on the four poses he speaks from with his face showing: kneeling at the pipe (the Preacher talks), lying on the bunk (its in-place lines), sitting on its edge, bent at the food slot. `scripts/gus_talk.json` holds the blocks; `parts/_kit.py` `gus_talk()` wires them (`parts/setting.py`, `parts/art.py`); `make.py art` runs it after `build_mouths.py`.
+- **Every line of his:** `character.lip_sync: "always"` (his asides to us move it too) with the existing `talk_facing: "camera"`, which now turns him to us from his side as well as his back, since the mouth is drawn facing us only. `metadata.lint.hero_talk` (the waiver) is gone; the showcase row "The hero walks, idles and talks" passes on the mouth.
+- **Engine:** a voice no line names moved a `lip_sync: "always"` hero's mouth, so Kroll's patrol warning (`warn_voice`) and every narrated death card would have moved Gus's. Now only `setting.sounds.intro_voice` does (`unnamedClipMoves()` in `talkSignal.ts`, tested).
+- **Not drawn:** his back (the marsh's king, the saw, the mirror), the bail's grimace, the bunk's sub-second in-between frames and the sleeping side.
+- **Docs:** CLAUDE.md's new User Preference "The hero always talks on screen", the agent guide's Ground Rule 27 and a First-Try Checklist line, ADVENTURE_BUILDER, ADVENTURE_SCHEMA, TECHNICAL_DEEP_DIVE, design.md and the scripts README.
+- Checks: the validator `--showcase` (0 errors), `make.py check --strict` (the proof was already stale: presentation only, nothing re-proved), `check-pixel-art.py`, route-check (162 steps, wins), `tsc -b`, Vitest (869 passed); screenshots at 1x of him speaking in the cell standing (turned from his back), on the bunk and in the yard, mouth open, half and closed.
+
 ## Dec 21 2026: The Marguerite sank upright, and every room agrees
 
 The owner: she sank upright, so every room must say so. Ten masked Gemini edits, each masked on the room as it stands (`build_outside_masks.py` `UPRIGHT`) and merged in game pixels by `build_rooms.py` `EDITS` ($0.67; 69 pictures, $4.40 in all; every call first try; one, the upright promenade deck, superseded by the owner's next look and kept unused):

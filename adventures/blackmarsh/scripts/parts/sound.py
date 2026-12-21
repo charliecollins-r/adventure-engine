@@ -130,7 +130,7 @@ adventure["setting"]["speakers"] = {
     "Ruiz": {"portrait": {"image": "portraits/ruiz.png", "name": "Ruiz"}},   # the owner's portrait (build_people.py)
     "Tank": {"portrait": {"image": "portraits/tank.png", "name": "Tank"}},   # his sheet's head and shoulders (build_props.py tank_portrait)
 }
-# his own lines: said to the camera rather than with his back to us (the engine turns him; his mouth never moves)
+# his own lines: said to the camera rather than with his back to us (the engine turns him to where his mouth is drawn)
 adventure["character"]["talk_facing"] = "camera"
 
 # Recorded lines: audio/voice/voices.json (exact line text -> clip, written by scripts/install_voice.py from
@@ -239,7 +239,6 @@ assert {o["id"] for o in objects} >= set(PEOPLE_FALLBACKS), set(PEOPLE_FALLBACKS
 # the hero speaks without a frame by design (the player is looking at him)
 adventure["metadata"].setdefault("lint", {}).setdefault("no_portrait", ["Gus"])
 adventure["metadata"]["lint"]["no_portrait"] += ["CO"]   # a voice past the detector, never framed
-adventure["metadata"]["lint"]["hero_talk"] = "owner: no mouth movement, Gus faces camera (Dec 8 2026)"
 # stand spots that are right as they are: at the toilet he stands in front of the wall, so at night he covers the hole
 # he cut behind the bowl (it is in the wall behind him, not under his feet)
 # lying, kneeling and sawing poses are shorter than the standing hero by design, each frame cropped to the figure

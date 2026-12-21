@@ -55,6 +55,16 @@ def mouth(sheet, speaker):
     return {"speaker": speaker, "talk_overlay": _MOUTHS[sheet]} if sheet in _MOUTHS else {}
 
 
+_GUS_TALK = json.load(open(os.path.join(HERE, "gus_talk.json"), encoding="utf-8"))   # build_gus_talk.py
+
+
+def gus_talk(key):
+    """Gus's own mouth (owner, Dec 21 2026: the hero always talks on screen): the talk_overlay build_gus_talk.py draws
+    for his `idle`/`walk` set or a pose sheet, as {"talk_overlay": ...}; {} for one it draws none for. No `speaker`:
+    a sprite with mouth art and no speaker follows the hero's own lines."""
+    return {"talk_overlay": _GUS_TALK[key]} if key in _GUS_TALK else {}
+
+
 def inv_item(id, name, desc, icon, look, art=True, examine_first=()):
     """advkit's inv_item(): built-in icon, and (art=True) the drawn icon items/<id>.png; examine_first= come before the Look."""
     d = kit.item(id, name, desc, look, icon=icon)

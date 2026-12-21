@@ -23,7 +23,7 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         # the bunk's in-between poses that exist (build_bed_poses.py → sprites/bed_poses.json; BED_UP, BED_DOWN)
         *[(oid, *b["anchor"], b["frame_width"], b["frame_height"], 1, 0, 2.0, {}) for oid, b in BED_POSES.items()]]:
     o = add(obj(oid, "Gus", "Me.", x, y, int(w * scale), int(h * scale / 0.75), [], visible=False, color=PERSON,
-                sprite=sp(oid, w, h, cols, fps, scale, pass_through=True, **extra)))
+                sprite=sp(oid, w, h, cols, fps, scale, pass_through=True, **extra, **gus_talk(oid))))   # his mouth where he speaks (build_gus_talk.py)
     if oid == "gus_crawl":
         o["layer"] = "front"     # in front of the open grille's sprite, which anchors lower
     if oid in BED_EXIT:

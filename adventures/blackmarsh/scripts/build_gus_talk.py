@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Gus's own talking mouth, drawn by code on his sheets (no new pictures; the owner, Dec 21 2026: "whenever Gus is
+thinking out loud, especially in the cell, ... he's using his mouth"; this reverses the Dec 8 2026 call that his
+mouth never moves).
+
+sprites/gus_idle_mouth.png, gus_walk_mouth.png   the standing and walking sets' row that faces us: a mouth one and
+                                                 two game pixels open under the moustache
+                                                 (advkit.sprites.drawn_mouth_overlay, one point per column)
+sprites/gus_<pose>_mouth.png                     the poses he speaks from, face visible: kneeling at the bowl's pipe
+                                                 (the Preacher talks), lying on the bunk (its in-place lines), sitting
+                                                 on its edge, bent at the food slot
+scripts/gus_talk.json                            each overlay's talk_overlay block, read by the generator
+                                                 (parts/setting.py for the two sets, parts/art.py for the poses)
+
+Only the row that faces us is drawn: `character.talk_facing: "camera"` turns him to us for his own lines from his
+side or his back, so his mouth is always where the overlay is (the Marguerite's Ida, Follow the Water's Nell).
+Each point is the middle of the closed mouth in frame pixels, measured on the sheets at 14-24x; the standing row's
+are given per distinct drawing (the idle loop's four: the rest, the blink, the glance right, the hand on the chin),
+the walking row's are found by matching the standing head into each walking frame (the head bobs and turns a pixel
+or two), so a redrawn walk keeps its mouth. Not here: his back (the king in the marsh, the saw, the mirror), the
+bunk's in-between frames (under a second each, no line), the bail's grimace (drawn with the teeth showing) and the
+night's sleeping side.
+Run from the adventure folder, after build_gus.py, build_lie_bunk.py and build_bunk_sit.py (make.py art does).
+"""
+import hashlib
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
+from advkit.sprites import drawn_mouth_overlay  # noqa: E402
+
+FW, FH = 80, 124                 # character.frame_width/height (parts/setting.py)
+# the idle row that faces us (row 0): a mouth point per distinct drawing, in the order the loop first shows them
+IDLE_DOWN = [(41, 22), (42, 22), (46, 22), (42, 22)]    # rest, blink, glance right, hand on the chin (below the mouth)
+IDLE_HEAD = (32, 10, 51, 24)     # the head the walk's frames are matched against: brow to moustache (frame 0)
+# poses: (sheet, frame w, frame h, [point per column], mouth width): profiles and the tilted head take two pixels
+POSES = {
+    'gus_kneel_talk': (65, 95, [(52, 34)], 2),           # profile to the right, head bowed to the pipe
+    'gus_lie_back': (113, 70, [(93, 12), (93, 12)], 2),  # on his back along the bunk, head tilted up; frame 1 eyes shut
+    'gus_sit_edge': (67, 122, [(33, 21)], 3),            # on the bunk's edge, facing us
+    'gus_slot': (75, 122, [(53, 35)], 2),                # bent to the food slot, profile to the right
+}
+
+
+def sheet(name):
+    return np.asarray(Image.open(f'sprites/{name}.png').convert('RGBA'))
+
+
+def drawings(row, fw):
+    seen, out = {}, []
+    for c in range(row.shape[1] // fw):
+        out.append(seen.setdefault(hashlib.md5(row[:, c * fw:(c + 1) * fw].tobytes()).hexdigest(), len(seen)))
+    return out
+
+
+def match_head(head, frame, search=8):
+    """Where the standing head sits in a walking frame: the offset (dx, dy) with the smallest colour difference over
+    the head's opaque pixels, and that difference (mean per channel, 0-255)."""
+    x0, y0, x1, y1 = IDLE_HEAD
+    h = head.astype(int)
+    solid = h[..., 3] > 0
+    best = None
+    for dy in range(-search, search + 1):
+        for dx in range(-search, search + 1):
+            if y0 + dy < 0 or x0 + dx < 0 or y1 + dy > FH or x1 + dx > FW:
+                continue
+            f = frame[y0 + dy:y1 + dy, x0 + dx:x1 + dx].astype(int)
+            miss = solid & (f[..., 3] == 0)
+            err = np.abs(f[..., :3] - h[..., :3])[solid].mean() + 255 * miss.mean()
+            if best is None or err < best[2]:
+                best = (dx, dy, err)
+    return best
+
+
+def overlay(name, base, fw, fh, points, width, extra=None):
+    out = f'sprites/{name}_mouth.png'
+    _, spec = drawn_mouth_overlay(base, fw, fh, len(points), points, width=width, shapes=3, out=out)
+    spec.update(extra or {})
+    print(f'  {out}: {spec["columns"]} column(s), {spec["shapes"]} shapes of {spec["frame_width"]}x{spec["frame_height"]}')
+    return spec
+
+
+specs = {}
+print("Gus's talking mouth:")
+idle = sheet('gus_idle')
+down = idle[:FH]                                       # idle directions: down, right, up
+cols = drawings(down, FW)
+assert max(cols) + 1 == len(IDLE_DOWN), f'gus_idle: {max(cols) + 1} drawings facing us, {len(IDLE_DOWN)} mouth points'
+specs['idle'] = overlay('gus_idle', down, FW, FH, [IDLE_DOWN[d] for d in cols], 3, {'directions': ['down']})
+
+walk = sheet('gus_walk')
+row = ['right', 'down', 'up'].index('down')           # walk directions: right, down, up
+wdown = walk[row * FH:(row + 1) * FH]
+x0, y0, x1, y1 = IDLE_HEAD
+head = down[y0:y1, x0:x1]
+points = []
+for c in range(wdown.shape[1] // FW):
+    dx, dy, err = match_head(head, wdown[:, c * FW:(c + 1) * FW])
+    assert err < 40, f'gus_walk column {c}: no head like the standing one (best difference {err:.0f})'
+    points.append((IDLE_DOWN[0][0] + dx, IDLE_DOWN[0][1] + dy))
+print(f'  walk mouths (matched): {points}')
+specs['walk'] = overlay('gus_walk', wdown, FW, FH, points, 3, {'directions': ['down']})
+
+for name, (fw, fh, pts, width) in POSES.items():
+    base = sheet(name)
+    assert base.shape[0] == fh and base.shape[1] == fw * len(pts), (name, base.shape)
+    specs[name] = overlay(name, base, fw, fh, pts, width)
+
+with open('scripts/gus_talk.json', 'w') as f:
+    json.dump(specs, f, indent=2)
+    f.write('\n')

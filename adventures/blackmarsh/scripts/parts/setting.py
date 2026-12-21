@@ -231,11 +231,15 @@ adventure = {
         "status_line": STATUS_LINE,   # what time it is, and the next goal (below the adventure's flags)
     },
     "character": {
-        "name": "Gus",   # his own lines carry message.speaker "Gus"; his mouth never moves (no talk set: the owner, Dec 8 2026)
+        "name": "Gus",   # his own lines carry message.speaker "Gus"; other people's lines never move his mouth
+        # his mouth moves on every line of his, thoughts included (owner, Dec 21 2026: "whenever Gus is thinking out
+        # loud ... he's using his mouth"; it reverses the Dec 8 2026 call): a mouth drawn by code on the row that faces
+        # us (build_gus_talk.py), and talk_facing "camera" (parts/sound.py) turns him to us for his lines
         "sprite_sets": {
-            "idle": {"file": "sprites/gus_idle.png", "columns": 12, "rows": 3, "frame_rate": 2, "directions": ["down", "right", "up"]},
-            "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"]},
+            "idle": {"file": "sprites/gus_idle.png", "columns": 12, "rows": 3, "frame_rate": 2, "directions": ["down", "right", "up"], **gus_talk("idle")},
+            "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"], **gus_talk("walk")},
         },
+        "lip_sync": "always",   # every voiced line of his moves it, the asides to us as well as the quoted words
         "frame_width": 80, "frame_height": 124, "scale": 2.0, "walk_speed": 130,
         # he walks in from the door he came through (the set_view's "at", IN_* in _kit.py) instead of appearing mid-room
         # (owner, Dec 17 2026: "render the character as if he's coming from that direction")

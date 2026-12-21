@@ -1,0 +1,154 @@
+{
+  "idle": {
+    "file": "sprites/gus_idle_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 12,
+    "anchor": [
+      [
+        40,
+        22
+      ],
+      [
+        40,
+        22
+      ],
+      [
+        40,
+        22
+      ],
+      [
+        41,
+        22
+      ],
+      [
+        40,
+        22
+      ],
+      [
+        40,
+        22
+      ],
+      [
+        45,
+        22
+      ],
+      [
+        40,
+        22
+      ],
+      [
+        40,
+        22
+      ],
+      [
+        40,
+        22
+      ],
+      [
+        41,
+        22
+      ],
+      [
+        41,
+        22
+      ]
+    ],
+    "directions": [
+      "down"
+    ]
+  },
+  "walk": {
+    "file": "sprites/gus_walk_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 6,
+    "anchor": [
+      [
+        39,
+        23
+      ],
+      [
+        40,
+        23
+      ],
+      [
+        40,
+        23
+      ],
+      [
+        40,
+        23
+      ],
+      [
+        39,
+        23
+      ],
+      [
+        40,
+        23
+      ]
+    ],
+    "directions": [
+      "down"
+    ]
+  },
+  "gus_kneel_talk": {
+    "file": "sprites/gus_kneel_talk_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        51,
+        34
+      ]
+    ]
+  },
+  "gus_lie_back": {
+    "file": "sprites/gus_lie_back_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 2,
+    "anchor": [
+      [
+        92,
+        12
+      ],
+      [
+        92,
+        12
+      ]
+    ]
+  },
+  "gus_sit_edge": {
+    "file": "sprites/gus_sit_edge_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        32,
+        21
+      ]
+    ]
+  },
+  "gus_slot": {
+    "file": "sprites/gus_slot_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        52,
+        35
+      ]
+    ]
+  }
+}
