@@ -2398,6 +2398,8 @@
       {
         "background": "backgrounds/attic.webp",
         "fade_in": 1.5,
+        "music": "audio/music_attic.mp3",
+        "music_volume": 0.2,
         "camera": {
           "from": {
             "zoom": 2.2,
@@ -2968,15 +2970,33 @@
             "filter": "brightness(0.88) saturate(0.9) hue-rotate(-6deg)"
           },
           {
+            "file": "sprites/intro_shadow.png",
+            "frame_width": 104,
+            "frame_height": 22,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 0.5,
+            "opacity": 0.85,
+            "size": 0.8835,
+            "at": [705, 625.77],
+            "move": {
+              "to": [488, 641.81],
+              "size": 0.9047,
+              "seconds": 1.67
+            }
+          },
+          {
             "file": "sprites/tilly_walk.png",
             "frame_width": 223,
             "frame_height": 411,
             "columns": 6,
             "frame_rate": 7.5,
             "scale": 0.39,
+            "size": 0.8835,
             "at": [705, 624],
             "move": {
               "to": [488, 640],
+              "size": 0.9047,
               "seconds": 1.67
             },
             "flip": true,
@@ -2993,6 +3013,7 @@
             ],
             "frame_rate": 0,
             "scale": 0.293,
+            "size": 0.9047,
             "at": [488, 640],
             "delay": 1.67,
             "fade": 0.05

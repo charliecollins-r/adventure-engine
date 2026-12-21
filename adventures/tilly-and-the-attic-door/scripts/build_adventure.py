@@ -1090,6 +1090,33 @@ _START = (488, 640)                                      # the attic's character
 # asking why she can't go back down them. She has been up here all along, watching the rain at the round window
 # (shot 1 starts there): she walks over from the window side, out of frame until the camera pulls back
 _WALK_FROM = (705, 624)
+# Her size in the room where she stands (the attic floor's depth_scale, as the engine's depthScaleAt reads it): the
+# opening walks her at these sizes and gives her the room's shadow, so nothing about her changes at the cut into play
+# (owner, Dec 21 2026: her size jumped at the hand-over)
+def _depth_at(y):
+    ds = attic["walk_area"]["depth_scale"]
+    t = max(0.0, min(1.0, (y - ds["far_y"]) / (ds["near_y"] - ds["far_y"])))
+    return round(ds["far"] + t * (ds["near"] - ds["far"]), 4)
+_K_FROM, _K_START = _depth_at(_WALK_FROM[1]), _depth_at(_START[1])
+# the hero's shadow as CharacterSprite draws it: an ellipse of character.shadow's width x height (screen px, times
+# the depth size), its colour solid to 40% of the radius and fading out at the edge, centred offset_y below her feet.
+# Drawn at 2x into sprites/intro_shadow.png and placed by its bottom centre (screen y = 0.75 x authoring y).
+_SH = character["shadow"]
+def _intro_shadow():
+    from PIL import Image
+    import numpy as _np, re as _re
+    W, H = _SH["width"] * 2, _SH["height"] * 2
+    r, g, b, a = [float(v) for v in _re.findall(r"[\d.]+", _SH["color"])]
+    yy, xx = _np.mgrid[0:H, 0:W]
+    d = _np.sqrt(((xx + 0.5 - W / 2) / (W / 2)) ** 2 + ((yy + 0.5 - H / 2) / (H / 2)) ** 2)
+    alpha = _np.clip(_np.where(d <= 0.4, 1.0, (1.0 - d) / 0.6), 0, 1) * a * 255
+    px = _np.dstack([_np.full((H, W), c) for c in (r, g, b)] + [alpha]).round().astype(_np.uint8)
+    out = os.path.join(os.path.dirname(HERE), "sprites", "intro_shadow.png")
+    Image.fromarray(px, "RGBA").save(out, optimize=True)
+    return {"file": "sprites/intro_shadow.png", "frame_width": W, "frame_height": H, "columns": 1, "frame_rate": 0,
+            "scale": 0.5, "opacity": _SH.get("opacity", 0.6)}
+def _shadow_y(y, k):      # authoring y of the shadow's bottom centre for feet at y, size k
+    return round(y + ((_SH.get("offset_y", 0) + _SH["height"] / 2) * k) / 0.75, 2)
 _WALK_S = round(((_WALK_FROM[0] - 488) ** 2 + (_WALK_FROM[1] - 640) ** 2) ** 0.5 / 130, 2)   # her walk_speed (130)
 _STEP = 3 / _WALK["frame_rate"]                          # a footfall every 3 frames (plants on 0 and 3)
 # The rain bed under the opening: a looped `sounds` entry, so it carries its own volume (a scene's `loop` plays at the
@@ -1100,6 +1127,9 @@ _POUF_SHOT = {"zoom": 2.0, "x": 230, "y": 160}           # the patchwork chair a
 INTRO = [{
     "background": "backgrounds/attic.webp",
     "fade_in": 1.5,
+    # the attic theme under the narrator from the first shot (owner, Dec 21 2026), at the room's own music_volume, so
+    # the room carries the same track on at the same level when play starts
+    "music": "audio/music_attic.mp3", "music_volume": setting["music_volume"],
     "camera": {"from": _WINDOW_SHOT, "to": _POUF_SHOT, "seconds": 9.5},
     "ambient_lighting": attic["ambient_lighting"],
     "sprites": _ROOM_SPRITES,
@@ -1137,13 +1167,16 @@ INTRO = [{
     "camera": {"from": _DOOR_SHOT, "to": {"zoom": 1.0, "x": 0, "y": 0}, "seconds": 2.8},
     "ambient_lighting": attic["ambient_lighting"],
     "sprites": _ROOM_SPRITES + [
+        {**_intro_shadow(), "size": _K_FROM, "at": [_WALK_FROM[0], _shadow_y(_WALK_FROM[1], _K_FROM)],
+         "move": {"to": [_START[0], _shadow_y(_START[1], _K_START)], "size": _K_START, "seconds": _WALK_S}},
         {"file": _WALK["file"], "frame_width": _WALK["frame_width"], "frame_height": _WALK["frame_height"],
          "columns": _WALK["columns"], "frame_rate": _WALK["frame_rate"], "scale": _WALK["scale"],
-         "at": list(_WALK_FROM), "move": {"to": list(_START), "seconds": _WALK_S}, "flip": True,
+         "size": _K_FROM, "at": list(_WALK_FROM), "move": {"to": list(_START), "size": _K_START, "seconds": _WALK_S},
+         "flip": True,
          "until": _WALK_S, "fade": 0.05},
         {"file": _IDLE["file"], "frame_width": _IDLE["frame_width"], "frame_height": _IDLE["frame_height"],
          "columns": _IDLE["columns"], "frames": [0], "frame_rate": 0, "scale": _IDLE["scale"],
-         "at": list(_START), "delay": _WALK_S, "fade": 0.05},
+         "size": _K_START, "at": list(_START), "delay": _WALK_S, "fade": 0.05},
     ],
     "sounds": [_INTRO_RAIN] + [{"file": f"audio/steps/wood_step_{i % 6 + 1}.mp3", "delay": round(0.15 + i * _STEP, 2), "volume": 0.8}
                for i in range(int(_WALK_S / _STEP))],

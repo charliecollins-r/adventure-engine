@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 21 2026: Tilly: no jump at the hand-over, the attic theme under the narrator
+
+The owner: Tilly's size changed as the opening cut into play. The opening drew her at full size, but in the room the attic floor's `depth_scale` draws her at about 0.88-0.90 of it where she walks and stands, so she shrank about 10% at the cut, and her floor shadow popped in. The opening now walks her at the room's own depth sizes (`size` and `move.size`, computed in `scripts/build_adventure.py` as the engine's `depthScaleAt` reads the floor) with the room's shadow drawn in code (`sprites/intro_shadow.png`, `character.shadow`'s ellipse, moved with her), so nothing about her changes at the cut (checked frame by frame in full screen). And the attic theme ("Attic Door Adventure") plays under the narrator from the first shot at the room's own `music_volume`, so play carries the same track on at the same level.
+
 ## Dec 21 2026: Blackmarsh: Ruiz's long greeting once
 
 The owner: "D-14. The new man in Preacher's old hole. Sit, if you have business." opened every talk with Ruiz, which is too long after the first time. It now plays once (it sets `ruiz_greeted`); after that he opens with "Mulvaney. Something I can do for you?" and the same choices (`scripts/parts/chow_hall.py`). The new line is voiced in his voice (Virgo - Calm, Eleven v4, one take `b6_ruiz_again`, 25 credits through the API), added to `scripts/voice_cues.json` and `audio/voice/voices.json`. Lesson: `scripts/install_voice.py` rewrites voices.json from voice_cues.json alone and drops the lines other batches installed (36 here); add a single new clip's entry to voices.json by hand, or install with `tools/advkit/voice.py`.
