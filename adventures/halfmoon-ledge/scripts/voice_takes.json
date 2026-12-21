@@ -1,5 +1,5 @@
 {
-  "_note": "Amos Pell's takes (Dec 20 2026, recast): ElevenLabs library voice \"Grampa Werthers - Old & Cranky\" (MKlLqCItoCkvdhrxgtLv), the owner's pick from a casting page, replacing \"McGrodes - Gentle\" (it lisped). Eleven v4, one generation per line, never retried, each with the short performance tag in `tag` sent before the text (the tag is not part of the line). 308 takes, 11070 credits (the response's Character-Cost, about 0.44 a character). The raw takes are kept untouched in audio/voice/source/werthers/; the six McGrodes takes of Dec 16 2026 (intro_1-4, key_found, cat_jumps, win) stay in audio/voice/source/ for the record and are no longer installed. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to the line with exactly this text (audio/voice/voices.json). The wrong-item catch-alls say recorded name-free lines (build_adventure.py ITEM_FALLBACK); `build_adventure.py --takes-wanted` lists the lines a later batch would add.",
+  "_note": "Amos Pell's takes (Dec 20 2026, recast): ElevenLabs library voice \"Grampa Werthers - Old & Cranky\" (MKlLqCItoCkvdhrxgtLv), the owner's pick from a casting page, replacing \"McGrodes - Gentle\" (it lisped). Eleven v4, one generation per line, never retried, each with the short performance tag in `tag` sent before the text (the tag is not part of the line). 335 takes, 12057 credits (the clockwork and the watch shelf: 29 takes, 987 credits, Dec 21 2026) (the response's Character-Cost, about 0.44 a character). The raw takes are kept untouched in audio/voice/source/werthers/; the six McGrodes takes of Dec 16 2026 (intro_1-4, key_found, cat_jumps, win) stay in audio/voice/source/ for the record and are no longer installed. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to the line with exactly this text (audio/voice/voices.json). The wrong-item catch-alls say recorded name-free lines (build_adventure.py ITEM_FALLBACK); `build_adventure.py --takes-wanted` lists the lines a later batch would add.",
   "target_lufs": -16,
   "takes": [
     {
@@ -647,12 +647,6 @@
       "take": "audio/voice/source/werthers/amos_126.mp3",
       "clip": "amos_126",
       "text": "I'd like to show it to him. He's in Portland, asleep, with a fire going.",
-      "tag": "[dry]"
-    },
-    {
-      "take": "audio/voice/source/werthers/amos_127.mp3",
-      "clip": "amos_127",
-      "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and the Board's green Instructions, never opened.",
       "tag": "[dry]"
     },
     {
@@ -1731,11 +1725,6 @@
       "text": "Haskell's notice, under the shelf downstairs, says where he keeps the oil key."
     },
     {
-      "take": "audio/voice/source/werthers/amos_012.mp3",
-      "clip": "amos_012",
-      "text": "The tall green book at the end of the shelf downstairs is the Instructions. One fold is pasted shut: the wick scissors will open page fourteen."
-    },
-    {
       "take": "audio/voice/source/werthers/amos_014.mp3",
       "clip": "amos_014",
       "text": "The green book's fold wants a blade. My wick scissors are on the table downstairs, by the reading lamp."
@@ -1824,6 +1813,171 @@
       "take": "audio/voice/source/werthers/amos_046.mp3",
       "clip": "amos_046",
       "text": "Back inside. Waving won't turn her; only the lamp will."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_303.mp3",
+      "clip": "amos_303",
+      "text": "My lantern hook. An iron S on a nail, bent like a fish hook.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_304.mp3",
+      "clip": "amos_304",
+      "text": "Ten feet of tarred twine. A sailor always finds a use.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_305.mp3",
+      "clip": "amos_305",
+      "text": "Twine on the hook, a clinch knot. A hook and line, like a boy off the wharf.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_306.mp3",
+      "clip": "amos_306",
+      "text": "The winding crank, cold from the tube and smelling of chain oil.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_307.mp3",
+      "clip": "amos_307",
+      "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times. The Instructions are up on the watch shelf.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_308.mp3",
+      "clip": "amos_308",
+      "text": "Lit, and the lens standing still. A fixed light: that's not our mark. She'll steer for the wrong rock.",
+      "tag": "[worried, low]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_309.mp3",
+      "clip": "amos_309",
+      "text": "Not the lamp. The clockwork under it.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_310.mp3",
+      "clip": "amos_310",
+      "text": "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame.",
+      "tag": "[quiet, warm]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_311.mp3",
+      "clip": "amos_311",
+      "text": "The clockwork that turns the lens. Run down, and its crank's gone off the shaft. Something rattled down the weight tube at noon.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_312.mp3",
+      "clip": "amos_312",
+      "text": "Without it the lens stands still, and a fixed light is another station's mark. Ours flashes every ten seconds.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_313.mp3",
+      "clip": "amos_313",
+      "text": "Off its nail. A good hook, with nothing to hang from it.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_314.mp3",
+      "clip": "amos_314",
+      "text": "The watch shelf by the fog desk: the light list, an almanac, and the Board's green Instructions.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_315.mp3",
+      "clip": "amos_315",
+      "text": "The weight tube. The clock's weight rides down it on its chain all night. There's a little door in it.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_316.mp3",
+      "clip": "amos_316",
+      "text": "The crank's down on the weight, four feet past my arm.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_317.mp3",
+      "clip": "amos_317",
+      "text": "I open the little door. A long way down, on top of the weight, a glint. The crank.",
+      "tag": "[musing]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_318.mp3",
+      "clip": "amos_318",
+      "text": "Down the tube, a feel for it, and up she comes, slow. The winding crank.",
+      "tag": "[quiet, relieved]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_319.mp3",
+      "clip": "amos_319",
+      "text": "A hook with nothing to lower it on.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_320.mp3",
+      "clip": "amos_320",
+      "text": "Twine alone won't bring it up. It wants a hook on the end.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_321.mp3",
+      "clip": "amos_321",
+      "text": "The twine the chimneys came tied in, hung on a nail.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_322.mp3",
+      "clip": "amos_322",
+      "text": "She's on the ledge, steering by the wrong light. The lens has to turn.",
+      "tag": "[alarmed]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_323.mp3",
+      "clip": "amos_323",
+      "text": "The green Instructions are on the watch room shelf, by the fog desk. One fold is pasted shut: the wick scissors will open page fourteen."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_324.mp3",
+      "clip": "amos_324",
+      "text": "The crank went down the weight tube. It has a little door in the watch room."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_325.mp3",
+      "clip": "amos_325",
+      "text": "Tie the watch room's twine to the lantern hook by the lamp."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_326.mp3",
+      "clip": "amos_326",
+      "text": "Lower the hook and line into the weight tube in the watch room."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_327.mp3",
+      "clip": "amos_327",
+      "text": "Fit the winding crank on the clockwork under the lens, and wind it."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_328.mp3",
+      "clip": "amos_328",
+      "text": "Something's still down that weight tube."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_329.mp3",
+      "clip": "amos_329",
+      "text": "My arm won't reach. A hook on a string would."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_330.mp3",
+      "clip": "amos_330",
+      "text": "A hook and line, and a crank at the foot of a tube."
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_331.mp3",
+      "clip": "amos_331",
+      "text": "A crank, and a clock that wants winding."
     }
   ]
 }

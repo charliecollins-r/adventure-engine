@@ -79,6 +79,15 @@
         "type": "add_score",
         "id": "notice",
         "points": 2
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
       }
     ],
     "steps": [
@@ -240,10 +249,10 @@
         "item": "kipper"
       }
     ],
-    "wait": 2500,
-    "capture": "on_expect",
+    "wait": 4200,
     "expect": {
-      "line": "cold herring"
+      "line": "cold herring",
+      "pose": "kneel_dish"
     }
   },
   {
@@ -1006,6 +1015,334 @@
     "capture": "on_expect",
     "expect": {
       "pose": "kneel_can"
+    }
+  },
+  {
+    "name": "tube-open",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "weight_tube",
+        "verb": "hand"
+      }
+    ],
+    "wait": 3500,
+    "expect": {
+      "visible": [
+        "tube_open"
+      ],
+      "line": "little door"
+    }
+  },
+  {
+    "name": "hook-and-line",
+    "effects": [
+      {
+        "type": "add_item",
+        "item": "iron_hook"
+      },
+      {
+        "type": "add_item",
+        "item": "twine"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hook_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "twine_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "lantern_hook"
+      },
+      {
+        "type": "hide_object",
+        "object": "twine"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "combine",
+        "a": "iron_hook",
+        "b": "twine"
+      }
+    ],
+    "wait": 2000,
+    "expect": {
+      "line": "hook and line"
+    }
+  },
+  {
+    "name": "fishing-the-crank",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tube_open",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "hook_line"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hook_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "twine_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "lantern_hook"
+      },
+      {
+        "type": "hide_object",
+        "object": "twine"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "weight_tube",
+        "verb": "use_item",
+        "item": "hook_line"
+      }
+    ],
+    "wait": 4000,
+    "expect": {
+      "line": "up she comes"
+    }
+  },
+  {
+    "name": "moth-shooed",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "crate_moth",
+        "verb": "hand"
+      }
+    ],
+    "wait": 3500,
+    "expect": {
+      "line": "Shoo"
+    }
+  },
+  {
+    "name": "clockwork-look",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "clockwork",
+        "verb": "look"
+      }
+    ],
+    "wait": 2500,
+    "capture": "on_expect",
+    "expect": {
+      "line": "crank",
+      "visible": [
+        "clock_bare"
+      ]
+    },
+    "dark": true
+  },
+  {
+    "name": "winding",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crank_found",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "winding_crank"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "clockwork",
+        "verb": "use_item",
+        "item": "winding_crank"
+      }
+    ],
+    "wait": 1800,
+    "expect": {
+      "sprite_set": "wind"
+    },
+    "dark": true
+  },
+  {
+    "name": "cat-ear",
+    "effects": [],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "cat",
+        "verb": "talk"
+      }
+    ],
+    "wait": 2600,
+    "expect": {
+      "pose": "cat_ear"
+    }
+  },
+  {
+    "name": "cat-growl",
+    "effects": [],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "cat",
+        "verb": "hand"
+      }
+    ],
+    "wait": 1400,
+    "expect": {
+      "pose": "kneel_box"
+    }
+  },
+  {
+    "name": "cat-heavier",
+    "effects": [],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "cat",
+        "verb": "move"
+      }
+    ],
+    "wait": 3000,
+    "expect": {
+      "pose": "kneel_box"
+    }
+  },
+  {
+    "name": "gulls-sent-home",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_out",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "gallery"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "g_gulls",
+        "verb": "talk"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "line": "Go home"
     }
   },
   {
@@ -2965,6 +3302,226 @@
     "dark": true
   },
   {
+    "name": "fixed-light",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "read_notice",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "scissors_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "scissors"
+      },
+      {
+        "type": "add_item",
+        "item": "wick_scissors"
+      },
+      {
+        "type": "set_flag",
+        "flag": "key_found",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "notice",
+        "points": 2
+      },
+      {
+        "type": "add_score",
+        "id": "key",
+        "points": 4
+      },
+      {
+        "type": "set_state",
+        "object": "oil_tap",
+        "state": "open"
+      },
+      {
+        "type": "hide_object",
+        "object": "padlock_prop"
+      },
+      {
+        "type": "show_object",
+        "object": "padlock_open_prop"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_taken",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "plate_empty"
+      },
+      {
+        "type": "set_flag",
+        "flag": "kipper_warm",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "cat_fed",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "cat"
+      },
+      {
+        "type": "show_object",
+        "object": "cat_eating"
+      },
+      {
+        "type": "show_object",
+        "object": "kipper_in_dish"
+      },
+      {
+        "type": "add_score",
+        "id": "cat",
+        "points": 2
+      },
+      {
+        "type": "add_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "wick",
+        "points": 2
+      },
+      {
+        "type": "remove_item",
+        "item": "wet_matches"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_drying",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_dry",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "matches_taken",
+        "value": "true"
+      },
+      {
+        "type": "add_item",
+        "item": "dry_matches"
+      },
+      {
+        "type": "add_score",
+        "id": "matches",
+        "points": 3
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "can_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "oil_can_spot"
+      },
+      {
+        "type": "add_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "oil",
+        "points": 4
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "log_read",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "lamp_room"
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_trimmed",
+        "value": "true"
+      },
+      {
+        "type": "add_score",
+        "id": "trim",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "wick_fitted",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "lamp_wick"
+      },
+      {
+        "type": "add_score",
+        "id": "fit",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "lamp_filled",
+        "value": "true"
+      },
+      {
+        "type": "remove_item",
+        "item": "oil_can_full"
+      },
+      {
+        "type": "add_score",
+        "id": "fill",
+        "points": 1
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lamp",
+        "verb": "use_item",
+        "item": "dry_matches"
+      }
+    ],
+    "wait": 5000,
+    "expect": {
+      "visible": [
+        "lamp_fire",
+        "lens_fixed"
+      ],
+      "line": "fixed light"
+    }
+  },
+  {
     "name": "climax-lit",
     "effects": [
       {
@@ -3164,6 +3721,59 @@
       {
         "type": "add_score",
         "id": "fill",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tube_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crank_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_wound",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hook_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "twine_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "lantern_hook"
+      },
+      {
+        "type": "hide_object",
+        "object": "twine"
+      },
+      {
+        "type": "add_score",
+        "id": "line",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "crank",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "wound",
         "points": 1
       }
     ],
@@ -3383,6 +3993,59 @@
       {
         "type": "add_score",
         "id": "fill",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tube_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crank_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_wound",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hook_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "twine_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "lantern_hook"
+      },
+      {
+        "type": "hide_object",
+        "object": "twine"
+      },
+      {
+        "type": "add_score",
+        "id": "line",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "crank",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "wound",
         "points": 1
       }
     ],
@@ -4722,6 +5385,59 @@
       {
         "type": "add_score",
         "id": "fill",
+        "points": 1
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_seen",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "tube_open",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "crank_found",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "clock_wound",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "hook_taken",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "twine_taken",
+        "value": "true"
+      },
+      {
+        "type": "hide_object",
+        "object": "lantern_hook"
+      },
+      {
+        "type": "hide_object",
+        "object": "twine"
+      },
+      {
+        "type": "add_score",
+        "id": "line",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "crank",
+        "points": 1
+      },
+      {
+        "type": "add_score",
+        "id": "wound",
         "points": 1
       }
     ],

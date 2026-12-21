@@ -1,0 +1,9 @@
+{
+  "file": "sprites/cat_react.png",
+  "frame_width": 43,
+  "frame_height": 26,
+  "columns": 7,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0
+}

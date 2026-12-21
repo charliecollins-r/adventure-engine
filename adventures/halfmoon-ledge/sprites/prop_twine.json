@@ -1,0 +1,13 @@
+{
+  "file": "sprites/prop_twine.png",
+  "frame_width": 10,
+  "frame_height": 18,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    604.0,
+    384.0
+  ]
+}

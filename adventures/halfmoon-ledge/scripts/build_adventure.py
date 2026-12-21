@@ -110,6 +110,9 @@ def voice_fallbacks(adventure):
 # The keeper's asides (bonus points, setting.max_bonus): ten lines off the path, in all four rooms. The first one
 # heard says so, once, after its own line, so a player learns there are more while he can still go looking (the card
 # counts them).
+CRATE_LOOK = ("Spare chimneys for the lamp, packed in straw. The Board sends a dozen a year and the gale breaks eleven. "
+              "And a moth batting at them, brother to the one in the oil can, after a light that isn't lit.")
+NOT_TONIGHT, STAYS = "Not tonight. I've a lamp to light.", "That can stay where it is."   # recorded catch-alls
 ASIDE_CUE = "That's one of my asides. This tower has ten, if you poke at the right things."
 def ASIDE(text, id):
     line = SAY(text)
@@ -161,6 +164,9 @@ character = {
         # tipped into the font, braced against the gale, and the blast (thrown back, falling, down: held under the card)
         'strike': S('keeper_strike'), 'pour': S('keeper_pour'), 'gale': S('keeper_gale'),
         'blast': S('keeper_blast'),
+        # his hands forward at chin height (the strike frame without its match, build_clockwork.py): taking the hook
+        # off its post, the twine off its nail, opening the tube's door and fishing in it; `wind` turns the crank
+        'reach': S('keeper_reach'), 'wind': S('keeper_wind'),
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
     'shadow': {'width': 50, 'height': 8, 'color': 'rgba(20,14,24,0.7)', 'opacity': 0.75, 'offset_y': -2},
@@ -199,14 +205,20 @@ def KNEEL(id, seconds, deed=(), then=(), sound=None):
     """He kneels in his place; `deed` lands as his hands come down (frame 2), `then` once he's up."""
     return play_pose(steps=[pose_step(id, seconds, sound=sound, effects=deed, at_frame=DEED_FRAME if deed else None)],
                      then=then)
-def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=()):
+def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=(), at_frame=None, also=(), instead_of=()):
     """One of his own sprite sets played on him where he stands (play_pose sprite_set): a pose or a death."""
     st = {'sprite_set': sprite_set, 'seconds': seconds}
     if sound:
         st['sound'] = sound
     if effects:
         st['effects'] = list(effects)
+        if at_frame is not None:
+            st['at_frame'] = at_frame
     e = {'type': 'play_pose', 'steps': [st]}
+    if also:
+        e['also'] = list(also)
+    if instead_of:
+        e['instead_of'] = list(instead_of)
     if facing:
         e['facing'] = facing
     if then:
@@ -237,6 +249,19 @@ STAIR_SIDE = (600, 651)         # the watch room: on the boards at the spiral's 
 HATCH_SIDE = (430, 692)         # the lamp room: at the hatch's right edge, about to go down
 GALLERY_IN = (410, 640)         # the gallery: just outside the door
 RAIL_SPOT = (630, 650)          # the gallery: at the near rail, the ledge ahead
+# the clockwork puzzle (build_clockwork.py): where he stands so his reaching hands land on the thing (clockwork.json
+# says how far right of and above his feet they are, facing right)
+CW = json.load(open(os.path.join(SCN, 'sprites', 'clockwork.json'), encoding='utf-8'))
+def reach_spot(target, facing):
+    return (round(target[0] + (CW['reach_dx'] if facing == 'left' else -CW['reach_dx'])), round(target[1] + CW['reach_dy']))
+CLOCK_SPOT = reach_spot((536, 462), 'left')     # the lamp room: right of the pedestal, his hands on the crank's handle
+HOOK_SPOT = reach_spot((690, 350), 'right')     # the lamp room: under the window post right of the lens
+TUBE_SPOT = reach_spot((456, 336), 'right')     # the watch room: at the tube's little door
+TWINE_SPOT = reach_spot((604, 364), 'right')    # the watch room: at the nail over the chimney crate
+WSHELF_SPOT = (330, 600)                        # the watch room: in front of the low shelf under the window
+def _box(b, pad=4):                              # a game-pixel box [x0, y0, x1, y1] as a hotspot (x, y, w, h) in units
+    return (b[0] * 2 - pad, round(b[1] * 8 / 3) - pad, (b[2] - b[0]) * 2 + 2 * pad, round((b[3] - b[1]) * 8 / 3) + 2 * pad)
+BOOK_BOX, WSHELF_BOX = _box(CW['book_box']), _box(CW['shelf_box'], 0)
 
 # ── the stairs: a step or two, then a dip to black (owner, Dec 17 2026) ─────────────────────────────────────────────
 # A whole climb up the painted spiral never layered right (the treads in front of him on one turn, behind him on the
@@ -334,11 +359,37 @@ def RUN_OFF():
 # the climax: the match to the wick (his strike pose), the lamp catches (the flame, the lens gold and turning, the
 # beam on the sea, the room lit), the schooner goes about in the pane; then the opening's own shot answered
 # (setting.cutscenes.lamp_lit), then the card. No line over it: the picture says it, and the card tells it.
-CLIMAX = POSE('strike', 1.3, facing='left', then=[
-    REM('dry_matches'), SF('lamp_lit'), SCORE('lamp_lit', 3), *SFX('lamp_lit'),
-    CUE('flash', seconds=0.8, color=[255, 230, 160]), RUN_OFF(),
-    SEQ(BEAT(CUTSCENE('lamp_lit', then=[WIN_CARD]) if have('backgrounds/intro_sea_lit.webp') else WIN_CARD,
-             wait=4.2), in_view=False)])
+#
+# The light is two things (owner, Dec 21 2026: one more puzzle across the lamp room and the watch room): the flame,
+# and the clockwork that turns the lens so the light flashes. `flame_lit` is the lamp burning; `lamp_lit` is the light
+# working (the flame AND the lens turning): the win, the schooner going about, the lit music. Either can come first:
+# lit first, the lens stands still (a fixed light, another station's mark: he says so, and the schooner keeps coming);
+# wound first, the clock waits for a flame. Whichever is second plays the payoff.
+LIGHT = [REM('dry_matches'), SF('flame_lit'), SCORE('lamp_lit', 3), *SFX('lamp_lit')]
+PAYOFF = [SF('lamp_lit'), CUE('flash', seconds=0.8, color=[255, 230, 160]), RUN_OFF(),
+          SEQ(BEAT(CUTSCENE('lamp_lit', then=[WIN_CARD]) if have('backgrounds/intro_sea_lit.webp') else WIN_CARD,
+                   wait=4.2), in_view=False)]
+CLIMAX = POSE('strike', 1.3, facing='left', then=[*LIGHT, *PAYOFF])
+FIXED_LINE = ("Lit, and the lens standing still. A fixed light: that's not our mark. She'll steer for the wrong "
+              "rock.")
+LIT_FIXED = POSE('strike', 1.3, facing='left', then=[*LIGHT, SF('clock_seen'), SAY(FIXED_LINE)])
+# the clockwork on the pedestal: run down, its winding crank gone down the weight tube; Halfmoon's mark said here,
+# before it matters (a white flash every ten seconds; a fixed light is another station's)
+CLOCK_LOOK = ("The clockwork that turns the lens. Run down, and its crank's gone off the shaft. Something rattled "
+              "down the weight tube at noon.")
+MARK_LINE = ("Without it the lens stands still, and a fixed light is another station's mark. Ours flashes every ten "
+             "seconds.")
+WIND_LINE = "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame."
+COLD_BRASS = "Cold brass. It's been cold for an hour, which is an hour too long."
+# winding: the crank on the square shaft, his hands on its handle (his `wind` frames) while the crank turns on the
+# drum (clock_turning, shown for the pose in place of the bare drum); then wound, and the payoff if the flame is lit
+WIND = [REM('winding_crank'), SF('clock_seen'),
+        POSE('wind', 2.6, facing='left', sound='audio/clock_wind.mp3' if have('audio/clock_wind.mp3') else None,
+             also=['clock_turning'], instead_of=['clock_bare'],
+             then=[SF('clock_wound'), SCORE('wound', 1), IF([F('flame_lit')], PAYOFF, [SAY(WIND_LINE)])])]
+def REACH(facing, deed, then=(), seconds=1.0, sound=None):
+    """His hands forward on the thing (his `reach` frame, where he stands); `deed` lands as they get there."""
+    return POSE('reach', seconds, facing=facing, sound=sound, effects=deed, at_frame=0, then=then)
 
 # the cat comes down: Amos steps back from the dish, then Commodore leaps from the box to it (move_object) and lands
 # with a thump on the voiced line
@@ -347,6 +398,34 @@ CAT_LEAP = [HIDE('cat'), SHOW('cat_leap'),
             MOVE_OBJ('cat_leap', [U2(290, 160), U2(232, 182), CAT_EATS], 1.0, hide_at_end=True, fade_out=0.05,
                      then=[SHOW('cat_eating'), *SFX('cat_thump'), SAY(CAT_JUMPS, 'cat_jumps')])]
 STEP_ASIDE = TRAVERSE([STEP_BACK], 1.0, 'walk', then=[SET_CHAR(facing='left'), *CAT_LEAP])
+
+# Commodore answers on screen, not only in words (owner, Dec 21 2026: "what the words say, the screen shows"; Follow
+# the Water's capuchin is the model). Each reaction is a hidden prop in his place (build_reactions.py's sheet: 0 shut,
+# 1 an ear back, 2 one eye open, 3 a sniff, 4 ears flat, 5 ears flat and an eye open, 6 squashed heavier), shown for a
+# pose with the loaf hidden (play_pose `also`/`instead_of`): presentation only, nothing the soft-lock search reads.
+# Each sequence runs at 4 frames a second and is timed to its line's words (the recorded clip's length in comments).
+CAT_REACT = {
+    # 'Commodore. Shift.' One ear moves (5.1 s): the ear flicks twice on "One ear moves", nothing else of him stirs
+    'cat_ear': [0] * 6 + [1, 0, 1, 1, 0, 1] + [0] * 4,
+    # I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it again (9.6 s): the puzzle's
+    # clue, so the player sees him refuse a cold one
+    'cat_sniff': [0] * 14 + [2, 2, 2, 3, 2, 3, 2, 3] + [2, 2, 2] + [0] * 4,
+    # He growls before my hand gets there (4.9 s): ears flat at once, then one eye open on the hand
+    'cat_growl': [4, 4, 5, 5, 5, 5, 5, 4, 4],
+    # I put a hand under him to shift him. He becomes heavier (5.0 s): a pixel flatter and wider on "heavier"
+    'cat_heavy': [0] * 7 + [6] * 7,
+    # He won't take it from a hand (5.8 s): one eye on the kipper, ears back, the eye shut on it again
+    'cat_snub': [2, 2, 2, 5, 5, 5, 5, 4, 4, 0, 0],
+    # any other item held out to him: one eye opens on it, holds, and shuts (a glare)
+    'cat_glare': [0, 2, 2, 2, 2, 2, 0],
+}
+def CAT_SEEN(react, hero=None, hero_seconds=None):
+    """Commodore's `react` played in his place; `hero` a pose object Amos holds meanwhile (kneeling at the box or the
+    dish), else Amos stays drawn where he stands."""
+    secs = len(CAT_REACT[react]) / 4
+    if hero:
+        return play_pose(steps=[(hero, hero_seconds or secs)], also=[react], instead_of=['cat'])
+    return play_pose(steps=[(react, secs)], instead_of=['cat'], hide_player=False)
 
 # ── the deaths (owner, Dec 17 2026: King's Quest V danger, every one fair): each is said or seen first, the first
 # careless try only warns (a flag), the second is the card, played on him where he stands. Unvoiced.
@@ -405,6 +484,29 @@ GALLERY_DEATH = SEQ(
                                     "opinions. The light was behind you the whole time, and it was out.")])),
     in_view=False)
 
+# the clockwork puzzle's things, drawn in code (build_clockwork.py): each sheet's sidecar says where it stands
+def AT(name, **kw):
+    blk, pos = sheet(f'sprites/{name}.png', root=R, at=True)
+    return {**blk, 'pass_through': True, 'filter': 'none', 'edge_ok': ['left', 'right', 'top', 'bottom'], **kw}, pos
+CLOCK_SHEET, CLOCK_AT = AT('prop_clockwork')
+TUBE_SHEET, TUBE_AT = AT('prop_weight_tube')
+_, HOOK_AT = AT('prop_lantern_hook')
+_, TWINE_AT = AT('prop_twine')
+WSHELF_SHEET, WSHELF_AT = AT('prop_watch_shelf')
+BOOKS_SHEET, BOOKS_AT = AT('prop_shelf_books')
+HOOK_LOOK = "My lantern hook. An iron S on a nail, bent like a fish hook."
+HOOK_TAKE = "Off its nail. A good hook, with nothing to hang from it."
+TWINE_LOOK = "The twine the chimneys came tied in, hung on a nail."
+TWINE_TAKE = "Ten feet of tarred twine. A sailor always finds a use."
+LINE_MADE = "Twine on the hook, a clinch knot. A hook and line, like a boy off the wharf."
+TUBE_LOOK = ("The weight tube. The clock's weight rides down it on its chain all night. There's a little door in "
+             "it.")
+TUBE_OPENS = "I open the little door. A long way down, on top of the weight, a glint. The crank."
+CRANK_DOWN = "The crank's down on the weight, four feet past my arm."
+FISHED = "Down the tube, a feel for it, and up she comes, slow. The winding crank."
+CRANK_LOOK = "The winding crank, cold from the tube and smelling of chain oil."
+WSHELF_LOOK = "The watch shelf by the fog desk: the light list, an almanac, and the Board's green Instructions."
+
 # taking the dry matches off the stove (the matchbox's Hand, or the stove's once they are dry)
 TAKE_MATCHES = [ADD('dry_matches'), SF('matches_taken'), HIDE('matches_prop'), HIDE('matches_spot'), SCORE('matches', 3),
                 SAY("Dry matches. One strike's all I'll need, and I've got a dozen.")]
@@ -452,7 +554,7 @@ down = [
         I('look', SAY("Commodore, eating my supper with his eyes shut.")),
         I('hand', SAY("Empty. He'll want something in it before he takes an interest."), [cat_on_box]),
         I('hand', SAY("Leave him be. A cat over his dinner bites.")),
-        U('kipper', [*SFX('cat_grumble'),
+        U('kipper', [*SFX('cat_grumble'), CAT_SEEN('cat_sniff', 'kneel_dish'),
                      SAY("I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it "
                          "again. On the Mary Pell the cook warmed his.")]),
         U('warm_kipper', [REM('warm_kipper'), SF('cat_fed'), SCORE('cat', 2),
@@ -496,23 +598,11 @@ down = [
         I('hand', SAY("He nailed it up himself. It's the only nail in this house he's ever driven.")),
     ], walk_to=(580, 640, 'up')),
     obj('shelf', 'Shelf', 'The bookshelf.', *U2(252, 56), 116, 120, [
-        I('look', ASIDE("Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and "
-                        "the Board's green Instructions, never opened.", 'b_whales')),
+        # the green Instructions live upstairs now (owner, Dec 21 2026: the meaningful book on the watch room's shelf)
+        I('look', ASIDE("Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times. The "
+                        "Instructions are up on the watch shelf.", 'b_whales')),
         I('hand', SAY("Nothing up there is going to fill a lamp.")),
     ], walk_to=(560, 640, 'up')),
-    obj('book', 'Green Book', 'Instructions to Light-Keepers.', *U2(312, 54), 44, 88, [
-        I('look', SAY("Instructions to Light-Keepers, the Board's own book, green as a seasick passenger."),
-          [NF('read_notice')]),
-        I('look', SAY("Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board "
-                      "never cut the pages, so nobody's read it. One fold near the front has been pasted shut.")),
-        I('hand', SAY("I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's "
-                      "read it, me included. But near the front one fold has been slit and pasted shut again, over "
-                      "something flat and hard. I'd want a blade to open it clean.")),
-        U('wick_scissors', [ADD('oil_key'), SF('key_found'), SCORE('key', 4),
-                            SAY(KEY_FOUND, 'key_found')], [NF('key_found')]),
-        U('wick_scissors', SAY("I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut "
-                                  "again. Fifteen is about fire; that one's on the butt.")),
-    ], walk_to=(640, 640, 'up')),
     obj('scissors', 'Wick Scissors', 'My wick scissors, on the table.', *SCISSORS_AT, 22, 10, [
         I('look', SAY("My wick scissors, where I put them down at supper. Sharp enough to part a hair, or a page.")),
         I('hand', [ADD('wick_scissors'), SF('scissors_taken'), HIDE('scissors'),
@@ -532,13 +622,17 @@ down = [
         I('look', SAY("Commodore. Ship's cat off the Mary Pell, retired here with me. Eighteen pounds, asleep on "
                       "the wick box, and he knows exactly which box it is. The cook on the Mary Pell warmed his kippers for "
                       "him; I serve mine cold, and he's never forgiven me.")),
-        I('talk', [*SFX('cat_grumble'), *ASIDE("'Commodore. Shift.' One ear moves. The rest of him declines.", 'b_cat')]),
-        I('hand', [*SFX('cat_grumble'),
+        I('talk', [*SFX('cat_grumble'), CAT_SEEN('cat_ear'),
+                   *ASIDE("'Commodore. Shift.' One ear moves. The rest of him declines.", 'b_cat')]),
+        I('hand', [*SFX('cat_grumble'), CAT_SEEN('cat_growl', 'kneel_box'),
                    SAY("He growls before my hand gets there. I need both thumbs to light a lamp.")]),
-        I('move', [*SFX('cat_grumble'), SAY("I put a hand under him to shift him. He becomes heavier. He can do that.")]),
-        U('kipper', SAY("He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.")),
-        U('warm_kipper', SAY("He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.")),
-        U('wick_scissors', SAY("I'm desperate, not foolish.")),
+        I('move', [*SFX('cat_grumble'), CAT_SEEN('cat_heavy', 'kneel_box'),
+                   SAY("I put a hand under him to shift him. He becomes heavier. He can do that.")]),
+        U('kipper', [CAT_SEEN('cat_snub'),
+                     SAY("He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.")]),
+        U('warm_kipper', [CAT_SEEN('cat_snub'),
+                          SAY("He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.")]),
+        U('wick_scissors', [CAT_SEEN('cat_growl'), SAY("I'm desperate, not foolish.")]),
     ], sprite=S('cat_loaf'), walk_to=(*BOX_SPOT, 'right'), name_in_line='Commodore'),
     obj('barrel', 'Oil Butt', 'The oil butt.', *U2(338, 160), 112, 172, [
         I('look', SAY("The oil butt. Forty gallons of kerosene, and Regulation Fifteen stenciled on the staves: no "
@@ -572,6 +666,8 @@ down = [
         U('dry_matches', SAY("Not down here. The match is for the lamp.")),
     ], walk_to=(*STAIR_FOOT, 'up')),
     # what shows and hides: props laid over the painting (no clicks of their own)
+    # the painted green book on this shelf in the shelf's brown (the green Instructions are upstairs now)
+    prop('shelf_books', 'Books on the shelf', *BOOKS_AT.values(), BOOKS_SHEET, layer='floor'),
     prop('plate_empty', 'The empty plate', *U2(273, 158), S('prop_plate_empty', pass_through=True), visible=False),
     prop('kipper_in_dish', 'Kipper in the dish', *U2(154, 209), S('prop_kipper', pass_through=True), visible=False),
     prop('matches_wet_prop', 'Wet matches', *MATCHBOX_AT, S('prop_wet_matches', pass_through=True), visible=False),
@@ -581,6 +677,8 @@ down = [
     # one cat: on the floor he is lit like the loaf on the box (the room's sprite_filter) and cut to his size
     prop('cat_eating', 'Commodore eating', *CAT_EATS, S('cat_eat', pass_through=True), visible=False),
     prop('cat_leap', 'Commodore jumping down', *CAT_AT, S('cat_leap', pass_through=True), visible=False),
+    *[prop(r, 'Commodore', *CAT_AT, S('cat_react', pass_through=True, sequence=seq), visible=False)
+      for r, seq in CAT_REACT.items()],
     kneel('kneel_dish', DISH_SPOT, 'keeper_kneel_dish_l'), kneel('kneel_tap', TAP_SPOT, 'keeper_kneel_tap_r'),
     kneel('kneel_fill', TAP_SPOT, 'keeper_kneel_fill_r'), kneel('kneel_box', BOX_SPOT, 'keeper_kneel_box_r'),
     # his chair at the table's end (round 14), and the opening's two poses on it (WAKE): one sheet lined up on the
@@ -612,6 +710,7 @@ down = [
 def LAMP_LOOK():
     return [
         I('look', SAY("Lit. The lens takes that little flame and throws it twenty miles. She's seen it."), [F('lamp_lit')]),
+        I('look', SAY(FIXED_LINE), [F('flame_lit')]),
         I('look', SAY("New wick, trimmed square, the font full to the brim. All it wants now is a dry match."),
           LAMP_READY),
         I('look', SAY("New wick in the burner. The font is still dry: it wants oil before it'll burn."),
@@ -643,8 +742,9 @@ up = [
         U('dry_matches', SAY("Light a burnt stub? It'd smoke the lens black and go out.") , [NF('wick_trimmed')]),
         U('dry_matches', SAY("A match to a bare burner lights nothing. It wants a wick."), [NF('wick_fitted')]),
         U('dry_matches', SAY("A dry wick in a dry font burns half a minute and chars. Oil first."), [NF('lamp_filled')]),
-        U('dry_matches', CLIMAX),
-        I('hand', SAY("The flame's doing the work now. I leave it be."), [F('lamp_lit')]),
+        U('dry_matches', CLIMAX, [F('clock_wound')]),
+        U('dry_matches', LIT_FIXED),
+        I('hand', SAY("The flame's doing the work now. I leave it be."), [F('flame_lit')]),
         I('hand', SAY("Cold brass. It's been cold for an hour, which is an hour too long.")),
         I('talk', SAY("'Come on, old girl.' Nineteen years I've said it. She's never once answered.")),
     ], walk_to=(*LAMP_SPOT, 'left'), look_range=False),
@@ -696,6 +796,27 @@ up = [
         I('move', DOWN_STAIRS()),
         I('hand', SAY("The rail's warm from the stove below. Everything up here is cold but that.")),
     ], walk_to=(*HATCH_FRONT, 'up')),
+    # the clockwork under the lens (build_clockwork.py): on the floor layer, so he is never behind the pedestal
+    obj('clockwork', 'Clockwork', 'The clockwork that turns the lens.', 472, 440, 76, 74, [
+        I('look', SAY(WIND_LINE), [F('clock_wound')]),
+        I('look', [SF('clock_seen'), SAY(CLOCK_LOOK), SAY(MARK_LINE)]),
+        I('hand', SAY(WIND_LINE), [F('clock_wound')]),
+        I('hand', SAY(COLD_BRASS)),
+        U('winding_crank', WIND),
+    ], walk_to=(*CLOCK_SPOT, 'left'), look_range=150),
+    prop('clock_bare', 'Clockwork, run down', *CLOCK_AT.values(), {**CLOCK_SHEET, 'sequence': [0]}, layer='floor',
+         visible_when=[NF('clock_wound')]),
+    prop('clock_crank', 'Clockwork, wound', *CLOCK_AT.values(), {**CLOCK_SHEET, 'sequence': [1]}, layer='floor',
+         visible_when=[F('clock_wound')]),
+    prop('clock_turning', 'Clockwork, winding', *CLOCK_AT.values(), {**CLOCK_SHEET, 'sequence': [1, 2, 3, 4],
+                                                                       'frame_rate': 5}, layer='floor', visible=False),
+    # the storm lantern's S-hook on the window post right of the lens (listed after the gallery door it sits beside)
+    obj('lantern_hook', 'Lantern Hook', 'An iron S-hook on the window post, where I hang the storm lantern.',
+        *HOOK_AT.values(), 36, 42, [
+        I('look', SAY(HOOK_LOOK)),
+        I('hand', REACH('right', [HIDE('lantern_hook'), ADD('iron_hook'), SF('hook_taken')], [SAY(HOOK_TAKE)])),
+    ], sprite={**S('prop_lantern_hook'), 'filter': 'none', 'hit_min': 36}, walk_to=(*HOOK_SPOT, 'right'),
+        look_range=150),
 ]
 # ── the watch room, halfway up ───────────────────────────────────────────────────────────────────────────────────
 # A screen for the place (Ground Rule 24): the fog watch's desk, the barometer, the spare chimneys, the window on the
@@ -726,9 +847,7 @@ mid = [
                         'b_glass')),
     ], walk_to=(540, 616, 'up'), look_range=False),
     obj('crate', 'Chimney Crate', 'A crate of spare lamp chimneys in straw.', *U2(262, 160), 138, 130, [
-        I('look', SAY("Spare chimneys for the lamp, packed in straw. The Board sends a dozen a year and the gale breaks "
-                      "eleven. And a moth batting at them, brother to the one in the oil can, after a light that isn't "
-                      "lit.")),
+        I('look', SAY(CRATE_LOOK)),
         I('hand', SAY("The lamp's chimney is whole. These stay in their straw.")),
         I('move', SAY("A crate of glass on an iron floor. I'll leave it where it's never broken anything.")),
     ], walk_to=(540, 616, 'up'), look_range=120),
@@ -750,6 +869,48 @@ mid = [
         I('hand', SAY("Warm air coming up. The only warm air above the kitchen.")),
     ], walk_to=(*WATCH_FOOT, 'right')),
     kneel('kneel_can', CAN_SPOT, 'keeper_kneel_can_r'),
+    # the low shelf under the window, by the fog desk, and on it the Board's green Instructions (the oil key's book;
+    # owner, Dec 21 2026: up here, where a keeper on watch is meant to read them)
+    obj('w_shelf', 'Watch Shelf', 'A low shelf under the watch window.', *WSHELF_BOX, [
+        I('look', SAY(WSHELF_LOOK)),
+        I('hand', SAY("Nothing up there is going to fill a lamp.")),
+    ], walk_to=(*WSHELF_SPOT, 'up'), look_range=150),
+    prop('w_shelf_art', 'The watch shelf', *WSHELF_AT.values(), WSHELF_SHEET, layer='floor'),
+    obj('book', 'Green Book', 'Instructions to Light-Keepers.', *BOOK_BOX, [
+        I('look', SAY("Instructions to Light-Keepers, the Board's own book, green as a seasick passenger."),
+          [NF('read_notice')]),
+        I('look', SAY("Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board "
+                      "never cut the pages, so nobody's read it. One fold near the front has been pasted shut.")),
+        I('hand', SAY("I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's "
+                      "read it, me included. But near the front one fold has been slit and pasted shut again, over "
+                      "something flat and hard. I'd want a blade to open it clean.")),
+        U('wick_scissors', [ADD('oil_key'), SF('key_found'), SCORE('key', 4),
+                            SAY(KEY_FOUND, 'key_found')], [NF('key_found')]),
+        U('wick_scissors', SAY("I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut "
+                                  "again. Fifteen is about fire; that one's on the butt.")),
+    ], walk_to=(*WSHELF_SPOT, 'up'), look_range=150),
+    # the weight tube (build_clockwork.py): the clock's weight falls down it on its chain all night; the crank that
+    # rattled down it at noon lies on top of the weight, out of arm's reach, until a hook on a line fishes it up
+    obj('weight_tube', 'Weight Tube', 'The iron tube the clock weight runs down.', 440, 96, 32, 424, [
+        I('look', SAY(TUBE_LOOK), [F('crank_found')]),
+        I('look', SAY(CRANK_DOWN), [F('tube_open')]),
+        I('look', SAY(TUBE_LOOK)),
+        I('hand', SAY(STAYS), [F('crank_found')]),
+        I('hand', SAY(CRANK_DOWN), [F('tube_open')]),
+        I('hand', REACH('right', [SF('tube_open'), *SFX('tube_door')], [SAY(TUBE_OPENS)])),
+        U('hook_line', [REM('hook_line'),
+                        REACH('right', [SF('tube_open'), *SFX('tube_door')], seconds=2.4,
+                              then=[ADD('winding_crank'), SF('crank_found'), SCORE('crank', 1), *SFX('chain'),
+                                    SAY(FISHED)])], [NF('crank_found')]),
+    ], walk_to=(*TUBE_SPOT, 'right'), look_range=150),
+    prop('tube_shut', 'The weight tube', *TUBE_AT.values(), {**TUBE_SHEET, 'sequence': [0]}, layer='floor',
+         visible_when=[NF('tube_open')]),
+    prop('tube_open', 'The weight tube, its door open', *TUBE_AT.values(), {**TUBE_SHEET, 'sequence': [1]},
+         layer='floor', visible_when=[F('tube_open')]),
+    obj('twine', 'Twine', 'A hank of tarred twine on a nail.', *TWINE_AT.values(), 28, 56, [
+        I('look', SAY(TWINE_LOOK)),
+        I('hand', REACH('right', [HIDE('twine'), ADD('twine'), SF('twine_taken')], [SAY(TWINE_TAKE)])),
+    ], sprite={**S('prop_twine'), 'filter': 'none', 'hit_min': 36}, walk_to=(*TWINE_SPOT, 'right'), look_range=150),
 ]
 
 # ── the gallery, outside the lamp room ───────────────────────────────────────────────────────────────────────────
@@ -884,6 +1045,15 @@ TRIES = {
         'oil_tap': "Soak it now and I'll drip kerosene up every step. It goes in dry.",
     },
 }
+TRIES['winding_crank'] = {'lamp': "Not the lamp. The clockwork under it."}
+TRIES['iron_hook'] = {'weight_tube': "A hook with nothing to lower it on."}
+TRIES['twine'] = {'weight_tube': "Twine alone won't bring it up. It wants a hook on the end."}
+# Commodore answers the clockwork's things too (captions until a voice batch: the reaction audit's missing cat rows)
+TRIES['oil_can']['cat'] = "Empty, and he knows it. He checked it at noon."
+TRIES['iron_hook']['cat'] = "Fish for a cat? He'd take the hook and the hand."
+TRIES['twine']['cat'] = "String, for an eighteen-pound tom? He retired from string in '82."
+TRIES['hook_line'] = {'cat': "He's caught more fish off the Mary Pell than I ever did. He won't rise to it."}
+TRIES['winding_crank']['cat'] = "He's wound tight enough already."
 TRIES['warm_kipper'] = dict(TRIES['kipper'])     # the same fish, warm: every answer still holds
 _by_id = {o['id']: o for o in objects}
 for item_id, lines in TRIES.items():
@@ -894,7 +1064,10 @@ for item_id, lines in TRIES.items():
         bonus = None
         if isinstance(text, list):
             text, bonus = text
-        o['interactions'].append(U(item_id, ASIDE(text, bonus[0]) if bonus else [SAY(text)]))
+        said = ASIDE(text, bonus[0]) if bonus else [SAY(text)]
+        if oid == 'cat':        # every item held out to him gets a look: one eye open on it, shut again (ears flat for
+            said = [CAT_SEEN('cat_growl' if item_id == 'dry_matches' else 'cat_glare'), *said]   # a lit match)
+        o['interactions'].append(U(item_id, said))
 
 # the things that move (build_idle_life.py): the stove's fire, the reading lamp, the schooner in both rooms' windows,
 # the lamp's states and the lit lens, the hatch's glow. Crops of the paintings and code-drawn pixels on the same grid,
@@ -909,7 +1082,7 @@ STAGES = {'schooner_light': [NF('schooner_1')], 'schooner_light_1': [F('schooner
           'schooner_light_2': [F('schooner_2'), NF('schooner_3'), NF('lamp_lit')],
           'schooner_light_3': [F('schooner_3'), NF('lamp_lit')]}
 WHEN = {**STAGES, **{f'{p}{k}': v for p in ('up_', 'w_', 'g_') for k, v in STAGES.items()},
-        'up_beam': [F('lamp_lit')], 'lens_lit': [F('lamp_lit')], 'lamp_fire': [F('lamp_lit')],
+        'up_beam': [F('lamp_lit')], 'lens_lit': [F('lamp_lit')], 'lamp_fire': [F('flame_lit')],
         'burner_clean': [F('wick_trimmed')], 'wick_new': [F('wick_fitted')]}
 for k, o in life.items():
     if k in WHEN:
@@ -930,10 +1103,30 @@ life['lamp_fire']['sprite']['glow'] = {'color': [255, 190, 100], 'radius': 12, '
 # (round 11), so a flapping bird is easy to hit
 gulls = life['g_gulls']
 gulls['sprite'] = {**gulls['sprite'], 'pass_through': False, 'hit_min': 40}
+GO_HOME = "Go home, the pair of you. Neither of you is any more use out here than I am."
 gulls.update(description='Two gulls hanging on the gale.', interactions=[
     I('look', SAY("Even the gulls have given up flying. They're just hanging there, being blown.")),
-    I('talk', SAY("Go home, the pair of you. Neither of you is any more use out here than I am.")),
-], walk_to={'x': RAIL_SPOT[0], 'y': RAIL_SPOT[1], 'facing': 'right'}, look_range=False)
+    I('talk', SAY(GO_HOME)),
+    I('hand', SAY(GO_HOME)),      # a wave of the arm with the same words
+], walk_to={'x': RAIL_SPOT[0], 'y': RAIL_SPOT[1], 'facing': 'right'}, look_range=False,
+    # told to go home (Talk) or waved off (Hand), they do: tilt off the wind and slide away downwind, back next visit
+    # (object `leave`: presentation only, no state)
+    leave={'path': [[700, 230], [860, 170], [1040, 120]], 'seconds': 2.4, 'facing': 'right', 'verbs': ['talk', 'hand'],
+           'fade_out': 0.5})
+# the moth at the spare chimneys (round 10's life) takes a click too: Look is the crate's line that names it; a Hand
+# shoos it, and it spirals off up toward the stairwell's glow, back next visit (object `leave`, no state)
+moth = life['crate_moth']
+moth['sprite'] = {**moth['sprite'], 'pass_through': False, 'hit_min': 36}
+moth.update(description='A moth at the spare chimneys.', interactions=[
+    I('look', SAY(CRATE_LOOK), in_place=True),
+    I('hand', SAY("Shoo. Go and find a lit lamp, like the rest of us.")),
+], look_range=False, walk_to={'x': 540, 'y': 616, 'facing': 'up'}, leave={'path': [[600, 400], [560, 330], [640, 260], [600, 170], [640, 60]], 'seconds': 2.6,
+                            'facing': 'right', 'fade_out': 0.6})
+# lit before the clock is wound: the lens stands still (its first frame, lit), a fixed light; no sweeping beam
+life['lens_fixed'] = {**life['lens_lit'], 'id': 'lens_fixed', 'name': 'The lens, lit and still',
+                      'sprite': {**life['lens_lit']['sprite'], 'sequence': [0]},
+                      'visible_when': [F('flame_lit'), NF('lamp_lit')]}
+IDLE_LIFE['lens_fixed'] = IDLE_LIFE['lens_lit']
 objects += life.values()
 VIEW_OF = ({o['id']: 'room' for o in down} | {o['id']: 'lamp_room' for o in up} | {o['id']: 'watch_room' for o in mid}
            | {o['id']: 'gallery' for o in out} | {k: v['view'] for k, v in IDLE_LIFE.items()})
@@ -958,6 +1151,8 @@ LIT_LIGHTS = UP_LIGHTS + [
     *[light(x, 0.30, 0.10, [255, 230, 170], LENS_TURN, 1.0, 0.16, round((2 * 3.14159 * (1 - i / len(BAND_X))) % 6.2832, 3))
       for i, x in enumerate(BAND_X)],
 ]
+# the flame lit and the lens still: the warm pool, frames and deck, but no band crossing the glass
+FIXED_LIGHTS = LIT_LIGHTS[:len(UP_LIGHTS) + 4]
 MID_LIGHTS = [light(0.80, 0.87, 0.18, [255, 150, 70], 0.8, 0.2, 0.2, 0),       # the stairwell, lit from below
               light(0.31, 0.38, 0.14, [120, 170, 190], 0.3, 0.2, 0.12, 1.2)]    # the sea through the window
 OUT_LIGHTS = [light(0.62, 0.55, 0.30, [190, 220, 235], 0.3, 0.2, 0.12, 0.6)]   # the white water on the ledge
@@ -989,13 +1184,17 @@ items = [
            SAY("It's warm. Any warmer and it's his breakfast too.")),
     pocket('lamp_wick', 'Lamp Wick', 'A new lamp wick.', 'note',
            SAY("Flat cotton wick, a hand's width, and warm, because a cat slept on it.")),
+    # the clockwork puzzle: the lantern hook and the twine make a hook and line, which fishes the crank up the tube
+    pocket('iron_hook', 'S-Hook', 'The storm lantern’s iron S-hook.', 'tool', SAY(HOOK_LOOK)),
+    pocket('twine', 'Twine', 'Ten feet of tarred twine.', 'note', SAY(TWINE_TAKE)),
+    pocket('hook_line', 'Hook and Line', 'The S-hook tied on the twine.', 'tool', SAY(LINE_MADE)),
+    pocket('winding_crank', 'Winding Crank', 'The clockwork’s winding crank.', 'tool', SAY(CRANK_LOOK)),
 ]
 # Each item's own answer for the things it doesn't fit. Round 17: these were captions with `{object}` in them, which no
 # take can say, so a stuck player trying items was where Amos went mute. Now every wrong-item try is said: an item's
 # pool is lines he has already recorded that name nothing and hold in any room (REUSE: one of the item's own, said
 # elsewhere about one thing, plus a shared one), until its own name-free line (OWN) has a take; then that line alone.
 # OWN is the list to record (about 0.44 credits a character); nothing here is recorded by the build.
-NOT_TONIGHT, STAYS = "Not tonight. I've a lamp to light.", "That can stay where it is."
 ITEM_FALLBACK = {   # item: (OWN: its name-free line, waiting for a take; REUSE: voiced lines said till then)
     # Round 18: the two shared lines filled 10 of 16 slots, so trying things sounded like two answers. Each pool now
     # leads with two recorded lines about the item itself that hold in any of the four rooms (none says "up there" or
@@ -1022,6 +1221,10 @@ ITEM_FALLBACK = {   # item: (OWN: its name-free line, waiting for a take; REUSE:
     'warm_kipper': ("Nothing there eats herring. Commodore does.",
                     ["My supper, a kippered herring. Commodore has strong views on who should eat it.",
                      "Commodore doesn't move for words. He moves for supper.", NOT_TONIGHT]),
+    'iron_hook': ("A hook wants a line, and something to catch.", [HOOK_TAKE, NOT_TONIGHT]),
+    'twine': ("Twine won't help there, not without something on the end.", [TWINE_TAKE, STAYS]),
+    'hook_line': ("Nothing to fish for there.", [LINE_MADE, NOT_TONIGHT]),
+    'winding_crank': ("The crank goes on the clockwork, and nowhere else.", [CRANK_LOOK, STAYS]),
     'lamp_wick': ("The wick goes in the lamp up top, and nowhere else.",
                   ["A new wick, still warm from the cat. Fair trade for a kipper.",
                    "Flat cotton wick, a hand's width, and warm, because a cat slept on it.", STAYS]),
@@ -1058,9 +1261,12 @@ COMBO_LINES = [
      "Commodore would only try to eat that too."),
 ]
 COMBOS = [COMBO(*c) for c in COMBO_LINES]
+# the one combination that makes something: the twine tied on the lantern hook
+COMBOS.append(combo('iron_hook', 'twine', 'hook_line', LINE_MADE, consumes=True, then=[SCORE('line', 1)],
+                    **({'voice': VOICES[LINE_MADE]} if LINE_MADE in VOICES else {})))
 # what a voice batch would still add (python3 scripts/build_adventure.py --takes-wanted prints it): first the
 # combination lines that are still captions, then each line whose place a recorded one is keeping
-STILL_SILENT = [c['message'] for c in COMBOS if 'voice' not in c]
+STILL_SILENT = [c['message'] for c in COMBOS if 'voice' not in c and c['message'] != LINE_MADE]
 TAKES_WANTED = STILL_SILENT + [c[2] for c in COMBO_LINES if len(c) > 3 and c[2] not in VOICES] + \
     [own for own in dict.fromkeys(own for own, _ in ITEM_FALLBACK.values()) if own not in VOICES]
 
@@ -1088,13 +1294,14 @@ opening = SEQ(
 def SCHOONER(id, at, effects):
     return {'id': id, 'trigger': ALL(AFTER(at), NF('lamp_lit')), 'one_shot': True, 'effects': [SF(id), *effects]}
 CLOSE = "Close enough to hail is close enough to hit."
+SCHOONER_FIXED = "She's on the ledge, steering by the wrong light. The lens has to turn."   # lit, not wound
 events = [
     SCHOONER('schooner_1', 150, [SAY("The schooner's lantern is nearer. She hasn't turned.")]),
     SCHOONER('schooner_2', 330, [SAY("Closer. I can see her hull now, and her lantern swinging as she rolls.")]),
-    SCHOONER('schooner_3', 540, [IF([NF('wick_fitted'), NHAS('lamp_wick')], [SAY(f"{CLOSE} And the lamp up top still has no wick. Move, Amos.")],
+    SCHOONER('schooner_3', 540, [IF([F('flame_lit')], [SAY(SCHOONER_FIXED)], [IF([NF('wick_fitted'), NHAS('lamp_wick')], [SAY(f"{CLOSE} And the lamp up top still has no wick. Move, Amos.")],
                                  [IF([NF('lamp_filled'), NHAS('oil_can_full')], [SAY("I can see her sails now. The lamp's font is still dry, and she's still coming.")],
                                      [IF([NHAS('dry_matches')], [SAY("Near enough to hit the ledge before I've a dry match to strike.")],
-                                         [SAY("She's right on the ledge's edge. Up to the lamp, Amos, and strike.")])])])]),
+                                         [SAY("She's right on the ledge's edge. Up to the lamp, Amos, and strike.")])])])])]),
     # the fourth stage (round 10: the clock stopped rising after the third): her bell heard over the gale in every
     # room, spray round her in each window (SPRAY_4), the Looks gone late. Still no timed death: a fair game.
     SCHOONER('schooner_4', 720, [*SFX('ship_bell'),
@@ -1245,7 +1452,7 @@ SHARED_HINTS = [
     H("Haskell's notice, under the shelf downstairs, says where he keeps the oil key.",
       [tap_locked, NF('read_notice'), F('lamp_seen')],
       nudge="The oil butt is padlocked. Haskell left word about it somewhere on the wall."),
-    H("The tall green book at the end of the shelf downstairs is the Instructions. One fold is pasted shut: the wick "
+    H("The green Instructions are on the watch room shelf, by the fog desk. One fold is pasted shut: the wick "
       "scissors will open page fourteen.", [tap_locked, F('read_notice'), NHAS('oil_key'), HAS('wick_scissors')],
       nudge="Haskell's book has never been opened. Something I carry cuts."),
     H("The green book's fold wants a blade. My wick scissors are on the table downstairs, by the reading lamp.",
@@ -1262,6 +1469,16 @@ SHARED_HINTS = [
       nudge="The matchbox on the stove has stopped steaming."),
     H("Set the wet matches on the hot stove to dry.", [HAS('wet_matches')],
       nudge="Wet matches want heat, and I know what's hot in here."),
+    # the clockwork (it matters once he has seen it, or lit the lamp and seen the lens stand still)
+    H("The crank went down the weight tube. It has a little door in the watch room.",
+      [F('clock_seen'), NF('tube_open'), NHAS('winding_crank'), NHAS('hook_line'), NF('clock_wound')],
+      nudge="Something's still down that weight tube."),
+    H("Tie the watch room's twine to the lantern hook by the lamp.",
+      [F('tube_open'), NF('crank_found'), NHAS('hook_line')], nudge="My arm won't reach. A hook on a string would."),
+    H("Lower the hook and line into the weight tube in the watch room.", [HAS('hook_line')],
+      nudge="A hook and line, and a crank at the foot of a tube."),
+    H("Fit the winding crank on the clockwork under the lens, and wind it.", [HAS('winding_crank')],
+      nudge="A crank, and a clock that wants winding."),
 ]
 DOWN_HINTS = [
     H("Go up the spiral stair and look at the lamp.", nudge="The light's out up top. I should see what it needs."),
@@ -1365,7 +1582,7 @@ adventure = {
             "self": {"look": ["Amos Pell, keeper. Sixty-three, and every year of it in my knees. My brother sailed "
                               "the Mary Pell; when she was sold, her cat came ashore with me."]},
         },
-        'max_score': 23,
+        'max_score': 26,
         'max_bonus': 10,        # the asides (ASIDE_CUE says ten; check_asides() counts them)
         'bonus_format': "Keeper's asides heard: {bonus} of {max_bonus}",
         'bonus_none': "Amos had {max_bonus} more things to say about this tower, if you'd asked.",
@@ -1440,7 +1657,8 @@ adventure = {
         'walk_area': walk_up,
         'ambient_lighting': {'flicker': False, 'lights': UP_LIGHTS},
         'sprite_filter': UP_FILTER,
-        'lighting_variants': [{'when': [F('lamp_lit')], 'lighting': {'flicker': False, 'lights': LIT_LIGHTS}}],
+        'lighting_variants': [{'when': [F('lamp_lit')], 'lighting': {'flicker': False, 'lights': LIT_LIGHTS}},
+                              {'when': [F('flame_lit')], 'lighting': {'flicker': False, 'lights': FIXED_LIGHTS}}],
         'particles': [
             # lightning over the whole glazing, now and then
             {'kind': 'flash', 'region': {'x': 40, 'y': 60, 'width': 880, 'height': 300}, 'first': 4,

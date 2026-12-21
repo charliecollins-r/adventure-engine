@@ -29,8 +29,8 @@
   },
   {
     "do": "interact",
-    "obj": "book",
-    "verb": "hand"
+    "obj": "shelf",
+    "verb": "look"
   },
   {
     "do": "interact",
@@ -41,20 +41,6 @@
     "do": "interact",
     "obj": "scissors",
     "verb": "hand"
-  },
-  {
-    "do": "interact",
-    "obj": "book",
-    "verb": "use_item",
-    "item": "wick_scissors",
-    "wait": 3000
-  },
-  {
-    "do": "interact",
-    "obj": "oil_tap",
-    "verb": "use_item",
-    "item": "oil_key",
-    "wait": 3000
   },
   {
     "do": "interact",
@@ -114,7 +100,41 @@
   },
   {
     "do": "interact",
+    "obj": "w_shelf",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "book",
+    "verb": "hand"
+  },
+  {
+    "do": "interact",
+    "obj": "book",
+    "verb": "use_item",
+    "item": "wick_scissors",
+    "wait": 3000
+  },
+  {
+    "do": "interact",
     "obj": "oil_can_spot",
+    "verb": "hand",
+    "wait": 2500
+  },
+  {
+    "do": "interact",
+    "obj": "twine",
+    "verb": "hand",
+    "wait": 2500
+  },
+  {
+    "do": "interact",
+    "obj": "weight_tube",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "weight_tube",
     "verb": "hand",
     "wait": 2500
   },
@@ -127,6 +147,13 @@
     "obj": "stairwell",
     "verb": "move",
     "wait": 9000
+  },
+  {
+    "do": "interact",
+    "obj": "oil_tap",
+    "verb": "use_item",
+    "item": "oil_key",
+    "wait": 3000
   },
   {
     "do": "interact",
@@ -162,6 +189,22 @@
     "verb": "look"
   },
   {
+    "do": "interact",
+    "obj": "clockwork",
+    "verb": "look"
+  },
+  {
+    "do": "interact",
+    "obj": "lantern_hook",
+    "verb": "hand",
+    "wait": 2500
+  },
+  {
+    "do": "combine",
+    "a": "iron_hook",
+    "b": "twine"
+  },
+  {
     "do": "note",
     "text": "Out on the gallery"
   },
@@ -189,7 +232,37 @@
   },
   {
     "do": "note",
-    "text": "The lamp: trim, wick, fill, light"
+    "text": "Down to the watch room to fish up the crank"
+  },
+  {
+    "do": "interact",
+    "obj": "hatch",
+    "verb": "move",
+    "wait": 9000
+  },
+  {
+    "do": "interact",
+    "obj": "weight_tube",
+    "verb": "use_item",
+    "item": "hook_line",
+    "wait": 4000
+  },
+  {
+    "do": "interact",
+    "obj": "w_stair",
+    "verb": "move",
+    "wait": 9000
+  },
+  {
+    "do": "note",
+    "text": "The clockwork wound, then the lamp: trim, wick, fill, light"
+  },
+  {
+    "do": "interact",
+    "obj": "clockwork",
+    "verb": "use_item",
+    "item": "winding_crank",
+    "wait": 4000
   },
   {
     "do": "interact",

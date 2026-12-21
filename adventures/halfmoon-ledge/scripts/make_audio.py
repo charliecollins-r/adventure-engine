@@ -119,6 +119,43 @@ sfx.save(whoomph(), os.path.join(A, 'lamp_lit.mp3'), lufs=-20)
 sfx.save(boom(), os.path.join(A, 'boom.mp3'), lufs=-17)
 sfx.save(hiss(), os.path.join(A, 'hiss.mp3'), lufs=-22)
 
+# the clockwork that turns the lens (build_clockwork.py): its little door, the crank fished up on its chain, the winding
+def ratchet(clicks=14, gap=0.17, seed=9):
+    """A crank wound: a pawl clicking over a ratchet wheel, a little slower as the weight comes up."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int(SR * (clicks * gap + 0.4)))
+    for i in range(clicks):
+        click = sfx.band(r.standard_normal(500), 1800, 7500) * np.exp(-np.arange(500) / 55)
+        tick = sfx.clank(pitch=1.6 + 0.04 * (i % 2), secs=0.12) * 0.35
+        s = int(SR * i * gap * (1 + 0.012 * i))
+        piece = click[:len(tick)] + tick if len(tick) <= len(click) else click
+        out[s:s + len(piece)] += piece[:len(out) - s]
+    tt = np.arange(len(out)) / SR      # under the clicks, the arbor grinding round in its bearings (so it reads as a winding)
+    grind = sfx.band(r.standard_normal(len(out)), 400, 2500) * (0.5 + 0.5 * np.sin(2 * np.pi * tt / (2 * gap)) ** 2) * 0.3
+    return sfx.norm(out + grind)
+
+def chain_rattle(secs=2.0, seed=11):
+    """A crank drawn up a tin tube on a line: a run of small iron knocks, close then closer."""
+    r = np.random.default_rng(seed)
+    out = np.zeros(int(SR * secs))
+    for k in range(26):
+        at = r.uniform(0.05, secs - 0.25)
+        knock = sfx.clank(pitch=r.uniform(1.1, 1.8), secs=0.18) * (0.25 + 0.6 * at / secs)
+        s = int(SR * at)
+        out[s:s + len(knock)] += knock[:len(out) - s]
+    return sfx.norm(sfx.band(out, 200, 6000))
+
+def tin_door(secs=0.6):
+    """The weight tube's little tin door on its hinge: a dry squeak and a light clap."""
+    tt = sfx.t(secs)
+    squeak = np.sin(2 * np.pi * (1400 + 500 * tt) * tt) * np.exp(-tt / 0.12) * 0.4
+    clap = sfx.clank(pitch=1.3, secs=secs) * 0.6
+    return sfx.norm(sfx.band(squeak + clap[:len(tt)], 300, 7000))
+
+sfx.save(ratchet(), os.path.join(A, 'clock_wind.mp3'), lufs=-20)
+sfx.save(chain_rattle(), os.path.join(A, 'chain.mp3'), lufs=-20)
+sfx.save(tin_door(), os.path.join(A, 'tube_door.mp3'), lufs=-20)
+
 # the opening cinematic (build_adventure.py INTRO): the schooner's fog horn, a hand-pumped reed, two long blasts far off
 # in the fog; and the thunderclap the opening cuts to the room on (a crack, then the roll)
 def foghorn(blasts=2, secs=1.5, gap=0.45, f=146.8):

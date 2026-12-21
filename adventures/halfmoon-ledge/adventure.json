@@ -28,7 +28,7 @@
     "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 308 lines, all of his but three answers to two items tried together, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with the platform's shared death sting.",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 335 lines, all of his but three answers to two items tried together, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with the platform's shared death sting.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -117,7 +117,7 @@
         ]
       }
     },
-    "max_score": 23,
+    "max_score": 26,
     "max_bonus": 10,
     "bonus_format": "Keeper's asides heard: {bonus} of {max_bonus}",
     "bonus_none": "Amos had {max_bonus} more things to say about this tower, if you'd asked.",
@@ -312,6 +312,15 @@
         "loop": "audio/ambient_room.mp3",
         "fade_in": 0.5,
         "sprites": [
+          {
+            "file": "sprites/prop_shelf_books.png",
+            "frame_width": 20,
+            "frame_height": 31,
+            "columns": 1,
+            "frame_rate": 0,
+            "scale": 2.0,
+            "at": [648, 229]
+          },
           {
             "file": "sprites/idle/schooner_light.png",
             "frame_width": 5,
@@ -529,13 +538,13 @@
         "plate",
         "notice",
         "shelf",
-        "book",
         "scissors",
         "wick_box",
         "cat",
         "barrel",
         "oil_tap",
         "stair",
+        "shelf_books",
         "plate_empty",
         "kipper_in_dish",
         "matches_wet_prop",
@@ -544,6 +553,12 @@
         "padlock_open_prop",
         "cat_eating",
         "cat_leap",
+        "cat_ear",
+        "cat_sniff",
+        "cat_growl",
+        "cat_heavy",
+        "cat_snub",
+        "cat_glare",
         "kneel_dish",
         "kneel_tap",
         "kneel_fill",
@@ -833,7 +848,7 @@
           "nudge_voice": "audio/voice/amos_011.mp3"
         },
         {
-          "text": "The tall green book at the end of the shelf downstairs is the Instructions. One fold is pasted shut: the wick scissors will open page fourteen.",
+          "text": "The green Instructions are on the watch room shelf, by the fog desk. One fold is pasted shut: the wick scissors will open page fourteen.",
           "when": [
             {
               "type": "object_state",
@@ -855,7 +870,7 @@
             }
           ],
           "nudge": "Haskell's book has never been opened. Something I carry cuts.",
-          "voice": "audio/voice/amos_012.mp3",
+          "voice": "audio/voice/amos_323.mp3",
           "nudge_voice": "audio/voice/amos_013.mp3"
         },
         {
@@ -969,6 +984,83 @@
           "nudge_voice": "audio/voice/amos_025.mp3"
         },
         {
+          "text": "The crank went down the weight tube. It has a little door in the watch room.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "clock_seen",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_crank"
+            },
+            {
+              "type": "not_has_item",
+              "item": "hook_line"
+            },
+            {
+              "type": "flag_not",
+              "flag": "clock_wound",
+              "value": "true"
+            }
+          ],
+          "nudge": "Something's still down that weight tube.",
+          "voice": "audio/voice/amos_324.mp3",
+          "nudge_voice": "audio/voice/amos_328.mp3"
+        },
+        {
+          "text": "Tie the watch room's twine to the lantern hook by the lamp.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crank_found",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "hook_line"
+            }
+          ],
+          "nudge": "My arm won't reach. A hook on a string would.",
+          "voice": "audio/voice/amos_325.mp3",
+          "nudge_voice": "audio/voice/amos_329.mp3"
+        },
+        {
+          "text": "Lower the hook and line into the weight tube in the watch room.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "hook_line"
+            }
+          ],
+          "nudge": "A hook and line, and a crank at the foot of a tube.",
+          "voice": "audio/voice/amos_326.mp3",
+          "nudge_voice": "audio/voice/amos_330.mp3"
+        },
+        {
+          "text": "Fit the winding crank on the clockwork under the lens, and wind it.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "winding_crank"
+            }
+          ],
+          "nudge": "A crank, and a clock that wants winding.",
+          "voice": "audio/voice/amos_327.mp3",
+          "nudge_voice": "audio/voice/amos_331.mp3"
+        },
+        {
           "text": "The lamp wants trimming first, and my wick scissors are on the table, by the reading lamp.",
           "when": [
             {
@@ -1051,6 +1143,13 @@
         "w_stair",
         "stairwell",
         "kneel_can",
+        "w_shelf",
+        "w_shelf_art",
+        "book",
+        "weight_tube",
+        "tube_shut",
+        "tube_open",
+        "twine",
         "w_schooner_light",
         "w_schooner_light_1",
         "w_schooner_light_2",
@@ -1298,7 +1397,7 @@
           "nudge_voice": "audio/voice/amos_011.mp3"
         },
         {
-          "text": "The tall green book at the end of the shelf downstairs is the Instructions. One fold is pasted shut: the wick scissors will open page fourteen.",
+          "text": "The green Instructions are on the watch room shelf, by the fog desk. One fold is pasted shut: the wick scissors will open page fourteen.",
           "when": [
             {
               "type": "object_state",
@@ -1320,7 +1419,7 @@
             }
           ],
           "nudge": "Haskell's book has never been opened. Something I carry cuts.",
-          "voice": "audio/voice/amos_012.mp3",
+          "voice": "audio/voice/amos_323.mp3",
           "nudge_voice": "audio/voice/amos_013.mp3"
         },
         {
@@ -1434,6 +1533,83 @@
           "nudge_voice": "audio/voice/amos_025.mp3"
         },
         {
+          "text": "The crank went down the weight tube. It has a little door in the watch room.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "clock_seen",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_crank"
+            },
+            {
+              "type": "not_has_item",
+              "item": "hook_line"
+            },
+            {
+              "type": "flag_not",
+              "flag": "clock_wound",
+              "value": "true"
+            }
+          ],
+          "nudge": "Something's still down that weight tube.",
+          "voice": "audio/voice/amos_324.mp3",
+          "nudge_voice": "audio/voice/amos_328.mp3"
+        },
+        {
+          "text": "Tie the watch room's twine to the lantern hook by the lamp.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crank_found",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "hook_line"
+            }
+          ],
+          "nudge": "My arm won't reach. A hook on a string would.",
+          "voice": "audio/voice/amos_325.mp3",
+          "nudge_voice": "audio/voice/amos_329.mp3"
+        },
+        {
+          "text": "Lower the hook and line into the weight tube in the watch room.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "hook_line"
+            }
+          ],
+          "nudge": "A hook and line, and a crank at the foot of a tube.",
+          "voice": "audio/voice/amos_326.mp3",
+          "nudge_voice": "audio/voice/amos_330.mp3"
+        },
+        {
+          "text": "Fit the winding crank on the clockwork under the lens, and wind it.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "winding_crank"
+            }
+          ],
+          "nudge": "A crank, and a clock that wants winding.",
+          "voice": "audio/voice/amos_327.mp3",
+          "nudge_voice": "audio/voice/amos_331.mp3"
+        },
+        {
           "text": "Up the stair with the wick, the full can and the dry matches.",
           "when": [
             {
@@ -1488,6 +1664,11 @@
         "hook",
         "gallery",
         "hatch",
+        "clockwork",
+        "clock_bare",
+        "clock_crank",
+        "clock_turning",
+        "lantern_hook",
         "up_schooner_light",
         "up_schooner_light_1",
         "up_schooner_light_2",
@@ -1499,7 +1680,8 @@
         "burner_clean",
         "wick_new",
         "lens_lit",
-        "lamp_fire"
+        "lamp_fire",
+        "lens_fixed"
       ],
       "ambient_audio": "audio/ambient_lamp.mp3",
       "character": {
@@ -1789,6 +1971,104 @@
               }
             ]
           }
+        },
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "flame_lit",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.28,
+                "y": 0.88,
+                "radius": 0.18,
+                "color": [
+                  255,
+                  150,
+                  70
+                ],
+                "pulse_speed": 0.8,
+                "pulse_amount": 0.2,
+                "alpha": 0.2,
+                "phase": 0
+              },
+              {
+                "x": 0.1,
+                "y": 0.42,
+                "radius": 0.2,
+                "color": [
+                  110,
+                  160,
+                  170
+                ],
+                "pulse_speed": 0.3,
+                "pulse_amount": 0.2,
+                "alpha": 0.12,
+                "phase": 1.1
+              },
+              {
+                "x": 0.5,
+                "y": 0.44,
+                "radius": 0.5,
+                "color": [
+                  255,
+                  220,
+                  150
+                ],
+                "pulse_speed": 1.0,
+                "pulse_amount": 0.12,
+                "alpha": 0.5,
+                "phase": 0
+              },
+              {
+                "x": 0.3,
+                "y": 0.4,
+                "radius": 0.14,
+                "color": [
+                  255,
+                  206,
+                  130
+                ],
+                "pulse_speed": 0.6,
+                "pulse_amount": 0.15,
+                "alpha": 0.24,
+                "phase": 0.4
+              },
+              {
+                "x": 0.7,
+                "y": 0.4,
+                "radius": 0.14,
+                "color": [
+                  255,
+                  206,
+                  130
+                ],
+                "pulse_speed": 0.6,
+                "pulse_amount": 0.15,
+                "alpha": 0.24,
+                "phase": 1.9
+              },
+              {
+                "x": 0.5,
+                "y": 0.86,
+                "radius": 0.3,
+                "color": [
+                  255,
+                  196,
+                  120
+                ],
+                "pulse_speed": 0.5,
+                "pulse_amount": 0.1,
+                "alpha": 0.22,
+                "phase": 0.9
+              }
+            ]
+          }
         }
       ],
       "particles": [
@@ -1996,7 +2276,7 @@
           "nudge_voice": "audio/voice/amos_011.mp3"
         },
         {
-          "text": "The tall green book at the end of the shelf downstairs is the Instructions. One fold is pasted shut: the wick scissors will open page fourteen.",
+          "text": "The green Instructions are on the watch room shelf, by the fog desk. One fold is pasted shut: the wick scissors will open page fourteen.",
           "when": [
             {
               "type": "object_state",
@@ -2018,7 +2298,7 @@
             }
           ],
           "nudge": "Haskell's book has never been opened. Something I carry cuts.",
-          "voice": "audio/voice/amos_012.mp3",
+          "voice": "audio/voice/amos_323.mp3",
           "nudge_voice": "audio/voice/amos_013.mp3"
         },
         {
@@ -2130,6 +2410,83 @@
           "nudge": "Wet matches want heat, and I know what's hot in here.",
           "voice": "audio/voice/amos_024.mp3",
           "nudge_voice": "audio/voice/amos_025.mp3"
+        },
+        {
+          "text": "The crank went down the weight tube. It has a little door in the watch room.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "clock_seen",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_crank"
+            },
+            {
+              "type": "not_has_item",
+              "item": "hook_line"
+            },
+            {
+              "type": "flag_not",
+              "flag": "clock_wound",
+              "value": "true"
+            }
+          ],
+          "nudge": "Something's still down that weight tube.",
+          "voice": "audio/voice/amos_324.mp3",
+          "nudge_voice": "audio/voice/amos_328.mp3"
+        },
+        {
+          "text": "Tie the watch room's twine to the lantern hook by the lamp.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crank_found",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "hook_line"
+            }
+          ],
+          "nudge": "My arm won't reach. A hook on a string would.",
+          "voice": "audio/voice/amos_325.mp3",
+          "nudge_voice": "audio/voice/amos_329.mp3"
+        },
+        {
+          "text": "Lower the hook and line into the weight tube in the watch room.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "hook_line"
+            }
+          ],
+          "nudge": "A hook and line, and a crank at the foot of a tube.",
+          "voice": "audio/voice/amos_326.mp3",
+          "nudge_voice": "audio/voice/amos_330.mp3"
+        },
+        {
+          "text": "Fit the winding crank on the clockwork under the lens, and wind it.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "winding_crank"
+            }
+          ],
+          "nudge": "A crank, and a clock that wants winding.",
+          "voice": "audio/voice/amos_327.mp3",
+          "nudge_voice": "audio/voice/amos_331.mp3"
         },
         {
           "text": "My wick scissors are on the table in the keeper's room. Bring them up and trim the burnt stub out.",
@@ -2513,7 +2870,7 @@
           "nudge_voice": "audio/voice/amos_011.mp3"
         },
         {
-          "text": "The tall green book at the end of the shelf downstairs is the Instructions. One fold is pasted shut: the wick scissors will open page fourteen.",
+          "text": "The green Instructions are on the watch room shelf, by the fog desk. One fold is pasted shut: the wick scissors will open page fourteen.",
           "when": [
             {
               "type": "object_state",
@@ -2535,7 +2892,7 @@
             }
           ],
           "nudge": "Haskell's book has never been opened. Something I carry cuts.",
-          "voice": "audio/voice/amos_012.mp3",
+          "voice": "audio/voice/amos_323.mp3",
           "nudge_voice": "audio/voice/amos_013.mp3"
         },
         {
@@ -2647,6 +3004,83 @@
           "nudge": "Wet matches want heat, and I know what's hot in here.",
           "voice": "audio/voice/amos_024.mp3",
           "nudge_voice": "audio/voice/amos_025.mp3"
+        },
+        {
+          "text": "The crank went down the weight tube. It has a little door in the watch room.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "clock_seen",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "winding_crank"
+            },
+            {
+              "type": "not_has_item",
+              "item": "hook_line"
+            },
+            {
+              "type": "flag_not",
+              "flag": "clock_wound",
+              "value": "true"
+            }
+          ],
+          "nudge": "Something's still down that weight tube.",
+          "voice": "audio/voice/amos_324.mp3",
+          "nudge_voice": "audio/voice/amos_328.mp3"
+        },
+        {
+          "text": "Tie the watch room's twine to the lantern hook by the lamp.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crank_found",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "hook_line"
+            }
+          ],
+          "nudge": "My arm won't reach. A hook on a string would.",
+          "voice": "audio/voice/amos_325.mp3",
+          "nudge_voice": "audio/voice/amos_329.mp3"
+        },
+        {
+          "text": "Lower the hook and line into the weight tube in the watch room.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "hook_line"
+            }
+          ],
+          "nudge": "A hook and line, and a crank at the foot of a tube.",
+          "voice": "audio/voice/amos_326.mp3",
+          "nudge_voice": "audio/voice/amos_330.mp3"
+        },
+        {
+          "text": "Fit the winding crank on the clockwork under the lens, and wind it.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "winding_crank"
+            }
+          ],
+          "nudge": "A crank, and a clock that wants winding.",
+          "voice": "audio/voice/amos_327.mp3",
+          "nudge_voice": "audio/voice/amos_331.mp3"
         }
       ]
     }
@@ -2944,6 +3378,122 @@
           "voice": "audio/voice/amos_295.mp3"
         }
       ]
+    },
+    {
+      "id": "iron_hook",
+      "name": "S-Hook",
+      "description": "The storm lantern’s iron S-hook.",
+      "icon_file": "items/iron_hook.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "My lantern hook. An iron S on a nail, bent like a fish hook.",
+              "voice": "audio/voice/amos_303.mp3"
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        {
+          "text": "Off its nail. A good hook, with nothing to hang from it.",
+          "voice": "audio/voice/amos_313.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
+      ]
+    },
+    {
+      "id": "twine",
+      "name": "Twine",
+      "description": "Ten feet of tarred twine.",
+      "icon_file": "items/twine.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Ten feet of tarred twine. A sailor always finds a use.",
+              "voice": "audio/voice/amos_304.mp3"
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        {
+          "text": "Ten feet of tarred twine. A sailor always finds a use.",
+          "voice": "audio/voice/amos_304.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
+      ]
+    },
+    {
+      "id": "hook_line",
+      "name": "Hook and Line",
+      "description": "The S-hook tied on the twine.",
+      "icon_file": "items/hook_line.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Twine on the hook, a clinch knot. A hook and line, like a boy off the wharf.",
+              "voice": "audio/voice/amos_305.mp3"
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        {
+          "text": "Twine on the hook, a clinch knot. A hook and line, like a boy off the wharf.",
+          "voice": "audio/voice/amos_305.mp3"
+        },
+        {
+          "text": "Not tonight. I've a lamp to light.",
+          "voice": "audio/voice/amos_296.mp3"
+        }
+      ]
+    },
+    {
+      "id": "winding_crank",
+      "name": "Winding Crank",
+      "description": "The clockwork’s winding crank.",
+      "icon_file": "items/winding_crank.png",
+      "examine": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The winding crank, cold from the tube and smelling of chain oil.",
+              "voice": "audio/voice/amos_306.mp3"
+            }
+          ]
+        }
+      ],
+      "fallback": [
+        {
+          "text": "The winding crank, cold from the tube and smelling of chain oil.",
+          "voice": "audio/voice/amos_306.mp3"
+        },
+        {
+          "text": "That can stay where it is.",
+          "voice": "audio/voice/amos_295.mp3"
+        }
+      ]
     }
   ],
   "combinations": [
@@ -3003,6 +3553,23 @@
       "consumes": false,
       "message": "Commodore would only try to eat that too.",
       "voice": "audio/voice/amos_092.mp3"
+    },
+    {
+      "items": [
+        "iron_hook",
+        "twine"
+      ],
+      "result": "hook_line",
+      "consumes": true,
+      "message": "Twine on the hook, a clinch knot. A hook and line, like a boy off the wharf.",
+      "then": [
+        {
+          "type": "add_score",
+          "id": "line",
+          "points": 1
+        }
+      ],
+      "voice": "audio/voice/amos_305.mp3"
     }
   ],
   "objects": [
@@ -3779,6 +4346,21 @@
             {
               "type": "play_sound",
               "sound": "audio/cat_grumble.mp3"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "kneel_dish",
+                  "seconds": 7.25
+                }
+              ],
+              "also": [
+                "cat_sniff"
+              ],
+              "instead_of": [
+                "cat"
+              ]
             },
             {
               "type": "message",
@@ -4775,13 +5357,13 @@
                       "effects": [
                         {
                           "type": "message",
-                          "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and the Board's green Instructions, never opened.",
-                          "voice": "audio/voice/amos_127.mp3"
+                          "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times. The Instructions are up on the watch shelf.",
+                          "voice": "audio/voice/amos_307.mp3"
                         }
                       ]
                     },
                     {
-                      "wait": 10.7,
+                      "wait": 10.3,
                       "effects": [
                         {
                           "type": "message",
@@ -4797,8 +5379,8 @@
               "else": [
                 {
                   "type": "message",
-                  "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times, and the Board's green Instructions, never opened.",
-                  "voice": "audio/voice/amos_127.mp3"
+                  "text": "Tide tables, a Bible, the Coast Pilot, a book about whales I've read eleven times. The Instructions are up on the watch shelf.",
+                  "voice": "audio/voice/amos_307.mp3"
                 }
               ]
             }
@@ -4818,163 +5400,6 @@
       ],
       "walk_to": {
         "x": 560,
-        "y": 640,
-        "facing": "up"
-      }
-    },
-    {
-      "id": "book",
-      "name": "Green Book",
-      "description": "Instructions to Light-Keepers.",
-      "position": {
-        "x": 624,
-        "y": 144
-      },
-      "size": {
-        "width": 44,
-        "height": 88
-      },
-      "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "Green Book"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "read_notice",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "message",
-              "text": "Instructions to Light-Keepers, the Board's own book, green as a seasick passenger.",
-              "voice": "audio/voice/amos_129.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board never cut the pages, so nobody's read it. One fold near the front has been pasted shut.",
-              "voice": "audio/voice/amos_130.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "hand",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's read it, me included. But near the front one fold has been slit and pasted shut again, over something flat and hard. I'd want a blade to open it clean.",
-              "voice": "audio/voice/amos_131.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "wick_scissors",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "key_found",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "add_item",
-              "item": "oil_key"
-            },
-            {
-              "type": "set_flag",
-              "flag": "key_found",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "key",
-              "points": 4
-            },
-            {
-              "type": "message",
-              "text": "Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept.",
-              "voice": "audio/voice/key_found.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "wick_scissors",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut again. Fifteen is about fire; that one's on the butt.",
-              "voice": "audio/voice/amos_132.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "dry_matches",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Burn the Board's own book? Page fifteen would have something to say about that.",
-              "voice": "audio/voice/amos_133.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "oil_key",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "It's been in there long enough.",
-              "voice": "audio/voice/amos_134.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "kipper",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "The pages would smell of herring till Easter.",
-              "voice": "audio/voice/amos_135.mp3"
-            }
-          ]
-        },
-        {
-          "verb": "use_item",
-          "item": "warm_kipper",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "The pages would smell of herring till Easter.",
-              "voice": "audio/voice/amos_135.mp3"
-            }
-          ]
-        }
-      ],
-      "walk_to": {
-        "x": 640,
         "y": 640,
         "facing": "up"
       }
@@ -5316,6 +5741,19 @@
               "sound": "audio/cat_grumble.mp3"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_ear",
+                  "seconds": 4.0
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
+            {
               "type": "add_score",
               "id": "b_cat",
               "points": 1,
@@ -5381,6 +5819,21 @@
               "sound": "audio/cat_grumble.mp3"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "kneel_box",
+                  "seconds": 2.25
+                }
+              ],
+              "also": [
+                "cat_growl"
+              ],
+              "instead_of": [
+                "cat"
+              ]
+            },
+            {
               "type": "message",
               "text": "He growls before my hand gets there. I need both thumbs to light a lamp.",
               "voice": "audio/voice/amos_152.mp3"
@@ -5396,6 +5849,21 @@
               "sound": "audio/cat_grumble.mp3"
             },
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "kneel_box",
+                  "seconds": 3.5
+                }
+              ],
+              "also": [
+                "cat_heavy"
+              ],
+              "instead_of": [
+                "cat"
+              ]
+            },
+            {
               "type": "message",
               "text": "I put a hand under him to shift him. He becomes heavier. He can do that.",
               "voice": "audio/voice/amos_153.mp3"
@@ -5407,6 +5875,19 @@
           "item": "kipper",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_snub",
+                  "seconds": 2.75
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
             {
               "type": "message",
               "text": "He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.",
@@ -5420,6 +5901,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_snub",
+                  "seconds": 2.75
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
+            {
               "type": "message",
               "text": "He won't take it from a hand. Ship's cat: he eats from his dish, or he doesn't eat.",
               "voice": "audio/voice/amos_154.mp3"
@@ -5431,6 +5925,19 @@
           "item": "wick_scissors",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_growl",
+                  "seconds": 2.25
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
             {
               "type": "message",
               "text": "I'm desperate, not foolish.",
@@ -5444,6 +5951,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_glare",
+                  "seconds": 1.75
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
+            {
               "type": "message",
               "text": "He doesn't dry things. He doesn't do things.",
               "voice": "audio/voice/amos_156.mp3"
@@ -5455,6 +5975,19 @@
           "item": "dry_matches",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_growl",
+                  "seconds": 2.25
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
             {
               "type": "message",
               "text": "Singe the cat? He'd never let me forget it, and he has a long memory.",
@@ -5468,6 +6001,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_glare",
+                  "seconds": 1.75
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
+            {
               "type": "message",
               "text": "Commodore has never once been unlocked.",
               "voice": "audio/voice/amos_158.mp3"
@@ -5476,9 +6022,46 @@
         },
         {
           "verb": "use_item",
+          "item": "oil_can",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_glare",
+                  "seconds": 1.75
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
+            {
+              "type": "message",
+              "text": "Empty, and he knows it. He checked it at noon."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
           "item": "oil_can_full",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_glare",
+                  "seconds": 1.75
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
             {
               "type": "message",
               "text": "He's had my supper. He's not having the lamp oil.",
@@ -5492,9 +6075,118 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_glare",
+                  "seconds": 1.75
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
+            {
               "type": "message",
               "text": "He's done his part. He kept it warm.",
               "voice": "audio/voice/amos_160.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_crank",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_glare",
+                  "seconds": 1.75
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
+            {
+              "type": "message",
+              "text": "He's wound tight enough already."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "iron_hook",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_glare",
+                  "seconds": 1.75
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
+            {
+              "type": "message",
+              "text": "Fish for a cat? He'd take the hook and the hand."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "twine",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_glare",
+                  "seconds": 1.75
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
+            {
+              "type": "message",
+              "text": "String, for an eighteen-pound tom? He retired from string in '82."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hook_line",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cat_glare",
+                  "seconds": 1.75
+                }
+              ],
+              "instead_of": [
+                "cat"
+              ],
+              "hide_player": false
+            },
+            {
+              "type": "message",
+              "text": "He's caught more fish off the Mary Pell than I ever did. He won't rise to it."
             }
           ]
         }
@@ -6296,6 +6988,43 @@
       }
     },
     {
+      "id": "shelf_books",
+      "name": "Books on the shelf",
+      "description": "Books on the shelf.",
+      "position": {
+        "x": 648,
+        "y": 229
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_shelf_books.png",
+        "frame_width": 20,
+        "frame_height": 31,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor"
+    },
+    {
       "id": "plate_empty",
       "name": "The empty plate",
       "description": "The empty plate.",
@@ -6531,6 +7260,278 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "cat_ear",
+      "name": "Commodore",
+      "description": "Commodore.",
+      "position": {
+        "x": 638,
+        "y": 480
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/cat_react.png",
+        "frame_width": 43,
+        "frame_height": 26,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "cat_sniff",
+      "name": "Commodore",
+      "description": "Commodore.",
+      "position": {
+        "x": 638,
+        "y": 480
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/cat_react.png",
+        "frame_width": 43,
+        "frame_height": 26,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          2,
+          2,
+          2,
+          3,
+          2,
+          3,
+          2,
+          3,
+          2,
+          2,
+          2,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "cat_growl",
+      "name": "Commodore",
+      "description": "Commodore.",
+      "position": {
+        "x": 638,
+        "y": 480
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/cat_react.png",
+        "frame_width": 43,
+        "frame_height": 26,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          4,
+          4
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "cat_heavy",
+      "name": "Commodore",
+      "description": "Commodore.",
+      "position": {
+        "x": 638,
+        "y": 480
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/cat_react.png",
+        "frame_width": 43,
+        "frame_height": 26,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "cat_snub",
+      "name": "Commodore",
+      "description": "Commodore.",
+      "position": {
+        "x": 638,
+        "y": 480
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/cat_react.png",
+        "frame_width": 43,
+        "frame_height": 26,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          2,
+          2,
+          2,
+          5,
+          5,
+          5,
+          5,
+          4,
+          4,
+          0,
+          0
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "cat_glare",
+      "name": "Commodore",
+      "description": "Commodore.",
+      "position": {
+        "x": 638,
+        "y": 480
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/cat_react.png",
+        "frame_width": 43,
+        "frame_height": 26,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          0,
+          2,
+          2,
+          2,
+          2,
+          2,
+          0
+        ]
       },
       "initial_state": "default",
       "initially_visible": false
@@ -6959,6 +7960,23 @@
           "when": [
             {
               "type": "flag_is",
+              "flag": "flame_lit",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Lit, and the lens standing still. A fixed light: that's not our mark. She'll steer for the wrong rock.",
+              "voice": "audio/voice/amos_308.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
               "flag": "wick_fitted",
               "value": "true"
             },
@@ -7271,7 +8289,13 @@
         {
           "verb": "use_item",
           "item": "dry_matches",
-          "when": [],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "clock_wound",
+              "value": "true"
+            }
+          ],
           "then": [
             {
               "type": "play_pose",
@@ -7289,7 +8313,7 @@
                 },
                 {
                   "type": "set_flag",
-                  "flag": "lamp_lit",
+                  "flag": "flame_lit",
                   "value": "true"
                 },
                 {
@@ -7300,6 +8324,11 @@
                 {
                   "type": "play_sound",
                   "sound": "audio/lamp_lit.mp3"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "lamp_lit",
+                  "value": "true"
                 },
                 {
                   "type": "visual_cue",
@@ -7487,11 +8516,58 @@
           ]
         },
         {
+          "verb": "use_item",
+          "item": "dry_matches",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "strike",
+                  "seconds": 1.3
+                }
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "remove_item",
+                  "item": "dry_matches"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "flame_lit",
+                  "value": "true"
+                },
+                {
+                  "type": "add_score",
+                  "id": "lamp_lit",
+                  "points": 3
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/lamp_lit.mp3"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "clock_seen",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "Lit, and the lens standing still. A fixed light: that's not our mark. She'll steer for the wrong rock.",
+                  "voice": "audio/voice/amos_308.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "verb": "hand",
           "when": [
             {
               "type": "flag_is",
-              "flag": "lamp_lit",
+              "flag": "flame_lit",
               "value": "true"
             }
           ],
@@ -7534,6 +8610,18 @@
               "type": "message",
               "text": "Burn herring in the Board's lamp and the whole coast would smell it.",
               "voice": "audio/voice/amos_216.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_crank",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not the lamp. The clockwork under it.",
+              "voice": "audio/voice/amos_309.mp3"
             }
           ]
         },
@@ -8199,6 +9287,590 @@
         "y": 692,
         "facing": "up"
       }
+    },
+    {
+      "id": "clockwork",
+      "name": "Clockwork",
+      "description": "The clockwork that turns the lens.",
+      "position": {
+        "x": 472,
+        "y": 440
+      },
+      "size": {
+        "width": 76,
+        "height": 74
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Clockwork"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "clock_wound",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame.",
+              "voice": "audio/voice/amos_310.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "clock_seen",
+                      "value": "true"
+                    },
+                    {
+                      "type": "message",
+                      "text": "The clockwork that turns the lens. Run down, and its crank's gone off the shaft. Something rattled down the weight tube at noon.",
+                      "voice": "audio/voice/amos_311.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.5,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Without it the lens stands still, and a fixed light is another station's mark. Ours flashes every ten seconds.",
+                      "voice": "audio/voice/amos_312.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "clock_wound",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame.",
+              "voice": "audio/voice/amos_310.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Cold brass. It's been cold for an hour, which is an hour too long.",
+              "voice": "audio/voice/amos_214.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "winding_crank",
+          "when": [],
+          "then": [
+            {
+              "type": "remove_item",
+              "item": "winding_crank"
+            },
+            {
+              "type": "set_flag",
+              "flag": "clock_seen",
+              "value": "true"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "wind",
+                  "seconds": 2.6,
+                  "sound": "audio/clock_wind.mp3"
+                }
+              ],
+              "also": [
+                "clock_turning"
+              ],
+              "instead_of": [
+                "clock_bare"
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "clock_wound",
+                  "value": "true"
+                },
+                {
+                  "type": "add_score",
+                  "id": "wound",
+                  "points": 1
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "flame_lit",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "lamp_lit",
+                      "value": "true"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "seconds": 0.8,
+                      "color": [
+                        255,
+                        230,
+                        160
+                      ]
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "schooner_3",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "up_ship_away_3"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "up_ship_away_3",
+                          "path": [
+                            [87.0, 306.7]
+                          ],
+                          "seconds": 3.4,
+                          "hide_at_end": true,
+                          "fade_out": 1.4
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_is",
+                              "flag": "schooner_2",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "up_ship_away_2"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "up_ship_away_2",
+                              "path": [
+                                [91.0, 303.3]
+                              ],
+                              "seconds": 3.4,
+                              "hide_at_end": true,
+                              "fade_out": 1.4
+                            }
+                          ],
+                          "else": [
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "schooner_1",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "move_object",
+                                  "object": "up_schooner_light_1",
+                                  "path": [
+                                    [89.0, 302.7]
+                                  ],
+                                  "seconds": 3.4,
+                                  "hide_at_end": true,
+                                  "fade_out": 1.6
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "type": "move_object",
+                                  "object": "up_schooner_light",
+                                  "path": [
+                                    [93.0, 294.7]
+                                  ],
+                                  "seconds": 3.4,
+                                  "hide_at_end": true,
+                                  "fade_out": 1.6
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "wait": 4.2,
+                          "effects": [
+                            {
+                              "type": "play_cutscene",
+                              "cutscene": "lamp_lit",
+                              "then": [
+                                {
+                                  "type": "game_over",
+                                  "result": "win",
+                                  "title": "The Light at Halfmoon Ledge",
+                                  "reason": "The lamp caught on the first match. Out past the ledge, the schooner's lantern swung hard to port, and away. In the morning I finished my letter to the Board. I left out the part about the key.",
+                                  "image": "backgrounds/ending.webp",
+                                  "celebrate": false,
+                                  "epilogue": [
+                                    {
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "schooner_4",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "text": "She'd been in the white water when the light found her. I'd heard her bell as she went about.",
+                                      "voice": "audio/voice/amos_288.mp3"
+                                    },
+                                    {
+                                      "when": [
+                                        {
+                                          "type": "flag_is",
+                                          "flag": "schooner_3",
+                                          "value": "true"
+                                        },
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "schooner_4",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "text": "She'd come near enough that I'd heard her bell as she went about.",
+                                      "voice": "audio/voice/amos_289.mp3"
+                                    },
+                                    {
+                                      "when": [
+                                        {
+                                          "type": "flag_not",
+                                          "flag": "schooner_3",
+                                          "value": "true"
+                                        }
+                                      ],
+                                      "text": "Her crew never knew how near they'd come.",
+                                      "voice": "audio/voice/amos_290.mp3"
+                                    },
+                                    {
+                                      "text": "Commodore had been back on the wick box since midnight.",
+                                      "voice": "audio/voice/amos_291.mp3"
+                                    },
+                                    {
+                                      "text": "I wrote my brother the next night, about the Mary Pell's cat and a schooner that turned. That one, I left nothing out.",
+                                      "voice": "audio/voice/amos_292.mp3"
+                                    },
+                                    {
+                                      "text": "And the light on Halfmoon Ledge burned till morning, as it was meant to. The Board never heard a thing.",
+                                      "voice": "audio/voice/win_narr.mp3",
+                                      "narrator": true
+                                    }
+                                  ],
+                                  "voice_parts": true,
+                                  "voice": "audio/voice/win.mp3",
+                                  "sound": "audio/win.mp3"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": false
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "message",
+                      "text": "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame.",
+                      "voice": "audio/voice/amos_310.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 596,
+        "y": 689,
+        "facing": "left"
+      },
+      "look_range": 150
+    },
+    {
+      "id": "clock_bare",
+      "name": "Clockwork, run down",
+      "description": "Clockwork, run down.",
+      "position": {
+        "x": 516,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_clockwork.png",
+        "frame_width": 44,
+        "frame_height": 36,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "sequence": [
+          0
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "clock_wound",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "clock_crank",
+      "name": "Clockwork, wound",
+      "description": "Clockwork, wound.",
+      "position": {
+        "x": 516,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_clockwork.png",
+        "frame_width": 44,
+        "frame_height": 36,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "sequence": [
+          1
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "clock_wound",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "clock_turning",
+      "name": "Clockwork, winding",
+      "description": "Clockwork, winding.",
+      "position": {
+        "x": 516,
+        "y": 507
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_clockwork.png",
+        "frame_width": 44,
+        "frame_height": 36,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "sequence": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor"
+    },
+    {
+      "id": "lantern_hook",
+      "name": "Lantern Hook",
+      "description": "An iron S-hook on the window post, where I hang the storm lantern.",
+      "position": {
+        "x": 694,
+        "y": 363
+      },
+      "size": {
+        "width": 36,
+        "height": 42
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Lantern Hook"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "My lantern hook. An iron S on a nail, bent like a fish hook.",
+              "voice": "audio/voice/amos_303.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.0,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "lantern_hook"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "iron_hook"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "hook_taken",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 0
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Off its nail. A good hook, with nothing to hang from it.",
+                  "voice": "audio/voice/amos_313.mp3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 630,
+        "y": 577,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/prop_lantern_hook.png",
+        "frame_width": 18,
+        "frame_height": 16,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "filter": "none",
+        "hit_min": 36
+      },
+      "look_range": 150
     },
     {
       "id": "w_window",
@@ -8915,6 +10587,661 @@
       },
       "initial_state": "default",
       "initially_visible": false
+    },
+    {
+      "id": "w_shelf",
+      "name": "Watch Shelf",
+      "description": "A low shelf under the watch window.",
+      "position": {
+        "x": 252,
+        "y": 453
+      },
+      "size": {
+        "width": 110,
+        "height": 64
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Watch Shelf"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The watch shelf by the fog desk: the light list, an almanac, and the Board's green Instructions.",
+              "voice": "audio/voice/amos_314.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Nothing up there is going to fill a lamp.",
+              "voice": "audio/voice/amos_128.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 330,
+        "y": 600,
+        "facing": "up"
+      },
+      "look_range": 150
+    },
+    {
+      "id": "w_shelf_art",
+      "name": "The watch shelf",
+      "description": "The watch shelf.",
+      "position": {
+        "x": 308,
+        "y": 517
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_watch_shelf.png",
+        "frame_width": 56,
+        "frame_height": 24,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor"
+    },
+    {
+      "id": "book",
+      "name": "Green Book",
+      "description": "Instructions to Light-Keepers.",
+      "position": {
+        "x": 344,
+        "y": 449
+      },
+      "size": {
+        "width": 22,
+        "height": 51
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Green Book"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "read_notice",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Instructions to Light-Keepers, the Board's own book, green as a seasick passenger.",
+              "voice": "audio/voice/amos_129.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board never cut the pages, so nobody's read it. One fold near the front has been pasted shut.",
+              "voice": "audio/voice/amos_130.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's read it, me included. But near the front one fold has been slit and pasted shut again, over something flat and hard. I'd want a blade to open it clean.",
+              "voice": "audio/voice/amos_131.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wick_scissors",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "key_found",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "add_item",
+              "item": "oil_key"
+            },
+            {
+              "type": "set_flag",
+              "flag": "key_found",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "key",
+              "points": 4
+            },
+            {
+              "type": "message",
+              "text": "Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept.",
+              "voice": "audio/voice/key_found.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "wick_scissors",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut again. Fifteen is about fire; that one's on the butt.",
+              "voice": "audio/voice/amos_132.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "dry_matches",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Burn the Board's own book? Page fifteen would have something to say about that.",
+              "voice": "audio/voice/amos_133.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "oil_key",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "It's been in there long enough.",
+              "voice": "audio/voice/amos_134.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The pages would smell of herring till Easter.",
+              "voice": "audio/voice/amos_135.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "warm_kipper",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The pages would smell of herring till Easter.",
+              "voice": "audio/voice/amos_135.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 330,
+        "y": 600,
+        "facing": "up"
+      },
+      "look_range": 150
+    },
+    {
+      "id": "weight_tube",
+      "name": "Weight Tube",
+      "description": "The iron tube the clock weight runs down.",
+      "position": {
+        "x": 440,
+        "y": 96
+      },
+      "size": {
+        "width": 32,
+        "height": 424
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Weight Tube"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "crank_found",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The weight tube. The clock's weight rides down it on its chain all night. There's a little door in it.",
+              "voice": "audio/voice/amos_315.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tube_open",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The crank's down on the weight, four feet past my arm.",
+              "voice": "audio/voice/amos_316.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The weight tube. The clock's weight rides down it on its chain all night. There's a little door in it.",
+              "voice": "audio/voice/amos_315.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "crank_found",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "That can stay where it is.",
+              "voice": "audio/voice/amos_295.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tube_open",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The crank's down on the weight, four feet past my arm.",
+              "voice": "audio/voice/amos_316.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.0,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "tube_open",
+                      "value": "true"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/tube_door.mp3"
+                    }
+                  ],
+                  "at_frame": 0
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I open the little door. A long way down, on top of the weight, a glint. The crank.",
+                  "voice": "audio/voice/amos_317.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "hook_line",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "crank_found",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "remove_item",
+              "item": "hook_line"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 2.4,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "tube_open",
+                      "value": "true"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/tube_door.mp3"
+                    }
+                  ],
+                  "at_frame": 0
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "add_item",
+                  "item": "winding_crank"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "crank_found",
+                  "value": "true"
+                },
+                {
+                  "type": "add_score",
+                  "id": "crank",
+                  "points": 1
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/chain.mp3"
+                },
+                {
+                  "type": "message",
+                  "text": "Down the tube, a feel for it, and up she comes, slow. The winding crank.",
+                  "voice": "audio/voice/amos_318.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "iron_hook",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A hook with nothing to lower it on.",
+              "voice": "audio/voice/amos_319.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "twine",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Twine alone won't bring it up. It wants a hook on the end.",
+              "voice": "audio/voice/amos_320.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 396,
+        "y": 563,
+        "facing": "right"
+      },
+      "look_range": 150
+    },
+    {
+      "id": "tube_shut",
+      "name": "The weight tube",
+      "description": "The weight tube.",
+      "position": {
+        "x": 456,
+        "y": 520
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_weight_tube.png",
+        "frame_width": 20,
+        "frame_height": 159,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "sequence": [
+          0
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "tube_open",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "tube_open",
+      "name": "The weight tube, its door open",
+      "description": "The weight tube, its door open.",
+      "position": {
+        "x": 456,
+        "y": 520
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_weight_tube.png",
+        "frame_width": 20,
+        "frame_height": 159,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "sequence": [
+          1
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "tube_open",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "twine",
+      "name": "Twine",
+      "description": "A hank of tarred twine on a nail.",
+      "position": {
+        "x": 604,
+        "y": 384
+      },
+      "size": {
+        "width": 28,
+        "height": 56
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Twine"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The twine the chimneys came tied in, hung on a nail.",
+              "voice": "audio/voice/amos_321.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.0,
+                  "effects": [
+                    {
+                      "type": "hide_object",
+                      "object": "twine"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "twine"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "twine_taken",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 0
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "Ten feet of tarred twine. A sailor always finds a use.",
+                  "voice": "audio/voice/amos_304.mp3"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 544,
+        "y": 591,
+        "facing": "right"
+      },
+      "sprite": {
+        "file": "sprites/prop_twine.png",
+        "frame_width": 10,
+        "frame_height": 18,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "filter": "none",
+        "hit_min": 36
+      },
+      "look_range": 150
     },
     {
       "id": "g_door",
@@ -10436,7 +12763,7 @@
     {
       "id": "crate_moth",
       "name": "A moth",
-      "description": "A moth.",
+      "description": "A moth at the spare chimneys.",
       "position": {
         "x": 566.0,
         "y": 442.7
@@ -10457,17 +12784,60 @@
         "rows": 1,
         "frame_rate": 8,
         "scale": 2.0,
-        "pass_through": true,
+        "pass_through": false,
         "filter": "none",
         "edge_ok": [
           "left",
           "right",
           "top",
           "bottom"
-        ]
+        ],
+        "hit_min": 36
       },
       "initial_state": "default",
-      "initially_visible": true
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Spare chimneys for the lamp, packed in straw. The Board sends a dozen a year and the gale breaks eleven. And a moth batting at them, brother to the one in the oil can, after a light that isn't lit.",
+              "voice": "audio/voice/amos_252.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Shoo. Go and find a lit lamp, like the rest of us."
+            }
+          ]
+        }
+      ],
+      "look_range": false,
+      "walk_to": {
+        "x": 540,
+        "y": 616,
+        "facing": "up"
+      },
+      "leave": {
+        "path": [
+          [600, 400],
+          [560, 330],
+          [640, 260],
+          [600, 170],
+          [640, 60]
+        ],
+        "seconds": 2.6,
+        "facing": "right",
+        "fade_out": 0.6
+      }
     },
     {
       "id": "g_gulls",
@@ -10527,6 +12897,17 @@
               "voice": "audio/voice/amos_279.mp3"
             }
           ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Go home, the pair of you. Neither of you is any more use out here than I am.",
+              "voice": "audio/voice/amos_279.mp3"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -10534,7 +12915,21 @@
         "y": 650,
         "facing": "right"
       },
-      "look_range": false
+      "look_range": false,
+      "leave": {
+        "path": [
+          [700, 230],
+          [860, 170],
+          [1040, 120]
+        ],
+        "seconds": 2.4,
+        "facing": "right",
+        "verbs": [
+          "talk",
+          "hand"
+        ],
+        "fade_out": 0.5
+      }
     },
     {
       "id": "ledge_spray",
@@ -10914,6 +13309,68 @@
       "visible_when": [
         {
           "type": "flag_is",
+          "flag": "flame_lit",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "lens_fixed",
+      "name": "The lens, lit and still",
+      "description": "The lens, lit.",
+      "position": {
+        "x": 500.0,
+        "y": 426.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/lens_lit.png",
+        "frame_width": 100,
+        "frame_height": 134,
+        "columns": 10,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "glow": {
+          "color": [
+            255,
+            214,
+            140
+          ],
+          "radius": 13,
+          "period": 2.6,
+          "brightness": 1.0,
+          "low": 0.75
+        },
+        "sequence": [
+          0
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "flame_lit",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
           "flag": "lamp_lit",
           "value": "true"
         }
@@ -11010,6 +13467,30 @@
         "frame_rate": 3,
         "scale": 2.0,
         "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
+      "reach": {
+        "file": "sprites/keeper_reach.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "wind": {
+        "file": "sprites/keeper_wind.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
         "directions": [
           "right"
         ]
@@ -11128,20 +13609,16 @@
           "type": "conditional_effect",
           "when": [
             {
-              "type": "flag_not",
-              "flag": "wick_fitted",
+              "type": "flag_is",
+              "flag": "flame_lit",
               "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "lamp_wick"
             }
           ],
           "then": [
             {
               "type": "message",
-              "text": "Close enough to hail is close enough to hit. And the lamp up top still has no wick. Move, Amos.",
-              "voice": "audio/voice/amos_282.mp3"
+              "text": "She's on the ledge, steering by the wrong light. The lens has to turn.",
+              "voice": "audio/voice/amos_322.mp3"
             }
           ],
           "else": [
@@ -11150,19 +13627,19 @@
               "when": [
                 {
                   "type": "flag_not",
-                  "flag": "lamp_filled",
+                  "flag": "wick_fitted",
                   "value": "true"
                 },
                 {
                   "type": "not_has_item",
-                  "item": "oil_can_full"
+                  "item": "lamp_wick"
                 }
               ],
               "then": [
                 {
                   "type": "message",
-                  "text": "I can see her sails now. The lamp's font is still dry, and she's still coming.",
-                  "voice": "audio/voice/amos_283.mp3"
+                  "text": "Close enough to hail is close enough to hit. And the lamp up top still has no wick. Move, Amos.",
+                  "voice": "audio/voice/amos_282.mp3"
                 }
               ],
               "else": [
@@ -11170,22 +13647,45 @@
                   "type": "conditional_effect",
                   "when": [
                     {
+                      "type": "flag_not",
+                      "flag": "lamp_filled",
+                      "value": "true"
+                    },
+                    {
                       "type": "not_has_item",
-                      "item": "dry_matches"
+                      "item": "oil_can_full"
                     }
                   ],
                   "then": [
                     {
                       "type": "message",
-                      "text": "Near enough to hit the ledge before I've a dry match to strike.",
-                      "voice": "audio/voice/amos_284.mp3"
+                      "text": "I can see her sails now. The lamp's font is still dry, and she's still coming.",
+                      "voice": "audio/voice/amos_283.mp3"
                     }
                   ],
                   "else": [
                     {
-                      "type": "message",
-                      "text": "She's right on the ledge's edge. Up to the lamp, Amos, and strike.",
-                      "voice": "audio/voice/amos_285.mp3"
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "not_has_item",
+                          "item": "dry_matches"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "Near enough to hit the ledge before I've a dry match to strike.",
+                          "voice": "audio/voice/amos_284.mp3"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "She's right on the ledge's edge. Up to the lamp, Amos, and strike.",
+                          "voice": "audio/voice/amos_285.mp3"
+                        }
+                      ]
                     }
                   ]
                 }

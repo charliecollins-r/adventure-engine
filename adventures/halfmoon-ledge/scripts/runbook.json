@@ -1,5 +1,50 @@
 {
  "title": "The Light at Halfmoon Ledge: what's left for the owner",
- "intro": "Nothing is waiting on the owner: every picture in this game was made by the agent through the Gemini API (scripts/prompts/, the raw pictures and their imagegen-log.jsonl beside them; redrawn at 480x270 on Dec 17 2026, with the watch room, the lamp room and the gallery added up the stair), and every line Amos and the narrator say was recorded by the agent through ElevenLabs (Amos recast on Dec 20 2026 as \"Grampa Werthers - Old & Cranky\", scripts/voice_takes.json). Its music is recorded too (two pieces made with ElevenLabs Music from the direction the owner chose, cut into loops by scripts/make_audio.py). Three answers to two items tried together are still captions; `python3 scripts/build_adventure.py --takes-wanted` lists them with the other lines a voice batch would add (about 320 credits), none of them needed. Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).",
- "steps": []
+ "intro": "Nothing is waiting on the owner: every picture in this game was made by the agent through the Gemini API (scripts/prompts/, the raw pictures and their imagegen-log.jsonl beside them; redrawn at 480x270 on Dec 17 2026, with the watch room, the lamp room and the gallery added up the stair), and every line Amos and the narrator say was recorded by the agent through ElevenLabs (Amos recast on Dec 20 2026 as \"Grampa Werthers - Old & Cranky\", scripts/voice_takes.json). Its music is recorded too (two pieces made with ElevenLabs Music from the direction the owner chose, cut into loops by scripts/make_audio.py). Three answers to two items tried together and six reaction lines written on Dec 21 2026 (the step below, the agent's) are still captions; `python3 scripts/build_adventure.py --takes-wanted` lists them with the other lines a voice batch would add (about 320 credits), none of them needed. Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).",
+ "steps": [
+  {
+   "id": "reaction_captions",
+   "kind": "voice",
+   "covers": [
+    "voice:hero"
+   ],
+   "title": "Six short lines written with the characters' reactions (Dec 21 2026), still captions",
+   "why": "Commodore's answers to the clockwork's things and the moth's Hand were written after the clockwork's voice batch had used its credit cap; every other line in the game is voiced.",
+   "voice": "Amos: the same ElevenLabs voice as his other lines (\"Grampa Werthers - Old & Cranky\", voice id MKlLqCItoCkvdhrxgtLv), an old, cranky Maine lighthouse keeper",
+   "model": "Eleven v4",
+   "lines": [
+    {
+     "cue": "[dry]",
+     "text": "Empty, and he knows it. He checked it at noon.",
+     "clip": "amos_332"
+    },
+    {
+     "cue": "[dry]",
+     "text": "Fish for a cat? He'd take the hook and the hand.",
+     "clip": "amos_333"
+    },
+    {
+     "cue": "[dry]",
+     "text": "String, for an eighteen-pound tom? He retired from string in '82.",
+     "clip": "amos_334"
+    },
+    {
+     "cue": "[dry]",
+     "text": "He's caught more fish off the Mary Pell than I ever did. He won't rise to it.",
+     "clip": "amos_335"
+    },
+    {
+     "cue": "[dry]",
+     "text": "He's wound tight enough already.",
+     "clip": "amos_336"
+    },
+    {
+     "cue": "[dry]",
+     "text": "Shoo. Go and find a lit lamp, like the rest of us.",
+     "clip": "amos_337"
+    }
+   ],
+   "result": "Nothing for the owner: the agent records them in the next Halfmoon voice batch (about 150 credits through the API), adds them to scripts/voice_takes.json and installs them with tools/advkit/voice.py; build_adventure.py attaches each by its words."
+  }
+ ]
 }

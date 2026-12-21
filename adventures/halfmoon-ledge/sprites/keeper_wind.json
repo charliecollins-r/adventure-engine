@@ -1,0 +1,12 @@
+{
+  "file": "sprites/keeper_wind.png",
+  "frame_width": 67,
+  "frame_height": 117,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 5,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ]
+}
