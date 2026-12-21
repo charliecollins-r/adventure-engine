@@ -1944,17 +1944,30 @@
                 "alpha": 0.5
               },
               {
-                "x": 0.3,
-                "y": 0.0,
-                "radius": 0.7,
+                "x": 0.25,
+                "y": 0.25,
+                "radius": 0.75,
+                "color": [
+                  34,
+                  20,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.45
+              },
+              {
+                "x": 0.35,
+                "y": 0.05,
+                "radius": 1.1,
                 "color": [
                   255,
-                  150,
-                  70
+                  140,
+                  60
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.22
+                "alpha": 0.3
               }
             ]
           }
@@ -1987,7 +2000,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [778, 0],
+          "from": [0, 520],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "sag": 60,
@@ -2061,9 +2074,9 @@
       "hints": [
         {
           "text": "I should look for a way in aft, along her side.",
-          "nudge": "Promenade deck, aft.",
+          "nudge": "An open porthole, aft.",
           "voice": "audio/voice/ida_44115ea3.mp3",
-          "nudge_voice": "audio/voice/ida_000c1ca4.mp3"
+          "nudge_voice": "audio/voice/ida_b42d5e7e.mp3"
         },
         {
           "text": "My hose is leaking. I should tug the basket line for a clamp, then use it on myself.",
@@ -2253,17 +2266,30 @@
                 "alpha": 0.5
               },
               {
-                "x": 0.3,
-                "y": 0.0,
-                "radius": 0.7,
+                "x": 0.6,
+                "y": 0.2,
+                "radius": 0.75,
+                "color": [
+                  34,
+                  20,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.45
+              },
+              {
+                "x": 0.35,
+                "y": 0.05,
+                "radius": 1.1,
                 "color": [
                   255,
-                  150,
-                  70
+                  140,
+                  60
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.22
+                "alpha": 0.3
               }
             ]
           }
@@ -2273,7 +2299,7 @@
     },
     {
       "id": "promenade",
-      "name": "The Promenade Deck",
+      "name": "Amidships",
       "background_key": "promenade",
       "background_file": "backgrounds/promenade.webp",
       "objects": [
@@ -2286,7 +2312,6 @@
         "net_hung",
         "net_drift",
         "davit",
-        "deck_chairs",
         "hull_tear",
         "promenade_to_bow",
         "promenade_to_funnel",
@@ -3211,17 +3236,30 @@
                 "alpha": 0.5
               },
               {
-                "x": 0.3,
-                "y": 0.0,
-                "radius": 0.7,
+                "x": 0.35,
+                "y": 0.2,
+                "radius": 0.75,
+                "color": [
+                  34,
+                  20,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.45
+              },
+              {
+                "x": 0.35,
+                "y": 0.05,
+                "radius": 1.1,
                 "color": [
                   255,
-                  150,
-                  70
+                  140,
+                  60
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.22
+                "alpha": 0.3
               }
             ]
           }
@@ -3240,6 +3278,7 @@
         "deck_plan",
         "shaft",
         "hall_porthole",
+        "grand_stair",
         "balustrade",
         "to_ballroom",
         "to_dining",
@@ -3605,6 +3644,60 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.35,
+                "y": 0.48,
+                "radius": 0.3,
+                "color": [
+                  36,
+                  20,
+                  66
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.55
+              },
+              {
+                "x": 0.35,
+                "y": 0.43,
+                "radius": 0.21,
+                "color": [
+                  255,
+                  140,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.16
+              },
+              {
+                "x": 0.5,
+                "y": 0.6,
+                "radius": 1.4,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.25
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -3999,6 +4092,60 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.15,
+                "y": 0.4,
+                "radius": 0.4,
+                "color": [
+                  36,
+                  20,
+                  66
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.55
+              },
+              {
+                "x": 0.15,
+                "y": 0.35000000000000003,
+                "radius": 0.27999999999999997,
+                "color": [
+                  255,
+                  140,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.16
+              },
+              {
+                "x": 0.5,
+                "y": 0.6,
+                "radius": 1.4,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.25
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -4328,6 +4475,60 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.16,
+                "y": 0.08,
+                "radius": 0.2,
+                "color": [
+                  36,
+                  20,
+                  66
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.55
+              },
+              {
+                "x": 0.16,
+                "y": 0.03,
+                "radius": 0.13999999999999999,
+                "color": [
+                  255,
+                  140,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.16
+              },
+              {
+                "x": 0.5,
+                "y": 0.6,
+                "radius": 1.4,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.25
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -4660,6 +4861,60 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.5,
+                "y": 0.3,
+                "radius": 0.45,
+                "color": [
+                  36,
+                  20,
+                  66
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.55
+              },
+              {
+                "x": 0.5,
+                "y": 0.25,
+                "radius": 0.315,
+                "color": [
+                  255,
+                  140,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.16
+              },
+              {
+                "x": 0.5,
+                "y": 0.6,
+                "radius": 1.4,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.25
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -5013,6 +5268,60 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.5,
+                "y": 0.25,
+                "radius": 0.5,
+                "color": [
+                  36,
+                  20,
+                  66
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.55
+              },
+              {
+                "x": 0.5,
+                "y": 0.2,
+                "radius": 0.35,
+                "color": [
+                  255,
+                  140,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.16
+              },
+              {
+                "x": 0.5,
+                "y": 0.6,
+                "radius": 1.4,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.25
+              }
+            ]
+          }
+        }
+      ],
       "sprite_filter": "brightness(0.85) saturate(0.85)",
       "ambient_audio": "audio/ambient_hull.mp3"
     },
@@ -5351,6 +5660,60 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.9,
+                "y": 0.35,
+                "radius": 0.25,
+                "color": [
+                  36,
+                  20,
+                  66
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.55
+              },
+              {
+                "x": 0.9,
+                "y": 0.3,
+                "radius": 0.175,
+                "color": [
+                  255,
+                  140,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.16
+              },
+              {
+                "x": 0.5,
+                "y": 0.6,
+                "radius": 1.4,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.25
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -5679,6 +6042,60 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.2,
+                "y": 0.15,
+                "radius": 0.22,
+                "color": [
+                  36,
+                  20,
+                  66
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.55
+              },
+              {
+                "x": 0.2,
+                "y": 0.09999999999999999,
+                "radius": 0.154,
+                "color": [
+                  255,
+                  140,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.16
+              },
+              {
+                "x": 0.5,
+                "y": 0.6,
+                "radius": 1.4,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.25
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -6018,6 +6435,60 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.6,
+                "y": 0.25,
+                "radius": 0.35,
+                "color": [
+                  36,
+                  20,
+                  66
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.55
+              },
+              {
+                "x": 0.6,
+                "y": 0.2,
+                "radius": 0.24499999999999997,
+                "color": [
+                  255,
+                  140,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.16
+              },
+              {
+                "x": 0.5,
+                "y": 0.6,
+                "radius": 1.4,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.25
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -6344,6 +6815,60 @@
           }
         ]
       },
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "phase_is",
+              "phase": "dusk"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.45,
+                "y": 0.22,
+                "radius": 0.45,
+                "color": [
+                  36,
+                  20,
+                  66
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.55
+              },
+              {
+                "x": 0.45,
+                "y": 0.16999999999999998,
+                "radius": 0.315,
+                "color": [
+                  255,
+                  140,
+                  70
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.16
+              },
+              {
+                "x": 0.5,
+                "y": 0.6,
+                "radius": 1.4,
+                "color": [
+                  24,
+                  18,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.25
+              }
+            ]
+          }
+        }
+      ],
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -7011,17 +7536,17 @@
         "flicker": false,
         "lights": [
           {
-            "x": 0.17,
-            "y": 0.04,
-            "radius": 0.16,
+            "x": 0.45,
+            "y": 0.0,
+            "radius": 0.35,
             "color": [
-              255,
-              220,
-              140
+              110,
+              160,
+              180
             ],
-            "pulse_speed": 0.4,
-            "pulse_amount": 0.15,
-            "alpha": 0.16
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.08
           }
         ]
       },
@@ -7393,17 +7918,17 @@
         "flicker": false,
         "lights": [
           {
-            "x": 0.22,
-            "y": 0.25,
-            "radius": 0.14,
+            "x": 0.35,
+            "y": 0.05,
+            "radius": 0.3,
             "color": [
-              255,
-              200,
-              120
+              110,
+              160,
+              180
             ],
-            "pulse_speed": 0.6,
-            "pulse_amount": 0.2,
-            "alpha": 0.15
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.07
           },
           {
             "x": 0.55,
@@ -7747,17 +8272,17 @@
         "flicker": false,
         "lights": [
           {
-            "x": 0.21,
-            "y": 0.35,
-            "radius": 0.18,
+            "x": 0.35,
+            "y": 0.05,
+            "radius": 0.3,
             "color": [
-              255,
-              200,
-              120
+              110,
+              160,
+              180
             ],
-            "pulse_speed": 0.5,
-            "pulse_amount": 0.15,
-            "alpha": 0.15
+            "pulse_speed": 0.2,
+            "pulse_amount": 0.1,
+            "alpha": 0.07
           }
         ]
       },
@@ -12129,12 +12654,12 @@
       "name": "Along the reef",
       "description": "The reef, toward the bow.",
       "position": {
-        "x": 860,
-        "y": 420
+        "x": 820,
+        "y": 362
       },
       "size": {
-        "width": 100,
-        "height": 280
+        "width": 140,
+        "height": 338
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -12162,8 +12687,8 @@
               "type": "set_view",
               "view": "bow",
               "at": {
-                "x": 450,
-                "y": 660
+                "x": 420,
+                "y": 672
               }
             }
           ]
@@ -12176,8 +12701,8 @@
               "type": "set_view",
               "view": "bow",
               "at": {
-                "x": 450,
-                "y": 660
+                "x": 420,
+                "y": 672
               }
             }
           ]
@@ -13129,12 +13654,12 @@
       "name": "Back along the reef",
       "description": "The reef, toward the shot line.",
       "position": {
-        "x": 300,
-        "y": 640
+        "x": 0,
+        "y": 578
       },
       "size": {
-        "width": 140,
-        "height": 80
+        "width": 380,
+        "height": 142
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -13227,14 +13752,14 @@
     {
       "id": "bow_to_promenade",
       "name": "Aft along the hull",
-      "description": "Along the hull, toward the promenade deck.",
+      "description": "Along her side, toward the open porthole.",
       "position": {
-        "x": 880,
-        "y": 380
+        "x": 806,
+        "y": 255
       },
       "size": {
-        "width": 80,
-        "height": 320
+        "width": 154,
+        "height": 445
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -13249,8 +13774,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Aft along her side, to the promenade deck.",
-              "voice": "audio/voice/ida_9d25b122.mp3"
+              "text": "Aft along her side, to the open porthole.",
+              "voice": "audio/voice/ida_342d27c1.mp3"
             }
           ]
         },
@@ -13327,7 +13852,7 @@
     {
       "id": "porthole",
       "name": "Open porthole",
-      "description": "An open porthole high in the deckhouse wall.",
+      "description": "An open porthole high in her side.",
       "position": {
         "x": 436,
         "y": 118
@@ -14173,42 +14698,9 @@
       "look_range": false
     },
     {
-      "id": "deck_chairs",
-      "name": "Deck chairs",
-      "description": "Deck chairs, still hanging on the wall.",
-      "position": {
-        "x": 200,
-        "y": 265
-      },
-      "size": {
-        "width": 420,
-        "height": 180
-      },
-      "visual": {
-        "color": "rgba(180,160,120,0.35)",
-        "label": "Deck chairs"
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "interactions": [
-        {
-          "verb": "look",
-          "when": [],
-          "then": [
-            {
-              "type": "message",
-              "text": "Deck chairs, still hooked to the rail where the stewards stowed them for the night. Nobody sat out that night.",
-              "voice": "audio/voice/ida_bc4e0a32.mp3"
-            }
-          ]
-        }
-      ],
-      "look_range": false
-    },
-    {
       "id": "hull_tear",
       "name": "Dark gap",
-      "description": "A dark gap where the deckhouse plating has torn.",
+      "description": "A dark gap where her hull plating has torn.",
       "position": {
         "x": 700,
         "y": 220
@@ -14280,11 +14772,11 @@
       "description": "Back along the hull to the bow.",
       "position": {
         "x": 0,
-        "y": 380
+        "y": 300
       },
       "size": {
-        "width": 120,
-        "height": 320
+        "width": 150,
+        "height": 400
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -14379,12 +14871,12 @@
       "name": "Aft, to the funnel",
       "description": "Along the hull to the fallen funnel.",
       "position": {
-        "x": 850,
-        "y": 380
+        "x": 810,
+        "y": 300
       },
       "size": {
-        "width": 110,
-        "height": 320
+        "width": 150,
+        "height": 400
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -14823,14 +15315,14 @@
     {
       "id": "funnel_to_promenade",
       "name": "Forward",
-      "description": "Back to the promenade deck.",
+      "description": "Back along her side.",
       "position": {
         "x": 0,
-        "y": 400
+        "y": 300
       },
       "size": {
-        "width": 120,
-        "height": 300
+        "width": 128,
+        "height": 400
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -14845,8 +15337,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Forward, to the promenade deck.",
-              "voice": "audio/voice/ida_debc7612.mp3"
+              "text": "Forward, along her side.",
+              "voice": "audio/voice/ida_5b9f6df6.mp3"
             }
           ]
         },
@@ -14891,12 +15383,12 @@
       "name": "Aft, to the stern",
       "description": "Along the hull to the stern.",
       "position": {
-        "x": 860,
-        "y": 400
+        "x": 810,
+        "y": 300
       },
       "size": {
-        "width": 100,
-        "height": 300
+        "width": 150,
+        "height": 400
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -16333,11 +16825,11 @@
       "description": "Back along the hull to the funnel.",
       "position": {
         "x": 0,
-        "y": 400
+        "y": 300
       },
       "size": {
-        "width": 120,
-        "height": 300
+        "width": 150,
+        "height": 400
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -16757,8 +17249,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The porthole I came in by, its glass long gone, and the lit sea right outside it. That's the promenade deck out there, and my hose going back through to Teo.",
-              "voice": "audio/voice/ida_032dd7f6.mp3"
+              "text": "The porthole I came in by, its glass long gone, and the lit sea right outside it. That's the sea along her side out there, and my hose going back through to Teo.",
+              "voice": "audio/voice/ida_57674c5b.mp3"
             }
           ]
         },
@@ -17153,20 +17645,20 @@
       "look_range": false
     },
     {
-      "id": "balustrade",
-      "name": "Broken rail",
-      "description": "A gilt stair rail, snapped and hanging.",
+      "id": "grand_stair",
+      "name": "Grand staircase",
+      "description": "The grand staircase, up to a broken landing.",
       "position": {
-        "x": 515,
-        "y": 187
+        "x": 405,
+        "y": 330
       },
       "size": {
-        "width": 335,
-        "height": 126
+        "width": 165,
+        "height": 260
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
-        "label": "Broken rail"
+        "label": "Grand staircase"
       },
       "initial_state": "default",
       "initially_visible": true,
@@ -17177,8 +17669,46 @@
           "then": [
             {
               "type": "message",
-              "text": "The grand stair is gone from under its rail; it fell in the sinking. The gilt rail still hangs from the gallery like a dropped necklace, by one bracket, and it groans when the swell moves it.",
-              "voice": "audio/voice/ida_f8c7b8d2.mp3"
+              "text": "The grand stair goes up to the landing and stops: the upper flight came down in the sinking. Its gilt rail hangs off the broken end by one bracket, groaning when the swell moves it. The shaft's the only way up now.",
+              "voice": "audio/voice/ida_556b52bd.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 490,
+        "y": 650,
+        "facing": "up"
+      },
+      "look_range": false
+    },
+    {
+      "id": "balustrade",
+      "name": "Collapsed stair",
+      "description": "The upper flight, collapsed, its gilt rail hanging.",
+      "position": {
+        "x": 584,
+        "y": 60
+      },
+      "size": {
+        "width": 276,
+        "height": 250
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Collapsed stair"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The grand stair goes up to the landing and stops: the upper flight came down in the sinking. Its gilt rail hangs off the broken end by one bracket, groaning when the swell moves it. The shaft's the only way up now.",
+              "voice": "audio/voice/ida_556b52bd.mp3"
             }
           ]
         },
@@ -22506,8 +23036,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Two Scotch boilers on their sides, their round furnace doors shut. The stokers died down here, or got out up the ladders. Sully got out. Somebody pulled him.",
-              "voice": "audio/voice/ida_c9470ac5.mp3"
+              "text": "Two Scotch boilers, their round furnace doors shut. The stokers died down here, or got out up the ladders. Sully got out. Somebody pulled him.",
+              "voice": "audio/voice/ida_797c85b3.mp3"
             }
           ]
         },
@@ -30527,8 +31057,8 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "The promenade deck, standing up like a wall, and a porthole open at the top of it.",
-                  "voice": "audio/voice/ida_b1d5fa9e.mp3"
+                  "text": "Her side, high as a church, and one porthole open in it. My way in.",
+                  "voice": "audio/voice/ida_3761062e.mp3"
                 }
               ]
             },
@@ -30538,10 +31068,10 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "That overhang's her deck above you. Under it you can unclip your boots and float up. Boots off, and only there.",
+                  "text": "Right up against her side there, you can unclip your boots and float up to that porthole, a hand on her iron. Boots off, and only there.",
                   "speaker": "teo",
                   "style": "radio",
-                  "voice": "audio/voice/teo_b0e7f7b0.mp3"
+                  "voice": "audio/voice/teo_5d40efee.mp3"
                 }
               ]
             }

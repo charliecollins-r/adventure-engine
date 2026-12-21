@@ -41,12 +41,12 @@ def low_of(raw_path, grid):
     return P.fit(P.sample(P.load(raw_path), *grid), GAME)
 
 
-def patch(room, edit, name, window, threshold=36, keep=None, close=2):
+def patch(room, edit, name, window, threshold=36, keep=None, close=2, base=None):
     """Cut the cells of `edit` that differ from `room` inside window (x0, y0, x1, y1, in game pixels) into a sprite.
     keep(mask, low_edit, low_room) may narrow the mask further. close: how far the changed cells are joined before
     the holes are filled (a big redrawn thing, the store's open cage, wants a solid patch, not a sieve)."""
     grid = P.grid_of(P.load(f'backgrounds/raw/{room}.png'))
-    a = np.asarray(Image.open(f'backgrounds/source/{room}_low.png').convert('RGB')).astype(int)
+    a = np.asarray(Image.open(base or f'backgrounds/source/{room}_low.png').convert('RGB')).astype(int)
     b = low_of(f'backgrounds/edit_raw/{edit}.png', grid).astype(int)[..., :3]
     x0, y0, x1, y1 = window
     d = np.abs(a - b).sum(2)
@@ -73,9 +73,9 @@ def patch(room, edit, name, window, threshold=36, keep=None, close=2):
     return m, a, b
 
 
-def cut(room, mask, name, shift=(0, 0)):
+def cut(room, mask, name, shift=(0, 0), base=None):
     """The room's own pixels under `mask`, as a sprite standing where they were cut, moved by `shift` game pixels."""
-    a = np.asarray(Image.open(f'backgrounds/source/{room}_low.png').convert('RGB'))
+    a = np.asarray(Image.open(base or f'backgrounds/source/{room}_low.png').convert('RGB'))
     ys, xs = np.nonzero(mask)
     bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     cell = np.zeros((by1 - by0, bx1 - bx0, 4), np.uint8)
@@ -92,7 +92,13 @@ def cut(room, mask, name, shift=(0, 0)):
 # gone) always covers the painted net; the net itself, cut out cord by cord (every cell the edit changed, right of
 # the brass ring and below the deck beam's shadow), is drawn draped across the opening as net_hung, and the same
 # picture is net_drift, which floats off along the hull when it is cut.
-m, a, b = patch('promenade', 'promenade_net', 'net_cleared', (226, 12, 330, 84))
+# Since the upright pass (Dec 21 2026) the room is her hull side and its own edit already repainted the painted net as
+# plating, so the net is found and cut on the room as it was before that edit (source/promenade_net_low.png, written by
+# build_rooms.py), and net_cleared is the hull side's own cells in that window: it shows nothing new, kept so the
+# game's objects and their states are unchanged
+NET_BASE = 'backgrounds/source/promenade_net_low.png'
+m, a, b = patch('promenade', 'promenade_net', 'net_cleared', (226, 12, 330, 84), base=NET_BASE)
+cut('promenade', m, 'net_cleared')
 lab, _ = ndimage.label(a.mean(2) < 40)
 opening = lab == lab[62, 243]                                       # the porthole's black opening
 net = (np.abs(a - b).sum(2) > 40) & ~ndimage.binary_dilation(opening, iterations=8)
@@ -101,8 +107,8 @@ net[86:] = False
 net[:, :246] = False
 net[:, 330:] = False
 NET_SHIFT = (-36, 6)                                                # over the opening, hanging off its rim
-cut('promenade', net, 'net_hung', NET_SHIFT)
-cut('promenade', net, 'net_drift', NET_SHIFT)
+cut('promenade', net, 'net_hung', NET_SHIFT, base=NET_BASE)
+cut('promenade', net, 'net_drift', NET_SHIFT, base=NET_BASE)
 # the wireless room: the Morse card gone from the wall
 patch('wireless', 'wireless_card', 'card_gone', (35, 60, 110, 140))
 # the engine room: the store open (the whole cage: its door swung out to the left, the shelves; the spanner hangs on

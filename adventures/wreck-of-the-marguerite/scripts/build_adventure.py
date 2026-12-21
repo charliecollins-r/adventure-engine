@@ -602,8 +602,8 @@ descent_objs = [
         I('move', SAY("Too far to touch from here. Along the reef to the right, and I'll have my glove on her bow.")),
         I('talk', SAY("\"Marguerite. I've come about Anton Marchand.\" She keeps her own counsel.")),
     ], look_range=False),
-    exit_obj('descent_to_bow', 'Along the reef', 'The reef, toward the bow.', (860, 420, 100, 280), (820, 640, 'right'),
-             [VIEW('bow', at=(450, 660))], "Along the reef to the right, the Marguerite's bow."),
+    exit_obj('descent_to_bow', 'Along the reef', 'The reef, toward the bow.', (820, 362, 140, 338), (820, 640, 'right'),
+             [VIEW('bow', at=(420, 672))], "Along the reef to the right, the Marguerite's bow."),
 ]
 
 # ── the bow: the leak, the basket line, the builder's plate, the anchor ─────────────────────────────────────────
@@ -661,12 +661,12 @@ bow_objs = [
         I('look', SAY("Three tons of anchor, still in its hawse pipe. They never let it go. There wasn't time.")),
         I('hand', SAY("Its shadow against the hull is deep enough to hide a diver, if one needed hiding.")),
     ], walk_to=(440, 640, 'left'), hiding_spot=True),
-    exit_obj('bow_to_descent', 'Back along the reef', 'The reef, toward the shot line.', (300, 640, 140, 80),
+    exit_obj('bow_to_descent', 'Back along the reef', 'The reef, toward the shot line.', (0, 578, 380, 142),
              (420, 670, 'left'), [VIEW('descent', at=(800, 640))], "Back along the reef to the shot line.",
              blocked=OUT_BOOTS),
-    exit_obj('bow_to_promenade', 'Aft along the hull', 'Along the hull, toward the promenade deck.',
-             (880, 380, 80, 320), (850, 640, 'right'), [VIEW('promenade', at=(230, 620))],
-             "Aft along her side, to the promenade deck.",
+    exit_obj('bow_to_promenade', 'Aft along the hull', 'Along her side, toward the open porthole.',
+             (806, 255, 154, 445), (850, 640, 'right'), [VIEW('promenade', at=(230, 620))],
+             "Aft along her side, to the open porthole.",
              blocked=[([F('leak')], "Not with my hose weeping air. Teo's basket line is right here: a tug, and he "
                                     "sends a clamp.")]),
 ]
@@ -706,7 +706,7 @@ INTO_SHIP = [TRAVERSE([(482, 440), PORTHOLE_IN], 1.4,
                       then=[VIEW('staircase', at=HALL_LAND, walk_in=False),
                             TRAVERSE([HALL_IN, HALL_LAND], 1.8, facing='down')])]
 promenade_objs = [
-    obj('porthole', 'Open porthole', 'An open porthole high in the deckhouse wall.', 436, 118, 92, 100, [
+    obj('porthole', 'Open porthole', 'An open porthole high in her side.', 436, 118, 92, 100, [
         I('look', SAY("An open porthole, high up, with its glass long gone. Wide enough for a diver, if the "
                       "diver came up to it. Somebody's ghost net is fouled across it."), [ST('ghost_net', 'default')]),
         I('look', SAY("The open porthole. My way inside.")),
@@ -745,20 +745,16 @@ promenade_objs = [
                    {'type': 'start_hiding'}], [NEAR('sully')]),
         I('hand', SAY("Solid. You could hide a diver behind its foot.")),
     ], walk_to=(640, 520, 'up'), hiding_spot=True, look_range=False),
-    obj('deck_chairs', 'Deck chairs', 'Deck chairs, still hanging on the wall.', 200, 265, 420, 180, [
-        I('look', SAY("Deck chairs, still hooked to the rail where the stewards stowed them for the night. Nobody "
-                      "sat out that night.")),
-    ], look_range=False),
-    obj('hull_tear', 'Dark gap', 'A dark gap where the deckhouse plating has torn.', 700, 220, 110, 230, [
+    obj('hull_tear', 'Dark gap', 'A dark gap where her hull plating has torn.', 700, 220, 110, 230, [
         I('look', SAY("A tear in the plating, black inside. Too narrow for me and my hose, but a good shadow.")),
         I('hand', [SAY("I back into the tear in the plating until the dark covers me."), {'type': 'start_hiding'}],
           [NEAR('sully')]),
         I('hand', SAY("Too narrow to get through. Deep enough to hide in.")),
     ], walk_to=(740, 520, 'up'), hiding_spot=True, look_range=False),
-    exit_obj('promenade_to_bow', 'Toward the bow', 'Back along the hull to the bow.', (0, 380, 120, 320),
+    exit_obj('promenade_to_bow', 'Toward the bow', 'Back along the hull to the bow.', (0, 300, 150, 400),
              (200, 640, 'left'), [VIEW('bow', at=(840, 650))], "Forward, to the bow.", blocked=OUT_BOOTS),
     exit_obj('promenade_to_funnel', 'Aft, to the funnel', 'Along the hull to the fallen funnel.',
-             (850, 380, 110, 320), (790, 640, 'right'), [VIEW('funnel', at=(200, 640))],
+             (810, 300, 150, 400), (790, 640, 'right'), [VIEW('funnel', at=(200, 640))],
              "Aft, where the funnel lies on the sand.", blocked=OUT_BOOTS),
 ]
 
@@ -799,9 +795,9 @@ funnel_objs = [
     obj('funnel_portholes', 'Portholes', 'A row of portholes along her side.', 140, 20, 620, 80, [
         I('look', SAY("A row of portholes along her side, every one a dark eye.")),
     ], look_range=False),
-    exit_obj('funnel_to_promenade', 'Forward', 'Back to the promenade deck.', (0, 400, 120, 300),
-             (200, 640, 'left'), [VIEW('promenade', at=(780, 640))], "Forward, to the promenade deck."),
-    exit_obj('funnel_to_stern', 'Aft, to the stern', 'Along the hull to the stern.', (860, 400, 100, 300),
+    exit_obj('funnel_to_promenade', 'Forward', 'Back along her side.', (0, 300, 128, 400),
+             (200, 640, 'left'), [VIEW('promenade', at=(780, 640))], "Forward, along her side."),
+    exit_obj('funnel_to_stern', 'Aft, to the stern', 'Along the hull to the stern.', (810, 300, 150, 400),
              (800, 640, 'right'), [VIEW('stern', at=(220, 640))], "Aft, to her stern and her screws."),
 ]
 
@@ -945,7 +941,7 @@ stern_objs = [
     prop('sully_turn', 'Sully Corbett', 640, 600, S('sully_turn', pass_through=True), visible=False),
     prop('sully_tap', 'Sully Corbett', 640, 600, tap_sprite('WHO'), visible=False),
     prop('sully_point', 'Sully Corbett', 640, 600, S('sully_point', pass_through=True), visible=False),
-    exit_obj('stern_to_funnel', 'Forward', 'Back along the hull to the funnel.', (0, 400, 120, 300),
+    exit_obj('stern_to_funnel', 'Forward', 'Back along the hull to the funnel.', (0, 300, 150, 400),
              (220, 640, 'left'), [VIEW('funnel', at=(790, 640))], "Forward, to the funnel."),
 ]
 # The moray (owner, Dec 19 2026: "a little more danger here and there, similar to the crocodile thing"): a green
@@ -1004,6 +1000,9 @@ DOWN_SHAFT = [TRAVERSE([(408, 640), WIRELESS_HOLE], 1.2,
                        then=[VIEW('staircase', at=(485, 650), walk_in=False),
                              IF([BOOTED], [TRAVERSE([SHAFT_TOP, (485, 650)], 1.4, 'idle')],
                                 [TRAVERSE([SHAFT_TOP, (485, 650)], 2.0, 'float')])])]
+STAIR_LOOK = ("The grand stair goes up to the landing and stops: the upper flight came down in the sinking. Its "
+              "gilt rail hangs off the broken end by one bracket, groaning when the swell moves it. The shaft's the "
+              "only way up now.")
 staircase_objs = [
     obj('deck_plan', 'Deck plan', 'A framed deck plan of the ship.', 540, 320, 125, 125, [
         I('look', [CLOSE('closeup_deck_plan'), SF('read_plan')]),
@@ -1016,15 +1015,19 @@ staircase_objs = [
     # one click either way (round 7: four basket runs with two boots toggles each flattened the middle hour): booted,
     # she unclips and lifts to it; out on the promenade she clips them back on as she settles to the deck
     obj('hall_porthole', 'Open porthole', 'The open porthole I came in by.', 262, 244, 145, 216, [
-        I('look', SAY("The porthole I came in by, its glass long gone, and the lit sea right outside it. That's the "
-                      "promenade deck out there, and my hose going back through to Teo.")),
+        I('look', SAY("The porthole I came in by, its glass long gone, and the lit sea right outside it. That's the sea along "
+                      "her side out there, and my hose going back through to Teo.")),
         I('move', HALL_UNCLIP, [BOOTED]), I('hand', HALL_UNCLIP, [BOOTED]),
         I('move', HALL_OUT), I('hand', HALL_OUT),
     ], walk_to=(HALL_IN[0], HALL_IN[1] + 50, 'up'), color=NAV_COLOR, look_range=False),
-    obj('balustrade', 'Broken rail', 'A gilt stair rail, snapped and hanging.', 515, 187, 335, 126, [
-        I('look', SAY("The grand stair is gone from under its rail; it fell in the sinking. The gilt rail still "
-                      "hangs from the gallery like a dropped necklace, by one bracket, and it groans when the "
-                      "swell moves it.")),
+    # the grand stair (the owner, Dec 21 2026: a gallery up by the ceiling with no stairs to it): the lower flight
+    # climbs to a landing at the right, and the upper flight has come down; its gilt rail hangs off the broken landing
+    # by one bracket (still Gilt Edge), and the shaft in the ceiling is the only way up
+    obj('grand_stair', 'Grand staircase', 'The grand staircase, up to a broken landing.', 405, 330, 165, 260, [
+        I('look', SAY(STAIR_LOOK)),
+    ], walk_to=(490, 650, 'up'), look_range=False),
+    obj('balustrade', 'Collapsed stair', 'The upper flight, collapsed, its gilt rail hanging.', 584, 60, 276, 250, [
+        I('look', SAY(STAIR_LOOK)),
         I('hand', HAZARD('rail_warned',
                          [*SFX('clang'), SAY("I give the rail a tug. It drops a foot with a shriek of brass, and a "
                                              "cloud of silt comes down on my helmet. I let go and back off.")],
@@ -1462,7 +1465,7 @@ CLIMB_DOWN = [TRAVERSE([LEDGE_STEP, LADDER_HEAD], 0.5, 'rope', facing='right',
 boiler_objs = [
     # the big boilers first: a box listed later takes the click, so the small things go after it
     obj('boilers', 'Boilers', 'Two great Scotch boilers.', 230, 140, 690, 400, [
-        I('look', SAY("Two Scotch boilers on their sides, their round furnace doors shut. The "
+        I('look', SAY("Two Scotch boilers, their round furnace doors shut. The "
                       "stokers died down here, or got out up the ladders. Sully got out. Somebody pulled him.")),
         I('hand', SAY("Cold iron. The fire's been out a long while.")),
     ], look_range=False),
@@ -1733,7 +1736,7 @@ HOSE = (30, 32, 34)
 # or shaft back toward the hall everywhere else. (960x720: the middle of the opening, about chest height.)
 HOSE_FROM = {
     'descent': (490, 0),        # down beside the shot line
-    'bow': (778, 0),            # the shot line comes down here too, onto its sinker
+    'bow': (0, 520),            # from the reef at the left, where she walked in along the line's hose
     'promenade': (0, 520),      # from the bow, forward along the hull
     'funnel': (0, 520),         # from the promenade
     'stern': (0, 520),          # from the funnel
@@ -1862,7 +1865,7 @@ HINTS = {
         H_AIR, H_DUSK, H_DUSK_SLOW, H_HOME,
     ],
     'bow': [
-        H("I should look for a way in aft, along her side.", nudge="Promenade deck, aft."),
+        H("I should look for a way in aft, along her side.", nudge="An open porthole, aft."),
         H("My hose is leaking. I should tug the basket line for a clamp, then use it on myself.", [F('leak')],
           nudge="That hiss is my air."),
         H("I should use the clamp on myself: on the hose coupling.", [HAS('clamp')], nudge="The clamp is in my bag."),
@@ -1910,6 +1913,26 @@ DUSK = [{'when': [PHASE('dusk')], 'lighting': {'flicker': False, 'lights': [
     light(0.5, 0.55, 1.6, [24, 18, 58], 0.05, 0.02, 0.5),
     light(0.3, 0.0, 0.7, [255, 150, 70], 0.1, 0.1, 0.22)]}}]
 OUT_LIGHT = lights(BEAM(0.4, 0.1, 0.3), BEAM(0.7, 0.15, 0.2), variants=DUSK)
+
+
+def dusk_rays(x, y):
+    # the funnel and the promenade were painted under a warm, low light and read as dusk with DUSK alone; the reef,
+    # the bow and the stern were painted at noon with full cyan sun rays, so at dusk they stayed cool and bright while
+    # the climax played (the human-eyes review, Dec 21 2026). The same shade, a dark violet over the painted rays at
+    # (x, y), and a stronger low gold from the surface
+    return lights(BEAM(0.4, 0.1, 0.3), BEAM(0.7, 0.15, 0.2), variants=[{'when': [PHASE('dusk')], 'lighting': {
+        'flicker': False, 'lights': [light(0.5, 0.55, 1.6, [24, 18, 58], 0.05, 0.02, 0.5),
+                                     light(x, y, 0.75, [34, 20, 58], 0.05, 0.02, 0.45),
+                                     light(0.35, 0.05, 1.1, [255, 140, 60], 0.1, 0.1, 0.3)]}}])
+
+
+def inside_dusk(*ls, at, r=0.3):
+    # a room whose porthole or windows show the outside: at dusk the lit cyan sea in them goes violet and low gold,
+    # so the hall doesn't glow midday just before she swims out into the dusk (`at`: the glass, as picture fractions)
+    return lights(*ls, variants=[{'when': [PHASE('dusk')], 'lighting': {'flicker': False, 'lights': [
+        light(at[0], at[1], r, [36, 20, 66], 0.05, 0.02, 0.55),
+        light(at[0], at[1] - 0.05, r * 0.7, [255, 140, 70], 0.1, 0.1, 0.16),
+        light(0.5, 0.6, 1.4, [24, 18, 58], 0.05, 0.02, 0.25)]}}])
 SURFACE = motes([[300, 0], [700, 0], [640, 520], [360, 520]], 12, (220, 255, 245), 0.3)
 views = [
     view('launch', "Teo's Launch", launch_objs, (470, 640, 'down'),
@@ -1921,11 +1944,11 @@ views = [
                     light(0.12, 0.3, 0.9, [255, 140, 60], 0.1, 0.1, 0.45)]}}])),
     view('descent', 'The Reef', descent_objs, (*REEF_SPOT, 'right'),
          [bubbles({'x': 470, 'y': 60, 'width': 50, 'height': 600}, 8), SURFACE,
-          BURST('hose_cut', {'x': 120, 'y': 120, 'width': 320, 'height': 480})], OUT_LIGHT, hose_from=HOSE_FROM["descent"]),
+          BURST('hose_cut', {'x': 120, 'y': 120, 'width': 320, 'height': 480})], dusk_rays(0.25, 0.25), hose_from=HOSE_FROM["descent"]),
     view('bow', 'The Bow', bow_objs, (450, 660, 'right'),
          [bubbles({'x': 100, 'y': 100, 'width': 700, 'height': 500}, 6),
-          motes([[400, 0], [800, 0], [740, 500], [440, 500]], 10)], OUT_LIGHT, hose_from=HOSE_FROM["bow"]),
-    view('promenade', 'The Promenade Deck', promenade_objs, (230, 620, 'right'),
+          motes([[400, 0], [800, 0], [740, 500], [440, 500]], 10)], dusk_rays(0.6, 0.2), hose_from=HOSE_FROM["bow"]),
+    view('promenade', 'Amidships', promenade_objs, (230, 620, 'right'),
          [bubbles({'x': 160, 'y': 150, 'width': 640, 'height': 450}, 6),
           motes([[300, 60], [600, 60], [560, 480], [320, 480]], 8),
           BURST('net_fouled', {'x': 420, 'y': 20, 'width': 240, 'height': 220})], OUT_LIGHT, hose_from=HOSE_FROM["promenade"]),
@@ -1939,58 +1962,60 @@ views = [
     view('stern', 'The Stern', stern_objs, (220, 640, 'right'),
          [bubbles({'x': 560, 'y': 80, 'width': 300, 'height': 380}, 6),
           motes([[100, 0], [400, 0], [380, 420], [140, 420]], 10),
-          BURST('moray_bit', {'x': 640, 'y': 380, 'width': 240, 'height': 300})], OUT_LIGHT, hose_from=HOSE_FROM["stern"]),
+          BURST('moray_bit', {'x': 640, 'y': 380, 'width': 240, 'height': 300})], dusk_rays(0.35, 0.2), hose_from=HOSE_FROM["stern"]),
     view('staircase', 'The Stair Hall', staircase_objs, (480, 650, 'down'),
          [motes([[100, 40], [360, 40], [560, 600], [300, 600]], 14, (190, 250, 240), 0.35),
           bubbles({'x': 400, 'y': 140, 'width': 170, 'height': 400}, 5),
           BURST('rail_down', {'x': 480, 'y': 260, 'width': 320, 'height': 420}, silt=True)],
-         lights(BEAM(0.22, 0.18, 0.3, 0.14)), hose_from=HOSE_FROM["staircase"]),
+         inside_dusk(BEAM(0.22, 0.18, 0.3, 0.14), at=(0.35, 0.48)), hose_from=HOSE_FROM["staircase"]),
     view('ballroom', 'The Ballroom', ballroom_objs, (300, 640, 'right'),
          [twinkle({'x': 650, 'y': 40, 'width': 290, 'height': 270}, 14), twinkle({'x': 40, 'y': 220, 'width': 220,
                                                                                  'height': 200}, 6),
           motes([[200, 0], [500, 0], [700, 500], [420, 500]], 12, (255, 240, 200), 0.3),
           BURST('grouper_bit', {'x': 380, 'y': 200, 'width': 340, 'height': 440})],
-         lights(light(0.35, 0.35, 0.3, [255, 230, 170], 0.15, 0.1, 0.1)), hose_from=HOSE_FROM["ballroom"]),
+         inside_dusk(light(0.35, 0.35, 0.3, [255, 230, 170], 0.15, 0.1, 0.1), at=(0.15, 0.4), r=0.4), hose_from=HOSE_FROM["ballroom"]),
     view('cabin14', 'Cabin 14', cabin14_objs, (240, 620, 'right'),
          [motes([[150, 20], [300, 20], [420, 460], [220, 460]], 10, (160, 255, 220), 0.35)],
-         lights(light(0.16, 0.05, 0.18, [120, 255, 210], 0.25, 0.15, 0.16)), hose_from=HOSE_FROM["cabin14"]),
+         inside_dusk(light(0.16, 0.05, 0.18, [120, 255, 210], 0.25, 0.15, 0.16), at=(0.16, 0.08), r=0.2), hose_from=HOSE_FROM["cabin14"]),
     view('dining', 'The Dining Saloon', dining_objs, (240, 620, 'right'),
-         [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 10)], lights(BEAM(0.4, 0.2, 0.3)),
+         [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 10)], inside_dusk(BEAM(0.4, 0.2, 0.3), at=(0.5, 0.3), r=0.45),
          hose_from=HOSE_FROM["dining"]),
     view('galley', 'The Galley', galley_objs, (330, 650, 'right'),
-         [motes([[300, 0], [560, 0], [560, 420], [300, 420]], 8)], {**lights(BEAM(0.35, 0.1, 0.25)), 'sprite_filter': 'brightness(0.85) saturate(0.85)'},
+         [motes([[300, 0], [560, 0], [560, 420], [300, 420]], 8)], {**inside_dusk(BEAM(0.35, 0.1, 0.25), at=(0.5, 0.25), r=0.5), 'sprite_filter': 'brightness(0.85) saturate(0.85)'},
          hose_from=HOSE_FROM["galley"]),
     view('music', 'The Music Salon', music_objs, (520, 620, 'right'),
          [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 12, (220, 250, 255), 0.35)],
-         lights(BEAM(0.45, 0.1, 0.3, 0.12)), hose_from=HOSE_FROM["music"]),
+         inside_dusk(BEAM(0.45, 0.1, 0.3, 0.12), at=(0.9, 0.35), r=0.25), hose_from=HOSE_FROM["music"]),
     view('purser', "The Purser's Office", purser_objs, (240, 620, 'right'),
          [motes([[220, 40], [420, 40], [620, 500], [380, 500]], 10, (230, 255, 200), 0.35)],
-         lights(light(0.28, 0.12, 0.22, [230, 255, 190], 0.2, 0.12, 0.14)), hose_from=HOSE_FROM["purser"]),
+         inside_dusk(light(0.28, 0.12, 0.22, [230, 255, 190], 0.2, 0.12, 0.14), at=(0.2, 0.15), r=0.22), hose_from=HOSE_FROM["purser"]),
     view('wireless', 'The Wireless Room', wireless_objs, (380, 640, 'right'),
          [motes([[330, 0], [520, 0], [560, 420], [300, 420]], 10, (255, 240, 200), 0.35)],
-         lights(light(0.42, 0.05, 0.2, [255, 235, 190], 0.2, 0.12, 0.14)), hose_from=HOSE_FROM["wireless"]),
+         inside_dusk(light(0.42, 0.05, 0.2, [255, 235, 190], 0.2, 0.12, 0.14), at=(0.6, 0.25), r=0.35), hose_from=HOSE_FROM["wireless"]),
     view('bridge', 'The Bridge', bridge_objs, (200, 620, 'right'),
-         [motes([[200, 60], [700, 60], [700, 500], [200, 500]], 12)], lights(BEAM(0.45, 0.15, 0.3, 0.12)),
+         [motes([[200, 60], [700, 60], [700, 500], [200, 500]], 12)], inside_dusk(BEAM(0.45, 0.15, 0.3, 0.12), at=(0.45, 0.22), r=0.45),
          hose_from=HOSE_FROM["bridge"]),
     view('hold', 'The Hold', hold_objs, (260, 620, 'right'),
          [bubbles({'x': 140, 'y': 30, 'width': 100, 'height': 460}, 5)],
          {**lights(light(0.4, 0.15, 0.35, [255, 230, 170], 0.15, 0.1, 0.12)), 'sprite_filter': 'brightness(0.85) saturate(0.85)'},
          hose_from=HOSE_FROM["hold"]),
+    # the deep rooms' wall lamps are dead (the upright pass: no electric light 21 years down), so no warm lamp glow:
+    # only a faint cold light from above
     view('engine', 'The Engine Room', engine_objs, (220, 600, 'right'),
          [bubbles({'x': 200, 'y': 40, 'width': 500, 'height': 380}, 5)],
-         {**lights(light(0.17, 0.04, 0.16, [255, 220, 140], 0.4, 0.15, 0.16)), 'sprite_filter': 'brightness(0.55) saturate(0.85)'},
+         {**lights(light(0.45, 0.0, 0.35, [110, 160, 180], 0.2, 0.1, 0.08)), 'sprite_filter': 'brightness(0.55) saturate(0.85)'},
          hose_from=HOSE_FROM["engine"]),
     view('boiler', 'The Boiler Room', boiler_objs, (300, 640, 'right'),
          [twinkle({'x': 200, 'y': 340, 'width': 760, 'height': 30}, 16, (240, 255, 255), 150),
           bubbles({'x': 230, 'y': 380, 'width': 600, 'height': 300}, 8)],
-         {**lights(light(0.22, 0.25, 0.14, [255, 200, 120], 0.6, 0.2, 0.15),
+         {**lights(light(0.35, 0.05, 0.3, [110, 160, 180], 0.2, 0.1, 0.07),
                    light(0.55, 0.48, 0.5, [200, 240, 255], 0.2, 0.08, 0.08)), 'sprite_filter': 'brightness(0.65) saturate(0.85)',
           # up the ladder, the catwalk ledge in the trapped air is the only floor (a narrow strip: a small inset)
           'walk_area_variants': [{'when': [F('on_ledge')], 'walk_area': area('boiler_ledge', inset=(22, 10))}]},
          hose_from=HOSE_FROM["boiler"], float_area=False),
     view('stokehold', 'The Stokehold', stokehold_objs, (210, 640, 'right'),
          [bubbles({'x': 200, 'y': 120, 'width': 560, 'height': 420}, 6)],
-         {**lights(light(0.21, 0.35, 0.18, [255, 200, 120], 0.5, 0.15, 0.15)),
+         {**lights(light(0.35, 0.05, 0.3, [110, 160, 180], 0.2, 0.1, 0.07)),
           'sprite_filter': 'brightness(0.6) saturate(0.85)'},
          hose_from=HOSE_FROM["stokehold"], float_area=False),
     view('sunset', 'Sunset', sunset_objs, None, [], {'sprite_filter': 'sepia(0.25) saturate(1.1) brightness(0.92)'}, walking=False),
@@ -2658,9 +2683,9 @@ EVENTS = [
      'effects': [SF('moray_warned', 'false')]},
     # the first time on the promenade, under the overhang: Teo makes the boots the obvious next thing
     {'id': 'promenade_first', 'trigger': INV('promenade'), 'one_shot': True,
-     'effects': [SEQ(BEAT(SAY("The promenade deck, standing up like a wall, and a porthole open at the top of it.")),
-                     BEAT(TEO("That overhang's her deck above you. Under it you can unclip your boots and float "
-                              "up. Boots off, and only there."), after_voice=True, wait=0.4))]},
+     'effects': [SEQ(BEAT(SAY("Her side, high as a church, and one porthole open in it. My way in.")),
+                     BEAT(TEO("Right up against her side there, you can unclip your boots and float up to that "
+                              "porthole, a hand on her iron. Boots off, and only there."), after_voice=True, wait=0.4))]},
     {'id': 'grouper_quiet', 'trigger': {'type': 'all_of',
                                         'conditions': [INV('ballroom'),
                                                        F('funnel_rung'), SHOWN('grouper_roost')]},

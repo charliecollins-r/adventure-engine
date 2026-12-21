@@ -43,20 +43,41 @@ SINK = 2
 # rooms changed by a masked edit, merged in game pixels: (edit picture, mask, extra ellipses in game pixels to take
 # whole, x0, y0, x1, y1). The edit re-renders every pixel (the stair hall's shaft came back as a beam), so only the
 # repainted area is kept.
-EDITS = {'staircase': ('backgrounds/edit_raw/staircase_porthole.png', 'backgrounds/edit_masks/staircase_porthole.png',
-                       [(130, 87, 206, 175)], (0, 0, 380, 240)),
+EDITS = {'staircase': [('backgrounds/edit_raw/staircase_porthole.png', 'backgrounds/edit_masks/staircase_porthole.png',
+                        [(130, 87, 206, 175)], (0, 0, 380, 240)),
+                       # the grand stair (the owner, Dec 21 2026: a carpeted gallery up by the ceiling with no stairs to
+                       # it read as stairs stuck on the ceiling): the lower flight rises from the middle of the hall to
+                       # a landing at the right, and the upper flight above the landing has come down in the sinking,
+                       # a broken end, loose treads and the gilt rail hanging by a bracket, so the shaft is the way up.
+                       # Gemini drew the lower flight in the middle rather than in the masked strip at the right; it
+                       # reads plainly, so every cell the edit changed in the middle box is taken too
+                       ('backgrounds/edit_raw/staircase_stair.png', 'backgrounds/edit_masks/staircase_stair.png',
+                        [], (190, 92, 292, 232))],
          # the boiler room (owner, Dec 19 2026: "I can barely figure out how to get up there"): an iron rung ladder
          # between the boilers, up through the silver surface to a flat catwalk ledge in the trapped air; the ledge
          # runs on past the mask's right edge and the ladder's foot below it, so every cell the edit changed inside
          # the last box is taken too
-         'boiler': ('backgrounds/edit_raw/boiler_ledge.png', 'backgrounds/edit_masks/boiler_ledge.png',
-                    [], (176, 84, 462, 228)),
+         'boiler': [('backgrounds/edit_raw/boiler_ledge.png', 'backgrounds/edit_masks/boiler_ledge.png',
+                     [], (176, 84, 462, 228)),
+                    # the upright pass (Dec 21 2026): a wreck 21 years down has no electric light, so the wall lamp
+                    # is dead, dark glass, and the warm cone it threw across the boiler is gone
+                    ('backgrounds/edit_raw/boiler_lamp.png', 'backgrounds/edit_masks/boiler_lamp.png', [])],
          # the stokehold (round 8: it kept the boiler room's porthole and grating, and read as that room re-dressed):
          # the porthole is a square bulkhead doorway back to the boiler room, its door swung open against the wall,
          # and the grating a coal chute down from the deck above to the bunkers. The open door and the chute's top
          # run past the mask, so every cell the edit changed inside those two boxes is taken too
-         'stokehold': ('backgrounds/edit_raw/stokehold_own.png', 'backgrounds/edit_masks/stokehold_own.png',
-                       [], [(10, 60, 116, 230), (215, 8, 300, 130)]),
+         'stokehold': [('backgrounds/edit_raw/stokehold_own.png', 'backgrounds/edit_masks/stokehold_own.png',
+                        [], [(10, 60, 116, 230), (215, 8, 300, 130)]),
+                       ('backgrounds/edit_raw/stokehold_lamp.png', 'backgrounds/edit_masks/stokehold_lamp.png', [])],
+         'engine': ('backgrounds/edit_raw/engine_lamp.png', 'backgrounds/edit_masks/engine_lamp.png', []),
+         # the interiors are wholly under the sea (only the boiler room's air pocket is dry): the ballroom's ceiling
+         # was a sunlit water surface and the back of its floor a pool, the music salon had ripples along its top and
+         # the bridge a puddle; now a coffered ceiling and the marble floor, a panelled ceiling, and deck planks
+         'ballroom': ('backgrounds/edit_raw/ballroom_dry.png', 'backgrounds/edit_masks/ballroom_dry.png', [],
+                      [(88, 0, 480, 50), (100, 178, 480, 226)]),
+         'music': ('backgrounds/edit_raw/music_dry.png', 'backgrounds/edit_masks/music_dry.png', []),
+         'bridge': ('backgrounds/edit_raw/bridge_dry.png', 'backgrounds/edit_masks/bridge_dry.png', [],
+                    (56, 172, 440, 218)),       # and the puddle's last glints round the coral the mask left out
          # the outside is ONE ship (owner, Dec 20 2026: "what ship is being shown behind there?"). The reef under the
          # launch, two edits: from the first only the whole liner lying small and hazy in the far water at the right,
          # bow toward us, where the way "along the reef" leads (its last field: take nothing outside that box); from
@@ -70,7 +91,11 @@ EDITS = {'staircase': ('backgrounds/edit_raw/staircase_porthole.png', 'backgroun
                      # funnel standing, a small steamer, while her funnel lies fallen on the sand two screens on.
                      # Now she is long, low and dark with a row of ports, her bow at the left, a stump where the
                      # funnel stood (edit_descent_far_liner.txt; masked on the room as merged, coral left in front)
-                     ('backgrounds/edit_raw/descent_far_liner.png', 'backgrounds/edit_masks/descent_far_liner.png', [])],
+                     ('backgrounds/edit_raw/descent_far_liner.png', 'backgrounds/edit_masks/descent_far_liner.png', []),
+                     # and once more (the upright pass, Dec 21 2026): low and dark with a stump, she read as a
+                     # submarine. Now a tall liner sitting upright, sheer line sweeping up to the bow toward us, rows
+                     # of ports, her decks stepped along her top and only a funnel's broken base
+                     ('backgrounds/edit_raw/descent_liner.png', 'backgrounds/edit_masks/descent_liner.png', [])],
          # the promenade: the teak deck stopped at both sides with open water past it, like a shed on the sand. It
          # sits in her iron now: black riveted plating with a brass port either side, a white frame edge where iron
          # meets teak, and the deck's white girder along the foot of the planks (the second edit; the first only ran
@@ -82,7 +107,13 @@ EDITS = {'staircase': ('backgrounds/edit_raw/staircase_porthole.png', 'backgroun
                        # sand. Every water cell above the sand, and the old rim round it, is her plating now, running
                        # out of the top and both sides of the picture (edit_promenade_frame.txt; the mask was drawn on
                        # the room as merged, refs/promenade_current.png)
-                       ('backgrounds/edit_raw/promenade_frame.png', 'backgrounds/edit_masks/promenade_frame.png', [])],
+                       ('backgrounds/edit_raw/promenade_frame.png', 'backgrounds/edit_masks/promenade_frame.png', []),
+                       # and (the upright pass, Dec 21 2026, the owner: "isn't this the side of the ship?") the teak
+                       # deck standing up like a wall, the chairs hanging on it and the overhang are her hull side: the
+                       # funnel screen's plating, white rail band and row of ports; the open porthole, the davit and
+                       # the tear kept. The room before this edit is saved (source/promenade_net_low.png): the net is
+                       # cut from it (build_overlays.py)
+                       ('backgrounds/edit_raw/promenade_side.png', 'backgrounds/edit_masks/promenade_side.png', [])],
          # the funnel: the hull behind it was blue-grey, another ship's; it is the bow's black riveted plating with
          # rust streaks, a white rail band and brass ports
          'funnel': [('backgrounds/edit_raw/funnel_one_ship.png', 'backgrounds/edit_masks/funnel_one_ship.png',
@@ -214,6 +245,8 @@ for room in ROOMS:
     if room in EDITS:
         before = low
         for e in EDITS[room] if isinstance(EDITS[room], list) else [EDITS[room]]:
+            if e[0].endswith('promenade_side.png'):
+                P.save(low, os.path.join(SCN, 'backgrounds/source/promenade_net_low.png'))
             low = merge_edit(low, grid, *e)
         if room == 'descent':
             low = reef_sand(before, low)

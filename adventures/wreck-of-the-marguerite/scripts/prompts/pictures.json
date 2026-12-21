@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 3.528,
- "count": 56,
+ "total_usd_est": 4.399,
+ "count": 69,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -715,6 +715,189 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "promenade_hull"
+  },
+  {
+   "at": "2026-12-20T22:15:41Z",
+   "out": "backgrounds/edit_raw/funnel_frame.png",
+   "prompt": "scripts/prompts/edit_funnel_frame.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/funnel_current.png",
+    "backgrounds/edit_masks/funnel_frame.png",
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "funnel_frame"
+  },
+  {
+   "at": "2026-12-20T22:15:41Z",
+   "out": "backgrounds/edit_raw/descent_far_liner.png",
+   "prompt": "scripts/prompts/edit_descent_far_liner.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/descent_current.png",
+    "backgrounds/edit_masks/descent_far_liner.png",
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "descent_far_liner"
+  },
+  {
+   "at": "2026-12-20T22:15:43Z",
+   "out": "backgrounds/edit_raw/promenade_frame.png",
+   "prompt": "scripts/prompts/edit_promenade_frame.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/promenade_current.png",
+    "backgrounds/edit_masks/promenade_frame.png",
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "promenade_frame"
+  },
+  {
+   "at": "2026-12-21T02:19:16Z",
+   "out": "backgrounds/edit_raw/promenade_upright.png",
+   "prompt": "scripts/prompts/edit_promenade_upright.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/promenade_upright_room.png",
+    "backgrounds/edit_masks/promenade_upright.png",
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "promenade_upright"
+  },
+  {
+   "at": "2026-12-21T02:19:29Z",
+   "out": "backgrounds/edit_raw/ballroom_dry.png",
+   "prompt": "scripts/prompts/edit_ballroom_dry.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/ballroom_dry_room.png",
+    "backgrounds/edit_masks/ballroom_dry.png",
+    "backgrounds/raw/staircase.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "ballroom_dry"
+  },
+  {
+   "at": "2026-12-21T02:19:38Z",
+   "out": "backgrounds/edit_raw/music_dry.png",
+   "prompt": "scripts/prompts/edit_music_dry.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/music_dry_room.png",
+    "backgrounds/edit_masks/music_dry.png",
+    "backgrounds/raw/dining.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "music_dry"
+  },
+  {
+   "at": "2026-12-21T02:19:48Z",
+   "out": "backgrounds/edit_raw/bridge_dry.png",
+   "prompt": "scripts/prompts/edit_bridge_dry.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/bridge_dry_room.png",
+    "backgrounds/edit_masks/bridge_dry.png",
+    "backgrounds/raw/wireless.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "bridge_dry"
+  },
+  {
+   "at": "2026-12-21T02:19:56Z",
+   "out": "backgrounds/edit_raw/descent_liner.png",
+   "prompt": "scripts/prompts/edit_descent_liner.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/descent_liner_room.png",
+    "backgrounds/edit_masks/descent_liner.png",
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "descent_liner"
+  },
+  {
+   "at": "2026-12-21T02:20:05Z",
+   "out": "backgrounds/edit_raw/engine_lamp.png",
+   "prompt": "scripts/prompts/edit_engine_lamp.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/engine_lamp_room.png",
+    "backgrounds/edit_masks/engine_lamp.png",
+    "backgrounds/raw/hold.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "engine_lamp"
+  },
+  {
+   "at": "2026-12-21T02:20:13Z",
+   "out": "backgrounds/edit_raw/boiler_lamp.png",
+   "prompt": "scripts/prompts/edit_boiler_lamp.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/boiler_lamp_room.png",
+    "backgrounds/edit_masks/boiler_lamp.png",
+    "backgrounds/raw/hold.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "boiler_lamp"
+  },
+  {
+   "at": "2026-12-21T02:20:22Z",
+   "out": "backgrounds/edit_raw/stokehold_lamp.png",
+   "prompt": "scripts/prompts/edit_stokehold_lamp.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/stokehold_lamp_room.png",
+    "backgrounds/edit_masks/stokehold_lamp.png",
+    "backgrounds/raw/hold.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "stokehold_lamp"
+  },
+  {
+   "at": "2026-12-21T02:22:17Z",
+   "out": "backgrounds/edit_raw/promenade_side.png",
+   "prompt": "scripts/prompts/edit_promenade_side.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/promenade_side_room.png",
+    "backgrounds/edit_masks/promenade_side.png",
+    "backgrounds/edit_raw/refs/funnel_now.png",
+    "backgrounds/raw/bow.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "promenade_side"
+  },
+  {
+   "at": "2026-12-21T02:24:33Z",
+   "out": "backgrounds/edit_raw/staircase_stair.png",
+   "prompt": "scripts/prompts/edit_staircase_stair.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/staircase_stair_room.png",
+    "backgrounds/edit_masks/staircase_stair.png",
+    "backgrounds/raw/dining.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "staircase_stair"
   }
  ]
 }

@@ -62,7 +62,7 @@ Boots come off and on with one big button bottom left, key **B** (`setting.actio
 `key: "B"`: **Boots off**, **Boots on**; Dec 19 2026, it used to hide in the top corner), which run
 `unequip_item`/`equip_item` on the `boots` item, set the `afloat` flag and swap the sprite set (`set_character`).
 Teo forbids boots off in open water (a diver who "blows up" rises like a cork): outside, the button only shows on the
-promenade, under the overhang of the hull. Exits that need one mode say so in the other: "I'd bob straight back up:
+promenade (Amidships), right up against her side under the open porthole. Exits that need one mode say so in the other: "I'd bob straight back up:
 boots on to go down", "Boots off to rise up the shaft". The rule the player learns: **floating reaches, standing
 pushes.** Inside the boiler room's air pocket she is out of the water and heavy again, so she can pry there afloat.
 
@@ -91,13 +91,36 @@ sand, never in front of it, in one palette (black riveted plating, rust-orange p
 The reef's wreckage is a few small scraps of her own plating on the sand left of the line (its Look and its death
 always said plates; the picture used to show a small second boat). The promenade's teak deck sits in her iron: plating
 with a brass port either side, a white frame edge where iron meets teak, the deck's white girder along the planks'
-foot. Five masked Gemini edits in two passes (`scripts/prompts/edit_*_one_ship.txt`, then `edit_descent_debris.txt`
+foot (all since replaced by her hull side, below). Five masked Gemini edits in two passes (`scripts/prompts/edit_*_one_ship.txt`, then `edit_descent_debris.txt`
 and `edit_promenade_hull.txt` on the owner's second look), each with the bow attached as her look, merged by
 `build_rooms.py` `EDITS`. A third pass (three more edits, each masked on the room as merged): her iron runs out of
 the promenade's top and both sides with no water anywhere above the sand (its hull had rounded top corners, a box on
 the sand), the hull behind the funnel runs on to the left edge instead of ending in a rounded stern mid-ship, and the
 far liner from the reef is long, low and dark with a row of ports and only a stump where her funnel stood (it lies
 fallen two screens on; the second pass drew her pale and short with a funnel standing, a small steamer).
+
+**She sank upright, and every room agrees (owner, Dec 21 2026).** She sits upright on the sand, so nothing inside lies
+on its side, and the sea fills every room to the ceiling: the only dry place is the boiler room's trapped air. The
+upright pass (ten masked Gemini edits, `scripts/prompts/edit_*_{side,dry,liner,lamp,stair}.txt` and
+`edit_promenade_upright.txt`, which the owner's next look replaced and which is kept unused as a record; masks from
+`build_outside_masks.py`'s `UPRIGHT` table, drawn on the room as it stands):
+- **Amidships** (view id `promenade`): the screen we walk along is her hull side, not a deck. Riveted black plating
+  with rust runs off the top and both sides, a white rail band along the top and a row of brass portholes at the
+  funnel screen's height; the planks and the hanging deck chairs are gone (the chairs were a Look only); the davit is a
+  lifeboat davit at her rail; the one open porthole, fouled by the ghost net, is still the way in to the stair hall.
+  `build_overlays.py` cuts the net's patches against the room before the hull edit (`NET_BASE`), so they still fit.
+- **No half-flooded rooms:** the ballroom's water-surface ceiling and the pool on its floor, the music salon's surface
+  ripples and the bridge's puddle are painted out (a coffered ceiling, a marble floor, a panelled ceiling, planks).
+- **The far liner** from the reef reads as a liner (tiered white superstructure, a long hull), not a submarine.
+- **Dead lamps** in the engine room, boiler room and stokehold: the wall lamps are unlit, and the rooms' warm lamp
+  lights are faint cold light from above.
+- **Dusk is one light:** the descent, bow and stern dusk take the funnel's warm tint with their painted rays toned
+  down (`dusk_rays`), and the rooms whose portholes show outside dim and warm at dusk (`inside_dusk`).
+- **The stair hall** is a readable grand staircase: the lower flight rises to the landing, the upper flight lies
+  collapsed with its gilt rail hanging (the `balustrade` hotspot, now "Collapsed stair"; a `grand_stair` hotspot on
+  the lower flight), so the shaft is plainly the only way up.
+- Crossings: from the reef she arrives on the bow's sand walking in from the left, and the hose runs in from the left
+  edge; the outside screens' edge exits are wide boxes at each edge, clear of the shot line and the basket.
 
 **The reef's life answers (owner, Dec 20 2026).** The first water a player stands in: the sea turtle, the jacks, the
 barracuda and the jellyfish each show a name under the cursor and answer Look, Hand and Talk where she stands
@@ -111,22 +134,22 @@ first time down, input held; it used to trail the leak's lines at the bow, a roo
 | --- | --- | --- |
 | `launch` | Teo's launch at anchor over the wreck: the brass air pump, Teo, Odile, Teo's Edison phonograph on a crate, the diving ladder; the Corbetts' black launch across the water | The goal, the people; the ending plays here at sunset |
 | `descent` | The reef under the launch: the shot line down to the sand, a few scraps of plating the reef tore off her hull, and the whole liner small and hazy far along the reef to the right, bow toward us; a sea turtle, jacks, a barracuda and a jellyfish that answer | The going down (and up); the first sight of her, and which way she lies |
-| `bow` | The bow lying on its side in white sand, coral-grown; the brass builder's plate; the anchor; the shot line's weight and Teo's basket | The leak and the basket; the year of the Line |
-| `promenade` | The promenade deck standing up like a wall of teak, set in her iron hull (plating and a brass port either side, the deck's white girder at its foot); deck chairs hanging; a lifeboat davit; the open porthole high up, fouled with a ghost net | Boots off for the first time; the way in |
+| `bow` | The bow, upright in white sand, coral-grown; the brass builder's plate; the anchor; the shot line's weight and Teo's basket | The leak and the basket; the year of the Line |
+| `promenade` | Amidships: her hull side, riveted black plating with rust, a white rail band, a row of brass portholes; a lifeboat davit at her rail; a tear in the plating; the one open porthole high up, fouled with a ghost net | Boots off for the first time; the way in |
 | `funnel` | The fallen funnel on the sand, a coral tunnel, in front of her hull (the bow's black riveted plating, rust streaks, a white rail band, brass ports); fish | The noise that draws the grouper out; a hiding place |
 | `stern` | The rudder and the two bronze screws; the Corbetts' line; their charge at dusk | Sully's work; the climax |
-| `staircase` | The grand stair hall on its side, the hub: the deck plan, the shaft up, the hatch down is in the galley | Where everything inside starts |
+| `staircase` | The grand stair hall, the hub: the stair up to the landing, its upper flight collapsed and its gilt rail hanging; the deck plan, the shaft up, the hatch down is in the galley | Where everything inside starts |
 | `ballroom` | Chandeliers standing out like coral trees; Bartholomew the grouper in the forward doorway, later on his roost with a glittering hoard | The grouper; the spoon and the watch |
-| `dining` | Tables bolted to what is now the wall; silver everywhere | The spoon; the way to the galley |
+| `dining` | Tables bolted to the floor; silver everywhere | The spoon; the way to the galley |
 | `galley` | Copper pans, ranges, biscuit tins; the provisions hatch down | The lard; the way down |
-| `music` | The grand piano on its side; the purser's dictating machine on its stand, one cylinder slot empty | The clue: Anton spoke into it |
+| `music` | The grand piano, fallen off its legs; the purser's dictating machine on its stand, one cylinder slot empty | The clue: Anton spoke into it |
 | `purser` | The safe, the ledger, the pigeonholes | The riddle and the safe |
 | `cabin14` | Odile's cabin: the bunk high on the wall, Pomme in it; Anton's photograph | The doll |
 | `wireless` | The Marconi set, the spike of last messages, the Morse card | The card |
 | `bridge` | The wheel, the engine-order telegraph still at FULL AHEAD, the log, the Master's cabin door, "7" | The captain's number, the proof |
-| `hold` | Crates, a motor car on its side | The crowbar |
-| `engine` | The triple-expansion engine on its side, the engineer's desk, the locked store, the bolted boiler hatch | The store, the hatch |
-| `boiler` | The boilers on their sides, the silver ceiling of trapped air, the ledge, the fallen grating, the tin | The cylinder |
+| `hold` | Crates, a motor car broken loose | The crowbar |
+| `engine` | The triple-expansion engine, its wall lamps dead, the engineer's desk, the locked store, the bolted boiler hatch | The store, the hatch |
+| `boiler` | The two Scotch boilers, the silver ceiling of trapped air, the ledge, the fallen grating, the tin | The cylinder |
 | `stokehold` | The firemen's stokehold behind the boiler room: coal bunkers, the furnace doors, shovels, the speaking tube to the engine room (scenic, round 7) | A fireman's cap badge, "S. Corbett, 14", a keepsake that gives Sully one more line at sunset; never on the route |
 
 Close-ups (views with `back_label`, no extra screens): the photograph, the deck plan, the ledger, the Morse card, the
@@ -144,7 +167,7 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
    meter, the basket and the speaking line.
 3. **Promenade: the way in.** The open porthole is high up and fouled with an old net. Boots off (the new button),
    float up, cut the net with the knife, float through. Teo has said where boots off is safe (his "What do I need to
-   know?", and on her first arrival here: "Under it you can unclip your boots and float up"). She comes into the stair
+   know?", and on her first arrival here: "Right up against her side there, you can unclip your boots and float up"). She comes into the stair
    hall through the one open brass porthole in its back wall (the same porthole seen from inside, open onto lit
    water, its light across the panelling), drifting down to the floor; going out, she floats up and through it. Her air hose
    runs out of that porthole, as in every room it runs from the opening she came in by.

@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 21 2026: The Marguerite sank upright, and every room agrees
+
+The owner: she sank upright, so every room must say so. Ten masked Gemini edits, each masked on the room as it stands (`build_outside_masks.py` `UPRIGHT`) and merged in game pixels by `build_rooms.py` `EDITS` ($0.67; 69 pictures, $4.40 in all; every call first try; one, the upright promenade deck, superseded by the owner's next look and kept unused):
+- **Amidships** (view id `promenade`): the screen we walk along is her hull side: riveted black plating with rust off the top and both sides, a white rail band, a row of brass portholes at the funnel's height; the planks and hanging deck chairs gone (the chairs were a Look only: no puzzle, no death), the davit a lifeboat davit at her rail, the open porthole with its ghost net still the way into the stair hall. The net's patches are cut against the room before the hull edit (`build_overlays.py` `NET_BASE`). Teo's first line and every exit, hotspot and line that said deck, overhang or teak rewritten.
+- **No half-flooded interiors:** the ballroom's surface ceiling and pool, the music salon's surface ripples and the bridge's puddle painted out; only the boiler room's air pocket is dry.
+- **The far liner** from the reef redrawn as a liner (it read as a submarine).
+- **Dead lamps** in the engine room, boiler room and stokehold, their warm lights now faint cold light from above.
+- **The stair hall:** a readable grand stair up to the landing, the upper flight collapsed with its gilt rail hanging; `balustrade` is "Collapsed stair", a new `grand_stair` hotspot on the lower flight, both with one Look saying the shaft is the only way up (the "Gilt Edge" death unchanged).
+- **Dusk** (data only): the descent, bow and stern take the funnel's warm tint with their rays toned down (`dusk_rays`); the stair hall, ballroom, cabin 14, dining room, galley, music salon, purser's office, wireless room and bridge dim and warm through their portholes at dusk (`inside_dusk`).
+- **Crossings and exits** (data only): from the reef she lands on the bow's sand walking in from the left, the bow's hose runs in from the left edge, and the outside screens' edge exits are wide boxes (the bow's to Amidships x 806-960, y 255-700, clear of the shot line and basket).
+- Voices: eight rewritten lines re-recorded in the cast's voices (batch v6, 363 credits), nine retired clips removed; 1,093 of 1,093 voiced.
+- Checks: the validator `--showcase --strict` (0 errors, every warning accepted), route-check (103 steps, wins), `make.py check --strict`, `check-pixel-art.py`. The proof's cache is stale (an object removed, one added, exits and lighting changed): re-run `make.py prove`.
+- The agent guide's First-Try Checklist gains the rule: a wreck's rooms agree on one orientation and one water state, and a far ship reads as its kind.
+
 ## Dec 21 2026: Tilly: no jump at the hand-over, the attic theme under the narrator
 
 The owner: Tilly's size changed as the opening cut into play. The opening drew her at full size, but in the room the attic floor's `depth_scale` draws her at about 0.88-0.90 of it where she walks and stands, so she shrank about 10% at the cut, and her floor shadow popped in. The opening now walks her at the room's own depth sizes (`size` and `move.size`, computed in `scripts/build_adventure.py` as the engine's `depthScaleAt` reads the floor) with the room's shadow drawn in code (`sprites/intro_shadow.png`, `character.shadow`'s ellipse, moved with her), so nothing about her changes at the cut (checked frame by frame in full screen). And the attic theme ("Attic Door Adventure") plays under the narrator from the first shot at the room's own `music_volume`, so play carries the same track on at the same level.

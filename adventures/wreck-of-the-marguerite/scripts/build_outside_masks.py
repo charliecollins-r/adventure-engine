@@ -19,6 +19,13 @@ end, and its rim) and descent_far_liner (the far liner and the water round her i
 out). For these the room's game pixels are painted back onto its raw grid, cell for cell (refs/<room>_current.png,
 the first picture of the edit prompt), and the magenta goes on that. They read source/<room>_low.png before their
 edit is merged, so like funnel_one_ship they are not rebuilt once it is in.
+
+The upright pass (Dec 21 2026: she sank upright, so no room lies on its side or is half full of water) is the UPRIGHT
+table, masked the same way on the room as merged (refs/<name>_room.png): promenade_side (her hull side in place of
+the teak deck and its chairs, keeping the davit, the tear, the coral and the open porthole; promenade_upright, an
+upright deck, was superseded and is kept as a record), staircase_stair (the stair to the landing, its upper flight
+collapsed), ballroom_dry, music_dry and bridge_dry (the water surface, pool and puddle painted out), descent_liner
+(the far liner as a liner) and engine_lamp, boiler_lamp, stokehold_lamp (the wall lamps dead).
 """
 import os, sys
 import numpy as np
@@ -130,6 +137,133 @@ def on_room(room):
     return ys, xs
 
 
+# ── the upright pass (Dec 21 2026, the owner: "she is UPRIGHT throughout"): each masked on the room as merged ──────
+def box(x0, y0, x1, y1):
+    m = np.zeros((GAME[1], GAME[0]), bool)
+    m[y0:y1, x0:x1] = True
+    return m
+
+
+def cyan(a, thr=30):
+    # sunlit water: blue and green well over red (never the grey crystal, the gilt, the coral or the cream)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    return (b - r > thr) & (g - r > thr - 10) & (b > 110)
+
+
+def ellipse(x0, y0, x1, y1):
+    yy, xx = np.mgrid[:GAME[1], :GAME[0]]
+    cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    return ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1
+
+
+def promenade_upright():
+    # the teak planks (and the two chairs hanging on them, and the painted net beside the open porthole) between the
+    # hull's two ends, under the overhang and above the girder at their foot; the two portholes, the davit and the
+    # dark tear, and the coral and weed in front, all left as they are. The net is drawn over the opening as a sprite
+    # (build_overlays.py cuts it from the room as it was before this edit)
+    a = low('promenade')
+    plank = (a.mean(2) > 105) & (a.max(2) - a.min(2) < 60)           # weathered teak, grey and pale
+    plank = ndimage.binary_opening(plank, iterations=1)
+    m = box(76, 27, 397, 192)
+    for b in [(312, 44, 402, 200), (200, 160, 314, 200), (68, 146, 100, 200)]:
+        m &= ~box(*b) | plank                                         # round the davit and coral, the planks alone
+    dark = ndimage.binary_opening(a.mean(2) < 70, iterations=2)       # the davit's arm and the tear, not the seams
+    m = ndimage.binary_closing(m, iterations=3) & box(76, 27, 397, 192) & ~ndimage.binary_dilation(dark, iterations=1)
+    m &= ~(box(312, 44, 402, 200) & ~ndimage.binary_closing(plank, iterations=3))
+    return m & ~ellipse(189, 40, 223, 90) & ~ellipse(217, 38, 262, 90)
+
+
+def promenade_side():
+    # the owner, on the upright pass: this screen is her side, walked along between the bow and the funnel, so the
+    # teak planks, the chairs hanging on them and the painted net beside the open porthole become her hull plating,
+    # and the rusty overhang along the top her white rail band, the whole width. The open porthole (the way in), the
+    # davit and the dark tear (both hiding places), and the coral and weed in front are left as they are
+    a = low('promenade')
+    plank = ndimage.binary_opening((a.mean(2) > 105) & (a.max(2) - a.min(2) < 60), iterations=1)
+    m = box(66, 0, 408, 193) | box(0, 0, 480, 28)
+    for b in [(312, 44, 410, 200), (200, 160, 314, 200), (60, 146, 100, 200)]:
+        m &= ~box(*b) | plank
+    dark = ndimage.binary_opening(a.mean(2) < 70, iterations=2) & box(300, 30, 410, 200)
+    m = ndimage.binary_closing(m, iterations=3) & (box(66, 0, 408, 193) | box(0, 0, 480, 28)) | box(0, 0, 480, 28)
+    m &= ~ndimage.binary_dilation(dark, iterations=1)
+    m &= ~(box(312, 44, 410, 200) & ~ndimage.binary_closing(plank, iterations=3))
+    return m & ~ellipse(217, 38, 262, 90)
+
+
+def staircase_stair():
+    # the owner: a red-carpeted gallery up by the ceiling with a snapped rail and no stairs to it read as a staircase
+    # stuck on the ceiling. The upper right (the gallery and the wall over the music salon's door), a strip between
+    # that door and the dining doorway for the lower flight, and the pale fallen-rail lines in the light beam; the
+    # ceiling shaft, the porthole, the deck plan and the three doors are left as they are
+    m = box(262, 0, 442, 120) | box(383, 100, 416, 222) | box(204, 92, 264, 172)
+    m &= ~box(190, 0, 288, 52) & ~box(266, 118, 336, 170) & ~box(338, 120, 383, 216) & ~box(416, 96, 462, 230)
+    return m & ~ellipse(130, 88, 210, 172)
+
+
+def ballroom_dry():
+    # the sunlit water surface that is its ceiling, and the pool across the back of its floor: every water cell there,
+    # the chandelier's crystal and its chain left out by colour
+    a = low('ballroom')
+    m = cyan(a) & (box(88, 0, 480, 50) | box(100, 178, 480, 226))
+    m = ndimage.binary_closing(m, iterations=2) & (box(88, 0, 480, 50) | box(100, 178, 480, 226))
+    crystal = (a.min(2) > 150) | ((a.max(2) - a.min(2) < 40) & (a.max(2) > 120))
+    return m & ~ndimage.binary_dilation(crystal & box(320, 0, 480, 50), iterations=1)
+
+
+def music_dry():
+    # the ripples of a water surface along its top, between the pillar and the doorway; the coral left out by colour
+    a = low('music')
+    m = cyan(a, 20) & box(100, 0, 392, 34)
+    return ndimage.binary_closing(m, iterations=2) & box(100, 0, 392, 34)
+
+
+def bridge_dry():
+    # the puddle across its floor between the wheel and the binnacle; the coral and weed standing in it left out
+    a = low('bridge')
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    m = (b - r > 40) & (b > 100) & box(56, 172, 440, 218)
+    return ndimage.binary_closing(m, iterations=2) & box(56, 172, 440, 218) & ~(
+        ndimage.binary_dilation((r > b + 20) | ((g > b + 10) & (g > r)), iterations=1))
+
+
+def descent_liner():
+    # the far liner (read as a submarine: a low hull and a conning tower) and the water round her, taller this time
+    # so her decks can stand on her hull; the coral in front left out
+    a = low('descent')
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    k = (r <= g + 5) & (b >= g - 20)
+    lab, n = ndimage.label(k & box(270, 66, 452, 142))
+    k = lab == max(range(1, n + 1), key=lambda i: (lab == i).sum())
+    return ndimage.binary_fill_holes(ndimage.binary_closing(k, iterations=1))
+
+
+def lamp(room, lamp_box, cone_box):
+    # a lit electric lamp on the wall of a wreck 21 years down, and the warm light it paints round it
+    a = low(room)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    warm = (r - b > 25) & (g - b > 18) & (r > 90)            # lamplight, never the pink coral
+    m = box(*lamp_box) | (warm & box(*cone_box))
+    return ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=2))
+
+
+def engine_lamp():
+    return lamp('engine', (96, 0, 122, 32), (90, 0, 134, 100))
+
+
+def boiler_lamp():
+    return lamp('boiler', (90, 76, 106, 112), (90, 60, 180, 140)) & ~box(0, 132, 480, 270) & ~box(128, 40, 162, 76)
+
+
+def stokehold_lamp():
+    return lamp('stokehold', (90, 76, 106, 104), (90, 60, 190, 140)) & ~box(112, 92, 124, 160) & ~box(128, 40, 162, 80)
+
+
+UPRIGHT = {'staircase_stair': ('staircase', staircase_stair), 'promenade_upright': ('promenade', promenade_upright), 'promenade_side': ('promenade', promenade_side), 'ballroom_dry': ('ballroom', ballroom_dry),
+           'music_dry': ('music', music_dry), 'bridge_dry': ('bridge', bridge_dry),
+           'descent_liner': ('descent', descent_liner), 'engine_lamp': ('engine', engine_lamp),
+           'boiler_lamp': ('boiler', boiler_lamp), 'stokehold_lamp': ('stokehold', stokehold_lamp)}
+
+
 CURRENT = {'promenade_frame': ('promenade', promenade_frame), 'funnel_frame': ('funnel', funnel_frame),
            'descent_far_liner': ('descent', descent_far_liner)}
 MASKS = {'descent_one_ship': ('descent', descent), 'promenade_one_ship': ('promenade', promenade),
@@ -137,14 +271,15 @@ MASKS = {'descent_one_ship': ('descent', descent), 'promenade_one_ship': ('prome
          'promenade_hull': ('promenade', promenade_hull)}
 if len(sys.argv) < 2:
     sys.exit('usage: build_outside_masks.py <mask> [...]   one of: ' + ', '.join(MASKS)
-             + ', ' + ', '.join(CURRENT)
+             + ', ' + ', '.join(CURRENT) + ', ' + ', '.join(UPRIGHT)
              + '\n(funnel_one_ship and the third pass read the room as it was before their edit: not rebuilt once it is in)')
 for name in sys.argv[1:]:
-    if name in CURRENT:
-        room, fn = CURRENT[name]
+    if name in CURRENT or name in UPRIGHT:
+        room, fn = CURRENT.get(name) or UPRIGHT[name]
         ys, xs = on_room(room)
         base = low(room).astype(np.uint8)[ys][:, xs]
-        Image.fromarray(base).save(os.path.join(SCN, f'backgrounds/edit_raw/refs/{room}_current.png'))
+        ref = f'{room}_current' if name in CURRENT else f'{name}_room'      # the upright pass keeps the old refs
+        Image.fromarray(base).save(os.path.join(SCN, f'backgrounds/edit_raw/refs/{ref}.png'))
         m = fn()[ys][:, xs]
         base = base.copy()
         base[m] = (255, 0, 255)

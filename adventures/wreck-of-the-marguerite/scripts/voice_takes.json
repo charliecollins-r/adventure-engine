@@ -1,5 +1,5 @@
 {
- "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text. Dec 20 2026, batch v5 (the lines written since: the stokehold, the far liner, the keepsakes and their win parts, the hawksbill, the tenants and the reef's sea life, the Morse retry lines and three combination lines): 96 takes, 4,034 credits (82 for 3,493, then the last fourteen tenant lines for 541), the same voices and tags; the two win parts in David.",
+ "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text. Dec 20 2026, batch v5 (the lines written since: the stokehold, the far liner, the keepsakes and their win parts, the hawksbill, the tenants and the reef's sea life, the Morse retry lines and three combination lines): 96 takes, 4,034 credits (82 for 3,493, then the last fourteen tenant lines for 541), the same voices and tags; the two win parts in David. Dec 21 2026, batch v6 (the upright pass: her side for the promenade deck, the collapsed grand stair, the boilers no longer 'on their sides'): 8 takes, 363 credits, the same voices and tags; the takes they replace removed.",
  "target_lufs": -16,
  "takes": [
   {
@@ -29,11 +29,6 @@
    "text": "I should ring the funnel with my hammer: a big noise will draw Bartholomew out."
   },
   {
-   "take": "audio/voice/source/v1/ida_000c1ca4.mp3",
-   "clip": "ida_000c1ca4",
-   "text": "Promenade deck, aft."
-  },
-  {
    "take": "audio/voice/source/v1/ida_002a5bb5.mp3",
    "clip": "ida_002a5bb5",
    "text": "Milner made these to stop men with hammers. It would take dynamite. Which is the Corbetts' plan."
@@ -47,11 +42,6 @@
    "take": "audio/voice/source/v1/ida_03208424.mp3",
    "clip": "ida_03208424",
    "text": "The purser's ledger names the safe's combination: the Master's door on the bridge (up the shaft in the stair hall), then the year on the builder's plate at the bow."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_032dd7f6.mp3",
-   "clip": "ida_032dd7f6",
-   "text": "The porthole I came in by, its glass long gone, and the lit sea right outside it. That's the promenade deck out there, and my hose going back through to Teo."
   },
   {
    "take": "audio/voice/source/v1/ida_0378eae9.mp3",
@@ -1145,11 +1135,6 @@
    "text": "An Edison business phonograph: you speak into the horn and it cuts your words into a wax cylinder. It won't work now, but the wax would keep."
   },
   {
-   "take": "audio/voice/source/v1/ida_9d25b122.mp3",
-   "clip": "ida_9d25b122",
-   "text": "Aft along her side, to the promenade deck."
-  },
-  {
    "take": "audio/voice/source/v1/ida_9d4a9a80.mp3",
    "clip": "ida_9d4a9a80",
    "text": "Lard from the galley crock, packed in a mess tin. It should loosen anything rusted."
@@ -1270,11 +1255,6 @@
    "text": "Gold, which can stay down here. It's paid for enough."
   },
   {
-   "take": "audio/voice/source/v1/ida_b1d5fa9e.mp3",
-   "clip": "ida_b1d5fa9e",
-   "text": "The promenade deck, standing up like a wall, and a porthole open at the top of it."
-  },
-  {
    "take": "audio/voice/source/v1/ida_b2064e14.mp3",
    "clip": "ida_b2064e14",
    "text": "The moray, back in its hole, opening and shutting that mouth. I know what's in it now."
@@ -1375,11 +1355,6 @@
    "text": "I unbuckle the tool roll. A tyre lever, flat and long: as good as a crowbar."
   },
   {
-   "take": "audio/voice/source/v1/ida_bc4e0a32.mp3",
-   "clip": "ida_bc4e0a32",
-   "text": "Deck chairs, still hooked to the rail where the stewards stowed them for the night. Nobody sat out that night."
-  },
-  {
    "take": "audio/voice/source/v1/ida_bc7ce703.mp3",
    "clip": "ida_bc7ce703",
    "text": "The open porthole. My way inside."
@@ -1443,11 +1418,6 @@
    "take": "audio/voice/source/v1/ida_c8a7dc5e.mp3",
    "clip": "ida_c8a7dc5e",
    "text": "Wax cracks in seawater."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_c9470ac5.mp3",
-   "clip": "ida_c9470ac5",
-   "text": "Two Scotch boilers on their sides, their round furnace doors shut. The stokers died down here, or got out up the ladders. Sully got out. Somebody pulled him."
   },
   {
    "take": "audio/voice/source/v1/ida_cc427cfb.mp3",
@@ -1563,11 +1533,6 @@
    "take": "audio/voice/source/v1/ida_ddc62367.mp3",
    "clip": "ida_ddc62367",
    "text": "A drift net somebody lost years ago, still fishing on its own. It's caught on the porthole rim and on the davit."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_debc7612.mp3",
-   "clip": "ida_debc7612",
-   "text": "Forward, to the promenade deck."
   },
   {
    "take": "audio/voice/source/v1/ida_dfd770db.mp3",
@@ -1748,11 +1713,6 @@
    "take": "audio/voice/source/v1/ida_f77670b9.mp3",
    "clip": "ida_f77670b9",
    "text": "A gilt mirror, a little foxed. A brass-headed diver looks back at me, and I can't see her face either."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_f8c7b8d2.mp3",
-   "clip": "ida_f8c7b8d2",
-   "text": "The grand stair is gone from under its rail; it fell in the sinking. The gilt rail still hangs from the gallery like a dropped necklace, by one bracket, and it groans when the swell moves it."
   },
   {
    "take": "audio/voice/source/v1/ida_f8db234c.mp3",
@@ -2074,13 +2034,6 @@
    "take": "audio/voice/source/v1/teo_a8572ae6.mp3",
    "clip": "teo_a8572ae6",
    "text": "Afternoon, Ida. Sully Corbett's gone down off their boat. He'll be walking her decks, outside. You'll hear his helmet hiss before you see him.",
-   "target": -24.6,
-   "fx": "highpass=f=300,lowpass=f=3400"
-  },
-  {
-   "take": "audio/voice/source/v1/teo_b0e7f7b0.mp3",
-   "clip": "teo_b0e7f7b0",
-   "text": "That overhang's her deck above you. Under it you can unclip your boots and float up. Boots off, and only there.",
    "target": -24.6,
    "fx": "highpass=f=300,lowpass=f=3400"
   },
@@ -2943,6 +2896,48 @@
    "take": "audio/voice/source/v5/ida_cd4c3c0b.mp3",
    "clip": "ida_cd4c3c0b",
    "text": "He scuttles back out of reach, feelers twitching. The post is safe with him."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_342d27c1.mp3",
+   "clip": "ida_342d27c1",
+   "text": "Aft along her side, to the open porthole."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_5b9f6df6.mp3",
+   "clip": "ida_5b9f6df6",
+   "text": "Forward, along her side."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_b42d5e7e.mp3",
+   "clip": "ida_b42d5e7e",
+   "text": "An open porthole, aft."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_3761062e.mp3",
+   "clip": "ida_3761062e",
+   "text": "Her side, high as a church, and one porthole open in it. My way in."
+  },
+  {
+   "take": "audio/voice/source/v6/teo_5d40efee.mp3",
+   "clip": "teo_5d40efee",
+   "text": "Right up against her side there, you can unclip your boots and float up to that porthole, a hand on her iron. Boots off, and only there.",
+   "target": -24.6,
+   "fx": "highpass=f=300,lowpass=f=3400"
+  },
+  {
+   "take": "audio/voice/source/v6/ida_57674c5b.mp3",
+   "clip": "ida_57674c5b",
+   "text": "The porthole I came in by, its glass long gone, and the lit sea right outside it. That's the sea along her side out there, and my hose going back through to Teo."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_797c85b3.mp3",
+   "clip": "ida_797c85b3",
+   "text": "Two Scotch boilers, their round furnace doors shut. The stokers died down here, or got out up the ladders. Sully got out. Somebody pulled him."
+  },
+  {
+   "take": "audio/voice/source/v6/ida_556b52bd.mp3",
+   "clip": "ida_556b52bd",
+   "text": "The grand stair goes up to the landing and stops: the upper flight came down in the sinking. Its gilt rail hangs off the broken end by one bracket, groaning when the swell moves it. The shaft's the only way up now."
   }
  ]
 }
