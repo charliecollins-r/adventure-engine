@@ -218,6 +218,14 @@ adventure = {
             *[HIDE(o) for o in ("toilet_paper_roll", "toothpaste_tube", "soap_on_dish", "shower_mirror")], SHOW("mirror_gone"),
             VIEW("cell_night")]}],
         "passwords": [],   # a code at each milestone above, made last from the route (parts/sound.py, scripts/passwords.py)
+        # secrets for replay (owner, Dec 21 2026: the mystery is the point; the win card says how many, never what): small
+        # things off the main path, each read from flags the game already sets, so nothing they need changes the proof
+        "secrets": [
+            {"id": "abel", "title": "Thanked him by name", "when": [F("called_abel")], "points": 1},
+            {"id": "shoes_send_off", "title": "Every word from Shoes", "when": [F("shoes_heard"), F("shoes_bye")], "points": 1},
+            # three warnings lived through (the wet light cage, the steam tunnel, the metal detector): no route takes them
+            {"id": "close_shaves", "title": "Three close shaves", "when": [F("light_warned"), F("steam_warned"), F("detector_warned")], "points": 1},
+        ],
         "fallbacks": {
             "look": ["I give it a long look. It gives me nothing back. Fair trade."],
             "hand": ["I try it with both hands. Nothing moves but me.", "Nothing doing. It's as stuck as I am."],

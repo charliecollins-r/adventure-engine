@@ -1979,6 +1979,59 @@
         ]
       }
     ],
+    "secrets": [
+      {
+        "id": "abel",
+        "title": "Thanked him by name",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "called_abel",
+            "value": "true"
+          }
+        ],
+        "points": 1
+      },
+      {
+        "id": "shoes_send_off",
+        "title": "Every word from Shoes",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "shoes_heard",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "shoes_bye",
+            "value": "true"
+          }
+        ],
+        "points": 1
+      },
+      {
+        "id": "close_shaves",
+        "title": "Three close shaves",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "light_warned",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "steam_warned",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "detector_warned",
+            "value": "true"
+          }
+        ],
+        "points": 1
+      }
+    ],
     "fallbacks": {
       "look": [
         "I give it a long look. It gives me nothing back. Fair trade."
