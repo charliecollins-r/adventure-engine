@@ -46,8 +46,8 @@
         "label": "voices a person cast"
       },
       {
-        "n": "644",
-        "label": "of 828 different lines voiced (1,590 of 1,885 counting repeats)"
+        "n": "645",
+        "label": "of 829 different lines voiced (1,620 of 1,915 counting repeats)"
       },
       {
         "n": "11",
@@ -1448,6 +1448,11 @@
           },
           {
             "type": "set_flag",
+            "flag": "ruiz_greeted",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
             "flag": "sched",
             "value": "showers"
           },
@@ -1789,6 +1794,11 @@
           {
             "type": "set_flag",
             "flag": "reply_read",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "ruiz_greeted",
             "value": "true"
           },
           {
@@ -56808,8 +56818,289 @@
         },
         {
           "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "ruiz_greeted",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"Mulvaney. Something I can do for you?\"",
+              "choices": [
+                {
+                  "label": "\"Any of the guards on your books?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "knows_debt",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "debt",
+                              "points": 2
+                            },
+                            {
+                              "type": "message",
+                              "text": "\"Any of the guards on your books?\"",
+                              "voice": "audio/voice/ch_ruiz_books.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
+                              "speaker": "Ruiz",
+                              "voice": "audio/voice/b4_ruiz_dun.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"What would it take to clear Dunleavy's marker?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"What would it take to clear Dunleavy's marker?\"",
+                              "voice": "audio/voice/ch_ruiz_marker.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
+                              "speaker": "Ruiz",
+                              "voice": "audio/voice/b4_ruiz_clear.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
+                              "speaker": "Ruiz",
+                              "voice": "audio/voice/b4_ruiz_conscience.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "marker_given",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Here. It plays.\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Here. It plays.\"",
+                      "voice": "audio/voice/ch_ruiz_plays.mp3"
+                    },
+                    {
+                      "type": "show_dialogue",
+                      "prompt": "Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?",
+                      "choices": [
+                        {
+                          "label": "Give Ruiz the radio.",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "remove_item",
+                                      "item": "fixed_radio"
+                                    },
+                                    {
+                                      "type": "add_item",
+                                      "item": "ruiz_marker"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "marker_given",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
+                                      "voice": "audio/voice/r_ruiz_2.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+                                      "speaker": "Ruiz",
+                                      "voice": "audio/voice/b4_ruiz_paid.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "paper_tear"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Not yet. Shoes first, maybe.",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I keep the radio in my pocket. Ruiz doesn't even look up.",
+                              "voice": "audio/voice/h3_147.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "voice": "audio/voice/b4_radio_prompt.mp3"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "has_item",
+                      "item": "fixed_radio"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "marker_given",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Heard anything about birds over the yard?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Heard anything about birds over the yard?\"",
+                              "voice": "audio/voice/ch_ruiz_birds.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
+                              "speaker": "Ruiz",
+                              "voice": "audio/voice/b4_ruiz_birds.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Never mind.\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Never mind.\"",
+                              "voice": "audio/voice/ch_ruiz_never.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Mm.\"",
+                              "speaker": "Ruiz",
+                              "voice": "audio/voice/b4_ruiz_mm.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                }
+              ],
+              "voice": "audio/voice/b6_ruiz_again.mp3",
+              "speaker": "Ruiz"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "set_flag",
+              "flag": "ruiz_greeted",
+              "value": "true"
+            },
             {
               "type": "show_dialogue",
               "prompt": "\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"",
@@ -57970,8 +58261,289 @@
         },
         {
           "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "ruiz_greeted",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "show_dialogue",
+              "prompt": "\"Mulvaney. Something I can do for you?\"",
+              "choices": [
+                {
+                  "label": "\"Any of the guards on your books?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "knows_debt",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "debt",
+                              "points": 2
+                            },
+                            {
+                              "type": "message",
+                              "text": "\"Any of the guards on your books?\"",
+                              "voice": "audio/voice/ch_ruiz_books.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
+                              "speaker": "Ruiz",
+                              "voice": "audio/voice/b4_ruiz_dun.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"What would it take to clear Dunleavy's marker?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"What would it take to clear Dunleavy's marker?\"",
+                              "voice": "audio/voice/ch_ruiz_marker.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
+                              "speaker": "Ruiz",
+                              "voice": "audio/voice/b4_ruiz_clear.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
+                              "speaker": "Ruiz",
+                              "voice": "audio/voice/b4_ruiz_conscience.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "knows_debt",
+                      "value": "true"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "marker_given",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Here. It plays.\"",
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "\"Here. It plays.\"",
+                      "voice": "audio/voice/ch_ruiz_plays.mp3"
+                    },
+                    {
+                      "type": "show_dialogue",
+                      "prompt": "Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?",
+                      "choices": [
+                        {
+                          "label": "Give Ruiz the radio.",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "remove_item",
+                                      "item": "fixed_radio"
+                                    },
+                                    {
+                                      "type": "add_item",
+                                      "item": "ruiz_marker"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "marker_given",
+                                      "value": "true"
+                                    },
+                                    {
+                                      "type": "message",
+                                      "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
+                                      "voice": "audio/voice/r_ruiz_2.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
+                                      "speaker": "Ruiz",
+                                      "voice": "audio/voice/b4_ruiz_paid.mp3"
+                                    },
+                                    {
+                                      "type": "play_sound",
+                                      "sound": "paper_tear"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "Not yet. Shoes first, maybe.",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "I keep the radio in my pocket. Ruiz doesn't even look up.",
+                              "voice": "audio/voice/h3_147.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "voice": "audio/voice/b4_radio_prompt.mp3"
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "has_item",
+                      "item": "fixed_radio"
+                    },
+                    {
+                      "type": "flag_not",
+                      "flag": "marker_given",
+                      "value": "true"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Heard anything about birds over the yard?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Heard anything about birds over the yard?\"",
+                              "voice": "audio/voice/ch_ruiz_birds.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
+                              "speaker": "Ruiz",
+                              "voice": "audio/voice/b4_ruiz_birds.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Never mind.\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Never mind.\"",
+                              "voice": "audio/voice/ch_ruiz_never.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "wait": 0.5,
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "\"Mm.\"",
+                              "speaker": "Ruiz",
+                              "voice": "audio/voice/b4_ruiz_mm.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                }
+              ],
+              "voice": "audio/voice/b6_ruiz_again.mp3",
+              "speaker": "Ruiz"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "set_flag",
+              "flag": "ruiz_greeted",
+              "value": "true"
+            },
             {
               "type": "show_dialogue",
               "prompt": "\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"",
