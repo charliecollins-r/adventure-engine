@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'fs';
 import { resolve } from 'path';
-import { heroMouthMoves, npcMouthNames, speakerAliases, npcTalkSignal, talkSignal, startMouth, type MouthLine } from './talkSignal';
+import { heroMouthMoves, npcMouthNames, unnamedClipMoves, speakerAliases, npcTalkSignal, talkSignal, startMouth, type MouthLine } from './talkSignal';
 
 const gus = { name: 'Gus', lip_sync: 'always' as const };
 
@@ -34,6 +34,17 @@ describe('heroMouthMoves: the hero talks only on his own lines', () => {
 });
 
 /** Every voiced message in the three showcases: other people's lines never move the hero's mouth. */
+describe('unnamedClipMoves: a clip no line names', () => {
+  it('moves a lip_sync "always" hero only on the opening\'s intro_voice', () => {
+    expect(unnamedClipMoves('audio/voice/intro.mp3', gus, 'audio/voice/intro.mp3')).toBe(true);
+    expect(unnamedClipMoves('audio/voice/intro.mp3', { lip_sync: 'spoken' }, 'audio/voice/intro.mp3')).toBe(false);
+  });
+  it('never a death card\'s voice or a guard\'s patrol warning', () => {
+    expect(unnamedClipMoves('audio/voice/death_shakedown.mp3', gus, 'audio/voice/intro.mp3')).toBe(false);
+    expect(unnamedClipMoves('audio/voice/b5_kroll_warn.mp3', gus)).toBe(false);
+  });
+});
+
 describe('the showcases: nobody else moves the hero\'s mouth', () => {
   const lines = (id: string) => {
     const file = resolve(__dirname, '../../adventures', id, 'adventure.json');

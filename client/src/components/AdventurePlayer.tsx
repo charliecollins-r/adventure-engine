@@ -56,7 +56,7 @@ import { CoopWaiting } from '../coop/CoopWaiting';
 import { whenSettled } from '../coop/hostMidGame';
 import { TestStartsPanel } from './TestStartsPanel';
 import { loadTestStarts, fullSnap, type TestStart } from '../testStarts';
-import { heroMouthMoves, npcMouthNames, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
+import { heroMouthMoves, npcMouthNames, unnamedClipMoves, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
 
 interface AdventurePlayerProps {
   adventure: Adventure;
@@ -1197,8 +1197,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     }
     const known = spokenVoices.current.get(file);
     if (known !== undefined) return known;
-    // a clip no line names (sounds.intro_voice): lip_sync "always" moves the mouth on it
-    return adventure.character?.lip_sync === 'always';
+    // a clip no line names: only sounds.intro_voice moves it (lip_sync "always"); never a death card's or a patrol's
+    return unnamedClipMoves(file, adventure.character, adventure.setting.sounds?.intro_voice);
   }, [adventure]);
   // Leaving the game (Main menu, a new adventure) cuts every sound at once, and keeps a stray timer from the old
   // game from starting one on the menu.
