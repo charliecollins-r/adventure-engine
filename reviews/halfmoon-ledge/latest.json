@@ -2,53 +2,53 @@
  "adventure": "halfmoon-ledge",
  "title": "The Light at Halfmoon Ledge",
  "date": "2026-12-22",
- "commit": "65ea086",
+ "commit": "efb72c8",
  "round": 19,
  "panel": 5,
- "status": "green",
+ "status": "red",
  "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
- "reviewers": "A full five-reviewer round (critic, player, designer, director with the polish lead folded in, builder), no carried scores, run in turn by one reviewer playing each persona on one gathered folder (playthrough-out/halfmoon-ledge at 65ea086), since no sub-agents could be spawned: route-check 53 steps, win, 26 of 26; play.cjs and play.cjs --mouse 53 steps, win, 0 errors; tour.cjs 54 stops, 0 errors (the winding stop re-shot from the clockwork's stand spot); the game's intro.cjs and the shared tools/playthrough/intro.cjs all passed (26 s, the theme started once and handed to the room); footsteps 20 of 20 on a plant frame; script_dump; audio_facts; advkit.audio --check (the theme 8.0 dB and the lit cue 7.9 dB under the whole through a 200 Hz high-pass); validate --showcase --strict 0 errors, 0 warnings, 22 pass, 0 fail, 10 by eye; make.py check --strict passed; voice.py --report 541 of 544; softlock-search exhaustive, 8,257 states, 0 soft-locked, the hint trail 26 steps with 4 order warnings (any-order chains); a verb-badge probe across the opening.",
- "average": 9.54,
- "why": "Green at 9.54 (round 18: 9.47), over the 9.5 goal: all five ready and at 9.5 or more. Every agent card from round 18 had landed (the theme lifted on the small-speaker bar, wider item pools, the lamp room's hook, the shared intro check, tour stops at rest), the verb badge now waits out the opening's lines, the clockwork puzzle gives the watch room and the lamp room a chain of their own, and the last six captions in Amos's voice are recorded. What keeps it from more is the owner's: a longer theme and a finale, three combination lines, and a listen.",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) at efb72c8, playing the game with play.cjs; the building agent's own scores for this round (9.54) were set aside. The disk filled during the review, so the tour and the audio were only partly checked; every staging fault listed was seen in real play.",
+ "average": 9.15,
+ "why": "Red at 9.15 (round 18: 9.47): the director (8.85) and builder are not ready. Staging that tells what the picture doesn't show, a hint that shadows every other, copied and generic lines, and a card note with a build time.",
  "next": [
-  "Agent, zero spend: the fishing shown (the twine into the tube's door, the crank in the doorway) and the clockwork given more presence in code (director, player)",
-  "Agent, zero spend: a lint for shared hints that say 'in here' or name a thing not in the view (builder)",
-  "Owner: a listen on small speakers, then a go on spend for the three combination lines (about 70 credits) and, if wanted, a longer theme and a finale"
+  "Agent: stand spots and hands for the clockwork, oil tap, dish and book; the clockwork larger in code (director, critic)",
+  "Agent: a wind idle on the gallery; Commodore eats once, licks and curls up (director, designer)",
+  "Agent: the wet-matches hint reordered, a lint for hints that shadow; own lines for clockwork and tube; the card's note and credits (player, builder, critic)",
+  "Agent: the three combination lines voiced (about 70 credits approved)"
  ],
  "owner_asks": [
   "Owner ask: four minutes of listening, small speakers and headphones. Play the game from its card twice for two minutes, once on laptop or phone speakers and once on headphones, and tell the agent: (1) is the keeper's tune (concertina, fiddle) heard on small speakers; (2) does the gale on the gallery read as urgent; (3) does lighting the lamp sound like a turn or the same song; (4) does any of Amos's lines, the seven new ones to Commodore and the moth included (Hand the cat with each of the S-hook, twine, hook and line, crank and empty can; Hand the moth in the watch room), sound off in accent, mood or pace.",
   "Owner go on spend: a longer theme and a finale of its own. On the owner's go, two ElevenLabs Music takes. Piece 1, the keeper's song, long form: a slow sea-song in D minor, in three, about 80 bpm, for a small band. A concertina carries a clear, singable tune in the middle register from the first bar; plucked upright bass keeps time quietly underneath; a fiddle answers the tune in the second half; a cello drone, low in the mix. Warm and a little wry, an old lighthouse keeper alone by his stove on a storm night; not spooky, no percussion, no vocals. The melody must be the loudest thing, the bass well under it. 90-120 seconds, ending where it starts so it loops. Piece 2, the lamp lit: the same tune moved to D major, starting from one held concertina chord, then the fiddle taking the melody up over a soft swell of strings as a ship turns away from the rocks. Relief, not triumph. About 30 seconds, ending on a long ringing D major chord with a natural decay. No vocals. The agent cuts them with recorded_loop() and re-runs the checks.",
-  "Three two-item answers are still captions, one beside a death. On a go for about 70 credits: record the three combination lines in Amos's voice (\"A match and a can of kerosene in the same two hands...\", \"Empty can, wet matches. A full set of nothing.\", \"Light a wick in my fist? It goes in the burner first.\"); voice.py installs them by text.",
   "Room to grow: the fog-bell house at the tower's foot (proposal). Mostly a vista (the tower from below, the ledge white in the dark); the bell's clockwork has run down (wind it for a bonus point and the schooner's bell answers, a payoff with no gate), and the sea washing the steps is a warned death. One Gemini picture (about $0.07) drawn with the keeper's room attached, about 8 lines (about 250 credits); the gale piece suits it; re-prove after."
  ],
- "ceiling": "9.7 is in reach: the two small staging cards in code (+0.04), the owner's listen and the three combination lines (+0.05), then a longer theme with a finale of its own (+0.1). Past that, the fog-bell house as a fifth, scenic screen.",
+ "ceiling": "9.5 needs the director past 9: the staging cards first, then the owner's listen and a longer theme.",
  "personas": [
   {
    "persona": "critic",
-   "score": 9.6,
-   "potential": 9.75,
+   "score": 9.2,
+   "potential": 9.5,
    "ready": true,
-   "verdict": "Up 0.05. The new puzzle has a point of view a template wouldn't: a fixed light is another station's mark, so lighting the lamp before winding the clock leaves the schooner still coming, a real keeper's fact turned into a puzzle; and Commodore answers every item on his own frames in a voice that is now all Amos's. Held by the music (still a 31 s loop, the lit cue the same loop turned) and three silent combination lines (lens: AI Skeptic, who would still clip a short loop).",
+   "verdict": "Independent panel at efb72c8. The puzzle's point of view holds (a fixed light is another station's mark), but lines say what the picture doesn't show (the dish, the book), clockwork.hand copies lamp.hand, and the card's note gives a build time.",
    "improvements": [
     {
-     "title": "Owner go on spend: a longer theme and a finale of its own",
-     "summary": "The theme is still a 31.5 s loop of one 36 s take (about forty passes in a twenty-minute play), and the lit-lamp music is the same loop turned: relief is carried by the same minor tune.",
-     "where": "audio/music/source/keeper_song.mp3; scripts/make_audio.py",
-     "fix": "On the owner's go, two ElevenLabs Music takes. Piece 1, the keeper's song, long form: a slow sea-song in D minor, in three, about 80 bpm, for a small band. A concertina carries a clear, singable tune in the middle register from the first bar; plucked upright bass keeps time quietly underneath; a fiddle answers the tune in the second half; a cello drone, low in the mix. Warm and a little wry, an old lighthouse keeper alone by his stove on a storm night; not spooky, no percussion, no vocals. The melody must be the loudest thing, the bass well under it. 90-120 seconds, ending where it starts so it loops. Piece 2, the lamp lit: the same tune moved to D major, starting from one held concertina chord, then the fiddle taking the melody up over a soft swell of strings as a ship turns away from the rocks. Relief, not triumph. About 30 seconds, ending on a long ringing D major chord with a natural decay. No vocals. The agent cuts them with recorded_loop() and re-runs the checks.",
-     "detail": "Carried from round 18; the lift in code got the theme onto the small-speaker bar, but it can't lengthen the loop or write a finale.",
+     "title": "Stand spots and hands: he says it, but the picture doesn't show it",
+     "summary": "Seen in real play (play.cjs): his head covers the clockwork as he looks at it (shot 036); after filling the can he stands over the wick box and the notice (030); 'I hold it over his dish' is said mid-room with empty hands (012, 014); 'I take it down and thumb it' with no book in his hand (021).",
+     "where": "scripts/build_adventure.py walk_to spots and the dish, book, clockwork and oil-tap interactions; build_clockwork.py",
+     "fix": "A spot beside each thing, facing it, and a reach or kneel placed from his hand point; the clockwork larger, with a glint, drawn in code.",
+     "detail": "From the independent panel's Director and Critic.",
      "gain": 0.1,
      "effort": "M",
-     "needs_owner": true
+     "needs_owner": false
     },
     {
-     "title": "Owner ask: four minutes of listening, small speakers and headphones",
-     "summary": "No reviewer can hear. The keeper's song now measures 8.0 dB under the whole through a 200 Hz high-pass (it was 16.3), so its tune should come through on small speakers; only a person can say whether it does, and whether Amos's new seven takes match his others.",
-     "where": "audio/music/keeper_song.mp3, lamp_lit.mp3, gale.mp3; audio/voice/amos_332-338.mp3",
-     "fix": "Play the game from its card twice for two minutes, once on laptop or phone speakers and once on headphones, and tell the agent: (1) is the keeper's tune (concertina, fiddle) heard on small speakers; (2) does the gale on the gallery read as urgent; (3) does lighting the lamp sound like a turn or the same song; (4) does any of Amos's lines, the seven new ones to Commodore and the moth included (Hand the cat with each of the S-hook, twine, hook and line, crank and empty can; Hand the moth in the watch room), sound off in accent, mood or pace.",
-     "detail": "Measured, so you needn't check it: levels on the table, clean loop seams, one copy of the theme playing from the opening into the room.",
-     "gain": 0.05,
+     "title": "Copied lines, a generic catch-all and a card that boasts",
+     "summary": "clockwork.hand copies lamp.hand word for word; the weight tube's Hand after the crank is found says the generic 'That can stay where it is.'; made_note gives a build time ('about 45 minutes'), and credits are a hand string, not counted from pictures.json.",
+     "where": "scripts/build_adventure.py",
+     "fix": "Own lines for each; no speed numbers on the card; credits generated from scripts/prompts/pictures.json.",
+     "detail": "Critic and Builder.",
+     "gain": 0.04,
      "effort": "S",
-     "needs_owner": true
+     "needs_owner": false
     },
     {
      "title": "Three two-item answers are still captions, one beside a death",
@@ -64,11 +64,21 @@
   },
   {
    "persona": "player",
-   "score": 9.55,
-   "potential": 9.65,
+   "score": 9.15,
+   "potential": 9.5,
    "ready": true,
-   "verdict": "Up 0.05. The clockwork is fair: the Look says the crank rattled down the weight tube, the tube's little door is in the watch room, the hook and twine are both in plain sight with hover names, and either order of lamp and clock works with a spoken reason when it doesn't pay off yet. The upstairs nudge no longer sends a player to look for heat 'in here' in the lamp room. Held by the three silent two-item answers, one beside a death (lens: Adventure Veteran).",
+   "verdict": "Independent panel at efb72c8. Fair chains, but the wet-matches hint shadows every other hint until the matches dry, the opening's 'wick burned to a stub, the can run dry' gives the lamp away, and three two-item answers are silent.",
    "improvements": [
+    {
+     "title": "The wet-matches hint shadows every other hint",
+     "summary": "{has wet_matches} sits late in three rooms' hint lists, and the last match wins, so until the matches are dry no other hint shows.",
+     "where": "scripts/build_adventure.py shared_hints; tools/lint/",
+     "fix": "Reorder or gate it; add a lint for an always-true-early hint listed after more specific ones.",
+     "detail": "Player and Builder.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    },
     {
      "title": "Three two-item answers are still captions, one beside a death",
      "summary": "541 of 544 lines are voiced. The three left are combination misses; one is the warning for a match and the can of kerosene in the same hands, a line a careful player hears just before trying the deadly thing for real.",
@@ -80,34 +90,34 @@
      "needs_owner": true
     },
     {
-     "title": "The fishing is told on a held reach",
-     "summary": "Lowering the hook and line down the weight tube plays his still reach frame for 2.4 s at the little door while the line says 'down the tube, a feel for it, and up she comes, slow'. Nothing on screen goes down the tube or comes up out of it.",
-     "where": "scripts/build_adventure.py weight_tube use_item hook_line (REACH seconds=2.4); build_clockwork.py",
-     "fix": "Zero spend: draw the twine in code from his reach hand into the open door (an object `line` with a small sag, shown for the pose's first step), then show the crank in the doorway for a beat as it comes up (a two-frame prop from the crank icon) before it goes to Items. Prove nothing: no logic changes.",
-     "detail": "The rest of the puzzle is staged on him: the reach for the hook and the twine, the winding on the crank (his hands on its handle, the crank turning).",
-     "gain": 0.04,
-     "effort": "S",
+     "title": "Stand spots and hands: he says it, but the picture doesn't show it",
+     "summary": "Seen in real play (play.cjs): his head covers the clockwork as he looks at it (shot 036); after filling the can he stands over the wick box and the notice (030); 'I hold it over his dish' is said mid-room with empty hands (012, 014); 'I take it down and thumb it' with no book in his hand (021).",
+     "where": "scripts/build_adventure.py walk_to spots and the dish, book, clockwork and oil-tap interactions; build_clockwork.py",
+     "fix": "A spot beside each thing, facing it, and a reach or kneel placed from his hand point; the clockwork larger, with a glint, drawn in code.",
+     "detail": "From the independent panel's Director and Critic.",
+     "gain": 0.1,
+     "effort": "M",
      "needs_owner": false
-    },
-    {
-     "title": "Owner ask: four minutes of listening, small speakers and headphones",
-     "summary": "No reviewer can hear. The keeper's song now measures 8.0 dB under the whole through a 200 Hz high-pass (it was 16.3), so its tune should come through on small speakers; only a person can say whether it does, and whether Amos's new seven takes match his others.",
-     "where": "audio/music/keeper_song.mp3, lamp_lit.mp3, gale.mp3; audio/voice/amos_332-338.mp3",
-     "fix": "Play the game from its card twice for two minutes, once on laptop or phone speakers and once on headphones, and tell the agent: (1) is the keeper's tune (concertina, fiddle) heard on small speakers; (2) does the gale on the gallery read as urgent; (3) does lighting the lamp sound like a turn or the same song; (4) does any of Amos's lines, the seven new ones to Commodore and the moth included (Hand the cat with each of the S-hook, twine, hook and line, crank and empty can; Hand the moth in the watch room), sound off in accent, mood or pace.",
-     "detail": "Measured, so you needn't check it: levels on the table, clean loop seams, one copy of the theme playing from the opening into the room.",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": true
     }
    ]
   },
   {
    "persona": "designer",
-   "score": 9.5,
-   "potential": 9.65,
+   "score": 9.25,
+   "potential": 9.5,
    "ready": true,
-   "verdict": "Up 0.15. The round 18 complaint was four screens with one job each; now the watch room holds a clue chain of its own (the green book, the tube, the twine) and the lamp room a second mechanism, crossed between rooms, with a visible in-between state (the fixed light) that delays the payoff instead of blocking it. Still no breather screen, and the payoff's music is the room's own tune (lens: World Builder).",
+   "verdict": "Independent panel at efb72c8. The clockwork crosses two rooms well; Commodore eats forever against an epilogue that has him back on the wick box, and a direct player meets only one aside.",
    "improvements": [
+    {
+     "title": "Commodore eats forever",
+     "summary": "After the leap he eats on a loop, while the epilogue says he is back on the wick box.",
+     "where": "cat_eating prop",
+     "fix": "One eating cycle, a lick, then curled up (a sprite.sequence on existing frames).",
+     "detail": "Designer.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
     {
      "title": "Room to grow: the fog-bell house at the tower's foot (proposal)",
      "summary": "The world now has a second chain across the watch room and the lamp room, so every screen has a job; it still has no breather, a screen that is mostly a view.",
@@ -127,33 +137,33 @@
      "gain": 0.1,
      "effort": "M",
      "needs_owner": true
-    },
-    {
-     "title": "The fishing is told on a held reach",
-     "summary": "Lowering the hook and line down the weight tube plays his still reach frame for 2.4 s at the little door while the line says 'down the tube, a feel for it, and up she comes, slow'. Nothing on screen goes down the tube or comes up out of it.",
-     "where": "scripts/build_adventure.py weight_tube use_item hook_line (REACH seconds=2.4); build_clockwork.py",
-     "fix": "Zero spend: draw the twine in code from his reach hand into the open door (an object `line` with a small sag, shown for the pose's first step), then show the crank in the doorway for a beat as it comes up (a two-frame prop from the crank icon) before it goes to Items. Prove nothing: no logic changes.",
-     "detail": "The rest of the puzzle is staged on him: the reach for the hook and the twine, the winding on the crank (his hands on its handle, the crank turning).",
-     "gain": 0.04,
-     "effort": "S",
-     "needs_owner": false
     }
    ]
   },
   {
    "persona": "director",
-   "score": 9.5,
-   "potential": 9.7,
-   "ready": true,
-   "verdict": "Polish folded in. Steady at the top: the theme's tune lifted out of the bass (8.0 dB under the whole through a 200 Hz high-pass, was 16.3), every pickup reached for on his own frames, the winding with his hands on the crank, Commodore's ear, growl and sniff on his own frames, the mended bookcase standing on the boards, the verb badge no longer touching the caption box over the wake lines; tour 54 stops, 0 errors. Held by the fishing told on a held reach and a clockwork that reads small at 100% (lenses: Film Director, Polish Lead).",
+   "score": 8.85,
+   "potential": 9.4,
+   "ready": false,
+   "verdict": "Independent panel at efb72c8 (polish folded in). Staging faults seen in real play: his head over the clockwork on its Look, him blocking the wick box and notice after the fill, the kipper and the book told with empty hands, no wind on him on the gallery. The disk filled during the review, so the tour and audio were only partly checked.",
    "improvements": [
     {
-     "title": "The fishing is told on a held reach",
-     "summary": "Lowering the hook and line down the weight tube plays his still reach frame for 2.4 s at the little door while the line says 'down the tube, a feel for it, and up she comes, slow'. Nothing on screen goes down the tube or comes up out of it.",
-     "where": "scripts/build_adventure.py weight_tube use_item hook_line (REACH seconds=2.4); build_clockwork.py",
-     "fix": "Zero spend: draw the twine in code from his reach hand into the open door (an object `line` with a small sag, shown for the pose's first step), then show the crank in the doorway for a beat as it comes up (a two-frame prop from the crank icon) before it goes to Items. Prove nothing: no logic changes.",
-     "detail": "The rest of the puzzle is staged on him: the reach for the hook and the twine, the winding on the crank (his hands on its handle, the crank turning).",
-     "gain": 0.04,
+     "title": "Stand spots and hands: he says it, but the picture doesn't show it",
+     "summary": "Seen in real play (play.cjs): his head covers the clockwork as he looks at it (shot 036); after filling the can he stands over the wick box and the notice (030); 'I hold it over his dish' is said mid-room with empty hands (012, 014); 'I take it down and thumb it' with no book in his hand (021).",
+     "where": "scripts/build_adventure.py walk_to spots and the dish, book, clockwork and oil-tap interactions; build_clockwork.py",
+     "fix": "A spot beside each thing, facing it, and a reach or kneel placed from his hand point; the clockwork larger, with a glint, drawn in code.",
+     "detail": "From the independent panel's Director and Critic.",
+     "gain": 0.1,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "No wind on him on the gallery",
+     "summary": "Outside in a gale he stands like he does by the stove.",
+     "where": "the gallery view; sprite sets",
+     "fix": "A two- or three-frame wind idle drawn in code from his idle (coat tail, beard), as the gallery's own sprite set.",
+     "detail": "Director.",
+     "gain": 0.05,
      "effort": "S",
      "needs_owner": false
     },
@@ -166,26 +176,36 @@
      "gain": 0.03,
      "effort": "S",
      "needs_owner": false
-    },
-    {
-     "title": "Owner ask: four minutes of listening, small speakers and headphones",
-     "summary": "No reviewer can hear. The keeper's song now measures 8.0 dB under the whole through a 200 Hz high-pass (it was 16.3), so its tune should come through on small speakers; only a person can say whether it does, and whether Amos's new seven takes match his others.",
-     "where": "audio/music/keeper_song.mp3, lamp_lit.mp3, gale.mp3; audio/voice/amos_332-338.mp3",
-     "fix": "Play the game from its card twice for two minutes, once on laptop or phone speakers and once on headphones, and tell the agent: (1) is the keeper's tune (concertina, fiddle) heard on small speakers; (2) does the gale on the gallery read as urgent; (3) does lighting the lamp sound like a turn or the same song; (4) does any of Amos's lines, the seven new ones to Commodore and the moth included (Hand the cat with each of the S-hook, twine, hook and line, crank and empty can; Hand the moth in the watch room), sound off in accent, mood or pace.",
-     "detail": "Measured, so you needn't check it: levels on the table, clean loop seams, one copy of the theme playing from the opening into the room.",
-     "gain": 0.05,
-     "effort": "S",
-     "needs_owner": true
     }
    ]
   },
   {
    "persona": "builder",
-   "score": 9.55,
-   "potential": 9.65,
-   "ready": true,
-   "verdict": "Up 0.05. The clockwork is built from documented parts (a combination, reach_spot from measured hands in clockwork.json, visible_when props, play_pose sets) and re-proved in under six seconds (8,257 states, 0 soft-locked); the voice report is clean (541 of 544, 0 unused clips after two stale entries were dropped), and the tour's winding stop now shows what a player sees. Held by a class of mistake no tool catches yet: shared hints that say 'in here' (lens: AI Agent).",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel at efb72c8. Built from documented parts and proved, but the card's credits are a hand string instead of counted from pictures.json, and no lint catches a hint that is always true early listed after the specific ones.",
    "improvements": [
+    {
+     "title": "The wet-matches hint shadows every other hint",
+     "summary": "{has wet_matches} sits late in three rooms' hint lists, and the last match wins, so until the matches are dry no other hint shows.",
+     "where": "scripts/build_adventure.py shared_hints; tools/lint/",
+     "fix": "Reorder or gate it; add a lint for an always-true-early hint listed after more specific ones.",
+     "detail": "Player and Builder.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Copied lines, a generic catch-all and a card that boasts",
+     "summary": "clockwork.hand copies lamp.hand word for word; the weight tube's Hand after the crank is found says the generic 'That can stay where it is.'; made_note gives a build time ('about 45 minutes'), and credits are a hand string, not counted from pictures.json.",
+     "where": "scripts/build_adventure.py",
+     "fix": "Own lines for each; no speed numbers on the card; credits generated from scripts/prompts/pictures.json.",
+     "detail": "Critic and Builder.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
     {
      "title": "A lint for room words in shared hints",
      "summary": "The matches' nudge said 'I know what's hot in here' in all four rooms, the lamp room included; found by eye this round and fixed (the upper rooms now say the stove downstairs has plenty). No tool would have caught it.",
@@ -195,26 +215,6 @@
      "gain": 0.03,
      "effort": "S",
      "needs_owner": false
-    },
-    {
-     "title": "The fishing is told on a held reach",
-     "summary": "Lowering the hook and line down the weight tube plays his still reach frame for 2.4 s at the little door while the line says 'down the tube, a feel for it, and up she comes, slow'. Nothing on screen goes down the tube or comes up out of it.",
-     "where": "scripts/build_adventure.py weight_tube use_item hook_line (REACH seconds=2.4); build_clockwork.py",
-     "fix": "Zero spend: draw the twine in code from his reach hand into the open door (an object `line` with a small sag, shown for the pose's first step), then show the crank in the doorway for a beat as it comes up (a two-frame prop from the crank icon) before it goes to Items. Prove nothing: no logic changes.",
-     "detail": "The rest of the puzzle is staged on him: the reach for the hook and the twine, the winding on the crank (his hands on its handle, the crank turning).",
-     "gain": 0.04,
-     "effort": "S",
-     "needs_owner": false
-    },
-    {
-     "title": "Three two-item answers are still captions, one beside a death",
-     "summary": "541 of 544 lines are voiced. The three left are combination misses; one is the warning for a match and the can of kerosene in the same hands, a line a careful player hears just before trying the deadly thing for real.",
-     "where": "scripts/build_adventure.py COMBO_LINES; build_adventure.py --takes-wanted",
-     "fix": "On a go for about 70 credits: record the three combination lines in Amos's voice (\"A match and a can of kerosene in the same two hands...\", \"Empty can, wet matches. A full set of nothing.\", \"Light a wick in my fist? It goes in the burner first.\"); voice.py installs them by text.",
-     "detail": "Held back this round: the round's voice spend was kept to lines whose words were new.",
-     "gain": 0.03,
-     "effort": "S",
-     "needs_owner": true
     }
    ]
   }
