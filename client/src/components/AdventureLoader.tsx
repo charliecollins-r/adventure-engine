@@ -351,7 +351,7 @@ const SPLASH_CSS = `
    would show through letters filled by background-clip) */
 [data-title-name] { background: linear-gradient(100deg, #d9a24a 0%, #f6d58e 30%, #fff8e4 47%, #fffdf5 50%, #fff8e4 53%, #f6d58e 70%, #c8903d 100%);
   background-size: 260% 100%; background-position: -10% 0; -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none !important;
-  filter: drop-shadow(0 0.04em 0.18em rgba(0,0,0,0.7)) drop-shadow(0 0 0.3em rgba(255,190,90,0.16)); animation: kq-title-sweep 7s cubic-bezier(.45,0,.2,1) 1.2s infinite; padding: 0 0.04em 0.08em; }
+  filter: drop-shadow(0 0.04em 0.18em rgba(0,0,0,0.7)) drop-shadow(0 0 0.3em rgba(255,190,90,0.16)); animation: kq-title-sweep 7s cubic-bezier(.45,0,.2,1) 1.2s infinite; padding: 0.04em 0.06em 0.24em; margin-bottom: -0.2em !important; }
 [data-reveal="playing"] [data-title-name] { animation: kq-wipe 0.6s steps(12, end) 0.4s both, kq-title-sweep 7s cubic-bezier(.45,0,.2,1) 1.2s infinite; }
 @media (prefers-reduced-motion: reduce) { [data-title-name] { animation: none !important; background-position: 50% 0; } [data-splash-stage] { animation: none !important; } }
 `;
@@ -375,7 +375,7 @@ const MENU_SHELL_CSS = `
 [data-lowfx] .ae-menu-bg { animation: none; }
 .ae-menu-shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 20%, rgba(8,6,4,0.15), rgba(8,6,4,0.86)); }
 .ae-menu-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: clamp(14px, 3vh, 36px) clamp(16px, 3.4vw, 64px) 0; }
-.ae-brand { flex: 1; display: flex; align-items: center; gap: 0.5em; font-size: clamp(20px, min(2vw, 3.6vh), 40px); line-height: 1; text-shadow: 0 2px 16px rgba(0,0,0,0.5); }
+.ae-brand { flex: 1; display: flex; align-items: center; gap: 0.5em; font-size: clamp(20px, min(2vw, 3.6vh), 40px); line-height: 1.25; padding-bottom: 0.08em; text-shadow: 0 2px 16px rgba(0,0,0,0.5); }
 .ae-brand::after { content: ""; width: 2.6em; height: 1px; background: linear-gradient(90deg, rgba(242,200,107,0.6), transparent); }
 .ae-menu-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .ae-menu-pills .ae-pill { font-size: clamp(13px, min(0.95vw, 1.7vh), 17px); }
@@ -675,7 +675,7 @@ const styles: Record<string, CSSProperties> = {
   // focus() (a page's first control) so the whole menu sat 44 px left and 52 px up of the window
   screen: { position: 'fixed', inset: 0, background: '#050504', overflow: 'clip', color: '#e8dcc0', fontFamily: SERIF, display: 'flex', flexDirection: 'column' },
   // the splash title: large Fraunces with a soft glow, straight on the painting; sized by the window's width and height
-  title: { margin: 0, fontSize: 'clamp(40px, min(8vw, 14vh), 160px)', fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.02, color: '#f8f1e3', whiteSpace: 'nowrap' },
+  title: { margin: 0, fontSize: 'clamp(40px, min(8vw, 14vh), 160px)', fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.15, color: '#f8f1e3', whiteSpace: 'nowrap' },
   tagline: { fontFamily: UI, fontSize: 'clamp(15px, min(1.55vw, 2.6vh), 26px)', fontWeight: 500, color: '#efe4cc', textShadow: '0 1px 12px rgba(0,0,0,0.85)', maxWidth: '62ch', textWrap: 'balance', lineHeight: 1.45 } as CSSProperties,
   // the splash: the name over the gallery painting, until the first click or key
   splash: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', cursor: 'pointer', background: '#050504', padding: '16px', overflow: 'hidden', boxSizing: 'border-box' },

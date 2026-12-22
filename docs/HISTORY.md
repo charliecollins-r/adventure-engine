@@ -8,6 +8,9 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: the menu title's g whole
+The splash's gold title (`[data-title-name]`, letters filled by `background-clip: text`) painted its gradient only inside a 1.02 line box with 0.08 em of padding, so the tail of the g in "Engine" was cut off (owner). The title now has a 1.15 line height and 0.24 em of padding below (a matching negative margin keeps the layout), and the menu's small brand name a 1.25 line height. `client/src/components/AdventureLoader.tsx`.
+
 ## Dec 22 2026: Follow the Water, panel round 19 (independent): 9.15, and its fixes
 
 Round 19 (`reviews/follow-the-water/round-19.json`): Critic 9.25 and Player 9.30 ready, Designer 9.15, Director 8.80 and Builder 9.25 not. Fixed (presentation only; no state a move reads changed, so route-check stands for the proof):
