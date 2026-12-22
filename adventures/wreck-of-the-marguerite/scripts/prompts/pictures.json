@@ -1,5 +1,5 @@
 {
- "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 8.80",
+ "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 9.50",
  "total_usd_est": 8.754,
  "count": 134,
  "pictures": [

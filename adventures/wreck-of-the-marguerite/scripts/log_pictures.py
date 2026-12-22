@@ -78,6 +78,11 @@ for _r in ("wireless", "cabin14", "boiler", "ballroom", "dining"):
 for _r in ("hold", "stokehold", "music", "bridge"):
     USE[_r + "_pass6"] = ("the room's sixth drawing, not used: its layout reference had been smoothed with a horizontal median, "
                           "and the picture copied the smears and broken outlines; the fifth drawing is kept")
+# from Dec 22 2026 one room at a time (the owner): one call, judged at 300%, reviewed alone, then installed or set aside
+USE["ballroom_try7"] = ("a try at the ballroom on its own, not used: its layout (the room unfiltered, the lit back wall and the "
+                        "floor greyed) came back with the same pale wedge and a cream floor")
+USE["ballroom_try7b"] = ("the ballroom's second try on its own: the whole back wall left of the doorway and the whole floor greyed, "
+                         "the wall described in soft shadow and the marble a deep grey-green")
 USE["cabin14_try6"] = "a try at cabin 14's sixth drawing, not used: a slanting band of light still crossed the wall by the bunks (re-prompted)"
 USE["ballroom_try6"] = "a try at the ballroom's sixth drawing, not used: pale wedges of light across the marble (re-prompted)"
 USE["ballroom_try6b"] = "a second try at the ballroom's sixth drawing, not used: a little coral grew by the left mirror (re-prompted)"
@@ -102,7 +107,7 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
             "use": USE.get(stem, stem)})
         total += e.get("usd_est", 0)
 pics.sort(key=lambda p: p["at"] or "")
-out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 8.80",
+out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 9.50",
        "total_usd_est": round(total, 3), "count": len(pics), "pictures": pics}
 (SCN / "scripts/prompts/pictures.json").write_text(json.dumps(out, indent=1) + "\n")
 print(f"pictures.json: {len(pics)} pictures, ${total:.2f}")
