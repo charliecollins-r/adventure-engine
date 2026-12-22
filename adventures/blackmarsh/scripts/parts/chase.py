@@ -171,7 +171,7 @@ add(obj("left_gate", "Iron Gate", "A rusted gate across the left passage.", 225,
     I("use_item", CAUGHT(DIE("Echo Chamber", "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it."),
                          STEP_(1.0, sound="saw_rasp"), STEP_(1.1, sound="saw_rasp"),
                          STEP_(2.6, SHOW("chase_torch"), MOVE_OBJ("chase_torch", CHASE_TORCH, 2.2), sound="kroll_round"),
-                         STEP_(1.2, CUE("red_pulse"))),
+                         STEP_(1.6, CUE("red_pulse"), set_="caught")),
       [ST("left_gate", "locked")], item="wrapped_blade"),
     I("use_item", M("Bare, the blade bites my palm. The strip of sheet is still round the other one."), [ST("left_gate", "locked")], item="hacksaw_blade"),
 ], state="locked", color=NAV, label="Left: gate", walk_to=SAW_SPOT))
@@ -218,7 +218,7 @@ add(obj("right_passage", "Right Passage", "A hot, hissing tunnel lit orange.", 5
     I("move", CAUGHT(DIE("Steam Bath", "You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river."),
                      STEP_(0.9, sound="steam_hiss"),
                      STEP_(1.0, CUE("shake"), sound="valve_roar"),
-                     STEP_(1.4, CUE("flash", color=[255, 244, 230], seconds=1.4)), facing="right")),
+                     STEP_(1.4, CUE("flash", color=[255, 244, 230], seconds=1.4), set_="collapse"), facing="right")),
     I("talk", M("The tunnel hisses back. I don't speak boiler, but I know a threat when I hear one.", sfx="steam_hiss")),
     I("use_item", M("Birdie's map has a fire drawn here, and NO, underlined twice. I believe the map."), item="tunnel_map"),
 ], color="rgba(230,120,40,0.35)", label="Right: glow"))

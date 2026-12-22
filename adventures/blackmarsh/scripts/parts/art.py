@@ -195,7 +195,7 @@ for _v, _pools in ROOM_EMPTY.items():
     V[_v].setdefault("fallbacks", {})["empty"] = _pools
 V["chow_hall"]["foreground"] = [{"polygon": [[520, 298.7], [680, 298.7], [680, 314.7], [520, 314.7]], "baseline": 400}]
 add(obj("chow_guard", "Guard", "The CO at the detector.", 764, 512, 138, 280, answers_as("metal_detector"), color=PERSON,
-        sprite=sp("chow_guard", 78, 105, 15, 1.5)))
+        sprite=sp("chow_guard", 78, 105, 15, 1.5, **mouth("chow_guard", "CO"))))
 # the drone flies in from the treeline, hovers, drops the sock and leaves (32 frames at 8 fps, one-shot)
 add(obj("drone_flyin", "Drone", "A small black drone.", 425, 266.7, 650, 267, [
     I("look", M("A black quadcopter, buzzing like a wasp. Birdie's bird.")),

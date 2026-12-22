@@ -9,7 +9,7 @@ helmet picture follows the walk's bob and the idle's breath instead of being pas
 import numpy as np
 from PIL import Image
 
-__all__ = ["head_points", "frames"]
+__all__ = ["head_points", "frames", "hand_point", "reach_spot", "grab_offset"]
 
 
 def frames(sheet, frame_width, frame_height):
@@ -47,3 +47,44 @@ def head_points(sheet, frame_width, frame_height, head_rows=50, alpha=40):
         pts.append(rp)
         widths.append(rw)
     return pts, widths
+
+
+def hand_point(sheet, frame_width=None, frame_height=None, frame=(0, 0), toward="right", low=True, alpha=40, inset=1.5):
+    """Where the reaching hand is on a pose frame drawn facing `toward` (a kneel's fingers on the ground, a reach's
+    fingers at the top): (x, y) in frame pixels, `inset` pixels back from the tip so the palm, not the nail, meets
+    the thing. `low=True` takes the farthest pixel toward `toward` in the frame's lower half (a kneel, a stoop);
+    `low=False` the highest pixel (an arm raised to a shelf). Frame size defaults to the whole picture."""
+    if isinstance(sheet, str):
+        sheet = Image.open(sheet)
+    a = np.asarray(sheet.convert("RGBA") if isinstance(sheet, Image.Image) else sheet)
+    fw, fh = frame_width or a.shape[1], frame_height or a.shape[0]
+    r, c = frame
+    f = a[r * fh:(r + 1) * fh, c * fw:(c + 1) * fw, 3] > alpha
+    ys, xs = np.nonzero(f)
+    if not len(ys):
+        raise ValueError("empty frame")
+    if low:
+        keep = ys >= fh / 2
+        ys, xs = ys[keep], xs[keep]
+        x = xs.max() if toward == "right" else xs.min()
+        y = float(np.median(ys[xs == x]))
+        return (float(x) + 0.5 - inset if toward == "right" else float(x) + 0.5 + inset, y + 0.5)
+    y = ys.min()
+    x = float(np.median(xs[ys == y]))
+    return (x + 0.5, float(y) + 0.5 + inset)
+
+
+def grab_offset(point, frame_width, frame_height, scale=2.0, unit=(2.0, 720 / 270)):
+    """A frame point as an offset from the feet (the frame's bottom-centre) in 960x720 units, facing as drawn.
+    `unit` is one game pixel in 960x720 units at scale 1 (a 480x270 pixel-art game: 2 across, 2.667 down; pass
+    (1, 1) for a painted game whose sprites are measured in screen units)."""
+    x, y = point
+    return ((x - frame_width / 2) * scale * unit[0] / 2.0, (y - frame_height) * scale * unit[1] / 2.0)
+
+
+def reach_spot(grab, offset, facing):
+    """Where the hero stands (bottom-centre, 960x720) so that a pose whose hand is `offset` from his feet (as drawn,
+    facing right; `grab_offset`) puts that hand on `grab` while facing `facing` ("left" mirrors it)."""
+    dx, dy = offset
+    gx, gy = grab
+    return (round(gx - dx) if facing != "left" else round(gx + dx), round(gy - dy))
