@@ -442,6 +442,10 @@ def GRAB(spot):
 # lies 8 units under her fingertips, so the blade rests on the rim and her fingers close over the grip's top
 MACHETE_SPOT = (462, 596, 'left')
 MACHETE_AT = (round(GRAB(MACHETE_SPOT)[0] - 34), round(GRAB(MACHETE_SPOT)[1] + 7 + 8), 100, 34)
+# into the fig from the crash: she comes in at the top of the trodden path, where it turns out of the sunlit gap, and
+# walks down it to its foot, so the player sees her come in on it (a reviewer, Dec 22 2026: she stood beside it)
+FIG_IN = [VIEW('fig', at=(70, 490), walk_in=False),
+          TRAVERSE([(70, 490), (74, 520), (84, 548), (98, 566)], 2.2, 'walk', facing='right')]
 crash_objs = [
     obj('cub', 'The Cub', 'My Piper Super Cub, nose down in the ferns.', 85, 130, 385, 370, [
         I('look', SAY("N-1153, Flores to the coast with the mail. One wing's folded up like a newspaper and the prop's "
@@ -523,7 +527,7 @@ crash_objs = [
     exit_obj('to_creek', 'Path to the creek', 'A muddy path toward running water.', (0, 470, 100, 230),
              (286, 562, 'left'), [VIEW('creek', at=(650, 566))]),
     exit_obj('to_fig', 'Path to the fig', 'A path toward an enormous fig tree.', (840, 380, 120, 200),
-             (674, 548, 'right'), [VIEW('fig', at=(90, 525))]),
+             (674, 548, 'right'), FIG_IN),
     exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
              (485, 493, 'up'), [VIEW('trail', at=(416, 506))]),
     top_lines(exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',

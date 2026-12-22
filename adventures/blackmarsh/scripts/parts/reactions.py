@@ -171,11 +171,12 @@ def react_pass(adventure, voices):
         sheet = _sheet(o)
         if sheet in IDLE:
             o["sprite"]["sequence"] = list(IDLE[sheet])
-    # Gus's own beats: his chin scratch and a hand held out (build_reactions.py)
+    # Gus's own beats: his chin scratch and a hand held out (build_reactions.py), caught (build_caught.py), taking (build_take.py)
     sets = adventure["character"]["sprite_sets"]
     for name, dirs, extra in (("scratch", ["down"], {"loop": False}), ("reach", ["right"], {}),
                               ("caught", ["down"], {"loop": False}), ("collapse", ["down"], {"loop": False}),
-                              ("flat", ["down"], {})):
+                              ("flat", ["down"], {}), ("take", ["right"], {"loop": False}),
+                              ("take_up", ["up"], {"loop": False})):
         meta = json.load(open(os.path.join(HERE, "..", "sprites", f"gus_{name}.json"), encoding="utf-8"))
         sets[name] = {k: meta[k] for k in ("file", "frame_width", "frame_height", "columns", "rows", "frame_rate")}
         sets[name].update(directions=dirs, **extra)

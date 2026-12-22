@@ -14,8 +14,8 @@ resampled), only what no sheet has (and Ruiz's look up, from one picture):
 - `sprites/chow_tank_r.png`: Tank's sheet with his head dipped one and two pixels (a nod), after his own 13 frames;
 - `sprites/gus_scratch.png`: Gus's own chin scratch (the idle sheet's front frames 10-11) as a sprite set, for a beat of
   hesitation ("I am not touching Tank");
-- `sprites/gus_reach.png`: Gus side-on with a hand out (the food-slot pose's frame), a sprite set for a hand to the
-  yard fence or held out to someone.
+- `sprites/gus_reach.png`: Gus side-on with a hand out (the food-slot pose's frame, the slot's latch taken out of his
+  hand), a sprite set for a hand to the yard fence or held out to someone,.
 
 Each new sheet gets a sidecar (`advkit.sprites.save_sheet`); build_mouths.py draws the talking mouths on the `_r`
 sheets (a point for each new drawing), and the bases build_props.py wrote are kept in `sprites/source/`.
@@ -137,7 +137,23 @@ def gus_sets():
     front = [idle[0:fh, c * fw:(c + 1) * fw] for c in (10, 11)]
     S.save_sheet(front, "sprites/gus_scratch.png", frame_rate=2, scale=2.0, loop=False)
     slot = np.array(Image.open("sprites/gus_slot.png").convert("RGBA"))
-    S.save_sheet([slot], "sprites/gus_reach.png", frame_rate=0, scale=2.0)
+    S.save_sheet([open_hand(slot)], "sprites/gus_reach.png", frame_rate=0, scale=2.0)
+
+
+def open_hand(frame):
+    """The food-slot frame's hand without the slot's latch in it: past the fingertips (x 67 on), only skin stays,
+    and each row of fingers gets its outline back."""
+    f = frame.copy()
+    box = f[50:68, 67:]
+    rgb = box[..., :3].astype(int)
+    skin = (box[..., 3] > 0) & (rgb[..., 0] > 150) & (rgb[..., 0] > rgb[..., 2] + 40)
+    box[~skin] = 0
+    for y in range(50, 68):
+        xs = np.nonzero(f[y, :, 3])[0]
+        if len(xs) and xs.max() + 1 < f.shape[1] and xs.max() >= 64:
+            f[y, xs.max() + 1] = (*OUTLINE, 255)
+    return f
+
 
 
 def main():

@@ -50,14 +50,17 @@ add(obj("shower_drain", "Drain", "A round floor drain.", 446, 606, 74, 44, [
 
 NO_PLAN_SOAP = M("Shoes leaves a bar in every stall. I don't need soap. I need a plan, and Preacher's working on that.")
 def take_soap():
-    return [M("I take the soap. Shoes stocks these by the case. One bar won't be missed, and one is all a head needs."), ADD("soap_bar"), HIDE("soap_on_dish"), SF("soap_taken")]
+    return [M("I take the soap. Shoes stocks these by the case. One bar won't be missed, and one is all a head needs."),
+            TAKE("take_up", "up", ADD("soap_bar"), HIDE("soap_on_dish"), SF("soap_taken"))]
+
+SOAP_SPOT = take_spot("take_up", (595, 330), "up")   # below the dish, his hand on the bar (shared.py TAKE)
 
 add(obj("soap_on_dish", "Soap", "A fresh bar of white soap in the dish.", 595, 340, 30, 30, [
     I("look", M("A fresh bar of soap, white and brick-shaped, the kind Shoes leaves in every stall.")),
     I("hand", NO_PLAN_SOAP, [NF("reply_read")]),
     I("hand", take_soap()),
     I("talk", M("\"Don't drop the... no. Not doing that joke.\"", speaker="Gus")),
-], color=ITEMC, sprite=sp("dish_soap", 12, 9)))
+], color=ITEMC, sprite=sp("dish_soap", 12, 9), walk_to=SOAP_SPOT))
 
 add(obj("soap_dish", "Soap Dish", "A small steel soap dish.", 567, 315, 56, 40, [
     I("look", M("A steel soap dish, and in it a fresh bar of soap."), [NF("soap_taken")]),
@@ -66,7 +69,7 @@ add(obj("soap_dish", "Soap Dish", "A small steel soap dish.", 567, 315, 56, 40, 
     I("look", M("An empty soap dish. Shoes will fill it again on Thursday.")),
     I("hand", M("Empty. Even the soap got out.")),
     I("talk", M("I've got nothing to say to a dish. It's got nothing to say back. We understand each other.")),
-]))
+], walk_to=SOAP_SPOT))
 
 add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one screw.", 701, 159, 59, 164, [
     I("look", M("A little steel mirror, hanging crooked by its last screw. Somebody got three out with their fingernails. The fourth won the argument.")),

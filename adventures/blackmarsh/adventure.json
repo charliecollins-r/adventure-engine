@@ -38,8 +38,8 @@
         "label": "rooms, and a night run"
       },
       {
-        "n": "73",
-        "label": "pictures made in Gemini (13 by an agent)"
+        "n": "74",
+        "label": "pictures made in Gemini (14 by an agent)"
       },
       {
         "n": "9",
@@ -96,6 +96,7 @@
         "sprites/face_shoes.png": 2
       },
       "locale": "en-US",
+      "pickups": true,
       "covered_hotspot": {
         "chase_hole": "pitch dark: the whole room answers as chase_dark until the penlight is on; the hole is clicked in the lit chase"
       },
@@ -10221,7 +10222,7 @@
             "columns": 1,
             "scale": 2.0,
             "frame_rate": 0,
-            "at": [225, 554.7],
+            "at": [283, 548],
             "fade": 0,
             "frames": [
               0
@@ -10415,6 +10416,30 @@
         "directions": [
           "down"
         ]
+      },
+      "take": {
+        "file": "sprites/gus_take.png",
+        "frame_width": 112,
+        "frame_height": 136,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "right"
+        ],
+        "loop": false
+      },
+      "take_up": {
+        "file": "sprites/gus_take_up.png",
+        "frame_width": 80,
+        "frame_height": 136,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "up"
+        ],
+        "loop": false
       }
     },
     "lip_sync": "always",
@@ -31988,19 +32013,44 @@
               "voice": "audio/voice/c_bunk_11.mp3"
             },
             {
-              "type": "set_state",
-              "object": "bunk",
-              "state": "empty"
-            },
-            {
-              "type": "hide_object",
-              "object": "dummy_in_bunk"
-            },
-            {
-              "type": "add_item",
-              "item": "dummy_head"
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [378, 627]
+              ],
+              "sprite_set": "walk",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "take",
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "set_state",
+                          "object": "bunk",
+                          "state": "empty"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "dummy_in_bunk"
+                        },
+                        {
+                          "type": "add_item",
+                          "item": "dummy_head"
+                        }
+                      ],
+                      "at_frame": 1
+                    }
+                  ]
+                }
+              ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -33698,17 +33748,41 @@
               "voice": "audio/voice/c_bunk_11.mp3"
             },
             {
-              "type": "set_state",
-              "object": "bunk",
-              "state": "empty"
-            },
-            {
-              "type": "hide_object",
-              "object": "dummy_in_bunk"
-            },
-            {
-              "type": "add_item",
-              "item": "dummy_head"
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [378, 627]
+              ],
+              "sprite_set": "walk",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "take",
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "set_state",
+                          "object": "bunk",
+                          "state": "empty"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "dummy_in_bunk"
+                        },
+                        {
+                          "type": "add_item",
+                          "item": "dummy_head"
+                        }
+                      ],
+                      "at_frame": 1
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -33724,6 +33798,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 378,
+        "y": 627,
+        "facing": "left"
+      },
       "sprite": {
         "file": "sprites/dummy_in_bunk.png",
         "frame_width": 632,
@@ -35183,13 +35262,26 @@
               "voice": "audio/voice/blanket_hand.mp3"
             },
             {
-              "type": "add_item",
-              "item": "blanket_thread"
-            },
-            {
-              "type": "set_flag",
-              "flag": "thread_taken",
-              "value": "true"
+              "type": "play_pose",
+              "facing": "left",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "blanket_thread"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "thread_taken",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
             }
           ]
         },
@@ -38355,19 +38447,44 @@
               "voice": "audio/voice/c_bunk_11.mp3"
             },
             {
-              "type": "set_state",
-              "object": "bunk",
-              "state": "empty"
-            },
-            {
-              "type": "hide_object",
-              "object": "dummy_in_bunk"
-            },
-            {
-              "type": "add_item",
-              "item": "dummy_head"
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [378, 627]
+              ],
+              "sprite_set": "walk",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "take",
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "set_state",
+                          "object": "bunk",
+                          "state": "empty"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "dummy_in_bunk"
+                        },
+                        {
+                          "type": "add_item",
+                          "item": "dummy_head"
+                        }
+                      ],
+                      "at_frame": 1
+                    }
+                  ]
+                }
+              ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -39940,6 +40057,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 361,
+        "y": 689,
+        "facing": "left"
+      },
       "look_range": 160
     },
     {
@@ -41102,13 +41224,26 @@
               "voice": "audio/voice/chess_hand.mp3"
             },
             {
-              "type": "add_item",
-              "item": "bread_pawn"
-            },
-            {
-              "type": "set_flag",
-              "flag": "pawn_taken",
-              "value": "true"
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "bread_pawn"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "pawn_taken",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
             }
           ]
         },
@@ -41157,6 +41292,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 439,
+        "y": 640,
+        "facing": "up"
+      },
       "look_range": 170,
       "fallbacks": {
         "use_item": [
@@ -43114,16 +43254,29 @@
               "voice": "audio/voice/c_toilet_paper_roll_2.mp3"
             },
             {
-              "type": "add_item",
-              "item": "toilet_paper"
-            },
-            {
-              "type": "hide_object",
-              "object": "toilet_paper_roll"
-            },
-            {
-              "type": "hide_object",
-              "object": "toilet_paper_roll_art"
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "toilet_paper"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "toilet_paper_roll"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "toilet_paper_roll_art"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
             }
           ]
         },
@@ -43139,6 +43292,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 520,
+        "y": 644,
+        "facing": "up"
+      },
       "look_range": 150
     },
     {
@@ -43216,16 +43374,29 @@
               "voice": "audio/voice/c_toothpaste_tube_2.mp3"
             },
             {
-              "type": "add_item",
-              "item": "toothpaste"
-            },
-            {
-              "type": "hide_object",
-              "object": "toothpaste_tube"
-            },
-            {
-              "type": "hide_object",
-              "object": "toothpaste_tube_art"
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "toothpaste"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "toothpaste_tube"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "toothpaste_tube_art"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
             }
           ]
         },
@@ -43242,8 +43413,8 @@
         }
       ],
       "walk_to": {
-        "x": 600,
-        "y": 612,
+        "x": 579,
+        "y": 673,
         "facing": "up"
       },
       "look_range": 160
@@ -47770,8 +47941,8 @@
       "name": "",
       "description": "",
       "position": {
-        "x": 225,
-        "y": 554.7
+        "x": 283,
+        "y": 548
       },
       "size": {
         "width": 14,
@@ -51824,17 +51995,30 @@
               "voice": "audio/voice/r_soap_dish_1.mp3"
             },
             {
-              "type": "add_item",
-              "item": "soap_bar"
-            },
-            {
-              "type": "hide_object",
-              "object": "soap_on_dish"
-            },
-            {
-              "type": "set_flag",
-              "flag": "soap_taken",
-              "value": "true"
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "soap_bar"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "soap_on_dish"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "soap_taken",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
             }
           ]
         },
@@ -51850,6 +52034,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 553,
+        "y": 679,
+        "facing": "up"
+      },
       "sprite": {
         "file": "sprites/dish_soap.png",
         "frame_width": 12,
@@ -51935,17 +52124,30 @@
               "voice": "audio/voice/r_soap_dish_1.mp3"
             },
             {
-              "type": "add_item",
-              "item": "soap_bar"
-            },
-            {
-              "type": "hide_object",
-              "object": "soap_on_dish"
-            },
-            {
-              "type": "set_flag",
-              "flag": "soap_taken",
-              "value": "true"
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "soap_bar"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "soap_on_dish"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "soap_taken",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
             }
           ]
         },
@@ -51983,6 +52185,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 553,
+        "y": 679,
+        "facing": "up"
+      },
       "look_range": 140
     },
     {
@@ -56712,17 +56919,30 @@
                 {
                   "effects": [
                     {
-                      "type": "add_item",
-                      "item": "steel_spoon"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "spoon_gone",
-                      "value": "true"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "spoon_on_table"
+                      "type": "play_pose",
+                      "facing": "left",
+                      "steps": [
+                        {
+                          "sprite_set": "take",
+                          "seconds": 1.1,
+                          "effects": [
+                            {
+                              "type": "add_item",
+                              "item": "steel_spoon"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "spoon_gone",
+                              "value": "true"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "spoon_on_table"
+                            }
+                          ],
+                          "at_frame": 1
+                        }
+                      ]
                     },
                     {
                       "type": "message",
@@ -56810,8 +57030,8 @@
         }
       ],
       "walk_to": {
-        "x": 380,
-        "y": 590,
+        "x": 374,
+        "y": 695,
         "facing": "left"
       },
       "look_range": 140
@@ -64120,8 +64340,8 @@
       "name": "Spoon",
       "description": "A steel spoon left on the table.",
       "position": {
-        "x": 240,
-        "y": 554.7
+        "x": 296,
+        "y": 551.7
       },
       "size": {
         "width": 65,

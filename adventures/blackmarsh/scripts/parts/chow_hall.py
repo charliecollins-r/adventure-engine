@@ -60,14 +60,15 @@ add(obj("dish_cart", "Dish Cart", "A cart of stacked aluminum pie tins.", 209, 3
 
 # Where he stands for the left table and Tank: the floor's left edge, as near the table end as the floor goes, side-on
 # (owner, Dec 17 2026: use things from a spot near them; the floor's corner (370, 712) was the nearest point to the box)
-AT_TABLE = (380, 590, "left")
+SPOON_AT = (296, 538)                                   # the spoon's middle, near the table's end (art.py)
+AT_TABLE = take_spot("take", SPOON_AT, "left")          # his hand on it from the floor's end (shared.py TAKE)
 AT_TANK = (380, 556, "left")    # the back of the floor, level with Tank's end of the table
 add(obj("left_table", "Steel Table", "A steel table bolted to the floor.", 0, 511, 328, 201, [
     I("look", M("A steel table, bolted down, with stools bolted down, and somebody's spoon left behind on it. A real steel spoon, not a spork. In here that's jewellery."), [NHAS("steel_spoon"), NF("spoon_gone")]),
     I("look", M("A steel table, bolted down. Tank's table. Everything on it is Tank's, including, if he decides so, me.")),
     I("hand", [M("I palm the spoon. Real steel. Preacher did his mortar with one of these. Getting it past that detector is another story."),
                M("And the mortar's done anyway. What that grille wants is a hacksaw, not a spoon."),
-               ADD("steel_spoon"), SF("spoon_gone"), HIDE("spoon_on_table")], [NF("spoon_gone")]),
+               TAKE("take", "left", ADD("steel_spoon"), SF("spoon_gone"), HIDE("spoon_on_table"))], [NF("spoon_gone")]),
     I("hand", M("I wipe the table. Old habits.")),
     I("talk", M("I say grace. Tank stares. I add a line about Tank.")),
     I("use_item", [M("I set the spoon back on the table, casual, like I was admiring the craftsmanship."), REM("steel_spoon"), SF("spoon_gone", "false"), SHOW("spoon_on_table")], item="steel_spoon"),
