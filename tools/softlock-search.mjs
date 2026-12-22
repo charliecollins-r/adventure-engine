@@ -2233,17 +2233,17 @@ async function runMilestones() {
       s.key = sha(JSON.stringify(s.parts));
       let hit = cache.segments[s.key];
       // a proof recorded under the previous fingerprint (softlock-fingerprint.mjs LEGACY_TOOLS) still counts
-      if (!hit && !hintTrail) {
-        const lskip = (i) => legacyEffectsForm(DEV_SKIPS[i].effects, words);
-        const lparts = { ...s.parts, logic: legacyLogicFingerprint(adventure, words), start: s.from === 'start' ? 'start' : lskip(s.from),
-          goal: s.to === null ? s.goal : `skip:${lskip(s.to)}` };
-        for (const tool of LEGACY_TOOLS) { hit = cache.segments[sha(JSON.stringify({ ...lparts, tool }))]; if (hit) break; }
-      }
+      const lskip = (i) => legacyEffectsForm(DEV_SKIPS[i].effects, words);
+      const lparts = { ...s.parts, logic: legacyLogicFingerprint(adventure, words), start: s.from === 'start' ? 'start' : lskip(s.from),
+        goal: s.to === null ? s.goal : `skip:${lskip(s.to)}` };
+      if (!hit && !hintTrail) for (const tool of LEGACY_TOOLS) { hit = cache.segments[sha(JSON.stringify({ ...lparts, tool }))]; if (hit) break; }
       if (hit && !hintTrail) { s.cached = hit; continue; }
       if (hintTrail) continue;
       // a miss: say what changed since this segment's last pass
       const last = Object.values(cache.segments).filter((c) => c.label === s.label).sort((a, b) => String(b.proved).localeCompare(String(a.proved)))[0];
-      if (last?.parts) s.miss = Object.keys(s.parts).filter((p) => last.parts[p] !== s.parts[p]);
+      // (one recorded by the previous tool is compared in its own terms, so the old fingerprint's form is no "change")
+      const mine = LEGACY_TOOLS.has(last?.parts?.tool) ? { ...lparts, tool: last.parts.tool } : s.parts;
+      if (last?.parts) s.miss = Object.keys(s.parts).filter((p) => last.parts[p] !== mine[p]);
     }
     if (hintTrail) console.log('--cache: not used with --hint-trail (every trail needs its search, and the trail enters keypad codes only after their clues, a different proof)');
   }
