@@ -12,6 +12,47 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 The owner: the under-construction marking on the Millpond's and As Big as It Looks' cards should be "much more pronounced in the menus". Round 8's small amber pill at the cover's top is now a gold sign band across the cover's top-right corner (dark wood edges, stitched lines, `.ae-uc-ribbon`/`.ae-uc-band` in `AdventureCard.tsx`), sized in the card's em so it reads the same three-across, on a phone and in the lobby, and the painting under it is dimmed (lifted a little on hover). Same words, nothing more said (owner, Dec 21 2026); a Workshop or highlight badge moves to the left column on such a card. The About panel's pill stays. `menu.cjs` checks one labelled ribbon per such card with its words uncut.
 
+## Dec 22 2026: The Wreck of the Marguerite, round 10's fixes and recorded sound
+
+What round 10's independent panel and the owner found, fixed in the generators (no Gemini spend):
+
+- **Interiors agree with each other.** The rust drips in the music salon, the hold's back bays and the stokehold are
+  filled in whole game pixels from the wall round them (`build_rooms.py` `DRIPS`, `dedrip()`, `advkit.edits.patch_fill`);
+  the purser's office sunbeam is dimmed to a porthole glow in code (`grade()`); the boiler room's air-pocket line no
+  longer runs across the near bulkhead; the hold is darker at its edges, with a cold white pool round the car while her
+  lamp is on (`lighting_variants` on `lamp_on`, the hold's `sprite_filter` 0.58), so "my lamp makes a white room in the
+  dark" is what the screen shows. The piano's Look says "Silt in the strings." (re-recorded, batch v8, 36 credits).
+  Close-ups cut from these rooms were rebuilt on the current paintings.
+- **Afloat she comes to rest mid-room.** In eight rooms (`build_floors.py` `FLOAT_CAP`) she rises to a rest height as the
+  boots come off (a `rising` walk-area variant, `<room>_float_rest.png`, `TO_FLOOR` then the whole column again), and an
+  afloat arrival comes in at that height, kept inside the room's column and off the grouper (`lift_arrivals` in the
+  generator). `make.py check` proves the rising band against its own mask.
+- **The open safe never hides her** (the owner: afloat over its top half she went behind it): `safe_open` sorted by its
+  base (y 579) drew over her whenever she floated higher; it is on the floor layer now (she can't stand behind it booted:
+  the floor starts at y 606). No other tall sorted furniture sprite sits in an afloat room.
+- **The hose bends, never kinks**: a tether's line through `via`/`rest` points is a smooth curve (Catmull-Rom as cubic
+  Béziers, `client/src/engine/tetherPath.ts`, tested), shared by every game.
+- **Gilt Edge is seen**: the hanging gilt rail is cut from the stair hall's own painting (`build_rail_fall.py`:
+  `rail_fall`, and `rail_gap` with the rail filled from the ceiling) and falls on her with the silt and the shake before
+  the card.
+- **The funnel's bell lands with the hammer**: a posed deed's sound now plays on the step where the deed lands, not as
+  she raises it; touching the funnel ("It rings faintly") plays the bell softly.
+- **The S-T-O-P widget's prompt no longer spells the answer**: the card beside the beats does; Teo's count on retries
+  stays.
+- **Recorded sound effects** (the owner's go): 29 ElevenLabs sound generations, one each, 918 credits
+  (`scripts/recorded_sfx.json`, `fetch_recorded_sfx.py`, `make_recorded_sfx.py`, run last by `make_audio.py`): the
+  funnel bell, the hammer taps (the hull Morse laid out from them), the tenants' blub and skitter, the boot steps, the
+  boots off and on, the swim, the grouper, the rail's clang, the clamp, the net cut, the hatch, the safe, the breath and
+  gasp, the helmet's hiss, the basket, the hull and reef beds, the leak, the opening's crash and splash, the piano, the
+  lock, the paper and the dial. The safe's dial click was a full-scale click in code (+1.6 LUFS looped, peak -0.3 dB,
+  "really loud and jarring", the owner); it is a muffled brass click at -25 LUFS (heard -31), the safe's clunk -21
+  (heard -27). Still made by code: the chimes, the crackle, the cut hose's hiss, the opening's night sea, the launch's
+  bed and the dusk pulse.
+
+## Dec 22 2026: The Wreck of the Marguerite, panel round 10: 9.06 (an independent panel), red
+
+An independent five-reviewer panel at a3032e2 (the polish lead folded into the director), on real play (`play.cjs --mouse --film`) and the full tour: critic 9.10, player 9.15, designer 9.10 and builder 9.15 ready, director 8.80 not ready. Found: the interiors disagree (rust drips under the cornice in the music salon, the hold's back bays and the stokehold; a sunbeam in the purser's office; "Coral in the strings" in a salon with no coral; the hold's lamp line with nothing changing), Ida afloat at knee height through tables and the wheel stand, the boiler room's air-pocket line across the walls, the hose's right angles, the funnel's ring and the Gilt Edge fall told in words, a 23 s idle hold while Pomme goes up the line, small deeds off her hands (the net, the hatch bolts, the stern taps, captions on her boots at the bow), and the STOP widget spelling its own answer. The builder's engine ideas (`item_equipped`, `phases[].starts_when`) are listed, not built. `reviews/wreck-of-the-marguerite/round-10.json`.
+
 ## Dec 22 2026: The Light at Halfmoon Ledge, round 20's fixes
 
 The independent panel's round 20 found what a skip left behind and props the words told but the hands didn't hold. Fixed, with no Gemini and 80 ElevenLabs credits:
