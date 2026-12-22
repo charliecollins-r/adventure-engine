@@ -14,6 +14,10 @@ The owner: at the very end, when she goes through the door, she must not get cro
 - Engine (presentation only): `traverse.fade_out` (seconds): the player fades the hero over the route's last seconds, drawn whole on top of the room, and holds him unseen until `hide_at_end` lands (`engine/walkStep.ts` `fadeOutOpacity`, `CharacterPlacement.opacity` set by the player only, `CharacterSprite`; tests in `walkStep.test.ts` and `AdventureEngine.engineart.test.ts`).
 - Tilly: `WALK_OUT`'s traverse has `fade_out` 0.9 and no `front`; `door_rim_front` and `build_door_rim.py` are retired. Biscuit's trot (`build_walkout_poses.py`) slows to 0.6 of its speed from the doorway's foot and fades from y 526 to nothing at 436 over about 0.7 s (ten frames in `biscuit_trot_c`, was eight); the trot is 4.0 s (was 3.75), the win card still 0.3 s after it. No proof needed (no state changed).
 
+## Dec 22 2026: Menu, "Still being built" made unmistakable
+
+The owner: the under-construction marking on the Millpond's and As Big as It Looks' cards should be "much more pronounced in the menus". Round 8's small amber pill at the cover's top is now a gold sign band across the cover's top-right corner (dark wood edges, stitched lines, `.ae-uc-ribbon`/`.ae-uc-band` in `AdventureCard.tsx`), sized in the card's em so it reads the same three-across, on a phone and in the lobby, and the painting under it is dimmed (lifted a little on hover). Same words, nothing more said (owner, Dec 21 2026); a Workshop or highlight badge moves to the left column on such a card. The About panel's pill stays. `menu.cjs` checks one labelled ribbon per such card with its words uncut.
+
 ## Dec 22 2026: The Wreck of the Marguerite, round 10's fixes and recorded sound
 
 What round 10's independent panel and the owner found, fixed in the generators (no Gemini spend):
