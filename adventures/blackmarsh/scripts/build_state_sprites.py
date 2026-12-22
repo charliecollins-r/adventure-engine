@@ -33,9 +33,12 @@ EDITS = {
 CHANGED_ONLY = {'gate_open': [(180, 640, 440, 740)], 'grille_open': [],
                 # the dummy: only the blanket, lump and hair, so the room's own light shows round it (round 17: the
                 # opaque patch showed as a box under Kroll's torch)
-                'dummy_in_bunk': []}
+                'dummy_in_bunk': [],
+                # the spoon alone, not its patch of table: it lies further along the table, where Gus's hand reaches
+                # from the floor's end (parts/take.py), so only its own pixels move there
+                'spoon_on_table': []}
 DILATE = {'dummy_in_bunk': 1}
-ONE_PIECE = {'dummy_in_bunk'}   # one game pixel round the changed area: the edit's own outline
+ONE_PIECE = {'dummy_in_bunk', 'spoon_on_table'}   # one game pixel round the changed area: the edit's own outline
 # ...but whole above this game-pixel row: the grille's hole and its frame are kept as painted (only the floor in front,
 # which Gemini re-toned a shade lighter and showed as a box at night, is cut down to the rubble)
 WHOLE_ABOVE = {'grille_open': 197}

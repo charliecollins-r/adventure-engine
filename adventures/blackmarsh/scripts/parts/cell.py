@@ -282,6 +282,23 @@ MIRROR_ON = [F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")]
 BUNK_IN_PLACE = [I("hand", DLG(MIRROR_PROMPT, bunk_night_choices(lying=True)), [INV("cell_night"), LYING, *MIRROR_ON], in_place=True),
                  I("hand", DLG(NIGHT_PROMPT, bunk_night_choices(lying=True)), [INV("cell_night"), LYING], in_place=True)]
 
+# Every pickup is taken on screen: he stands where his hand reaches the thing (take_spot, from the hand point measured on
+# his take sheets: shared.py) and the item comes as the hand closes (TAKE). The pickup audit, Dec 22 2026.
+PAWN_SPOT = take_spot("take_up", (481, 291), "up")                 # the pawn on the shelf's board
+ROLL_SPOT = take_spot("take_up", (562, 115 * 720 / 270 - 12), "up")  # the roll on the shelf (SHELF_TOP, below)
+PASTE_SPOT = take_spot("take_up", (621, 324), "up")                # the tube on the sink's rim
+THREAD_AT = (283, 548)                                             # the loose thread, off the folded blanket's end
+THREAD_SPOT = take_spot("take", (THREAD_AT[0], THREAD_AT[1] - 16), "left")
+DUMMY_SPOT = take_spot("take", (300, 470), "left")                 # the dummy's shoulder under the blanket
+
+
+def pull_dummy():
+    """The dummy out of the bunk, from beside it (in_place on the bunk and blanket: the walk is the traverse here)."""
+    return [M("I pull the dummy out from under the blanket and tuck it under my arm. Not tonight, buddy."),
+            {"type": "traverse", "from_here": True, "path": [list(DUMMY_SPOT[:2])], "sprite_set": "walk", "facing": "left",
+             "then": [TAKE("take", "left", SS("bunk", "empty"), HIDE("dummy_in_bunk"), ADD("dummy_head"))]}]
+
+
 add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     *BUNK_IN_PLACE,
     # Kroll's round: into the bunk before his light comes by (with the dummy in it, Kroll's light finds a sleeper anyway)
@@ -324,7 +341,7 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
         CH("Not yet.", [M("Not yet. There's still day left in this day, such as it is.")]),
     ]), [INV("cell")]),
     # night
-    I("hand", [M("I pull the dummy out from under the blanket and tuck it under my arm. Not tonight, buddy."), SS("bunk", "empty"), HIDE("dummy_in_bunk"), ADD("dummy_head")], [ST("bunk", "dummy")]),
+    I("hand", pull_dummy(), [ST("bunk", "dummy")], in_place=True),
     # the night before the shakedown: one warning while the mirror's still on me, then morning finds it
     I("hand", [M("I lie down and the mirror digs into my ribs. Shakedown at breakfast. Kroll finds this in four seconds. It wants stashing somewhere he won't look."), SF("shake_warned")],
       [F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror"), NF("shake_warned")]),
@@ -341,18 +358,18 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
 
 add(obj("dummy_in_bunk", "Dummy", "A lumpy someone asleep under the blanket.", 208, 584, 317, 160, [
     I("look", M("He's got my hair. Well, somebody's hair. He'll do.")),
-    I("hand", [M("I pull the dummy out from under the blanket and tuck it under my arm. Not tonight, buddy."), SS("bunk", "empty"), HIDE("dummy_in_bunk"), ADD("dummy_head")]),
+    I("hand", pull_dummy()),
     I("talk", M("\"Stay asleep, pal. Whatever they ask, you're me.\"", speaker="Gus")),
-], visible=False, color=PERSON, sprite=sp("dummy_in_bunk", 632, 316, scale=0.5, filter="none")))
+], visible=False, color=PERSON, sprite=sp("dummy_in_bunk", 632, 316, scale=0.5, filter="none"), walk_to=DUMMY_SPOT))
 
 add(obj("blanket", "Wool Blanket", "A gray state-issue blanket, folded at the foot of the bunk.", 87, 459, 199, 71, [
     *kit.answers_like([
         *copy.deepcopy(BUNK_IN_PLACE),
         I("look", M("Gray wool, scratchy enough to sand furniture with. The hem's coming loose.")),
-        I("hand", [M("I find the loose end in the hem and pull. And pull. A long gray thread unravels, ten feet if it's an inch."), ADD("blanket_thread"), SF("thread_taken")], [NF("thread_taken")]),
+        I("hand", [M("I find the loose end in the hem and pull. And pull. A long gray thread unravels, ten feet if it's an inch."), TAKE("take", "left", ADD("blanket_thread"), SF("thread_taken"))], [NF("thread_taken")]),
     ], [i for i in the("bunk")["interactions"] if i["verb"] == "hand"]),    # then it's the bunk: sleep, hide, the dummy (no copy its own answers shadow)
     I("talk", M("\"You and me, blanket. Sixty days.\"", speaker="Gus")),
-]))
+], walk_to=THREAD_SPOT))
 
 add(obj("bunk_sheet", "Sheet", "A thin white sheet over the mattress.", 240, 400, 110, 50, [
     I("look", M("A sheet, thin as the excuses in my file.")),
@@ -455,10 +472,10 @@ add(obj("chess_set", "Bread Chess Set", "A chess set molded out of bread.", 464,
     I("look", M("A chess set made of bread: chewed, molded and dried rock hard, the black pieces rubbed with pencil lead. Preacher's work. A lifetime of patience in thirty-two pieces."), [NF("pawn_taken"), F("met_preacher")]),
     I("look", M("A chess set made of bread: chewed, molded and dried rock hard, the black pieces rubbed with pencil lead. Somebody's work. Somebody with a lot of time."), [NF("pawn_taken")]),
     I("look", M("Thirty-one pieces now. The white side will have to manage.")),
-    I("hand", [M("I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole."), ADD("bread_pawn"), SF("pawn_taken")], [NF("pawn_taken")]),
+    I("hand", [M("I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole."), TAKE("take_up", "up", ADD("bread_pawn"), SF("pawn_taken"))], [NF("pawn_taken")]),
     I("hand", M("I play a move against myself. I lose.")),
     I("talk", [M("\"Pawn to king four.\"", speaker="Gus"), M("\"...knight... bishop three...\"", speaker="Preacher")]),
-]))
+], walk_to=PAWN_SPOT))
 
 # The shelf's little things: a hotspot big enough to click (at least 30x36) and the drawn prop as a separate,
 # click-through sprite (shelf_art() below), hidden with it when it's taken.
@@ -531,16 +548,16 @@ add(obj("wall_shelf", "Upper Shelf", "A second steel shelf bolted above the bunk
 
 add(obj("toilet_paper_roll", "Toilet Paper", "A roll of gray toilet paper.", 554, 270, 24, 37, [
     I("look", M("One roll of state-issue toilet paper. Single ply, if they're being generous.")),
-    I("hand", [M("I take the roll. Toilet paper's the one thing in here they hand out without counting."), ADD("toilet_paper"), HIDE("toilet_paper_roll"), HIDE("toilet_paper_roll_art")]),
+    I("hand", [M("I take the roll. Toilet paper's the one thing in here they hand out without counting."), TAKE("take_up", "up", ADD("toilet_paper"), HIDE("toilet_paper_roll"), HIDE("toilet_paper_roll_art"))]),
     I("talk", M("I'm not that lonely.")),
-], color=ITEMC))
+], color=ITEMC, walk_to=ROLL_SPOT))
 shelf_art("toilet_paper_roll", "shelf_toilet_paper", 8, 9, 562, SHELF_TOP)
 
 add(obj("toothpaste_tube", "Toothpaste", "A squeezed tube of toothpaste.", 605, 294, 30, 36, [
     I("look", M("A flattened tube of prison toothpaste. Gritty. Used for teeth, sticking posters up and, in an emergency, everything else.")),
-    I("hand", [M("I take the toothpaste. Gritty stuff. Mildly abrasive, my old boss would've said. He cleaned battery terminals with it."), ADD("toothpaste"), HIDE("toothpaste_tube"), HIDE("toothpaste_tube_art")]),
+    I("hand", [M("I take the toothpaste. Gritty stuff. Mildly abrasive, my old boss would've said. He cleaned battery terminals with it."), TAKE("take_up", "up", ADD("toothpaste"), HIDE("toothpaste_tube"), HIDE("toothpaste_tube_art"))]),
     I("talk", M("\"Minty.\" Barely.")),
-], color=ITEMC, walk_to=(600, 612, "up")))
+], color=ITEMC, walk_to=PASTE_SPOT))
 shelf_art("toothpaste_tube", "shelf_toothpaste", 9, 6, 621, 331)
 
 add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the back wall.", 431, 427, 103, 79, [
@@ -786,7 +803,7 @@ SHELF_ART = ["request_form_art", "toilet_paper_roll_art", "toothpaste_tube_art"]
 # and the blanket's hotspots answer as before.
 add(obj("chess_pawn_art", "", "", 481, 298.7, 10, 19, [], visible_when=[NF("pawn_taken")],
         sprite=sp("chess_pawn", 5, 7, pass_through=True)))
-add(obj("blanket_thread_art", "", "", 225, 554.7, 14, 32, [], visible_when=[NF("thread_taken")],
+add(obj("blanket_thread_art", "", "", THREAD_AT[0], THREAD_AT[1], 14, 32, [], visible_when=[NF("thread_taken")],
         sprite=sp("blanket_thread", 7, 12, pass_through=True)))
 PICKUP_ART = ["chess_pawn_art", "blanket_thread_art"]
 # the sun through the slit, on the floor: by the toilet in the morning, over by the bunk in the evening (build_sunbar.py)
