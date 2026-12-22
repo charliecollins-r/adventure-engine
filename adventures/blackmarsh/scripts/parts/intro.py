@@ -105,8 +105,8 @@ def scenes(landing_sprites=(), landing_lights=()):
         "camera": {"from": {"zoom": 1.0, "x": 0, "y": 0}, "to": {"zoom": PUSH, "x": PUSH_X, "y": PUSH_Y},
                    "seconds": round(BUS_STOP + 2.5, 1)},
         # the place as the bus comes on and reaches the wall
-        "lines": [{**NL[0], "pause": 0.4}, {**NL[1], "pause": GAP}],
-        "hold": round(BUS_STOP + 1.4, 1), "tail": 0.2, "transition": "cut",   # a hard cut on the slam
+        "lines": [{**NL[0], "pause": 0.2}, {**NL[1], "pause": GAP}],
+        "hold": round(BUS_STOP + 1.4, 1), "tail": 0.1, "transition": "cut",   # a hard cut on the slam
     }
     door = {
         "background": "backgrounds/door_window_night.webp",
@@ -123,18 +123,18 @@ def scenes(landing_sprites=(), landing_lights=()):
              "pulse_amount": 0.3},
         ]},
         # who was on the bus, as the guard's steps go off down the tier
-        "lines": [{**NL[2], "pause": 0.15}],
-        "fade_in": 0.05, "tail": 0.2,
+        "lines": [{**NL[2], "pause": 0.1}],
+        "fade_in": 0.05, "tail": 0.1,
         # the door's wired window dissolves into the cell it opens off
-        "transition": "dissolve", "transition_seconds": 1.4,
+        "transition": "dissolve", "transition_seconds": 1.0,
     }
     cell = {
         "background": "backgrounds/cell_day.webp",
         "sprites": list(landing_sprites),
         **({"ambient_lighting": {"lights": list(landing_lights)}} if landing_lights else {}),
         # why he's here, and Danny's letters, over the bunk the game opens on
-        "lines": [{**NL[3], "pause": 0.15}, {**NL[4], "pause": GAP}],
-        "fade_in": 0.3, "tail": 0.3, "transition": "cut",
+        "lines": [{**NL[3], "pause": 0.05}, {**NL[4], "pause": GAP}],
+        "fade_in": 0.3, "tail": 0.15, "transition": "cut",
     }
     return [marsh, door, cell]
 

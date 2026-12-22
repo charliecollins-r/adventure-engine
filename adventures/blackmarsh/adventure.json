@@ -9988,7 +9988,7 @@
           {
             "text": "Blackmarsh Supermax. Four in the morning.",
             "voice": "audio/voice/intro_narr_01.mp3",
-            "pause": 0.4
+            "pause": 0.2
           },
           {
             "text": "An asylum in 1911, a prison since, with miles of marsh on every side.",
@@ -9997,7 +9997,7 @@
           }
         ],
         "hold": 9.2,
-        "tail": 0.2,
+        "tail": 0.1,
         "transition": "cut"
       },
       {
@@ -10062,13 +10062,13 @@
           {
             "text": "On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
             "voice": "audio/voice/intro_narr_03.mp3",
-            "pause": 0.15
+            "pause": 0.1
           }
         ],
         "fade_in": 0.05,
-        "tail": 0.2,
+        "tail": 0.1,
         "transition": "dissolve",
-        "transition_seconds": 1.4
+        "transition_seconds": 1.0
       },
       {
         "background": "backgrounds/cell_day.webp",
@@ -10277,7 +10277,7 @@
           {
             "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
             "voice": "audio/voice/intro_narr_04.mp3",
-            "pause": 0.15
+            "pause": 0.05
           },
           {
             "text": "Danny writes every month to say sorry. Gus never writes back.",
@@ -10286,7 +10286,7 @@
           }
         ],
         "fade_in": 0.3,
-        "tail": 0.3,
+        "tail": 0.15,
         "transition": "cut"
       }
     ]
@@ -57801,6 +57801,41 @@
                 2,
                 2,
                 2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
                 1,
                 0
               ],
@@ -57829,6 +57864,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
@@ -57861,6 +57916,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Mm.\"",
@@ -57895,6 +57970,41 @@
               "object": "ruiz",
               "frames": [
                 1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
                 2,
                 2,
                 2,
@@ -57939,6 +58049,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
                               "speaker": "Ruiz",
@@ -57978,6 +58108,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
                               "speaker": "Ruiz",
@@ -57989,6 +58139,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
@@ -58074,6 +58244,26 @@
                                   "after_voice": true,
                                   "effects": [
                                     {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
                                       "speaker": "Ruiz",
@@ -58136,6 +58326,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
                               "speaker": "Ruiz",
@@ -58167,6 +58377,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Mm.\"",
@@ -58211,6 +58441,56 @@
               "value": "true"
             },
             {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
               "type": "show_dialogue",
               "prompt": "\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"",
               "choices": [
@@ -58243,6 +58523,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
@@ -58283,6 +58583,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
                               "speaker": "Ruiz",
@@ -58294,6 +58614,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
@@ -58379,6 +58719,26 @@
                                   "after_voice": true,
                                   "effects": [
                                     {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
                                       "speaker": "Ruiz",
@@ -58441,6 +58801,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
                               "speaker": "Ruiz",
@@ -58472,6 +58852,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Mm.\"",
@@ -58569,6 +58969,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
                               "speaker": "Ruiz",
@@ -58610,6 +59030,11 @@
               "object": "ruiz",
               "frames": [
                 1,
+                2,
+                2,
+                2,
+                2,
+                2,
                 2,
                 2,
                 2,
@@ -59618,6 +60043,41 @@
                 2,
                 2,
                 2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
                 1,
                 0
               ],
@@ -59646,6 +60106,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
@@ -59678,6 +60158,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Mm.\"",
@@ -59712,6 +60212,41 @@
               "object": "ruiz",
               "frames": [
                 1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
                 2,
                 2,
                 2,
@@ -59756,6 +60291,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
                               "speaker": "Ruiz",
@@ -59795,6 +60350,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
                               "speaker": "Ruiz",
@@ -59806,6 +60381,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
@@ -59891,6 +60486,26 @@
                                   "after_voice": true,
                                   "effects": [
                                     {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
                                       "speaker": "Ruiz",
@@ -59953,6 +60568,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
                               "speaker": "Ruiz",
@@ -59984,6 +60619,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Mm.\"",
@@ -60028,6 +60683,56 @@
               "value": "true"
             },
             {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
               "type": "show_dialogue",
               "prompt": "\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"",
               "choices": [
@@ -60060,6 +60765,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
@@ -60100,6 +60825,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
                               "speaker": "Ruiz",
@@ -60111,6 +60856,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
@@ -60196,6 +60961,26 @@
                                   "after_voice": true,
                                   "effects": [
                                     {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
                                       "speaker": "Ruiz",
@@ -60258,6 +61043,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
                               "speaker": "Ruiz",
@@ -60289,6 +61094,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Mm.\"",
@@ -60386,6 +61211,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
                               "speaker": "Ruiz",
@@ -60427,6 +61272,11 @@
               "object": "ruiz",
               "frames": [
                 1,
+                2,
+                2,
+                2,
+                2,
+                2,
                 2,
                 2,
                 2,
