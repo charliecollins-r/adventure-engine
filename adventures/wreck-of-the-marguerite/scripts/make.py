@@ -516,7 +516,7 @@ def tourjson():
     for t in TOUR:
         eff = list(_state(_route_cut(route, t['at'])))
         eff += t.get('extra', [])
-        if t.get('solve'):   # a widget's on_solve, as if the player had just solved it (the tour can't play a rhythm)
+        if t.get('solve'):   # a widget's on_solve, as if the player had just solved it (the tour doesn't enter the code)
             adv = json.load(open(JSON, encoding='utf-8'))
             if t.get('stand'):   # where the player stood to open it: the object's stand spot, before the on_solve
                 obj = next(o for o in adv['objects'] if o['id'] == t['stand'])    # (round 9: the film had her at

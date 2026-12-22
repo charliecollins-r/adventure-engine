@@ -93,9 +93,16 @@ What round 10's independent panel and the owner found, fixed in the generators (
   the card.
 - **The funnel's bell lands with the hammer**: a posed deed's sound now plays on the step where the deed lands, not as
   she raises it; touching the funnel ("It rings faintly") plays the bell softly.
-- **The S-T-O-P widget's prompt no longer spells the answer**: the card beside the beats does; Teo's count on retries
-  stays.
-- **Recorded sound effects** (the owner's go): 29 ElevenLabs sound generations, one each, 918 credits
+- **A line that says a sound happens plays it**: the new opt-in `silent-sound` lint (`metadata.lint.sound_words`, `tools/lint/silent-sound.mjs`, tested) is on in the Marguerite with one accept (the hold's entry line names the helmet pump's own loop). Run over the other games for interest it finds 1-2 each (Follow the Water's spring splash, Halfmoon's rattling oil can, Blackmarsh's sink and Kroll's banging, As Big's whistle), left to their owners.
+- **S-T-O-P has no beat to keep** (the owner, Dec 22 2026: no timing or dexterity puzzles; Morse only if it can't
+  frustrate anyone): the stern's rhythm widget is a keypad of a dot, a dash and a letter break, the Morse card beside
+  the keys as its `reference`, the answer read off the card (`.../-/---/.--.`, from `scripts/morse.py`, which the route
+  uses too); a wrong message clears with a line in the widget, and after three Teo offers to count it with her. Its
+  prompt no longer spells the answer. The climax that follows (Sully's W-H-O, her MARCHAND) is unchanged. The
+  slow-hands hint re-recorded as "Card up, one letter at a time. If I lose my place, Teo will count it with me." (34
+  credits; the two rhythm retry lines and the old hint removed). Proved from the sealed-cylinder shortcut to the win
+  (`--fair-keypads`, capped). The hold while Pomme goes up the basket line is 4.2 s shorter (its idle waits cut).
+- **Recorded sound effects** (the owner's go; with the two voice takes 988 of a 1,000-credit cap): 29 ElevenLabs sound generations, one each, 918 credits
   (`scripts/recorded_sfx.json`, `fetch_recorded_sfx.py`, `make_recorded_sfx.py`, run last by `make_audio.py`): the
   funnel bell, the hammer taps (the hull Morse laid out from them), the tenants' blub and skitter, the boot steps, the
   boots off and on, the swim, the grouper, the rail's clang, the clamp, the net cut, the hatch, the safe, the breath and
