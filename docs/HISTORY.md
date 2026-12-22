@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: Tilly, the walk-out drawn whole and faded (the owner)
+
+The owner: at the very end, when she goes through the door, she must not get cropped; just have her fade out, always on top of the background, and the same for Biscuit running off. Filmed at 10 fps from the "Ending: the last step" test start: the rim's lower arc (`door_rim_front`, shown in front of her by `traverse.front` once her feet passed y 462) cut Tilly off at the shins, then `hide_at_end` popped her out; Biscuit trotted under the same rim as a faded ghost (her trot's last frames 0.85 transparent, then gone) and blinked out in three frames.
+- Engine (presentation only): `traverse.fade_out` (seconds): the player fades the hero over the route's last seconds, drawn whole on top of the room, and holds him unseen until `hide_at_end` lands (`engine/walkStep.ts` `fadeOutOpacity`, `CharacterPlacement.opacity` set by the player only, `CharacterSprite`; tests in `walkStep.test.ts` and `AdventureEngine.engineart.test.ts`).
+- Tilly: `WALK_OUT`'s traverse has `fade_out` 0.9 and no `front`; `door_rim_front` and `build_door_rim.py` are retired. Biscuit's trot (`build_walkout_poses.py`) slows to 0.6 of its speed from the doorway's foot and fades from y 526 to nothing at 436 over about 0.7 s (ten frames in `biscuit_trot_c`, was eight); the trot is 4.0 s (was 3.75), the win card still 0.3 s after it. No proof needed (no state changed).
+
 ## Dec 22 2026: The Light at Halfmoon Ledge, round 20's fixes
 
 The independent panel's round 20 found what a skip left behind and props the words told but the hands didn't hold. Fixed, with no Gemini and 80 ElevenLabs credits:
