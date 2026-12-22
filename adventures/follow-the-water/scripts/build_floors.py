@@ -65,10 +65,12 @@ FLOORS = {
     'falls': ([(470, 475), (560, 455), (650, 445), (740, 445), (760, 495), (765, 520), (745, 548), (720, 568),
                (620, 560), (520, 548), (460, 520)],
               [F(470, 515, 518), F(665, 790, 565), F(785, 960, 535)]),   # the red flowers, the boulder, the rock wall
-    'fig': ([(100, 575), (250, 545), (400, 495), (640, 495), (720, 520), (800, 545), (790, 600), (740, 632),
-             (500, 640), (250, 640), (120, 620)],
-            [HELICONIA_L, F(185, 262, 575), F(262, 350, 615), F(540, 712, 612),
-             F(800, 960, 490), F(730, 960, 565)]),   # Dec 22 2026 redraw: the bromeliads and the mossy log
+    # the second redraw (Dec 22 2026): the trodden path out of the left edge is open floor, up to where it turns
+    # behind the trunk at the frame's edge; the ferns behind it (x 100-190, above 560) stay off it
+    'fig': ([(30, 470), (110, 470), (125, 540), (190, 548), (200, 525), (400, 495), (640, 495), (720, 520),
+             (800, 545), (790, 600), (740, 632), (500, 640), (250, 640), (40, 650)],
+            [F(185, 300, 600), F(300, 350, 615), F(540, 712, 612),
+             F(800, 960, 490), F(730, 960, 565)]),   # the front ferns, the bromeliads and the mossy log
     'trail': ([(215, 495), (270, 467), (350, 451), (430, 443), (465, 448), (455, 480), (445, 533), (420, 587),
                (330, 607), (230, 593), (205, 547)],
               [[298, 490, 80, 58],               # Tito's smudge fire, to a boot's height below its front stones

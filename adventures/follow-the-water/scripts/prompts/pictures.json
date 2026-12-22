@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.45",
- "total_usd_est": 5.354,
+ "total_usd_est": 5.421,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -867,6 +867,17 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the fig redrawn whole a second time (owner, Dec 22 2026: \"I need it to like look open though to the left. There's like a bunch of pillars\"): the first redraw's raw (backgrounds/raw/source/fig_v2.png) attached as the example, the pacaya palms, bromeliads and log kept; a wide trodden path leaves at the left edge through a sunlit gap, the coiling vine tree beside it; first try"
+  },
+  {
+   "out": "backgrounds/raw/creek.png",
+   "prompt": "scripts/prompts/creek_redraw3.txt",
+   "refs": [
+    "backgrounds/raw/source/creek_v3.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the creek drawn whole a third time (a reviewer, Dec 22 2026: the second pass's left bank was a wall of rectangular blocks in even courses, man-made and as pasted-on as before, and the red ginger at the bamboo's foot had gone): the second pass attached as the example; the left bank is mossy boulders half sunk in a muddy fern bank with the water breaking round them, the frog's on the flattest, and the red ginger is back; first try"
   }
  ],
  "rejected": [

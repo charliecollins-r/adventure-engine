@@ -523,7 +523,7 @@ crash_objs = [
     exit_obj('to_creek', 'Path to the creek', 'A muddy path toward running water.', (0, 470, 100, 230),
              (286, 562, 'left'), [VIEW('creek', at=(650, 566))]),
     exit_obj('to_fig', 'Path to the fig', 'A path toward an enormous fig tree.', (840, 380, 120, 200),
-             (674, 548, 'right'), [VIEW('fig', at=(286, 562))]),
+             (674, 548, 'right'), [VIEW('fig', at=(90, 525))]),
     exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
              (485, 493, 'up'), [VIEW('trail', at=(416, 506))]),
     top_lines(exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
@@ -722,7 +722,7 @@ fig_objs = [
                        "seen ten miles off.")]),
     ], walk_to=KNEEL_SPOT((330, 581)), visible=False, look_range=False, sprite=S('prop_mirror')),
     exit_obj('fig_to_crash', 'Back to the crash', 'The path back to the Cub.', (0, 470, 80, 230),
-             (290, 564, 'left'), [VIEW('crash', at=(672, 564))]),
+             (80, 520, 'left'), [VIEW('crash', at=(672, 564))]),   # she walks out on the trodden path
     exit_obj('fig_to_ruin', 'Path east', 'A path going on east past the fig.', (880, 400, 80, 220),
              (684, 540, 'right'), [VIEW('ruin', at=(300, 600))]),
 ]
