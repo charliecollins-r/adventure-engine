@@ -12,7 +12,12 @@ reads every frame and reports, per set:
   - a point outside its frame, or on a transparent pixel with nothing of the figure within 2 pixels (off the figure);
   - a point within 6 pixels of the set's `head` point (a worn thing that isn't a hat sits on the head or face;
     `metadata.lint.wearable_anchor`: {item: why} accepts an item worn on the head on purpose);
-  - a point list whose shape is not the sheet's rows x columns (a stale sidecar: the sheet was redrawn).
+  - a point list whose shape is not the sheet's rows x columns (a stale sidecar: the sheet was redrawn);
+  - for a thing held in the hand (`slot` or `anchor` "hand"), a frame facing us or away where more than a third of the
+    held picture, away from its grip (over 3 pixels from the pivot), lies over the figure (side-on the near arm is in
+    front of the body, so what it holds may cross it) (Follow the Water's round 18: the torch
+    stood straight up from her fist over her forearm, "superimposed onto her wrist"). The picture is the one the
+    engine draws for the row: `back` facing up, `side` facing left or right, else the front one.
 Needs Pillow and NumPy. Exit 0 always (warnings only).
 """
 import json
@@ -28,17 +33,45 @@ def frames_of(path, fw, fh, cols, rows):
     return [[im[r * fh:(r + 1) * fh, c * fw:(c + 1) * fw] for c in range(cols)] for r in range(rows)]
 
 
+HELD_OVER = 1 / 3
+
+
+def held_over(fig, pic, pivot, point):
+    """The share of the held picture's pixels, away from its grip, that lie on the figure's (both RGBA arrays)."""
+    ph, pw = pic.shape[:2]
+    px, py = pivot if pivot else (pw / 2, ph / 2)
+    ox, oy = int(round(point[0] - px)), int(round(point[1] - py))
+    ys, xs = np.nonzero(pic[..., 3] > 0)
+    far = (xs + 0.5 - px) ** 2 + (ys + 0.5 - py) ** 2 > 9
+    xs, ys = xs[far] + ox, ys[far] + oy
+    if not len(xs):
+        return 0.0
+    H, W = fig.shape[:2]
+    inside = (xs >= 0) & (xs < W) & (ys >= 0) & (ys < H)
+    on = np.zeros(len(xs), bool)
+    on[inside] = fig[ys[inside], xs[inside], 3] > 0
+    return float(on.mean())
+
+
 def check(adv_path):
     root = os.path.dirname(os.path.abspath(adv_path))
     s = json.load(open(adv_path, encoding='utf-8'))
     ch = s.get('character') or {}
     sets = ch.get('sprite_sets') or {}
-    worn = {}
+    worn, held = {}, {}
     on_head_ok = ((s.get('metadata') or {}).get('lint') or {}).get('wearable_anchor') or {}
     for it in s.get('items') or []:
         w = it.get('wearable') or {}
         if w.get('anchor'):
             worn.setdefault(w['anchor'], []).append(it.get('id'))
+            if 'hand' in (w.get('slot'), w['anchor']) and it.get('id') not in on_head_ok:
+                held.setdefault(w['anchor'], []).append(w)
+
+    def pic_of(w, facing):
+        p = w.get('back') if facing == 'up' else w.get('side') if facing in ('left', 'right') else None
+        p = p or w
+        f = os.path.join(root, p.get('sprite_file') or '')
+        return (np.asarray(Image.open(f).convert('RGBA')), p.get('pivot')) if os.path.isfile(f) else (None, None)
     out = []
     for set_id, st in sets.items():
         anchors = st.get('anchors') or {}
@@ -77,6 +110,23 @@ def check(adv_path):
                         hx, hy = head[r][c]
                         if abs(hx - x) <= 6 and abs(hy - y) <= 6:
                             face.append(f'{r}:{c}')
+            dirs = st.get('directions') or ['down', 'left', 'right', 'up']
+            over = []
+            for w in held.get(name, []):
+                for r in range(rows):
+                    facing = dirs[r] if r < len(dirs) else 'down'
+                    if facing not in ('down', 'up'):
+                        continue    # side-on the near arm is in front of the body: what it holds may cross it
+                    pic, pivot = pic_of(w, facing)
+                    if pic is None:
+                        continue
+                    for c in range(cols):
+                        share = held_over(frames[r][c], pic, pivot, pts[r][c])
+                        if share > HELD_OVER:
+                            over.append(f'{r}:{c} ({round(share * 100)}%)')
+            if over:
+                out.append({'set': set_id, 'anchor': name, 'items': who, 'kind': 'over',
+                            'detail': ', '.join(over[:4]) + (f' and {len(over) - 4} more' if len(over) > 4 else '')})
             if bad:
                 out.append({'set': set_id, 'anchor': name, 'items': who, 'kind': 'off',
                             'detail': ', '.join(bad[:4]) + (f' and {len(bad) - 4} more' if len(bad) > 4 else '')})

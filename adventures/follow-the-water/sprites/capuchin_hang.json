@@ -1,0 +1,10 @@
+{
+  "file": "sprites/capuchin_hang.png",
+  "frame_width": 48,
+  "frame_height": 56,
+  "columns": 16,
+  "rows": 1,
+  "frame_rate": 10,
+  "scale": 2.0,
+  "loop": false
+}

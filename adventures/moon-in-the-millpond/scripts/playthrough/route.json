@@ -81,6 +81,11 @@
   },
   {
     "do": "interact",
+    "obj": "owl",
+    "verb": "talk"
+  },
+  {
+    "do": "interact",
     "obj": "ladle_spot",
     "verb": "hand"
   },
@@ -252,17 +257,19 @@
     "label": "Let's sing you up."
   },
   {
-    "do": "closewidget",
-    "within": 9000
-  },
-  {
-    "do": "interact",
-    "obj": "moon",
-    "verb": "talk"
-  },
-  {
-    "do": "choose",
-    "label": "Let the frogs sing it for me."
+    "do": "keypad",
+    "keys": [
+      "long",
+      "short",
+      "short",
+      "short",
+      "short",
+      "long",
+      "long",
+      "long",
+      "short"
+    ],
+    "wait": 2500
   },
   {
     "do": "wait",

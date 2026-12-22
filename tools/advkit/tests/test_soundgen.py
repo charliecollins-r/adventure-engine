@@ -16,6 +16,11 @@ class SoundGen(unittest.TestCase):
         with self.assertRaises(ValueError):
             soundgen.request_body({"name": "x", "seconds": 0.2, "prompt": "p"})
 
+    def test_loop_asks_for_a_seamless_take(self):
+        b = soundgen.request_body({"name": "bed", "seconds": 20, "prompt": "a jungle", "loop": True})
+        self.assertTrue(b["loop"])
+        self.assertNotIn("loop", soundgen.request_body({"name": "x", "seconds": 1, "prompt": "p"}))
+
     def test_missing_skips_takes_unless_redo(self):
         spec = {"sounds": [{"name": "a", "seconds": 1, "prompt": "p"}, {"name": "b", "seconds": 1, "prompt": "p"}]}
         with tempfile.TemporaryDirectory() as d:

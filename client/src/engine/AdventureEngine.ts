@@ -49,6 +49,8 @@ export interface ObjectMove {
   hidden: boolean;
   /** Date.now() when the run began. */
   startedAt: number;
+  /** move_object `size`: the drawn size at the run's start and end (evenly by ratio between). */
+  size?: [number, number];
 }
 
 /** Opaque engine state from AdventureEngine.snapshot(). */
@@ -272,7 +274,7 @@ export class AdventureEngine {
   private _cameraZoom: { focus: [number, number]; zoom: number; seconds: number } | null = null;
   /** A traverse effect waiting for the UI to animate it. */
   private _lineRider: string | null = null;
-  private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string; route_facing?: Facing } | null = null;
+  private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string; route_facing?: Facing; fade_out?: number } | null = null;
   /** A walk-in through a door waiting for the UI to animate it (character.walk_in). */
   private _walkIn: { path: StandPoint[]; end: StandPoint } | null = null;
   /** play_animation counters per object: a change restarts that object's sprite from its first frame. */
@@ -636,6 +638,12 @@ export class AdventureEngine {
 
   /** The hero sprite set a play_pose is playing on him (or holding under the end card), or null. */
   getHeroPoseSet(): string | null { return this._heroPose?.set ?? null; }
+  /** A play_pose is playing now (a step object in his place, or one of his own sets on him): the hover name keeps out
+   *  of the way while he does the deed (the independent panel's round 24: "Toilet Paper" sat over his reach). */
+  isPosing(): boolean { return this._posing.size > 0 || this._heroPose !== null; }
+  /** The play_pose step objects shown right now (the harness's film rows name them: the hero's set reads "idle" while
+   *  a pose object stands in for him). */
+  getPosingObjects(): string[] { return [...this._posing]; }
   /** How many times faster the player draws a pose (1: as authored): a pose object's sprite, or with no id the set
    *  played on the hero. More than 1 only for a pose seen before (setting.pose_replay_speed). */
   getPoseSpeed(object?: string): number {
@@ -2712,7 +2720,7 @@ export class AdventureEngine {
     this._walkIn = { path, end };
   }
 
-  takeTraverse(): { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string; route_facing?: Facing } | null {
+  takeTraverse(): { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string; route_facing?: Facing; fade_out?: number } | null {
     const t = this._traverse; this._traverse = null; return t;
   }
 
@@ -3389,7 +3397,7 @@ export class AdventureEngine {
             // frames, and its `then` comes at once (a walk to the spot he is already on never runs on in place)
             const still = path.length < 2 || pathLength(path) < TRAVERSE_MIN_LENGTH;
             if (still) path = [path[path.length - 1]];
-            this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end, ...(alongLine ? { along: e.along } : {}), ...(e.route_facing ? { route_facing: e.route_facing } : {}) };
+            this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end, ...(alongLine ? { along: e.along } : {}), ...(e.route_facing ? { route_facing: e.route_facing } : {}), ...(e.fade_out && e.fade_out > 0 ? { fade_out: e.fade_out } : {}) };
             this.syncZones();
             // the route's own timing (it is drawn at a steady speed): `front` shows an occluder once his feet first
             // pass from_y, `hide_at_end` and `then` come when it ends
@@ -3444,6 +3452,7 @@ export class AdventureEngine {
             const fadeOut = e.fade_out ?? (e.hide_at_end ? obj.sprite.fade_out ?? 0 : 0);
             this._objectMoves = [...this._objectMoves.filter((m) => m.object.id !== obj.id), {
               object: this.placed(obj)!, view, path, seconds: secs, fadeOut: Math.min(fadeOut, secs), hidden: !!e.hide_at_end, startedAt: Date.now(),
+              ...(Array.isArray(e.size) && e.size.length === 2 && e.size.every((v) => v > 0) ? { size: [e.size[0], e.size[1]] as [number, number] } : {}),
             }];
           }
           if (e.then?.length) {

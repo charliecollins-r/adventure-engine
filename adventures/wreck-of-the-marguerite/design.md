@@ -257,7 +257,8 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
 13. **The cylinder, sealed.** Back in the air pocket: oilskin pouch on the tin, the cylinder wrapped dry. **Dusk**,
     slack water: Teo, urgent: the Corbetts have set their charge at the stern and are tapping "all clear to fire".
 14. **The climax, at the stern.** With the Morse card from the wireless room, hammer on the hull beside the charge:
-    S, T, O, P (the rhythm widget, `widget_solved`). Sully, at the charge, freezes, taps back W-H-O; she taps
+    S, T, O, P, entered dot by dash off the card with no beat to keep (a keypad of a dot, a dash and a letter break,
+    the card beside it; since Dec 22 2026, the owner: no timing or dexterity puzzles; `widget_solved`). Sully, at the charge, freezes, taps back W-H-O; she taps
     M-A-R-C-H-A-N-D. A long pause. He lifts the charge off the plates and points up.
 15. **The ending, on the launch at sunset.** Up the shot line. Odile winds Teo's phonograph. Her father's voice.
     Sully's boat drifts close with its engine off. The card: the inquiry reopened, the wreck a protected reef;
@@ -322,7 +323,7 @@ Teo grumbles when her net bag gets heavy (`item_count`).
 grouper, Sully), **`meter_below`** (Air, Lamp), **`advance_phase`** (morning, noon, afternoon, dusk),
 **`checkpoint_is`** (each outside deck in the afternoon), **`widget_solved`** (the safe, the Morse), **`item_count`**
 (the net bag), **`object_hidden`**; and `walk_area_variants`, sprite sets swapped with `set_character` (a set's
-`walk`), `setting.actions`, a patrol with warnings, grace and hiding, a keypad and a rhythm widget, a wearable on an
+`walk`), `setting.actions`, a patrol with warnings, grace and hiding, two keypads (the safe, the Morse), a wearable on an
 anchor, `object.line` (the shot line, the hose), `move_object` (turtles, the ray, the grouper, the basket), `camera_zoom`
 (the telegraph), `view.foreground`, `view.particles` (bubbles, plankton, sunbeams), `sprite.glow` (the lamp only),
 comms lines (`style: "comms"`), close-ups, `sequence` beats, bonus points, the journal, passwords, `intro_scenes`.
@@ -422,8 +423,8 @@ stops and the points land on that step. At the basket line she stands beside the
   picture can't light up, so the lit lamp is a room light in `lighting_variants`, not on her.
 - `phases[].starts_when` is in the schema but the engine never reads it: a phase only changes with `advance_phase`.
   The game advances `afternoon` after the key and `dusk` after the cylinder is sealed, explicitly.
-- `tools/playthrough/route-check.mjs` has no step for `setting.actions` or a rhythm widget, so the boots also toggle
-  with a Hand on Ida, and the Morse card used on the hull is a second way to tap STOP.
+- `tools/playthrough/route-check.mjs` has no step for `setting.actions`, so the boots also toggle with a Hand on Ida,
+  and the Morse card used on the hull is a second way to open STOP.
 - The validator's "sequence beat waits for a voice, but the beat before has no voiced line" warning ignores that the
   engine waits an unvoiced line's reading time; the game accepts 40 of them (`metadata.lint.accept`) so the takes
   slot in when recorded.

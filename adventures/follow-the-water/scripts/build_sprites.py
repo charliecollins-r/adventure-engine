@@ -418,6 +418,17 @@ UH -= 1
 save([[up_cells[0]]], 'nell_sit', frame_rate=0, directions=['right'])
 save([up_cells], 'nell_getup', frame_rate=2.5, loop=False, directions=['right'])
 POSES['sit'] = POSES['getup'] = {'frame_width': UW, 'frame_height': UH}
+# round 18 (the owner: her first lines, sitting propped under the wing, are the first impression and her mouth didn't
+# move): a mouth drawn by code on the seated face, three-quarter to the right, measured at 24x on the sheet: the closed
+# line is the cheek row under the nose (y 45), two pixels wide under the eye (x 47-48), opening one or two pixels into
+# the chin; the lips' own browns from the face (the darkest near it is the hair's outline, too black for a mouth). The
+# get-up's first frame is the same picture, so it talks there too (its other frames turn the face away: no patch).
+SIT_MOUTH = (48, 45)
+from advkit.sprites import drawn_mouth_overlay as _dmo
+_dmo('sprites/nell_sit.png', UW, UH, 1, [SIT_MOUTH], width=2, shapes=3, colours=((96, 30, 18), (176, 92, 66)),
+     out='sprites/nell_sit_mouth.png')
+_dmo('sprites/nell_getup.png', UW, UH, 3, [SIT_MOUTH, None, None], width=2, shapes=3,
+     colours=((96, 30, 18), (176, 92, 66)), out='sprites/nell_getup_mouth.png')
 # her shadow as a picture for the intro's last scene (intro sprites draw no shadow; the game draws hers from
 # character.shadow: 50 x 9 units, rgba(18,24,14,0.7) at 0.7), so it doesn't appear under her at the cut
 yy, xx = np.mgrid[0:9, 0:50]
@@ -438,7 +449,9 @@ def skin(cell):
 
 
 def hand_point(cell, pick):
-    """The grip of one hand: the skin blobs between the belt and the thighs; `pick` chooses one (her right hand)."""
+    """The grip of one hand: the skin blobs between the belt and the thighs; `pick` chooses one (her right hand).
+    Round 18 (the owner: "the torch needs to be in her hand ... superimposed onto her wrist"): the point is the fist,
+    the middle of the blob's lowest four rows, not the blob's middle (which, with the forearm in it, was the wrist)."""
     H = cell.shape[0]
     sk = skin(cell)
     sk[: int(H * 0.40)] = False
@@ -448,10 +461,12 @@ def hand_point(cell, pick):
     for i in range(1, n + 1):
         ys, xs = np.nonzero(lab == i)
         if len(xs) >= 3:
-            blobs.append((float(xs.mean()), float(ys.mean()), float(lum(cell[ys, xs, :3].astype(float)).mean()), len(xs)))
+            low = ys >= ys.max() - 3
+            blobs.append((float(xs.mean()), float(ys.mean()), float(lum(cell[ys, xs, :3].astype(float)).mean()), len(xs),
+                          float(xs[low].mean()), float(ys[low].mean())))
     assert blobs, 'no hand found'
-    x, y, _, _ = pick(blobs)
-    return [round(x, 1), round(y + 1, 1)]
+    *_, x, y = pick([b for b in blobs])
+    return [round(x, 1), round(y + 0.5, 1)]
 
 
 RIGHT_HAND = {'down': lambda bs: min(bs, key=lambda b: b[0]),           # her right hand is on our left
@@ -485,8 +500,60 @@ rows_ = np.nonzero((part[..., 3] > 0).any(1))[0]
 cols_ = np.nonzero((part[..., 3] > 0).any(0))[0]
 torch = part[rows_[0]:rows_[-1] + 1, cols_[0]:cols_[-1] + 1]
 TORCH_PIVOT = [round(stick_x - float(cols_[0]) + 0.5, 1), round(float(gy.mean()) - float(rows_[0]) + 0.5, 1)]
-Image.fromarray(torch).save('sprites/torch_held.png')         # in frame pixels: the engine scales it with her
-TORCH = {'frame_width': int(torch.shape[1]), 'frame_height': int(torch.shape[0]), 'pivot': TORCH_PIVOT}
+
+
+def held_torch(lean_deg, length=15, tail=3, gap=2):
+    """The torch as she holds it with her arm down (round 18, the owner: "the torch needs to be in her hand"; it stood
+    straight up from her fist over her forearm): the shaft runs out of the fist at `lean_deg` from upright (negative
+    leans to our left), whole pixels, in the stick's own two colours, `tail` pixels showing below the fist; the shaft is
+    cut `gap` pixels either side of the grip so her own fist is drawn round it (the fingers closed on it); the flame is
+    the pose's own, upright, its foot on the shaft's tip. Returns (picture, pivot): the pivot is the grip."""
+    fl = torch[: flame_bottom - rows_[0] + 1].copy()              # the flame rows of the upright cut
+    fa = fl[..., 3] > 0
+    fcols = np.nonzero(fa.any(0))[0]
+    # the shaft in two browns of resinous pine (the pose's own stick is near-black with a pink glint, which read as
+    # skin once it left her fist)
+    c_dark, c_lit = (52, 30, 20), (118, 76, 44)
+    a = np.radians(lean_deg)
+    ux, uy = np.sin(a), -np.cos(a)                            # up the shaft
+    W = H = 2 * (length + tail + fl.shape[0] + fl.shape[1]) + 8
+    can = np.zeros((H, W, 4), np.uint8)
+    gx0, gy0 = W // 2, H // 2
+    for t in np.arange(-tail, length + 0.01, 0.25):
+        if abs(t) <= gap:
+            continue
+        x, y = int(round(gx0 + ux * t)), int(round(gy0 + uy * t))
+        can[y, x, :3], can[y, x, 3] = c_dark, 255
+        xs2 = x + (1 if ux <= 0 else -1) if abs(ux) < 0.7 else x
+        ys2 = y if abs(ux) < 0.7 else y + 1
+        if not can[ys2, xs2, 3]:
+            can[ys2, xs2, :3], can[ys2, xs2, 3] = c_lit, 255
+    tx, ty = int(round(gx0 + ux * length)), int(round(gy0 + uy * length))
+    fx = tx - int(round((fcols[0] + fcols[-1]) / 2))
+    fy = ty - fl.shape[0] + 2                                   # its foot over the shaft's tip
+    sub = can[fy:fy + fl.shape[0], fx:fx + fl.shape[1]]
+    sub[fa] = fl[fa]
+    rr = np.nonzero((can[..., 3] > 0).any(1))[0]
+    cc = np.nonzero((can[..., 3] > 0).any(0))[0]
+    pic = can[rr[0]:rr[-1] + 1, cc[0]:cc[-1] + 1]
+    return pic, [round(gx0 - float(cc[0]) + 0.5, 1), round(gy0 - float(rr[0]) + 0.5, 1)]
+
+
+# facing us her right hand is on our left: the torch leans out to our left, clear of her arm; side-on it leans forward
+# (drawn facing right; the engine mirrors it for left); from behind her right hand is on our right (the front one
+# mirrored)
+front_t, front_p = held_torch(-32)
+side_t, side_p = held_torch(55)
+back_t = front_t[:, ::-1].copy()
+back_p = [round(front_t.shape[1] - front_p[0], 1), front_p[1]]
+Image.fromarray(front_t).save('sprites/torch_held.png')        # in frame pixels: the engine scales it with her
+Image.fromarray(side_t).save('sprites/torch_held_side.png')
+Image.fromarray(back_t).save('sprites/torch_held_back.png')
+TORCH = {'frame_width': int(front_t.shape[1]), 'frame_height': int(front_t.shape[0]), 'pivot': front_p,
+         'side': {'sprite_file': 'sprites/torch_held_side.png', 'frame_width': int(side_t.shape[1]),
+                  'frame_height': int(side_t.shape[0]), 'pivot': side_p},
+         'back': {'sprite_file': 'sprites/torch_held_back.png', 'frame_width': int(back_t.shape[1]),
+                  'frame_height': int(back_t.shape[0]), 'pivot': back_p}}
 HANDS = {'nell_idle': hand_points(idle, ['down', 'right', 'up']), 'nell_walk': hand_points(walk, ['right', 'down', 'up']),
          'nell_talk': hand_points(talk, ['down'])}
 
@@ -565,7 +632,47 @@ for p in cp:
 cc, CW, CH = S.cells(cap, anchor='feet', pad=1)
 save([cc[0], cc[0], cc[0], cc[0], cc[0], cc[5]], 'capuchin', frame_rate=2)       # with the mirror, now and then a look
 save([cc[3], cc[3], cc[4], cc[3]], 'capuchin_eat', frame_rate=2)
-save([cc[1], cc[2]], 'capuchin_beg', frame_rate=6)   # the snatch (round 10): empty hands reaching for the banana
+# the snatch's begging frames (cc[1], cc[2]) are drawn into capuchin_hang below (round 18; capuchin_beg retired)
+
+
+# round 18 (the owner: "have his little tail stay hooked to the log. Otherwise it looks like we're just dragging him
+# over"): the snatch drawn as one sheet: he swings down off the branch to her fist on his tail, its tip hooked where
+# it rests on the branch on every frame, the tail drawn from there to his own curl (a sagging line, whole pixels), the
+# body only as far down as the tail reaches, a beat at her hand (the open-mouthed frame: the grab), then he springs
+# back up along it and sits; mirrored to reach right (she stands right of him). The canvas's foot is his lowest reach
+HANG_DX, HANG_DY = 8, 31   # the reach in sheet pixels: (16, 62) on the stage, about (17, 82) in 960x720 (y at 0.75)
+HANG_KS = [0.25, 0.5, 0.75, 1, 1, 1, 1, 0.8, 0.55, 0.3, 0.1, 0, 0, 0, 0, 0]
+HANG_GRAB = (4, 5, 6)                                 # the frames on the open-mouthed cell, at her fist
+
+
+def capuchin_hang(cells, ks, grab):
+    a, b = cells[0][:, ::-1], cells[1][:, ::-1]
+    h, w = a.shape[:2]
+    al = a[..., 3] > 0
+    ys, xs = np.nonzero(al)
+    dark = al & (a[..., :3].astype(int).sum(2) < 120)
+    side = dark & (np.arange(w)[None, :] < w // 3)    # the tail's tip: its highest dark pixel, the side away from her
+    ty, tx = [int(v[0]) for v in np.nonzero(side)] if side.any() else (int(ys[0]), int(xs[0]))
+    tip_col = a[ty, tx].copy()
+    out = []
+    for i, k in enumerate(ks):
+        cv = np.zeros((h + HANG_DY, w + HANG_DX, 4), np.uint8)
+        ox, oy = round(HANG_DX * k), round(HANG_DY * k)
+        cell = b if i in grab else a
+        n = max(abs(ox), abs(oy))                      # the tail from the branch to its tip on the moved body
+        for j in range(n + 1):
+            t = j / n if n else 0
+            x = tx + ox * t - (round(2 * np.sin(np.pi * t)) if oy > 6 else 0)
+            cv[int(round(ty + oy * t)), int(round(x))] = tip_col
+        body = np.zeros_like(cv)
+        body[oy:oy + h, ox:ox + w] = cell
+        on = body[..., 3] > 0
+        cv[on] = body[on]
+        out.append(cv)
+    return out
+
+
+save(capuchin_hang([cc[1], cc[2]], HANG_KS, HANG_GRAB), 'capuchin_hang', frame_rate=10, loop=False)
 
 # ── the launch ──────────────────────────────────────────────────────────────────────────────────────────────────
 ln_rgb, ln = figures('sprites/raw/launch.png', 6000, gradient=True, group=6)
@@ -574,12 +681,25 @@ LAUNCH_W = 96
 lc = [read(ln_rgb, p, (p[0][1].stop - p[0][1].start) / LAUNCH_W) for p in ln]
 lcc, LW, LH = S.cells(lc, anchor='feet', pad=1)
 save([lcc[0]], 'launch', frame_rate=0)
+# round 18 (the owner: "come in from the middle where the river goes into the back, snake through and get larger as he
+# approaches us"): the launch under way at smaller drawn sizes, each a fresh read of the raw sheet at its own step
+# (never resampled), about 9% apart from a fifth of its width up; build_adventure.py lists them as the sprite's `sizes`
+# (sprites/launch_sizes.json) and its run in grows through them (move_object `size`)
+LAUNCH_SIZES = []
+for w in (20, 22, 24, 26, 28, 31, 34, 37, 40, 44, 48, 52, 57, 62, 68, 74, 81, 88):
+    c, fw, fh = S.cells([read(ln_rgb, ln[0], (ln[0][0][1].stop - ln[0][0][1].start) / w)], anchor='feet', pad=1)
+    save([c[0]], f'launch_w{w}', frame_rate=0)
+    LAUNCH_SIZES.append({'size': round(w / LAUNCH_W, 4), 'file': f'sprites/launch_w{w}.png', 'frame_width': fw,
+                         'frame_height': fh})
+json.dump(LAUNCH_SIZES, open('sprites/launch_sizes.json', 'w'), indent=1)
 save([lcc[1]], 'launch_look', frame_rate=0)
 # their mouths move on their own lines (object sprite.speaker + talk_overlay): mouth points measured on the sheets at
 # 8x (the row just under the moustache; Tito's 4th column turns his head); the boatman's face is about 6 px wide
 from advkit.sprites import drawn_mouth_overlay
-drawn_mouth_overlay('sprites/tito.png', 57, 61, 4, [(28, 17), (28, 17), (28, 17), (23, 17)],
-                    width=3, shapes=3, out='sprites/tito_mouth.png')
+# round 18 (the owner: Tito's mouth "tiny, a couple pixels too low"): it opens from the moustache's lower row (16; 17
+# was the row under it, so the open mouth sat on his chin), four pixels wide (was three)
+drawn_mouth_overlay('sprites/tito.png', 57, 61, 4, [(28, 16), (28, 16), (28, 16), (23, 16)],
+                    width=4, shapes=3, out='sprites/tito_mouth.png')
 drawn_mouth_overlay('sprites/launch_look.png', 100, 45, 1, [(55, 19)], width=2, shapes=2,
                     out='sprites/launch_look_mouth.png')
 save([lcc[2]], 'launch_wave', frame_rate=0)
@@ -726,7 +846,32 @@ POT_STEAM = [['..w....', '.v..w..', '..w.v..', '.w..w..', '..vw...'],
              ['...w...', '..w..v.', '.v..w..', '..w..w.', '...wv..']]
 POT_CANE = ['...kkk.', '..kgGk.', '..kgGk.', '..knnk.', '..kgGk.', '..kgGk.', '.kgGk..', '.kgGk..', '.knnk..',
             '.kgGk..', '.kgGk..', 'ekkkke.']
-save([pix(st + POT_CANE, POT_PIX) for st in POT_STEAM], 'boil_pot', frame_rate=3)
+# round 18 (the panel: the steam was a hard checker of single pixels): round puffs instead, like the signal smoke,
+# a light core in a greyer rim, each rising and swelling as it goes, half see-through at the top; three frames, a
+# puff born at the cane's mouth on each
+def pot_steam(phase, rows=9, w=9):
+    a = np.zeros((rows, w, 4), np.uint8)
+    for k in range(3):
+        u = ((k + phase / 3) / 3) % 1                 # 0 at the mouth, 1 at the top
+        cy, cx = rows - 1.5 - u * (rows - 2.5), 3.5 + np.sin(u * 5 + k) * 1.2
+        r = 0.9 + u * 1.3
+        for y in range(rows):                         # whole, opaque game pixels (pixel art: no soft alpha);
+            for x in range(w):                        # a puff thins by going to its grey rim as it rises
+                d = ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2) ** 0.5
+                if d <= r and not a[y, x, 3]:
+                    a[y, x] = (*(POT_PIX['w'] if d <= r - 0.8 and u < 0.6 else POT_PIX['v']), 255)
+    return a
+
+
+def with_steam(st):
+    cane = pix(POT_CANE, POT_PIX)
+    out = np.zeros((st.shape[0] + cane.shape[0], max(st.shape[1], cane.shape[1]), 4), np.uint8)
+    out[:st.shape[0], :st.shape[1]] = st
+    out[st.shape[0]:, 1:1 + cane.shape[1]] = cane          # the cane on the same centre as before (7 wide in 9)
+    return out
+
+
+save([with_steam(pot_steam(f)) for f in range(3)], 'boil_pot', frame_rate=4)
 
 
 # the lane south (owner, Dec 19 2026: going to the swath must read as a direction): a strip of torn earth the Cub's
@@ -776,78 +921,17 @@ save([trodden_path()], 'crash_path')
 
 
 # the lane blocked (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down coming in, lying
-# in the lane's gap in a tangle of wait-a-bit vine, until she cuts it open. Since Dec 20 2026 (owner: "that needs to
-# be moved down, not just on the top of it … looks jank") it lies IN the gap at the foot of the frame, not on the
-# ground above it: a heap as wide as the lane (crash_path's 40 game pixels at its head, 74 at the frame's foot), its
-# lowest rows solid so it runs off the bottom edge, the broken limbs' butts pushed into the ferns either side (rooted
-# in the room, never floating), a dark contact band along its top edge where it meets the trodden earth, leaf
-# clusters in the room's greens with a few gone yellow, a vine looping through.
-def lane_brush(w=84, h=38, seed=11):
-    rng = np.random.default_rng(seed)
-    # kept as dark as the room's shaded floor (the validator's lighting check), the lit leaves no brighter than its ferns
-    bark, bark_d, wood, wood_d = (62, 44, 28), (38, 28, 20), (168, 148, 104), (124, 104, 72)
-    leaf = [(16, 28, 14), (24, 40, 16), (34, 56, 22), (48, 74, 28), (66, 92, 36)]
-    dead = [(104, 88, 40), (84, 68, 32)]
-    a = np.zeros((h, w, 4), np.uint8)
-
-    def put(x, y, c):
-        if 0 <= x < w and 0 <= y < h:
-            a[y, x] = (*c, 255)
-
-    def half(y):                                     # the lane's half-width at this row (crash_path's taper)
-        return (44 + (w - 44) * y / (h - 1)) / 2
-    # the mass of leaves: lumps heaped across the gap, lit from the upper left, dark underneath; below them, solid to
-    # the frame's foot
-    blobs = [(18, 12, 12, 8), (34, 8, 14, 8), (50, 9, 14, 8), (66, 13, 12, 8), (42, 18, 22, 10), (16, 28, 16, 12),
-             (68, 28, 16, 12), (42, 32, 30, 10)]
-    for y in range(h):
-        for x in range(w):
-            if abs(x + 0.5 - w / 2) > half(y) + 2:
-                continue
-            best = None
-            for cx, cy, rx, ry in blobs:
-                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
-                if d <= 1 and (best is None or d < best[0]):
-                    best = (d, (x - cx) / rx, (y - cy) / ry)
-            if best is None:
-                if y < h - 8:
-                    continue
-                best = (0.5, 0.0, 0.6)                   # the foot of the heap, in shade
-            d, dx, dy = best
-            if d > 0.8 and y < h - 8 and rng.random() < 0.45:     # a ragged edge of single leaves (never at the foot)
-                continue
-            shade = dx * 0.35 + dy * 0.75 + rng.normal(0, 0.35) + (y / h) * 0.5
-            i = 4 if shade < -0.75 else 3 if shade < -0.25 else 2 if shade < 0.25 else 1 if shade < 0.7 else 0
-            c = leaf[i]
-            if rng.random() < 0.02:
-                c = dead[rng.integers(2)]
-            put(x, y, c)
-    # where it meets the trodden earth: the row under each column's first leaf darkened (no floating edge)
-    for x in range(w):
-        ys = np.nonzero(a[:, x, 3])[0]
-        if len(ys):
-            put(x, ys[0] + 1, leaf[0])
-            put(x, ys[0] + 2, leaf[0])
-    # broken limbs through it: butts pushed into the ferns at either side, pale splintered ends sticking out of the top
-    for x0, y0, x1, y1 in ((0, 34, 36, 12), (83, 30, 52, 8), (4, 18, 24, 10), (80, 16, 64, 24), (20, 37, 44, 26)):
-        n = max(abs(x1 - x0), abs(y1 - y0))
-        for i in range(n + 1):
-            t = i / n
-            x, y = int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t))
-            put(x, y - 1, bark); put(x, y, bark); put(x, y + 1, bark_d)
-        put(x1, y1 - 1, wood); put(x1, y1, wood); put(x1, y1 + 1, wood_d)
-        sx = 1 if x1 > x0 else -1
-        put(x1 + sx, y1, wood); put(x1 + 2 * sx, y1 - 1, wood)
-    # the vine looping over the top, with its hooked thorns
-    for x in range(8, w - 8):
-        y = int(round(6 + np.sin(x * 0.18) * 3 + (abs(x - w / 2) / w) * 10))
-        put(x, y, (24, 36, 18))
-        if x % 6 == 0:
-            put(x, y - 1, (150, 138, 90))
-    return a
-
-
-save([lane_brush()], 'lane_brush')
+# across the lane's head until she cuts it open.
+# round 18 (the owner: the code-drawn tangle "looks a little too messy ... generate something proper that sticks out
+# just subtly from the other shrubbery"): one Gemini sprite (prompts/fallen_tops.txt, the crash room and her model
+# sheet attached): two snapped tops crossed over a third, pale splintered ends, fresher torn green than the
+# undergrowth, a few loops of wait-a-bit vine; read on its own grid at 92 game pixels wide, a little up the lane so her low stroke lands in it. Cut, it
+# is hidden and the lane shows (crash_path, drawn in code).
+ft_rgb, ft = figures('sprites/raw/fallen_tops.png', 3000)
+FALLEN_W = 92
+_ft = read(ft_rgb, ft[0], (ft[0][0][1].stop - ft[0][0][1].start) / FALLEN_W)
+_ft[..., :3] = (_ft[..., :3] * 0.72).round().astype(np.uint8)   # graded to the lane's shade, still a step brighter
+save([_ft], 'lane_brush')
 
 
 # the swath's find: a canvas mail sack thrown out of the Cub when she hit the first trees, lying on its side with the
@@ -1012,8 +1096,21 @@ def machete_glint(x, big):
         if 0 <= dy + 3 < len(rows) and rows[dy + 3][x + dx] != '.':
             rows[dy + 3][x + dx] = 'w'
     return [''.join(r) for r in rows]
-save([pix(MACHETE, MACHETE_PIX)] * 9 + [pix(machete_glint(x, big), MACHETE_PIX)
-                                        for x, big in ((18, False), (27, True), (36, False))],
+# round 18 (the owner: "the machete's not even in that box"): it lay level along the tin's far rim, outside the box.
+# Now it lies IN it: tilted down into the open tin by a whole-pixel shear (each column dropped 0.42 of a pixel per
+# column from the grip, so no pixel is resampled), the blade inside the opening's walls and its tip down by the
+# near-left corner, the grip up over the far-right rim on the dirt beside the corner where her kneeling hand lands
+# (build_adventure.py MACHETE_SPOT). The sheet is drawn grip-left and laid flipped.
+MACHETE_SHEAR = 0.42
+def machete_in_tin(cell):
+    h, w = cell.shape[:2]
+    drop = [int(round(x * MACHETE_SHEAR)) for x in range(w)]
+    out = np.zeros((h + max(drop), w, 4), np.uint8)
+    for x in range(w):
+        out[drop[x]:drop[x] + h, x] = cell[:, x]
+    return out
+save([machete_in_tin(pix(MACHETE, MACHETE_PIX))] * 9 + [machete_in_tin(pix(machete_glint(x, big), MACHETE_PIX))
+                                                         for x, big in ((18, False), (27, True), (36, False))],
      'machete_tin', frame_rate=6)
 
 # ── the jungle's food and its two look-alikes (owner, Dec 19 2026: food on most screens, a few poisonous ones), drawn

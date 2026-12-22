@@ -83,6 +83,24 @@ describe('traverse.along', () => {
   });
 });
 
+describe('traverse.fade_out', () => {
+  it('hands the player the fade (presentation only) and still hides him at the end with hide_at_end', () => {
+    vi.useFakeTimers();
+    const e = new AdventureEngine(adventure());
+    e.runEffects([{ type: 'traverse', path: [[90, 600], [90, 560]], seconds: 1, fade_out: 0.5, hide_at_end: true }]);
+    const t = e.takeTraverse()!;
+    expect(t.fade_out).toBe(0.5);
+    expect(e.isHiding()).toBe(false);
+    vi.advanceTimersByTime(1100);
+    expect(e.isHiding()).toBe(true);
+  });
+  it('leaves it off a route that has none', () => {
+    const e = new AdventureEngine(adventure());
+    e.runEffects([{ type: 'traverse', path: [[90, 600], [90, 560]], seconds: 1 }]);
+    expect(e.takeTraverse()!.fade_out).toBeUndefined();
+  });
+});
+
 describe('sprite.glow and view.foreground follow their conditions', () => {
   it('glows only while `when` holds', () => {
     const e = new AdventureEngine(adventure());
@@ -111,6 +129,13 @@ describe('wearables follow the body', () => {
   it('mirrors the point and the pivot when the frame is mirrored', () => {
     const b = placeWearable(helmet, set, { ...at, mirrored: true })!;
     expect(b.left).toBe(1000 + (100 - 52) * 0.5 - (40 - 20) * 0.5);
+  });
+  it('uses the side picture facing left or right, mirrored for left', () => {
+    const torch = { ...helmet, side: { sprite_file: 'hs.png', frame_width: 30, frame_height: 10 } };
+    expect(placeWearable(torch, set, { ...at, facing: 'right' })!.file).toBe('hs.png');
+    const l = placeWearable(torch, set, { ...at, facing: 'left', mirrored: true })!;
+    expect(l).toMatchObject({ file: 'hs.png', mirrored: true, width: 15 });
+    expect(placeWearable(torch, set, { ...at, facing: 'down' })!.file).toBe('h.png');   // facing down: the front picture
   });
   it('uses the back picture facing up', () => {
     const b = placeWearable(helmet, set, { ...at, row: 1, facing: 'up' })!;

@@ -125,8 +125,16 @@ describe('ObjectRunner geometry', () => {
 
   it('runnerAt fades over the last fade_out seconds and ends after its seconds', () => {
     const move = { object: {} as never, view: 'v', path: [{ x: 0, y: 0 }, { x: 100, y: 0 }], seconds: 2, fadeOut: 1, hidden: true, startedAt: 0 };
-    expect(runnerAt(move, 500)).toEqual({ x: 25, y: 0, opacity: 1 });
+    expect(runnerAt(move, 500)).toEqual({ x: 25, y: 0, opacity: 1, size: 1 });
     expect(runnerAt(move, 1500)?.opacity).toBeCloseTo(0.5);
     expect(runnerAt(move, 2000)).toBeNull();
+  });
+
+  it('runnerAt grows a run with a size from its start to its end, evenly by ratio', () => {
+    const move = { object: {} as never, view: 'v', path: [{ x: 0, y: 0 }, { x: 100, y: 0 }], seconds: 2, fadeOut: 0, hidden: false,
+      startedAt: 0, size: [0.25, 1] as [number, number] };
+    expect(runnerAt(move, 0)?.size).toBeCloseTo(0.25);
+    expect(runnerAt(move, 1000)?.size).toBeCloseTo(0.5);   // half way by ratio: the geometric middle
+    expect(runnerAt(move, 1999)?.size).toBeCloseTo(1, 2);
   });
 });

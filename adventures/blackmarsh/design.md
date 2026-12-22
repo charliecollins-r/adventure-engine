@@ -158,6 +158,20 @@ hand reaches the thing, measured from his take sheets (`build_take.py`: a hand u
 dish from behind; a hand out side-on to the blanket's thread, the dummy, the spoon), and the item comes as the hand
 closes; the spoon lies further along the table, at the floor's end (`metadata.lint.pickups` on).
 
+Deeds on screen (round 24, Dec 22 2026, the independent panel): every deed his words tell is shown on him, from his own
+frames drawn in code (`build_deeds.py`, no new pictures): the breakfast tray and the dummy's tuck and the sheet strip
+side-on, the paper soaked at the sink and the shower mirror unscrewed from behind, the hair crouched at the drain, the
+grille lifted, the mirror stashed behind the bowl and fished out kneeling, the knocks on the door and the wall, the
+valve's chain hauled hand over hand and the padlock sawn with his back to us, the lock off as the last stroke lands
+(`metadata.lint.told_deed` and `told_pickups` on). The deaths show their people: he walks into the detector's arch and
+the CO comes round from his post, he is at Tank's end of the table when Tank stands, and Kroll's torch finds him through
+the window before the cuffs. The cockroach is drawn twice the size, the rat half again, and the king goes up on "hold it
+up" (a mark in the take, `audio/voice/marks.json`).
+
+Sound (round 24): every effect but the chimes and the radio's sax, Gus's footsteps on concrete, tile and brick, and the
+cell's and chow hall's room sound are ElevenLabs sound generations, one take each (906 credits, the owner's go;
+`audio/CREDITS.md`). The music is still chiptune.
+
 Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `scripts/parts/setting.py`, 100-220 units, no
 default), so a Look on the Bible's verse, the shelf's things, the door's glass and slot, the soap or the valve's stencil
 from across the room walks Gus up to it first. Only the two windows zoom (the slit window and the door's wired glass:
@@ -231,7 +245,7 @@ his body, a taller bust, his portrait), sat the shelf's paper on the shelf, and 
 cup's glint, the white pawn, the blanket's loose thread). The script has had a three-lens audit (story, every line, text against
 logic) and sixteen rounds of the review panel (seven personas since round 12) (results in `reviews/blackmarsh/`, live on the Adventure Progress
 dashboard). Open, all with the owner: a recorded theme and
-dawn cue, the hook and mirror poses at Gus's size, the next voice batch, and real recordings for the synthesized effects. `setting.dev_skip` holds the milestones: the proof and the passwords
+dawn cue, the next voice batch (the silent route lines and catch-alls). Agent, next: Gus 20% bigger (the owner's go, Dec 22 2026: the height audit found him about 60-80% of a 1.8 m man against the rooms' doors, bunk and fixtures). `setting.dev_skip` holds the milestones: the proof and the passwords
 start there, so it stays; `pack-adventure.mjs` leaves the buttons out of the package and copies each password's state in.
 
 The art and sound runbook, with every Gemini prompt that made these pictures, is kept as a doc for the owner:

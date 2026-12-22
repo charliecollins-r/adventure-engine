@@ -324,7 +324,7 @@ TOUR = [
     # round 8: the climax filmed beat by beat (the Morse answered: Ida turns to Sully, strikes her answer on the
     # plating, the world answers); the widget's on_solve run as the player's last beat lands, from the hull's stand
     # spot where the player opened it (round 9: from the arrival spot she struck the open water)
-    dict(name='stern-climax-film', at=('after', 'stern_hull', 'use_item', 'morse_card'), solve='morse_card',
+    dict(name='stern-climax-film', at=('after', 'stern_hull', 'use_item', 'morse_card'), solve='morse',
          stand='stern_hull', film={'every': 1.0, 'max': 60}, wait=500),
     # Dec 21 2026: every character answers on screen (play_animation `frames`, build_reactions.py and
     # build_tenants.py): each stop shot as the reaction's frame shows (`frames`), the best of them filmed
@@ -433,13 +433,14 @@ TOUR = [
     dict(name='death-out-of-air', kind='death', at=('after', 'hatch', 'move'),
          extra=[{'type': 'set_flag', 'flag': 'air_grace', 'value': 'true'}],   # Teo has pumped her back once already
          steps=[I('hold_to_engine', 'move'), I('engine_to_hold', 'move')] * 6, wait_for='game_over', wait_for_ms=20000, wait=1500,
-         expect={'game_over': 'lose', 'reason': 'hand pump'}),
+         expect={'game_over': 'lose', 'reason': 'hand pump'},
+         dark=True),   # the card over the hold, dark since round 10 (its lamp pool and vignette)
     dict(name='death-moray', kind='death', clicks=True, at=('after', 'funnel_to_stern', 'move'),   # its doorstep twice
          steps=[{'do': 'walk', 'to': [800, 650]}, {'do': 'walk', 'to': [800, 650]}], wait_for='game_over', wait=1500,
          expect={'game_over': 'lose', 'reason': 'moray'}),
     dict(name='death-scorpionfish', kind='death', clicks=True, at=('after', 'hatch', 'move'),
          steps=[I('hold_crates', 'hand'), I('hold_crates', 'hand')], wait_for='game_over', wait=1500,
-         expect={'game_over': 'lose', 'reason': 'scorpionfish'}),
+         expect={'game_over': 'lose', 'reason': 'scorpionfish'}, dark=True),   # the same
     dict(name='death-second-sinking', kind='death', clicks=True, at=('after', 'funnel_to_stern', 'move'),
          steps=[I('charge', 'hand'), I('charge', 'hand')], wait_for='game_over', wait=1500,
          expect={'game_over': 'lose', 'reason': 'firing wire'}),
@@ -516,7 +517,7 @@ def tourjson():
     for t in TOUR:
         eff = list(_state(_route_cut(route, t['at'])))
         eff += t.get('extra', [])
-        if t.get('solve'):   # a widget's on_solve, as if the player had just solved it (the tour can't play a rhythm)
+        if t.get('solve'):   # a widget's on_solve, as if the player had just solved it (the tour doesn't enter the code)
             adv = json.load(open(JSON, encoding='utf-8'))
             if t.get('stand'):   # where the player stood to open it: the object's stand spot, before the on_solve
                 obj = next(o for o in adv['objects'] if o['id'] == t['stand'])    # (round 9: the film had her at
@@ -529,7 +530,7 @@ def tourjson():
         eff, drawn = _drawn(eff, t.get('steps', []))
         stop = {'name': t['name'], **({'kind': t['kind']} if 'kind' in t else {}), 'effects': eff}
         for k in ('steps', 'film', 'clicks', 'wait_for', 'wait_for_ms', 'wait', 'capture', 'patrols', 'advance', 'until_end_card',
-                  'expect'):
+                  'expect', 'dark'):
             if k in t:
                 stop[k] = t[k]
         if drawn and 'kind' not in t:

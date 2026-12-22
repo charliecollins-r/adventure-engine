@@ -23,7 +23,7 @@ node tools/cover-video.mjs adventures/wren-and-the-frozen-flame      # the card'
 | `build_floors.py` | `backgrounds/<room>.webp` | `backgrounds/floor_masks/<room>.png` (the floor painted magenta), `scripts/floors.json` (the floors traced from them) |
 | `apply_art.py` | the sidecars, `wren.json`, `states.json`, `idle_life.json`, `floors.json` | `adventure.json`: `setting.pixel_art`, the hero's sets and pace, floors, start spots, lights, hotspots and stand spots, sprites, arrivals, the credits' art line (idempotent) |
 | `build_intro.py` | `backgrounds/source/den_low.png`, `adventure.json` (the den's sprites and start spot) | `backgrounds/intro_den_fire.webp`, `intro_den_cold.webp` (the den at night, graded per game pixel), `sprites/intro_dragons.png`, `intro_wren_shadow.png`, `audio/intro_*.mp3` (stand-ins, `tools/sfx.py`), and in `adventure.json` `setting.intro_scenes` (the narrated opening, design.md → Opening) and the narrator's line on the win card (idempotent; runs after `apply_art.py`) |
-| `build_cover.py` | `adventure.json`, the den | `covers/cover.webp` |
+| `build_cover.py` | `adventure.json`, the Warm House | `covers/cover.webp` |
 | `layout.py` | — | the edit masks' polygons, the fixes, and which raw picture each room is read from (shared numbers) |
 
 Every Gemini call is in `prompts/pictures.json` (prompt file, references in order, model, cost, use) and in the

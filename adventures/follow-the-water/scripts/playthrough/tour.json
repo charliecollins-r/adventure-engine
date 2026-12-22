@@ -645,7 +645,7 @@
     "wait": 500,
     "expect": {
       "game_over": "lose",
-      "reason": "Follow the Water"
+      "reason": "Downhill the Fast Way"
     }
   },
   {

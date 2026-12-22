@@ -1059,7 +1059,8 @@ export interface Effect {
   /** move_object: 960x720 units a second, instead of `seconds` (default: character.walk_speed, else 150). */
   speed?: number;
   /** move_object: seconds the object fades out over at the end of its run (default: its sprite's `fade_out` when
-   *  `hide_at_end` is set, else none). */
+   *  `hide_at_end` is set, else none). traverse: seconds the hero fades out over at the end of the route, drawn on top
+   *  of the room the whole way (out through a doorway, with `hide_at_end`); presentation only. */
   fade_out?: number;
 
   /** show_dialogue: a conversation, not a one-off question. After an answer's words are said the menu comes back (in the
@@ -1145,6 +1146,10 @@ export interface Effect {
    *  (even with walk_in false) or walk brings him back, and a room change before the route ends cancels the hide.
    *  move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */
   hide_at_end?: boolean;
+  /** move_object: the size the run is drawn at, [start, end], going evenly by ratio along it (a boat coming up a river
+   *  from far off grows as it nears); each frame drawn with the nearest of the sprite's `sizes` (in a pixel-art game
+   *  exactly as drawn, never in between). Presentation only: after the run the object is drawn at its own size. */
+  size?: [number, number];
   /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
   also?: string[];
   /** play_animation: these frames of the object's sheet (column indexes), played once at `fps`, then back to its own
@@ -1664,6 +1669,9 @@ export interface WearableOverlay {
   pivot?: [number, number];
   /** Drawn instead in rows facing "up" (seen from behind): its own picture, pivot and scale. */
   back?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
+  /** Drawn instead in rows facing "left" or "right" (side-on), drawn for facing right (mirrored for left): its own
+   *  picture, pivot and scale. A torch held out from her side faces front; side-on it leans forward. */
+  side?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
 }
 
 export interface Item {
@@ -1982,6 +1990,8 @@ export interface CharacterPlacement {
   scale?: number;
   /** A safety tether from a fixed point in this view to him; it follows him as he walks or drifts (a spacewalk). */
   tether?: Tether;
+  /** Player only: how opaque he is drawn (a traverse's `fade_out`), 0-1; default 1. Never set by the engine. */
+  opacity?: number;
 }
 
 export interface Hint {

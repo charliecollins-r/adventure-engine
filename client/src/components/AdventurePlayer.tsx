@@ -6,8 +6,8 @@ import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
 import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
-import { GameView } from './GameView';
-import { clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
+import { BackBar, GameView } from './GameView';
+import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
 import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
@@ -36,7 +36,7 @@ import { DevPanel } from './DevPanel';
 import { TutorialCoach } from './TutorialCoach';
 import { VerbNudge } from './VerbNudge';
 import { captionDue, captionReadingMs, watchCaption } from '../captionTime';
-import { advanceWalk, walkFrame } from '../engine/walkStep';
+import { advanceWalk, walkFrame, fadeOutOpacity } from '../engine/walkStep';
 import { isTypingTarget, newWheelState, stepVerb, verbForKey, verbsLearnt, wheelVerbStep } from '../verbInput';
 import { PasswordReveal, PasswordScreen, codeLength, wrongCodeLine, type ReachedCode } from './PasswordScreen';
 import { findPassword, loadReachedCodes, passwordList, saveReachedCodes, startingPassword } from '../engine/passwords';
@@ -1627,7 +1627,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     },
     [engine, bump, playPendingSounds, playSound, adventure, tutorialEvent],
   );
-  const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing }; route_facing?: Facing }) => void>(() => {});
+  const traverseRef = useRef<(r: { path: Pt[]; seconds?: number; sprite_set?: string; end: Pt & { facing?: Facing }; route_facing?: Facing; fade_out?: number }) => void>(() => {});
   const walkInRef = useRef<(r: { path: Pt[]; end: Pt & { facing?: Facing } }) => void>(() => {});
   /** After anything the player does (a click, a choice, a code, a combination, a HUD action): a traverse (a rope, a
    *  ladder) animates him along its route, and a `set_view` with `walk_in` walks him in from the door. Taken at once,
@@ -1673,6 +1673,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     endAt?: Pt & { facing?: Facing };
     /** A traverse's `route_facing`: the way he faces the whole route (backing down a bank), not the way it runs. */
     routeFacing?: Facing;
+    /** A traverse's `fade_out`: seconds he fades out over at the end of the route (out through a doorway). */
+    fadeOut?: number;
     /** Co-op: the walk's end (his position and the click it was for) under the engine's timing gate, so it lands at
      *  the host's moment on every screen; `done` once it has. */
     gate?: { trigger: () => void; now: () => void; cancel: () => void } | null;
@@ -1761,7 +1763,24 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       // `then`, his talk_facing for a line said on the way) is the engine's too: the drawing only lets him go. It
       // never writes the engine here: this is the animation's own clock, and in co-op a state change at one
       // screen's moment (not the host's) left the games apart, for good once the game was over
-      walkRef.current = null; setPose(null); bump();
+      walkRef.current = null;
+      if (job.fadeOut) {
+        // faded out: he stays unseen at the end until the engine hides him (hide_at_end lands on its own clock, a
+        // frame or two either side of this one), the room changes or a new walk takes over; never a flash of him
+        const held: Partial<CharacterPlacement> = { opacity: 0 };
+        setPose(held);
+        const until = performance.now() + 3000;
+        const release = () => {
+          if (poseRef.current !== held) return;
+          const e = engineRef.current;
+          if (e.isHiding() || e.isGameOver() || e.getCurrentView().id !== job.viewId || performance.now() > until) { setPose(null); bump(); return; }
+          window.setTimeout(release, 100);
+        };
+        window.setTimeout(release, 100);
+        bump();
+        return;
+      }
+      setPose(null); bump();
       return;
     }
     if (job.gate) {
@@ -1860,7 +1879,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const { pt, leg } = pointAlong(job.path, shownAt);
     const a = job.path[Math.max(0, leg - 1)], b = job.path[Math.max(1, leg)] ?? a;
     const facing = job.routeFacing ?? resolveFacing(facingFromDelta(b.x - a.x, b.y - a.y), directionsOf(job.walkSet), b.x - a.x);
-    setPose({ x: pt.x, y: pt.y, facing, sprite_set: job.walkSet, frame });
+    // a traverse's fade_out: drawn on top of the room the whole way, fading over its last seconds (no occluder cuts him)
+    const opacity = job.fadeOut ? fadeOutOpacity(pathLength(job.path) - shownAt, speed, job.fadeOut) : undefined;
+    setPose({ x: pt.x, y: pt.y, facing, sprite_set: job.walkSet, frame, ...(opacity !== undefined ? { opacity } : {}) });
     rafRef.current = requestAnimationFrame((t) => tickRef.current(t));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, adventure, finishWalk, muted]);
@@ -1976,6 +1997,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       path: route.path, travelled: 0, last: performance.now(), viewId: engine.getCurrentView().id, area, walkSet,
       pending: null, stepAt: 0, walkTime: 0, lastFrame: -1, shown: 0, locked: true, endAt: route.end,
       speed: route.seconds ? len / route.seconds : undefined, routeFacing: route.route_facing,
+      ...(route.fade_out ? { fadeOut: route.fade_out } : {}),
     };
     walkRef.current = job;
     setPose({ x: route.path[0].x, y: route.path[0].y, facing: route.route_facing ?? placed?.facing, sprite_set: walkSet, frame: 0 });
@@ -2034,7 +2056,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackEntry(verb, 'self') : null;
     const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
     const a = voiceRef.current;
-    const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended));
+    const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended), engine.isTalking());
     return { own, action, next };
   };
 
@@ -2480,6 +2502,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const asked = engine.getDialogue()?.voice;
       if (asked && voiceRef.current?.dataset.voiceFile === asked) stopVoice();
       engine.selectDialogueChoice(index);
+      // the answer's lines are the choice's, not the click that opened the talk: the same Talk again while they are
+      // said is a new conversation, never "next line" (the independent panel's round 24: a second Talk on Preacher,
+      // Shoes or the pipe did nothing, with a real mouse, until his answer had ended)
+      lastAction.current = CHOICE_ACTION;
       playPendingSounds();
       takeMoves();   // a choice that changes the room walks him in from its door, as a click does
       bump();
@@ -3802,7 +3828,6 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           onEmptyClick={onEmptyClickUI}
           onObjectDoubleClick={coopOn ? undefined : handleObjectDoubleClick}
           onCycleVerb={handleCycleVerb}
-          onNavigateBack={onBackUI}
           onFrameSound={(s) => playSound(adventure.setting.sounds?.[s] ?? s)}
           onClickPoint={(p) => { clickPointRef.current = p; }}
           onPointerWorld={onPointerWorld}
@@ -3823,6 +3848,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         </div>
         </div>
         </div>
+        {/* the back bar sits outside the camera moves above, fixed like the HUD (GameView's BackBar) */}
+        {engine.getBackLabel() && <BackBar label={engine.getBackLabel()!} onBack={onBackUI} />}
         {screenCue?.fade && !engine.isGameOver() && (() => {
           // visual_cue "fade_to_black": down to black, hold, back up (the room may change underneath while it's black)
           const f = screenCue.fade, total = f.down + f.hold + f.up;

@@ -199,8 +199,11 @@ export function CharacterSprite({
     height: hb.height * kBox,
   } : null;
 
+  // a traverse's fade_out (the player sets it on his pose): his sheet, shadow and worn things fade together
+  const fade = placement.opacity !== undefined && placement.opacity < 1 ? Math.max(0, placement.opacity) : undefined;
   const style: CSSProperties = {
     position: 'absolute',
+    ...(fade !== undefined ? { opacity: fade } : {}),
     left: `${snap(screenX - (renderW / 2))}px`,
     top: `${hanging ? screenY : screenY - renderH}px`,
     width: `${renderW}px`,
@@ -237,7 +240,7 @@ export function CharacterSprite({
     height: `${shH}px`,
     borderRadius: '50%',
     background: `radial-gradient(ellipse, ${shColor} 0%, ${shColor} 40%, transparent 100%)`,
-    opacity: shadow.opacity ?? 0.6,
+    opacity: (shadow.opacity ?? 0.6) * (fade ?? 1),
     transform: shadow.skew_x ? `skewX(${shadow.skew_x}deg)` : undefined,
     pointerEvents: 'none',
     zIndex: layerZ !== undefined ? (shadowZ ?? 1) : 4,
@@ -247,7 +250,10 @@ export function CharacterSprite({
   const mirrored = flipH || mirrorFacing;
   const overlayElements = (ownSize ? equippedOverlays ?? [] : []).map(({ itemId, overlay }) => {
     // wearable.anchor: drawn on this frame's named body point (engine/wearables.ts)
-    const box = placeWearable(overlay, spriteSet, { row, column: frame, facing, mirrored, frameLeft, frameTop, frameWidth: fw, scale });
+    // the picture for the row actually drawn (a facing the set doesn't draw shows its first row: idle facing left on a
+    // down/right/up set is the front row mirrored, so the front picture mirrored, not the side one over her middle)
+    const drawn = directions[row] ?? facing;
+    const box = placeWearable(overlay, spriteSet, { row, column: frame, facing: drawn, mirrored, frameLeft, frameTop, frameWidth: fw, scale });
     if (!box) return null;
     const overlayStyle: CSSProperties = {
       position: 'absolute',
@@ -261,6 +267,7 @@ export function CharacterSprite({
       imageRendering: rendering,
       pointerEvents: 'none',
       zIndex: layerZ !== undefined ? layerZ + 1 : 6,
+      ...(fade !== undefined ? { opacity: fade } : {}),
       transform: mirrored ? 'scaleX(-1)' : undefined,
       filter: roomFilter && roomFilter !== 'none' ? roomFilter : undefined,
       ...(spriteSet.bob ? {

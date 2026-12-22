@@ -76,6 +76,8 @@ def chow_now():
     return [IF(CHOW_DUE, forced_chow())]
 STEP_DOWN_PITCH = [F("chow_privilege", "false"), F("kite_read")]
 RUIZ_NEWS = [F("knows_debt"), F("chow_left", "3"), NF("bribed")]
+# Extended Stay: Kroll's torch from the window onto him at the door
+KROLL_GLARE = [(840, 360), (720, 560), (650, 610)]
 add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospitals.", 788, 70, 95, 592, [
     bend_spork("I wedge the handle in the door frame and lean till it gives. Plastic folded on itself: now it'll turn a screw."),
     # the door says when it opens (the way out of the cell must never be a guess)
@@ -109,11 +111,13 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
         # shown (round 21): Kroll's face back at the glass, the door bangs open, the cuffs, then the card
         CH("Tell him what you really think of him. All of it.", [CAUGHT(DIE("Extended Stay",
             "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts."),
-            STEP_(1.2, SHOW("kroll_face"), sound="kroll_round"),
+            # his torch through the glass finds Gus before the door (the independent panel's round 24: no one was
+            # seen before the cuffs)
+            STEP_(1.4, SHOW("kroll_face"), *torch_walks(KROLL_GLARE, 1.0), sound="kroll_round"),
             STEP_(1.0, CUE("shake"), sound="door_bang"),
             STEP_(1.6, sound="cuffs", set_="caught"), facing="right")], [F("kroll_jab_warned")]),
     ]), [NIGHT]),
-    I("hand", M("I bang on the door. Somewhere down the tier, Kroll laughs. I stop banging.", sfx="door_bang"), [NIGHT]),
+    I("hand", [KNOCK("right", "door_bang", times=3), M("I bang on the door. Somewhere down the tier, Kroll laughs. I stop banging.")], [NIGHT]),
     I("hand", M("Nobody's opening that door again till the morning count."), [F("went_out")]),
     I("talk", M("\"Hello?\" Nobody. The tier only talks back in the mornings.")),
     I("move", M("Nobody's opening that door again till the morning count. The bunk's the quickest way to tomorrow."), [ANY(F("went_out"), NIGHT)]),
@@ -204,13 +208,15 @@ add(obj("food_slot", "Food Slot", "A steel flap at waist height.", 807, 339, 51,
 # us, never up by the toilet). Shown exactly while the tray is (visible_with).
 add(obj("tray_slot", "Food Slot", "The food slot, open.", 796, 464, 152, 115, [],
         color=ITEMC, sprite=sp("food_slot_open", 304, 228, scale=0.5, filter="none", pass_through=True), visible_with="tray"))
+TRAY_SPOT = take_spot("take", (772, 430), "right")   # his hand on the tray on the open slot
 add(obj("tray", "Breakfast Tray", "A gray plastic tray on the open slot.", 730, 384, 140, 64, [
     I("look", M("Oatmeal, a styrofoam cup of something that was coffee in another life, a plastic spork, and a butter pat in foil."), [ST("tray", "full")]),
     # he eats at the slot side-on, facing it, then turns to face us as he talks (owner: never his back to us)
+    # the tray taken off the slot in his hands (the panel's round 24: told over him standing idle), then the line
     I("hand", [SEQ(BEAT_([M("I eat the oatmeal standing up. It doesn't fight back. I keep the cup, the spork and the foil: in here, everything is something else waiting to happen."),
-                          ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"), SS("tray", "eaten"), HIDE("tray")]),
+                          REACH(TRAY_SPOT, "take", ADD("styrofoam_cup"), ADD("spork"), ADD("butter_foil"), SF("tray_kept"), SS("tray", "eaten"), HIDE("tray"))]),
                    BEAT_(FACE_US, wait=1.0))], [NF("tray_kept")]),
-    I("hand", [SEQ(BEAT_([M("Oatmeal again. I eat it. The tray goes back through the slot.", sfx="slot_clank"), SS("tray", "eaten"), HIDE("tray")]),
+    I("hand", [SEQ(BEAT_([M("Oatmeal again. I eat it. The tray goes back through the slot.", sfx="slot_clank"), REACH(TRAY_SPOT, "take", SS("tray", "eaten"), HIDE("tray"))]),
                    BEAT_(FACE_US, wait=1.0))]),
     I("talk", M("\"Thank you, oatmeal.\" Manners cost nothing in here. Nothing does.")),
 ], state="full", color=ITEMC, walk_to=AT_DOOR))
@@ -284,9 +290,9 @@ BUNK_IN_PLACE = [I("hand", DLG(MIRROR_PROMPT, bunk_night_choices(lying=True)), [
 
 # Every pickup is taken on screen: he stands where his hand reaches the thing (take_spot, from the hand point measured on
 # his take sheets: shared.py) and the item comes as the hand closes (TAKE). The pickup audit, Dec 22 2026.
-PAWN_SPOT = take_spot("take_up", (481, 291), "up")                 # the pawn on the shelf's board
-ROLL_SPOT = take_spot("take_up", (562, 115 * 720 / 270 - 12), "up")  # the roll on the shelf (SHELF_TOP, below)
-PASTE_SPOT = take_spot("take_up", (621, 324), "up")                # the tube on the sink's rim
+PAWN_SPOT = take_spot("take_up_fist", (481, 291), "up")                 # the pawn on the shelf's board
+ROLL_SPOT = take_spot("take_up_fist", (562, 115 * 720 / 270 - 12), "up")  # the roll on the shelf (SHELF_TOP, below)
+PASTE_SPOT = take_spot("take_up_fist", (621, 324), "up")                # the tube on the sink's rim
 THREAD_AT = (279, 544)                                             # the loose thread, off the folded blanket's end
 THREAD_SPOT = take_spot("take", (THREAD_AT[0], THREAD_AT[1] - 16), "left")
 DUMMY_SPOT = take_spot("take", (300, 470), "left")                 # the dummy's shoulder under the blanket
@@ -351,7 +357,7 @@ add(obj("bunk", "Bunk", "A steel bunk bolted to the wall.", 42, 403, 317, 197, [
     I("talk", M("\"Goodnight, bunk.\" The bunk says nothing. The bunk has heard it all.")),
     I("use_item", [M("I hook the spork's handle under the bunk's steel lip and lean. It folds double into a flat, stiff little blade. Not a weapon. A screwdriver, if you squint."), REM("spork"), ADD("bent_spork")], item="spork"),
     I("use_item", [M("I tuck the head on the pillow, roll the blanket into a body under it and pull it up to the hair. Under the floodlight stripe it could be anybody. It has to be me."),
-                   REM("dummy_head"), SS("bunk", "dummy"), SHOW("dummy_in_bunk"), SCORE("dummy", 3)], [INV("cell_night")], item="dummy_head"),
+                   REACH(DUMMY_SPOT, "take", REM("dummy_head"), SS("bunk", "dummy"), SHOW("dummy_in_bunk"), SCORE("dummy", 3), times=2)], [INV("cell_night")], item="dummy_head"),
     I("use_item", M("In daylight Kroll would spot that in one look. It waits for lights out."), item="dummy_head"),
     I("use_item", M("Halfway there. A bald paper head in a bunk looks less like a sleeping man and more like a crime scene. It needs hair."), item="blank_head"),
 ], state="empty", walk_to=(BED_SPOT["x"], BED_SPOT["y"], BED_SPOT["facing"])))
@@ -373,7 +379,8 @@ add(obj("blanket", "Wool Blanket", "A gray state-issue blanket, folded at the fo
 
 add(obj("bunk_sheet", "Sheet", "A thin white sheet over the mattress.", 240, 400, 110, 50, [
     I("look", M("A sheet, thin as the excuses in my file.")),
-    I("hand", [M("I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask."), ADD("sheet_strip"), SF("strip_taken")], [NF("strip_taken")]),
+    I("hand", [M("I tear a long strip off the edge where the stitching's already gone. It'll be the first thing they ask about at inspection. Hopefully they never get to ask."),
+               REACH(DUMMY_SPOT, "take", ADD("sheet_strip"), SF("strip_taken"), times=2, sound="paper_tear")], [NF("strip_taken")]),
     I("hand", M("One strip's plenty. Any more and I'm sleeping on a mattress cover and a prayer.")),
     I("talk", M("I am not talking to a sheet. Yet.")),
     *[I("use_item", M("Saw my own sheet? The stitching's already gone along the edge. My hands will do."), item=x) for x in ("hacksaw_blade", "wrapped_blade")],
@@ -574,7 +581,8 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
     I("hand", [M("Solid. Four bolts, and the old mortar crumbles under my nail. Bolts are the problem. Bolts need cutting."), SF("grille_known")], [ST("vent_grille", "bolted")]),
     I("hand", M("It shifts on two cut bolts and stops dead on the other two."), [ST("vent_grille", "half")]),
     I("hand", M("Kroll walks past every ten minutes in daylight. This waits for dark."), [ST("vent_grille", "cut"), INV("cell")]),
-    I("hand", [M("I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river."), SS("vent_grille", "open"), SHOW("grille_hole")], [ST("vent_grille", "cut")]),
+    I("hand", [M("I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river."),
+               POSE_AT("gus_lift", 1.2, 1, SS("vent_grille", "open"), SHOW("grille_hole"))], [ST("vent_grille", "cut")]),
     *into_the_wall(["hand", "move"], [ST("vent_grille", "open")]),
     I("move", M("Not with Kroll strolling past. This waits for dark."), [ST("vent_grille", "cut"), INV("cell")]),
     I("move", M("It's cut. I need to lift it out first."), [ST("vent_grille", "cut")]),
@@ -656,8 +664,9 @@ add(obj("toilet", "Toilet", "A stainless-steel toilet and sink in one unit.", 60
     bend_spork("I lever it against the steel rim. The rim doesn't give. The spork does: folded flat, stiff as a screwdriver."),
     # the stash: behind the bowl, where the pipe goes into the wall (Kroll looks in toilets, not behind them)
     I("use_item", [M("I wedge the mirror into the gap behind the bowl, where the pipe goes into the wall. Kroll looks in toilets. Nobody looks behind them."),
-                   REM("steel_mirror"), SF("mirror_stashed")], item="steel_mirror"),
-    I("hand", [M("I fish the mirror out from behind the bowl. Damp, but it still throws the light."), ADD("steel_mirror"), SF("mirror_stashed", "false")], [F("mirror_stashed")]),
+                   POSE_AT("gus_kneel_reach", 1.5, 1, REM("steel_mirror"), SF("mirror_stashed"))], item="steel_mirror"),
+    I("hand", [M("I fish the mirror out from behind the bowl. Damp, but it still throws the light."),
+               POSE_AT("gus_kneel_reach", 1.5, 1, ADD("steel_mirror"), SF("mirror_stashed", "false"))], [F("mirror_stashed")]),
     *[I("use_item", M("Drop Shoes's radio in a toilet? He'd never forgive me. Neither would the radio."), item=x) for x in ("broken_radio", "cleaned_radio", "fixed_radio")],
     I("use_item", M("Not down the pipe. Preacher can mail it, but it goes to him on the line, under the door."), item="danny_letter"),
     I("look", M("A stainless-steel toilet and sink, all in one, so you can wash your hands where you... yes. The pipes behind it run right into the cell next door."), [ST("toilet", "full")]),
@@ -758,9 +767,11 @@ add(obj("sink", "Sink", "The little steel sink on top of the toilet unit.", 604,
     I("hand", M("I splash my face. Three seconds of cold water. Today's highlight.")),
     I("talk", M("I gargle a hymn. Preacher gargles back."), [F("met_preacher")]),
     I("talk", M("I gargle a hymn. Somewhere next door, someone gargles back.")),
-    I("use_item", [M("I soak the roll under the tap till it's a gray sludge that holds its shape. Papier-mâché, Hole edition."), REM("toilet_paper"), ADD("wet_paper")], item="toilet_paper"),
+    # the roll held under the tap, twice (the panel's round 24: told over him standing idle)
+    I("use_item", [M("I soak the roll under the tap till it's a gray sludge that holds its shape. Papier-mâché, Hole edition."),
+                   TAKE("take_up", "up", REM("toilet_paper"), ADD("wet_paper"), times=2)], item="toilet_paper"),
     I("use_item", M("Wetting it again won't help. It needs something to bind it."), item="wet_paper"),
-], color="rgba(160,200,220,0.35)"))
+], color="rgba(160,200,220,0.35)", walk_to=PASTE_SPOT))
 
 add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the sink.", 611, 188, 62, 114, [
     I("look", M("Polished steel, not glass: glass is a weapon. My face looks back, blurry and tired. Somebody's going to have to look this tired in my bunk.")),
@@ -786,13 +797,14 @@ add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 6
 
 add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180, [
     I("look", M("The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world.")),
-    I("hand", [M("I knock twice. Two knocks come back. Preacher's still there. So am I.", sfx="pipe_knock"), SF("knocked")], [F("met_preacher")]),
-    I("hand", [SOUND("pipe_knock"), DELAY(1.4, [SOUND("pipe_knock")]), DELAY(2.6, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")]), SF("knocked")]),
+    # his knuckles on the wall by the bunk's head (round 24: the knock was told over him standing still)
+    I("hand", [KNOCK("up", "pipe_knock", SF("knocked"), set_="take_up"), M("I knock twice. Two knocks come back. Preacher's still there. So am I.")], [F("met_preacher")]),
+    I("hand", [KNOCK("up", "pipe_knock", SF("knocked"), set_="take_up"), DELAY(2.6, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")])]),
     I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker="Preacher")]),
-], color=NAV))
+], color=NAV, walk_to=(390, 580, "up")))   # by the bunk's head, his knuckles on the wall left of the shelf (KNOCK_UP)
 
 # Hints: the last match wins, so they run from the least to the most urgent.
-CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw",
+CELL_OBJS = ["gus_slot", "gus_crouch", "gus_crawl", "dunleavy_face", "kroll_face", "kroll_day_face", "gus_kneel_bail", "gus_kneel_talk", "gus_saw", "gus_lift", "gus_kneel_reach",
              "gus_lie_back", "gus_lie_side", "gus_sit_edge", *BED_POSES, "wall_shelf", "cell_door", "door_window", "food_slot", "door_gap",
              "bunk", "blanket", "bunk_sheet", "slit_window", "bible", "chess_set", "request_form", "toilet_paper_roll",
              "toothpaste_tube", "vent_grille", "toilet", "sink", "cell_mirror", "ceiling_light", "left_wall"]

@@ -4,7 +4,9 @@
 // point off the figure (outside its frame, or nothing drawn within 2 pixels), on one within 6 pixels of the set's
 // `head` point (a worn thing that isn't a hat, on the face; `metadata.lint.wearable_anchor`: {item: why} accepts one
 // worn on the head on purpose), and on a point list whose shape isn't the sheet's rows x
-// columns (a stale sidecar: the sheet was redrawn). The pictures are read by tools/lint/wearable_anchor.py. Re-measure
+// columns (a stale sidecar: the sheet was redrawn), and, for a thing held in the hand (slot or anchor "hand"), on a frame
+// facing us or away where more than a third of the held picture away from its grip lies over the figure (Follow the Water's torch up
+// her forearm, round 18). The pictures are read by tools/lint/wearable_anchor.py. Re-measure
 // the points from the frames in the script that draws the sheet (advkit.sprites.save_sheet(..., anchors=...)).
 import { spawnSync } from 'child_process';
 import { dirname, join } from 'path';
@@ -15,6 +17,7 @@ const WHAT = {
   off: 'falls off the figure on',
   head: 'sits on the head (within 6 px of its `head` point) on',
   stale: 'does not match its sheet:',
+  over: 'puts the held picture over the figure (more than a third of it, away from the grip: out of the hand, not up the arm) on',
 };
 
 export function check(s, ctx = {}) {

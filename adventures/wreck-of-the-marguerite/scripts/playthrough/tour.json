@@ -132,6 +132,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -389,6 +394,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -1026,6 +1036,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -1134,6 +1149,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -1251,6 +1271,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -1359,6 +1384,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -1483,6 +1513,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -1671,6 +1706,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -1964,6 +2004,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -2321,6 +2366,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -2624,6 +2674,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3012,6 +3067,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -3413,6 +3473,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "saw_hatch",
         "value": "true"
       },
@@ -3794,6 +3859,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -4695,6 +4765,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "saw_hatch",
         "value": "true"
       },
@@ -5089,6 +5164,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "saw_hatch",
         "value": "true"
       },
@@ -5480,6 +5560,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "saw_hatch",
         "value": "true"
       },
@@ -5842,6 +5927,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -6118,6 +6208,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -6321,6 +6416,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -6445,6 +6545,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -6589,6 +6694,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -6795,6 +6905,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -7054,6 +7169,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -7284,6 +7404,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -7476,6 +7601,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -7675,6 +7805,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -7790,6 +7925,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -7910,6 +8050,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8045,6 +8190,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8188,6 +8338,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8336,6 +8491,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8488,6 +8648,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8652,6 +8817,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -8807,6 +8977,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -8972,6 +9147,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -9170,6 +9350,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -9394,6 +9579,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -9628,6 +9818,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -9849,6 +10044,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -10085,6 +10285,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -10334,6 +10539,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -10573,6 +10783,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -10781,6 +10996,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -11006,6 +11226,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -11222,6 +11447,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -11448,6 +11678,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -11689,6 +11924,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -11938,6 +12178,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -12207,6 +12452,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "saw_hatch",
         "value": "true"
       },
@@ -12472,6 +12722,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -12753,6 +13008,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -13058,6 +13318,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -13367,6 +13632,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "saw_hatch",
         "value": "true"
       },
@@ -13672,6 +13942,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -13989,6 +14264,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -14334,6 +14614,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -14707,6 +14992,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -15095,6 +15385,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "saw_hatch",
         "value": "true"
       },
@@ -15470,6 +15765,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "saw_hatch",
         "value": "true"
       },
@@ -15789,6 +16089,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -16159,6 +16464,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -16270,6 +16580,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -16399,6 +16714,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -16600,6 +16920,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -16796,7 +17121,8 @@
     "expect": {
       "game_over": "lose",
       "reason": "hand pump"
-    }
+    },
+    "dark": true
   },
   {
     "name": "death-moray",
@@ -16955,6 +17281,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -17324,6 +17655,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
+      },
+      {
+        "type": "set_flag",
         "flag": "tips_said",
         "value": "true"
       },
@@ -17465,7 +17801,8 @@
     "expect": {
       "game_over": "lose",
       "reason": "scorpionfish"
-    }
+    },
+    "dark": true
   },
   {
     "name": "death-second-sinking",
@@ -17624,6 +17961,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",
@@ -18030,6 +18372,11 @@
         "type": "set_flag",
         "flag": "riddle",
         "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "rising",
+        "value": "false"
       },
       {
         "type": "set_flag",

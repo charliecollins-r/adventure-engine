@@ -1,0 +1,110 @@
+[
+ {
+  "size": 0.2083,
+  "file": "sprites/launch_w20.png",
+  "frame_width": 21,
+  "frame_height": 9
+ },
+ {
+  "size": 0.2292,
+  "file": "sprites/launch_w22.png",
+  "frame_width": 25,
+  "frame_height": 11
+ },
+ {
+  "size": 0.25,
+  "file": "sprites/launch_w24.png",
+  "frame_width": 26,
+  "frame_height": 12
+ },
+ {
+  "size": 0.2708,
+  "file": "sprites/launch_w26.png",
+  "frame_width": 28,
+  "frame_height": 12
+ },
+ {
+  "size": 0.2917,
+  "file": "sprites/launch_w28.png",
+  "frame_width": 30,
+  "frame_height": 13
+ },
+ {
+  "size": 0.3229,
+  "file": "sprites/launch_w31.png",
+  "frame_width": 33,
+  "frame_height": 14
+ },
+ {
+  "size": 0.3542,
+  "file": "sprites/launch_w34.png",
+  "frame_width": 35,
+  "frame_height": 16
+ },
+ {
+  "size": 0.3854,
+  "file": "sprites/launch_w37.png",
+  "frame_width": 40,
+  "frame_height": 17
+ },
+ {
+  "size": 0.4167,
+  "file": "sprites/launch_w40.png",
+  "frame_width": 40,
+  "frame_height": 18
+ },
+ {
+  "size": 0.4583,
+  "file": "sprites/launch_w44.png",
+  "frame_width": 46,
+  "frame_height": 21
+ },
+ {
+  "size": 0.5,
+  "file": "sprites/launch_w48.png",
+  "frame_width": 50,
+  "frame_height": 22
+ },
+ {
+  "size": 0.5417,
+  "file": "sprites/launch_w52.png",
+  "frame_width": 54,
+  "frame_height": 24
+ },
+ {
+  "size": 0.5938,
+  "file": "sprites/launch_w57.png",
+  "frame_width": 58,
+  "frame_height": 26
+ },
+ {
+  "size": 0.6458,
+  "file": "sprites/launch_w62.png",
+  "frame_width": 63,
+  "frame_height": 28
+ },
+ {
+  "size": 0.7083,
+  "file": "sprites/launch_w68.png",
+  "frame_width": 69,
+  "frame_height": 31
+ },
+ {
+  "size": 0.7708,
+  "file": "sprites/launch_w74.png",
+  "frame_width": 76,
+  "frame_height": 33
+ },
+ {
+  "size": 0.8438,
+  "file": "sprites/launch_w81.png",
+  "frame_width": 81,
+  "frame_height": 37
+ },
+ {
+  "size": 0.9167,
+  "file": "sprites/launch_w88.png",
+  "frame_width": 89,
+  "frame_height": 40
+ }
+]
