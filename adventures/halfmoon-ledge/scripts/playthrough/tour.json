@@ -1237,6 +1237,12 @@
         "view": "lamp_room"
       },
       {
+        "type": "set_character",
+        "x": 576,
+        "y": 683,
+        "facing": "left"
+      },
+      {
         "type": "set_flag",
         "flag": "clock_seen",
         "value": "true"
@@ -1263,7 +1269,8 @@
     "expect": {
       "sprite_set": "wind"
     },
-    "dark": true
+    "dark": true,
+    "note": "he stands at CLOCK_SPOT, right of the pedestal, as the clockwork's walk_to puts him (a non-click stop would wind where the room set him down)"
   },
   {
     "name": "cat-ear",
