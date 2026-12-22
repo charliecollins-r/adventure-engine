@@ -19,8 +19,8 @@ game pixel by game pixel, with no letters: a heading bar, lines of print and the
 
 The ending picture (backgrounds/raw/ending.png, scripts/prompts/ending.txt) is read the same way into
 backgrounds/ending.webp once it exists. Its girl was repainted in Tamsin's new look (Dec 17 2026): a magenta-mask edit,
-backgrounds/raw/edits/ending_tamsin.png (scripts/prompts/ending_tamsin.txt, the mask and her model sheet attached), of
-which only the box round the girl is taken (advkit.edits.merge, aligned on the unchanged picture), so every other pixel
+backgrounds/raw/edits/ending_tamsin.png (scripts/prompts/ending_tamsin.txt, the mask and her model sheet attached), and
+again in her Nell-style look on Dec 22 2026 (backgrounds/raw/edits/nell_style/ending_tamsin.png), of which only the box round the girl is taken (advkit.edits.merge, aligned on the unchanged picture), so every other pixel
 is the first picture's.
 """
 import os, sys
@@ -32,7 +32,7 @@ from advkit import pixgrid as P
 GAME = (480, 270)
 
 
-GIRL_BOX = (492, 345, 662, 640)          # the waving girl in the ending's edit (raw pixels: x0, y0, x1, y1)
+GIRL_BOX = (492, 310, 662, 640)          # the waving girl in the ending's edit (raw pixels: x0, y0, x1, y1); her cap and hand reach 315
 
 
 def ending_raw():
@@ -40,7 +40,9 @@ def ending_raw():
     import numpy as np
     from advkit import edits as E
     orig = P.load(os.path.join(SCN, 'backgrounds/raw/ending.png'))
-    edit_path = os.path.join(SCN, 'backgrounds/raw/edits/ending_tamsin.png')
+    # repainted Dec 22 2026 in her Nell-style look (scripts/prompts/nell_style/ending_tamsin.txt, the mask and her
+    # walk sheet attached); the Dec 17 edit is kept beside it
+    edit_path = os.path.join(SCN, 'backgrounds/raw/edits/nell_style/ending_tamsin.png')
     if not os.path.exists(edit_path):
         return orig
     region = np.zeros(orig.shape[:2], np.uint8)

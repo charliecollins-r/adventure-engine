@@ -143,7 +143,7 @@ async function main(argv) {
   const fi = argv.indexOf('--film');
   const film = new Set(fi >= 0 ? String(argv[fi + 1] || '').split(',').map((n) => n.trim().padStart(3, '0')) : []);
   const filmLog = [];
-  const { pos, opts, base } = parseArgs(argv.filter((a, i) => a !== '--engine' && a !== '--mouse' && i !== fi && i !== fi + 1), USAGE, { settle: 3000 });
+  const { pos, opts, base } = parseArgs(argv.filter((a, i) => a !== '--engine' && a !== '--mouse' && !(fi >= 0 && (i === fi || i === fi + 1))), USAGE, { settle: 3000 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'play');
   const routeFile = pos[2] || defaultFile(id, 'route.json');

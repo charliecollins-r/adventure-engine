@@ -120,10 +120,12 @@ def S(name, **kw):
 
 
 # ── Tamsin ───────────────────────────────────────────────────────────────────────────────────────────────────────
-# sprites/tamsin_*.png from build_sprites.py: 62x124 game pixels a frame at scale 2 (one sheet pixel = one game pixel).
+# sprites/tamsin_*.png from build_sprites.py: about 42x82 game pixels a frame at scale 2 (one sheet pixel = one game
+# pixel); a child of 80 beside Follow the Water's Nell at 87, in Nell's style since Dec 22 2026 (the owner's ask).
 TAMSIN = json.load(open(os.path.join(SCN, 'sprites', 'tamsin.json'), encoding='utf-8'))
 STRIDE = TAMSIN['stride_px'] * 2.0
 PACE = walk.numbers(STRIDE, columns=4, seconds_across=8.5)
+SHADOW_W = 44                                           # her shadow under the clogs, 960x720 units (60 at 120 tall)
 GRASS = [f'audio/steps/grass_step_{i}.mp3' for i in range(1, 7)]
 BOARDS = [f'audio/steps/wood_step_{i}.mp3' for i in range(1, 7)]
 
@@ -147,7 +149,7 @@ character = {
         'tumble': S('tamsin_tumble'),          # a death: pitched over and gone under (build_deaths.py)
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
-    'shadow': {'width': 60, 'height': 10, 'color': 'rgba(16,14,40,0.7)', 'opacity': 0.7, 'offset_y': -2},
+    'shadow': {'width': SHADOW_W, 'height': 8, 'color': 'rgba(16,14,40,0.7)', 'opacity': 0.7, 'offset_y': -2},
     'walk_speed': PACE['walk_speed'],
     'walk_in': True,                         # she walks in from the edge or door she came through (Ground Rule 22)
     'lip_sync': 'always',
@@ -254,7 +256,7 @@ poses_at('crouch', 'left', SHALLOWS_SPOT)
 MOON_HANDS = (300, 455)                                  # the Moon's lower lip, over the water
 MOON_SPOT = spot(MOON_HANDS, 'reach', 'left')
 poses_at('reach', 'left', MOON_SPOT)
-HERON_HANDS = (470, 432)                                 # under the heron's beak, low over the post (her reach is chin-high)
+HERON_HANDS = (470, 448)                                 # under the heron's beak, low over the post (a child's reach, from the bank)
 HERON_SPOT = spot(HERON_HANDS, 'reach', 'right')
 poses_at('reach', 'right', HERON_SPOT)
 POSE_OBJECTS.append(prop('pose_sing', 'Tamsin singing', *MOON_SPOT, S('tamsin_sing_cap', pass_through=True), visible=False))
@@ -617,7 +619,7 @@ HERON_INTRO = MOON_SPRITE('heron_preen', [0, 0, 0, 0, 1, 0], frame_rate=2, filte
 FROG_INTRO = MOON_SPRITE('frog', [0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0], frame_rate=2,
                          filter='brightness(0.72) saturate(0.8) hue-rotate(-10deg)')
 POND_LIT = 'brightness(0.72) saturate(0.8) hue-rotate(-10deg)'       # the pond's sprite_filter, on Tamsin
-MILL_LIT = 'brightness(0.82) saturate(0.9)'                          # the mill's
+MILL_LIT = 'brightness(0.72) saturate(0.9)'                          # the mill's
 
 
 HIC_V = 0.32
@@ -643,13 +645,13 @@ def TAMSIN_SHEET(name, row, **kw):
 
 
 def intro_shadow():
-    """Her shadow as the engine draws it (character.shadow: 60x10, rgba(16,14,40,0.7) at 0.7), for the intro."""
+    """Her shadow as the engine draws it (character.shadow: SHADOW_W x 8, rgba(16,14,40,0.7) at 0.7), for the intro."""
     from PIL import Image, ImageDraw
     path = os.path.join(SCN, 'sprites', 'intro_tamsin_shadow.png')
-    im = Image.new('RGBA', (60, 10), (0, 0, 0, 0))
-    ImageDraw.Draw(im).ellipse((0, 0, 59, 9), fill=(16, 14, 40, round(255 * 0.7 * 0.7)))
+    im = Image.new('RGBA', (SHADOW_W, 8), (0, 0, 0, 0))
+    ImageDraw.Draw(im).ellipse((0, 0, SHADOW_W - 1, 7), fill=(16, 14, 40, round(255 * 0.7 * 0.7)))
     im.save(path)
-    return {'file': 'sprites/intro_tamsin_shadow.png', 'frame_width': 60, 'frame_height': 10, 'columns': 1,
+    return {'file': 'sprites/intro_tamsin_shadow.png', 'frame_width': SHADOW_W, 'frame_height': 8, 'columns': 1,
             'frame_rate': 0, 'scale': 1}
 
 
@@ -751,7 +753,7 @@ def intro_scenes():
 # ── the mill ─────────────────────────────────────────────────────────────────────────────────────────────────────
 HEARTH_HANDS = (120, 540)                               # the coals, from the hearthstone's front (clear of the chair)
 HEARTH_SPOT = spot(HEARTH_HANDS, 'crouch', 'left')
-HOB_HANDS = (296, 408)                                  # Mister Hob's beard: the feather she holds reaches his nose
+HOB_HANDS = (296, 426)                                  # Mister Hob's beard: the feather she holds reaches up to his nose (a child's reach, from the boards)
 HOB_SPOT = spot(HOB_HANDS, 'reach', 'left')
 MIRROR_SPOT = (692, 600)
 HOB_LIT = 'brightness(0.55) saturate(0.9)'
@@ -977,9 +979,10 @@ BRIDGE_DEATH = DIE("Put Through the Mill",
                    "sluice faster than a cart, and the sluice doesn't open for apprentices. Mister Hob found your clogs "
                    "in the morning. You were in the millpond, keeping the Moon company.")
 # the sieve off its nail: her reach up the wall, her hand on its rim
-# (the floor stops 34 units short of the old nail's reach, so the nail is lower on the wall, where her hand gets to)
+# (the floor stops short of the old nail's reach, so the nail is lower on the wall, where her hand gets to: a child's
+# reach since Dec 22 2026)
 TAKE_SIEVE = TAKE('race', RACE_FLOOR, 'sieve', 'reach', 'left', (SIEVE_NAIL[0], SIEVE_NAIL[1] - 7 * UY), [ADD('sieve'), HIDE('sieve')],
-                  reach=48)
+                  reach=72)
 SIEVE_NAIL = (SIEVE_NAIL[0], round(TAKE_SIEVE[2][1] + 7 * UY))
 race_objects = [
     obj('sieve', 'Flour Sieve', 'A flour sieve hung on a nail by the back door.', *SIEVE_NAIL, 44, 40, [
@@ -1370,7 +1373,7 @@ adventure = {
          'walk_area': {**MILL_FLOOR, **({'footsteps': {'sounds': BOARDS, 'volume': 0.35}} if all(have(s) for s in BOARDS) else {})},
          **({'ambient_audio': 'audio/ambient_mill.mp3'} if have('audio/ambient_mill.mp3') else {}),
          'ambient_lighting': {'flicker': False, 'lights': MILL_LIGHTS},
-         'sprite_filter': 'brightness(0.82) saturate(0.9)',
+         'sprite_filter': 'brightness(0.72) saturate(0.9)',   # her cream linen in the hearth's dim (0.82 before her Dec 22 redraw)
          'particles': PARTICLES_MILL,
          'hints': hints_mill},
         {'id': 'garden', 'name': "Mister Hob's Bee Garden", 'background_key': 'garden',

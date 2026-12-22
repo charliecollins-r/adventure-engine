@@ -8,6 +8,32 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The Millpond's Tamsin in Follow the Water's style, at a child's height
+
+The owner: "redo the main character ... more aligned with how Follow the Water's main character looks", then "you can
+make her child size". Done one picture at a time, each judged at 300% before the next (five Gemini calls, all first try,
+$0.34; the game's pictures now $2.69):
+
+- **One model sheet first** (`sprites/raw/nell_style/tamsin_model.png`, Nell's `nell_model.png` attached for style):
+  about five heads tall instead of three, Nell's dot eyes, one-block outline and flat stepped shading, warm colours.
+  The owner saw it beside Nell before anything else was drawn.
+- **Then the walk, the back view, the poses and the win picture's girl**, each with the model sheet or the walk sheet
+  attached. Every prompt named the model sheet's flaws (sleeves to the wrist, the bow in her curls with no headband);
+  the sleeves came back right, the headband came back on every sheet, so `build_sprites.py` `unband()` paints it out
+  with the nearest hair colour and leaves only the bow. Three of the four frames walking toward us turned
+  three-quarters, so both the toward and away rows are walked in code from her standing frames (As Big as It Looks'
+  `walk_legs.straight_walk`, its `walk_legs.py` copied in).
+- **HERO_H 120 to 80** (Nell is 87): the hand offsets, the stride (47 units, 12 of 12 steps on a plant frame), the
+  nightcap (a third of her height across), the shadow (`SHADOW_W` 44) and the opening's walker follow from the sheets.
+  Her reach is higher for her size, but two targets were out of a child's reach from the floor: the heron's beak and
+  Mister Hob's nose targets are 16-18 units lower, and the sieve's nail lowers itself to her hand (`TAKE` reach 72).
+  The mill's `sprite_filter` went from 0.82 to 0.72 brightness for her lighter linen (the sprite-light lint).
+- **Checked**: the validator `--strict` (0 warnings), every floor with `--ghosts --walks`, the route (54 steps, a win),
+  the proof (unchanged, 3.3 s), `play.cjs --mouse` (a win), footsteps, the tour; `test-starts.json` replayed. The card's
+  cover and hover loop show the pond without her (`hero: false`), so they are unchanged.
+- **Tool fix**: `tools/playthrough/play.cjs` dropped its first argument (the adventure id) whenever `--film` was not
+  given; the filter now only drops `--film` and its value when they are there.
+
 ## Dec 22 2026: The Wreck of the Marguerite, round 10's fixes and recorded sound
 
 What round 10's independent panel and the owner found, fixed in the generators (no Gemini spend):

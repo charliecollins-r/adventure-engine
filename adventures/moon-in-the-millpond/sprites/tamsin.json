@@ -1,31 +1,31 @@
 {
-  "frame_width": 51,
-  "frame_height": 122,
-  "stride_px": 26.5,
+  "frame_width": 42,
+  "frame_height": 82,
+  "stride_px": 23.5,
   "mouth": [
-    24,
-    35
+    22,
+    20
   ],
   "hands": {
     "crouch": {
-      "frame_width": 85,
-      "frame_height": 92,
-      "hand_dx": 80,
-      "hand_dy": 96
+      "frame_width": 66,
+      "frame_height": 65,
+      "hand_dx": 61,
+      "hand_dy": 91
     },
     "reach": {
-      "frame_width": 79,
-      "frame_height": 119,
-      "hand_dx": 74,
-      "hand_dy": 218
+      "frame_width": 48,
+      "frame_height": 81,
+      "hand_dx": 43,
+      "hand_dy": 200
     }
   },
   "cap": [
-    40,
-    16
+    27,
+    11
   ],
   "cap_pivot": [
-    20.0,
-    3.0
+    13.5,
+    2.0
   ]
 }
