@@ -198,16 +198,22 @@ for i, (x, y) in enumerate(line):
 for i, (x, y) in enumerate(line[::4]):
     if i % 3 == 0:
         put(x, y, LIGHT)
-# two turns round the trunk (bands across it, darker at the sides where they go round), then the knot
-for band_v in (393, 401):
-    for u in range(432, 483):
-        x, y = gp(u, band_v + 2.5 * ((u - 457) / 25) ** 2)
-        side = abs(u - 457) > 19
-        put(x, y - 1, DARK if side else MID)
-        put(x, y, DARK if side else MID)
-        put(x, y + 1, EDGE if side else DARK)
-        if (u // 6) % 2 == 0 and not side:
-            put(x, y, LIGHT)
+# two turns round the trunk, each a twisted rope two pixels thick with a dark outline above and below and its twist
+# drawn as a light pixel every fourth column; the front of each turn dips toward us, as a ring seen from above (round 17, the panel: the old flat bands, three pixels apart,
+# merged into one brown board across the root; now a gap of bark shows between the turns)
+for band_v in (388, 402):
+    for u in range(430, 485):
+        x, y = gp(u, band_v + 3 - 3.0 * ((u - 457) / 27) ** 2)
+        side = abs(u - 457) > 20
+        put(x, y - 1.6, EDGE)
+        put(x, y - 0.6, DARK if side else MID)
+        put(x, y + 0.4, DARK if side else MID)
+        put(x, y + 1.4, EDGE)
+    for u in range(434, 480, 4):                       # the twist: light on the upper strand, dark on the lower
+        x, y = gp(u, band_v + 3 - 3.0 * ((u - 457) / 27) ** 2)
+        if abs(u - 457) <= 20:
+            put(x, y - 0.6, LIGHT)
+            put(x + 1, y + 0.4, DARK)
 kx, ky = gp(*KNOT)
 for dx, dy, c in [(0, 0, MID), (1, 0, LIGHT), (0, 1, DARK), (1, 1, MID), (-1, 0, DARK), (0, -1, MID), (1, 2, EDGE),
                   (0, 2, EDGE)]:

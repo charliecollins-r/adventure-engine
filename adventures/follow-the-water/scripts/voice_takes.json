@@ -1,5 +1,5 @@
 {
- "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Nell 'Jessica Anne Bogart' (lxYfHSkYm1EzQzGhdbfc, no tag), Don Tito 'Paul Urbina' (r2goToszgNLUzvFARGqy, tag [warm, patient]), the boatman 'Pedro' (Dn7kHvEWEQXbRGLGqWJV, tag [shouting across the water]); 482 lines (every line, hint, nudge and her ten conversation choices said aloud), 17,632 credits. The narrator 'David' (ppLqTilh7rH7fbUVlXsf): the opening, every death card and the win close, 18 lines, about 1,030 credits. Takes are whole lines (no cuts); clip names are the speaker plus a hash of the text. The December casting (Heather, Luis, Ernesto) is retired. Dec 20 2026 (the owner: the game fully voiced): the last 114 silent lines in Nell's voice (no tag), every creature line, the finale's 'Here! Over here!', the eleven combination misses and the 23 name-free catch-alls; one generation each, never retried, 3,547 credits by the character-cost headers; raw takes in audio/voice/source/v4/.",
+ "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Nell 'Jessica Anne Bogart' (lxYfHSkYm1EzQzGhdbfc, no tag), Don Tito 'Paul Urbina' (r2goToszgNLUzvFARGqy, tag [warm, patient]), the boatman 'Pedro' (Dn7kHvEWEQXbRGLGqWJV, tag [shouting across the water]); 482 lines (every line, hint, nudge and her ten conversation choices said aloud), 17,632 credits. The narrator 'David' (ppLqTilh7rH7fbUVlXsf): the opening, every death card and the win close, 18 lines, about 1,030 credits. Takes are whole lines (no cuts); clip names are the speaker plus a hash of the text. The December casting (Heather, Luis, Ernesto) is retired. Dec 20 2026 (the owner: the game fully voiced): the last 114 silent lines in Nell's voice (no tag), every creature line, the finale's 'Here! Over here!', the eleven combination misses and the 23 name-free catch-alls; one generation each, never retried, 3,547 credits by the character-cost headers; raw takes in audio/voice/source/v4/. Dec 22 2026 (round 17): the tortillas' Look, one generation, 47 credits.",
  "target_lufs": -16,
  "takes": [
   {
@@ -3171,6 +3171,11 @@
    "take": "audio/voice/source/v4/nell_69b45852.mp3",
    "clip": "nell_69b45852",
    "text": "The mail goes to the coast, not into the jungle."
+  },
+  {
+   "take": "audio/voice/source/v4/nell_b567a8a2.mp3",
+   "clip": "nell_b567a8a2",
+   "text": "A stack of tortillas wrapped in a cloth on the shelter table, still warm. Somebody up here expects company."
   }
  ]
 }

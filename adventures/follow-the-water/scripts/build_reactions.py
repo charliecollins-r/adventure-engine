@@ -159,6 +159,44 @@ for name, cells, fps in [
         ('nell_clap', [hand_out, side, hand_out, side], 6)]:
     save([c for c in pad_to(cells)], name, fps, directions=['right'])
 
+# ── the torch held up at the cave's opening, its flame leaning into the dark (round 17: "the flame leans into the dark,
+# hard" over a flame standing straight up). The flame's rows sheared toward the cave, the tip most, in whole pixels,
+# two frames that differ at the tip (a flicker); the canvas widened by the same on both sides so her feet stay put
+def torch_lean(cell, lean, tip_extra=0):
+    """The torch pose with the flame (the warm pixels above her fist) sheared `lean` pixels right at its tip."""
+    H, W = cell.shape[:2]
+    pad = lean + 2                                    # room for the tip and its flicker
+    out = np.zeros((H, W + 2 * pad, 4), np.uint8)
+    out[:, pad:pad + W] = cell
+    rgb = cell[..., :3].astype(int)
+    warm = (cell[..., 3] > 0) & (rgb[..., 0] > 170) & (rgb[..., 0] - rgb[..., 2] > 70)
+    warm[:, :int(W * 0.78)] = False                   # the flame only, at the cell's right edge
+    ys = np.nonzero(warm.any(1))[0]
+    top, base = int(ys[0]), int(ys[-1])
+    # the flame with its dark rim and sparks: every pixel of the right fifth from the warm rows' top to their base
+    warm = cell[..., 3] > 0
+    warm[:, :int(W * 0.78)] = False
+    warm[base + 1:] = False
+    top = int(np.nonzero(warm.any(1))[0][0])
+    flame = np.zeros_like(cell)
+    flame[top:base + 1] = np.where(warm[top:base + 1, :, None], cell[top:base + 1], 0)
+    for y in range(top, base + 1):                    # lift the flame off, then lay each row back shifted
+        out[y, pad:pad + W][warm[y]] = 0
+    for y in range(top, base + 1):
+        k = (base - y) / max(1, base - top)            # 0 at the flame's root, 1 at its tip
+        dx = int(round(k * k * lean)) + (tip_extra if k > 0.8 else 0)
+        row = flame[y]
+        xs = np.nonzero(row[:, 3])[0]
+        for x in xs:
+            out[y, pad + x + dx] = row[x]
+    return out
+
+
+save([torch_lean(torch, 8), torch_lean(torch, 8, 1)], 'nell_torch_lean_r', 6)
+# the reaction sheets are one-shot; the held torch flickers for as long as it is held (an object sprite: no directions)
+_d = json.load(open('sprites/nell_torch_lean_r.json')); _d.pop('loop', None); _d.pop('directions', None)
+json.dump(_d, open('sprites/nell_torch_lean_r.json', 'w'), indent=2)
+
 # ── the creatures ─────────────────────────────────────────────────────────────────────────────────────────────────
 # Each: (sheet written, frames, fps). `look` mostly a glance at her, `talk` a bigger answer (a hop, a turn held), and a
 # Hand that doesn't send it off its own startle.

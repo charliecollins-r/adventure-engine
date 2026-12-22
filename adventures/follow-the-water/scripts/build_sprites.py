@@ -64,6 +64,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/stone_block.png                    a carved block tumbling down the ruin's stair (four quarter turns), drawn here
     sprites/machete_tin.png                    the machete lying across the crash room's open tin, a glint down its blade, drawn here
     sprites/pit_tinder.png                     the termite crumbs and splinters laid in the fire ring (not lit), drawn here
+    sprites/boil_pot.png                       the green bamboo standing in the coals, steaming (the boil), drawn here
     sprites/food_*.png, poison_*.png           the jungle's food (figs, yellow plums, ramón, cacao pods, anona) and two
                                                look-alikes (jumbie beads, white mushrooms), drawn here
     sprites/tito.png (sitting, now and then a look), portraits/tito.png
@@ -716,6 +717,16 @@ TINDER = ['......s.....S.....', '.....sS....sS.....', '....s.S...sS..s...', '...
           '...ccCsSCcSsCc....', '..cCcCcCSCcCcCc...', '.cCkcCcCcCkcCcCc..', 'kcCcCkcCcCcCkcCcck',
           '.kkCkkCkkCkkCkkk..']   # one cell per game pixel (round 12: it was a 9x5 drawing scaled up 2x)
 save([pix(TINDER, TINDER_PIX)], 'pit_tinder')
+# the green bamboo standing in the coals while the creek water boils (round 17: "I stand the green bamboo in the coals"
+# with nothing in the fire): a cane section a node at its foot and one up its side, leaning a little, steam curling off
+# its open top; two frames, the steam's wisps swapped; drawn over the fire, on its anchor; one cell per game pixel
+POT_PIX = {'g': (92, 140, 52), 'G': (58, 96, 34), 'n': (150, 170, 80), 'k': (30, 44, 20), 'w': (238, 240, 232),
+           'v': (196, 204, 200), 'e': (40, 30, 22)}
+POT_STEAM = [['..w....', '.v..w..', '..w.v..', '.w..w..', '..vw...'],
+             ['...w...', '..w..v.', '.v..w..', '..w..w.', '...wv..']]
+POT_CANE = ['...kkk.', '..kgGk.', '..kgGk.', '..knnk.', '..kgGk.', '..kgGk.', '.kgGk..', '.kgGk..', '.knnk..',
+            '.kgGk..', '.kgGk..', 'ekkkke.']
+save([pix(st + POT_CANE, POT_PIX) for st in POT_STEAM], 'boil_pot', frame_rate=3)
 
 
 # the lane south (owner, Dec 19 2026: going to the swath must read as a direction): a strip of torn earth the Cub's
@@ -1057,6 +1068,13 @@ save([pile(14, 6, [('e', 2, 4, 2.2, 2, RAMON_C), ('e', 6, 3, 2.4, 2.4, RAMON_C),
                    ('e', 8, 5, 2, 1.6, RAMON_C), ('e', 12, 5, 1.8, 1.5, RAMON_C)])], 'food_ramon')
 save([pile(18, 7, [('r', 5, 3, 5.4, 3.2, CACAO_C), ('r', 12, 4, 5.4, 3.2, CACAO_C)])], 'food_cacao')
 save([pile(10, 9, [('stem', 5, 1, 0.5, 1, ANONA_C), ('s', 5, 5, 4.4, 4, ANONA_C)])], 'food_anona')
+# Don Tito's tortillas on the shelter's table (round 17: the main route ran Energy down to one square at the gully with
+# no food in sight): a stack wrapped in a cloth, the top tortilla's pale edge showing; one cell per game pixel
+TORT_PIX = {'w': (232, 226, 206), 'W': (196, 188, 166), 'r': (172, 56, 44), 't': (226, 196, 128), 'T': (186, 150, 84),
+            'k': (40, 30, 24)}
+TORTILLAS = ['...kkkkkkkk...', '..kttttttttk..', '.kTtttttttTTk.', 'kwWrwWrwWrwWrk', 'kWrwWrwWrwWrwk',
+             'kwWrwWrwWrwWrk', '.kkkkkkkkkkkk.']
+save([pix(TORTILLAS, TORT_PIX)], 'food_tortillas')
 beads = [('e', 7, 4, 7, 3.2, POD_C), ('e', 7, 3.6, 5.2, 1.8, ((84, 62, 40),) * 3)]
 for i, (bx, by) in enumerate(((3, 3), (6, 4), (9, 3), (12, 4), (5, 2), (10, 2))):
     beads += [('e', bx, by, 1.2, 1.1, RED_C), ('dot', bx + (1 if i % 2 else 0), by, 1, 1, BLACK)]

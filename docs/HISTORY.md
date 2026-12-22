@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: Follow the Water, round 17's fixes (after the independent panel's 9.26)
+
+Every fault the panel named was first confirmed in real play (`play.cjs --mouse --film`, a new option that films a step until rest with the hero's set and facing per frame), then fixed:
+
+- **Don Tito's double portrait** (shared player): the dialogue menu waits in full screen while a line by its own speaker is on screen (`client/src/dialogueHold.ts`, tested), so his name line plays with one portrait and his questions come up after it.
+- **Facing** (shared engine, `turnToTalk`): a line said over her own pose turns her to the camera once the pose plays to its end (`_turnAfterPose`, `afterPoseTurn()`); someone else's pose (`hide_player: false`: the snake's head, Tito's nod) no longer holds the turn. Filmed after: the heap, the boil, the cave torch, the snake Look and the rap all end facing us. The ruin stair's back-down walks with `route_facing: "up"` and ends facing down.
+- **Stand spots**: Tito's smudge fire is cut from his trail floor from its top to the frame's foot, and the old man's bench with it (rule 16); her talk spot, the trail's arrivals and its exits' spots moved to the floor right of the fire, by hand. The generator now fails when the floor snap moves any spot more than 40 units.
+- **Told deeds**: the green bamboo shown steaming in the coals for the kneel (`boil_pot`, drawn in code, `play_pose` `also`); the flame at the cave's opening leans into the dark (`nell_torch_lean_r`, the torch pose's flame sheared in whole pixels, two flickering frames; the dead-end crack keeps the upright flame). The vine drink and the termite heap were staged already, over before the panel's shot.
+- **The finale**: the launch idles on the water at (430, 410), left of the smoke column, so its hull is off the gravel and the boatman shading his eyes is in the clear.
+- **Crash room subtitles** sit at the top (a new `view.subtitle_position: "top"`), off the survival tin.
+- **Energy**: Don Tito's tortillas lie on his shelter table in plain view (`tortillas`, drawn in code; a Hand is his own voiced offer, energy to full; the Look one new take, 47 ElevenLabs credits); a food for the secret too.
+- **Small fixes**: the ruin stair climbs three steps as her line says (`STAIR_UP`), the ridge's second amber-hearted stump answers as ocote (`stump_east`, the first stump's voiced answers), the hand line's two turns round the ceiba drawn as twisted rope with bark between them (`build_gully.py`), design.md's Water (max 20, five squares of four, warnings 6 and 2, the vine +7) and its art section (what the game shows now; the 320x180 rows marked as the retired first pass).
+- **Hints**: every one of the 75 hints already gives a voiced nudge before its answer; no change.
+
 ## Dec 22 2026: Follow the Water, panel round 17: 9.26 (an independent panel; the builder's self-score of 9.50 withdrawn)
 
 - **The round's fixes (6b3f6f8, d490f8c):** four Bush lore secrets for replay (`setting.secrets`: every food eaten, every question to Don Tito, the three poison warnings lived through, the Old Steps behind the crocodile), read from flags the game already sets; `food_flags()` adds `ate_<food>` to each of the ten foods (read only by the secrets, so the proof is unchanged and none re-run). Don Tito's talk spot moved to (416, 506): (296, 540) lay in the smudge fire's floor cut and the snap put Nell over his figure. The rap on the river's driftwood "with the flat of the blade" plays the snake's machete strokes, not a bare-hand kneel (`POSED_ON_HER`, `DEED_SETS`). The anole's talk push-up lifted on a canvas a row taller (two frames had lost their top row). `read-foley` leaves shouts and questions alone ("Here! Over here!"); the retired take `intro_narr_05b` deleted. The tour holds the machete after it is taken and `tour.cjs` waits for every picture before a shot.
