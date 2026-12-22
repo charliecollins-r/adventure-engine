@@ -85,7 +85,7 @@ the first minutes and is reached on screen (she walks off toward it and arrives 
 | `pool` The Spring Pool | the creek's side stream, behind the bamboo | where a stream rises out of limestone: jade water over white sand, dripping fern ledges, orchids | beauty; Pruitt's lesson on spring water (bonus); she can fill the bamboo here too |
 | `swath` The Swath | south of the crash (the bottom of the screen) | the lane of snapped trees the Cub cut coming in, a strip of her wing's yellow fabric in a branch, the valley open to the south | beauty; a lesson on staying with the aircraft (bonus); since Dec 19 2026 the lane from the crash is fallen tops until she cuts it with the machete, and a mail sack thrown out of the Cub lies in the swath (1 point; the win card's "All of it." only if she brought it) |
 | `chicle` The Chicle Grove | behind Tito's shelter (the trail's left edge) | his tapped sapodilla trees, the sap running down zigzag cuts into bags, his cauldron | beauty; fallen sapodilla fruit she can eat for Energy (a second food, real: chicozapote) and a lesson (bonus) |
-| `ruin` The Ruin | east of the fig | a small Maya temple mound swallowed by the forest, a carved stela, a broken stair | danger: the loose stair (she climbs two steps and a block bounces past her: a drawn stone and a stone sound); a lesson on the stela (old settlements mean water nearby, bonus) |
+| `ruin` The Ruin | east of the fig | a small Maya temple mound swallowed by the forest, a carved stela, a broken stair | danger: the loose stair (she climbs three steps and a block bounces past her: a drawn stone and a stone sound); a lesson on the stela (old settlements mean water nearby, bonus) |
 | `aguada` The Old Reservoir | east of the ruin | a Maya reservoir gone to lilies, a crocodile far out in the open water (only its eyes and snout above the surface, drawn in code) | danger: the crocodile at the water's edge (owner, Dec 19 2026: a thought on entering, then death the moment she gets close): her first step in she says she'll keep to the clay path, well back from the edge; the path is safe; the grass bank above it by the open water (not the path's ends by the ruin door and the reeds) is a floor zone: the first time she comes to rest on it the knobs turn her way and she steps back onto the clay (round 16, the owner: a walk to the left kept getting her caught), and the second time the crocodile bursts out of the water beside her (her own sprite set `croc_attack`, from one Gemini sheet); a Look at the bank is Pruitt's lesson (two body lengths back from still water, bonus); a hotspot names the old steps behind the pond (they go south, the wrong way); going for them without the safe way walks her onto the bank, and the croc takes her |
 | `aguada_hill` The Old Steps | across the reservoir, up the old steps (optional, Dec 19 2026, the owner's side quest) | a terrace of Maya paving at the top of the old stair, a carved drum altar, and the valley north to the brown river | the crossing: the pebbles' Look gives Pruitt's rule (a crocodile turns to any splash: give it something to go and look at); a stone pitched to the far west end sends the croc after it (`croc_lured`), the bank is safe while it noses there, and the old wall or the steps take her along the reeds and the wall blocks (a dip to black) to the terrace; two bonus lessons (the view north: climb and look; the altar: old stones mean old water); back at the ruin the croc settles back and the next visit needs another stone; never on the way to the win |
 
@@ -137,10 +137,10 @@ Puzzle graph: `puzzle-graph.md` once built (`node tools/puzzle-graph.mjs`).
 
 ## The survival mechanism: Water and Energy meters (schema only, no engine code)
 
-- **Water** (max 12, starts full since Dec 19 2026). `cost_per_move` 1 for every walk to another screen (the canopy
-  close-up is free). Warnings at 3 and 1. Refills: drink boiled water (to full, repeatable), the water vine (+4,
-  repeatable). On empty: with boiled water on her she drinks it where she stands; without, **she collapses and comes to
-  where she fell** (Water 4) with a line saying what to do; the second time she runs dry without water on her, it kills
+- **Water** (max 20, shown as five squares of four (`pip_value` 4), starts full since Dec 19 2026). `cost_per_move` 1
+  for every walk to another screen (the canopy close-up is free). Warnings at 6 and 2. Refills: drink boiled water (to
+  full, repeatable), the water vine (+7, repeatable). On empty: with boiled water on her she drinks it where she
+  stands; without, **she collapses and comes to where she fell** (Water 7) with a line saying what to do; the second time she runs dry without water on her, it kills
   her (Dry Season). **A lesson, then a milestone (owner, Dec 19 2026: "once they figure out how to do it ... it doesn't
   become like a chore")**: the first drink of water she boiled herself sets `water_solved`, said once ("I can make safe
   water now, wherever I am"), and the meter stops draining and leaves the screen (`active_when`/`visible_when`). The
@@ -150,7 +150,9 @@ Puzzle graph: `puzzle-graph.md` once built (`node tools/puzzle-graph.mjs`).
   her legs come back (Energy 2). Never a death, and never retired. **The jungle is a larder (owner, Dec 19 2026)**:
   eleven of the fifteen places have food she can name, eaten where it lies, as often as she likes (to full; "Later, I'm
   not hungry" when full): bananas at the creek, figs under the fig and on its top branch, nance at the falls, jobo plums
-  at the spring, Tito's tortilla ("What is there to eat out here?", which also names the foods and the two look-alikes),
+  at the spring, Tito's tortillas (on his shelter table in plain view since round 17, when the panel found Energy at
+  one square at the gully on the main route; a Hand, or "What is there to eat out here?", is his own offer, which
+  also names the foods and the two look-alikes),
   ramón fruit at the ruin, cacao pods by the hill's altar, palm heart cut from a snapped cohune in the swath, sapodillas
   in the grove, anona on the river's gravel bar. Two look-alikes join the ridge's berries, each named by its Look and by
   Tito and warned on the first try: jumbie beads in the swath ("Pretty as Beads") and white mushrooms on the ruin's
@@ -185,7 +187,7 @@ what to do instead (`WARNED()`/`DEATH()` in the generator). Undo or Restore brin
 | Dead Air | cave, Move into the crack with the torch | the flame shrinks, her head goes light | she goes in further |
 | Brown Water | river, Hand or Move on the river | the current leans on her shins | she wades in to wave |
 | Yellow Chin | river, a hand or a flame into the driftwood, or Hand on the snake | she sees it an inch from her hand | the bite |
-| Ancient History | ruin, Hand or Move on the stair | she climbs two steps; a block rocks under her boot and bounces down past her (shown), she backs down | the same climb, the stair goes, she slides to its foot and collapses there |
+| Ancient History | ruin, Hand or Move on the stair | she climbs three steps; a block rocks under her boot and bounces down past her (shown), she backs down facing the stair and turns to us at its foot | the same climb, the stair goes, she slides to its foot and collapses there |
 | Water Lily | old reservoir, coming to rest anywhere on the grass bank at the water's edge (a walk there, or Move, Hand or the bamboo on the bank or the pond) | her thought on entering ("one of the logs out in the lilies has eyes"), Tito ("a lagarto as long as my canoe"), the eyes in plain sight, the bank's Look, and her first step onto the bank, which only warns (round 16) | played on screen where she stands: a bow wave comes for the bank, the crocodile bursts out with its jaws open, snaps her up, crashes back in a fountain of spray, rings on the water under the card |
 | Pretty as Beads | swath, the split pod of red seeds | the Look names them ("chew one and you're dead"), Tito too; the first try she puts them down | she cracks one |
 | Mycology 101 | ruin, the white mushrooms on a mossy block | the Look ("the white ones twice over"), Tito; the first try she drops it | she eats one |
@@ -295,6 +297,16 @@ Her own deeds play on her, facing the thing, the deed landing as the pose ends (
 None so far. Eating and drinking use `character.object_id` (a click on the hero runs her object's interactions).
 
 ## Art list (Gemini API, as made; every call is in `scripts/prompts/pictures.json`)
+
+**What the game shows now (Dec 22 2026):** every picture on the 480x270 grid (`setting.pixel_art`, sprites at
+`scale: 2.0`): fifteen rooms (the ten first rooms redrawn at 480 from text with only a pixel-size reference, the five
+side views and The Old Steps drawn with the crash attached, each room's left edge its own since Dec 21 2026), the
+opening's three pictures (Flores, the mountains, the valley), the win card, Nell's sheets read again at the finer step,
+Don Tito, the capuchin, the launch, the creatures and the death sheets; the rest (the fires, the tinder, the boiling
+bamboo, the tortillas, the leaning torch, the wrap of the hand line round the ceiba, the creatures' idle frames) is
+drawn in code in whole game pixels. 79 calls in `scripts/prompts/pictures.json`, about US$5.42 in all
+(`total_usd_est`). The table below is the build log of the first 36 calls, kept as made: rows 1-20 are the retired
+320x180 pass, none of which is in the game.
 
 | # | Picture | Model | US$ |
 | --- | --- | --- | --- |

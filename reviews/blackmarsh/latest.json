@@ -95,7 +95,7 @@
       "improvements": [
         {
           "title": "Re-run the soft-lock proof: all six segments are stale",
-          "summary": "Every segment is stale after the reactions (play_animation effects are logic to the fingerprint) and the shakedown fix.",
+          "summary": "The proof had grown about threefold since Dec 21 (a greeting flag of Ruiz's, and round 22's reactions unfolding Shoes's first lines), both fixed; the start's segment passed (10.4 M states, 0 soft-locked). The rest runs once at 9.5, on the owner's rule.",
           "where": "scripts/make.py prove (scripts/proof-cache.json)",
           "fix": "Run make.py prove detached once the machine has the memory (the big queue wants an 11 GB heap); record the result in docs/HISTORY.md.",
           "detail": "Every segment is stale after the reactions (play_animation effects are logic to the fingerprint) and the shakedown fix.",
@@ -254,7 +254,7 @@
       "improvements": [
         {
           "title": "Re-run the soft-lock proof: all six segments are stale",
-          "summary": "Every segment is stale after the reactions (play_animation effects are logic to the fingerprint) and the shakedown fix.",
+          "summary": "The proof had grown about threefold since Dec 21 (a greeting flag of Ruiz's, and round 22's reactions unfolding Shoes's first lines), both fixed; the start's segment passed (10.4 M states, 0 soft-locked). The rest runs once at 9.5, on the owner's rule.",
           "where": "scripts/make.py prove (scripts/proof-cache.json)",
           "fix": "Run make.py prove detached once the machine has the memory (the big queue wants an 11 GB heap); record the result in docs/HISTORY.md.",
           "detail": "Every segment is stale after the reactions (play_animation effects are logic to the fingerprint) and the shakedown fix.",
@@ -276,7 +276,7 @@
     }
   ],
   "next": [
-    "Agent: finish the soft-lock proof re-run on the pickup logic, all six segments (player, builder; about +0.1)",
+    "Agent: the full soft-lock proof once Blackmarsh reaches 9.5 (the owner's rule); the start's segment passed on Dec 22 (10.4 M states, 0 soft-locked), and every segment is back to its old size (a greeting flag and an unfolded reaction fixed)",
     "Owner: the route lines and catch-alls voiced after the Dec 30 reset; a recorded theme and dawn cue (critic, director; the biggest lift left)",
     "Agent: a beat on the score when a plan step lands (designer)"
   ],

@@ -71,9 +71,11 @@ FLOORS = {
              (800, 545), (790, 600), (740, 632), (500, 640), (250, 640), (40, 650)],
             [F(185, 300, 600), F(300, 350, 615), F(540, 712, 612),
              F(800, 960, 490), F(730, 960, 565)]),   # the front ferns, the bromeliads and the mossy log
-    'trail': ([(215, 495), (270, 467), (350, 451), (430, 443), (465, 448), (455, 480), (445, 533), (420, 587),
+    'trail': ([(215, 495), (262, 458), (300, 446), (350, 441), (430, 440), (465, 448), (455, 480), (445, 533), (420, 587),
                (330, 607), (230, 593), (205, 547)],
-              [[298, 490, 80, 58],               # Tito's smudge fire, to a boot's height below its front stones
+              [[290, 492, 102, 228],             # Tito's smudge fire, top to the frame's foot (round 17: she stood
+                                                 # in front of it, her legs over the stones; rule 16)
+               [0, 380, 332, 340],               # and nothing left of it: the old man's bench (she stood over him)
                F(175, 262, 580), F(262, 335, 594)]),  # the ferns in front (round 11: she stood in the ring)
     'ridge': ([(100, 467), (240, 447), (420, 460), (620, 507), (680, 528), (720, 560), (800, 600), (900, 640),
                (920, 687), (700, 693), (450, 687), (240, 667), (130, 600)],

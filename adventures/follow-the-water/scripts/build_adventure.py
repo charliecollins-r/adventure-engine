@@ -496,6 +496,7 @@ crash_objs = [
     # the tinder laid in the ring, centred where the fire will burn; gone once it is lit
     prop('pit_tinder', 'Tinder', 662, 472, S('pit_tinder', pass_through=True), visible_when=[pit_laid]),
     prop('crash_fire', 'The fire', 662, 472, S('fire', pass_through=True, glow=GLOW), visible=False),
+    prop('boil_pot', 'Bamboo', 666, 474, S('boil_pot', pass_through=True), visible=False),   # the boil (WITH_PROP)
     obj('tin', 'Survival tin', 'My survival tin, pried open.', 255, 590, 170, 90, [
         I('look', SAY("My survival tin, pried open and empty. The signal mirror's gone and the chocolate with it. "
                       "Small muddy hand prints on the lid. Not a thief who wears shoes."), [NF('mirror_taken')]),
@@ -832,6 +833,8 @@ def ASK(label, answer, when=None, **kw):
     if len(said) > 1:   # voices attach by text after the build, so chain them by hand: each waits for the one before
         said = [SEQ(BEAT(said[0]), *[BEAT(m, after_voice=True, wait=0.4) for m in said[1:]])]
     return CH(label, [*state, *said], when=when, say=SAYS(label), **kw)
+TORTILLA_LINE = ("Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the "
+                 "falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.")
 TITO_TALK = DLG("¿Qué tal, señora? Sit, sit.", [
     ASK('"Which way to the river?"', [SF('asked_river'), SEQ(BEAT(TITO("Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and "
              "out again by the river. Take a light. And take water: the dark is longer than it looks.")),
@@ -861,9 +864,7 @@ TITO_TALK = DLG("¿Qué tal, señora? Sit, sit.", [
              "steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back "
              "from the edge."),
         TITO("And behind my house the zapotes are dropping. Eat, señora, they are yours.")]),
-    ASK('"What is there to eat out here?"', [FULL('energy'),
-        TITO("Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the "
-             "falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut."),
+    ASK('"What is there to eat out here?"', [FULL('energy'), TITO(TORTILLA_LINE),
         TITO("But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White "
              "mushrooms, never. And a fruit nothing has bitten, leave it.")]),
     ASK('"Can you walk me out?"', [
@@ -905,7 +906,7 @@ trail_objs = [
                          "it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the "
                          "ground.", 'lesson_shelter')),
         I('hand', SAY("It's his house. I'm not going to rummage in it.")),
-    ], look_range=False, walk_to=(330, 470, 'up')),   # beside the fire, clear of Tito
+    ], look_range=False, walk_to=(380, 466, 'up')),   # behind the fire, clear of Tito (round 17: the floor stops at the ring)
     obj('smudge', 'Smudge fire', 'A smoldering smudge in front of the shelter.', 300, 475, 80, 60, [
         I('look', SAY("A smudge: termite nest smoldering on three logs, more smoke than fire. It keeps the "
                       "mosquitoes off. It wouldn't boil an egg.")),
@@ -913,7 +914,7 @@ trail_objs = [
         U('tube_creek', SAY("It's a smudge, all smoke and no flame. I'd be waiting till Thursday.")),
         U('ocote', SAY("Ocote needs a real flame, and this is all smoke. I'll light it at my own fire.")),
         U('tinder', SAY("That's what he burns already. I'll keep mine.")),
-    ], walk_to=(410, 520, 'left')),
+    ], walk_to=(404, 474, 'left')),
     obj('ceiba', 'Ceiba', 'A huge pale ceiba at the lip of the gully.', 400, 0, 170, 440, [
         I('look', SAY("A ceiba, smooth and gray, with buttresses like walls. My hand line is tied round it, two "
                       "turns and a bowline."), [F('line_tied')]),
@@ -959,17 +960,17 @@ trail_objs = [
         I('move', CROSS), I('hand', CROSS),
     ], walk_to=(420, 472, 'right'), look_range=False, color=NAV_COLOR),
     exit_obj('trail_to_crash', 'Back down to the crash', 'The trail back down to the Cub.', (160, 650, 280, 70),
-             (264, 552, 'down'), [VIEW('crash', at=(485, 494))]),
+             (420, 530, 'down'), [VIEW('crash', at=(485, 494))]),
     exit_obj('trail_to_chicle', 'Path behind the shelter', 'A path behind the shelter, into the trees.',
-             (0, 420, 100, 230), (232, 560, 'left'), [VIEW('chicle', at=(470, 598))]),
+             (0, 420, 100, 230), (362, 466, 'left'), [VIEW('chicle', at=(470, 598))]),
 ]
 
 # ── the ridge: the ocote stump, the red berries ──────────────────────────────────────────────────────────────────
 BERRY_DEATH = DEATH("I eat a handful. Sweet, then bitter. Then my tongue goes numb.", "Pretty Berries",
                     "You broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by "
                     "the creek, and you knew their name.", sets=[('poisoned', None)])
-ridge_objs = [
-    obj('stump', 'Burnt stump', 'A charred pine stump, its heart glistening with resin.', 460, 250, 140, 280, [
+# the ridge's two amber-hearted stumps answer alike (round 17: the second, at the right edge, said nothing of ocote)
+STUMP_ANSWERS = lambda: [
         I('look', SAY("A lightning-burned pine stump. The heartwood is soaked amber with resin: ocote, fatwood. "
                       "Every market from here to Guatemala City sells it for kindling.")),
         I('hand', SAY("Sticky, and it smells like turpentine. The machete will split it.")),
@@ -980,7 +981,10 @@ ridge_objs = [
                       SAY("Ten minutes of hacking and a split stick of heartwood comes away, heavy and sticky. That "
                           "will burn.")]),
         U('lighter', SAY("Sparks bounce off it. Fatwood needs a flame to start, then it won't stop.")),
-    ], walk_to=(640, 525, 'left')),
+]
+ridge_objs = [
+    obj('stump', 'Burnt stump', 'A charred pine stump, its heart glistening with resin.', 460, 250, 140, 280,
+        STUMP_ANSWERS(), walk_to=(640, 525, 'left')),
     obj('berries', 'Red berries', 'A bush hung with shiny red berries.', 690, 360, 270, 190, [
         I('look', SAY("Shiny red berries, and plenty of them. I don't know what they are. That's all I need to "
                       "know about them.")),
@@ -990,6 +994,9 @@ ridge_objs = [
         I('hand', BERRY_DEATH),
         U('bamboo_tube', SAY("I'm not collecting them for later either.")),
     ], walk_to=(680, 585, 'right'), look_range=False),
+    # after the berries, so the stump takes the clicks on its own trunk
+    obj('stump_east', 'Burnt stump', 'Another charred pine, amber at its heart.', 868, 470, 92, 136,
+        STUMP_ANSWERS(), walk_to=(768, 616, 'right')),
     obj('dead_pines', 'Burnt pines', 'Tall, black, dead pines.', 0, 0, 960, 220, [
         I('look', SAY("Old pines, killed by lightning years ago and still standing. From the top of the fig they "
                       "looked like burnt matches.")),
@@ -1071,8 +1078,9 @@ cave_objs = [
 ]
 
 # ── the river: the signal and the rescue ─────────────────────────────────────────────────────────────────────────
+LAUNCH_AT = (430, 410)
 LAUNCH_IN = [SHOW('launch'), *SFX('engine'),
-             MOVE_OBJ('launch', [(505, 435)], 5.0, facing='right',
+             MOVE_OBJ('launch', [LAUNCH_AT], 5.0, facing='right',
                       then=[HIDE('launch'), SHOW('launch_look'), SF('launch_here')])]
 SMOKE = [REM('green_leaves'), SF('smoke'), SCORE('smoke', 1), *SFX('smoke_hiss'),
          SEQ(BEAT(SAY(SMOKE_LINE, 'smoke')),
@@ -1110,7 +1118,7 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
              # (it runs in along the bank, left of the fire, to the bar where she stands, and she walks up to its side)
              # round 12 (Film Director): she waves the moment he calls, arm up twice, then stands facing the river
              # while it runs in (about 3 s), and walks down as it touches the bar; her call is a caption until a take
-             BEAT(WAVE, SAY(HAIL_LINE, 'hail'), MOVE_OBJ('launch_wave', [(400, 452), (300, 462)], 3.0),
+             BEAT(WAVE, SAY(HAIL_LINE, 'hail'), MOVE_OBJ('launch_wave', [(370, 440), (300, 462)], 3.0),
                   *SFX('engine'), after_voice=True, wait=0.2),
              BEAT(TRAVERSE([(244, 528)], 1.8, 'walk', from_here=True, facing='up'), wait=1.9),
              BEAT(CUE('fade_to_black', seconds=1.4, hold=1.6, fade_back=0.8), wait=3.0),
@@ -1237,8 +1245,10 @@ river_objs = [
 for o in river_objs:
     if o['id'] == 'snake':
         o['position'] = {'x': 684, 'y': 486}     # on the pale gravel, where its dark back reads
-    if o['id'] in ('launch', 'launch_look'):
-        o['position'] = {'x': 220 if o['id'] == 'launch' else 505, 'y': 435}
+    # round 17 (the panel): idling on the water left of the smoke column, the boatman shading his eyes in the clear
+    # (at (505, 435) its hull sat on the gravel's edge and the smoke hid him)
+    if o['id'] in ('launch', 'launch_look', 'launch_wave'):
+        o['position'] = {'x': 220 if o['id'] == 'launch' else LAUNCH_AT[0], 'y': LAUNCH_AT[1]}
 
 # ── the five side views (owner, Dec 18 2026: "more vast", open from the start; two with danger, the rest for the beauty
 # of the place). Each hangs off a room of the first minutes: the spring pool up a side stream from the creek, the
@@ -1391,14 +1401,14 @@ chicle_objs = [
         U('machete', SAY("They open fine with thumbs.")),
     ], walk_to=(492, 592, 'left')),
     exit_obj('chicle_to_trail', 'Back to the camp', 'The path back to the shelter.', (890, 420, 70, 200),
-             (676, 588, 'right'), [VIEW('trail', at=(232, 560))]),
+             (552, 584, 'right'), [VIEW('trail', at=(364, 466), walk_in=False)]),
 ]
 
 # ── the ruin: a Maya temple mound in the forest (danger: the loose stair) ─────────────────────────────────────────────
-# Round 7 (Dec 19 2026): the warning was told, not shown. Now she climbs two steps (STAIR_UP), a block rocks out from
+# Round 7 (Dec 19 2026): the warning was told, not shown. Now she climbs three steps (STAIR_UP), a block rocks out from
 # under her boot and bounces down past her onto the plaza (stone_block, a stone sound), and she backs down; the death
 # is the same climb, the stair going under her, a slide to its foot and the collapse there, held under the card.
-STAIR_UP = [(480, 500), (488, 474)]
+STAIR_UP = [(480, 500), (488, 474), (494, 450)]      # three steps, as her line says (round 17: it climbed two)
 STAIR_FOOT = (470, 535)
 BLOCK_FALL = [(512, 498), (522, 490), (540, 532), (552, 526), (578, 566)]
 
@@ -1417,7 +1427,8 @@ STAIR_WARN = [TRAVERSE(STAIR_UP, 1.1, 'walk', from_here=True, facing='up', then=
         *TUMBLE(), CUE('shake', seconds=0.3),
         SAY("I get three steps up before a block rocks under my boot and goes bouncing down past me. I come back down the "
             "way a cat comes down a tree. The whole stair is sitting on roots and rot.")]}],
-     'then': [IF([NF('stair_fell')], [TRAVERSE([STAIR_FOOT], 1.8, 'walk', facing='up')])]}])]
+     # she backs down facing the stair, then turns to us at its foot for the rest of the line (round 17: her back)
+     'then': [IF([NF('stair_fell')], [TRAVERSE([STAIR_FOOT], 1.8, 'walk', route_facing='up', facing='down')])]}])]
 STAIR_DEATH = SEQ(BEAT(SF('stair_fell'), SAY("I'm four steps up when the block under me tips, and the next ten come down with me."),
                        TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=[
                            *TUMBLE(), CUE('shake', seconds=1.2),
@@ -1668,6 +1679,16 @@ MUSHROOM_DEATH = DEATH("I eat one after all. Mild, nutty, nothing wrong with it.
                        "ones twice over. There was ramón fruit under the same roots.",
                        sets=[('poisoned', 1.4), ('poisoned', 2.4), ('sicken', None)], fade=(1, 1.0, 0.8, 1.0))
 
+# round 17 (the panel): the main route ran Energy down to one square at the gully and the ridge with no food in sight;
+# Don Tito's tortillas sit on his shelter's table in plain view, and a Hand is his own offer (his voiced line)
+trail_objs += [
+    obj('tortillas', 'Tortillas', 'Tortillas wrapped in a cloth on the shelter table.', 355, 384, 46, 26, [
+        I('look', SAY("A stack of tortillas wrapped in a cloth on the shelter table, still warm. Somebody up here "
+                      "expects company.")),
+        I('hand', SAY("Later. I'm not hungry yet, and it'll still be here."), NOT_HUNGRY),
+        I('hand', [FULL('energy'), TITO(TORTILLA_LINE)]),
+    ], walk_to=(372, 460, 'up'), look_range=False, sprite=S('food_tortillas', pass_through=False)),
+]
 fig_objs += [
     FOOD('fallen_figs', 'Fallen figs', 'Small purple figs dropped among the roots.', (580, 514),
          "Little purple figs, dropped from the top where the monkeys feed. Strangler figs: fruit I can name, and "
@@ -2474,6 +2495,8 @@ TRAIL_FRONT = [{'polygon': [[700, 402], [700, 300], [745, 286], [792, 290], [822
 views = [
     view('crash', 'The Crash', crash_objs, (*SIT_AT, 'right', 'sit'), [motes(SHAFT, 10, opacity=0.4), CRASH_SMOKE],
          {'ambient_lighting': CRASH_LIGHT,
+          # round 17 (the panel): the band at the foot hid the survival tin each time she spoke: lines sit at the top here
+          'subtitle_position': 'top',
           'lighting_variants': [{'when': [pit_lit], 'lighting': {'flicker': True, 'lights': [
               light(0.42, 0.25, 0.25, [255, 230, 160], 0.2, 0.1, 0.12),
               light(0.675, 0.65, 0.12, [255, 150, 60], 1.2, 0.25, 0.22)]}}],
@@ -2586,7 +2609,8 @@ FOODS = {'bananas': ('nell', 'use_item', 'bananas'), 'nance': ('nance', 'hand', 
          'figs': ('fallen_figs', 'hand', None), 'canopy_figs': ('canopy_figs', 'hand', None),
          'anona': ('anona', 'hand', None), 'jobos': ('jobos', 'hand', None),
          'palmito': ('snapped_trees', 'use_item', 'machete'), 'zapote': ('zapote', 'hand', None),
-         'ramon': ('ramon', 'hand', None), 'cacao': ('cacao', 'hand', None)}
+         'ramon': ('ramon', 'hand', None), 'cacao': ('cacao', 'hand', None),
+         'tortillas': ('tortillas', 'hand', None)}
 # round 17 (the owner's rule, Dec 21 2026: every showcase has 3-5): titles name the deed, never the recipe
 SECRETS = [
     {'id': 'ate_everything', 'title': 'Ate her way down the valley', 'when': [F(f'ate_{f}') for f in FOODS]},
@@ -2819,8 +2843,9 @@ def snap_to_floors(adventure):
     for o in adventure['objects']:
         walk(o.get('interactions'), o['id'])
     walk(adventure['meters'], 'meters')
-    for m in moved:
-        print('  stand spot moved far:', m)
+    # round 17 (the panel): a spot the snap moves far is a spot nobody chose (Don Tito's talk spot landed on him), so a
+    # far move fails the build: give the spot by hand, on the floor
+    assert not moved, 'stand spots the floor snap moved far (give each by hand, on its floor): ' + '; '.join(moved)
 
 
 # ── poses: the deed on her own body (a kneel at a fire, two strokes of the machete, the mirror held up). The deed's
@@ -2833,6 +2858,7 @@ POSED = {
     'lianas': ('chop', (640, 560, 'right')),
     'water_vine': ('chop', (288, 564, 'left')),
     'stump': ('chop', (640, 525, 'left')),
+    'stump_east': ('chop', (768, 616, 'right')),
     'cane': ('chop', (676, 560, 'right')),
     'lane_brush': ('chop', (486, 600, 'right')),
     'driftwood': ('kneel', (365, 555, 'right')),
@@ -2840,11 +2866,15 @@ POSED = {
     # the torch held out at the cave (round 3: "I hold the torch to it" with nothing shown): every Look or use with the
     # torch plays it, the flame at the crack or the opening (the pose holds it out at arm's length, to her right)
     'crack': ('torch', (528, 522, 'right')),
-    'passage': ('torch', (352, 512, 'right')),
+    # round 17: at the opening the flame leans into the dark, as her lines say (build_reactions.py `torch_lean`)
+    'passage': ('torch_lean', (352, 512, 'right')),
 }
 # a deed at a posed thing that is staged on her own sets instead (NELL_DEEDS): round 17, the rap on the driftwood with
 # the flat of the blade was a kneel with a bare hand on the logs
 POSED_ON_HER = {('driftwood', 'machete')}
+# a thing set in place for a kneeling deed, shown for the pose (round 17: "I stand the green bamboo in the coals" with
+# nothing in the fire): the bamboo steaming in the coals while she kneels; it is in her hands again as she stands
+WITH_PROP = {('fire_pit', 'tube_creek'): 'boil_pot'}
 # after the strokes, the pose that finishes the deed: she drinks from the cut vine (round 3: told, not shown)
 THEN_POSE = {'water_vine': 'drink'}
 WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
@@ -2867,10 +2897,10 @@ def pose_props(adventure):
             views_of[oid]['objects'].append(pid)
         for it in o['interactions']:
             then = it['then'] if isinstance(it['then'], list) else [it['then']]
-            if kind == 'torch':        # no deed: the flame held out while she says what it does
+            if kind.startswith('torch'):   # no deed: the flame held out while she says what it does
                 torch_look = it.get('verb') == 'look' and {'type': 'has_item', 'item': 'torch'} in it.get('when', [])
                 if torch_look or (it.get('verb') == 'use_item' and it.get('item') == 'torch'):
-                    pose = play_pose(steps=[pose_step(f'{oid}_torch', 2.4)])
+                    pose = play_pose(steps=[pose_step(f'{oid}_{kind}', 2.4)])
                     wt = o['walk_to']
                     if torch_look and o.get('look_range') is None:   # an exit: a Look never walks him, so this one does
                         it['then'] = [TRAVERSE([(wt['x'], wt['y'])], from_here=True, facing=wt['facing'],
@@ -2892,6 +2922,10 @@ def pose_props(adventure):
                                                                     effects=[] if oid in THEN_POSE else deeds)]
                 if oid in THEN_POSE:   # the deed lands on the finishing pose (the water is drunk as she drinks)
                     steps.append(pose_step(f'{oid}_{THEN_POSE[oid]}', 1.8, effects=deeds))
+            elif (oid, it.get('item')) in WITH_PROP:   # a thing set in place for the deed, there while she kneels
+                steps = [pose_step(f'{oid}_{kind}', 1.6, sound=snd), pose_step(f'{oid}_{kind}', 2.0, effects=deeds)]
+                it['then'] = [play_pose(steps=steps, also=[WITH_PROP[(oid, it['item'])]]), *words]
+                continue
             else:
                 steps = [pose_step(f'{oid}_{kind}', 2.6 if kind == 'mirror' else 1.6, sound=snd, effects=deeds)]
             it['then'] = [play_pose(steps=steps), *words]
@@ -3176,7 +3210,7 @@ def react_pass(adventure):
     return counts
 
 
-HIGH_FOOD = {'canopy_figs'}
+HIGH_FOOD = {'tortillas', 'canopy_figs'}
 
 
 def food_flags(adventure):

@@ -370,7 +370,7 @@
       "showcase": "Follow the Water",
       "room": "The Cave Mouth",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"torch\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"object\": \"passage_torch\", \"seconds\": 2.4 }]\n    },\n    {\n      \"type\": \"message\",\n      \"text\": \"I hold the torch at the opening. The flame bends inward, toward…\",\n      \"voice\": \"audio/voice/nell_0cb9f606.mp3\"\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"torch\",\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"object\": \"passage_torch_lean\", \"seconds\": 2.4 }]\n    },\n    {\n      \"type\": \"message\",\n      \"text\": \"I hold the torch at the opening. The flame bends inward, toward…\",\n      \"voice\": \"audio/voice/nell_0cb9f606.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "Follow the Water · The Cave Mouth"
       },

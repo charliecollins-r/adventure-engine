@@ -142,8 +142,12 @@ def prove():
     # So the exhaustive proof holds the meters full (--ignore-meters: since Dec 20 2026 they keep their starting values,
     # so the too-tired gates pass): 2.81 M states, 0 soft-locked, a win, about 22 min. Sound here because running low
     # only ever ends in a collapse she gets up from or a warned death, and food lies on eleven of the fifteen screens.
-    run(['node', '--max-old-space-size=3000', 'tools/softlock-search.mjs', JSON, '--ignore-meters', '--goal', 'win',
-         '--max', '6000000'])
+    # Dec 22 2026 (round 17): the whole-game search reached 5,991,697 states against its 6 M cap (87 min, peak 3.21 GB)
+    # and round 17 added a second ocote stump and a food on the trail, so it runs in two segments at the one
+    # milestone (setting.dev_skip 0, safe water), one after the other on the same 3 GB heap, the same cap each:
+    # named, not raised.
+    run(['node', '--max-old-space-size=3000', 'tools/softlock-search.mjs', JSON, '--ignore-meters', '--milestones',
+         '--order', 'start,0', '--goal', 'win', '--max', '6000000'])
 
 
 def prove_meters():
