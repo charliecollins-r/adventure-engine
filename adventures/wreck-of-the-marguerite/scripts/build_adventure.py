@@ -2942,6 +2942,7 @@ adventure = {
         'ambient_text': 'A salvage launch at anchor over a sunken liner, on a bright Caribbean morning.',
         'pixel_art': {'width': 480, 'height': 270},
         'subtitle_style': 'box',
+        'subtitle_avoid': True,   # round 10: the talk box covered her boots at the bow; it moves up while she stands under it
         'exit_hints': True,
         'speakers': {'teo': {'name': 'Teo', 'portrait': {'image': 'portraits/teo.png', 'name': 'Teo'}},
                      'odile': {'name': 'Odile', 'portrait': {'image': 'portraits/odile.png', 'name': 'Odile'}},

@@ -106,6 +106,7 @@
       "height": 270
     },
     "subtitle_style": "box",
+    "subtitle_avoid": true,
     "exit_hints": true,
     "speakers": {
       "teo": {
