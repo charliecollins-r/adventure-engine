@@ -8,6 +8,9 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: the menu title's g whole
+The splash's gold title (`[data-title-name]`, letters filled by `background-clip: text`) painted its gradient only inside a 1.02 line box with 0.08 em of padding, so the tail of the g in "Engine" was cut off (owner). The title now has a 1.15 line height and 0.24 em of padding below (a matching negative margin keeps the layout), and the menu's small brand name a 1.25 line height. `client/src/components/AdventureLoader.tsx`.
+
 ## Dec 22 2026: Follow the Water and the Marguerite, the last code-made sound recorded
 
 - **Why:** the owner: "you can spend 5k max in elevenlabs to do rest of music for follow the water and Marguerite as needed ... replace the chip tone for anything we can in these two especially." Then a review panel's audio faults in the Marguerite (clicks at the reef bed's, the hull's, the leak's and the ghost waltz's wraps, a once-a-loop groan in the hull, steps too quiet and one set everywhere, the ladder splash 6 dB under its neighbours, a 0.2 s boots_on) and Follow the Water's (the 22 s jungle bed repeating in the busiest rooms).
