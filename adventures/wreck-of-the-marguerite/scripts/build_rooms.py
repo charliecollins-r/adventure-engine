@@ -2,21 +2,20 @@
 """The Wreck of the Marguerite: the nineteen rooms, the opening's sea and the win card, from Gemini's raw pictures to the
 game's 480x270 grid.
 
-    backgrounds/edit_raw/<edit>.png   the stokehold, the ballroom and the reef under the launch repainted inside magenta
-                                 masks (backgrounds/edit_masks/, scripts/prompts/edit_<edit>.txt); only the masked cells
-                                 (and the cells an edit changed inside a given box) are taken, cell for cell on the
-                                 room's own grid. Every other room is one whole picture: the reef screens and ten
-                                 interiors were drawn afresh on Dec 22 2026 with the room as it stood attached as the
-                                 layout (backgrounds/edit_raw/refs/<room>_regen_layout.png, its copied corners grey), so
-                                 no room shares another's corners and no edit is merged onto them.
-    backgrounds/edit_raw/stokehold_own.png   the stokehold repainted inside a magenta mask
-                                 (backgrounds/edit_masks/stokehold_own.png, scripts/prompts/edit_stokehold_own.txt,
-                                 round 8): a bulkhead doorway for the porthole, a coal chute for the grating
-    backgrounds/raw/<room>.png   each room as Gemini drew it (the stokehold, Dec 20 2026, with boiler.png attached instead) (scripts/prompts/<room>.txt). bow.png was drawn first, from
+    backgrounds/edit_raw/<edit>.png   the ballroom and the reef under the launch repainted inside magenta masks
+                                 (backgrounds/edit_masks/, scripts/prompts/edit_<edit>.txt); only the masked cells (and
+                                 the cells an edit changed inside a given box) are taken, cell for cell on the room's
+                                 own grid. Every other room is one whole picture: the reef screens and ten interiors
+                                 were drawn afresh on Dec 22 2026 with the room as it stood attached as the layout
+                                 (backgrounds/edit_raw/refs/<room>_regen_layout.png, its copied corners grey), and the
+                                 same day the stokehold and seven of those interiors again with their coral motifs
+                                 greyed (<room>_regen2_layout.png), so no room shares another's corners or growth and
+                                 no edit is merged onto them.
+    backgrounds/raw/<room>.png   each room as Gemini drew it (scripts/prompts/<room>.txt). bow.png was drawn first, from
                                  text alone with Blackmarsh's cell (ref_grid_480_blackmarsh.png, a true 480x270 grid)
                                  attached for its pixel size only; every other picture was first drawn with bow.png
                                  attached (the win card with launch.png), and the redrawn rooms with their own layout
-                                 (above; the first pictures are in raw/v1/). Gemini 3.1 Flash returns 1376x768: a 2.865-pixel grid.
+                                 (above; the first pictures are in raw/v1/, the first redraws of the second pass in raw/v2/). Gemini 3.1 Flash returns 1376x768: a 2.865-pixel grid.
 
 Each is read on its own pixel grid, one value per cell (advkit.pixgrid; never averaged, never resampled), fitted to
 480x270 and drawn back 4x with hard pixels: backgrounds/<room>.webp, and backgrounds/source/<room>_low.png (the game
@@ -53,13 +52,8 @@ EDITS = {
          # cabin 14 and the hold, are whole new pictures (backgrounds/raw/<room>.png) drawn with the room as it stood
          # attached as the layout and its copied corner corals left grey, so each corner holds that room's own things
          # and no edit is merged onto them (the old pictures and edits are kept: raw/v1/, edit_raw/)
-         # the stokehold (round 8: it kept the boiler room's porthole and grating, and read as that room re-dressed):
-         # the porthole is a square bulkhead doorway back to the boiler room, its door swung open against the wall,
-         # and the grating a coal chute down from the deck above to the bunkers. The open door and the chute's top
-         # run past the mask, so every cell the edit changed inside those two boxes is taken too
-         'stokehold': [('backgrounds/edit_raw/stokehold_own.png', 'backgrounds/edit_masks/stokehold_own.png',
-                        [], [(10, 60, 116, 230), (215, 8, 300, 130)]),
-                       ('backgrounds/edit_raw/stokehold_lamp.png', 'backgrounds/edit_masks/stokehold_lamp.png', [])],
+         # the stokehold's two edits (round 8's bulkhead doorway and coal chute, its dead lamp) are retired too: since
+         # Dec 22 2026 it is a whole picture drawn with its edited room as the layout (edit_raw/v1/ keeps the edits)
          # the interiors are wholly under the sea (only the boiler room's air pocket is dry): the ballroom's ceiling
          # was a sunlit water surface and the back of its floor a pool; now a coffered ceiling and the marble floor
          'ballroom': ('backgrounds/edit_raw/ballroom_dry.png', 'backgrounds/edit_masks/ballroom_dry.png', [],

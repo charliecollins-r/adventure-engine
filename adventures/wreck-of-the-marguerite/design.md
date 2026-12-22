@@ -12,7 +12,7 @@ the hold (Not a Rock: a Look shows a lump that blinks; the first reach only warn
 stair hall, the afternoon, every arrival in the hold, dusk; Undo and the autosave do the rest.
 **Art:** the house style (docs/ART_GUIDE.md → The House Style (Follow the Water)): 1993 VGA pixel art on a 480x270
 grid, `setting.pixel_art` 480x270, sprites at `scale: 2.0`, every picture made by the agent through the Gemini API
-(`tools/advkit/imagegen.py`, cap US$5.60 for the whole game (raised from US$5.00 on Dec 22 2026, the owner's go, for the reef screens drawn afresh), every call in `scripts/prompts/pictures.json`).
+(`tools/advkit/imagegen.py`, cap US$6.20 for the whole game (raised from US$5.00 on Dec 22 2026, the owner's go, for the reef screens drawn afresh, then to US$5.60 and US$6.20 for the interiors' two passes), every call in `scripts/prompts/pictures.json`).
 **Spelling:** en-GB (a Hungarian-born diver trained on English salvage boats, 1922). **Length:** 45-60 minutes.
 **Voice:** cast on Dec 19 2026 (Ida "Emese", Teo "Géza", Odile "Nathalie", Anton "Cyril", Sully "Steve", the narrator
 "David" on the opening, the death cards and the win's close; ElevenLabs Eleven v4). 962 of 1,050 lines voiced
@@ -132,10 +132,7 @@ rake and an ash bucket, a cracked gauge and a pipe. Everything the game uses sta
 the collapsed stair, the safe, the store and its padlock, the hatch, the ledge and its ladder), so only the floors
 (cut short of the new corner things, top to foot), the hose's floor points in the deep rooms and the purser's way
 back were refitted. The open safe and the open store and hatch are masked edits of the new rooms. Twelve calls,
-$0.81 ($5.54 of the $5.60 cap). Open (a whole-room pass each when the cap allows): the stokehold, drawn from the old
-boiler room, keeps its two edits and its corner corals; inside the rooms the same coral motifs recur (a pink branching
-coral high in a ceiling corner in six rooms, a coral-and-kelp rock shelf in the galley and the hold, a coral mound on
-three floors), and the dining saloon's ceiling has a pale ripple band that reads as a water surface.
+$0.81. A harsh review then found the same coral motifs recurring inside the rooms (a pink branching coral high in a ceiling corner, a coral-and-kelp rock shelf in the galley and the hold, coral mounds on three floors, a ripple band on the dining saloon's ceiling), so the same day seven of them (dining saloon, galley, hold, music salon, bridge, boiler room, stair hall) and the stokehold were drawn whole again with those motifs greyed in their layout and the prompt saying no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on a floor and no ripples indoors: the growth inside is rust, a few streaks of weed and silt. The boiler room's catwalk stands on brackets and posts, the music salon's stool is a plain wooden one (no brass disc), the stair hall's lower flight turns at a half-landing toward the landing, and the stokehold, until then the boiler room re-dressed with two edits, is its own room (a wheelbarrow and a water can, a fire rake and ash in its corners). Nine calls (one a re-prompt for the boiler room's catwalk), $0.60; $6.14 of the $6.20 cap.
 
 **She sank upright, and every room agrees (owner, Dec 21 2026).** She sits upright on the sand, so nothing inside lies
 on its side, and the sea fills every room to the ceiling: the only dry place is the boiler room's trapped air. The

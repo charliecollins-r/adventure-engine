@@ -3212,7 +3212,7 @@
       "room": "The Strangler Fig",
       "doc": "coming-and-going-objectenter-and-objectleave",
       "snippet": {
-        "text": "{\n  \"id\": \"ruin_coati\",\n  \"enter\": { \"path\": [[1010, 476]], \"seconds\": 4, \"facing\": \"left\", \"sprite\": \"…\" },\n  \"leave\": {\n    \"path\": [[500, 400], [490, 250], [510, 150]],\n    \"seconds\": 2.4,\n    \"facing\": \"left\",\n    \"sprite\": \"…\",\n    \"with\": [\"ruin_coati2\"]\n  }\n}",
+        "text": "{\n  \"id\": \"ruin_coati\",\n  \"enter\": { \"path\": [[1010, 476]], \"seconds\": 4, \"facing\": \"left\", \"sprite\": \"…\" },\n  \"leave\": {\n    \"path\": [[500, 456], [506, 380], [520, 300], … 4 more],\n    \"seconds\": 3,\n    \"facing\": \"right\",\n    \"sprite\": \"…\",\n    \"with\": [\"ruin_coati2\"],\n    \"fade_out\": 0.3\n  }\n}",
         "note": false,
         "from": "Follow the Water · The Ruin"
       },

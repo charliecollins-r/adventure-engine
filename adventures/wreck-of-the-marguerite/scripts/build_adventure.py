@@ -1302,13 +1302,13 @@ music_objs = [
         I('look', SAY("Wax cylinders in cardboard tubes, labelled in the purser's hand. All drowned and furred. "
                       "One tube is missing from the end of the row.")),
         I('hand', SAY("Swollen and soft. Wax and seawater don't keep company.")),
-    ], walk_to=(670, 580, 'up')),
+    ], walk_to=(610, 565, 'up')),
     obj('piano', 'Piano', 'A grand piano, its lid open.', 170, 110, 290, 380, [
         I('look', SAY("A Broadwood grand, lid up, as if somebody had just finished. Coral in the strings.")),
         I('hand', [*SFX('piano'), SAY("One key. It gives a dull, drowned plonk, and a sea worm leaves in a hurry.")]),
     ], walk_to=(480, 560, 'left'), look_range=False),
     exit_obj('music_to_purser', "Purser's office", "The doorway to the purser's office.", (745, 100, 155, 430),
-             (800, 560, 'right'), PURSER_IN, "The purser's office, through there."),
+             (630, 560, 'right'), PURSER_IN, "The purser's office, through there."),   # beside the fallen stool
     exit_obj('music_to_staircase', 'Stair hall', 'Back to the stair hall.', (0, 100, 150, 300),
              (300, 660, 'left'), [VIEW('staircase', at=(720, 650))], "Back to the stair hall."),
 ]
@@ -1351,7 +1351,7 @@ purser_objs = [
         I('hand', SAY("Gold, which can stay down here. It's paid for enough.")),
     ], sprite=S('safe_open', edge_ok=['top', 'left', 'right']), visible=False, walk_to=(640, 600, 'up'), look_range=False),
     exit_obj('purser_to_music', 'Music salon', 'Back to the music salon.', (0, 40, 70, 520),
-             (200, 620, 'left'), [VIEW('music', at=(800, 570))], "Back to the music salon."),
+             (200, 620, 'left'), [VIEW('music', at=(630, 570))], "Back to the music salon."),
 ]
 
 # ── the wireless room: the Morse card, the message spike ────────────────────────────────────────────────────────
@@ -1635,7 +1635,7 @@ stokehold_objs = [
         I('look', SAY("The furnace mouths, their doors hanging open, black inside. This is the room Anton went back "
                       "to. Sully was one of the boys in it.")),
         I('hand', SAY("Cold. It's been a long time since anyone needed a glove to touch these.")),
-    ], look_range=False, walk_to=(770, 650, 'right')),
+    ], look_range=False, walk_to=(735, 615, 'right')),
     obj('cap_badge_obj', 'Brass badge', 'A small brass cap badge in the coal.', 0, 0, 1, 1, [
         I('look', SAY("A little brass cap badge, a wreath round an anchor, half sunk in the coal. A boy's, by the "
                       "size of it.")),
@@ -2792,10 +2792,8 @@ adventure = {
         'version': '1.0',
         'lint': {'locale': 'en-GB',
                  # tools/check-edge-copies.py: no two rooms share a copied edge (owner, Dec 21 2026). These pairs
-                 # are by design: one room seen twice, or flat open water and sand with no shared art
-                 'edge_copies': {'boiler|stokehold': "one room seen twice: the stokehold was drawn from the boiler "
-                                                     "room and lies behind it, the same plating and frames",
-                                 'descent|stern': "the open water's plain gradient at the top left, no shared art",
+                 # are by design: flat open water and sand with no shared art
+                 'edge_copies': {'descent|stern': "the open water's plain gradient at the top left, no shared art",
                                  'bow|descent': "the open water's plain gradient at the top right, no shared art",
                                  'bow|stern': "the plain rippled sand along the foot, no shared art"},
                  'stand_spot': {'tenant_lobster': "up on the pigeonholes, out of reach: a reach from the floor below "

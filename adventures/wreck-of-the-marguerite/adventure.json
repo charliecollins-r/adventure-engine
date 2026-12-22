@@ -25,7 +25,6 @@
     "lint": {
       "locale": "en-GB",
       "edge_copies": {
-        "boiler|stokehold": "one room seen twice: the stokehold was drawn from the boiler room and lies behind it, the same plating and frames",
         "descent|stern": "the open water's plain gradient at the top left, no shared art",
         "bow|descent": "the open water's plain gradient at the top right, no shared art",
         "bow|stern": "the plain rippled sand along the foot, no shared art"
@@ -5402,6 +5401,9 @@
           [277, 645],
           [286, 690],
           [728, 690],
+          [728, 529],
+          [731, 525],
+          [728, 521],
           [728, 499],
           [738, 488],
           [757, 483],
@@ -5427,7 +5429,7 @@
           ],
           "walk_area": {
             "floor": [
-              [728, 539],
+              [623, 546],
               [494, 554],
               [491, 556],
               [468, 623],
@@ -5436,7 +5438,7 @@
               [282, 653],
               [279, 656],
               [285, 689],
-              [728, 690]
+              [623, 690]
             ]
           }
         }
@@ -6946,8 +6948,8 @@
         "motor_car_kneel"
       ],
       "character": {
-        "x": 312,
-        "y": 620,
+        "x": 344,
+        "y": 608,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "ida",
@@ -7006,7 +7008,13 @@
               [553, 590],
               [403, 596],
               [301, 596],
-              [301, 690],
+              [301, 608],
+              [332, 610],
+              [342, 616],
+              [348, 624],
+              [348, 675],
+              [338, 686],
+              [320, 690],
               [553, 690]
             ]
           }
@@ -8077,21 +8085,21 @@
       },
       "walk_area": {
         "floor": [
+          [755, 599],
+          [565, 618],
           [219, 618],
           [222, 641],
           [245, 643],
           [260, 655],
           [261, 690],
           [545, 690],
-          [546, 647],
-          [555, 638],
-          [574, 633],
-          [698, 635],
-          [708, 641],
-          [714, 649],
-          [714, 690],
-          [741, 690],
-          [735, 618]
+          [545, 649],
+          [551, 641],
+          [561, 635],
+          [664, 633],
+          [671, 626],
+          [681, 622],
+          [756, 621]
         ]
       },
       "particles": [
@@ -21572,7 +21580,7 @@
                       "type": "set_view",
                       "view": "hold",
                       "at": {
-                        "x": 312,
+                        "x": 344,
                         "y": 608
                       },
                       "walk_in": false
@@ -21621,7 +21629,7 @@
                       "type": "set_view",
                       "view": "hold",
                       "at": {
-                        "x": 312,
+                        "x": 344,
                         "y": 608
                       },
                       "walk_in": false
@@ -21811,8 +21819,8 @@
         }
       ],
       "walk_to": {
-        "x": 670,
-        "y": 580,
+        "x": 610,
+        "y": 565,
         "facing": "up"
       }
     },
@@ -22001,7 +22009,7 @@
         }
       ],
       "walk_to": {
-        "x": 716,
+        "x": 610,
         "y": 560,
         "facing": "right"
       },
@@ -22501,7 +22509,7 @@
               "type": "set_view",
               "view": "music",
               "at": {
-                "x": 716,
+                "x": 610,
                 "y": 570
               }
             }
@@ -22515,7 +22523,7 @@
               "type": "set_view",
               "view": "music",
               "at": {
-                "x": 716,
+                "x": 610,
                 "y": 570
               }
             }
@@ -23855,7 +23863,7 @@
         }
       ],
       "walk_to": {
-        "x": 312,
+        "x": 344,
         "y": 608,
         "facing": "up"
       },
@@ -25890,8 +25898,8 @@
         }
       ],
       "walk_to": {
-        "x": 706,
-        "y": 628,
+        "x": 650,
+        "y": 620,
         "facing": "up"
       },
       "look_range": false
@@ -25950,8 +25958,8 @@
         }
       ],
       "walk_to": {
-        "x": 728,
-        "y": 656,
+        "x": 664,
+        "y": 620,
         "facing": "up"
       },
       "look_range": false
@@ -25999,8 +26007,8 @@
         }
       ],
       "walk_to": {
-        "x": 726,
-        "y": 650,
+        "x": 735,
+        "y": 611,
         "facing": "right"
       },
       "look_range": false
