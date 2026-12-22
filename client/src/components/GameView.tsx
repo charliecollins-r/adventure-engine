@@ -772,7 +772,7 @@ export function GameView({
       })}
 
       {/* setting.hover_names: the name of the thing under the mouse, beside the cursor (never a hidden thing: hoverName) */}
-      {hoverText && !exitHinted && !hideVerbLabel && !engine.getDialogue() && !engine.getActiveWidget() && !engine.isGameOver() && (
+      {hoverText && !exitHinted && !hideVerbLabel && !engine.isPosing() && !engine.getDialogue() && !engine.getActiveWidget() && !engine.isGameOver() && (
         <div ref={hoverLabelRef} data-hover-name={hoveredObject ?? undefined} aria-hidden style={{
           position: 'absolute', left: 0, top: 0, padding: '2px 9px', borderRadius: 4, background: 'rgba(13,13,10,0.82)',
           border: '1px solid rgba(240,210,122,0.45)', color: '#f4ead0', fontFamily: 'Georgia, serif', fontSize: '13px',

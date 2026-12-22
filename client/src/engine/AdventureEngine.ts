@@ -636,6 +636,9 @@ export class AdventureEngine {
 
   /** The hero sprite set a play_pose is playing on him (or holding under the end card), or null. */
   getHeroPoseSet(): string | null { return this._heroPose?.set ?? null; }
+  /** A play_pose is playing now (a step object in his place, or one of his own sets on him): the hover name keeps out
+   *  of the way while he does the deed (the independent panel's round 24: "Toilet Paper" sat over his reach). */
+  isPosing(): boolean { return this._posing.size > 0 || this._heroPose !== null; }
   /** How many times faster the player draws a pose (1: as authored): a pose object's sprite, or with no id the set
    *  played on the hero. More than 1 only for a pose seen before (setting.pose_replay_speed). */
   getPoseSpeed(object?: string): number {

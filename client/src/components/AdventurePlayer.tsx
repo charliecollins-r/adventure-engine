@@ -7,7 +7,7 @@ import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAl
 import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
 import { GameView } from './GameView';
-import { clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
+import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
 import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
@@ -2030,7 +2030,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackEntry(verb, 'self') : null;
     const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
     const a = voiceRef.current;
-    const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended));
+    const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended), engine.isTalking());
     return { own, action, next };
   };
 
@@ -2476,6 +2476,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const asked = engine.getDialogue()?.voice;
       if (asked && voiceRef.current?.dataset.voiceFile === asked) stopVoice();
       engine.selectDialogueChoice(index);
+      // the answer's lines are the choice's, not the click that opened the talk: the same Talk again while they are
+      // said is a new conversation, never "next line" (the independent panel's round 24: a second Talk on Preacher,
+      // Shoes or the pipe did nothing, with a real mouse, until his answer had ended)
+      lastAction.current = CHOICE_ACTION;
       playPendingSounds();
       takeMoves();   // a choice that changes the room walks him in from its door, as a click does
       bump();
