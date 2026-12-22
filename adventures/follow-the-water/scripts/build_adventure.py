@@ -2773,9 +2773,9 @@ adventure = {
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
                     "Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area "
                     "themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a "
-                    "direction a person chose; the jungle and creek beds, the howlers and the rest of the main sounds "
-                    "made with ElevenLabs sound generation, the others made by code (tools/sfx.py); full list in "
-                    "audio/CREDITS.md."),
+                    "direction a person chose; every room bed, the opening's sounds, the chimes and the other effects "
+                    "made with ElevenLabs sound generation; only the footsteps on gravel, sand and stone made by code "
+                    "(tools/sfx.py); full list in audio/CREDITS.md."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
     },

@@ -7,7 +7,8 @@
       "seconds": 22,
       "lufs": -30,
       "prompt": "Dense Central American tropical rainforest ambience in the daytime: cicadas and insects, distant tropical birds calling, a soft breeze in the canopy, and now and then far-off howler monkeys roaring in the distance, no music, no people",
-      "loop": true
+      "loop": true,
+      "also": "ambient_jungle_b"
     },
     {
       "name": "ambient_creek",
@@ -149,6 +150,154 @@
       "seconds": 7.5,
       "lufs": -22,
       "prompt": "A 1950s single-engine light aircraft taking off from a grass airstrip: a small piston engine revving up, the propeller roaring as it rolls and climbs away, outdoors at dawn, no music, no voices"
+    },
+    {
+      "name": "ambient_falls",
+      "out": "audio/ambient_falls.mp3",
+      "seconds": 22,
+      "lufs": -28,
+      "loop": true,
+      "prompt": "A waterfall roaring nearby in a Central American rainforest: heavy water pouring over a rock lip into a deep pool, spray, a few tropical birds faint behind it, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people"
+    },
+    {
+      "name": "ambient_cave",
+      "out": "audio/ambient_cave.mp3",
+      "seconds": 22,
+      "lufs": -30,
+      "loop": true,
+      "prompt": "Just inside the mouth of a limestone cave in the rainforest: slow water drips echoing in the dark, a small trickle of running water, a low hollow air, the jungle faint outside, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people"
+    },
+    {
+      "name": "ambient_river",
+      "out": "audio/ambient_river.mp3",
+      "seconds": 22,
+      "lufs": -30,
+      "loop": true,
+      "prompt": "A broad brown tropical river flowing past a gravel bank in the daytime: the water moving steadily, small ripples at the shore, tropical birds and insects in the rainforest across the water, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people, no boat"
+    },
+    {
+      "name": "ambient_swath",
+      "out": "audio/ambient_swath.mp3",
+      "seconds": 22,
+      "lufs": -30,
+      "loop": true,
+      "prompt": "A soft steady wind across an open lane torn through a tropical rainforest by a crashed plane: the canopy leaves hissing gently, a few distant birds, faint insects, daytime, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people"
+    },
+    {
+      "name": "ambient_chicle",
+      "out": "audio/ambient_chicle.mp3",
+      "seconds": 22,
+      "lufs": -30,
+      "loop": true,
+      "prompt": "A small cooking fire crackling softly under a clay pot close by in a jungle camp, the tropical rainforest behind it with insects and a few birds, daytime, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people"
+    },
+    {
+      "name": "ambient_aguada",
+      "out": "audio/ambient_aguada.mp3",
+      "seconds": 22,
+      "lufs": -30,
+      "loop": true,
+      "prompt": "An old still pond deep in a tropical rainforest: many frogs croaking and peeping, insects humming over calm water, a few birds, daytime, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people"
+    },
+    {
+      "name": "ambient_ruin",
+      "out": "audio/ambient_ruin.mp3",
+      "seconds": 22,
+      "lufs": -30,
+      "loop": true,
+      "prompt": "A quiet hush among overgrown ancient Maya stone ruins in a tropical rainforest: a slow soft wind breathing through the stones and leaves, the leaves rustling gently, a single bird calling far off now and then, no insects buzzing, no cicadas, calm and quiet, daytime, steady and even from start to finish with no gusts, no music, no voices, no people",
+      "note": "the first take (Dec 22 2026) was one cicada whine at 7 kHz, flat to 0.4 dB, with no wind or birds: rejected, fetched once more with no insects"
+    },
+    {
+      "name": "intro_flight",
+      "out": "audio/intro_flight.mp3",
+      "seconds": 8,
+      "lufs": -21,
+      "fade": 0.5,
+      "prompt": "A small 1950s single-engine propeller plane droning overhead, then after about three seconds the engine coughs, sputters with two backfires and cuts out, leaving only wind whistling past the wings as it glides down, no music"
+    },
+    {
+      "name": "intro_cruise",
+      "out": "audio/intro_cruise.mp3",
+      "seconds": 17,
+      "lufs": -23,
+      "fade": 1.5,
+      "prompt": "A small single-engine propeller plane droning steadily far off at altitude over mountains at dawn, wind over the ridges, the engine slowly fading into the distance, a few dawn birds below, no music"
+    },
+    {
+      "name": "intro_birds",
+      "out": "audio/intro_birds.mp3",
+      "seconds": 2.4,
+      "lufs": -21,
+      "fade": 0.3,
+      "prompt": "A flock of tropical birds bursting up out of a rainforest canopy in alarm: a rush of flapping wings and squawking calls, no music"
+    },
+    {
+      "name": "intro_tick",
+      "out": "audio/intro_tick.mp3",
+      "seconds": 3,
+      "lufs": -21,
+      "fade": 0.4,
+      "prompt": "The hot engine of a small crashed plane ticking and pinging as the metal cools, a quiet rainforest around it, no music"
+    },
+    {
+      "name": "leaf_ticks",
+      "out": "audio/leaf_ticks.mp3",
+      "seconds": 0.6,
+      "lufs": -22,
+      "prompt": "Leafcutter ants carrying leaf scraps along a log: a tiny dry rustle and ticking of leaf fragments on bark, very close, no music"
+    },
+    {
+      "name": "wing_whir",
+      "out": "audio/wing_whir.mp3",
+      "seconds": 0.6,
+      "lufs": -22,
+      "prompt": "A butterfly's wings closing and fluttering: a soft papery whir, very close, no music"
+    },
+    {
+      "name": "claw_scratch",
+      "out": "audio/claw_scratch.mp3",
+      "seconds": 0.6,
+      "lufs": -22,
+      "prompt": "A small lizard's claws scrabbling quickly on dry stone: a short dry scratch, very close, no music"
+    },
+    {
+      "name": "item_pickup",
+      "out": "audio/item_pickup.mp3",
+      "seconds": 1.0,
+      "lufs": -18,
+      "fade": 0.15,
+      "prompt": "A single bright wooden marimba note with a soft higher note right after it, short and clean, a game item pickup sound, no music"
+    },
+    {
+      "name": "combine",
+      "out": "audio/combine.mp3",
+      "seconds": 1.2,
+      "lufs": -18,
+      "fade": 0.15,
+      "prompt": "Three quick rising wooden marimba notes, short and bright, a game item sound, no music"
+    },
+    {
+      "name": "score",
+      "out": "audio/score.mp3",
+      "seconds": 2.0,
+      "lufs": -18,
+      "fade": 0.3,
+      "prompt": "A short cheerful rising phrase on a clay ocarina over a wooden marimba chord in G major, ending cleanly, a game reward sound"
+    },
+    {
+      "name": "win",
+      "out": "audio/win.mp3",
+      "seconds": 4.0,
+      "lufs": -18,
+      "fade": 0.8,
+      "prompt": "A short joyful flourish on wooden marimba, clay ocarina and soft log drums ending on a bright ringing G major chord, a game victory sound, no vocals"
+    },
+    {
+      "name": "ambient_jungle_b",
+      "seconds": 30,
+      "prompt": "Dense Central American tropical rainforest ambience in the daytime: insects and cicadas, tropical birds calling at a distance, a soft breeze in the canopy, now and then a far-off howler monkey, steady and even, no music, no people",
+      "note": "no `out`: laid after ambient_jungle's take into one bed over 40 s (the panel heard the 22 s loop repeat in the busiest rooms)"
     }
   ]
 }

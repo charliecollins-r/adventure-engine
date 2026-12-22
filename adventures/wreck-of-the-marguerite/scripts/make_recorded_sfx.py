@@ -6,7 +6,11 @@ the same path; a sound with no take keeps its stand-in.
 Each one-shot: silence under -50 dB cut off both ends, an optional `trim` [start, end] in seconds, a short fade-in so
 the cut never clicks, a fade-out (`fade`, default 0.08 s), an optional extra filter `af` (a low-pass on the few takes
 that came back brighter than the helmet lets through), then mastered to its `lufs`. A `loop` (a room bed, the leak):
-its last two seconds crossfaded into its first (advkit.audio.make_loop), so `<audio loop>` wraps without a seam.
+its last two seconds crossfaded into its first (advkit.audio.make_loop), so `<audio loop>` wraps without a seam. Since
+Dec 22 2026 a bed may name a second take (`also`, a take with no `out` of its own) laid after it into one bed over
+40 s (advkit.audio.joined), and `steady` holds a groan that comes round once a loop to the bed's level
+(advkit.audio.steady); every loop's wrap is read back from the finished file (advkit.audio.wrap_report) and a click
+or a hole stops the build.
 
 Built from the recorded taps, in code: the hull Morse (tap: all's well, S-S-S; tap_name: MARCHAND at the hammer
 pose's unit, scripts/morse.py), the third and fourth boot steps (the first two a little lower), and the funnel touched
@@ -33,7 +37,7 @@ def spec():
 
 def recorded():
     """The sounds in recorded_sfx.json that have a raw take: {name: spec}."""
-    return {s['name']: s for s in spec() if os.path.exists(os.path.join(RAW, f"{s['name']}.mp3"))}
+    return {s['name']: s for s in spec() if s.get('out') and os.path.exists(os.path.join(RAW, f"{s['name']}.mp3"))}
 
 
 def seconds(path):
@@ -50,8 +54,8 @@ def read(path):
         return np.frombuffer(f.readframes(f.getnframes()), np.int16).astype(np.float64) / 32768
 
 
-def write_master(x, dst, lufs):
-    return audio.master_array(x, SR, dst, lufs, channels=2)
+def write_master(x, dst, lufs, channels=2, bitrate='128k'):
+    return audio.master_array(x, SR, dst, lufs, channels=channels, bitrate=bitrate)
 
 
 def make(s):
@@ -59,9 +63,21 @@ def make(s):
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if s.get('loop'):
         x = read(src)
+        if s.get('also') and os.path.exists(os.path.join(RAW, f"{s['also']}.mp3")):
+            x = audio.joined([x, read(os.path.join(RAW, f"{s['also']}.mp3"))], SR)
+        if s.get('steady'):
+            x = audio.steady(x, SR)
         cross = min(2.0, len(x) / SR / 4)
         loop = audio.make_loop(x, SR, len(x) - int(cross * SR), cross)
-        got = write_master(loop, dst, s['lufs'])
+        # a bed's own `channels` and `bitrate` (Dec 22 2026: the hull and the reef, heard through the helmet and
+        # nearly all under 200 Hz, are mono 64 kbps; the launch's sea 96: the longer beds put the package over budget)
+        got = write_master(loop, dst, s['lufs'], s.get('channels', 2), s.get('bitrate', '128k'))
+        rep = audio.wrap_report(dst)
+        if not audio.wraps_cleanly(rep):
+            sys.exit(f"{s['out']}: does not wrap cleanly (100 ms {rep[0]:.1f} dB, 4 s {rep[1]:.1f} dB, step {rep[2]:.3f} "
+                     f"against {rep[3]:.3f} inside, quietest inside {rep[4]:.1f} dB)")
+        print(f"  {s['out']}: wrap 100 ms {rep[0]:.1f} dB / 4 s {rep[1]:.1f} dB, step {rep[2]:.3f} (largest inside "
+              f"{rep[3]:.3f})")
     else:
         start, end = s.get('trim', [0, None])
         fade = s.get('fade', 0.08)
@@ -106,15 +122,26 @@ def morse_from_takes():
 
 
 def more_steps():
-    """Four boot steps from the two recorded ones: the third and fourth a touch lower, so no two in a row match."""
-    for src, dst in (('boot_1', 'boot_3'), ('boot_2', 'boot_4')):
-        a, b = os.path.join(SCN, 'audio', 'steps', f'{src}.mp3'), os.path.join(SCN, 'audio', 'steps', f'{dst}.mp3')
-        with tempfile.TemporaryDirectory() as tmp:
-            w = os.path.join(tmp, 'x.wav')
-            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', a, '-af',
-                            f'asetrate={int(SR * 0.93)},aresample={SR}', w], check=True)
-            got = audio.master(w, b, -24, channels=2)
-        print(f'  audio/steps/{dst}.mp3: {src} lowered, {got:.1f} LUFS')
+    """Four steps a surface from the two recorded ones: the third and fourth a touch lower, so no two in a row match;
+    then every step re-levelled to -24 (advkit.audio.relevel: a short transient into the limiter can land a few dB
+    off). Surfaces (Dec 22 2026, the panel: one boot set everywhere, heard at -32): `iron` her own (the decks, the
+    plating and every room inside), `sand` the seabed at the reef, `boot` (the first takes) the launch's deck."""
+    for kind in ('boot', 'iron', 'sand'):
+        for src, dst in ((1, 3), (2, 4)):
+            a = os.path.join(SCN, 'audio', 'steps', f'{kind}_{src}.mp3')
+            b = os.path.join(SCN, 'audio', 'steps', f'{kind}_{dst}.mp3')
+            if not os.path.exists(a):
+                continue
+            with tempfile.TemporaryDirectory() as tmp:
+                w = os.path.join(tmp, 'x.wav')
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', a, '-af',
+                                f'asetrate={int(SR * 0.93)},aresample={SR}', w], check=True)
+                audio.master(w, b, -24, channels=2)
+        for i in range(1, 5):
+            p = os.path.join(SCN, 'audio', 'steps', f'{kind}_{i}.mp3')
+            if os.path.exists(p):
+                got = audio.relevel(p, -24, tol=0.5)
+                print(f'  audio/steps/{kind}_{i}.mp3: {got:.1f} LUFS')
 
 
 def funnel_touch():
@@ -134,7 +161,7 @@ def main():
         make(s)
     if {'tap_short', 'tap_long'} <= set(takes):
         morse_from_takes()
-    if {'boot_1', 'boot_2'} <= set(takes):
+    if {'boot_1', 'boot_2'} & set(takes):
         more_steps()
     if 'funnel_bell' in takes:
         funnel_touch()
