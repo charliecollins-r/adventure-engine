@@ -77,6 +77,9 @@
       },
       "pose_fit": {
         "motor_car_kneel": "a kneel, cropped to the figure",
+        "watch_kneel": "a kneel, cropped to the figure",
+        "cap_badge_obj_kneel": "a kneel, cropped to the figure",
+        "brass_button_obj_kneel": "a kneel, cropped to the figure",
         "boiler_hatch_kneel": "a kneel, cropped to the figure"
       }
     },
@@ -2666,7 +2669,8 @@
         "reef_turtle",
         "brass_button_obj",
         "ida",
-        "funnel_obj_hammer"
+        "funnel_obj_hammer",
+        "brass_button_obj_kneel"
       ],
       "character": {
         "x": 260,
@@ -3730,7 +3734,8 @@
         "mirrors",
         "to_cabin14",
         "ballroom_to_staircase",
-        "ida"
+        "ida",
+        "watch_kneel"
       ],
       "character": {
         "x": 300,
@@ -8044,7 +8049,8 @@
         "furnaces",
         "cap_badge_obj",
         "stokehold_to_boiler",
-        "ida"
+        "ida",
+        "cap_badge_obj_kneel"
       ],
       "character": {
         "x": 234,
@@ -15417,8 +15423,12 @@
               "steps": [
                 {
                   "object": "funnel_obj_hammer",
-                  "seconds": 1.4,
+                  "seconds": 0.6,
                   "sound": "audio/funnel_bell.mp3"
+                },
+                {
+                  "object": "funnel_obj_hammer",
+                  "seconds": 0.8
                 }
               ]
             },
@@ -15445,8 +15455,12 @@
               "steps": [
                 {
                   "object": "funnel_obj_hammer",
-                  "seconds": 1.4,
-                  "sound": "audio/funnel_bell.mp3",
+                  "seconds": 0.6,
+                  "sound": "audio/funnel_bell.mp3"
+                },
+                {
+                  "object": "funnel_obj_hammer",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -15536,8 +15550,12 @@
               "steps": [
                 {
                   "object": "funnel_obj_hammer",
-                  "seconds": 1.4,
+                  "seconds": 0.6,
                   "sound": "audio/funnel_bell.mp3"
+                },
+                {
+                  "object": "funnel_obj_hammer",
+                  "seconds": 0.8
                 }
               ]
             },
@@ -15935,7 +15953,11 @@
               "steps": [
                 {
                   "object": "stern_hull_hammer",
-                  "seconds": 1.4,
+                  "seconds": 0.6
+                },
+                {
+                  "object": "stern_hull_hammer",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -15967,8 +15989,12 @@
                       "steps": [
                         {
                           "object": "stern_hull_hammer",
-                          "seconds": 1.4,
+                          "seconds": 0.6,
                           "sound": "audio/tap.mp3"
+                        },
+                        {
+                          "object": "stern_hull_hammer",
+                          "seconds": 0.8
                         }
                       ]
                     },
@@ -20277,22 +20303,34 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "pocket_watch"
-            },
-            {
-              "type": "hide_object",
-              "object": "watch"
-            },
-            {
-              "type": "add_score",
-              "id": "watch",
-              "points": 1,
-              "bonus": true
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/item_pickup.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "watch_kneel",
+                  "seconds": 0.6,
+                  "sound": "audio/item_pickup.mp3"
+                },
+                {
+                  "object": "watch_kneel",
+                  "seconds": 0.8,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "pocket_watch"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "watch"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "watch",
+                      "points": 1,
+                      "bonus": true
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -20303,8 +20341,8 @@
         }
       ],
       "walk_to": {
-        "x": 650,
-        "y": 640,
+        "x": 708,
+        "y": 688,
         "facing": "right"
       },
       "sprite": {
@@ -23382,8 +23420,12 @@
               "steps": [
                 {
                   "object": "motor_car_kneel",
-                  "seconds": 1.4,
-                  "sound": "audio/item_pickup.mp3",
+                  "seconds": 0.6,
+                  "sound": "audio/item_pickup.mp3"
+                },
+                {
+                  "object": "motor_car_kneel",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "add_item",
@@ -24005,8 +24047,12 @@
               "steps": [
                 {
                   "object": "store_reach",
-                  "seconds": 1.4,
-                  "sound": "audio/unlock.mp3",
+                  "seconds": 0.6,
+                  "sound": "audio/unlock.mp3"
+                },
+                {
+                  "object": "store_reach",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "remove_item",
@@ -24354,7 +24400,11 @@
               "steps": [
                 {
                   "object": "boiler_hatch_kneel",
-                  "seconds": 1.4,
+                  "seconds": 0.6
+                },
+                {
+                  "object": "boiler_hatch_kneel",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "remove_item",
@@ -24438,8 +24488,12 @@
               "steps": [
                 {
                   "object": "boiler_hatch_spanner",
-                  "seconds": 1.4,
-                  "sound": "audio/hatch_open.mp3",
+                  "seconds": 0.6,
+                  "sound": "audio/hatch_open.mp3"
+                },
+                {
+                  "object": "boiler_hatch_spanner",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "set_state",
@@ -24844,8 +24898,12 @@
               "steps": [
                 {
                   "object": "grating_pry",
-                  "seconds": 1.4,
-                  "sound": "audio/clang.mp3",
+                  "seconds": 0.6,
+                  "sound": "audio/clang.mp3"
+                },
+                {
+                  "object": "grating_pry",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "set_state",
@@ -25982,22 +26040,34 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "cap_badge"
-            },
-            {
-              "type": "hide_object",
-              "object": "cap_badge_obj"
-            },
-            {
-              "type": "add_score",
-              "id": "cap_badge",
-              "points": 1,
-              "bonus": true
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/item_pickup.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "cap_badge_obj_kneel",
+                  "seconds": 0.6,
+                  "sound": "audio/item_pickup.mp3"
+                },
+                {
+                  "object": "cap_badge_obj_kneel",
+                  "seconds": 0.8,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "cap_badge"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "cap_badge_obj"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "cap_badge",
+                      "points": 1,
+                      "bonus": true
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -26008,9 +26078,9 @@
         }
       ],
       "walk_to": {
-        "x": 540,
+        "x": 496,
         "y": 640,
-        "facing": "up"
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/prop_cap_badge.png",
@@ -34878,22 +34948,34 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "brass_button"
-            },
-            {
-              "type": "hide_object",
-              "object": "brass_button_obj"
-            },
-            {
-              "type": "add_score",
-              "id": "brass_button",
-              "points": 1,
-              "bonus": true
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/item_pickup.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "brass_button_obj_kneel",
+                  "seconds": 0.6,
+                  "sound": "audio/item_pickup.mp3"
+                },
+                {
+                  "object": "brass_button_obj_kneel",
+                  "seconds": 0.8,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "brass_button"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "brass_button_obj"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "brass_button",
+                      "points": 1,
+                      "bonus": true
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -34904,9 +34986,9 @@
         }
       ],
       "walk_to": {
-        "x": 560,
-        "y": 650,
-        "facing": "up"
+        "x": 508,
+        "y": 656,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/prop_brass_button.png",
@@ -35235,6 +35317,130 @@
           ],
           "rest": true,
           "attach": [0.6667, 0.1163]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "watch_kneel",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 708,
+        "y": 688
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_kneel.png",
+        "frame_width": 58,
+        "frame_height": 71,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "tether": {
+          "from": [40, 690],
+          "sag": 60,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "attach": [0.8103, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "cap_badge_obj_kneel",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 496,
+        "y": 640
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_kneel.png",
+        "frame_width": 58,
+        "frame_height": 71,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "tether": {
+          "from": [40, 560],
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [140, 660]
+          ],
+          "rest": true,
+          "attach": [0.8103, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "brass_button_obj_kneel",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 508,
+        "y": 656
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_kneel.png",
+        "frame_width": 58,
+        "frame_height": 71,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "tether": {
+          "from": [0, 520],
+          "sag": 60,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "attach": [0.8103, 0.1268]
         }
       },
       "initial_state": "default",
