@@ -892,7 +892,9 @@ trail_objs = [
         U('torch', TITO("Now you can see in the dark. Go well.")),
         U('lighter', TITO("No gas? Then you need comején. The termite house.")),
         U('tube_creek', TITO("Not on my smudge, señora. It smokes, it does not boil. Make your own fire.")),
-    ], walk_to=(296, 540, 'left'), talk_range=90,
+    # round 17: (296, 540) is inside the smudge's cut, so the floor snap stood her at (264, 552), right in front of him
+    # and over his figure; she talks to him across the smudge from the floor's right side, where she arrives
+    ], walk_to=(416, 506, 'left'), talk_range=90,
         fallbacks={'use_item': ["He looks at the {item} politely and shakes his head."]}),
     # Dec 22 2026 (the owner: "Old man is like superimposed on top of a tree"): he sits on the platform's clear boards
     # between the cohune trunk (x about 167-195) and his pot, not over the trunk; her spots step right to match
@@ -2579,6 +2581,22 @@ for v in views:
     if v['id'] == 'aguada':
         v['walk_area']['zones'] = CROC_ZONES             # the grass bank at the water's edge: the croc's (above)
 
+# every food she can eat, by the interaction that eats it (food_flags() sets ate_<food> on it)
+FOODS = {'bananas': ('nell', 'use_item', 'bananas'), 'nance': ('nance', 'hand', None),
+         'figs': ('fallen_figs', 'hand', None), 'canopy_figs': ('canopy_figs', 'hand', None),
+         'anona': ('anona', 'hand', None), 'jobos': ('jobos', 'hand', None),
+         'palmito': ('snapped_trees', 'use_item', 'machete'), 'zapote': ('zapote', 'hand', None),
+         'ramon': ('ramon', 'hand', None), 'cacao': ('cacao', 'hand', None)}
+# round 17 (the owner's rule, Dec 21 2026: every showcase has 3-5): titles name the deed, never the recipe
+SECRETS = [
+    {'id': 'ate_everything', 'title': 'Ate her way down the valley', 'when': [F(f'ate_{f}') for f in FOODS]},
+    {'id': 'heard_tito_out', 'title': 'Heard Don Tito out',
+     'when': [F(f'asked_{q}') for q in ('river', 'fire', 'water', 'gully', 'rescue', 'monkey', 'danger')]},
+    {'id': 'three_not_eaten', 'title': "Three things she didn't eat",
+     'when': [F('berries_warned'), F('jumbie_warned'), F('mushroom_warned')]},
+    {'id': 'behind_the_croc', 'title': "Went where the crocodile wasn't looking", 'when': [INV('aguada_hill')]},
+]
+
 adventure = {
     'schema_version': '1.0',
     # the crossing's flags start as they end (the floor sets croc_edge, the ruin resets both): one state, not two
@@ -2696,6 +2714,11 @@ adventure = {
                       'effects': [SF('water_solved'), ADD('bamboo_tube'), ADD('machete'), SF('machete_taken'),
                                   {'type': 'set_state', 'object': 'fire_pit', 'state': 'lit'}, FULL('water'),
                                   VIEW('crash', at=CENTRE_AT), {'type': 'set_character', 'sprite_set': 'idle'}]}],
+        # secrets for replay (owner, Dec 21 2026: "if you eat all the food you can eat in Follow the Water"): read from
+        # flags the game already sets (the foods' ate_* flags are set by food_flags() and read by nothing else), so
+        # the soft-lock proof leaves them out; the card counts them and names only the ones found
+        'secrets_label': 'Bush lore',
+        'secrets': SECRETS,
         'passwords': [{'id': 'water', 'title': "Safe water, boiled in green bamboo", 'code': 'GREEN BAMBOO',
                        'from_dev_skip': 0, 'reveal_when': [F('water_solved')]}],
         'item_tip': (lambda t: {'text': t, 'voice': VOICES[t]} if t in VOICES else t)(
@@ -2819,6 +2842,9 @@ POSED = {
     'crack': ('torch', (528, 522, 'right')),
     'passage': ('torch', (352, 512, 'right')),
 }
+# a deed at a posed thing that is staged on her own sets instead (NELL_DEEDS): round 17, the rap on the driftwood with
+# the flat of the blade was a kneel with a bare hand on the logs
+POSED_ON_HER = {('driftwood', 'machete')}
 # after the strokes, the pose that finishes the deed: she drinks from the cut vine (round 3: told, not shown)
 THEN_POSE = {'water_vine': 'drink'}
 WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
@@ -2853,6 +2879,8 @@ def pose_props(adventure):
                         it['then'] = [pose, *then]
                 continue
             if it.get('verb') != 'use_item' or not any(e.get('type') in DEEDS for e in then):
+                continue
+            if (oid, it.get('item')) in POSED_ON_HER:   # staged on her own sets instead (react_pass, NELL_DEEDS)
                 continue
             words = [e for e in then if e.get('type') in WORDS]
             sounds = [e['sound'] for e in then if e.get('type') == 'play_sound']
@@ -2984,6 +3012,8 @@ REACT_MOUTH = {n: json.load(open(os.path.join(SCN, 'sprites', f'{n}_mouth.json')
                for n in ('react_tito_nod', 'react_tito_look', 'react_boatman')}
 
 # Nell's own deeds that were told standing (first-person action lines): (object, verb[, item]) -> her steps
+# a deed staged only on the interaction that sets this flag (the thing's other answers to the same item are words)
+DEED_SETS = {('driftwood', 'use_item', 'machete'): 'snake_gone'}
 NELL_DEEDS = {
     # things picked up off the ground: down on one knee, her hand on it, and it leaves the ground as her hand closes
     # (a still sheet's deed lands on its second half: react_pass); never a standing arm held out at it
@@ -2998,6 +3028,8 @@ NELL_DEEDS = {
     ('gully', 'hand'): [('sit', 1.2), ('haul', 1.0)],
     ('driftwood', 'hand'): [('kneel', 1.4)],
     ('snake', 'use_item', 'machete'): [('chop_up', 0.3), ('chop_down', 0.35), ('chop_up', 0.3), ('chop_down', 0.35)],   # the rap on the logs
+    # round 17: the same rap from the heap's side (it knelt there, a bare hand on the logs under "the flat of the blade")
+    ('driftwood', 'use_item', 'machete'): [('chop_up', 0.3), ('chop_down', 0.35), ('chop_up', 0.3), ('chop_down', 0.35)],
     ('river_water', 'move'): [('ford', 1.6)],
     ('river_water', 'hand'): [('ford', 1.6)],
     ('spring_pool', 'hand'): [('kneel', 0.9), ('eat', 1.2)],     # a splash on her face, her hands to it
@@ -3104,6 +3136,9 @@ def react_pass(adventure):
             then = it['then'] if isinstance(it['then'], list) else [it['then']]
             if any(e.get('type') in ('play_pose', 'traverse', 'game_over') for e in then):
                 continue          # already staged (a pose, a walk, a death)
+            need = DEED_SETS.get(key)
+            if need and not any(e.get('type') == 'set_flag' and e.get('flag') == need for e in then):
+                continue          # only the interaction that does the deed (not "It needs a flame, not a blade")
             st = _nell_steps(steps)
             # the deed lands as her pose ends (the machete in her hand as she straightens up), not before it
             moved = [e for e in then if e.get('type') in ('add_item', 'remove_item', 'hide_object', 'show_object',
@@ -3144,6 +3179,26 @@ def react_pass(adventure):
 HIGH_FOOD = {'canopy_figs'}
 
 
+def food_flags(adventure):
+    """Each food eaten sets ate_<food> (unread by any condition: only the secrets read them, so the proof's state never
+    holds them). A food is a Hand that puts Energy up (the palmito a machete cut, the bananas eaten from her pockets)."""
+    objs = {o['id']: o for o in adventure['objects']}
+    def eats(n):
+        if isinstance(n, dict):
+            if n.get('meter') == 'energy' and (n.get('type') == 'meter_set' or n.get('amount', 0) > 0):
+                return True
+            return any(eats(v) for v in n.values())
+        return isinstance(n, list) and any(eats(v) for v in n)
+    for food, (oid, verb, item) in FOODS.items():
+        hits = [it for it in objs[oid]['interactions'] if it.get('verb') == verb and it.get('item') == item
+                and eats(it['then'])]
+        assert hits, f'{food}: no {verb} on {oid} that eats'
+        for it in hits:
+            then = it['then'] if isinstance(it['then'], list) else [it['then']]
+            if not any(e.get('type') == 'set_flag' and e.get('flag') == f'ate_{food}' for e in then):
+                it['then'] = then + [SF(f'ate_{food}')]
+
+
 if __name__ == '__main__':
     # one source for a posed thing's spot: its own walk_to must be the pose's (POSED once silently overrode it, which
     # undid a stand-spot fix; panel round 2, Builder)
@@ -3153,6 +3208,7 @@ if __name__ == '__main__':
     snap_to_floors(adventure)
     pose_props(adventure)
     REACTED = react_pass(adventure)
+    food_flags(adventure)
     check_score(adventure)
     # every object is in exactly one view, except the hero herself (character.object_id), who is in every walking one
     seen = {}

@@ -46,6 +46,10 @@
         "view": "crash"
       },
       {
+        "type": "add_item",
+        "item": "machete"
+      },
+      {
         "type": "set_state",
         "object": "fire_pit",
         "state": "laid"
@@ -62,7 +66,10 @@
     "wait": 3000,
     "capture": "on_expect",
     "expect": {
-      "pose": "fire_pit_kneel"
+      "pose": "fire_pit_kneel",
+      "hidden": [
+        "machete_tin"
+      ]
     }
   },
   {
@@ -71,6 +78,10 @@
       {
         "type": "set_view",
         "view": "crash"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
       },
       {
         "type": "set_state",
@@ -82,6 +93,9 @@
     "expect": {
       "visible": [
         "pit_tinder"
+      ],
+      "hidden": [
+        "machete_tin"
       ]
     }
   },
@@ -91,6 +105,10 @@
       {
         "type": "set_view",
         "view": "crash"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
       },
       {
         "type": "set_state",
@@ -106,6 +124,9 @@
     "expect": {
       "visible": [
         "crash_fire"
+      ],
+      "hidden": [
+        "machete_tin"
       ]
     }
   },
@@ -458,7 +479,7 @@
     "wait": 2600,
     "capture": "on_expect",
     "expect": {
-      "pose": "driftwood_kneel"
+      "sprite_set": "chop_down"
     }
   },
   {
@@ -1562,6 +1583,10 @@
       },
       {
         "type": "add_item",
+        "item": "machete"
+      },
+      {
+        "type": "add_item",
         "item": "tube_boiled"
       },
       {
@@ -1580,7 +1605,10 @@
     ],
     "wait": 3000,
     "expect": {
-      "line": "stop worrying about"
+      "line": "stop worrying about",
+      "hidden": [
+        "machete_tin"
+      ]
     }
   },
   {
@@ -1686,9 +1714,9 @@
     "clicks": true,
     "film": {
       "every": 0.5,
-      "max": 3
+      "max": 2
     },
-    "wait": 300,
+    "wait": 100,
     "expect": {
       "line": "Keep it sharp"
     }

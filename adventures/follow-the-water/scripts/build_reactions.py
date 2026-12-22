@@ -299,7 +299,9 @@ REACT['react_ants_stop'] = ([f[0]] * 6 + f[:6], 5)
 # the anole's canvas (0 at rest, 1-2 the dewlap out): push-ups with the dewlap; a scuttle (a row up, back)
 f = frames('anole')
 REACT['react_anole_look'] = ([f[i] for i in (1, 2, 2, 1, 0, 1, 2, 2, 0)], 6)
-REACT['react_anole_talk'] = ([shift(f[i], -n) for i, n in ((0, 0), (2, 1), (2, 0), (2, 1), (2, 0), (0, 0))], 5)
+# round 17: lifted on a canvas one row taller, so the push-up's dewlap and crest aren't cut at the top edge
+# (check-pixel-art.py flagged frames 1 and 3 cut off; shift() on the same canvas dropped the top row)
+REACT['react_anole_talk'] = ([lift(f[i], n, 1) for i, n in ((0, 0), (2, 1), (2, 0), (2, 1), (2, 0), (0, 0))], 5)
 
 # the crocodile (22 x 6: eyes above the water): it sinks a row and rises again; the fer-de-lance's tongue (snake 11)
 f = frames('croc')

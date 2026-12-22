@@ -473,6 +473,10 @@ async function main(argv) {
       await freeze();
       miss = await missed();
     }
+    // every picture on the page loaded: an <img> whose src just changed keeps drawing the old picture until the new
+    // one arrives, so a stop that changes room and shoots at once (capture "on_expect") showed the new room's pose
+    // over the old room's painting (Follow the Water's bamboo chop over the crash, round 17)
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 5000 }).catch(() => {});
     const file = `${stop.name}.png`;
     const shot = await page.screenshot({ path: path.join(out, file) });
     // a near-black frame shows nothing to judge (a fade caught mid-way, a dark room no light reached) unless the stop

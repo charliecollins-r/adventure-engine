@@ -202,6 +202,11 @@ the sun, the falls, the vine; since Dec 18 2026 the spring, the wing fabric, the
 2026, the stela and the reservoir's bank; the view north and the altar on the terrace across the reservoir, Dec 19
 2026) as `bonus: true` points.
 
+Four **Bush lore** secrets for replay (`setting.secrets`, panel round 17, the owner's rule of Dec 21 2026), each read
+from flags the game already sets, so the proof never sees them: every food she can eat (`ate_*`, set by
+`food_flags()`), every question to Don Tito (`asked_*`), the three poison warnings lived through (berries, jumbie beads,
+white mushrooms), and the Old Steps behind the crocodile. The win card counts them and names only the ones found.
+
 ## The intro (about 40 s, `setting.intro_scenes`)
 
 The owner's ask (Dec 16 2026): a short animated opening that shows what happened, never a fade in from black. Since

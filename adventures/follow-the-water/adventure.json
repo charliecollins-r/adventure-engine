@@ -850,6 +850,137 @@
         ]
       }
     ],
+    "secrets_label": "Bush lore",
+    "secrets": [
+      {
+        "id": "ate_everything",
+        "title": "Ate her way down the valley",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "ate_bananas",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ate_nance",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ate_figs",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ate_canopy_figs",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ate_anona",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ate_jobos",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ate_palmito",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ate_zapote",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ate_ramon",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ate_cacao",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "heard_tito_out",
+        "title": "Heard Don Tito out",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "asked_river",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "asked_fire",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "asked_water",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "asked_gully",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "asked_rescue",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "asked_monkey",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "asked_danger",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "three_not_eaten",
+        "title": "Three things she didn't eat",
+        "when": [
+          {
+            "type": "flag_is",
+            "flag": "berries_warned",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "jumbie_warned",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "mushroom_warned",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "behind_the_croc",
+        "title": "Went where the crocodile wasn't looking",
+        "when": [
+          {
+            "type": "view_is",
+            "view": "aguada_hill"
+          }
+        ]
+      }
+    ],
     "passwords": [
       {
         "id": "water",
@@ -4695,6 +4826,11 @@
               "type": "message",
               "text": "Small, sweet, a little starchy. Wild bananas: the one thing in here I know is safe to eat.",
               "voice": "audio/voice/nell_ad7d593b.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_bananas",
+              "value": "true"
             }
           ]
         },
@@ -7536,6 +7672,11 @@
               "type": "message",
               "text": "Sour, then sweet, then cheesy. I eat them by the handful and spit the stones over the falls.",
               "voice": "audio/voice/nell_3766094b.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_nance",
+              "value": "true"
             }
           ]
         }
@@ -9369,6 +9510,11 @@
               "type": "message",
               "text": "I split one: pink seeds and honey inside. Three more, and my legs come back.",
               "voice": "audio/voice/nell_5d45339a.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_figs",
+              "value": "true"
             }
           ]
         }
@@ -9794,6 +9940,11 @@
               "type": "message",
               "text": "I pick a handful off the branch and eat them up here with the whole valley at my feet. The best breakfast I've ever had.",
               "voice": "audio/voice/nell_524936b7.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_canopy_figs",
+              "value": "true"
             }
           ]
         }
@@ -11303,8 +11454,8 @@
         }
       ],
       "walk_to": {
-        "x": 264,
-        "y": 552,
+        "x": 416,
+        "y": 506,
         "facing": "left"
       },
       "fallbacks": {
@@ -16582,15 +16733,23 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "driftwood_kneel",
-                  "seconds": 1.6,
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.35,
+                  "sound": "audio/chop.mp3"
+                },
+                {
+                  "sprite_set": "chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "sprite_set": "chop_down",
+                  "seconds": 0.35,
                   "sound": "audio/chop.mp3",
                   "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "snake_gone",
-                      "value": "true"
-                    },
                     {
                       "type": "hide_object",
                       "object": "snake"
@@ -16598,11 +16757,6 @@
                     {
                       "type": "show_object",
                       "object": "snake_slide"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "snake",
-                      "points": 1
                     },
                     {
                       "type": "move_object",
@@ -16618,7 +16772,18 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "facing": "right"
+            },
+            {
+              "type": "set_flag",
+              "flag": "snake_gone",
+              "value": "true"
+            },
+            {
+              "type": "add_score",
+              "id": "snake",
+              "points": 1
             },
             {
               "type": "message",
@@ -18185,6 +18350,11 @@
               "type": "message",
               "text": "Soft and white inside, custard with black seeds in it. I eat the whole thing with my fingers.",
               "voice": "audio/voice/nell_7b6612c7.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_anona",
+              "value": "true"
             }
           ]
         }
@@ -19198,6 +19368,11 @@
               "type": "message",
               "text": "Tart and juicy, more stone than plum. The pigs can have what's left.",
               "voice": "audio/voice/nell_9b2afc7e.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_jobos",
+              "value": "true"
             }
           ]
         }
@@ -19979,6 +20154,11 @@
               "type": "message",
               "text": "One of the snapped saplings is a young cohune palm. I cut it open to the heart, white and crisp as celery. Palmito: the Cub left me a salad.",
               "voice": "audio/voice/nell_d27181ae.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_palmito",
+              "value": "true"
             }
           ]
         }
@@ -22600,6 +22780,11 @@
               "type": "message",
               "text": "Sweet orange skins and a nutty seed. A thousand years after they planted it, it's still feeding people.",
               "voice": "audio/voice/nell_4ca73619.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_ramon",
+              "value": "true"
             }
           ]
         }
@@ -24677,6 +24862,11 @@
               "type": "message",
               "text": "I crack a pod on the altar's edge and suck the white pulp off the beans, sweet and lemony. The monkey can keep my chocolate bar.",
               "voice": "audio/voice/nell_2ba6f922.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_cacao",
+              "value": "true"
             }
           ]
         }
@@ -26565,7 +26755,7 @@
       "sprite": {
         "file": "sprites/react_anole_talk.png",
         "frame_width": 17,
-        "frame_height": 6,
+        "frame_height": 7,
         "columns": 6,
         "rows": 1,
         "frame_rate": 5,
