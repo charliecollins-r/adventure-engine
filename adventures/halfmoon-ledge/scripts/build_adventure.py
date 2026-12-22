@@ -1533,6 +1533,9 @@ adventure = {
                  "feature: fully voiced", "feature: fair deaths"],
         "version": "2.1",
         "lint": {"locale": "en-US",
+                 # tools/check-edge-copies.py: the keeper's room and the watch room are the same spiral stair's
+                 # two landings, drawn as one stair on purpose
+                 "edge_copies": {"room|watch_room": "one spiral stair seen from its two landings, by design"},
                  # every line on the winning route has a take: a reworded one now fails the showcase row
                  "route_voiced": True},
         "generated_by": "scripts/build_adventure.py",

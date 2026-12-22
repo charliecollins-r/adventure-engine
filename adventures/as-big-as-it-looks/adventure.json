@@ -24,6 +24,10 @@
     "version": "1.0",
     "audience": "all",
     "lint": {
+      "edge_copies": {
+        "lane|valley": "the same flat blue sky, no copied art",
+        "doorstep|valley": "the same flat blue sky, no copied art"
+      },
       "stand_spot": {
         "chalk": "she stands on the chalk cross on purpose: it is the spot the puzzle is about (drawn on the floor layer, under her feet)"
       },

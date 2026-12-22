@@ -41,7 +41,8 @@ def F(x0, x1, top):
     return [x0, top, x1 - x0, 720 - top]
 
 
-# the frame plants most rooms share (read off the paintings at 960x720): the two red heliconias and the fern at the
+# the crash room's frame plants (read off the painting at 960x720; the other rooms were redrawn with their own edges on
+# Dec 22 2026): the two red heliconias and the fern at the
 # lower left, the orange heliconia and the big leaf at the lower right
 HELICONIA_L, FERN_L = F(110, 185, 545), F(185, 262, 578)
 ORANGE_R, LEAF_R = F(708, 790, 553), F(785, 960, 538)
@@ -59,13 +60,15 @@ FLOORS = {
     # its mossy boulder and the ferns at the right
     'creek': ([(265, 560), (300, 540), (420, 527), (600, 527), (690, 545), (695, 575), (680, 600), (625, 608),
                (600, 622), (560, 640), (320, 645), (270, 622)],
-              [F(370, 470, 636)]),
-    'falls': ([(470, 475), (560, 455), (650, 445), (750, 445), (785, 495), (795, 520), (770, 548), (720, 568),
+              [F(370, 470, 636), F(150, 310, 612), F(585, 735, 600)]),   # Dec 22 2026 redraw: the ferns either side
+    # Dec 22 2026 redraw: the east end stops short of the black rock wall, and the mossy boulder replaces the heliconia
+    'falls': ([(470, 475), (560, 455), (650, 445), (740, 445), (760, 495), (765, 520), (745, 548), (720, 568),
                (620, 560), (520, 548), (460, 520)],
-              [F(470, 515, 518), F(708, 790, 556), F(785, 960, 535)]),   # the red heliconia, the orange one, the leaf
+              [F(470, 515, 518), F(665, 790, 565), F(785, 960, 535)]),   # the red flowers, the boulder, the rock wall
     'fig': ([(100, 575), (250, 545), (400, 495), (640, 495), (720, 520), (800, 545), (790, 600), (740, 632),
              (500, 640), (250, 640), (120, 620)],
-            [HELICONIA_L, F(185, 262, 575), F(262, 350, 615), F(540, 712, 612), ORANGE_R, LEAF_R]),
+            [HELICONIA_L, F(185, 262, 575), F(262, 350, 615), F(540, 712, 612),
+             F(800, 960, 490), F(730, 960, 565)]),   # Dec 22 2026 redraw: the bromeliads and the mossy log
     'trail': ([(215, 495), (270, 467), (350, 451), (430, 443), (465, 448), (455, 480), (445, 533), (420, 587),
                (330, 607), (230, 593), (205, 547)],
               [[298, 490, 80, 58],               # Tito's smudge fire, to a boot's height below its front stones
@@ -84,7 +87,7 @@ FLOORS = {
     'pool': ([(350, 598), (420, 566), (560, 556), (660, 550), (695, 556), (700, 584), (680, 604),
               (600, 612), (470, 620), (430, 680), (340, 680), (338, 630)],
              [F(260, 352, 575), F(470, 700, 610), F(425, 470, 632)]),
-    'swath': ([(220, 580), (340, 545), (430, 528), (540, 528), (700, 536), (800, 550), (790, 600), (700, 640),
+    'swath': ([(220, 580), (340, 545), (430, 528), (540, 528), (700, 536), (785, 550), (770, 600), (700, 640),
                (520, 680), (330, 680), (220, 622)],       # not up the lane: she'd stand as big as life far off
               [F(700, 790, 550),                 # the splintered stump at the right
                F(240, 340, 615), F(420, 590, 632), F(590, 700, 610)]),   # the ferns along the foot
@@ -96,7 +99,7 @@ FLOORS = {
                 F(150, 250, 572), F(245, 330, 615), F(520, 708, 612)]),   # the ferns
     # the plaza, and (round 11) the path east going up behind the big mossy block, not over its top
     'ruin': ([(120, 580), (200, 530), (320, 510), (420, 494), (530, 500), (640, 520), (690, 505), (715, 488), (780, 474),
-              (800, 462), (870, 438), (905, 440), (890, 478), (860, 512), (870, 540), (820, 582), (700, 602),
+              (800, 462), (850, 445), (880, 448), (865, 480), (860, 512), (870, 540), (820, 582), (700, 602),
               (560, 612), (420, 640), (300, 650), (180, 622)],
              [[645, 495, 52, 47],                # a fallen block on the plaza
               [120, 460, 200, 62],               # the stela's foot and the carved blocks beside it

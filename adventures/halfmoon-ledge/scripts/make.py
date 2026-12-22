@@ -106,6 +106,8 @@ def check(strict=False):
     if strict:
         readme_lists_every_script()
     run(['node', 'tools/validate-adventure.mjs', JSON])
+    # no two rooms share a copied left or right third (tools/check-edge-copies.py: exit 1 over 10%)
+    run([sys.executable, os.path.join(ROOT, 'tools', 'check-edge-copies.py'), JSON])
     seams()
     # every icon, pose, painting and speaker still on a stand-in has a runbook step (tools/advkit/runbook.py): exit 1 if not
     run([sys.executable, os.path.join(ROOT, 'tools', 'advkit', 'runbook.py'), '--coverage', os.path.join(SCRIPTS, 'runbook.json'), JSON, '--strict'])

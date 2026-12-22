@@ -494,7 +494,7 @@ crash_objs = [
         I('hand', SAY("Out of reach, and staying that way.")),
     ], look_range=False),
     exit_obj('to_creek', 'Path to the creek', 'A muddy path toward running water.', (0, 470, 100, 230),
-             (286, 562, 'left'), [VIEW('creek', at=(656, 576))]),
+             (286, 562, 'left'), [VIEW('creek', at=(650, 566))]),
     exit_obj('to_fig', 'Path to the fig', 'A path toward an enormous fig tree.', (840, 380, 120, 200),
              (674, 548, 'right'), [VIEW('fig', at=(286, 562))]),
     exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
@@ -558,7 +558,7 @@ creek_objs = [
                       SAY("One swipe and a hand of bananas drops into my arm.")]),
     ], walk_to=(656, 568, 'right')),
     exit_obj('creek_to_falls', 'Downstream', 'The path follows the creek downstream.', (0, 380, 110, 180),
-             (302, 585, 'left'), [VIEW('falls', at=(780, 530))]),
+             (318, 578, 'left'), [VIEW('falls', at=(735, 525))]),
     exit_obj('creek_to_crash', 'Back to the crash', 'The path back to the Cub.', (880, 470, 80, 230),
              (658, 576, 'right'), [VIEW('crash', at=(268, 554))]),
     exit_obj('creek_to_pool', 'Side stream', 'A side stream coming down behind the bamboo.', (590, 290, 110, 100),
@@ -592,8 +592,9 @@ falls_objs = [
                          "cliff. Water finds the quick way down; I need the slow one.", 'lesson_falls')),
         I('hand', SAY("Miles off, and a cliff between us.")),
     ], walk_to=(560, 500, 'left'), look_range=False),
-    exit_obj('falls_to_creek', 'Back upstream', 'The path back along the creek.', (880, 360, 80, 220),
-             (758, 516, 'right'), [VIEW('creek', at=(304, 590))]),
+    # Dec 22 2026 redraw: the way upstream is the wet stone path low on the right, past the black rock wall
+    exit_obj('falls_to_creek', 'Back upstream', 'The path back along the creek.', (870, 450, 90, 250),
+             (732, 520, 'right'), [VIEW('creek', at=(322, 576))]),
 ]
 
 # ── the fig: tinder, rope, water on the go, the capuchin with my mirror ─────────────────────────────────────────────
@@ -1303,7 +1304,7 @@ swath_objs = [
 # ── the chicle grove: Tito's tapped trees behind his shelter (beauty; fruit she can eat) ──────────────────────────────
 EAT_ZAPOTE = [FULL('energy'), SF('ate_zapote')]
 chicle_objs = [
-    obj('chicle_trees', 'Chicle trees', 'Tall sapodilla trees slashed in zigzags.', 160, 0, 680, 470, [
+    obj('chicle_trees', 'Chicle trees', 'Tall sapodilla trees slashed in zigzags.', 160, 0, 390, 470, [
         I('look', SAY("Sapodilla trees, slashed in zigzags from as high as a man can climb down to a bag at the foot. "
                       "The white sap runs down the cuts like milk down a staircase. That's chicle: boiled down, it's "
                       "the gum in every pack of chewing gum in America.")),
@@ -1312,8 +1313,8 @@ chicle_objs = [
         U('machete', SAY("Cut Tito's trees? He'd feed me to the monkey, and he'd be right."), [F('met_tito')]),
         U('machete', SAY("Cut the chiclero's trees? He'd feed me to the monkey, and he'd be right.")),
         U('bamboo_tube', SAY("Sap in my water pot? I'd be chewing it till Christmas.")),
-    ], look_range=False),
-    obj('sap_bags', 'Sap bags', 'Canvas bags tied at the foot of each tree.', 200, 450, 600, 110, [
+    ], walk_to=(268, 592, 'up'), look_range=False),   # the first tree's foot, clear of the agouti (Dec 22 2026 redraw)
+    obj('sap_bags', 'Sap bags', 'Canvas bags tied at the foot of each tree.', 190, 450, 340, 110, [
         I('look', SAY("Little canvas bags under each cut, filling drop by drop. Tito waxes them with the sap itself "
                       "so they don't leak."), [F('met_tito')]),
         I('look', SAY("Little canvas bags under each cut, filling drop by drop. The chiclero waxes them with the sap "
@@ -2429,12 +2430,12 @@ views = [
               light(0.675, 0.65, 0.12, [255, 150, 60], 1.2, 0.25, 0.22)]}}],
           # the lane is fallen tops until she cuts it: the floor stops at the foot of the clearing (build_floors.py)
           'walk_area_variants': [{'when': [NF('lane_cut')], 'walk_area': area('crash_uncut')}]}),
-    view('creek', 'The Creek', creek_objs, (656, 576, 'left'),
+    view('creek', 'The Creek', creek_objs, (650, 566, 'left'),
          [motes([[300, 0], [640, 0], [600, 380], [340, 380]], 8),
           {'kind': 'twinkle', 'region': {'x': 250, 'y': 400, 'width': 520, 'height': 120}, 'anchor': 'bright',
            'threshold': 150, 'count': 8, 'color': [230, 250, 255], 'opacity': 0.7}],
          {'ambient_lighting': {'flicker': False, 'lights': [light(0.5, 0.2, 0.22, [255, 236, 170], 0.18, 0.12, 0.12)]}}),
-    view('falls', 'The Falls', falls_objs, (780, 530, 'left'),
+    view('falls', 'The Falls', falls_objs, (735, 525, 'left'),
          [{'kind': 'drift', 'region': {'x': 320, 'y': 420, 'width': 120, 'height': 300}, 'count': 14, 'angle': -80,
            'spread': 30, 'speed': 18, 'sway': 6, 'period': [2, 4], 'size': [1, 2], 'opacity': 0.5,
            'color': [235, 245, 250]}],

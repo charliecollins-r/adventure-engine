@@ -20,6 +20,9 @@
     "version": "2.1",
     "lint": {
       "locale": "en-US",
+      "edge_copies": {
+        "room|watch_room": "one spiral stair seen from its two landings, by design"
+      },
       "route_voiced": true
     },
     "generated_by": "scripts/build_adventure.py",

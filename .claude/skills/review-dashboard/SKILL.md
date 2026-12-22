@@ -327,6 +327,8 @@ the section it belongs in) and log the round at the top of `docs/HISTORY.md`, so
 
 ## 5. Refresh the dashboard (it is live: update it as you go, not only at the end)
 
+> **Retired (owner, Dec 22 2026).** The dashboards in this step are no longer updated: skip this step. Save the review JSON (step 4) and report the scores to the coordinating session, which keeps the owner's one status page current (CLAUDE.md → Links).
+
 The dashboard is the Data artifact **Adventure Progress**, https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR. Its page
 reads four collections of saved rows, written with the `ArtifactData` tool (`url` above), so the owner sees work as it
 happens:
