@@ -1,6 +1,6 @@
 """ElevenLabs sound generation: one raw take per sound, declared in a spec JSON, never fetched twice.
 
-A spec is {"sounds": [{"name", "seconds", "prompt", "influence"?: 0.5, ...}, ...]}; every other key (where the
+A spec is {"sounds": [{"name", "seconds", "prompt", "influence"?: 0.5, "loop"?: false, ...}, ...]}; every other key (where the
 take is mastered to, its loudness) belongs to the adventure's own script. Each take lands at <raw>/<name>.mp3 and
 each call's credit cost (the response's character-cost header) is appended to <raw>/credits.log. A sound that
 already has a take is skipped, so re-running spends nothing; --redo fetches a plainly wrong take again (counted).
@@ -25,11 +25,15 @@ __all__ = ["request_body", "missing", "fetch", "spent"]
 
 
 def request_body(s):
-    """The JSON body for one sound: its prompt, length (0.5-30 s) and prompt influence (default 0.5)."""
+    """The JSON body for one sound: its prompt, length (0.5-30 s) and prompt influence (default 0.5); `loop: true`
+    asks for a take that loops seamlessly (a room bed: its end runs into its start, so it is played as cut)."""
     secs = float(s["seconds"])
     if not 0.5 <= secs <= 30:
         raise ValueError(f"{s['name']}: seconds must be 0.5-30, not {secs}")
-    return {"text": s["prompt"], "duration_seconds": secs, "prompt_influence": s.get("influence", 0.5)}
+    body = {"text": s["prompt"], "duration_seconds": secs, "prompt_influence": s.get("influence", 0.5)}
+    if s.get("loop"):
+        body["loop"] = True
+    return body
 
 
 def missing(spec, raw, names=None, redo=False):

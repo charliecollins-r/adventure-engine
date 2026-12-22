@@ -6,7 +6,7 @@ import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
 import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
-import { GameView } from './GameView';
+import { BackBar, GameView } from './GameView';
 import { clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
 import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
@@ -3819,7 +3819,6 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           onEmptyClick={onEmptyClickUI}
           onObjectDoubleClick={coopOn ? undefined : handleObjectDoubleClick}
           onCycleVerb={handleCycleVerb}
-          onNavigateBack={onBackUI}
           onFrameSound={(s) => playSound(adventure.setting.sounds?.[s] ?? s)}
           onClickPoint={(p) => { clickPointRef.current = p; }}
           onPointerWorld={onPointerWorld}
@@ -3840,6 +3839,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         </div>
         </div>
         </div>
+        {/* the back bar sits outside the camera moves above, fixed like the HUD (GameView's BackBar) */}
+        {engine.getBackLabel() && <BackBar label={engine.getBackLabel()!} onBack={onBackUI} />}
         {screenCue?.fade && !engine.isGameOver() && (() => {
           // visual_cue "fade_to_black": down to black, hold, back up (the room may change underneath while it's black)
           const f = screenCue.fade, total = f.down + f.hold + f.up;

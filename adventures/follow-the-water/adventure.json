@@ -77,7 +77,12 @@
       "pose_fit": {
         "fire_pit_kneel": "she kneels: the frame is cropped to the kneeling figure",
         "creek_water_kneel": "she kneels: the frame is cropped to the kneeling figure",
-        "driftwood_kneel": "she kneels: the frame is cropped to the kneeling figure"
+        "driftwood_kneel": "she kneels: the frame is cropped to the kneeling figure",
+        "driftwood_kneel_torch": "she kneels: the frame is cropped to the kneeling figure",
+        "driftwood_kneel_leaves": "she kneels: the frame is cropped to the kneeling figure"
+      },
+      "pop_in": {
+        "capuchin_eat": "swapped in from capuchin_hang at the top of its swing, on his seat"
       },
       "stand_spot": {
         "far_river": "a view across the valley from the lip of the plateau: she looks, she does not reach",
@@ -85,7 +90,9 @@
         "snake": "she keeps the whole heap between her and the snake: the rap comes from the near end",
         "arrive:fig:286,562": "the floor's far-left tip, on bare dirt: the ferns above her are behind her, at the back of the path",
         "arrive:falls:756,518": "the back of the rock shelf, by the tree roots: the notch above her is the roots behind her, nothing at her boots",
-        "arrive:pool:380,640": "the foot of the path in, on bare sand: the floor narrows to the path there, nothing at her boots"
+        "arrive:pool:380,640": "the foot of the path in, on bare sand: the floor narrows to the path there, nothing at her boots",
+        "lane_brush": "she stands in the head of the lane with the tops drawn in front of her shins, so the low stroke lands in them",
+        "arrive:crash:600,676": "the way up from the swath: only open once the tops are cut, so they are gone (lane_cut)"
       },
       "stand_spot_cut": true,
       "opening": {
@@ -104,7 +111,7 @@
     "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it again and again and steered it: Nell waking under the wing of her plane, real danger for grown-up players, five more places to explore off the trail, and an opening told like a film. The agent built each change; the taste was the person's, the area themes' musical direction too (recorded with ElevenLabs Music).",
     "made_prompt": "You start in one area and can go left, right or up; open-world travel like the desert in a classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods.",
     "rooms": 15,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a direction a person chose; every sound made by code (tools/chiptune.py, tools/sfx.py); full list in audio/CREDITS.md.",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a direction a person chose; the jungle and creek beds, the howlers and the rest of the main sounds made with ElevenLabs sound generation, the others made by code (tools/sfx.py); full list in audio/CREDITS.md.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -782,20 +789,20 @@
           {
             "file": "sprites/machete_tin.png",
             "frame_width": 47,
-            "frame_height": 8,
+            "frame_height": 27,
             "columns": 12,
             "frame_rate": 6,
             "scale": 2.0,
-            "at": [370, 584]
+            "at": [395, 635]
           },
           {
             "file": "sprites/lane_brush.png",
-            "frame_width": 84,
-            "frame_height": 38,
+            "frame_width": 92,
+            "frame_height": 44,
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [600, 720]
+            "at": [616, 686]
           }
         ],
         "hold": 2.2,
@@ -1141,12 +1148,12 @@
           [209, 563],
           [259, 563],
           [276, 568],
-          [427, 568],
           [439, 570],
-          [452, 580],
-          [454, 598],
-          [557, 600],
-          [572, 614],
+          [454, 584],
+          [454, 617],
+          [545, 617],
+          [564, 623],
+          [572, 633],
           [572, 684],
           [643, 684],
           [643, 605],
@@ -1441,17 +1448,19 @@
               [209, 563],
               [259, 563],
               [276, 568],
-              [427, 568],
-              [439, 570],
-              [452, 580],
-              [454, 598],
-              [491, 598],
-              [491, 551],
-              [506, 537],
-              [637, 535],
-              [653, 539],
-              [663, 549],
-              [684, 550]
+              [435, 569],
+              [446, 574],
+              [454, 584],
+              [454, 617],
+              [497, 617],
+              [499, 607],
+              [512, 597],
+              [561, 595],
+              [569, 585],
+              [580, 580],
+              [679, 579],
+              [683, 574],
+              [683, 552]
             ]
           }
         }
@@ -1791,7 +1800,7 @@
         "capuchin",
         "capuchin_eat",
         "mirror_drop",
-        "capuchin_beg",
+        "capuchin_hang",
         "capuchin_offer",
         "capuchin_reach",
         "mirror_ground",
@@ -2037,12 +2046,7 @@
           "nudge_voice": "audio/voice/nell_154fd316.mp3"
         }
       ],
-      "back_label": "Climb down",
-      "camera_drift": {
-        "zoom": 1.04,
-        "seconds": 18,
-        "pan": [-10, 4]
-      }
+      "back_label": "Climb down"
     },
     {
       "id": "trail",
@@ -2051,6 +2055,7 @@
       "background_file": "backgrounds/trail.webp",
       "objects": [
         "tito",
+        "tito_named",
         "tito_sprite",
         "champa",
         "smudge",
@@ -2569,6 +2574,72 @@
             220,
             240
           ]
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [432, 462],
+            [600, 519],
+            [600, 535],
+            [432, 476]
+          ],
+          "count": 4,
+          "angle": -161,
+          "spread": 4,
+          "speed": 22,
+          "sway": 0,
+          "period": [1.4, 2.2],
+          "size": 1,
+          "opacity": 0.65,
+          "color": [
+            214,
+            228,
+            240
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [600, 517],
+            [760, 592],
+            [760, 614],
+            [600, 537]
+          ],
+          "count": 5,
+          "angle": -155,
+          "spread": 4,
+          "speed": 22,
+          "sway": 0,
+          "period": [1.4, 2.2],
+          "size": 1,
+          "opacity": 0.65,
+          "color": [
+            214,
+            228,
+            240
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": [
+            [760, 590],
+            [900, 678],
+            [900, 706],
+            [760, 616]
+          ],
+          "count": 5,
+          "angle": -147,
+          "spread": 4,
+          "speed": 22,
+          "sway": 0,
+          "period": [1.4, 2.2],
+          "size": 1,
+          "opacity": 0.65,
+          "color": [
+            214,
+            228,
+            240
+          ]
         }
       ],
       "hints": [
@@ -2712,6 +2783,8 @@
         "cane_chop_up",
         "cane_chop_down",
         "driftwood_kneel",
+        "driftwood_kneel_leaves",
+        "driftwood_kneel_torch",
         "launch_look_mirror",
         "river_egret__react_egret_look",
         "river_egret__react_egret_croak",
@@ -3830,6 +3903,7 @@
         "sky_gap",
         "hill_steps",
         "aguada_to_ruin",
+        "croc_turn",
         "aguada_morpho",
         "aguada_frog",
         "nell",
@@ -4425,10 +4499,22 @@
       "wearable": {
         "slot": "hand",
         "sprite_file": "sprites/torch_held.png",
-        "frame_width": 10,
-        "frame_height": 30,
+        "frame_width": 16,
+        "frame_height": 31,
         "anchor": "hand",
-        "pivot": [4.5, 26.2],
+        "pivot": [12.5, 27.5],
+        "side": {
+          "sprite_file": "sprites/torch_held_side.png",
+          "frame_width": 20,
+          "frame_height": 27,
+          "pivot": [2.5, 23.5]
+        },
+        "back": {
+          "sprite_file": "sprites/torch_held_back.png",
+          "frame_width": 16,
+          "frame_height": 31,
+          "pivot": [3.5, 27.5]
+        },
         "auto_equip": true
       },
       "fallback": [
@@ -5072,7 +5158,11 @@
               "steps": [
                 {
                   "object": "fire_pit_kneel",
-                  "seconds": 1.6,
+                  "seconds": 0.9
+                },
+                {
+                  "object": "fire_pit_kneel",
+                  "seconds": 1.1,
                   "effects": [
                     {
                       "type": "remove_item",
@@ -5128,7 +5218,11 @@
               "steps": [
                 {
                   "object": "fire_pit_kneel",
-                  "seconds": 1.6,
+                  "seconds": 0.9
+                },
+                {
+                  "object": "fire_pit_kneel",
+                  "seconds": 1.1,
                   "sound": "audio/fire_catch.mp3",
                   "effects": [
                     {
@@ -5228,9 +5322,42 @@
               ]
             },
             {
-              "type": "message",
-              "text": "I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.",
-              "voice": "audio/voice/nell_70eb8040.mp3"
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "I stand the green bamboo in the coals. The water keeps the cane from burning while it boils. A rolling boil, then I let it cool. Safe to drink.",
+                      "voice": "audio/voice/nell_70eb8040.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.4,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "water_solved",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "I'm thirsty. I should drink before I walk.",
+                          "voice": "audio/voice/nell_6cd6f105.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
             }
           ]
         },
@@ -5298,7 +5425,11 @@
               "steps": [
                 {
                   "object": "fire_pit_kneel",
-                  "seconds": 1.6,
+                  "seconds": 0.9
+                },
+                {
+                  "object": "fire_pit_kneel",
+                  "seconds": 1.1,
                   "sound": "audio/fire_catch.mp3",
                   "effects": [
                     {
@@ -5487,11 +5618,11 @@
       },
       "sprite": {
         "file": "sprites/boil_pot.png",
-        "frame_width": 7,
-        "frame_height": 17,
-        "columns": 2,
+        "frame_width": 9,
+        "frame_height": 21,
+        "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 4,
         "scale": 2.0,
         "pass_through": true
       },
@@ -5559,7 +5690,7 @@
       ],
       "walk_to": {
         "x": 466,
-        "y": 588,
+        "y": 600,
         "facing": "left"
       }
     },
@@ -5568,12 +5699,12 @@
       "name": "Machete",
       "description": "My machete in its scabbard, lying across the tin.",
       "position": {
-        "x": 370,
-        "y": 584
+        "x": 395,
+        "y": 635
       },
       "size": {
-        "width": 100,
-        "height": 34
+        "width": 94,
+        "height": 72
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -5647,14 +5778,14 @@
         }
       ],
       "walk_to": {
-        "x": 462,
-        "y": 596,
+        "x": 486,
+        "y": 613,
         "facing": "left"
       },
       "sprite": {
         "file": "sprites/machete_tin.png",
         "frame_width": 47,
-        "frame_height": 8,
+        "frame_height": 27,
         "columns": 12,
         "rows": 1,
         "frame_rate": 6,
@@ -6128,12 +6259,12 @@
       "name": "Fallen tops",
       "description": "Broken treetops and vine lying across the lane.",
       "position": {
-        "x": 600,
-        "y": 720
+        "x": 616,
+        "y": 686
       },
       "size": {
-        "width": 168,
-        "height": 101
+        "width": 184,
+        "height": 88
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -6236,14 +6367,14 @@
         }
       ],
       "walk_to": {
-        "x": 486,
-        "y": 588,
+        "x": 578,
+        "y": 668,
         "facing": "right"
       },
       "sprite": {
         "file": "sprites/lane_brush.png",
-        "frame_width": 84,
-        "frame_height": 38,
+        "frame_width": 92,
+        "frame_height": 44,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -6492,7 +6623,11 @@
               "steps": [
                 {
                   "object": "creek_water_kneel",
-                  "seconds": 1.6,
+                  "seconds": 0.9
+                },
+                {
+                  "object": "creek_water_kneel",
+                  "seconds": 1.1,
                   "sound": "audio/splash.mp3",
                   "effects": [
                     {
@@ -6816,20 +6951,11 @@
               "steps": [
                 {
                   "object": "bananas_plant_chop_up",
-                  "seconds": 0.3
+                  "seconds": 0.35
                 },
                 {
                   "object": "bananas_plant_chop_down",
-                  "seconds": 0.35,
-                  "sound": "audio/chop.mp3"
-                },
-                {
-                  "object": "bananas_plant_chop_up",
-                  "seconds": 0.3
-                },
-                {
-                  "object": "bananas_plant_chop_down",
-                  "seconds": 0.45,
+                  "seconds": 0.6,
                   "sound": "audio/chop.mp3",
                   "effects": [
                     {
@@ -6849,8 +6975,8 @@
         }
       ],
       "walk_to": {
-        "x": 656,
-        "y": 568,
+        "x": 634,
+        "y": 578,
         "facing": "right"
       }
     },
@@ -7407,7 +7533,7 @@
                             {
                               "type": "game_over",
                               "result": "lose",
-                              "title": "Follow the Water",
+                              "title": "Downhill the Fast Way",
                               "reason": "You followed it, all right. Pruitt meant downhill the slow way. The way down is over the ridge, not over the falls.",
                               "voice": "audio/voice/death_follow_the_water.mp3",
                               "sound": "audio/death.mp3"
@@ -8686,6 +8812,16 @@
                         }
                       ],
                       "facing": "left"
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "flash",
+                      "seconds": 0.35,
+                      "color": [
+                        255,
+                        255,
+                        240
+                      ]
                     }
                   ],
                   "at_frame": 2
@@ -8777,10 +8913,6 @@
                       "object": "capuchin"
                     },
                     {
-                      "type": "show_object",
-                      "object": "capuchin_beg"
-                    },
-                    {
                       "type": "move_object",
                       "object": "mirror_drop",
                       "path": [
@@ -8799,13 +8931,8 @@
                       ]
                     },
                     {
-                      "type": "move_object",
-                      "object": "capuchin_beg",
-                      "path": [
-                        [362, 352]
-                      ],
-                      "seconds": 0.35,
-                      "facing": "left"
+                      "type": "show_object",
+                      "object": "capuchin_hang"
                     }
                   ]
                 },
@@ -8821,27 +8948,18 @@
                       "type": "set_state",
                       "object": "capuchin",
                       "state": "eating"
-                    },
-                    {
-                      "type": "move_object",
-                      "object": "capuchin_beg",
-                      "path": [
-                        [345, 270]
-                      ],
-                      "seconds": 0.45,
-                      "facing": "left",
-                      "then": [
-                        {
-                          "type": "hide_object",
-                          "object": "capuchin_beg"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "capuchin_eat"
-                        }
-                      ]
                     }
                   ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "hide_object",
+                  "object": "capuchin_hang"
+                },
+                {
+                  "type": "show_object",
+                  "object": "capuchin_eat"
                 }
               ]
             },
@@ -9161,12 +9279,12 @@
       "initially_visible": false
     },
     {
-      "id": "capuchin_beg",
+      "id": "capuchin_hang",
       "name": "Capuchin",
       "description": "Capuchin.",
       "position": {
-        "x": 345,
-        "y": 270
+        "x": 353,
+        "y": 353
       },
       "size": {
         "width": 10,
@@ -9177,13 +9295,14 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/capuchin_beg.png",
-        "frame_width": 40,
-        "frame_height": 25,
-        "columns": 2,
+        "file": "sprites/capuchin_hang.png",
+        "frame_width": 48,
+        "frame_height": 56,
+        "columns": 16,
         "rows": 1,
-        "frame_rate": 6,
+        "frame_rate": 10,
         "scale": 2.0,
+        "loop": false,
         "pass_through": true
       },
       "initial_state": "default",
@@ -11496,7 +11615,1398 @@
           "He looks at the {item} politely and shakes his head."
         ]
       },
-      "talk_range": 90
+      "talk_range": 90,
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "met_tito",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "tito_named",
+      "name": "Don Tito",
+      "description": "An old man in a straw hat, sitting on the edge of his shelter.",
+      "position": {
+        "x": 183,
+        "y": 340
+      },
+      "size": {
+        "width": 115,
+        "height": 125
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Don Tito"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_look",
+                  "seconds": 1.82
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "An old man in a straw hat, barefoot, with a coil of rope over his shoulder. A chiclero: they tap the sapodilla trees for chewing gum, months at a time out here.",
+              "voice": "audio/voice/nell_b836977f.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_tito",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "set_flag",
+              "flag": "met_tito",
+              "value": "true"
+            },
+            {
+              "type": "sequence",
+              "beats": [
+                {
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Hello! I came down in a plane, the yellow one in the trees. Nell Ferris.",
+                      "voice": "audio/voice/nell_ce0fa223.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.3,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "Tito. Everyone here says Don Tito. The 'Don' is for the gray hair.",
+                      "speaker": "tito",
+                      "voice": "audio/voice/tito_everyone_here_says.mp3"
+                    }
+                  ]
+                },
+                {
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "show_dialogue",
+                      "prompt": "¿Qué tal, señora? Sit, sit.",
+                      "choices": [
+                        {
+                          "label": "\"Which way to the river?\"",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Which way to the river?",
+                                      "voice": "audio/voice/nell_939f6f3c.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "asked_river",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and out again by the river. Take a light. And take water: the dark is longer than it looks.",
+                                              "speaker": "tito",
+                                              "voice": "audio/voice/tito_cd6d1464.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "For a light, cut ocote from the burned stumps. Fat pine. It burns wet or dry, but it wants a flame to start.",
+                                              "speaker": "tito",
+                                              "voice": "audio/voice/tito_24d95829.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "\"How do you make fire when everything is wet?\"",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "How do you make fire when everything is wet?",
+                                      "voice": "audio/voice/nell_ebea0509.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "asked_fire",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "The comején, the termite house, on the big trees. Inside it is dry as bread. I burn it there for the mosquitoes. With one good spark it is fire.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_f517b332.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "\"Is the creek water safe?\"",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Is the creek water safe?",
+                                      "voice": "audio/voice/nell_c5702237.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "asked_water",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Boil it. Cut green bamboo below the knot, fill it, stand it in the fire. The water keeps the bamboo from burning.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_9ef39914.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "\"How do I get across the gully?\"",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "How do I get across the gully?",
+                                      "voice": "audio/voice/nell_cdf773ff.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "asked_gully",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Bejuco. Tie it round the ceiba, there, and go down hand over hand. The mud is like soap. I would lend you mine, but my mules come Thursday and I need it to tie the chicle.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_e76b55ea.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "\"Will anyone come looking for me?\"",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Will anyone come looking for me?",
+                                      "voice": "audio/voice/nell_d99fe019.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "asked_rescue",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "The mission launch goes up to the sawmill in the morning. If they see smoke on the gravel bar, they stop. White smoke: green leaves on a hot fire. And they must see you, not only the smoke.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_df89548c.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "\"A monkey stole my signal mirror.\"",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "A monkey stole my signal mirror.",
+                                      "voice": "audio/voice/nell_31dd411d.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "asked_monkey",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Cara blanca. He steals from me too. Give him something to eat and he forgets what he was holding.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_b36937df.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ],
+                          "when": [
+                            {
+                              "type": "object_state",
+                              "object": "capuchin",
+                              "state": "mirror"
+                            }
+                          ]
+                        },
+                        {
+                          "label": "\"What should I watch out for?\"",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "What should I watch out for?",
+                                      "voice": "audio/voice/nell_f75ceefd.mp3"
+                                    },
+                                    {
+                                      "type": "set_flag",
+                                      "flag": "asked_danger",
+                                      "value": "true"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. Never put your hand where you cannot see. Knock first, with the machete, and let it go.",
+                                              "speaker": "tito",
+                                              "voice": "audio/voice/tito_b6661587.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.4,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.",
+                                              "speaker": "tito",
+                                              "voice": "audio/voice/tito_f91f2ffc.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.4,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge.",
+                                              "speaker": "tito",
+                                              "voice": "audio/voice/tito_ebbd4771.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.4,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours.",
+                                              "speaker": "tito",
+                                              "voice": "audio/voice/tito_766dbae1.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "\"What is there to eat out here?\"",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "What is there to eat out here?",
+                                      "voice": "audio/voice/nell_67963dfe.mp3"
+                                    },
+                                    {
+                                      "type": "meter_set",
+                                      "meter": "energy",
+                                      "value": "max"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "sequence",
+                                      "beats": [
+                                        {
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
+                                              "speaker": "tito",
+                                              "voice": "audio/voice/tito_c8ba196a.mp3"
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "wait": 0.4,
+                                          "after_voice": true,
+                                          "effects": [
+                                            {
+                                              "type": "message",
+                                              "text": "But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it.",
+                                              "speaker": "tito",
+                                              "voice": "audio/voice/tito_791d2731.mp3"
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "in_view": true
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "\"Can you walk me out?\"",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Can you walk me out?",
+                                      "voice": "audio/voice/nell_3b2f564e.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are only early.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_444a48da.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "label": "\"Thank you, Don Tito.\"",
+                          "then": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Thank you, Don Tito.",
+                                      "voice": "audio/voice/nell_6117008a.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Go with God, and with water.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_fc8b996f.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ],
+                          "leave": true
+                        }
+                      ],
+                      "return": true,
+                      "speaker": "tito",
+                      "voice": "audio/voice/tito_180079ab.mp3"
+                    }
+                  ]
+                }
+              ],
+              "in_view": true
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "met_tito",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "show_dialogue",
+              "prompt": "¿Qué tal, señora? Sit, sit.",
+              "choices": [
+                {
+                  "label": "\"Which way to the river?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Which way to the river?",
+                              "voice": "audio/voice/nell_939f6f3c.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_river",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Over the ridge, where the old pines burned. Your creek runs into the hill there, under the cliff, and out again by the river. Take a light. And take water: the dark is longer than it looks.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_cd6d1464.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "For a light, cut ocote from the burned stumps. Fat pine. It burns wet or dry, but it wants a flame to start.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_24d95829.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"How do you make fire when everything is wet?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "How do you make fire when everything is wet?",
+                              "voice": "audio/voice/nell_ebea0509.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_fire",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "The comején, the termite house, on the big trees. Inside it is dry as bread. I burn it there for the mosquitoes. With one good spark it is fire.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_f517b332.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Is the creek water safe?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Is the creek water safe?",
+                              "voice": "audio/voice/nell_c5702237.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_water",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Boil it. Cut green bamboo below the knot, fill it, stand it in the fire. The water keeps the bamboo from burning.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_9ef39914.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"How do I get across the gully?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "How do I get across the gully?",
+                              "voice": "audio/voice/nell_cdf773ff.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_gully",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Bejuco. Tie it round the ceiba, there, and go down hand over hand. The mud is like soap. I would lend you mine, but my mules come Thursday and I need it to tie the chicle.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_e76b55ea.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Will anyone come looking for me?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Will anyone come looking for me?",
+                              "voice": "audio/voice/nell_d99fe019.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_rescue",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "The mission launch goes up to the sawmill in the morning. If they see smoke on the gravel bar, they stop. White smoke: green leaves on a hot fire. And they must see you, not only the smoke.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_df89548c.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"A monkey stole my signal mirror.\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "A monkey stole my signal mirror.",
+                              "voice": "audio/voice/nell_31dd411d.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_monkey",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Cara blanca. He steals from me too. Give him something to eat and he forgets what he was holding.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_b36937df.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "when": [
+                    {
+                      "type": "object_state",
+                      "object": "capuchin",
+                      "state": "mirror"
+                    }
+                  ]
+                },
+                {
+                  "label": "\"What should I watch out for?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "What should I watch out for?",
+                              "voice": "audio/voice/nell_f75ceefd.mp3"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "asked_danger",
+                              "value": "true"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Barba amarilla, the yellow-chin. It sleeps in the shade, under logs, in the driftwood on the bars. Never put your hand where you cannot see. Knock first, with the machete, and let it go.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_b6661587.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "And the water. Never drink what you did not boil, and never stand in the big river. It looks slow. It is not.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_f91f2ffc.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "East of the big fig are the stones of the antiguos. Look all you like, but do not climb them: the steps roll under you. Past them is their old pond, and in it a lagarto as long as my canoe. Stay back from the edge.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_ebbd4771.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "And behind my house the zapotes are dropping. Eat, señora, they are yours.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_766dbae1.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"What is there to eat out here?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "What is there to eat out here?",
+                              "voice": "audio/voice/nell_67963dfe.mp3"
+                            },
+                            {
+                              "type": "meter_set",
+                              "meter": "energy",
+                              "value": "max"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_c8ba196a.mp3"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.4,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "message",
+                                      "text": "But the red seeds with the black eye, the jumbie beads: one, chewed, and you are with God. White mushrooms, never. And a fruit nothing has bitten, leave it.",
+                                      "speaker": "tito",
+                                      "voice": "audio/voice/tito_791d2731.mp3"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Can you walk me out?\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Can you walk me out?",
+                              "voice": "audio/voice/nell_3b2f564e.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "My mules come Thursday, and the chicle does not bleed itself. But you are not lost, señora. You are only early.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_444a48da.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ]
+                },
+                {
+                  "label": "\"Thank you, Don Tito.\"",
+                  "then": [
+                    {
+                      "type": "sequence",
+                      "beats": [
+                        {
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Thank you, Don Tito.",
+                              "voice": "audio/voice/nell_6117008a.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "after_voice": true,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "Go with God, and with water.",
+                              "speaker": "tito",
+                              "voice": "audio/voice/tito_fc8b996f.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "in_view": true
+                    }
+                  ],
+                  "leave": true
+                }
+              ],
+              "return": true,
+              "speaker": "tito",
+              "voice": "audio/voice/tito_180079ab.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "I shake his hand. It's like shaking a tree root.",
+              "voice": "audio/voice/nell_084fd59f.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bananas",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Thank you, no. I have more than the monkeys.",
+              "speaker": "tito",
+              "voice": "audio/voice/tito_aa4fb3a2.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "mirror",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Ah, you got it back. Good. Keep it in your pocket, not in the sun.",
+              "speaker": "tito",
+              "voice": "audio/voice/tito_56db869d.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "A good machete. Keep it sharp, keep it dry.",
+              "speaker": "tito",
+              "voice": "audio/voice/tito_7e849c55.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "liana",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Good bejuco. Round the ceiba, two turns, and a knot that does not slip.",
+              "speaker": "tito",
+              "voice": "audio/voice/tito_2983c72f.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ocote",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Good ocote. That will burn all day.",
+              "speaker": "tito",
+              "voice": "audio/voice/tito_66390a78.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "torch",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Now you can see in the dark. Go well.",
+              "speaker": "tito",
+              "voice": "audio/voice/tito_b3e554af.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "lighter",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "No gas? Then you need comején. The termite house.",
+              "speaker": "tito",
+              "voice": "audio/voice/tito_1d264400.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tube_creek",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_nod",
+                  "seconds": 1.55
+                }
+              ],
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Not on my smudge, señora. It smokes, it does not boil. Make your own fire.",
+              "speaker": "tito",
+              "voice": "audio/voice/tito_ac2624b5.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 416,
+        "y": 506,
+        "facing": "left"
+      },
+      "fallbacks": {
+        "use_item": [
+          "He looks at the {item} politely and shakes his head."
+        ]
+      },
+      "talk_range": 90,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "met_tito",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "tito_sprite",
@@ -11527,15 +13037,15 @@
         "speaker": "tito",
         "talk_overlay": {
           "file": "sprites/tito_mouth.png",
-          "frame_width": 3,
+          "frame_width": 4,
           "frame_height": 2,
           "shapes": 3,
           "columns": 4,
           "anchor": [
-            [27, 17],
-            [27, 17],
-            [27, 17],
-            [22, 17]
+            [26, 16],
+            [26, 16],
+            [26, 16],
+            [21, 16]
           ]
         }
       },
@@ -11745,22 +13255,42 @@
           "when": [],
           "then": [
             {
-              "type": "remove_item",
-              "item": "liana"
-            },
-            {
-              "type": "set_flag",
-              "flag": "line_tied",
-              "value": "true"
-            },
-            {
-              "type": "show_object",
-              "object": "hand_line"
-            },
-            {
-              "type": "add_score",
-              "id": "line",
-              "points": 2
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.0
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.9,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "liana"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "line_tied",
+                      "value": "true"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "hand_line"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "line",
+                      "points": 2
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -16582,8 +18112,12 @@
               "type": "play_pose",
               "steps": [
                 {
+                  "object": "driftwood_kneel_torch",
+                  "seconds": 0.9
+                },
+                {
                   "object": "driftwood_kneel",
-                  "seconds": 1.6,
+                  "seconds": 1.1,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -16622,7 +18156,11 @@
               "steps": [
                 {
                   "object": "driftwood_kneel",
-                  "seconds": 1.6,
+                  "seconds": 0.9
+                },
+                {
+                  "object": "driftwood_kneel",
+                  "seconds": 1.1,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -16661,7 +18199,11 @@
               "steps": [
                 {
                   "object": "driftwood_kneel",
-                  "seconds": 1.6,
+                  "seconds": 0.9
+                },
+                {
+                  "object": "driftwood_kneel",
+                  "seconds": 1.1,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -16699,8 +18241,12 @@
               "type": "play_pose",
               "steps": [
                 {
+                  "object": "driftwood_kneel_leaves",
+                  "seconds": 0.9
+                },
+                {
                   "object": "driftwood_kneel",
-                  "seconds": 1.6,
+                  "seconds": 1.1,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -17134,8 +18680,12 @@
               "type": "play_pose",
               "steps": [
                 {
+                  "object": "driftwood_kneel_torch",
+                  "seconds": 0.9
+                },
+                {
                   "object": "driftwood_kneel",
-                  "seconds": 1.6,
+                  "seconds": 1.1,
                   "sound": "audio/fire_catch.mp3",
                   "effects": [
                     {
@@ -17215,7 +18765,11 @@
               "steps": [
                 {
                   "object": "driftwood_kneel",
-                  "seconds": 1.6,
+                  "seconds": 0.9
+                },
+                {
+                  "object": "driftwood_kneel",
+                  "seconds": 1.1,
                   "effects": [
                     {
                       "type": "remove_item",
@@ -17253,7 +18807,11 @@
               "steps": [
                 {
                   "object": "driftwood_kneel",
-                  "seconds": 1.6,
+                  "seconds": 0.9
+                },
+                {
+                  "object": "driftwood_kneel",
+                  "seconds": 1.1,
                   "sound": "audio/fire_catch.mp3",
                   "effects": [
                     {
@@ -17351,8 +18909,12 @@
               "type": "play_pose",
               "steps": [
                 {
+                  "object": "driftwood_kneel_leaves",
+                  "seconds": 0.9
+                },
+                {
                   "object": "driftwood_kneel",
-                  "seconds": 1.6,
+                  "seconds": 1.1,
                   "sound": "audio/smoke_hiss.mp3",
                   "effects": [
                     {
@@ -17401,10 +18963,13 @@
                       "type": "move_object",
                       "object": "launch",
                       "path": [
+                        [505, 342],
+                        [418, 370],
                         [430, 410]
                       ],
-                      "seconds": 5.0,
+                      "seconds": 3.8,
                       "facing": "right",
+                      "size": [0.21, 1.0],
                       "then": [
                         {
                           "type": "hide_object",
@@ -17490,7 +19055,11 @@
               "steps": [
                 {
                   "object": "driftwood_kneel",
-                  "seconds": 1.6,
+                  "seconds": 0.9
+                },
+                {
+                  "object": "driftwood_kneel",
+                  "seconds": 1.1,
                   "sound": "audio/boil.mp3",
                   "effects": [
                     {
@@ -17989,8 +19558,8 @@
       "name": "Launch",
       "description": "A river launch.",
       "position": {
-        "x": 220,
-        "y": 410
+        "x": 452,
+        "y": 318
       },
       "size": {
         "width": 200,
@@ -18023,7 +19592,117 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "sizes": [
+          {
+            "size": 0.2083,
+            "file": "sprites/launch_w20.png",
+            "frame_width": 21,
+            "frame_height": 9
+          },
+          {
+            "size": 0.2292,
+            "file": "sprites/launch_w22.png",
+            "frame_width": 25,
+            "frame_height": 11
+          },
+          {
+            "size": 0.25,
+            "file": "sprites/launch_w24.png",
+            "frame_width": 26,
+            "frame_height": 12
+          },
+          {
+            "size": 0.2708,
+            "file": "sprites/launch_w26.png",
+            "frame_width": 28,
+            "frame_height": 12
+          },
+          {
+            "size": 0.2917,
+            "file": "sprites/launch_w28.png",
+            "frame_width": 30,
+            "frame_height": 13
+          },
+          {
+            "size": 0.3229,
+            "file": "sprites/launch_w31.png",
+            "frame_width": 33,
+            "frame_height": 14
+          },
+          {
+            "size": 0.3542,
+            "file": "sprites/launch_w34.png",
+            "frame_width": 35,
+            "frame_height": 16
+          },
+          {
+            "size": 0.3854,
+            "file": "sprites/launch_w37.png",
+            "frame_width": 40,
+            "frame_height": 17
+          },
+          {
+            "size": 0.4167,
+            "file": "sprites/launch_w40.png",
+            "frame_width": 40,
+            "frame_height": 18
+          },
+          {
+            "size": 0.4583,
+            "file": "sprites/launch_w44.png",
+            "frame_width": 46,
+            "frame_height": 21
+          },
+          {
+            "size": 0.5,
+            "file": "sprites/launch_w48.png",
+            "frame_width": 50,
+            "frame_height": 22
+          },
+          {
+            "size": 0.5417,
+            "file": "sprites/launch_w52.png",
+            "frame_width": 54,
+            "frame_height": 24
+          },
+          {
+            "size": 0.5938,
+            "file": "sprites/launch_w57.png",
+            "frame_width": 58,
+            "frame_height": 26
+          },
+          {
+            "size": 0.6458,
+            "file": "sprites/launch_w62.png",
+            "frame_width": 63,
+            "frame_height": 28
+          },
+          {
+            "size": 0.7083,
+            "file": "sprites/launch_w68.png",
+            "frame_width": 69,
+            "frame_height": 31
+          },
+          {
+            "size": 0.7708,
+            "file": "sprites/launch_w74.png",
+            "frame_width": 76,
+            "frame_height": 33
+          },
+          {
+            "size": 0.8438,
+            "file": "sprites/launch_w81.png",
+            "frame_width": 81,
+            "frame_height": 37
+          },
+          {
+            "size": 0.9167,
+            "file": "sprites/launch_w88.png",
+            "frame_width": 89,
+            "frame_height": 40
+          }
+        ]
       },
       "look_range": false
     },
@@ -18238,7 +19917,7 @@
                       "object": "launch_wave",
                       "path": [
                         [370, 440],
-                        [300, 462]
+                        [334, 456]
                       ],
                       "seconds": 3.0
                     },
@@ -18254,12 +19933,12 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [244, 528]
+                        [190, 540]
                       ],
                       "seconds": 1.8,
                       "sprite_set": "walk",
                       "from_here": true,
-                      "facing": "up"
+                      "facing": "right"
                     }
                   ]
                 },
@@ -23281,8 +24960,8 @@
       "name": "Coatis",
       "description": "Two coatis rooting at the foot of the stair, tails straight up.",
       "position": {
-        "x": 520,
-        "y": 482
+        "x": 590,
+        "y": 550
       },
       "size": {
         "width": 40,
@@ -23423,6 +25102,8 @@
       "look_range": false,
       "leave": {
         "path": [
+          [548, 528],
+          [516, 494],
           [500, 456],
           [506, 380],
           [520, 300],
@@ -23451,7 +25132,9 @@
       },
       "enter": {
         "path": [
-          [1010, 476]
+          [1010, 500],
+          [824, 504],
+          [734, 530]
         ],
         "seconds": 4.0,
         "facing": "left",
@@ -23466,6 +25149,13 @@
           "pass_through": true,
           "flip": true
         }
+      },
+      "shadow": {
+        "width": 34,
+        "height": 5,
+        "color": "rgba(18,24,14,0.7)",
+        "opacity": 0.55,
+        "offset_y": -1
       }
     },
     {
@@ -23473,8 +25163,8 @@
       "name": "Coatis",
       "description": "Two coatis rooting at the foot of the stair, tails straight up.",
       "position": {
-        "x": 602,
-        "y": 478
+        "x": 704,
+        "y": 556
       },
       "size": {
         "width": 40,
@@ -23615,7 +25305,11 @@
       "look_range": false,
       "leave": {
         "path": [
-          [588, 440],
+          [660, 552],
+          [612, 548],
+          [546, 526],
+          [526, 490],
+          [574, 420],
           [578, 344],
           [566, 258],
           [557, 204],
@@ -23642,7 +25336,9 @@
       },
       "enter": {
         "path": [
-          [1010, 472]
+          [1010, 500],
+          [824, 504],
+          [734, 530]
         ],
         "seconds": 4.6,
         "facing": "left",
@@ -23657,6 +25353,13 @@
           "pass_through": true,
           "flip": true
         }
+      },
+      "shadow": {
+        "width": 34,
+        "height": 5,
+        "color": "rgba(18,24,14,0.7)",
+        "opacity": 0.55,
+        "offset_y": -1
       }
     },
     {
@@ -24616,6 +26319,36 @@
       }
     },
     {
+      "id": "croc_turn",
+      "name": "Crocodile",
+      "description": "Crocodile.",
+      "position": {
+        "x": 620,
+        "y": 442
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_croc_turn.png",
+        "frame_width": 38,
+        "frame_height": 12,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "aguada_morpho",
       "name": "Blue morpho",
       "description": "A big blue butterfly.",
@@ -25570,8 +27303,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 656,
-        "y": 568
+        "x": 634,
+        "y": 578
       },
       "size": {
         "width": 10,
@@ -25599,8 +27332,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 656,
-        "y": 568
+        "x": 634,
+        "y": 578
       },
       "size": {
         "width": 10,
@@ -25947,8 +27680,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 486,
-        "y": 588
+        "x": 578,
+        "y": 668
       },
       "size": {
         "width": 10,
@@ -25966,7 +27699,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "brightness(0.8)"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -25976,8 +27710,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 486,
-        "y": 588
+        "x": 578,
+        "y": 668
       },
       "size": {
         "width": 10,
@@ -25995,7 +27729,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "brightness(0.8)"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -26019,6 +27754,64 @@
       "sprite": {
         "file": "sprites/nell_kneel_r.png",
         "frame_width": 64,
+        "frame_height": 61,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "driftwood_kneel_leaves",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 365,
+        "y": 555
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_kneel_leaves_r.png",
+        "frame_width": 96,
+        "frame_height": 61,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "driftwood_kneel_torch",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 365,
+        "y": 555
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_kneel_torch_r.png",
+        "frame_width": 76,
         "frame_height": 61,
         "columns": 1,
         "rows": 1,
@@ -26105,11 +27898,11 @@
       },
       "sprite": {
         "file": "sprites/nell_torch_lean_r.png",
-        "frame_width": 94,
+        "frame_width": 146,
         "frame_height": 87,
-        "columns": 2,
+        "columns": 3,
         "rows": 1,
-        "frame_rate": 6,
+        "frame_rate": 8,
         "scale": 2.0,
         "pass_through": true
       },
@@ -26937,8 +28730,8 @@
       "name": "Coatis",
       "description": "Coatis.",
       "position": {
-        "x": 520,
-        "y": 482
+        "x": 590,
+        "y": 550
       },
       "size": {
         "width": 10,
@@ -26968,8 +28761,8 @@
       "name": "Coatis",
       "description": "Coatis.",
       "position": {
-        "x": 520,
-        "y": 482
+        "x": 590,
+        "y": 550
       },
       "size": {
         "width": 10,
@@ -26999,8 +28792,8 @@
       "name": "Coatis",
       "description": "Coatis.",
       "position": {
-        "x": 602,
-        "y": 478
+        "x": 704,
+        "y": 556
       },
       "size": {
         "width": 10,
@@ -27030,8 +28823,8 @@
       "name": "Coatis",
       "description": "Coatis.",
       "position": {
-        "x": 602,
-        "y": 478
+        "x": 704,
+        "y": 556
       },
       "size": {
         "width": 10,
@@ -27205,16 +28998,16 @@
         "filter": "brightness(0.7) saturate(0.9)",
         "talk_overlay": {
           "file": "sprites/react_tito_look_mouth.png",
-          "frame_width": 3,
+          "frame_width": 4,
           "frame_height": 2,
           "shapes": 3,
           "columns": 5,
           "anchor": [
-            [22, 17],
-            [22, 17],
-            [22, 17],
-            [22, 17],
-            [27, 17]
+            [21, 16],
+            [21, 16],
+            [21, 16],
+            [21, 16],
+            [26, 16]
           ]
         },
         "speaker": "tito"
@@ -27251,18 +29044,18 @@
         "filter": "brightness(0.7) saturate(0.9)",
         "talk_overlay": {
           "file": "sprites/react_tito_nod_mouth.png",
-          "frame_width": 3,
+          "frame_width": 4,
           "frame_height": 2,
           "shapes": 3,
           "columns": 7,
           "anchor": [
-            [22, 17],
-            [22, 17],
-            [22, 18],
-            [22, 17],
-            [22, 18],
-            [22, 17],
-            [27, 17]
+            [21, 16],
+            [21, 16],
+            [21, 17],
+            [21, 16],
+            [21, 17],
+            [21, 16],
+            [26, 16]
           ]
         },
         "speaker": "tito"
@@ -28177,16 +29970,16 @@
         "anchors": {
           "hand": [
             [
-              [10.1, 45.5],
-              [10.1, 45.0]
+              [9.5, 51.5],
+              [9.5, 51.5]
             ],
             [
-              [21.4, 46.1],
-              [21.4, 45.6]
+              [22.9, 51.5],
+              [22.9, 51.5]
             ],
             [
-              [33.5, 44.3],
-              [33.5, 43.9]
+              [34.5, 50.5],
+              [34.5, 50.5]
             ]
           ]
         }
@@ -28208,22 +30001,22 @@
         "anchors": {
           "hand": [
             [
-              [10.2, 45.5],
-              [19.9, 46.9],
-              [34.8, 43.1],
-              [17.3, 45.7]
+              [8.8, 50.4],
+              [21.1, 52.6],
+              [37.2, 45.8],
+              [17.1, 51.6]
             ],
             [
-              [9.7, 45.1],
-              [9.8, 44.9],
-              [10.7, 47.1],
-              [9.8, 44.9]
+              [9.0, 49.9],
+              [8.9, 49.7],
+              [9.9, 52.6],
+              [8.9, 49.7]
             ],
             [
-              [33.4, 46.0],
-              [33.2, 46.0],
-              [33.4, 48.0],
-              [33.3, 46.2]
+              [34.4, 51.5],
+              [34.0, 51.0],
+              [34.4, 53.5],
+              [34.2, 50.8]
             ]
           ]
         }
@@ -28242,9 +30035,9 @@
         "anchors": {
           "hand": [
             [
-              [10.1, 45.5],
-              [10.1, 45.5],
-              [10.1, 45.5]
+              [9.5, 51.5],
+              [9.5, 51.5],
+              [9.5, 51.5]
             ]
           ]
         }
@@ -28535,7 +30328,17 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_sit_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [47, 45]
+          ]
+        }
       },
       "getup": {
         "file": "sprites/nell_getup.png",
@@ -28548,7 +30351,19 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_getup_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [47, 45],
+            [47, 45],
+            [47, 45]
+          ]
+        }
       },
       "wave": {
         "file": "sprites/nell_wave.png",
@@ -28861,7 +30676,7 @@
                       "steps": [
                         {
                           "sprite_set": "collapse",
-                          "seconds": 3.6,
+                          "seconds": 3.4,
                           "at_frame": 6,
                           "effects": [
                             {
@@ -28872,13 +30687,27 @@
                               "fade_back": 1.4
                             }
                           ]
+                        },
+                        {
+                          "sprite_set": "sit",
+                          "seconds": 3.0,
+                          "effects": [
+                            {
+                              "type": "message",
+                              "text": "I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.",
+                              "voice": "audio/voice/nell_5376b1f1.mp3"
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "getup",
+                          "seconds": 1.7
                         }
                       ],
                       "then": [
                         {
-                          "type": "message",
-                          "text": "I came to where I fell, mouth like sand. I'd walked till I dropped. Next time I won't get up. Drink first, then walk: boiled water, or the vine at the fig.",
-                          "voice": "audio/voice/nell_5376b1f1.mp3"
+                          "type": "set_character",
+                          "sprite_set": "idle"
                         }
                       ]
                     }
@@ -28899,8 +30728,7 @@
       "tip": "Hard work wears it down. Eat to get it back: the jungle is full of food you can name (bananas, figs, fallen fruit). Never eat what you can't name.",
       "warnings": [
         {
-          "at": 1,
-          "message": "I'm running on nothing. Bananas: food I can name."
+          "at": 1
         }
       ],
       "on_empty": [
@@ -28918,6 +30746,31 @@
           "type": "message",
           "text": "Everything goes grey at the edges, and I have to stop and wait it out. Ten minutes, and I can go on. I need to eat.",
           "voice": "audio/voice/nell_3771cb4d.mp3"
+        },
+        {
+          "type": "delay_then",
+          "seconds": 0.3,
+          "effects": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "sit",
+                  "seconds": 2.6
+                },
+                {
+                  "sprite_set": "getup",
+                  "seconds": 1.7
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_character",
+                  "sprite_set": "idle"
+                }
+              ]
+            }
+          ]
         }
       ]
     }
@@ -29001,6 +30854,19 @@
           "value": "false"
         },
         {
+          "type": "play_pose",
+          "steps": [
+            {
+              "object": "croc_turn",
+              "seconds": 2.2
+            }
+          ],
+          "hide_player": false,
+          "instead_of": [
+            "croc"
+          ]
+        },
+        {
           "type": "message",
           "text": "The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said.",
           "voice": "audio/voice/nell_dead34e3.mp3"
@@ -29050,6 +30916,19 @@
           "type": "set_flag",
           "flag": "croc_edge",
           "value": "false"
+        },
+        {
+          "type": "play_pose",
+          "steps": [
+            {
+              "object": "croc_turn",
+              "seconds": 2.2
+            }
+          ],
+          "hide_player": false,
+          "instead_of": [
+            "croc"
+          ]
         },
         {
           "type": "message",
@@ -29271,6 +31150,22 @@
               "seconds": 1.2
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "energy_low",
+      "one_shot": true,
+      "trigger": {
+        "type": "meter_below",
+        "meter": "energy",
+        "threshold": 2
+      },
+      "effects": [
+        {
+          "type": "message",
+          "text": "I'm worn out. I need to eat something.",
+          "voice": "audio/voice/nell_32b22f62.mp3"
         }
       ]
     }

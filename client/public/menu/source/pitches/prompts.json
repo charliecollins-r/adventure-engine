@@ -1,0 +1,142 @@
+{
+  "purpose": "Concept mockups for three menu and splash restylings (not built into the app). One call at a time, each checked at 300% before the next; every picture was kept on its first try.",
+  "budget_usd": 3.0,
+  "spent_usd": 0.268,
+  "refs_note": "The first call's first reference was menu/splash.webp with the telescope and books painted solid magenta (the mask; not committed, remade from the polygon in the note below). The other references are menu/splash.webp, menu/build.webp and adventures/follow-the-water/backgrounds/raw/crash.png (the house-style pixel reference).",
+  "calls": [
+    {
+      "out": "splash_plate_raw.png",
+      "use": "Lantern Glass: the splash painting with the telescope and books removed, the back plate for a two-layer parallax (only the masked area is merged into the original; the telescope and books are cut from the original as the front layer)",
+      "model": "gemini-3.1-flash-image",
+      "refs": [
+        "(mask: splash.webp with the polygons painted #FF00FF)",
+        "client/public/menu/splash.webp"
+      ],
+      "aspect": "16:9",
+      "usd": 0.067,
+      "at": "2026-12-22T20:19:31Z",
+      "prompt": "Repaint ONLY the solid magenta area of the first picture. The second picture is the same painting before the magenta was added: there, the magenta area holds a brass telescope on a tripod and a stack of old leather books in the foreground. Remove the telescope, its tripod and the books completely. In their place, continue what lies behind them, matching the painting exactly: the dark wooden wall panelling and skirting, the lower part of the gilt-framed painting of a smoky factory town on the back wall (its frame bottom edge continuing straight), the warm-lit wooden floorboards running in the same perspective, and the red patterned rug in the lower left continuing its border and pattern. Keep the same painterly hand-drawn style, brush texture, warm lantern light and colour as the surrounding painting. Keep EVERYTHING outside the magenta area identical, pixel for pixel, with the same framing, size and composition. No telescope, no books, no new objects, no people, no living creatures, no text, no numbers or labels.\n"
+    },
+    {
+      "out": "gallery_pixel_raw.png",
+      "use": "Pixel Atelier: the splash gallery redrawn as 480x270 pixel art in the house style (read on its own grid, 2.865 raw px per game pixel)",
+      "model": "gemini-3.1-flash-image",
+      "refs": [
+        "adventures/follow-the-water/backgrounds/raw/crash.png",
+        "client/public/menu/splash.webp"
+      ],
+      "aspect": "16:9",
+      "usd": 0.067,
+      "at": "2026-12-22T20:20:23Z",
+      "prompt": "Redraw the second picture as VGA pixel art in exactly the style of the first picture. The first picture is the style and pixel-size reference: match its pixel size (every pixel a crisp square block, the same block size as in the first picture), its limited palette, its flat colour areas with hand-placed dithering, its dark outlines and its warm, rich 1990s adventure-game look. The second picture is the content: a candlelit wooden picture gallery seen down its length, tall framed paintings on both side walls (a lighthouse in a storm, an attic with a round door, an ice cave, a pagoda with blossom, a volcano, a ship at sunset, a satellite over Earth, a prison cell, a jungle temple, a spiral galaxy over a domed city), carved wooden panels, small glowing lanterns along the floor, a red patterned rug, a brass telescope on a tripod and a stack of old books in the lower right. Keep the same composition, camera, perspective, framing and the place of every painting, lantern and object exactly as in the second picture. 16:9, full frame, no border. No people, no living creatures, no text, no numbers or labels.\n"
+    },
+    {
+      "out": "ink_ornaments_raw.png",
+      "use": "Storybook Folio: a sheet of ink ornaments (headpiece, corner flourish, compass fleuron, book and quill, tailpiece), keyed by luminance into alpha masks",
+      "model": "gemini-3.1-flash-image",
+      "refs": [],
+      "aspect": "16:9",
+      "usd": 0.067,
+      "at": "2026-12-22T20:20:58Z",
+      "prompt": "A sheet of hand-drawn ink book ornaments for a fine illustrated storybook, drawn with a dip pen in one colour of dark sepia-brown ink on a plain flat pure white background, like a classic engraved Victorian book's decorations. Fine confident linework with delicate cross-hatching, no colour, no grey wash, no shading fill, no paper texture. Laid out on the sheet with lots of white space between them, none touching:\nTop row, across the whole width: one long horizontal headpiece band of scrolling acanthus leaves and vines that meet at a small central oil lantern, symmetrical left and right.\nMiddle row, left: one large corner flourish of curling vines and leaves filling a right angle (for the top-left corner of a page). Middle row, centre: a small round fleuron of a compass rose inside a laurel wreath. Middle row, right: a small open book with a quill crossed behind it.\nBottom row, across the whole width: one slender symmetrical tailpiece divider rule with a small diamond at its centre and curling ends.\nEverything crisp and evenly inked, white background everywhere else. No text, no letters, no numbers or labels, no people, no living creatures.\n"
+    },
+    {
+      "out": "build_pixel_raw.png",
+      "use": "Pixel Atelier: the Build door painting redrawn as pixel art (read on a 3 px grid, 298x400)",
+      "model": "gemini-3.1-flash-image",
+      "refs": [
+        "adventures/follow-the-water/backgrounds/raw/crash.png",
+        "client/public/menu/build.webp"
+      ],
+      "aspect": "3:4",
+      "usd": 0.067,
+      "at": "2026-12-22T20:23:00Z",
+      "prompt": "Redraw the second picture as VGA pixel art in exactly the style of the first picture. The first picture is the style and pixel-size reference: match its pixel size (every pixel a crisp square block, the same block size as in the first picture), its limited palette, flat colour areas with hand-placed dithering, dark outlines, and its warm, rich 1990s adventure-game look. The second picture is the content: an adventure builder's workshop desk under a big round stone window that looks out on a castle above a winding river at sunset, a glowing brass lantern and a lit candle on the desk, drawn room plans and maps pinned with red string, an open notebook with a quill, ink pots and paint jars, brushes in a pot, ivy on the stone wall, books on a shelf. Keep the same composition, camera and the place of every object exactly as in the second picture, portrait 3:4, full frame, no border. No people, no living creatures, no text, no letters, no numbers or labels.\n"
+    }
+  ],
+  "mask_polygons_in_splash_px": {
+    "telescope_tube": [
+      [
+        792,
+        440
+      ],
+      [
+        812,
+        424
+      ],
+      [
+        965,
+        505
+      ],
+      [
+        968,
+        545
+      ],
+      [
+        950,
+        552
+      ],
+      [
+        800,
+        470
+      ]
+    ],
+    "tripod": [
+      [
+        860,
+        505
+      ],
+      [
+        890,
+        500
+      ],
+      [
+        935,
+        620
+      ],
+      [
+        940,
+        700
+      ],
+      [
+        900,
+        768
+      ],
+      [
+        780,
+        768
+      ],
+      [
+        785,
+        740
+      ],
+      [
+        845,
+        560
+      ]
+    ],
+    "books": [
+      [
+        878,
+        620
+      ],
+      [
+        1000,
+        612
+      ],
+      [
+        1100,
+        640
+      ],
+      [
+        1105,
+        768
+      ],
+      [
+        878,
+        768
+      ]
+    ],
+    "grow": "MaxFilter(9)"
+  }
+}

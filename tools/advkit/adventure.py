@@ -188,12 +188,13 @@ def TRAVERSE_ALONG(line_obj, seconds=None, sprite_set=None, grip=None, get_on=No
     d.update(kw)
     return d
 
-def MOVE_OBJ(obj_id, path, seconds=None, speed=None, facing=None, hide_at_end=False, fade_out=None, then=()):
+def MOVE_OBJ(obj_id, path, seconds=None, speed=None, facing=None, hide_at_end=False, fade_out=None, then=(), size=None):
     """move_object: run a sprite object (an animal, a guard; not the hero) from where it stands along `path`
     ([(x, y), ...] its bottom-centre feet, 960x720) in `seconds` (or at `speed` units a second). facing "left"/"right";
     hide_at_end=True: gone when it arrives, fading over `fade_out` seconds. A cat running off through a doorway:
     [HIDE("cat_sitting"), SHOW("cat_running"), MOVE_OBJ("cat_running", [(740, 610), (775, 585)], 1.2, facing="right",
-    hide_at_end=True, fade_out=0.3)]."""
+    hide_at_end=True, fade_out=0.3)]. size=(start, end): the run drawn growing (or shrinking) through the sprite's
+    drawn `sizes`, evenly by ratio (a boat coming up a river from far off)."""
     d = {"type": "move_object", "object": obj_id, "path": [list(p) for p in path]}
     if seconds is not None:
         d["seconds"] = seconds
@@ -205,6 +206,8 @@ def MOVE_OBJ(obj_id, path, seconds=None, speed=None, facing=None, hide_at_end=Fa
         d["hide_at_end"] = True
     if fade_out is not None:
         d["fade_out"] = fade_out
+    if size is not None:
+        d["size"] = [float(size[0]), float(size[1])]
     if then:
         d["then"] = list(then)
     return d

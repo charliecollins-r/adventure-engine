@@ -9,7 +9,7 @@
 // opening on timers needs longer, or its lines land on every picture). A stop's own "settle" overrides it.
 // tour.json defaults to adventures/<id>/scripts/playthrough/tour.json; its format is in tools/playthrough/README.md.
 // In short, a list of stops: { "name": "cell-night", "effects": [ ...engine effects that set the state... ],
-//   "steps": [ ...play.cjs-style interact/combine/choose/examine steps run after ... ], "wait": ms before the shot,
+//   "steps": [ ...play.cjs-style interact/combine/choose/examine/keypad steps run after ... ], "wait": ms before the shot,
 //   "until": ["camera_sweep", "watching"] (advance the game clock until that cycle is in that phase),
 //   "settle": ms after load before the state is set (0 catches the opening itself),
 //   "opening": true (the stop shoots the opening while it plays: by default every stop waits, after the settle, until
@@ -279,7 +279,12 @@ async function main(argv) {
           else if (s.do === 'combine') e.combineItems(s.a, s.b);
           else if (s.do === 'examine') e.examineItem(s.item, s.verb || 'look');
           else if (s.do === 'back') e.navigateBack();
-          else if (s.do === 'choose') {
+          // a keypad the stop's effects opened: its keys entered as a player presses them (submitted every code length)
+          else if (s.do === 'keypad') {
+            const w = e.getActiveWidget(); if (!w) { bad.push('no keypad is open'); continue; }
+            const sol = w.config?.solution; const len = (typeof sol === 'string' ? sol.split('') : sol ?? []).length || s.keys.length;
+            for (let i = 0; i + len <= s.keys.length && e.getActiveWidget(); i += len) e.submitWidget(s.keys.slice(i, i + len).map(String));
+          } else if (s.do === 'choose') {
             const d = e.getDialogue();
             const i = d ? d.choices.findIndex((c) => c.label.toLowerCase().includes(s.label.toLowerCase())) : -1;
             if (i >= 0) e.selectDialogueChoice(i); else bad.push(`no choice containing "${s.label}"`);

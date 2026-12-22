@@ -174,7 +174,7 @@ sfx.save(croak(1.0, 0.4), os.path.join(A, 'croak.mp3'), lufs=-21)
 sfx.save(sfx.knock(times=2, gap=0.09, pitch=1.6), os.path.join(A, 'clack.mp3'), lufs=-21)
 sfx.save(frog_tune(), os.path.join(A, 'frog_tune.mp3'), lufs=-20)
 sfx.save(hum_note(0.7), os.path.join(A, 'hum_long.mp3'), lufs=-20)
-sfx.save(hum_note(0.25, 330.0), os.path.join(A, 'hum_short.mp3'), lufs=-20)
+sfx.save_short(hum_note(0.25, 330.0), os.path.join(A, 'hum_short.mp3'), lufs=-20)   # a keypad key's note: too short for save's meter
 sfx.save(rise(), os.path.join(A, 'rise.mp3'), lufs=-18)
 
 

@@ -18,9 +18,12 @@ there, and each holds a small wonder), and a chain of small trades:
                 as she walks).
   the hiccups   the honey on the table has set like stone; it runs again by the hearth's embers (the jar changes in
                 her pocket). On the ladle from the bank it goes to the Moon, and the hiccups stop.
-  the song      with all three, the Moon hums the Rising Song and Tamsin answers it, long and short notes in time
-                (the rhythm widget). The frog in the reeds knows the tune: after you've heard him the next note is
-                shown. If she loses the tune, the frogs carry it for her.
+  the song      with all three, Tamsin sings the Rising Song: nine hums, long and short, entered on a keypad of two
+                notes with no timing at all (owner, Dec 22 2026: no rhythm or reflex puzzles). The night teaches it a
+                phrase at a time: the frog on the lily pad (long, short, short), the owl in the bee garden (short,
+                short, long) and the bees, once told the news (long, long, short); the Moon says the order (the frogs
+                begin it, the owl takes it up, the bees hum it home), and each phrase is pinned in the journal. A wrong
+                note starts it over with a kind word; nothing is lost.
 
 Then the Moon rises out of the pond on screen, the camera follows her up, the stars come back, and the card.
 Six warned ways to come to grief, King's Quest V style (owner, Dec 17 2026): wading out, the rotten jetty, the
@@ -349,10 +352,10 @@ NL = [NARR(c, t) for c, t in INTRO_LINES]
 
 # ── the ending: the Moon rises on screen, the camera follows her up, the stars come back, then the card ──────────
 WIN_CARD = WIN('The Moon Fell in the Millpond', WIN_LINE, image='backgrounds/ending.webp', celebrate=False,
-               epilogue=[{'when': [{'type': 'widget_solved', 'widget': 'rising_song'}],
-                          'text': "I sang every note of the Rising Song myself. The frogs say I was flat on the last one."},
-                         {'when': [NF('song_solo')],
-                          'text': "The frogs carried the Rising Song for me. They'll never let me forget it."},
+               epilogue=[{'when': [{'type': 'widget_solved', 'widget': 'rising_song'}, NF('song_wrong')],
+                          'text': "I sang the Rising Song right through the first time. The frogs say I was flat on the last one."},
+                         {'when': [F('song_wrong')],
+                          'text': "It took me a few goes to get the Rising Song right. The frogs were very patient about it."},
                          {'text': "There was honey on my chin. I never was any good at secrets."},
                          {'text': "Sir Gideon framed his half of the receipt."},
                          # the narrator closes the book, as he opened it (owner, Dec 19 2026: the Sierra bookend)
@@ -372,27 +375,41 @@ CLIMAX = SEQ(
     BEAT(GOODNIGHT, wait=4.8),
     after_line(GOODNIGHT, SF('moon_up'), RISEN, voices=VOICES, gap=1.0),
     after_line(RISEN, WIN_CARD, voices=VOICES, gap=1.6), in_view=False)
-FROGS_CARRY = [SF('song_frogs'),
-               SAY("I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breeeek, brek, "
-                   "brek. The Moon hums along, and I hum with her.")]
-# the Rising Song itself (puzzle_widgets): the Moon hums a phrase, Tamsin answers it
-SONG = {'id': 'rising_song', 'widget_type': 'rhythm', 'presentation': 'overlay',
-        'config': {'title': 'The Rising Song', 'prompt': 'The Moon hums a phrase. Hum it back: hold for a long note, '
-                                                          'tap for a short one.',
-                   'phrases': ['LSS', 'SLSL', 'LLSS'], 'beat_ms': 650, 'long_ms': 300, 'max_errors': 9,
-                   'slow_after': 1, 'slow_factor': 1.4, 'hint_when': [F('heard_tune')],
-                   # the widget's words in the Moon's and Tamsin's voices (round 3)
-                   'lines': {'start': 'Listen', 'call': 'The Moon hums...', 'your_turn': 'Your turn. Hum it back.',
-                             'good': 'Lovely, dear.', 'wanted_long': 'Hold that one longer, like a yawn.',
-                             'wanted_short': 'Shorter, dear. Like a hiccup.', 'off_beat': 'A touch late.',
-                             'solved': 'That\'s the Rising Song.', 'failed': 'I\'ve lost the tune.'},
-                   **({'long_sound': 'audio/hum_long.mp3', 'short_sound': 'audio/hum_short.mp3'}
-                      if have('audio/hum_long.mp3') else {})},
-        'on_solve': [SF('song_solo'), SCORE('b_song', 2, bonus=True),
-                     SAY("Every note, long and short, and the Moon's voice under mine like a cello."), CLIMAX],
-        # losing the tune (or stepping away) costs nothing: try again, or let the frogs carry it (MOON_TALK)
-        'on_fail': [MOON("Never mind, dear. Try again whenever you like, or let the frogs carry it. They know it "
-                         "by heart.")]}
+# The Rising Song (puzzle_widgets): a keypad of two notes, a long hum and a short one, nine in all, no timing (owner,
+# Dec 22 2026: "more of like a memorization or like a clued sequence instead of like a physical skill based timing
+# thing"). The night teaches it a phrase at a time and the Moon says the order: the frogs begin it, the owl takes it
+# up, the bees hum it home. A wrong note starts it over with a kind word, nothing lost; the keypad never locks.
+FROG_PHRASE, OWL_PHRASE, BEE_PHRASE = ['long', 'short', 'short'], ['short', 'short', 'long'], ['long', 'long', 'short']
+SONG_ORDER = "The frogs begin it, the owl takes it up, and the bees hum it home."
+LEARNERS = ('heard_tune', 'heard_owl', 'heard_bees')     # the frog's phrase, the owl's, the bees'
+
+
+def LEARN(flag):
+    """She has heard one phrase of the song: its flag, and `knows_song` once all three are heard (the keypad's clue:
+    metadata.lint.clues, so the soft-lock search enters the song only after it, as a player must)."""
+    others = [F(f) for f in LEARNERS if f != flag]
+    return [SF(flag), IF(others, [SF('knows_song')])]
+
+
+def HUM_KEY(value, label):
+    return {'value': value, 'label': label, 'image': f'ui/hum_{value}.png',
+            **({'sound': f'audio/hum_{value}.mp3'} if have(f'audio/hum_{value}.mp3') else {})}
+
+
+SONG = {'id': 'rising_song', 'widget_type': 'keypad', 'presentation': 'overlay',
+        'config': {'title': 'The Rising Song', 'look': 'wood', 'columns': 2,
+                   'prompt': f"Nine hums, long and short. {SONG_ORDER}",
+                   'keys': [HUM_KEY('long', 'Long hum'), HUM_KEY('short', 'Short hum')],
+                   'code_length': 9, 'solution': FROG_PHRASE + OWL_PHRASE + BEE_PHRASE,
+                   'fail_text': ["'Not quite, dear. From the top: the frogs first.'",
+                                 "'Nearly. Frogs, then the owl, then the bees. Again, from the beginning.'",
+                                 "'Take your time, dear. I'm not going anywhere.'"]},
+        # the frogs' charm: once she has it, a hundred of them take it up with her
+        'on_solve': [SF('song_sung'), IF([NF('song_wrong')], [SCORE('b_song', 2, bonus=True)]),
+                     SAY("Long, short, short; short, short, long; long, long, short. And out of the reeds a hundred "
+                         "frogs take it up with me, and the Moon hums under us all like a cello."), CLIMAX],
+        # a wrong note costs nothing: the hums clear and she starts again (the bonus is for the song right first time)
+        'on_fail': [SF('song_wrong')]}
 
 
 def MOON_TALK():
@@ -403,18 +420,17 @@ def MOON_TALK():
         CH("How do I get you back up?", [MOON("The way I always go up: on the Rising Song. But a moon can't rise "
                                               "hiccuping, nobody may sing me up but a dreamer, and that bird says "
                                               "I'm his salvage.")]),
-        CH("Who taught you the Rising Song?", [MOON("The frogs, dear. They hum it every night when I come up. "
-                                                    "Ask the one on the lily pad."), SF('asked_tune')]),
+        CH("Who taught you the Rising Song?", [MOON("The night sings it, dear, every night when I come up. "
+                                                    f"{SONG_ORDER} Ask them for their bits."), SF('asked_tune')]),
         CH("Let's sing you up.", [MOON("Hic! Not with these hiccups, dear. Something sweet, slowly, on a spoon. "
                                        "That always did it when I was a crescent.")], when=[NF('hiccups_cured')]),
         CH("Let's sing you up.", [MOON("I'd love to, but that heron has a claim on me. Pay his toll first.")],
            when=[cured, NF('toll_paid')]),
         CH("Let's sing you up.", [MOON("You're wide awake, dear. Only a dreamer may sing me up. Dress for bed, at "
                                        "least.")], when=[cured, paid, NF('cap_on')]),
-        CH("Let's sing you up.", [SF('song_tried'),
-                                  THEN(MOON("A nightcap! A proper dreamer. Hum with me, dear: listen first, then "
-                                            "answer."), WIDGET('rising_song'), voices=VOICES)], when=READY),
-        CH("Let the frogs sing it for me.", [*FROGS_CARRY, CLIMAX], when=[*READY, F('song_tried')]),
+        CH("Let's sing you up.", [THEN(MOON("A nightcap! A proper dreamer. Sing it the way the night does, dear: "
+                                            "the frogs' bit, then the owl's, then the bees'."), WIDGET('rising_song'),
+                                       voices=VOICES)], when=READY),
         CH("Goodbye for now.", [MOON("I'll be right here. Hic. Where else would I be?")], leave=True),
     ], speaker='Moon', return_=True)
     return ask
@@ -525,10 +541,12 @@ pond_objects = [
         talk_range=False),
     obj('frog', 'Frog', 'A frog on a lily pad.', 168, 548, 40, 40, [
         I('look', SAY("A fat green frog on the lily pad, singing to himself.")),
-        I('talk', [SF('heard_tune'), *SFX('frog_tune'), SAY("Breeeek. Brek. Brek.", who='Frog'),
-                   SAY("He's humming a tune: long, short, short. It's the tune the frogs sing every night at moonrise."),
+        I('talk', [*LEARN('heard_tune'), *SFX('frog_tune'), SAY("Breeeek. Brek. Brek.", who='Frog'),
+                   SAY("Long, short, short. The frogs' bit of the Rising Song: they start it every night at moonrise.",
+                       journal=True),
                    SCORE('b_frog', 1, bonus=True)], [NF('heard_tune')]),
-        I('talk', [SF('heard_tune'), *SFX('frog_tune'), SAY("Breeeek. Brek. Brek.", who='Frog')]),
+        I('talk', [*SFX('frog_tune'), SAY("Breeeek. Brek. Brek.", who='Frog'),
+                   SAY("Long, short, short. The frogs' bit.")]),
         I('hand', [*SFX('croak'), SAY("He croaks at my hand, very rudely. I leave him to his pad.")]),
         U('breadcrumbs', SAY("Frogs don't eat crumbs. He gives me a look that says so.")),
         U('minnow_bucket', SAY("He's not having my minnow. That's the heron's toll.")),
@@ -907,12 +925,13 @@ garden_objects = [
     obj('skeps', 'Bee Skeps', "Mister Hob's beehives: three straw skeps on a bench.", 292, 330, 226, 112, [
         I('look', SAY("Mister Hob's bees, three straw skeps of them, asleep on their bench. Every jar of honey on his "
                       "shelf came out of these.")),
-        I('talk', [SF('told_bees'), SF('heard_tune'), *SFX('bee_hum'),
+        I('talk', [SF('told_bees'), *LEARN('heard_bees'), *SFX('bee_hum'),
                    SAY("In our village you tell the bees the news, or they pack up and leave. So I lean close and "
                        "whisper: the Moon fell in the millpond."),
-                   SAY("All three skeps hum back at me, sleepy and low: long, short, short. The frogs' tune."),
+                   SAY("All three skeps hum back at me, sleepy and low: long, long, short. The bees' bit of the "
+                       "Rising Song, the end of it, that brings her home.", journal=True),
                    SCORE('b_bees', 1, bonus=True)], [NF('told_bees')]),
-        I('talk', [*SFX('bee_hum'), SAY("The bees hum it again: long, short, short. They've heard, and they're not "
+        I('talk', [*SFX('bee_hum'), SAY("The bees hum it again: long, long, short. They've heard, and they're not "
                                         "leaving.")]),
         I('hand', SAY("Not at midnight. Bees woken at midnight are bees in a temper, and there are thousands of them.")),
         I('move', SAY("Lift a skep? Mister Hob does that in daylight, in a veil and gloves, humming. I've none of those.")),
@@ -932,7 +951,11 @@ garden_objects = [
     obj('owl', 'Owl', 'A little brown owl on the apple branch.', *OWL_AT, 44, 62, [
         I('look', SAY("A little brown owl on the low branch, looking at me with both eyes. Owls don't like a moonless "
                       "night any better than I do. Nothing to see by.")),
-        I('talk', [*SFX('hoot'), SAY("'Hoo,' I say. 'Hoo-hoo-oo,' says the owl, which is more than I said.")]),
+        I('talk', [*LEARN('heard_owl'), *SFX('hoot'), SAY("'Hoo,' I say. 'Hoo. Hoo. Hoooooo,' says the owl, which is "
+                                                         "more than I said."),
+                   SAY("Short, short, long. The owl's bit of the Rising Song: he takes it up after the frogs.",
+                       journal=True)], [NF('heard_owl')]),
+        I('talk', [*SFX('hoot'), SAY("'Hoo. Hoo. Hoooooo.' Short, short, long. The owl's bit, again.")]),
         I('hand', [*SFX('hoot'), SAY("He's up out of reach. He hoots at my hand, once, the way Sir Gideon would if Sir "
                                      "Gideon hooted.")]),
         U('heron_feather', SAY("He looks at the heron's feather and then at me, as if I'd brought him the wrong bird.")),
@@ -1053,7 +1076,7 @@ race_objects = [
     prop('splash_race', 'Splash', *RACE_SPLASH, S('splash', pass_through=True), visible=False),
 ]
 
-# the singing pose at the pond: she sings with her eyes shut while the widget is open
+# the singing pose at the pond: she sings with her eyes shut as the Moon rises (the climax plays it)
 pond_objects += POSE_OBJECTS
 pond_objects += SPLASHES
 # what she holds in her poses: drawn over her only while the pose plays
@@ -1183,6 +1206,9 @@ hints_pond = [
     H("The Moon told me: pay the heron's toll, cure her hiccups, and find a dreamer to sing her up.",
       nudge="I should talk to the Moon and ask how to get her up."),
     # the full ladle keeps: below the toll and nightcap hints, so it never hides the next step of those
+    # the honey sits under the toll's hints: the toll is the longer chain, so while it is open its hints lead
+    H("Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
+      [NF('hiccups_cured'), NHAS('honey_ladle')], nudge="Something sweet, slowly, on a spoon, the Moon said."),
     H("I'll give the Moon her spoonful of honey.", [HAS('honey_ladle')], nudge="The honey's on the spoon."),
     H("I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.",
       [NF('toll_paid'), NHAS('minnow_bucket')], nudge="Sir Gideon wants a fish. There are minnows in the shallows."),
@@ -1198,10 +1224,13 @@ hints_pond = [
     H("That feather would make anyone sneeze. Mister Hob, for instance.", [HAS('heron_feather'), NF('cap_taken')],
       nudge="A dreamer wears a nightcap. Mister Hob won't let go of his."),
     H("I'll put the nightcap on at the mirror in the mill.", [F('cap_taken'), NF('cap_on')], nudge="I've the nightcap. I should put it on."),
-    H("Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
-      [NF('hiccups_cured'), NHAS('honey_ladle')], nudge="Something sweet, slowly, on a spoon, the Moon said."),
-    H("The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.", READY,
-      nudge="Toll paid, hiccups gone, nightcap on. Time to sing."),
+    # the song: the order is the Moon's (and the keypad's), the notes are the night's; heard, they're in the journal
+    H("The frogs begin the Rising Song, the owl takes it up, the bees hum it home. I'll ask each of them for their "
+      "bit: the frog on the lily pad, the owl in the apple tree, and the bees, once I've told them the news.",
+      [*READY, NF('knows_song')], nudge="Toll paid, hiccups gone, nightcap on. Now I need the Rising Song. Who sings it "
+                                        "every night at moonrise?"),
+    H("Frogs: long, short, short. Owl: short, short, long. Bees: long, long, short. I'll talk to the Moon and sing "
+      "it to her, all nine.", [*READY, F('knows_song')], nudge="I've heard all three bits. Time to sing."),
 ]
 hints_mill = list(hints_pond)
 hints_garden = list(hints_pond)
@@ -1276,7 +1305,7 @@ adventure = {
         "estimated_minutes": 25,
         "difficulty_rating": 5,
         "play_time": "20-30 min",   # a first play; the direct route replayed is 9.5 min (Dec 20 2026)
-        "tags": ["theme: fairy tale", "style: pixel art", "feature: rhythm puzzle", "feature: wearable items",
+        "tags": ["theme: fairy tale", "style: pixel art", "feature: clued song", "feature: wearable items",
                  "feature: items that change", "feature: four rooms", "feature: fair deaths", "wry"],
         "version": "1.0",
         "lint": {"locale": "en-GB", "pickups": True,
@@ -1291,7 +1320,8 @@ adventure = {
                               "hearth_crouch_cap": "she crouches at the embers: shorter, cropped to her figure",
                               "take_ladle": "she crouches to the ladle in the grass: shorter, cropped to her figure",
                               "take_ladle_cap": "she crouches to the ladle in the grass: shorter, cropped to her figure"},
-                 "widget_verb": {"moon": "the Moon says 'hum with me' first; the song opens after her line"}},
+                 "clues": {"rising_song": "knows_song=true"},
+                 "widget_verb": {"moon": "the Moon says 'sing it the way the night does' first; the song opens after her line"}},
         "generated_by": "scripts/build_adventure.py",
         "audience": "all",
         "made_by": "an AI agent, plus some human love",
@@ -1302,7 +1332,7 @@ adventure = {
                       "two-room version took 50 minutes, timed: a foundation, proved winnable. Then a person played it "
                       "and steered it: Tamsin redressed until she belonged in her mill, real danger for grown-up "
                       "players, sleep-talk that no longer gave the puzzles away, and a bee garden and a mill race "
-                      "added for more to look at."),
+                      "added for more to look at, and the song turned from a timing test into one the night teaches."),
         "made_prompt": ("A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a "
                         "novel premise, using engine features no other game has shown yet, in 1990 pixel art."),
         "rooms": 4,

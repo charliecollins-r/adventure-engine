@@ -146,7 +146,7 @@ Nine adventures ship with the engine, each a different kind of game, listed here
 
 <a href="adventures/moon-in-the-millpond/"><img src="adventures/moon-in-the-millpond/covers/cover.webp" width="200" align="right" alt="The Moon Fell in the Millpond cover" /></a>
 
-**The Moon Fell in the Millpond** (`moon-in-the-millpond`): *The Moon has fallen into the millpond with the hiccups, and a heron says she's his.* A four-room pixel-art fairy tale, 20-30 minutes: a millpond at midnight, a bee garden and a mill race, a sleeping miller and his nightcap, and a song to hum back to the Moon. An AI agent laid the foundation in under an hour, timed: the story, puzzles and code, the pictures through the Gemini API, five voiced payoff lines through ElevenLabs, and the music and sounds in code. Rounds of play and feedback since then redressed its heroine, added two rooms and real danger, and tuned it until it felt right.
+**The Moon Fell in the Millpond** (`moon-in-the-millpond`): *The Moon has fallen into the millpond with the hiccups, and a heron says she's his.* A four-room pixel-art fairy tale, 20-30 minutes: a millpond at midnight, a bee garden and a mill race, a sleeping miller and his nightcap, and a song the night teaches a phrase at a time, to sing the Moon back up. An AI agent laid the foundation in under an hour, timed: the story, puzzles and code, the pictures through the Gemini API, five voiced payoff lines through ElevenLabs, and the music and sounds in code. Rounds of play and feedback since then redressed its heroine, added two rooms and real danger, and tuned it until it felt right.
 
 <br clear="right"/>
 

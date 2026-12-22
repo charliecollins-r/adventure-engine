@@ -7,6 +7,10 @@
 | `voice/intro_narr_*.mp3`, `voice/death_*.mp3`, `voice/win_narr.mp3` (the opening, the death cards, the win card's closing line) | ElevenLabs, Eleven v4: the platform narrator "David", a person's pick for every game's narration (`docs/voice/narrator_batch.json`) | ElevenLabs paid-plan commercial licence |
 | `death.mp3` | The platform's death sting, `tools/sounds/death_sting.mp3`: ElevenLabs sound generation (Dec 19 2026), written here by `tools/sfx.py` `death_sting()` at about -18 LUFS | ElevenLabs paid-plan commercial licence |
 
-Everything else is made by code: the effects, the opening's sounds
-(`scripts/make_intro_audio.py`), the room beds and the boot steps on leaf, gravel, sand and stone (`steps/`,
-`scripts/make_steps.py`, `tools/sfx.py`). A real recording replaces any of them at the same path; credit it here and in `metadata.credits`.
+| `ambient_jungle.mp3`, `ambient_creek.mp3` (the two room beds heard most), `chop.mp3`, `howler_roar.mp3`, `monkey.mp3`, `fire_catch.mp3`, `boil.mp3`, `splash.mp3`, `gully_squelch.mp3`, `gully_creak.mp3`, `gully_wade.mp3`, `gully_scramble.mp3`, `stone_tumble.mp3`, `egret_croak.mp3`, `smoke_hiss.mp3`, `engine.mp3`, `horn.mp3`, `bat_squeak.mp3`, `frog_peep.mp3`, `intro_crash.mp3`, `intro_takeoff.mp3` | ElevenLabs sound generation (Dec 22 2026, round 18; a person's ask to replace the code-made sounds with recorded ones): one generation per sound from the prompts in `scripts/recorded_sfx.json`, never retried, 843 credits (`source/sfx/credits.log`; the two beds asked for as seamless loops). The raw takes are in `source/sfx/`; `scripts/make_recorded_sfx.py` trims, fades and masters each to the loudness table (`tools/advkit/audio.py`) | ElevenLabs paid-plan commercial licence |
+
+Everything else is made by code: the chimes (pickup, combine, score, win), the other room beds (falls, cave, river,
+swath, chicle grove, ruin, reservoir), the opening's flight, cruise, birds and tick (`scripts/make_intro_audio.py`),
+the small creature sounds (leaf ticks, wing whir, claw scratch) and the boot steps on leaf, gravel, sand and stone
+(`steps/`, `scripts/make_steps.py`, `tools/sfx.py`). A recording replaces any of them at the same path (list it in
+`scripts/recorded_sfx.json`: the stand-in scripts then leave it alone); credit it here and in `metadata.credits`.
