@@ -56,35 +56,34 @@ FLOORS = {
     # the ten interiors with a copied corner (the bow's coral and kelp) were drawn afresh on Dec 22 2026, each corner
     # holding the room's own things: the floors stop short of what now lies or stands in each corner, cut top to foot
     'staircase': ([(180, 612), (785, 612), (805, 706), (165, 706)],
-                  [[110, 590, 105, 130], [690, 555, 270, 165]]),   # the tipped jardiniere; the chandelier's arms, the frame
+                  [[120, 590, 115, 130], [680, 555, 280, 165]]),   # the tipped jardiniere; the chandelier's arms, the frame
     'ballroom': ([(250, 570), (920, 570), (940, 706), (240, 706)], []),    # in front of the chairs and mirrors
     'cabin14': ([(150, 535), (700, 535), (705, 600), (740, 706), (170, 706), (140, 600)],   # clear of the washstand
                 [[120, 580, 115, 140]]),                   # the hatbox and the buttoned boots
-    'dining': ([(180, 555), (770, 555), (800, 600), (760, 706), (200, 706), (180, 600)],    # in front of the chairs
-               [[160, 520, 95, 200], [715, 615, 245, 105]]),   # the tablecloth and a bowl; the wine bottles
-    'galley': ([(290, 600), (885, 600), (900, 640), (865, 706), (290, 706)],
-               [[610, 500, 290, 170], [375, 578, 50, 60],   # the provisions hatch; a hole in the boards
-                [680, 630, 280, 90]]),                      # the spilled tins, the cleaver and the rolling pin
-    'music': ([(470, 540), (900, 512), (920, 706), (262, 706), (250, 640), (440, 625)],     # below the horn
-              [[650, 530, 310, 190]]),                    # the piano stool on its side; the cello
+    'dining': ([(250, 545), (720, 545), (740, 600), (720, 706), (250, 706)],    # in front of the table feet
+               [[0, 480, 250, 240], [715, 545, 245, 175]]),   # the plate rack and tablecloth; the wine bottles
+    'galley': ([(330, 572), (610, 572), (610, 600), (670, 640), (670, 706), (330, 706)],   # below the stones
+               [[372, 572, 60, 148]]),                      # the hole in the boards, top to foot
+    'music': ([(445, 530), (515, 530), (515, 556), (645, 556), (645, 706), (265, 706), (265, 655), (445, 618)],   # by the palm, below the table's feet
+              []),                                        # (the stool on its side and the cello right of x 645)
     'purser': ([(440, 590), (860, 590), (880, 706), (160, 706), (160, 672), (440, 672)],   # in front of desk, safe
                [[100, 640, 115, 80], [185, 600, 75, 80], [770, 580, 190, 140]]),   # the tickets, the inkstand; the lamp
     'wireless': ([(370, 600), (880, 600), (915, 706), (370, 706)], []),     # in front of the desk, off the shaft
-    'bridge': ([(120, 590), (800, 590), (880, 700), (80, 700)],
-               [[0, 560, 140, 160], [740, 560, 220, 160]]),   # the signal lantern; the sextant and its box
-    'hold': ([(150, 600), (225, 580), (390, 580), (800, 565), (860, 600), (800, 706), (200, 706)],
-             [[130, 560, 145, 160],                         # the split mail sack
-              [280, 625, 42, 50],                           # a stone on the sand
-              [580, 590, 380, 130]]),                       # the cargo net and the crates in the corner
+    'bridge': ([(245, 515), (690, 515), (690, 706), (110, 706), (110, 630), (245, 630)],
+               [[0, 480, 140, 240], [125, 520, 120, 110], [685, 540, 275, 180]]),   # bell, lantern; charts, sextant
+    'hold': ([(220, 580), (785, 565), (800, 600), (800, 706), (200, 706), (200, 600)],
+             [[0, 510, 280, 210],                           # the mail sacks
+              [278, 635, 50, 85],                           # a stone on the plates
+              [585, 622, 375, 98], [800, 470, 160, 250]]),  # the cargo net and the crates
     'engine': ([(175, 625), (770, 625), (790, 640), (770, 706), (205, 706), (175, 640)],   # in front of desk, cage
                [[150, 560, 75, 160], [765, 600, 195, 120]]),   # the oil can; the spare pipes
     # the plating in front of the boilers' feet (Dec 19 2026: no longer up their faces), the ladder's foot on it
     'boiler': ([(205, 578), (900, 578), (920, 706), (232, 706), (205, 640)],
-               [[190, 640, 45, 80], [765, 585, 195, 135]]),   # the clinker; the fallen gauge and its pipe
+               [[195, 645, 40, 75], [580, 642, 108, 78],    # stones on the plates, top to foot
+                [770, 590, 190, 130]]),                     # the fallen gauge and its pipe
     # the plating below the spilled coal, the shovel rack and the furnace fronts, between the wheelbarrow and the
     # fire rake (Dec 22 2026: a whole new picture); the coal lumps and the stone on the plates cut out top to foot
-    'stokehold': ([(190, 602), (560, 602), (780, 580), (786, 706), (205, 706)],
-                  [[205, 658, 30, 62], [572, 650, 116, 70], [688, 638, 82, 68]]),
+    'stokehold': ([(345, 570), (860, 570), (860, 605), (625, 640), (625, 706), (345, 706)], []),
 }
 # up out of the water: the catwalk ledge in the boiler room's trapped air (the painting's flat strip of plate between
 # the ladder's head and the handrail's far end), traced with a small inset of its own (LEDGES), being a narrow strip
@@ -96,16 +95,16 @@ FLOATS = {
     'ballroom': ([(250, 330), (920, 330), (940, 706), (240, 706)], []),
     'cabin14': ([(150, 330), (720, 330), (760, 560), (740, 706), (170, 706), (140, 600)], [[120, 580, 115, 140]]),
     'dining': ([(180, 300), (770, 300), (800, 560), (760, 706), (200, 706), (180, 600)],
-               [[160, 520, 95, 200], [715, 615, 245, 105]]),
+               [[0, 480, 250, 240], [715, 545, 245, 175]]),
     'galley': ([(160, 300), (900, 300), (920, 560), (880, 706), (170, 706), (150, 560)],
-               [[615, 408, 280, 165], [225, 640, 70, 80], [680, 600, 280, 120]]),   # and the mug, the tins
-    'music': ([(470, 330), (900, 330), (920, 706), (262, 706), (250, 600), (400, 562)], [[755, 500, 205, 220]]),
+               [[600, 480, 300, 240], [150, 540, 180, 180], [770, 500, 190, 220]]),   # the hatch; pot, plates, mug; tins
+    'music': ([(470, 330), (900, 330), (920, 706), (262, 706), (250, 600), (400, 562)], [[645, 500, 315, 220]]),
     'purser': ([(150, 330), (860, 330), (880, 706), (160, 706)],
                [[100, 660, 115, 60], [770, 580, 190, 140]]),   # the tickets, the lamp
     'wireless': ([(45, 330), (880, 330), (915, 706), (45, 706)], []),      # afloat, up to the Morse card too
-    'bridge': ([(120, 330), (800, 330), (880, 700), (80, 700)], [[0, 560, 140, 160], [740, 380, 220, 340]]),   # the charts
+    'bridge': ([(120, 330), (800, 330), (880, 700), (80, 700)], [[0, 480, 140, 240], [125, 520, 120, 110], [685, 380, 275, 340]]),
     'hold': ([(225, 330), (800, 330), (860, 600), (800, 706), (200, 706), (150, 600)],
-             [[130, 560, 145, 160], [580, 590, 380, 130], [790, 480, 170, 110]]),   # and the barrel
+             [[0, 510, 280, 210], [585, 595, 375, 125], [790, 470, 170, 250]]),   # the sacks, the net, the crates
     'engine': ([(170, 330), (780, 330), (810, 560), (780, 706), (200, 706), (170, 600)], [[150, 560, 75, 160], [765, 560, 195, 160]]),
 }   # (the boiler room has no float: she climbs its ladder up out of the water)
 

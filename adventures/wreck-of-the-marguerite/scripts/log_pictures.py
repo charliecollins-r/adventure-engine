@@ -48,8 +48,16 @@ USE = {
     "stokehold_own": "edit, round 8 (retired Dec 22 2026, the room drawn whole): the stokehold made its own room: the boiler room's porthole repainted as a square bulkhead doorway with its door open, the grating as a coal chute down to the bunkers (merged in game pixels by build_rooms.py; first try)",
     "boiler_try1": "a try at the boiler room's second redraw, not used: the catwalk still floated with nothing under it and the lamp glowed (re-prompted)",
     "stokehold_lamp": "edit (retired Dec 22 2026, the room drawn whole): the stokehold's wall lamp dead",
+    "staircase_try3": "a try at the stair hall's third drawing, not used: the stair still ran up into a blank wall (re-prompted with the landing described as a gallery)",
     "sea_life2": "the reef's second cast: moray, scorpionfish, angelfish, parrotfish, barracuda, jack, lobster, jellyfish, octopus (build_sea_life.py)",
 }
+# the third whole drawing (Dec 22 2026, the harsh review's must-fix list in each prompt: no reef indoors, no weed on
+# ceilings, no sunbeams, no rust icicles, a crisp foot; raw/v3/ holds the second drawing)
+for _r in ("staircase", "dining", "galley", "music", "bridge", "hold", "boiler"):
+    USE[_r] += "; drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+USE["stokehold"] += ("; drawn a third time on Dec 22 2026 from text with only the bow attached for pixel size, so it is its own "
+                     "room: a coal bunker behind its doorway, the chute, shovels, trimmers' barrows, its own girders and brick "
+                     "furnaces (v3/ the second)")
 pics, total = [], 0.0
 for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/raw", "closeups/raw"]:
     log = SCN / folder / "imagegen-log.jsonl"
@@ -58,7 +66,7 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
     for line in log.read_text().splitlines():
         e = json.loads(line)
         stem = Path(e["out"]).stem
-        sub = next((d for d in ("v1", "v2", "tries") if f"/{d}/" in e["out"]), "")   # an older or rejected picture's own prompt
+        sub = next((d for d in ("v1", "v2", "v3", "tries") if f"/{d}/" in e["out"]), "")   # an older or rejected picture's own prompt
         p = SCN / "scripts/prompts" / sub / f"{stem}.txt"
         if not p.exists() and (SCN / "scripts/prompts" / sub / f"edit_{stem}.txt").exists():
             p = SCN / "scripts/prompts" / sub / f"edit_{stem}.txt"
@@ -70,7 +78,7 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
             "use": USE.get(stem, stem)})
         total += e.get("usd_est", 0)
 pics.sort(key=lambda p: p["at"] or "")
-out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.3",
+out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.95",
        "total_usd_est": round(total, 3), "count": len(pics), "pictures": pics}
 (SCN / "scripts/prompts/pictures.json").write_text(json.dumps(out, indent=1) + "\n")
 print(f"pictures.json: {len(pics)} pictures, ${total:.2f}")

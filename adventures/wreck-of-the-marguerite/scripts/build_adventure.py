@@ -1109,7 +1109,7 @@ STAIR_LOOK = ("The grand stair goes up to the landing and stops: the upper fligh
               "gilt rail hangs off the broken end by one bracket, groaning when the swell moves it. The shaft's the "
               "only way up now.")
 staircase_objs = [
-    obj('deck_plan', 'Deck plan', 'A framed deck plan of the ship.', 540, 320, 125, 125, [
+    obj('deck_plan', 'Deck plan', 'A framed deck plan of the ship.', 440, 282, 80, 82, [
         I('look', [CLOSE('closeup_deck_plan'), SF('read_plan')]),
         I('hand', SAY("Screwed to the panelling. I'd rather read it here.")),
     ], walk_to=(600, 640, 'up')),
@@ -1128,7 +1128,7 @@ staircase_objs = [
     # the grand stair (the owner, Dec 21 2026: a gallery up by the ceiling with no stairs to it): the lower flight
     # climbs to a landing at the right, and the upper flight has come down; its gilt rail hangs off the broken landing
     # by one bracket (still Gilt Edge), and the shaft in the ceiling is the only way up
-    obj('grand_stair', 'Grand staircase', 'The grand staircase, up to a broken landing.', 405, 330, 165, 260, [
+    obj('grand_stair', 'Grand staircase', 'The grand staircase, up to a broken landing.', 395, 368, 180, 222, [
         I('look', SAY(STAIR_LOOK)),
     ], walk_to=(490, 650, 'up'), look_range=False),
     obj('balustrade', 'Collapsed stair', 'The upper flight, collapsed, its gilt rail hanging.', 584, 60, 276, 250, [
@@ -1285,13 +1285,15 @@ dining_objs = [
 # deep_checkpoint): she steps to the hatch's ladder and climbs down into it hand under hand (the rope set, its hands on
 # the rail), then comes down the hold's ladder from the hatch at its head to its foot; going up, the same backwards,
 # rising out of the galley's hatch and stepping off onto the boards.
-GALLEY_RAIL = (742, 612)                     # the hatch ladder's head in galley.webp, her feet on its top rung
-HOLD_TOP, HOLD_FOOT = (92, 150), (196, 604)  # the hold's ladder: her feet just under the hatch, then at its foot
-GALLEY_STAND = (572, 628)                     # the hatch's stand spot on the boards (its walk_to, on the floor)
+GALLEY_RAIL = (785, 600)                     # the hatch ladder's head in galley.webp, her feet on its top rung
+HOLD_TOP, HOLD_FOOT = (100, 170), (180, 500)  # the hold's ladder: her feet just under the hatch, then at its foot
+HOLD_STEP = (300, 606)                        # off the ladder's foot, past the mail sacks, onto the plates
+GALLEY_STAND = (596, 664)                     # the hatch's stand spot on the boards (its walk_to, on the floor)
 HATCH_DOWN = [TRAVERSE([GALLEY_STAND, GALLEY_RAIL], 0.9, 'walk', facing='right',
                        then=[TRAVERSE([GALLEY_RAIL, (GALLEY_RAIL[0], 830)], 1.6, 'rope', hide_at_end=True,
-                                      then=[VIEW('hold', at=HOLD_FOOT, walk_in=False),
-                                            TRAVERSE([HOLD_TOP, HOLD_FOOT], 2.6, 'rope', facing='right')])])]
+                                      then=[VIEW('hold', at=HOLD_STEP, walk_in=False),
+                                            TRAVERSE([HOLD_TOP, HOLD_FOOT], 2.6, 'rope', facing='right',
+                                                     then=[TRAVERSE([HOLD_FOOT, HOLD_STEP], 0.8, facing='right')])])])]
 galley_objs = [
     obj('crock', 'Crock', 'A big stoneware crock.', 268, 322, 92, 180, [
         I('look', SAY("A stoneware crock, its lid still on. Inside, lard, kept cold and "
@@ -1493,13 +1495,14 @@ hold_objs = [
     ], look_range=False),
     prop('scorpionfish', 'Scorpionfish', 322, 466, S('scorpionfish_react' if REACT.get('scorpionfish_react')
                                                      else 'scorpionfish', pass_through=True)),
-    exit_obj('hold_ladder', 'Ladder', 'The ladder up to the galley.', (65, 50, 140, 430), (HOLD_FOOT[0], HOLD_FOOT[1], 'up'),
-             [TRAVERSE([HOLD_FOOT, HOLD_TOP, (HOLD_TOP[0] - 20, -30)], 2.6, 'rope', facing='right', hide_at_end=True,
+    exit_obj('hold_ladder', 'Ladder', 'The ladder up to the galley.', (65, 50, 140, 430), (HOLD_STEP[0], HOLD_STEP[1], 'left'),
+             [TRAVERSE([HOLD_STEP, HOLD_FOOT], 0.8, facing='left', then=[
+              TRAVERSE([HOLD_FOOT, HOLD_TOP, (HOLD_TOP[0] - 20, -30)], 2.6, 'rope', facing='right', hide_at_end=True,
                        then=[VIEW('galley', at=GALLEY_STAND, walk_in=False),
                              TRAVERSE([(GALLEY_RAIL[0], 830), GALLEY_RAIL], 1.6, 'rope', facing='right',
-                                      then=[TRAVERSE([GALLEY_RAIL, GALLEY_STAND], 0.9, facing='left')])])],   # as she is: afloat she swims off the rail
+                                      then=[TRAVERSE([GALLEY_RAIL, GALLEY_STAND], 0.9, facing='left')])])])],   # as she is: afloat she swims off the rail
              "The ladder, up to the galley."),
-    exit_obj('hold_to_engine', 'Engine room', 'A doorway aft.', (790, 150, 130, 290), (780, 560, 'right'),
+    exit_obj('hold_to_engine', 'Engine room', 'A doorway aft.', (790, 150, 130, 290), (745, 592, 'right'),
              [VIEW('engine', at=(220, 600))], "Aft, the engine room."),
 ]
 
@@ -1649,7 +1652,7 @@ boiler_objs = [
              visible_when=[OFF_LEDGE]),
     # round 7: forward past the boilers' end, the stokehold (a scenic room, never on the way to the win)
     exit_obj('boiler_to_stokehold', 'Forward, to the stokehold', 'Forward past the boilers, to the stokehold.',
-             (900, 380, 60, 200), (860, 650, 'right'), [VIEW('stokehold', at=(210, 640))],
+             (900, 380, 60, 200), (860, 650, 'right'), [VIEW('stokehold', at=(380, 600))],
              "Past the boilers' end, between the iron and the hull: forward to the stokehold, where the stokers "
              "worked.", visible_when=[OFF_LEDGE]),
 ]
@@ -1660,48 +1663,48 @@ boiler_objs = [
 # in the spilled coal (a bonus keepsake): carried up, it gives him one more line in the finale and the card a part.
 # Never on the way to the win; inside the deep, so a visit costs air.
 stokehold_objs = [
-    obj('bunkers', 'Coal bunkers', 'Iron coal-bunker doors.', 265, 350, 270, 150, [
+    obj('bunkers', 'Coal bunkers', 'Iron coal-bunker doors.', 350, 285, 185, 215, [
         I('look', SAY("Coal bunkers. The stokers fed the fires from these, four hours on and eight off. One door's "
                       "sprung, and the coal has slid out across the plates.")),
         I('hand', SAY("Rusted shut, all but the sprung one. Coal doesn't rot. It'll be here when the iron's gone.")),
     ], look_range=False),
     # round 8: the chute the coal came down from the bunker deck (the edit that made the stokehold its own room)
-    obj('coal_chute', 'Coal chute', 'A coal chute from the deck above.', 455, 40, 110, 240, [
+    obj('coal_chute', 'Coal chute', 'A coal chute from the deck above.', 405, 110, 100, 175, [
         I('look', SAY("A coal chute, square iron, slanting down from the bunker deck to the bunkers. A few lumps are "
                       "still jammed in its mouth, waiting for a shovel since 1901.")),
         I('hand', SAY("Out of reach from the plates, and nothing in it I want but coal.")),
     ], look_range=False),
-    obj('coal_heap', 'Spilled coal', 'Coal spilled from a sprung bunker.', 380, 430, 175, 140, [
+    obj('coal_heap', 'Spilled coal', 'Coal spilled from a sprung bunker.', 330, 420, 220, 140, [
         I('look', SAY("Coal in a black fan from the sprung door, and something small and bright at the edge of it."),
           [SHOWN('cap_badge_obj')]),
         I('look', SAY("Coal in a black fan from the sprung door. Somebody was shovelling it when the water came.")),
         I('hand', SAY("Soft with silt, and my glove still blacks on it, even down here.")),
-    ], look_range=False, walk_to=(470, 640, 'up')),
-    obj('shovels', 'Shovels', 'Coal shovels in a wooden rack.', 578, 335, 152, 220, [
+    ], look_range=False, walk_to=(470, 600, 'up')),
+    obj('shovels', 'Shovels', 'Coal shovels in a wooden rack.', 555, 290, 135, 230, [
         I('look', SAY("Four coal shovels in their rack, the handles worn pale by hands. Nobody stopped for a shovel "
                       "when the water came in.")),
         I('hand', SAY("I leave them racked. They belong to the men who used them.")),
-    ], look_range=False, walk_to=(650, 640, 'up')),
-    obj('speaking_tube', 'Speaking tube', 'A brass speaking tube from the bridge.', 740, 20, 70, 450, [
+    ], look_range=False, walk_to=(620, 598, 'up')),
+    obj('speaking_tube', 'Speaking tube', 'A brass speaking tube from the bridge.', 690, 110, 50, 320, [
         I('look', SAY("A brass speaking tube, its whistle cap hanging open on its chain. The bridge blew down it and "
                       "the stokehold answered. Anton refused the captain's order on a tube like this one.")),
         I('talk', SAY("I put my faceplate to the mouthpiece. 'Bridge?' Only the sea answers, a long way up.")),
         I('hand', SAY("The cap swings on its chain and taps the brass. Nobody at the other end any more.")),
-    ], look_range=False, walk_to=(760, 640, 'up')),
-    obj('furnaces', 'Furnace doors', 'Two furnace doors hanging open.', 812, 220, 148, 335, [
+    ], look_range=False, walk_to=(715, 592, 'up')),
+    obj('furnaces', 'Furnace doors', 'Two furnace doors hanging open.', 740, 320, 220, 270, [
         I('look', SAY("The furnace mouths, their doors hanging open, black inside. This is the room Anton went back "
                       "to. Sully was one of the boys in it.")),
         I('hand', SAY("Cold. It's been a long time since anyone needed a glove to touch these.")),
-    ], look_range=False, walk_to=(735, 615, 'right')),
+    ], look_range=False, walk_to=(800, 588, 'right')),
     obj('cap_badge_obj', 'Brass badge', 'A small brass cap badge in the coal.', 0, 0, 1, 1, [
         I('look', SAY("A little brass cap badge, a wreath round an anchor, half sunk in the coal. A boy's, by the "
                       "size of it.")),
         I('hand', [ADD('cap_badge'), HIDE('cap_badge_obj'), SCORE('cap_badge', 1, bonus=True), *SFX('item_pickup'),
                    SAY("A cabin boy's cap badge. Scratched on the back with a nail: 'S. Corbett, 14'. He lost his "
                        "cap down here the night Anton pulled him out. I'll take it up.")]),
-    ], sprite=S('prop_cap_badge'), walk_to=(540, 640, 'up'), look_range=False),
-    exit_obj('stokehold_to_boiler', 'Back to the boiler room', 'The way back to the boiler room.', (50, 215, 92, 310),
-             (210, 640, 'left'), [VIEW('boiler', at=(840, 640))], "The way back through the bulkhead door, to the "
+    ], sprite=S('prop_cap_badge'), walk_to=(500, 640, 'up'), look_range=False),
+    exit_obj('stokehold_to_boiler', 'Back to the boiler room', 'The way back to the boiler room.', (50, 215, 100, 315),
+             (370, 600, 'left'), [VIEW('boiler', at=(840, 640))], "The way back through the bulkhead door, to the "
              "boiler room and the ladder up into the air."),
 ]
 
@@ -1869,10 +1872,10 @@ HOSE_FROM = {
     'purser': (25, 600),        # the arch's foot, from the music salon: along the boards in front of the desk
     'wireless': (215, 655),     # up out of the shaft's hole in the floor
     'bridge': (35, 482),        # the door's foot, from the wireless room: under the wheel, never across it
-    'hold': (140, 490),         # down the ladder from the hatch, off its foot (a line from the hatch crossed the car)
+    'hold': (280, 585),         # down the ladder from the hatch, off its foot (a line from the hatch crossed the car)
     'engine': (100, 545),       # the doorway's foot, from the hold: along the floor in front of the desk and cage
     'boiler': (100, 512),       # the round hatch's lower lip, from the engine room: down to the floor, under the
-    'stokehold': (40, 560),     # the gap back to the boiler room, low: along the floor
+    'stokehold': (110, 525),    # the bulkhead doorway's sill, from the boiler room: along the floor
 }                               # catwalk railing and round the ladder's foot
 # Round 7: in the deep rooms the hose lies on the floor (tether `via` and `rest`): off the ladder's foot or the door's
 # sill down to the front of the floor, in front of the crates, the desk and the cage, along the boards to under her and
@@ -1881,7 +1884,7 @@ HOSE_VIA = {
     'hold': [(290, 610)],       # past the mail sacks at the ladder's foot (Dec 22 2026, the room redrawn)
     'engine': [(245, 662)],     # past the oil can
     'boiler': [(255, 668), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 330], 'when': [F('on_ledge')]}],
-    'stokehold': [(140, 660)],
+    'stokehold': [(360, 600)],
 }
 # Round 6: a hose drawn from a doorway's middle cut across the desk, the cage door and the catwalk railing. Where it
 # comes in at a door's foot it is given more slack, so it lies along the floor in front of the furniture and rises
@@ -2098,11 +2101,11 @@ views = [
     view('cabin14', 'Cabin 14', cabin14_objs, (240, 620, 'right'),
          [motes([[150, 20], [300, 20], [420, 460], [220, 460]], 10, (160, 255, 220), 0.35)],
          inside_dusk(light(0.16, 0.05, 0.18, [120, 255, 210], 0.25, 0.15, 0.16), at=(0.16, 0.08), r=0.2), hose_from=HOSE_FROM["cabin14"]),
-    view('dining', 'The Dining Saloon', dining_objs, (240, 620, 'right'),
+    view('dining', 'The Dining Saloon', dining_objs, (300, 620, 'right'),
          [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 10)], inside_dusk(BEAM(0.4, 0.2, 0.3), at=(0.5, 0.3), r=0.45),
          hose_from=HOSE_FROM["dining"]),
-    view('galley', 'The Galley', galley_objs, (330, 650, 'right'),
-         [motes([[300, 0], [560, 0], [560, 420], [300, 420]], 8)], {**inside_dusk(BEAM(0.35, 0.1, 0.25), at=(0.5, 0.25), r=0.5), 'sprite_filter': 'brightness(0.85) saturate(0.85)'},
+    view('galley', 'The Galley', galley_objs, (400, 660, 'right'),
+         [motes([[300, 0], [560, 0], [560, 420], [300, 420]], 8)], {**inside_dusk(BEAM(0.35, 0.1, 0.25), at=(0.5, 0.25), r=0.5), 'sprite_filter': 'brightness(0.72) saturate(0.85)'},
          hose_from=HOSE_FROM["galley"]),
     view('music', 'The Music Salon', music_objs, (520, 620, 'right'),
          [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 12, (220, 250, 255), 0.35)],
@@ -2113,12 +2116,12 @@ views = [
     view('wireless', 'The Wireless Room', wireless_objs, (380, 640, 'right'),
          [motes([[330, 0], [520, 0], [560, 420], [300, 420]], 10, (255, 240, 200), 0.35)],
          inside_dusk(light(0.42, 0.05, 0.2, [255, 235, 190], 0.2, 0.12, 0.14), at=(0.6, 0.25), r=0.35), hose_from=HOSE_FROM["wireless"]),
-    view('bridge', 'The Bridge', bridge_objs, (200, 620, 'right'),
-         [motes([[200, 60], [700, 60], [700, 500], [200, 500]], 12)], inside_dusk(BEAM(0.45, 0.15, 0.3, 0.12), at=(0.45, 0.22), r=0.45),
+    view('bridge', 'The Bridge', bridge_objs, (300, 620, 'right'),
+         [motes([[200, 60], [700, 60], [700, 500], [200, 500]], 12)], {**inside_dusk(BEAM(0.45, 0.15, 0.3, 0.12), at=(0.45, 0.22), r=0.45), 'sprite_filter': 'brightness(0.8) saturate(0.9)'},
          hose_from=HOSE_FROM["bridge"]),
-    view('hold', 'The Hold', hold_objs, (260, 620, 'right'),
+    view('hold', 'The Hold', hold_objs, (340, 620, 'right'),
          [bubbles({'x': 140, 'y': 30, 'width': 100, 'height': 460}, 5)],
-         {**lights(light(0.4, 0.15, 0.35, [255, 230, 170], 0.15, 0.1, 0.12)), 'sprite_filter': 'brightness(0.85) saturate(0.85)'},
+         {**lights(light(0.4, 0.15, 0.35, [255, 230, 170], 0.15, 0.1, 0.12)), 'sprite_filter': 'brightness(0.72) saturate(0.85)'},
          hose_from=HOSE_FROM["hold"]),
     # the deep rooms' wall lamps are dead (the upright pass: no electric light 21 years down), so no warm lamp glow:
     # only a faint cold light from above
@@ -2134,7 +2137,7 @@ views = [
           # up the ladder, the catwalk ledge in the trapped air is the only floor (a narrow strip: a small inset)
           'walk_area_variants': [{'when': [F('on_ledge')], 'walk_area': area('boiler_ledge', inset=(22, 10))}]},
          hose_from=HOSE_FROM["boiler"], float_area=False),
-    view('stokehold', 'The Stokehold', stokehold_objs, (210, 640, 'right'),
+    view('stokehold', 'The Stokehold', stokehold_objs, (380, 600, 'right'),
          [bubbles({'x': 200, 'y': 120, 'width': 560, 'height': 420}, 6)],
          {**lights(light(0.35, 0.05, 0.3, [110, 160, 180], 0.2, 0.1, 0.07)),
           'sprite_filter': 'brightness(0.6) saturate(0.85)'},
@@ -2158,11 +2161,11 @@ LIFE = {
     'cabin14': [('fish', 600, 260, True)],
     'dining': [('angelfish', 450, 210, False)],
     'galley': [('fish', 260, 160, False)],
-    'music': [('fish', 820, 160, True)],
+    'music': [('fish', 560, 170, True)],
     'purser': [('fish', 820, 140, False)],
     'wireless': [('parrotfish', 640, 140, False), ('fish', 740, 230, True)],
     'bridge': [('jacks', 470, 120, True)],
-    'hold': [('fish', 520, 220, True), ('fish', 700, 300, False), ('lobster', 875, 585, True)],
+    'hold': [('fish', 520, 220, True), ('fish', 700, 300, False), ('lobster', 560, 676, True)],
     'engine': [('fish', 360, 120, False)],
     'boiler': [('fish', 420, 560, True)],
     'stokehold': [('fish', 600, 200, True), ('jelly', 330, 160, False)],
