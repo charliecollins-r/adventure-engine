@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The Light at Halfmoon Ledge, panel round 23: 9.23, red
+
+An independent five-reviewer panel at e58ae4e: critic 9.30 and player 9.35 (both ready), designer 9.25, director 9.05, builder 9.20. Its finds: the winding's fists hover 10-15 game pixels above the crank's knob and the pose lasts about 1.2 s against "Ninety turns"; once the lamp is lit the turned ship shrinks to nothing within 0.8 s and leaves a pale smudge where the beam meets the sea; stage 4 sits on the gallery's horizon well left of the ledge's surf, its white water a thin dotted row; the lit lens's mask is speckled in the fixed-light state; the pour's spout ends on the brass ring outside the glass; the unlit clockwork's white dial is the brightest thing in the dark room; the gallery bed has a 17 dB, 3 s hole every loop and the beds are quiet; the matchbox steam, the crank on the line, the twine and the rail grip are hard to read; no lint measures a pose's hands against what they use. `reviews/halfmoon-ledge/round-23.json`.
+
 ## Dec 22 2026: Follow the Water and the Marguerite, the last code-made sound recorded
 
 - **Why:** the owner: "you can spend 5k max in elevenlabs to do rest of music for follow the water and Marguerite as needed ... replace the chip tone for anything we can in these two especially." Then a review panel's audio faults in the Marguerite (clicks at the reef bed's, the hull's, the leak's and the ghost waltz's wraps, a once-a-loop groan in the hull, steps too quiet and one set everywhere, the ladder splash 6 dB under its neighbours, a 0.2 s boots_on) and Follow the Water's (the 22 s jungle bed repeating in the busiest rooms).

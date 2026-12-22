@@ -1,0 +1,270 @@
+{
+ "adventure": "halfmoon-ledge",
+ "title": "The Light at Halfmoon Ledge",
+ "date": "2026-12-22",
+ "commit": "e58ae4e",
+ "round": 23,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) at e58ae4e, from real play frames, play.cjs and the full tour.",
+ "average": 9.23,
+ "why": "Red at 9.23 (round 22: 9.18): every score is over 9, but only the critic and the player are ready; the designer, director and builder want the winding on his hands, the ship held in the lit glass, stage 4 at the ledge and the lens filled.",
+ "next": [
+  "Agent: his fists on the crank's knob for the whole 'Ninety turns'",
+  "Agent: the turned ship held in the lit glass, the beam a clean oval",
+  "Agent: stage 4 at the ledge's surf with broken foam",
+  "Agent: the fixed-light lens filled solid; the pour into the lens door; the dial graded",
+  "Agent: the gallery bed's hole filled, the beds lifted",
+  "Agent: a pose hand-to-target lint"
+ ],
+ "owner_asks": [],
+ "ceiling": "9.5 needs the director, designer and builder ready: the deeds on his hands and a clean lit glass.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel. Ready; the lit glass after the payoff and the gallery's stage 4 still undercut the climax.",
+   "improvements": [
+    {
+     "title": "The turned ship vanishes from the lit glass",
+     "summary": "up_ship_away_* shrinks to nothing within 0.8 s, leaving a pale smudge at about (170,455) where the beam meets the sea.",
+     "where": "build_idle_life.py, build_adventure.py",
+     "fix": "Hold her on a visible going-about frame until the payoff cut; the beam on the water a clean flat ellipse.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Stage 4 on the gallery sits left of the ledge",
+     "summary": "She is on the horizon well left of the surf; the stage-4 white water is a thin dotted line.",
+     "where": "build_idle_life.py (schooner)",
+     "fix": "Over or just behind the ledge's breaking water, larger; two or three rows of broken foam and spray like the gallery's surf, in every view.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Small things: the steam, the crank, the twine, the rail",
+     "summary": "The matchbox steam is pale on the pale wall; the crank coming out on the line is hard to read; the twine is a gold ring; at the rail warning his fists rest on the rail.",
+     "where": "build_clockwork.py, build_idle_life.py, build_sprites.py",
+     "fix": "Darker, cooler steam; a brass highlight on the crank with the hook on the line; tarred black-brown coiled twine; fists gripping the rail.",
+     "detail": "",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.35,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel. Fair and friendly; the winding and the pour read as told rather than done.",
+   "improvements": [
+    {
+     "title": "The winding is told, not done",
+     "summary": "His fists hover 10-15 game px above the crank's knob, and the pose lasts about 1.2 s against 'Ninety turns'.",
+     "where": "build_clockwork.py (keeper_wind), build_adventure.py",
+     "fix": "Both hands on the knob point on every frame, measured from the sheet; the turn looped for the whole line.",
+     "detail": "",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The pour misses the lamp",
+     "summary": "The spout ends on the brass base ring outside the glass.",
+     "where": "build_adventure.py (the pour spot), build_sprites.py",
+     "fix": "The spout enters the open lens door at the font's height.",
+     "detail": "",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Small things: the steam, the crank, the twine, the rail",
+     "summary": "The matchbox steam is pale on the pale wall; the crank coming out on the line is hard to read; the twine is a gold ring; at the rail warning his fists rest on the rail.",
+     "where": "build_clockwork.py, build_idle_life.py, build_sprites.py",
+     "fix": "Darker, cooler steam; a brass highlight on the crank with the hook on the line; tarred black-brown coiled twine; fists gripping the rail.",
+     "detail": "",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.25,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel. The clockwork chain is good; its payoff, the winding, needs to be seen for its ninety turns.",
+   "improvements": [
+    {
+     "title": "The winding is told, not done",
+     "summary": "His fists hover 10-15 game px above the crank's knob, and the pose lasts about 1.2 s against 'Ninety turns'.",
+     "where": "build_clockwork.py (keeper_wind), build_adventure.py",
+     "fix": "Both hands on the knob point on every frame, measured from the sheet; the turn looped for the whole line.",
+     "detail": "",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Stage 4 on the gallery sits left of the ledge",
+     "summary": "She is on the horizon well left of the surf; the stage-4 white water is a thin dotted line.",
+     "where": "build_idle_life.py (schooner)",
+     "fix": "Over or just behind the ledge's breaking water, larger; two or three rows of broken foam and spray like the gallery's surf, in every view.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Room beds: a hole and quiet",
+     "summary": "The gallery bed has a 17 dB, 3 s hole at about 10-12 s every loop; the watch room bed may tick at its seam; the beds are heard about -38 to -40.",
+     "where": "make_recorded_sfx.py, recorded_sfx.json",
+     "fix": "Fill or crossfade the hole; lift the three beds 4-6 dB, about -34 heard, inside TARGETS.",
+     "detail": "",
+     "gain": 0.04,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.05,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel. Close; the hands on the crank, the lens's speckled mask, the pour and the vanishing ship hold it back.",
+   "improvements": [
+    {
+     "title": "The winding is told, not done",
+     "summary": "His fists hover 10-15 game px above the crank's knob, and the pose lasts about 1.2 s against 'Ninety turns'.",
+     "where": "build_clockwork.py (keeper_wind), build_adventure.py",
+     "fix": "Both hands on the knob point on every frame, measured from the sheet; the turn looped for the whole line.",
+     "detail": "",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The turned ship vanishes from the lit glass",
+     "summary": "up_ship_away_* shrinks to nothing within 0.8 s, leaving a pale smudge at about (170,455) where the beam meets the sea.",
+     "where": "build_idle_life.py, build_adventure.py",
+     "fix": "Hold her on a visible going-about frame until the payoff cut; the beam on the water a clean flat ellipse.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Stage 4 on the gallery sits left of the ledge",
+     "summary": "She is on the horizon well left of the surf; the stage-4 white water is a thin dotted line.",
+     "where": "build_idle_life.py (schooner)",
+     "fix": "Over or just behind the ledge's breaking water, larger; two or three rows of broken foam and spray like the gallery's surf, in every view.",
+     "detail": "",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The lit lens is speckled in the fixed-light state",
+     "summary": "The mask is broken: scattered gold pixels and a jagged dotted outline, where the turning state is solid.",
+     "where": "build_idle_life.py (LENS_SHAPE)",
+     "fix": "Fill it solid within LENS_SHAPE, as the turning state does.",
+     "detail": "",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The pour misses the lamp",
+     "summary": "The spout ends on the brass base ring outside the glass.",
+     "where": "build_adventure.py (the pour spot), build_sprites.py",
+     "fix": "The spout enters the open lens door at the font's height.",
+     "detail": "",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The unlit clockwork's dial glows",
+     "summary": "Its pure-white face is the brightest thing in the dark room.",
+     "where": "build_clockwork.py",
+     "fix": "Grade it with the room's dark light, about 60%.",
+     "detail": "",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Room beds: a hole and quiet",
+     "summary": "The gallery bed has a 17 dB, 3 s hole at about 10-12 s every loop; the watch room bed may tick at its seam; the beds are heard about -38 to -40.",
+     "where": "make_recorded_sfx.py, recorded_sfx.json",
+     "fix": "Fill or crossfade the hole; lift the three beds 4-6 dB, about -34 heard, inside TARGETS.",
+     "detail": "",
+     "gain": 0.04,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Small things: the steam, the crank, the twine, the rail",
+     "summary": "The matchbox steam is pale on the pale wall; the crank coming out on the line is hard to read; the twine is a gold ring; at the rail warning his fists rest on the rail.",
+     "where": "build_clockwork.py, build_idle_life.py, build_sprites.py",
+     "fix": "Darker, cooler steam; a brass highlight on the crank with the hook on the line; tarred black-brown coiled twine; fists gripping the rail.",
+     "detail": "",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel. Generated, proved and checked; a hand-to-target lint would have caught the winding.",
+   "improvements": [
+    {
+     "title": "A lint for hands that miss what they use",
+     "summary": "Nothing caught the winding's fists above the knob, or a one-shot sheet that ends on an empty frame.",
+     "where": "tools/lint/",
+     "fix": "Measure each pose's hand anchor against the used object's point (opt-in if noisy); say that a one-shot's last frame stays up.",
+     "detail": "",
+     "gain": 0.03,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Room beds: a hole and quiet",
+     "summary": "The gallery bed has a 17 dB, 3 s hole at about 10-12 s every loop; the watch room bed may tick at its seam; the beds are heard about -38 to -40.",
+     "where": "make_recorded_sfx.py, recorded_sfx.json",
+     "fix": "Fill or crossfade the hole; lift the three beds 4-6 dB, about -34 heard, inside TARGETS.",
+     "detail": "",
+     "gain": 0.04,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The lit lens is speckled in the fixed-light state",
+     "summary": "The mask is broken: scattered gold pixels and a jagged dotted outline, where the turning state is solid.",
+     "where": "build_idle_life.py (LENS_SHAPE)",
+     "fix": "Fill it solid within LENS_SHAPE, as the turning state does.",
+     "detail": "",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  }
+ ]
+}
