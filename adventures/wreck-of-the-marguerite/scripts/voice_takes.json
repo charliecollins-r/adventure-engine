@@ -1,5 +1,5 @@
 {
- "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text. Dec 20 2026, batch v5 (the lines written since: the stokehold, the far liner, the keepsakes and their win parts, the hawksbill, the tenants and the reef's sea life, the Morse retry lines and three combination lines): 96 takes, 4,034 credits (82 for 3,493, then the last fourteen tenant lines for 541), the same voices and tags; the two win parts in David. Dec 21 2026, batch v6 (the upright pass: her side for the promenade deck, the collapsed grand stair, the boilers no longer 'on their sides'): 8 takes, 363 credits, the same voices and tags; the takes they replace removed. Dec 21 2026, batch v7 (Sully made clickable at the stern: Ida's Look, Talk, Hand, hammer and catch-all lines on him): 5 takes, about 240 credits, the same voice. Dec 22 2026, batch v8 (round 10's panel: coral can't grow in a sealed salon): the piano's Look re-recorded as 'Silt in the strings.', 1 take, 36 credits, the same voice.",
+ "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text. Dec 20 2026, batch v5 (the lines written since: the stokehold, the far liner, the keepsakes and their win parts, the hawksbill, the tenants and the reef's sea life, the Morse retry lines and three combination lines): 96 takes, 4,034 credits (82 for 3,493, then the last fourteen tenant lines for 541), the same voices and tags; the two win parts in David. Dec 21 2026, batch v6 (the upright pass: her side for the promenade deck, the collapsed grand stair, the boilers no longer 'on their sides'): 8 takes, 363 credits, the same voices and tags; the takes they replace removed. Dec 21 2026, batch v7 (Sully made clickable at the stern: Ida's Look, Talk, Hand, hammer and catch-all lines on him): 5 takes, about 240 credits, the same voice. Dec 22 2026, batch v8 (round 10's panel: coral can't grow in a sealed salon): the piano's Look re-recorded as 'Silt in the strings.', 1 take, 36 credits, the same voice; and (the owner's no-timing rule) the stern's slow-hands hint, 'Card up, one letter at a time.', 1 take, 34 credits, the two rhythm retry lines and the old hint removed.",
  "target_lufs": -16,
  "takes": [
   {
@@ -1140,11 +1140,6 @@
    "text": "Lard from the galley crock, packed in a mess tin. It should loosen anything rusted."
   },
   {
-   "take": "audio/voice/source/v1/ida_9db62b41.mp3",
-   "clip": "ida_9db62b41",
-   "text": "Garbled. Sully doesn't even look up. Again, slower: the card's in my bag."
-  },
-  {
    "take": "audio/voice/source/v1/ida_9e4d5c9c.mp3",
    "clip": "ida_9e4d5c9c",
    "text": "Odile Marchand, a schoolteacher from Port Ilse. She paid for today with her savings and has been sick over the side twice. She keeps her hat on all the same."
@@ -1278,11 +1273,6 @@
    "take": "audio/voice/source/v1/ida_b3235be7.mp3",
    "clip": "ida_b3235be7",
    "text": "I push my helmet into the net to see if I'll fit through. The cords catch the rim, and it's a long, slow minute working free. Not through it. It needs cutting."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_b4bee907.mp3",
-   "clip": "ida_b4bee907",
-   "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line."
   },
   {
    "take": "audio/voice/source/v1/ida_b4e970ff.mp3",
@@ -2648,11 +2638,6 @@
    "fx": "highpass=f=300,lowpass=f=3400"
   },
   {
-   "take": "audio/voice/source/v5/ida_e60c5168.mp3",
-   "clip": "ida_e60c5168",
-   "text": "Garbled. Sully keeps working. Again, on Teo's count."
-  },
-  {
    "take": "audio/voice/source/v5/ida_a52e6a6d.mp3",
    "clip": "ida_a52e6a6d",
    "text": "S is three dots, T one dash, O three dashes, P dot dash dash dot. I practise on my own helmet till Teo asks if I'm well."
@@ -2963,6 +2948,11 @@
    "take": "audio/voice/source/v7/ida_e000234f.mp3",
    "clip": "ida_e000234f",
    "text": "Sully! Two helmets of copper between us. He turns his faceplate my way, and back to the charge. Iron carries; air doesn't."
+  },
+  {
+   "take": "audio/voice/source/v8/ida_1916de3f.mp3",
+   "clip": "ida_1916de3f",
+   "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me."
   }
  ]
 }

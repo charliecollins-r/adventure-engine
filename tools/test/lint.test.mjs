@@ -1918,6 +1918,32 @@ test('pose outlasts line: a play_pose held for its voiced line without ends_with
   assert.deepEqual(check(sc, { file }), []);                       // only the motion: fine
 });
 
+test('pose short of line: a deed pose that ends long before the line telling it (opt-in)', async (t) => {
+  if (spawnSync('ffmpeg', ['-version']).status !== 0) { t.skip('no ffmpeg'); return; }
+  const { check } = await import('../lint/pose-short-of-line.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'pose-short-'));
+  spawnSync('mkdir', ['-p', join(dir, 'audio')]);
+  spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=22050:cl=mono', '-t', '6', '-q:a', '9', join(dir, 'audio', 'l.mp3')]);
+  const file = join(dir, 'adventure.json');
+  const sc = clone(BASE);
+  const said = { type: 'message', text: 'Down the tube, and up she comes.', voice: 'audio/l.mp3' };
+  const pose = { type: 'play_pose', steps: [{ sprite_set: 'reach', seconds: 2.4 }], then: [{ type: 'add_item', item: 'key' }, said] };
+  sc.objects[0].interactions = [{ verb: 'hand', when: [], then: [pose] }];
+  assert.deepEqual(check(sc, { file }), []);                       // off unless asked for
+  sc.metadata.lint = { pose_short_of_line: true };
+  const ws = check(sc, { file });
+  assert.equal(ws.length, 1);
+  assert.ok(/door_a\.hand\[0\] 2\.4 s against a 6\.\d s line/.test(ws[0]), ws[0]);
+  pose.then = [said]; pose.steps[0].effects = [{ type: 'add_item', item: 'key' }];
+  assert.deepEqual(check(sc, { file }), []);                       // a grab, then a comment: its own beat
+  sc.objects[0].interactions[0].then = [{ ...pose, then: [], steps: [{ sprite_set: 'fish', seconds: 5.6, effects: [{ type: 'add_item', item: 'key' }] }], ends_with_line: true }, said];
+  assert.deepEqual(check(sc, { file }), []);                       // held for the line: fine
+  sc.objects[0].interactions[0].then = [{ type: 'play_pose', steps: [{ sprite_set: 'reach', seconds: 1, effects: [{ type: 'show_object', object: 'x' }] }] }, said];
+  assert.equal(check(sc, { file }).length, 1);                     // said beside a short deed pose
+  sc.metadata.lint = { pose_short_of_line: { allow: ['door_a'] } };
+  assert.deepEqual(check(sc, { file }), []);
+});
+
 test('stand spot (e): an arrival at the foot of something cut from the floor (opt-in), not at its back edge', async () => {
   const { atFootOfCut, check } = await import('../lint/stand-spot.mjs');
   // a floor with a fire ring cut out of it: a notch from y 400 down to 540 between x 300 and 400

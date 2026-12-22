@@ -263,11 +263,11 @@ const FEATURES = [
     doc: 'overlay-widgets-implemented-keypad', snip: [TL, null, 'puzzle_widgets', (s) => s.puzzle_widgets[0]],
     film: { adventure: TL, view: 'attic', full: true, click: ['round_door', 'hand'], lead: 0.4, seconds: 5, poster: 4.2 } },
   { key: 'rhythm', family: 'puzzles', keys: ['rhythm'], title: 'Answer in time',
-    what: 'A rhythm widget plays a phrase of long and short beats; the player answers it in time with the mouse or Space.',
-    // filmed at the Millpond's pond, the song opening over Tamsin and the Moon (the poster is the pond before it opens):
-    // a still of the Harvest's dark court with its dark box read as a black tile
-    doc: 'rhythm-widget', snip: ['moon-in-the-millpond', null, null, (s) => s.puzzle_widgets.find((w) => w.widget_type === 'rhythm')],
-    film: { adventure: 'moon-in-the-millpond', view: 'pond', pixel: true, full: true, width: 640, steps: [{ at: 1.2, effects: [{ type: 'open_widget', widget: 'rising_song' }] }, { at: 2.4, pressText: 'Listen' }], lead: 0, seconds: 6, poster: 0.8 } },
+    what: 'A rhythm widget plays a phrase of long and short beats; the player answers it in time with the mouse or Space. Use it only where it can\'t fail a player: our games solve puzzles by noticing and remembering, never by reflexes.',
+    // a diagram (owner, Dec 22 2026: no timing puzzles; the Millpond's song, filmed here before, is a keypad now):
+    // the JSON is The Harvest's knocked greeting, opened with a Hand on the Queen's shell
+    demo: 'fx', data: (s) => { const w = s.puzzle_widgets.find((x) => x.id === 'gut_greeting'); return { verb: 'hand', obj: 'The Queen\'s shell', type: 'open_widget', args: `widget: ${w.id} (rhythm, phrases ${w.config.phrases.join(' ')})`, line: w.config.prompt }; },
+    doc: 'rhythm-widget', snip: [HV, null, null, (s) => s.puzzle_widgets.find((w) => w.id === 'gut_greeting')] },
   { key: 'combinations', family: 'puzzles', keys: ['combinations', 'consumes'], demo: 'combine', data: (s) => ({ line: s.combinations[0].message }), icons: [HV, ['restraint_strap', 'carcass_hook', 'grappling_line']], title: 'Two things make a third',
     what: 'A combination joins two items into a new one, with its own line and voice; consumes takes the two away.',
     doc: 'combinations', snip: [HV, null, null, (s) => s.combinations[0]] },

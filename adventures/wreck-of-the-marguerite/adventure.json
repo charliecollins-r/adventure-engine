@@ -15,7 +15,7 @@
       "style: pixel art",
       "feature: float and walk",
       "feature: air meter",
-      "feature: Morse rhythm",
+      "feature: Morse code",
       "feature: safe combination",
       "feature: patrol",
       "mystery",
@@ -71,6 +71,9 @@
         }
       },
       "design_opening": true,
+      "sound_words": {
+        "deep_first": "the pump's thump in her helmet is the hold's own loop, playing as she comes in"
+      },
       "told_deed": {
         "ghost_net": "afloat at the net she has no cutting frames; the cut net sags and drifts off along the hull on screen (move_object)",
         "moray": "the whoosh is the moray's snap, not her deed: her glove only comes near"
@@ -103,6 +106,7 @@
       "height": 270
     },
     "subtitle_style": "box",
+    "subtitle_avoid": true,
     "exit_hints": true,
     "speakers": {
       "teo": {
@@ -1880,7 +1884,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -1898,7 +1902,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -2188,7 +2192,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -2206,7 +2210,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -2542,7 +2546,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -2560,7 +2564,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -2848,7 +2852,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -2866,7 +2870,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -3152,7 +3156,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -3170,7 +3174,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -3609,7 +3613,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -3627,7 +3631,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -4077,7 +4081,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -4095,7 +4099,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -4484,7 +4488,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -4502,7 +4506,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -4889,7 +4893,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -4907,7 +4911,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -5314,7 +5318,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -5332,7 +5336,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -5726,7 +5730,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -5744,7 +5748,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -6134,7 +6138,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -6152,7 +6156,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -6550,7 +6554,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -6568,7 +6572,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -6978,7 +6982,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -6996,7 +7000,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -7386,7 +7390,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -7404,7 +7408,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -7771,7 +7775,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -7789,7 +7793,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -8163,7 +8167,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -8181,7 +8185,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -8511,7 +8515,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -8529,7 +8533,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -13964,7 +13968,7 @@
                   ]
                 },
                 {
-                  "wait": 2.5,
+                  "wait": 1.0,
                   "after_voice": true,
                   "effects": [
                     {
@@ -13977,7 +13981,7 @@
                   ]
                 },
                 {
-                  "wait": 1.0,
+                  "wait": 0.4,
                   "after_voice": true,
                   "effects": [
                     {
@@ -13990,7 +13994,7 @@
                   ]
                 },
                 {
-                  "wait": 1.5,
+                  "wait": 0.6,
                   "after_voice": true,
                   "effects": [
                     {
@@ -14024,7 +14028,7 @@
                   ]
                 },
                 {
-                  "wait": 1.2,
+                  "wait": 0.4,
                   "after_voice": true,
                   "effects": [
                     {
@@ -16844,7 +16848,7 @@
             },
             {
               "type": "open_widget",
-              "widget": "morse_card"
+              "widget": "morse"
             }
           ]
         },
@@ -38004,28 +38008,49 @@
     },
     {
       "id": "morse",
-      "widget_type": "rhythm",
+      "widget_type": "keypad",
       "presentation": "overlay",
       "config": {
         "title": "S-T-O-P, on the hull",
-        "phrases": [
-          "SSS",
-          "L",
-          "LLL",
-          "SLLS"
-        ],
-        "prompt": "Four letters, the way the card has them. Hold for a dash, tap for a dot (mouse or Space).",
-        "beat_ms": 620,
-        "long_ms": 300,
-        "max_errors": 3,
-        "slow_after": 2,
-        "slow_factor": 1.5,
-        "hint_when": [
+        "prompt": "Four letters, the way the card has them: a dot, a dash, and a break between letters.",
+        "keys": [
           {
-            "type": "has_item",
-            "item": "morse_card"
+            "value": ".",
+            "label": "•"
+          },
+          {
+            "value": "-",
+            "label": "—"
+          },
+          {
+            "value": "/",
+            "label": "|"
           }
         ],
+        "columns": 3,
+        "solution": [
+          ".",
+          ".",
+          ".",
+          "/",
+          "-",
+          "/",
+          "-",
+          "-",
+          "-",
+          "/",
+          ".",
+          "-",
+          "-",
+          "."
+        ],
+        "look": "console",
+        "fail_text": [
+          "Garbled. Sully keeps working.",
+          "Not that. The card has every letter.",
+          "Wrong again. One letter at a time, off the card."
+        ],
+        "press_sound": "audio/tap_short.mp3",
         "reference": {
           "image": "closeups/morse_ref.png",
           "when": [
@@ -38034,19 +38059,6 @@
               "item": "morse_card"
             }
           ]
-        },
-        "long_sound": "audio/tap_long.mp3",
-        "short_sound": "audio/tap_short.mp3",
-        "lines": {
-          "start": "Tap",
-          "call": "The card says...",
-          "your_turn": "Your hammer.",
-          "good": "Clear as a bell.",
-          "wanted_long": "That wanted a dash.",
-          "wanted_short": "That wanted a dot.",
-          "off_beat": "Off the beat. Steady.",
-          "solved": "S-T-O-P.",
-          "failed": "Garbled. Sully keeps working."
         }
       },
       "on_solve": [
@@ -38537,602 +38549,19 @@
           "in_view": false
         }
       ],
-      "on_fail": [
+      "max_attempts": 3,
+      "on_max_fail": [
+        {
+          "type": "set_flag",
+          "flag": "morse_card_f3",
+          "value": "true"
+        },
         {
           "type": "message",
-          "text": "Garbled. Sully doesn't even look up. Again, slower: the card's in my bag.",
-          "voice": "audio/voice/ida_9db62b41.mp3"
-        }
-      ]
-    },
-    {
-      "id": "morse_card",
-      "widget_type": "rhythm",
-      "presentation": "overlay",
-      "config": {
-        "title": "S-T-O-P, with the card",
-        "phrases": [
-          "SSS",
-          "L",
-          "LLL",
-          "SLLS"
-        ],
-        "prompt": "The card up to my glass, and Teo counting on the line. Hold for a dash, tap for a dot (mouse or Space).",
-        "beat_ms": 930,
-        "long_ms": 380,
-        "max_errors": 4,
-        "hint_when": [
-          {
-            "type": "has_item",
-            "item": "morse_card"
-          }
-        ],
-        "reference": {
-          "image": "closeups/morse_ref.png",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "morse_card"
-            }
-          ]
-        },
-        "long_sound": "audio/tap_long.mp3",
-        "short_sound": "audio/tap_short.mp3",
-        "lines": {
-          "start": "Tap",
-          "call": "Teo counts it...",
-          "your_turn": "Your hammer.",
-          "good": "Clear as a bell.",
-          "wanted_long": "That wanted a dash.",
-          "wanted_short": "That wanted a dot.",
-          "off_beat": "Off the beat. Steady.",
-          "solved": "S-T-O-P.",
-          "failed": "Garbled. Sully keeps working."
-        }
-      },
-      "on_solve": [
-        {
-          "type": "set_flag",
-          "flag": "charge_lifted",
-          "value": "true"
-        },
-        {
-          "type": "add_score",
-          "id": "stop",
-          "points": 5
-        },
-        {
-          "type": "conditional_effect",
-          "when": [
-            {
-              "type": "view_is",
-              "view": "stern"
-            },
-            {
-              "type": "flag_not",
-              "flag": "afloat",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "set_character",
-              "facing": "right"
-            }
-          ]
-        },
-        {
-          "type": "sequence",
-          "beats": [
-            {
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.",
-                  "voice": "audio/voice/ida_2bf7ffe0.mp3"
-                }
-              ]
-            },
-            {
-              "at_voice": 3.87,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "sully_charge"
-                },
-                {
-                  "type": "show_object",
-                  "object": "sully_turn"
-                }
-              ]
-            },
-            {
-              "wait": 0.8,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
-                  "voice": "audio/voice/ida_bacad57d.mp3"
-                }
-              ]
-            },
-            {
-              "at_voice": 2.75,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "sully_turn"
-                },
-                {
-                  "type": "show_object",
-                  "object": "sully_tap"
-                }
-              ]
-            },
-            {
-              "wait": 0.8,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "sully_tap"
-                },
-                {
-                  "type": "show_object",
-                  "object": "sully_charge"
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "stern"
-                    },
-                    {
-                      "type": "flag_not",
-                      "flag": "afloat",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_character",
-                      "facing": "right"
-                    },
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.15
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.25
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.2
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_character",
-                          "facing": "right"
-                        },
-                        {
-                          "type": "sequence",
-                          "beats": [
-                            {
-                              "wait": 2.5,
-                              "effects": [
-                                {
-                                  "type": "message",
-                                  "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
-                                  "voice": "audio/voice/ida_36a1737b.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "at_voice": 2.78,
-                              "effects": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "sully_charge"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "sully_point"
-                                },
-                                {
-                                  "type": "move_object",
-                                  "object": "charge",
-                                  "path": [
-                                    [700, 470],
-                                    [520, 440],
-                                    [372, 380],
-                                    [372, -60]
-                                  ],
-                                  "seconds": 3.2,
-                                  "hide_at_end": true,
-                                  "fade_out": 0.4
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 1.0,
-                              "after_voice": true,
-                              "effects": [
-                                {
-                                  "type": "message",
-                                  "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
-                                  "speaker": "teo",
-                                  "style": "radio",
-                                  "voice": "audio/voice/teo_3fc7aeb1.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 0.6,
-                              "after_voice": true,
-                              "effects": [
-                                {
-                                  "type": "message",
-                                  "text": "His name. Teo, I'm coming up. The shot line.",
-                                  "voice": "audio/voice/ida_830cb4ae.mp3"
-                                }
-                              ]
-                            }
-                          ],
-                          "in_view": false
-                        }
-                      ]
-                    },
-                    {
-                      "type": "message",
-                      "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
-                      "voice": "audio/voice/ida_73dded5e.mp3"
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/tap_name.mp3"
-                    },
-                    {
-                      "type": "sequence",
-                      "beats": [
-                        {
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
-                              "voice": "audio/voice/ida_73dded5e.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 2.0,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
-                              "voice": "audio/voice/ida_36a1737b.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "at_voice": 2.78,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "sully_charge"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "sully_point"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "charge",
-                              "path": [
-                                [700, 470],
-                                [520, 440],
-                                [372, 380],
-                                [372, -60]
-                              ],
-                              "seconds": 3.2,
-                              "hide_at_end": true,
-                              "fade_out": 0.4
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 1.0,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
-                              "speaker": "teo",
-                              "style": "radio",
-                              "voice": "audio/voice/teo_3fc7aeb1.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.6,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "His name. Teo, I'm coming up. The shot line.",
-                              "voice": "audio/voice/ida_830cb4ae.mp3"
-                            }
-                          ]
-                        }
-                      ],
-                      "in_view": false
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "in_view": false
-        }
-      ],
-      "on_fail": [
-        {
-          "type": "conditional_effect",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "morse_card_f2",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "set_flag",
-              "flag": "morse_card_f3",
-              "value": "true"
-            },
-            {
-              "type": "message",
-              "text": "Ida. Hold the card up again and I'll count every one with you.",
-              "speaker": "teo",
-              "style": "radio",
-              "voice": "audio/voice/teo_27c9f95b.mp3"
-            }
-          ],
-          "else": [
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "morse_card_f1",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "morse_card_f2",
-                  "value": "true"
-                }
-              ],
-              "else": [
-                {
-                  "type": "set_flag",
-                  "flag": "morse_card_f1",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "Garbled. Sully keeps working. Again, on Teo's count.",
-              "voice": "audio/voice/ida_e60c5168.mp3"
-            }
-          ]
+          "text": "Ida. Hold the card up again and I'll count every one with you.",
+          "speaker": "teo",
+          "style": "radio",
+          "voice": "audio/voice/teo_27c9f95b.mp3"
         }
       ]
     }

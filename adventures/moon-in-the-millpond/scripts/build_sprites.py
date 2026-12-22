@@ -6,14 +6,14 @@ its distance from the corner colour), cut into figures (connected pieces) and RE
 figure the size it is in the game, one value per cell at the cell's centre (advkit.pixgrid; never averaged, never
 resampled), so one sprite pixel is one room pixel at `scale: 2.0`.
 
-    sprites/raw/tamsin_model.png       her model sheet (front, side, back), the identity every sheet below attaches
-    sprites/raw/tamsin_side.png        idle (front) + three side walk frames    (scripts/prompts/tamsin_side.txt)
-    sprites/raw/tamsin_front_back.png  walking toward us (four) and away (four)  (scripts/prompts/tamsin_front_back.txt)
-    sprites/raw/tamsin_poses.png       a low crouching reach, a standing reach (not used), singing (mouth open, shut)
-    sprites/raw/tamsin_reach.png       the standing reach used: her arm out, the hand about as high as her chin (one figure)
-    (Tamsin was redrawn Dec 17 2026 so she no longer reads as Wren, sheets in sprites/raw/source/v1/; then dressed again
-    the same day for the owner, "she doesn't look like she belongs": a cream linen nightgown and a knitted plum shawl
-    instead of a striped nightshirt and a mustard cardigan; the striped sheets are in sprites/raw/source/v2/)
+    sprites/raw/nell_style/tamsin_model.png       her model sheet in Follow the Water's style (front, side, back, talking),
+                                                  the identity every sheet below attaches (not read itself)
+    sprites/raw/nell_style/tamsin_side.png        facing us + the side walk (stride, lift, stride, lift)
+    sprites/raw/nell_style/tamsin_front_back.png  walking toward us and away (only the back standing frame is read)
+    sprites/raw/nell_style/tamsin_poses.png       the crouch, the reach up, singing (mouth open, shut)
+    (Dec 22 2026, the owner: "more aligned with how Follow the Water's main character looks", at a child's height:
+    HERO_H 80 beside Nell's 87. The Dec 17 sheets, sprites/raw/tamsin_*.png, and the older sets in sprites/raw/source/
+    are kept and no longer read.)
     sprites/raw/moon_frog.png          the Moon's four faces, the frog sitting and croaking
     sprites/raw/heron_miller.png       Sir Gideon the heron (still, talking, preening), Hob asleep (two snores, the
                                        sneeze with his nightcap flying, asleep without it)
@@ -46,7 +46,7 @@ from scipy import ndimage
 from advkit import pixgrid as P, sprites as S, anchors as A
 
 os.chdir(SCN)
-HERO_H = 120         # Tamsin standing, in game pixels (44% of the 270-pixel picture: the agent guide, Art Style)
+HERO_H = 80          # Tamsin standing, in game pixels: a child beside Nell's 87 (the owner, Dec 22 2026)
 MAN_H = 66           # Mister Hob, drawn as a bust (no legs: the armchair's seat hides his lap), cap to hands
 SCALE = 2.0          # one sprite pixel = one game pixel on the 960x540 stage (480x270)
 UX, UY = 960 / 480, 720 / 270   # 960x720 units per game pixel, across and down
@@ -131,11 +131,19 @@ def head_anchors(name):
 
 
 # ── Tamsin ──────────────────────────────────────────────────────────────────────────────────────────────────────
-side_rgb, side = figures('sprites/raw/tamsin_side.png')
-fb_rgb, fb = figures('sprites/raw/tamsin_front_back.png', row_height=300)
-assert len(side) == 4 and len(fb) == 8, (len(side), len(fb))
+# Redrawn Dec 22 2026 in Follow the Water's style (the owner: "more aligned with how Follow the Water's main character
+# looks"), at a child's height beside Nell's 87 (the owner: "you can make her child size"): a model sheet drawn with
+# Nell's sheet attached, then the walk and the poses with it attached (sprites/raw/nell_style/; the Dec 17 sheets are
+# kept in sprites/raw/ and sprites/raw/source/). Every sheet is read at one step per sheet that makes her HERO_H tall.
+NS = 'sprites/raw/nell_style/'
+side_rgb, side = figures(NS + 'tamsin_side.png')           # facing us, then the side walk: stride, lift, stride, lift
+fb_rgb, fb = figures(NS + 'tamsin_front_back.png')         # four toward us (three turned), three away
+ps_rgb, ps = figures(NS + 'tamsin_poses.png')              # the crouch, the reach up, singing (open, shut)
+assert len(side) == 5 and len(fb) == 7 and len(ps) == 4, (len(side), len(fb), len(ps))
 k_side = h(side[0]) / HERO_H
-k_fb = float(np.median([h(p) for p in fb])) / HERO_H
+k_fb = h(fb[0]) / HERO_H
+k_ps = float(np.median([h(ps[2]), h(ps[3])])) / HERO_H     # her standing height in the two singing frames
+RED = lambda rgb: (rgb[..., 0] > 110) & (rgb[..., 1] < 0.38 * rgb[..., 0]) & (rgb[..., 2] < 0.4 * rgb[..., 0])   # the ribbon, not her skin or cheeks
 
 
 def skin_of(cell):
@@ -145,109 +153,82 @@ def skin_of(cell):
     return (cell[..., 3] > 0) & (r > 55) & (r < 190) & (r > g + 12) & (g > b - 5) & (g > 0.38 * r) & (r - b < 110)
 
 
-def mend_left_eye(cell):
-    """Her front face with the eye on the viewer's left made the mirror of the other one.
-
-    Dec 18 2026 (the owner: "the eye on the gal in Mill Pond is still black"): on the raw sheet both eyes are drawn
-    alike, white at each corner and a catchlight on the iris, but the 480x270 read takes one value per cell at the
-    cell's centre, and on her left eye every centre fell on the dark iris and missed the whites, so the front idle
-    frame (and the breath and the talk frames made from it) read as a black eye. The right eye read well. Copied in
-    mirror image, cell for cell, over the left eye's box; the skin and outline round it are kept. The eyes are found
-    on the face, not by coordinates: the two biggest dark blobs inside the face below the brows."""
+def unband(cell):
+    """The ribbon tied IN her curls, no headband (the owner's model-sheet note, Dec 22 2026): Gemini drew a red band
+    round her hair on every sheet under the bow. In the top third of the figure, every red pixel more than BOW rows
+    below the topmost red row, or more than BOW columns from its middle, is painted with the nearest hair colour, so
+    only the bow on top of her curls stays red."""
     out = cell.copy()
     al = cell[..., 3] > 0
-    rgb = cell[..., :3].astype(int)
-    lum = rgb.sum(2) / 3
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    skin = al & (r > 80) & (r < 170) & (r > g + 25) & (r > b + 20) & (g > 0.45 * r)   # her face's mauve-brown, not the bow (skin_of wants g > b)
     ys = np.nonzero(al.any(1))[0]
-    top = ys[0]
-    head = range(top, top + int((ys[-1] - top) * 0.35))
-    widest = max(int(skin[y].sum()) for y in head)
-    wide = [y for y in head if skin[y].sum() >= widest // 2]
-    face_rows = [y for y in range(wide[0], wide[-1] + 1) if skin[y].sum() >= 2]   # the open face, under the fringe
-    skin_lum = float(np.median(lum[skin]))
-    dark = np.zeros_like(al)
-    for y in face_rows:
-        xs = np.nonzero(skin[y])[0]                       # between the face's own edges, not the hair beside it
-        dark[y, xs[0] + 1:xs[-1]] = al[y, xs[0] + 1:xs[-1]] & (lum[y, xs[0] + 1:xs[-1]] < 0.6 * skin_lum)
-    lab, n = ndimage.label(dark)
-    sizes = ndimage.sum(dark, lab, range(1, n + 1))
-    blobs = [ndimage.find_objects(lab)[i] for i in np.argsort(sizes)[::-1][:2]]
-    assert len(blobs) == 2, 'mend_left_eye: two eyes not found'
-    left, right = sorted(blobs, key=lambda s: s[1].start)
-    assert abs(left[0].start - right[0].start) <= 1, ('mend_left_eye: the eyes are not level', left, right)
-    # the right eye's box, one cell wider each side to take the whites at its corners
-    ry0, ry1 = right[0].start, right[0].stop
-    rx0, rx1 = right[1].start - 1, right[1].stop + 1
-    lcx = (left[1].start + left[1].stop - 1) / 2
-    wd = rx1 - rx0
-    lx0 = int(round(lcx - (wd - 1) / 2))
-    out[ry0:ry1, lx0:lx0 + wd] = cell[ry0:ry1, rx0:rx1][:, ::-1]
+    head = slice(ys[0], ys[0] + int((ys[-1] - ys[0]) * 0.33))
+    rgb = out[..., :3].astype(int)
+    red = RED(rgb) & al
+    red[head.stop:] = False
+    if not red.any():
+        return out
+    ry, rx = np.nonzero(red)
+    top = ry.min()
+    bow = max(3, round(len(ys) * 0.05))
+    cx = rx[ry <= top + 1].mean()
+    band = red & ((np.arange(red.shape[0])[:, None] > top + bow) | (np.abs(np.arange(red.shape[1])[None] - cx) > bow + 1))
+    hair = al & (rgb.sum(2) < 120) & ~red
+    hy, hx = np.nonzero(hair)
+    for y, x in zip(*np.nonzero(band)):
+        i = np.argmin((hy - y) ** 2 + (hx - x) ** 2)
+        out[y, x] = out[hy[i], hx[i]]
     return out
 
 
-idle_front = mend_left_eye(read(side_rgb, side[0], k_side, edge_only=True))
-# the side sheet came back with three walking frames, not four: two strides and a step with the back clog lifted
-# (the long nightgown hides the knees, so the cycle reads by the shins and clogs): stride, lift, the other stride, lift.
-# Only the lift tells the legs apart (the far shin plum-dark, its clog mauve; the near shin brown, its clog pale): both
-# strides came back with two pale clogs, so the far leg's colours were the one leg that ever lifted, every step (a
-# limp). walk_legs (Halfmoon Ledge's method) paints the far leg's colours, taken from the lift, onto the leg behind in
-# the first stride and the leg in front in the second, and the second lift is the first with the legs' colours
-# traded: the dark leg lifts, steps through, and then the pale one does.
-from walk_legs import swap_legs, paint_leg, lum
+def unblue(cell):
+    """Cells that fell on the blue screen's blend inside her outline (between an arm and her side) as the outline."""
+    out = cell.copy()
+    rgb = out[..., :3].astype(int)
+    screen = (rgb[..., 2] > 50) & (rgb[..., 0] < 0.5 * rgb[..., 2]) & (rgb[..., 1] < 0.5 * rgb[..., 2])   # not her violet shade
+    out[(out[..., 3] > 0) & screen, :3] = OUTLINE
+    return out
 
 
-def shins(rgb, a):
-    """Her bare shins below the nightgown: warm and dark (not the pale clogs or the cream linen)."""
-    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    return (r > 40) & (r < 190) & (r > g + 12) & (r - b < 110) & (lum(rgb) < 120)
+def her(rgb, piece, step):
+    return unblue(unband(read(rgb, piece, step, edge_only=True)))
 
 
-S1, S2, LIFT = [read(side_rgb, side[i], k_side, edge_only=True) for i in (1, 2, 3)]
-LEGS = dict(cloth=shins, legs_from=0.86, boots_from=0.93)
-walk_r = [paint_leg(S1, 'back', LIFT, 'back', **LEGS), LIFT,
-          paint_leg(S2, 'front', LIFT, 'back', **LEGS), swap_legs(LIFT, 'contact', seam=False, **LEGS)]
-# the sheet came back with four walking toward us (a step, the pass, the other step, the pass) and four walking away
-walk_d = [read(fb_rgb, fb[i], k_fb, edge_only=True) for i in (0, 1, 2, 3)]          # toward us
-walk_u = [read(fb_rgb, fb[i], k_fb, edge_only=True) for i in (4, 5, 6, 7)]          # away
-stand_r, stand_u = walk_r[1], walk_u[1]
+from walk_legs import straight_walk
 
-all_cells, W, H = S.cells([idle_front, breath(idle_front), stand_r, breath(stand_r), stand_u, breath(stand_u),
+idle_front = her(side_rgb, side[0], k_side)
+W1, W2, W3, W4 = [her(side_rgb, p, k_side) for p in side[1:]]
+# the side walk as drawn: a stride with the near arm back, the lift (the back clog swinging up), the stride with the near
+# arm forward, the lift; her shins and clogs are drawn alike, so the legs need no trading in code (the Dec 17 sheet's
+# pale and dark clogs did, walk_legs.paint_leg)
+walk_r = [W1, W2, W3, W4]
+idle_back = her(fb_rgb, fb[4], k_fb)
+# toward and away: her standing frames walked in code (As Big as It Looks' method: whole-pixel edits of the standing
+# frame), since three of the four drawn toward us turned three-quarters to the right
+walk_d = straight_walk(idle_front, toward=True)
+walk_u = straight_walk(idle_back, toward=False)
+stand_r = W2
+
+all_cells, W, H = S.cells([idle_front, breath(idle_front), stand_r, breath(stand_r), idle_back, breath(idle_back),
                            *walk_r, *walk_d, *walk_u], anchor='head', pad=1)
 idle = [all_cells[0:2], all_cells[2:4], all_cells[4:6]]
 walk = [all_cells[6:10], all_cells[10:14], all_cells[14:18]]
 
 
 def mouth_at(cell):
-    """The middle of her drawn mouth on the front idle frame: in the lower part of the face (below the eyes, above
-    the chin; the skin test misses the mouth's own rows), the row with the most dark, warm pixels with skin on both
-    sides; its middle. (Dec 18 2026: the old guess,
-    80% down the face's skin rows at their median, put the open mouth on her cheek under her left eye.)"""
+    """The middle of her mouth on the front idle frame: the darkest warm run across the face's middle column, in the
+    lower half of the face (below the eyes, above the chin)."""
     skin = skin_of(cell)
+    rgb = cell[..., :3].astype(int)
     al = cell[..., 3] > 0
     ys = np.nonzero(al.any(1))[0]
-    top = ys[0]
-    rows = [y for y in range(top, top + int((ys[-1] - top) * 0.45)) if skin[y].sum() >= 6]
-    rgb = cell[..., :3].astype(int)
-    lum = rgb.sum(2)
-    skin_lum = np.median(lum[skin])
-    x0 = int(np.median(np.nonzero(skin[rows[len(rows) // 2]])[0]))
-    best = None
-    for y in range(rows[len(rows) // 2], rows[-1] + 8):
-        xs = [x for x in range(x0 - 6, x0 + 7) if al[y, x] and lum[y, x] < 0.85 * skin_lum and rgb[y, x, 0] > rgb[y, x, 2]]
-        runs, run = [], []
-        for x in xs:
-            run = run + [x] if run and x == run[-1] + 1 else [x]
-            runs.append(run)
-        xs = max(runs, key=len) if runs else []   # the longest unbroken dark stroke: a mouth, not the face's edge
-        face_tone = lambda x: al[y, x] and 0.85 * skin_lum <= lum[y, x] <= 1.25 * skin_lum and rgb[y, x, 0] > rgb[y, x, 2]
-        flanked = xs and face_tone(min(xs) - 1) and face_tone(max(xs) + 1)   # in the face, not at the dark neckline
-        if len(xs) >= 4 and flanked and (best is None or len(xs) > best[0]):
-            best = (len(xs), int(round(np.median(xs))), y)
-    if best is None:
-        raise SystemExit('mouth_at: no drawn mouth found on the front idle frame')
-    return best[1], best[2]
+    rows = [y for y in range(ys[0], ys[0] + int((ys[-1] - ys[0]) * 0.3)) if skin[y].sum() >= 4]
+    f0, f1 = rows[0], rows[-1]
+    x = int(round(np.median(np.nonzero(skin[(f0 + f1) // 2])[0])))
+    def dark(y):
+        px = rgb[y, x - 1:x + 2]
+        return px.sum() if al[y, x - 1:x + 2].all() and (px[:, 0] >= px[:, 2]).all() else 10 ** 9
+    y = min(range(f0 + int((f1 - f0) * 0.55), f1 + 1), key=dark)
+    return x, y
 
 
 def talk_frame(cell, wd, hg):
@@ -259,7 +240,7 @@ def talk_frame(cell, wd, hg):
 
 
 MOUTH = mouth_at(idle[0][0])
-talk = [[talk_frame(idle[0][0], 0, 0), talk_frame(idle[0][0], 3, 1), talk_frame(idle[0][0], 4, 2)]]
+talk = [[talk_frame(idle[0][0], 0, 0), talk_frame(idle[0][0], 2, 1), talk_frame(idle[0][0], 3, 2)]]
 save(idle, 'tamsin_idle', frame_rate=2, directions=['down', 'right', 'up'])
 save(walk, 'tamsin_walk', frame_rate=0, directions=['right', 'down', 'up'])
 save(talk, 'tamsin_talk', frame_rate=0, directions=['down'])
@@ -267,31 +248,12 @@ for n in ('tamsin_idle', 'tamsin_walk', 'tamsin_talk'):
     head_anchors(n)
 
 from advkit import walk as walkkit
-# the clogs only (the bottom 6%): above them the nightgown's hem joins the two legs into one blob
-stride_px = round(walkkit.footfall(walkkit.measure(walk[0], foot_band=0.06), plants=(0, 2), scale=1.0), 1)
+# the clogs only (the bottom 8%): above them the nightgown's hem joins the two legs into one blob
+stride_px = round(walkkit.footfall(walkkit.measure(walk[0], foot_band=0.08), plants=(0, 2), scale=1.0), 1)
 
-
-# poses (sprites/raw/tamsin_poses.png): a low crouching reach (the pond's edge), a standing reach (a hand held out),
-# and singing. Read at the step that makes her hair as wide as on the walk sheet, so she poses at her own size.
-def head_width(rgba):
-    al = rgba[..., 3] > 0
-    ys = np.nonzero(al.any(1))[0]
-    top = al[ys[0]:ys[0] + max(2, int((ys[-1] - ys[0]) * 0.12))]
-    return max(int(np.ptp(np.nonzero(r)[0])) + 1 for r in top if r.any())
-
-
-ps_rgb, ps = figures('sprites/raw/tamsin_poses.png')
-assert len(ps) == 4, len(ps)
-side_head = head_width(S.rgba(side_rgb, *side[1])) / k_side
-k_ps = head_width(S.rgba(ps_rgb, *ps[1])) / side_head
-crouch, _, sing_open, sing_shut = [read(ps_rgb, p, k_ps, edge_only=True) for p in ps]
-# the reach: the poses sheet's arm reached out at her shoulder, too low for a girl this size to touch the Moon's lip
-# or the heron's beak from the bank, so it came again reaching up (sprites/raw/tamsin_reach.png: the model sheet with
-# its side figure's arm raised, one figure), read at the step that makes her hair its walking width
-rc_rgb, rc = figures('sprites/raw/tamsin_reach.png')
-assert len(rc) == 1, len(rc)
-k_rc = head_width(S.rgba(rc_rgb, *rc[0])) / side_head
-reach = read(rc_rgb, rc[0], k_rc, edge_only=True)
+# poses (sprites/raw/nell_style/tamsin_poses.png): the low crouching reach (the pond's edge, the hearth), the reach up
+# (the Moon's lip, the heron's beak, Mister Hob's nose) and singing, all read at her standing height in the singing frames
+crouch, reach, sing_open, sing_shut = [her(ps_rgb, p, k_ps) for p in ps]
 HANDS, POSE_CELLS = {}, {}
 for name, cell in (('crouch', crouch), ('reach', reach)):
     kc, KW, KH = S.cells([cell], anchor='feet', pad=1)
@@ -449,13 +411,13 @@ PROPS = {'prop_loaf': small('stale_loaf', cells_wide=16), 'prop_grater': small('
          'held_feather': small('heron_feather', cells_wide=22), 'held_ladle': small('honey_ladle', cells_wide=21)}
 for name, img in PROPS.items():
     save([img], name, frame_rate=0)
-# the nightcap as she wears it: the icon's cap, 40 game pixels across so it stretches over the cloud of her hair (her
-# hair is 40-48 pixels wide ten rows down), pom-pom to the back of her head; and as it sits on Mister Hob (27 across),
+# the nightcap as she wears it: the icon's cap, a third of her height across so it stretches over the cloud of her hair
+# (27 game pixels at HERO_H 80), pom-pom to the back of her head; and as it sits on Mister Hob (27 across),
 # for its flight off his head and in her hands as she catches it
-cap = S.mirror(small('nightcap', cells_wide=40))      # the icon's pom-pom flops right: on her, it hangs at the back
+cap = S.mirror(small('nightcap', cells_wide=round(40 * HERO_H / 120)))      # the icon's pom-pom flops right: on her, it hangs at the back
 save([cap], 'nightcap_worn', frame_rate=0)
 save([S.mirror(small('nightcap', cells_wide=27))], 'nightcap_hob', frame_rate=0)
-CAP_PIVOT = [round(cap.shape[1] / 2, 1), float(cap.shape[0] - 13)]   # the point on her head's top-centre: the brim sits 13 pixels down her hair
+CAP_PIVOT = [round(cap.shape[1] / 2, 1), float(cap.shape[0] - round(13 * HERO_H / 120))]   # the point on her head's top-centre: the brim a sixth of her height down her hair
 
 
 def with_cap(cell, back=False):

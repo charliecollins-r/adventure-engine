@@ -460,6 +460,21 @@
         "value": "true"
       },
       {
+        "type": "set_flag",
+        "flag": "heard_owl",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "heard_bees",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "knows_song",
+        "value": "true"
+      },
+      {
         "type": "add_item",
         "item": "nightcap"
       },
@@ -518,20 +533,24 @@
         "view": "pond"
       },
       {
-        "type": "set_flag",
-        "flag": "song_tried",
-        "value": "true"
+        "type": "open_widget",
+        "widget": "rising_song"
       }
     ],
     "steps": [
       {
-        "do": "interact",
-        "obj": "moon",
-        "verb": "talk"
-      },
-      {
-        "do": "choose",
-        "label": "Let the frogs sing it for me."
+        "do": "keypad",
+        "keys": [
+          "long",
+          "short",
+          "short",
+          "short",
+          "short",
+          "long",
+          "long",
+          "long",
+          "short"
+        ]
       }
     ],
     "wait": 3000,
@@ -572,20 +591,24 @@
         "view": "pond"
       },
       {
-        "type": "set_flag",
-        "flag": "song_tried",
-        "value": "true"
+        "type": "open_widget",
+        "widget": "rising_song"
       }
     ],
     "steps": [
       {
-        "do": "interact",
-        "obj": "moon",
-        "verb": "talk"
-      },
-      {
-        "do": "choose",
-        "label": "Let the frogs sing it for me."
+        "do": "keypad",
+        "keys": [
+          "long",
+          "short",
+          "short",
+          "short",
+          "short",
+          "long",
+          "long",
+          "long",
+          "short"
+        ]
       }
     ],
     "until_end_card": true,
