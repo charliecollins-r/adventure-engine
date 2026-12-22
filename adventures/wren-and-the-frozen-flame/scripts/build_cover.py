@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The card's cover: the den: a close shot of Cinder curled in the straw, with no one beside her, as the game starts, with every sprite that shows (advkit.cover.room_as_played),
+"""The card's cover: the Warm House: a close shot of the fire-pepper plant in its clay pot, the dried herbs and the
+lantern over Oda's potting bench, as the room is when Wren first walks in, with every sprite that shows (advkit.cover.room_as_played),
 so it never gives away a pickup or a later room. One room, no cuts: the "card" layout, a tall slice of the room
 (centred on `centre`, in the 1920-wide room) at the top of the card, fading into the card's dark under its title.
 Writes covers/cover.webp (metadata.cover); `--spec` prints the panel for tools/cover-video.mjs, which films it live for the
@@ -25,9 +26,10 @@ SPEC = {
     "still": "covers/cover.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "den", "centre": 520, "hero": False}],
-    # Cinder curled in the straw under the egg plaques, no Wren: the dragon is the hook (owner, Dec 17
-    # 2026: the row read as one template)
+    "panels": [{"view": "warmhouse", "centre": 1450, "middle": 560, "zoom": 1.25, "hero": False}],
+    # The pepper plant's corner, no Wren (owner, Dec 22 2026: the cold, sad Cinder in the den was hard to read and not
+    # inviting; "show the room that has like the pepper plant"). Zoom 1.25 is five screen pixels to a game pixel, so
+    # the pixel art stays even. Cinder's den was the cover from Dec 17 to Dec 22 2026.
 }
 
 if __name__ == '__main__':

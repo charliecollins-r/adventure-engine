@@ -8,6 +8,17 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: Wren's card shows the Warm House
+
+The owner found Wren's cover unattractive: the cold, sad Cinder curled in the den, his face and whiskers hard to read.
+Three framings were compared, all drawn as played by `advkit.cover.room_as_played` with no new pictures: the Warm
+House's fire-pepper corner wide (zoom 1) and close (zoom 1.25), and the den with the warm, smiling Cinder by a lit fire.
+The warm den reads best of all, but in the den view it is the solved room (the fire lit is the win), so the card is the
+Warm House, framed close on the pepper plant in its clay pot under the dried herbs and the lantern, beside Oda's potting
+bench (`scripts/build_cover.py`: `warmhouse`, centre 1450, middle 560, zoom 1.25, five screen pixels to a game pixel so
+the pixel art stays even). It is the owner's own pick, though it is the game's third room. The hover loop was filmed
+again (`tools/cover-video.mjs`).
+
 ## Dec 22 2026: The Wreck of the Marguerite, round 10's fixes and recorded sound
 
 What round 10's independent panel and the owner found, fixed in the generators (no Gemini spend):
