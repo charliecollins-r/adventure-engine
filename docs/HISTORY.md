@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: Menu, "Still being built" made unmistakable
+
+The owner: the under-construction marking on the Millpond's and As Big as It Looks' cards should be "much more pronounced in the menus". Round 8's small amber pill at the cover's top is now a gold sign band across the cover's top-right corner (dark wood edges, stitched lines, `.ae-uc-ribbon`/`.ae-uc-band` in `AdventureCard.tsx`), sized in the card's em so it reads the same three-across, on a phone and in the lobby, and the painting under it is dimmed (lifted a little on hover). Same words, nothing more said (owner, Dec 21 2026); a Workshop or highlight badge moves to the left column on such a card. The About panel's pill stays. `menu.cjs` checks one labelled ribbon per such card with its words uncut.
+
 ## Dec 22 2026: The Light at Halfmoon Ledge, round 20's fixes
 
 The independent panel's round 20 found what a skip left behind and props the words told but the hands didn't hold. Fixed, with no Gemini and 80 ElevenLabs credits:
