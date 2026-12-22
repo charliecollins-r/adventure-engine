@@ -2904,6 +2904,9 @@ adventure = {
                  'design_opening': True,
                  # round 8: a deed told in her words over a sound with nothing on her shows it (the climax's taps
                  # now play her strike sets); these two show the deed on the thing she does it to instead
+                 # round 10: a line that says a sound happens plays it (the funnel's "It rings faintly" was silent)
+                 'sound_words': {'deep_first': "the pump's thump in her helmet is the hold's own loop, playing as "
+                                               "she comes in"},
                  'told_deed': {'ghost_net': "afloat at the net she has no cutting frames; the cut net sags and "
                                             "drifts off along the hull on screen (move_object)",
                                'moray': "the whoosh is the moray's snap, not her deed: her glove only comes near"},
@@ -2939,6 +2942,7 @@ adventure = {
         'ambient_text': 'A salvage launch at anchor over a sunken liner, on a bright Caribbean morning.',
         'pixel_art': {'width': 480, 'height': 270},
         'subtitle_style': 'box',
+        'subtitle_avoid': True,   # round 10: the talk box covered her boots at the bow; it moves up while she stands under it
         'exit_hints': True,
         'speakers': {'teo': {'name': 'Teo', 'portrait': {'image': 'portraits/teo.png', 'name': 'Teo'}},
                      'odile': {'name': 'Odile', 'portrait': {'image': 'portraits/odile.png', 'name': 'Odile'}},
