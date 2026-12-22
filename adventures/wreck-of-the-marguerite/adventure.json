@@ -3780,13 +3780,8 @@
             "floor": [
               [275, 586],
               [267, 690],
-              [911, 690],
-              [909, 676],
-              [807, 676],
-              [794, 674],
-              [784, 668],
-              [778, 660],
-              [778, 586]
+              [698, 690],
+              [698, 586]
             ]
           }
         }
@@ -20215,7 +20210,7 @@
                       "type": "move_object",
                       "object": "watch_fall",
                       "path": [
-                        [760, 640]
+                        [660, 645]
                       ],
                       "seconds": 1.6
                     },
@@ -20320,8 +20315,8 @@
       "name": "Gold watch",
       "description": "A gold pocket watch on the floor.",
       "position": {
-        "x": 760,
-        "y": 640
+        "x": 660,
+        "y": 645
       },
       "size": {
         "width": 1,
@@ -20388,8 +20383,8 @@
         }
       ],
       "walk_to": {
-        "x": 708,
-        "y": 688,
+        "x": 608,
+        "y": 689,
         "facing": "right"
       },
       "sprite": {
@@ -22720,8 +22715,8 @@
       "name": "Wall",
       "description": "Wall.",
       "position": {
-        "x": 116,
-        "y": 317
+        "x": 119,
+        "y": 315
       },
       "size": {
         "width": 10,
@@ -22733,8 +22728,8 @@
       },
       "sprite": {
         "file": "sprites/card_gone.png",
-        "frame_width": 32,
-        "frame_height": 48,
+        "frame_width": 29,
+        "frame_height": 50,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -35512,8 +35507,8 @@
       "name": "Ida",
       "description": "Ida.",
       "position": {
-        "x": 708,
-        "y": 688
+        "x": 608,
+        "y": 689
       },
       "size": {
         "width": 10,

@@ -57,7 +57,7 @@ FLOORS = {
     # holding the room's own things: the floors stop short of what now lies or stands in each corner, cut top to foot
     'staircase': ([(180, 612), (785, 612), (805, 706), (165, 706)],
                   [[120, 590, 115, 130], [680, 555, 280, 165]]),   # the tipped jardiniere; the chandelier's arms, the frame
-    'ballroom': ([(250, 570), (920, 570), (940, 706), (240, 706)], [[805, 560, 155, 100]]),   # in front of the mirrors; the toppled palm stand
+    'ballroom': ([(250, 570), (920, 570), (940, 706), (240, 706)], [[725, 560, 235, 145]]),   # in front of the mirrors; the toppled palm stand
     'cabin14': ([(150, 535), (700, 535), (705, 600), (740, 706), (170, 706), (140, 600)],   # clear of the washstand
                 [[120, 580, 115, 140]]),                   # the hatbox and the buttoned boots
     'dining': ([(250, 615), (720, 615), (740, 640), (720, 706), (250, 706)],    # in front of the cloche and candlestick

@@ -70,6 +70,15 @@ for _r in ("staircase", "ballroom", "cabin14", "dining", "galley", "music", "wir
 USE["dining_try5"] = "a try at the dining saloon's fifth drawing, not used: two chairs still leaned at an angle against the tables (re-prompted)"
 USE["cabin14_try5"] = "a try at cabin 14's fifth drawing, not used: a cone of light still fell from the deck light (re-prompted)"
 USE["wireless_card"] += "; made again on Dec 22 2026 on the wireless room's fifth drawing (v1/ the first)"
+# the sixth (Dec 22 2026, the fifth review still found faint drips): the walls described positively ("clean, uniformly
+# silted ... no vertical marks, streaks, runs, drips or stains of any kind") with the galley attached as the clean
+# example, each room's layout with its walls smoothed of streaks outside the hotspots (v6/ the fifth)
+for _r in ("wireless", "hold", "stokehold", "music", "bridge", "cabin14", "boiler", "ballroom", "dining"):
+    USE[_r] += "; drawn whole a sixth time on Dec 22 2026, walls described as evenly silted, the galley attached as the clean example (v6/ the one before)"
+USE["cabin14_try6"] = "a try at cabin 14's sixth drawing, not used: a slanting band of light still crossed the wall by the bunks (re-prompted)"
+USE["ballroom_try6"] = "a try at the ballroom's sixth drawing, not used: pale wedges of light across the marble (re-prompted)"
+USE["ballroom_try6b"] = "a second try at the ballroom's sixth drawing, not used: a little coral grew by the left mirror (re-prompted)"
+USE["wireless_card"] += "; and again on the sixth drawing (v5/ the second)"
 pics, total = [], 0.0
 for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/raw", "closeups/raw"]:
     log = SCN / folder / "imagegen-log.jsonl"
@@ -78,7 +87,7 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
     for line in log.read_text().splitlines():
         e = json.loads(line)
         stem = Path(e["out"]).stem
-        sub = next((d for d in ("v1", "v2", "v3", "v4", "v5", "tries") if f"/{d}/" in e["out"]), "")   # an older or rejected picture's own prompt
+        sub = next((d for d in ("v1", "v2", "v3", "v4", "v5", "v6", "tries") if f"/{d}/" in e["out"]), "")   # an older or rejected picture's own prompt
         p = SCN / "scripts/prompts" / sub / f"{stem}.txt"
         if not p.exists() and (SCN / "scripts/prompts" / sub / f"edit_{stem}.txt").exists():
             p = SCN / "scripts/prompts" / sub / f"edit_{stem}.txt"
@@ -90,7 +99,7 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
             "use": USE.get(stem, stem)})
         total += e.get("usd_est", 0)
 pics.sort(key=lambda p: p["at"] or "")
-out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 7.90",
+out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 8.80",
        "total_usd_est": round(total, 3), "count": len(pics), "pictures": pics}
 (SCN / "scripts/prompts/pictures.json").write_text(json.dumps(out, indent=1) + "\n")
 print(f"pictures.json: {len(pics)} pictures, ${total:.2f}")

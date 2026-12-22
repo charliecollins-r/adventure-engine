@@ -1155,7 +1155,7 @@ staircase_objs = [
 SPOON_TOSS = [REM('spoon'), SF('spoon_tossed'), HIDE('grouper_roost'), SHOW('grouper_lunge'), *SFX('whoosh'),
               SEQ(BEAT(SAY("I flick the silver spoon out across the room, flashing as it turns.")),
                   BEAT(MOVE_OBJ('grouper_lunge', [(560, 520)], 0.9, facing='left'),
-                       MOVE_OBJ('watch_fall', [(760, 640)], 1.6),
+                       MOVE_OBJ('watch_fall', [(660, 645)], 1.6),
                        SAY("Bartholomew goes for it, fast as a fist. His hoard spills out of the crystals, and "
                            "something gold drops turning to the floor."), after_voice=True, wait=0.4),
                   BEAT(HIDE('watch_fall'), SHOW('watch'), after_voice=True), in_view=False)]
@@ -3014,7 +3014,7 @@ for o in adventure['objects']:
         answered = {i.get('item') for i in o['interactions'] if i.get('verb') == 'use_item'}
         o['interactions'] += [U(it_['id'], EVERY_ITEM[o['id']]()) for it_ in items if it_['id'] not in answered]
 FEET = {'teo': (330, 562), 'grouper': (620, 480), 'grouper_roost': (790, 330), 'sully_charge': (640, 600),
-        'watch': (760, 640), 'safe_open': ANCHOR('safe_open'), TIN: (612, 326), 'cap_badge_obj': (548, 588),
+        'watch': (660, 645), 'safe_open': ANCHOR('safe_open'), TIN: (612, 326), 'cap_badge_obj': (548, 588),
         'brass_button_obj': (560, 604)}
 for o in adventure['objects']:
     if o['id'] in FEET:
