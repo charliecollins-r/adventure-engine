@@ -34,7 +34,7 @@ USE = {
     "boats": "the liner and the launches for the opening", "items_a": "item icons, sheet A", "items_b": "item icons, sheet B",
     "photo_closeup": "the photograph close-up",
     "promenade_net": "edit: the porthole with the ghost net cut away (net_cleared, net_drift)",
-    "wireless_card": "edit: the wireless room wall without its Morse card (card_gone); redone Dec 22 2026 on the redrawn room (the first in edit_raw/v7/), its pin drawn outside the mask and left out of the cut",
+    "wireless_card": "edit: the wireless room wall without its Morse card (card_gone); redone Dec 22 2026 on the redrawn room (the first in edit_raw/v7/), its pin drawn a little above the card and cut with it",
     "engine_open": "edit: the engineer's store and the boiler-room hatch open (store_open, hatch_open; Dec 22 2026: made again on the redrawn room, v1/ the first)",
     "purser_safe": "edit: the purser's safe open (safe_open; Dec 22 2026: made again on the redrawn room, v1/ the first)",
     "staircase_porthole": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)",
