@@ -1012,7 +1012,11 @@ adventure = {
                  'feature: forced perspective', 'feature: intro cinematic', 'comic deaths', 'classic adventure'],
         'version': '1.0',
         'audience': 'all',
-        'lint': {'stand_spot': {'chalk': 'she stands on the chalk cross on purpose: it is the spot the puzzle is about '
+        # tools/check-edge-copies.py: the valley's left third is open sky, which the lane's and the doorstep's
+        # skies match pixel for pixel (flat blue, no copied art)
+        'lint': {'edge_copies': {'lane|valley': 'the same flat blue sky, no copied art',
+                                 'doorstep|valley': 'the same flat blue sky, no copied art'},
+                 'stand_spot': {'chalk': 'she stands on the chalk cross on purpose: it is the spot the puzzle is about '
                                          '(drawn on the floor layer, under her feet)'},
                  'locale': 'en-GB', 'no_portrait': ['Mrs. Quill', 'Mr. Little', 'hero'],
                  # the opening (about 35 s, five recorded narrator lines) was recorded before the 20-30 s row became a
