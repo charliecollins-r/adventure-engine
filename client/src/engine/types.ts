@@ -1059,7 +1059,8 @@ export interface Effect {
   /** move_object: 960x720 units a second, instead of `seconds` (default: character.walk_speed, else 150). */
   speed?: number;
   /** move_object: seconds the object fades out over at the end of its run (default: its sprite's `fade_out` when
-   *  `hide_at_end` is set, else none). */
+   *  `hide_at_end` is set, else none). traverse: seconds the hero fades out over at the end of the route, drawn on top
+   *  of the room the whole way (out through a doorway, with `hide_at_end`); presentation only. */
   fade_out?: number;
 
   /** show_dialogue: a conversation, not a one-off question. After an answer's words are said the menu comes back (in the
@@ -1982,6 +1983,8 @@ export interface CharacterPlacement {
   scale?: number;
   /** A safety tether from a fixed point in this view to him; it follows him as he walks or drifts (a spacewalk). */
   tether?: Tether;
+  /** Player only: how opaque he is drawn (a traverse's `fade_out`), 0-1; default 1. Never set by the engine. */
+  opacity?: number;
 }
 
 export interface Hint {

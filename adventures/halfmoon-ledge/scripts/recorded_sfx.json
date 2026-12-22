@@ -1,0 +1,138 @@
+{
+  "about": "Halfmoon's recorded sounds (round 21, the owner's go: replace the sounds made in code with professional ones, a 1,000-credit cap). One ElevenLabs sound generation per sound (tools/advkit/soundgen.py: the raw take to audio/source/sfx/<name>.mp3, never fetched twice, credits in its credits.log), trimmed and mastered by make_recorded_sfx.py over the stand-in make_audio.py wrote at the same `out`, to `lufs`. `trim` keeps [start, end] seconds of the take (a bed's steady part); `out` null: fetched but not installed (its `note` says why). `loop`: a room bed, its end crossfaded into its start (`crossfade` seconds) so it plays seamlessly; kept stereo.",
+  "sounds": [
+    {
+      "name": "ambient_room",
+      "out": null,
+      "seconds": 14,
+      "lufs": -30,
+      "prompt": "Inside a small stone lighthouse keeper's room at night in a storm: heavy rain against a small window, wind moaning round the tower, the sea breaking on rocks outside, a cast-iron stove crackling softly nearby; steady, no thunder, no music, no voices",
+      "loop": true,
+      "crossfade": 1.5,
+      "influence": 0.4,
+      "note": "Not installed: the take is near silence with two loud bursts (a crack at about 4.5 s and another at 10 s), not a steady bed; mastered to the bed's level it would pump. The keeper's room keeps its bed made in code (make_audio.py), the stove's crackle in it."
+    },
+    {
+      "name": "ambient_watch",
+      "out": "audio/ambient_watch.mp3",
+      "seconds": 12,
+      "lufs": -30,
+      "prompt": "Halfway up a stone lighthouse tower at night in a storm: rain lashing a big window, wind whistling round the tower, the sea far below; steady, no thunder, no music, no voices",
+      "loop": true,
+      "crossfade": 1.5,
+      "influence": 0.4,
+      "trim": [
+        1.5,
+        10.5
+      ]
+    },
+    {
+      "name": "ambient_lamp",
+      "out": "audio/ambient_lamp.mp3",
+      "seconds": 14,
+      "lufs": -29,
+      "prompt": "Inside the glass lantern room at the top of a lighthouse in a night gale: rain drumming on glass panes all round, the panes rattling in their iron frames, wind howling outside; steady, no thunder, no music, no voices",
+      "loop": true,
+      "crossfade": 1.5,
+      "influence": 0.4
+    },
+    {
+      "name": "ambient_gallery",
+      "out": "audio/ambient_gallery.mp3",
+      "seconds": 14,
+      "lufs": -27,
+      "prompt": "Outside on an iron lighthouse balcony in a violent night gale: roaring wind, rain driven sideways, heavy surf breaking on rocks far below; steady, no thunder, no music, no voices",
+      "loop": true,
+      "crossfade": 1.5,
+      "influence": 0.4,
+      "trim": [
+        4.0,
+        12.5
+      ]
+    },
+    {
+      "name": "stair_climb",
+      "out": "audio/stair_climb.mp3",
+      "seconds": 4.6,
+      "lufs": -21,
+      "prompt": "An old man's boots slowly climbing a narrow cast-iron spiral staircase inside a stone tower: about nine heavy footsteps ringing on iron treads, a little echo, no music, no voices"
+    },
+    {
+      "name": "pour",
+      "out": "audio/pour.mp3",
+      "seconds": 1.8,
+      "lufs": -20,
+      "prompt": "Kerosene poured from a tin oil can into a brass lamp: a thin glugging stream of liquid, close, no music, no voices"
+    },
+    {
+      "name": "cat_grumble",
+      "out": "audio/cat_grumble.mp3",
+      "seconds": 1.0,
+      "lufs": -20,
+      "prompt": "A big old house cat giving one short low annoyed growl, close, no music, no voices"
+    },
+    {
+      "name": "gallery_door",
+      "out": "audio/gallery_door.mp3",
+      "seconds": 1.8,
+      "lufs": -20,
+      "prompt": "A heavy iron door caught by a gale: a bang, the latch clanking, a gust of wind and rain rushing in, no music, no voices"
+    },
+    {
+      "name": "padlock",
+      "out": "audio/padlock.mp3",
+      "seconds": 0.8,
+      "lufs": -20,
+      "prompt": "An old iron padlock unlocked with a key, its shackle dropping open: a click and a metal clunk, close, no music, no voices"
+    },
+    {
+      "name": "chain",
+      "out": "audio/chain.mp3",
+      "seconds": 2.0,
+      "lufs": -20,
+      "prompt": "A small iron crank hauled up out of a narrow metal tube on a string, clinking and scraping against the tube's sides, close, no music, no voices"
+    },
+    {
+      "name": "clock_wind",
+      "out": "audio/clock_wind.mp3",
+      "seconds": 2.8,
+      "lufs": -20,
+      "prompt": "Winding an old brass clockwork mechanism with a hand crank: a steady ratcheting click and the gears whirring, close, no music, no voices"
+    },
+    {
+      "name": "tube_door",
+      "out": "audio/tube_door.mp3",
+      "seconds": 0.8,
+      "lufs": -20,
+      "prompt": "A small tin door on a metal pipe opened: a short creaky squeak and a light tinny clack, close, no music, no voices"
+    },
+    {
+      "name": "hiss",
+      "out": "audio/hiss.mp3",
+      "seconds": 1.0,
+      "lufs": -22,
+      "prompt": "A wet matchbox set on a hot cast-iron stove top: a short sizzle of steam, close, no music, no voices"
+    },
+    {
+      "name": "lamp_lit",
+      "out": "audio/lamp_lit.mp3",
+      "seconds": 1.4,
+      "lufs": -20,
+      "prompt": "An oil lamp's wick catching from a match: a soft whoomph of flame, close, no music, no voices"
+    },
+    {
+      "name": "boom",
+      "out": "audio/boom.mp3",
+      "seconds": 2.6,
+      "lufs": -17,
+      "prompt": "Kerosene catching fire in a small stone room: a sudden whoosh of flame and a deep boom, no music, no voices"
+    },
+    {
+      "name": "ship_bell",
+      "out": "audio/ship_bell.mp3",
+      "seconds": 4.0,
+      "lufs": -23,
+      "prompt": "A ship's bell rung in pairs far off across a stormy sea at night, faint through wind and waves, no music, no voices"
+    }
+  ]
+}
