@@ -15,7 +15,7 @@
       "style: pixel art",
       "feature: float and walk",
       "feature: air meter",
-      "feature: Morse rhythm",
+      "feature: Morse code",
       "feature: safe combination",
       "feature: patrol",
       "mystery",
@@ -88,7 +88,7 @@
     "made_by": "an AI agent, plus some human love",
     "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to the bottom, how a fall looks. The agent fixed each one, round after round. A person chose every voice from casting pages, one character at a time, and the three pieces of music, made for this game with ElevenLabs Music.",
     "rooms": 19,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its directions chosen by a person and cut into loops by the agent; the dusk pulse and the sound made by code (tools/chiptune.py, tools/sfx.py). Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), from ElevenLabs, cast by a person.",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its directions chosen by a person and cut into loops by the agent. Sound effects and the room beds from ElevenLabs sound generation; the chimes, a few small sounds and the dusk pulse made by code (tools/sfx.py, tools/chiptune.py). Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), from ElevenLabs, cast by a person.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -652,9 +652,21 @@
             ],
             "then": [
               {
+                "type": "set_flag",
+                "flag": "rising",
+                "value": "true"
+              },
+              {
                 "type": "traverse",
                 "to_floor": true,
-                "sprite_set": "float"
+                "sprite_set": "float",
+                "then": [
+                  {
+                    "type": "set_flag",
+                    "flag": "rising",
+                    "value": "false"
+                  }
+                ]
               }
             ]
           },
@@ -1868,7 +1880,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -1886,7 +1898,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -2176,7 +2188,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -2194,7 +2206,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -2530,7 +2542,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -2548,7 +2560,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -2836,7 +2848,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -2854,7 +2866,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -3140,7 +3152,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -3158,7 +3170,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -3287,6 +3299,8 @@
         "hall_porthole",
         "grand_stair",
         "balustrade",
+        "rail_gap",
+        "rail_fall",
         "to_ballroom",
         "to_dining",
         "to_music",
@@ -3595,7 +3609,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -3613,7 +3627,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -3769,6 +3783,23 @@
         "speed": 0.821
       },
       "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "rising",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [275, 346],
+              [267, 468],
+              [912, 468],
+              [896, 346]
+            ]
+          }
+        },
         {
           "when": [
             {
@@ -4046,7 +4077,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -4064,7 +4095,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -4219,6 +4250,23 @@
         "speed": 0.821
       },
       "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "rising",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [168, 428],
+              [727, 428],
+              [699, 346],
+              [175, 346]
+            ]
+          }
+        },
         {
           "when": [
             {
@@ -4436,7 +4484,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -4454,7 +4502,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -4612,6 +4660,23 @@
         "speed": 0.821
       },
       "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "rising",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [206, 316],
+              [206, 398],
+              [769, 398],
+              [747, 316]
+            ]
+          }
+        },
         {
           "when": [
             {
@@ -4824,7 +4889,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -4842,7 +4907,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -5015,6 +5080,23 @@
         "speed": 0.821
       },
       "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "rising",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [177, 417],
+              [891, 418],
+              [876, 316],
+              [185, 316]
+            ]
+          }
+        },
         {
           "when": [
             {
@@ -5232,7 +5314,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -5250,7 +5332,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -5408,6 +5490,23 @@
         "speed": 0.821
       },
       "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "rising",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [438, 428],
+              [891, 428],
+              [876, 346],
+              [488, 346]
+            ]
+          }
+        },
         {
           "when": [
             {
@@ -5627,7 +5726,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -5645,7 +5744,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -5803,6 +5902,23 @@
         "speed": 0.821
       },
       "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "rising",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [178, 346],
+              [185, 428],
+              [851, 428],
+              [836, 346]
+            ]
+          }
+        },
         {
           "when": [
             {
@@ -6018,7 +6134,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -6036,7 +6152,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -6186,6 +6302,23 @@
         "speed": 0.821
       },
       "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "rising",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [71, 346],
+              [71, 428],
+              [883, 428],
+              [858, 346]
+            ]
+          }
+        },
         {
           "when": [
             {
@@ -6417,7 +6550,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -6435,7 +6568,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -6606,6 +6739,27 @@
         "speed": 0.821
       },
       "walk_area_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "rising",
+              "value": "true"
+            }
+          ],
+          "walk_area": {
+            "floor": [
+              [113, 418],
+              [658, 418],
+              [658, 379],
+              [664, 371],
+              [674, 365],
+              [796, 363],
+              [783, 346],
+              [141, 346]
+            ]
+          }
+        },
         {
           "when": [
             {
@@ -6824,7 +6978,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -6842,7 +6996,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -7232,7 +7386,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -7250,7 +7404,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -7283,21 +7437,63 @@
         "flicker": false,
         "lights": [
           {
-            "x": 0.4,
-            "y": 0.15,
-            "radius": 0.35,
+            "x": 0.15,
+            "y": 0.1,
+            "radius": 0.3,
             "color": [
-              255,
-              230,
-              170
+              110,
+              160,
+              180
             ],
-            "pulse_speed": 0.15,
+            "pulse_speed": 0.2,
             "pulse_amount": 0.1,
-            "alpha": 0.12
+            "alpha": 0.07
           }
         ]
       },
-      "sprite_filter": "brightness(0.72) saturate(0.85)",
+      "lighting_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lamp_on",
+              "value": "true"
+            }
+          ],
+          "lighting": {
+            "flicker": false,
+            "lights": [
+              {
+                "x": 0.46,
+                "y": 0.7,
+                "radius": 0.42,
+                "color": [
+                  235,
+                  245,
+                  255
+                ],
+                "pulse_speed": 0.12,
+                "pulse_amount": 0.06,
+                "alpha": 0.16
+              },
+              {
+                "x": 0.15,
+                "y": 0.1,
+                "radius": 0.3,
+                "color": [
+                  110,
+                  160,
+                  180
+                ],
+                "pulse_speed": 0.2,
+                "pulse_amount": 0.1,
+                "alpha": 0.07
+              }
+            ]
+          }
+        }
+      ],
+      "sprite_filter": "brightness(0.58) saturate(0.85)",
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -7575,7 +7771,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -7593,7 +7789,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -7967,7 +8163,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -7985,7 +8181,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -8315,7 +8511,7 @@
           "nudge_voice": "audio/voice/ida_dc404e82.mp3"
         },
         {
-          "text": "If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the charge, and Teo will count me in on the line.",
+          "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me.",
           "when": [
             {
               "type": "phase_is",
@@ -8333,7 +8529,7 @@
             }
           ],
           "nudge": "Teo can count.",
-          "voice": "audio/voice/ida_b4bee907.mp3",
+          "voice": "audio/voice/ida_1916de3f.mp3",
           "nudge_voice": "audio/voice/ida_dd34e102.mp3"
         },
         {
@@ -9816,9 +10012,21 @@
               ],
               "then": [
                 {
+                  "type": "set_flag",
+                  "flag": "rising",
+                  "value": "true"
+                },
+                {
                   "type": "traverse",
                   "to_floor": true,
-                  "sprite_set": "float"
+                  "sprite_set": "float",
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "rising",
+                      "value": "false"
+                    }
+                  ]
                 }
               ]
             },
@@ -13756,7 +13964,7 @@
                   ]
                 },
                 {
-                  "wait": 2.5,
+                  "wait": 1.0,
                   "after_voice": true,
                   "effects": [
                     {
@@ -13769,7 +13977,7 @@
                   ]
                 },
                 {
-                  "wait": 1.0,
+                  "wait": 0.4,
                   "after_voice": true,
                   "effects": [
                     {
@@ -13782,7 +13990,7 @@
                   ]
                 },
                 {
-                  "wait": 1.5,
+                  "wait": 0.6,
                   "after_voice": true,
                   "effects": [
                     {
@@ -13816,7 +14024,7 @@
                   ]
                 },
                 {
-                  "wait": 1.2,
+                  "wait": 0.4,
                   "after_voice": true,
                   "effects": [
                     {
@@ -15426,6 +15634,10 @@
           "when": [],
           "then": [
             {
+              "type": "play_sound",
+              "sound": "audio/funnel_touch.mp3"
+            },
+            {
               "type": "message",
               "text": "It rings faintly when I touch it. Thin steel, and fifty feet of echo.",
               "voice": "audio/voice/ida_22d548ce.mp3"
@@ -15466,12 +15678,12 @@
               "steps": [
                 {
                   "object": "funnel_obj_hammer",
-                  "seconds": 0.6,
-                  "sound": "audio/funnel_bell.mp3"
+                  "seconds": 0.6
                 },
                 {
                   "object": "funnel_obj_hammer",
-                  "seconds": 0.8
+                  "seconds": 0.8,
+                  "sound": "audio/funnel_bell.mp3"
                 }
               ]
             },
@@ -15498,12 +15710,12 @@
               "steps": [
                 {
                   "object": "funnel_obj_hammer",
-                  "seconds": 0.6,
-                  "sound": "audio/funnel_bell.mp3"
+                  "seconds": 0.6
                 },
                 {
                   "object": "funnel_obj_hammer",
                   "seconds": 0.8,
+                  "sound": "audio/funnel_bell.mp3",
                   "effects": [
                     {
                       "type": "set_flag",
@@ -15593,12 +15805,12 @@
               "steps": [
                 {
                   "object": "funnel_obj_hammer",
-                  "seconds": 0.6,
-                  "sound": "audio/funnel_bell.mp3"
+                  "seconds": 0.6
                 },
                 {
                   "object": "funnel_obj_hammer",
-                  "seconds": 0.8
+                  "seconds": 0.8,
+                  "sound": "audio/funnel_bell.mp3"
                 }
               ]
             },
@@ -16032,12 +16244,12 @@
                       "steps": [
                         {
                           "object": "stern_hull_hammer",
-                          "seconds": 0.6,
-                          "sound": "audio/tap.mp3"
+                          "seconds": 0.6
                         },
                         {
                           "object": "stern_hull_hammer",
-                          "seconds": 0.8
+                          "seconds": 0.8,
+                          "sound": "audio/tap.mp3"
                         }
                       ]
                     },
@@ -16632,7 +16844,7 @@
             },
             {
               "type": "open_widget",
-              "widget": "morse_card"
+              "widget": "morse"
             }
           ]
         },
@@ -18663,13 +18875,36 @@
               "seconds": 2.0,
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "wireless",
-                  "at": {
-                    "x": 408,
-                    "y": 640
-                  },
-                  "walk_in": false
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 408,
+                        "y": 424
+                      },
+                      "walk_in": false
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 408,
+                        "y": 640
+                      },
+                      "walk_in": false
+                    }
+                  ]
                 },
                 {
                   "type": "traverse",
@@ -18696,13 +18931,36 @@
               "seconds": 2.0,
               "then": [
                 {
-                  "type": "set_view",
-                  "view": "wireless",
-                  "at": {
-                    "x": 408,
-                    "y": 640
-                  },
-                  "walk_in": false
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 408,
+                        "y": 424
+                      },
+                      "walk_in": false
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "set_view",
+                      "view": "wireless",
+                      "at": {
+                        "x": 408,
+                        "y": 640
+                      },
+                      "walk_in": false
+                    }
+                  ]
                 },
                 {
                   "type": "traverse",
@@ -19248,6 +19506,23 @@
                   "value": "true"
                 },
                 {
+                  "type": "show_object",
+                  "object": "rail_gap"
+                },
+                {
+                  "type": "show_object",
+                  "object": "rail_fall"
+                },
+                {
+                  "type": "move_object",
+                  "object": "rail_fall",
+                  "path": [
+                    [636.0, 363.0],
+                    [610, 640]
+                  ],
+                  "seconds": 0.7
+                },
+                {
                   "type": "play_sound",
                   "sound": "audio/clang.mp3"
                 },
@@ -19354,6 +19629,68 @@
       "look_range": false
     },
     {
+      "id": "rail_gap",
+      "name": "Collapsed stair",
+      "description": "Collapsed stair.",
+      "position": {
+        "x": 646.0,
+        "y": 203.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/rail_gap.png",
+        "frame_width": 46,
+        "frame_height": 52,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor"
+    },
+    {
+      "id": "rail_fall",
+      "name": "Gilt rail",
+      "description": "Gilt rail.",
+      "position": {
+        "x": 646.0,
+        "y": 203.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/rail_fall.png",
+        "frame_width": 46,
+        "frame_height": 52,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
       "id": "to_ballroom",
       "name": "Ballroom doors",
       "description": "Doors to the ballroom.",
@@ -19388,12 +19725,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "ballroom",
-              "at": {
-                "x": 300,
-                "y": 640
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "ballroom",
+                  "at": {
+                    "x": 300,
+                    "y": 464
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "ballroom",
+                  "at": {
+                    "x": 300,
+                    "y": 640
+                  }
+                }
+              ]
             }
           ]
         },
@@ -19402,12 +19761,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "ballroom",
-              "at": {
-                "x": 300,
-                "y": 640
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "ballroom",
+                  "at": {
+                    "x": 300,
+                    "y": 464
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "ballroom",
+                  "at": {
+                    "x": 300,
+                    "y": 640
+                  }
+                }
+              ]
             }
           ]
         }
@@ -19454,12 +19835,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "dining",
-              "at": {
-                "x": 288,
-                "y": 644
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "dining",
+                  "at": {
+                    "x": 288,
+                    "y": 394
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "dining",
+                  "at": {
+                    "x": 288,
+                    "y": 644
+                  }
+                }
+              ]
             }
           ]
         },
@@ -19468,12 +19871,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "dining",
-              "at": {
-                "x": 288,
-                "y": 644
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "dining",
+                  "at": {
+                    "x": 288,
+                    "y": 394
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "dining",
+                  "at": {
+                    "x": 288,
+                    "y": 644
+                  }
+                }
+              ]
             }
           ]
         }
@@ -19520,12 +19945,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "music",
-              "at": {
-                "x": 324,
-                "y": 670
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 480,
+                    "y": 424
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 324,
+                    "y": 670
+                  }
+                }
+              ]
             }
           ]
         },
@@ -19534,12 +19981,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "music",
-              "at": {
-                "x": 324,
-                "y": 670
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 480,
+                    "y": 424
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 324,
+                    "y": 670
+                  }
+                }
+              ]
             }
           ]
         }
@@ -20350,12 +20819,12 @@
               "steps": [
                 {
                   "object": "watch_kneel",
-                  "seconds": 0.6,
-                  "sound": "audio/item_pickup.mp3"
+                  "seconds": 0.6
                 },
                 {
                   "object": "watch_kneel",
                   "seconds": 0.8,
+                  "sound": "audio/item_pickup.mp3",
                   "effects": [
                     {
                       "type": "add_item",
@@ -20604,12 +21073,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "cabin14",
-              "at": {
-                "x": 272,
-                "y": 620
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "cabin14",
+                  "at": {
+                    "x": 272,
+                    "y": 424
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "cabin14",
+                  "at": {
+                    "x": 272,
+                    "y": 620
+                  }
+                }
+              ]
             }
           ]
         },
@@ -20618,12 +21109,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "cabin14",
-              "at": {
-                "x": 272,
-                "y": 620
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "cabin14",
+                  "at": {
+                    "x": 272,
+                    "y": 424
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "cabin14",
+                  "at": {
+                    "x": 272,
+                    "y": 620
+                  }
+                }
+              ]
             }
           ]
         }
@@ -20990,12 +21503,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "ballroom",
-              "at": {
-                "x": 620,
-                "y": 600
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "ballroom",
+                  "at": {
+                    "x": 420,
+                    "y": 464
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "ballroom",
+                  "at": {
+                    "x": 620,
+                    "y": 600
+                  }
+                }
+              ]
             }
           ]
         },
@@ -21004,12 +21539,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "ballroom",
-              "at": {
-                "x": 620,
-                "y": 600
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "ballroom",
+                  "at": {
+                    "x": 420,
+                    "y": 464
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "ballroom",
+                  "at": {
+                    "x": 620,
+                    "y": 600
+                  }
+                }
+              ]
             }
           ]
         }
@@ -21217,12 +21774,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "galley",
-              "at": {
-                "x": 368,
-                "y": 600
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "galley",
+                  "at": {
+                    "x": 368,
+                    "y": 414
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "galley",
+                  "at": {
+                    "x": 368,
+                    "y": 600
+                  }
+                }
+              ]
             }
           ]
         },
@@ -21231,12 +21810,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "galley",
-              "at": {
-                "x": 368,
-                "y": 600
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "galley",
+                  "at": {
+                    "x": 368,
+                    "y": 414
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "galley",
+                  "at": {
+                    "x": 368,
+                    "y": 600
+                  }
+                }
+              ]
             }
           ]
         }
@@ -21796,12 +22397,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "dining",
-              "at": {
-                "x": 674,
-                "y": 644
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "dining",
+                  "at": {
+                    "x": 674,
+                    "y": 394
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "dining",
+                  "at": {
+                    "x": 674,
+                    "y": 644
+                  }
+                }
+              ]
             }
           ]
         },
@@ -21810,12 +22433,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "dining",
-              "at": {
-                "x": 674,
-                "y": 644
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "dining",
+                  "at": {
+                    "x": 674,
+                    "y": 394
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "dining",
+                  "at": {
+                    "x": 674,
+                    "y": 644
+                  }
+                }
+              ]
             }
           ]
         }
@@ -21952,8 +22597,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A Broadwood grand, lid up, as if somebody had just finished. Coral in the strings.",
-              "voice": "audio/voice/ida_1f3df04d.mp3"
+              "text": "A Broadwood grand, lid up, as if somebody had just finished. Silt in the strings.",
+              "voice": "audio/voice/ida_33c6da05.mp3"
             }
           ]
         },
@@ -22015,13 +22660,36 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "purser",
-              "at": {
-                "x": 476,
-                "y": 620
-              },
-              "walk_in": false
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "purser",
+                  "at": {
+                    "x": 476,
+                    "y": 424
+                  },
+                  "walk_in": false
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "purser",
+                  "at": {
+                    "x": 476,
+                    "y": 620
+                  },
+                  "walk_in": false
+                }
+              ]
             },
             {
               "type": "conditional_effect",
@@ -22065,13 +22733,36 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "purser",
-              "at": {
-                "x": 476,
-                "y": 620
-              },
-              "walk_in": false
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "purser",
+                  "at": {
+                    "x": 476,
+                    "y": 424
+                  },
+                  "walk_in": false
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "purser",
+                  "at": {
+                    "x": 476,
+                    "y": 620
+                  },
+                  "walk_in": false
+                }
+              ]
             },
             {
               "type": "conditional_effect",
@@ -22572,7 +23263,8 @@
           "right"
         ]
       },
-      "look_range": false
+      "look_range": false,
+      "layer": "floor"
     },
     {
       "id": "purser_to_music",
@@ -22609,12 +23301,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "music",
-              "at": {
-                "x": 606,
-                "y": 582
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 606,
+                    "y": 424
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 606,
+                    "y": 582
+                  }
+                }
+              ]
             }
           ]
         },
@@ -22623,12 +23337,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "music",
-              "at": {
-                "x": 606,
-                "y": 582
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 606,
+                    "y": 424
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "music",
+                  "at": {
+                    "x": 606,
+                    "y": 582
+                  }
+                }
+              ]
             }
           ]
         }
@@ -23069,12 +23805,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "bridge",
-              "at": {
-                "x": 200,
-                "y": 656
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "bridge",
+                  "at": {
+                    "x": 200,
+                    "y": 414
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "bridge",
+                  "at": {
+                    "x": 200,
+                    "y": 656
+                  }
+                }
+              ]
             }
           ]
         },
@@ -23083,12 +23841,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "bridge",
-              "at": {
-                "x": 200,
-                "y": 656
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "bridge",
+                  "at": {
+                    "x": 200,
+                    "y": 414
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "bridge",
+                  "at": {
+                    "x": 200,
+                    "y": 656
+                  }
+                }
+              ]
             }
           ]
         }
@@ -23438,12 +24218,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "wireless",
-              "at": {
-                "x": 682,
-                "y": 678
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "wireless",
+                  "at": {
+                    "x": 682,
+                    "y": 424
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "wireless",
+                  "at": {
+                    "x": 682,
+                    "y": 678
+                  }
+                }
+              ]
             }
           ]
         },
@@ -23452,12 +24254,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "wireless",
-              "at": {
-                "x": 682,
-                "y": 678
-              }
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "wireless",
+                  "at": {
+                    "x": 682,
+                    "y": 424
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "type": "set_view",
+                  "view": "wireless",
+                  "at": {
+                    "x": 682,
+                    "y": 678
+                  }
+                }
+              ]
             }
           ]
         }
@@ -23531,12 +24355,12 @@
               "steps": [
                 {
                   "object": "motor_car_kneel",
-                  "seconds": 0.6,
-                  "sound": "audio/item_pickup.mp3"
+                  "seconds": 0.6
                 },
                 {
                   "object": "motor_car_kneel",
                   "seconds": 0.8,
+                  "sound": "audio/item_pickup.mp3",
                   "effects": [
                     {
                       "type": "add_item",
@@ -23890,13 +24714,36 @@
                   "hide_at_end": true,
                   "then": [
                     {
-                      "type": "set_view",
-                      "view": "galley",
-                      "at": {
-                        "x": 501,
-                        "y": 615
-                      },
-                      "walk_in": false
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "afloat",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_view",
+                          "view": "galley",
+                          "at": {
+                            "x": 501,
+                            "y": 414
+                          },
+                          "walk_in": false
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "set_view",
+                          "view": "galley",
+                          "at": {
+                            "x": 501,
+                            "y": 615
+                          },
+                          "walk_in": false
+                        }
+                      ]
                     },
                     {
                       "type": "traverse",
@@ -23951,13 +24798,36 @@
                   "hide_at_end": true,
                   "then": [
                     {
-                      "type": "set_view",
-                      "view": "galley",
-                      "at": {
-                        "x": 501,
-                        "y": 615
-                      },
-                      "walk_in": false
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "afloat",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_view",
+                          "view": "galley",
+                          "at": {
+                            "x": 501,
+                            "y": 414
+                          },
+                          "walk_in": false
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "set_view",
+                          "view": "galley",
+                          "at": {
+                            "x": 501,
+                            "y": 615
+                          },
+                          "walk_in": false
+                        }
+                      ]
                     },
                     {
                       "type": "traverse",
@@ -24180,12 +25050,12 @@
               "steps": [
                 {
                   "object": "store_reach",
-                  "seconds": 0.6,
-                  "sound": "audio/unlock.mp3"
+                  "seconds": 0.6
                 },
                 {
                   "object": "store_reach",
                   "seconds": 0.8,
+                  "sound": "audio/unlock.mp3",
                   "effects": [
                     {
                       "type": "remove_item",
@@ -24702,12 +25572,12 @@
               "steps": [
                 {
                   "object": "boiler_hatch_spanner",
-                  "seconds": 0.6,
-                  "sound": "audio/hatch_open.mp3"
+                  "seconds": 0.6
                 },
                 {
                   "object": "boiler_hatch_spanner",
                   "seconds": 0.8,
+                  "sound": "audio/hatch_open.mp3",
                   "effects": [
                     {
                       "type": "set_state",
@@ -25112,12 +25982,12 @@
               "steps": [
                 {
                   "object": "grating_pry",
-                  "seconds": 0.6,
-                  "sound": "audio/clang.mp3"
+                  "seconds": 0.6
                 },
                 {
                   "object": "grating_pry",
                   "seconds": 0.8,
+                  "sound": "audio/clang.mp3",
                   "effects": [
                     {
                       "type": "set_state",
@@ -26258,12 +27128,12 @@
               "steps": [
                 {
                   "object": "cap_badge_obj_kneel",
-                  "seconds": 0.6,
-                  "sound": "audio/item_pickup.mp3"
+                  "seconds": 0.6
                 },
                 {
                   "object": "cap_badge_obj_kneel",
                   "seconds": 0.8,
+                  "sound": "audio/item_pickup.mp3",
                   "effects": [
                     {
                       "type": "add_item",
@@ -35166,12 +36036,12 @@
               "steps": [
                 {
                   "object": "brass_button_obj_kneel",
-                  "seconds": 0.6,
-                  "sound": "audio/item_pickup.mp3"
+                  "seconds": 0.6
                 },
                 {
                   "object": "brass_button_obj_kneel",
                   "seconds": 0.8,
+                  "sound": "audio/item_pickup.mp3",
                   "effects": [
                     {
                       "type": "add_item",
@@ -37134,28 +38004,49 @@
     },
     {
       "id": "morse",
-      "widget_type": "rhythm",
+      "widget_type": "keypad",
       "presentation": "overlay",
       "config": {
         "title": "S-T-O-P, on the hull",
-        "phrases": [
-          "SSS",
-          "L",
-          "LLL",
-          "SLLS"
-        ],
-        "prompt": "The card says it: three dots, one dash, three dashes, dot dash dash dot. Hold for a dash, tap for a dot (mouse or Space).",
-        "beat_ms": 620,
-        "long_ms": 300,
-        "max_errors": 3,
-        "slow_after": 2,
-        "slow_factor": 1.5,
-        "hint_when": [
+        "prompt": "Four letters, the way the card has them: a dot, a dash, and a break between letters.",
+        "keys": [
           {
-            "type": "has_item",
-            "item": "morse_card"
+            "value": ".",
+            "label": "•"
+          },
+          {
+            "value": "-",
+            "label": "—"
+          },
+          {
+            "value": "/",
+            "label": "|"
           }
         ],
+        "columns": 3,
+        "solution": [
+          ".",
+          ".",
+          ".",
+          "/",
+          "-",
+          "/",
+          "-",
+          "-",
+          "-",
+          "/",
+          ".",
+          "-",
+          "-",
+          "."
+        ],
+        "look": "console",
+        "fail_text": [
+          "Garbled. Sully keeps working.",
+          "Not that. The card has every letter.",
+          "Wrong again. One letter at a time, off the card."
+        ],
+        "press_sound": "audio/tap_short.mp3",
         "reference": {
           "image": "closeups/morse_ref.png",
           "when": [
@@ -37164,19 +38055,6 @@
               "item": "morse_card"
             }
           ]
-        },
-        "long_sound": "audio/tap_long.mp3",
-        "short_sound": "audio/tap_short.mp3",
-        "lines": {
-          "start": "Tap",
-          "call": "The card says...",
-          "your_turn": "Your hammer.",
-          "good": "Clear as a bell.",
-          "wanted_long": "That wanted a dash.",
-          "wanted_short": "That wanted a dot.",
-          "off_beat": "Off the beat. Steady.",
-          "solved": "S-T-O-P.",
-          "failed": "Garbled. Sully keeps working."
         }
       },
       "on_solve": [
@@ -37667,602 +38545,19 @@
           "in_view": false
         }
       ],
-      "on_fail": [
+      "max_attempts": 3,
+      "on_max_fail": [
+        {
+          "type": "set_flag",
+          "flag": "morse_card_f3",
+          "value": "true"
+        },
         {
           "type": "message",
-          "text": "Garbled. Sully doesn't even look up. Again, slower: the card's in my bag.",
-          "voice": "audio/voice/ida_9db62b41.mp3"
-        }
-      ]
-    },
-    {
-      "id": "morse_card",
-      "widget_type": "rhythm",
-      "presentation": "overlay",
-      "config": {
-        "title": "S-T-O-P, with the card",
-        "phrases": [
-          "SSS",
-          "L",
-          "LLL",
-          "SLLS"
-        ],
-        "prompt": "The card up to my glass, and Teo counting on the line. Hold for a dash, tap for a dot (mouse or Space).",
-        "beat_ms": 930,
-        "long_ms": 380,
-        "max_errors": 4,
-        "hint_when": [
-          {
-            "type": "has_item",
-            "item": "morse_card"
-          }
-        ],
-        "reference": {
-          "image": "closeups/morse_ref.png",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "morse_card"
-            }
-          ]
-        },
-        "long_sound": "audio/tap_long.mp3",
-        "short_sound": "audio/tap_short.mp3",
-        "lines": {
-          "start": "Tap",
-          "call": "Teo counts it...",
-          "your_turn": "Your hammer.",
-          "good": "Clear as a bell.",
-          "wanted_long": "That wanted a dash.",
-          "wanted_short": "That wanted a dot.",
-          "off_beat": "Off the beat. Steady.",
-          "solved": "S-T-O-P.",
-          "failed": "Garbled. Sully keeps working."
-        }
-      },
-      "on_solve": [
-        {
-          "type": "set_flag",
-          "flag": "charge_lifted",
-          "value": "true"
-        },
-        {
-          "type": "add_score",
-          "id": "stop",
-          "points": 5
-        },
-        {
-          "type": "conditional_effect",
-          "when": [
-            {
-              "type": "view_is",
-              "view": "stern"
-            },
-            {
-              "type": "flag_not",
-              "flag": "afloat",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "set_character",
-              "facing": "right"
-            }
-          ]
-        },
-        {
-          "type": "sequence",
-          "beats": [
-            {
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.",
-                  "voice": "audio/voice/ida_2bf7ffe0.mp3"
-                }
-              ]
-            },
-            {
-              "at_voice": 3.87,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "sully_charge"
-                },
-                {
-                  "type": "show_object",
-                  "object": "sully_turn"
-                }
-              ]
-            },
-            {
-              "wait": 0.8,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "message",
-                  "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
-                  "voice": "audio/voice/ida_bacad57d.mp3"
-                }
-              ]
-            },
-            {
-              "at_voice": 2.75,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "sully_turn"
-                },
-                {
-                  "type": "show_object",
-                  "object": "sully_tap"
-                }
-              ]
-            },
-            {
-              "wait": 0.8,
-              "after_voice": true,
-              "effects": [
-                {
-                  "type": "hide_object",
-                  "object": "sully_tap"
-                },
-                {
-                  "type": "show_object",
-                  "object": "sully_charge"
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "view_is",
-                      "view": "stern"
-                    },
-                    {
-                      "type": "flag_not",
-                      "flag": "afloat",
-                      "value": "true"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "set_character",
-                      "facing": "right"
-                    },
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.15
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.25
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_up",
-                          "seconds": 0.3
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.3,
-                          "sound": "audio/tap_long.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.1
-                        },
-                        {
-                          "sprite_set": "strike_hit",
-                          "seconds": 0.1,
-                          "sound": "audio/tap_short.mp3"
-                        },
-                        {
-                          "sprite_set": "strike_mid",
-                          "seconds": 0.2
-                        }
-                      ],
-                      "then": [
-                        {
-                          "type": "set_character",
-                          "facing": "right"
-                        },
-                        {
-                          "type": "sequence",
-                          "beats": [
-                            {
-                              "wait": 2.5,
-                              "effects": [
-                                {
-                                  "type": "message",
-                                  "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
-                                  "voice": "audio/voice/ida_36a1737b.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "at_voice": 2.78,
-                              "effects": [
-                                {
-                                  "type": "hide_object",
-                                  "object": "sully_charge"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "sully_point"
-                                },
-                                {
-                                  "type": "move_object",
-                                  "object": "charge",
-                                  "path": [
-                                    [700, 470],
-                                    [520, 440],
-                                    [372, 380],
-                                    [372, -60]
-                                  ],
-                                  "seconds": 3.2,
-                                  "hide_at_end": true,
-                                  "fade_out": 0.4
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 1.0,
-                              "after_voice": true,
-                              "effects": [
-                                {
-                                  "type": "message",
-                                  "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
-                                  "speaker": "teo",
-                                  "style": "radio",
-                                  "voice": "audio/voice/teo_3fc7aeb1.mp3"
-                                }
-                              ]
-                            },
-                            {
-                              "wait": 0.6,
-                              "after_voice": true,
-                              "effects": [
-                                {
-                                  "type": "message",
-                                  "text": "His name. Teo, I'm coming up. The shot line.",
-                                  "voice": "audio/voice/ida_830cb4ae.mp3"
-                                }
-                              ]
-                            }
-                          ],
-                          "in_view": false
-                        }
-                      ]
-                    },
-                    {
-                      "type": "message",
-                      "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
-                      "voice": "audio/voice/ida_73dded5e.mp3"
-                    }
-                  ],
-                  "else": [
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/tap_name.mp3"
-                    },
-                    {
-                      "type": "sequence",
-                      "beats": [
-                        {
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
-                              "voice": "audio/voice/ida_73dded5e.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 2.0,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
-                              "voice": "audio/voice/ida_36a1737b.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "at_voice": 2.78,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "sully_charge"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "sully_point"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "charge",
-                              "path": [
-                                [700, 470],
-                                [520, 440],
-                                [372, 380],
-                                [372, -60]
-                              ],
-                              "seconds": 3.2,
-                              "hide_at_end": true,
-                              "fade_out": 0.4
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 1.0,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
-                              "speaker": "teo",
-                              "style": "radio",
-                              "voice": "audio/voice/teo_3fc7aeb1.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.6,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "His name. Teo, I'm coming up. The shot line.",
-                              "voice": "audio/voice/ida_830cb4ae.mp3"
-                            }
-                          ]
-                        }
-                      ],
-                      "in_view": false
-                    }
-                  ]
-                }
-              ]
-            }
-          ],
-          "in_view": false
-        }
-      ],
-      "on_fail": [
-        {
-          "type": "conditional_effect",
-          "when": [
-            {
-              "type": "flag_is",
-              "flag": "morse_card_f2",
-              "value": "true"
-            }
-          ],
-          "then": [
-            {
-              "type": "set_flag",
-              "flag": "morse_card_f3",
-              "value": "true"
-            },
-            {
-              "type": "message",
-              "text": "Ida. Hold the card up again and I'll count every one with you.",
-              "speaker": "teo",
-              "style": "radio",
-              "voice": "audio/voice/teo_27c9f95b.mp3"
-            }
-          ],
-          "else": [
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "morse_card_f1",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "morse_card_f2",
-                  "value": "true"
-                }
-              ],
-              "else": [
-                {
-                  "type": "set_flag",
-                  "flag": "morse_card_f1",
-                  "value": "true"
-                }
-              ]
-            },
-            {
-              "type": "message",
-              "text": "Garbled. Sully keeps working. Again, on Teo's count.",
-              "voice": "audio/voice/ida_e60c5168.mp3"
-            }
-          ]
+          "text": "Ida. Hold the card up again and I'll count every one with you.",
+          "speaker": "teo",
+          "style": "radio",
+          "voice": "audio/voice/teo_27c9f95b.mp3"
         }
       ]
     }

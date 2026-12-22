@@ -67,7 +67,7 @@ def py(script, *args):
 # items/spanner.png, hammer.png, knife.png), the close-ups
 # (they read the rooms and sprites/odile_doll.png), the floor masks; last the picture log, from every raw folder.
 ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_talk.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
-       'build_reactions.py', 'build_intro_reef.py', 'build_overlays.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
+       'build_reactions.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
 def art():
@@ -134,7 +134,7 @@ def no_drift():
 def floors():
     """Every walking room's floor proved against its mask (CLAUDE.md rule 16): the room's walk_area, and in the rooms
     where she floats with her boots off, the floating floor (the view's walk_area) against <room>_float.png and the
-    boots-on floor (walk_area_variants) against <room>.png; a stand spot up in the water is off the boots-on floor by
+    boots-on floor (walk_area_variants) against <room>.png (and the band she rises to, <room>_float_rest.png); a stand spot up in the water is off the boots-on floor by
     design (she floats to it), so only the mask's own edge counts there. Exit 1 listing every floor that fails."""
     s = json.load(open(JSON, encoding='utf-8'))
     masks = os.path.join(SCN, 'backgrounds', 'floor_masks')
@@ -155,7 +155,10 @@ def floors():
                     var = var.get('walk_area', var)
                     wa = {key: var[key] for key in ('floor', 'blocked') if key in var}
                     json.dump({room: wa}, open(side, 'w'))
-                    checks.append((f'{room} (boots on)', os.path.join(masks, f'{room}.png'), side))
+                    # rising as the boots come off (build_floors.FLOAT_CAP): the water above the room's rest height
+                    rising = any(c.get('flag') == 'rising' for c in v['walk_area_variants'][k].get('when', []))
+                    checks.append((f'{room} (rising)', os.path.join(masks, f'{room}_float_rest.png'), side) if rising
+                                  else (f'{room} (boots on)', os.path.join(masks, f'{room}.png'), side))
             else:
                 checks.append((room, os.path.join(masks, f'{room}.png'), None))
                 # a floor up a ladder (the boiler room's ledge): its own mask, <room>_ledge.png; each floor's stand
@@ -513,7 +516,7 @@ def tourjson():
     for t in TOUR:
         eff = list(_state(_route_cut(route, t['at'])))
         eff += t.get('extra', [])
-        if t.get('solve'):   # a widget's on_solve, as if the player had just solved it (the tour can't play a rhythm)
+        if t.get('solve'):   # a widget's on_solve, as if the player had just solved it (the tour doesn't enter the code)
             adv = json.load(open(JSON, encoding='utf-8'))
             if t.get('stand'):   # where the player stood to open it: the object's stand spot, before the on_solve
                 obj = next(o for o in adv['objects'] if o['id'] == t['stand'])    # (round 9: the film had her at

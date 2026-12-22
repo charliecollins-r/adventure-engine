@@ -23,6 +23,15 @@
       "pickups": true,
       "early_hint": true,
       "pose_outlasts_line": true,
+      "pose_short_of_line": {
+        "allow": [
+          "stove",
+          "oil_can_spot"
+        ]
+      },
+      "stand_spot": {
+        "arrive:lamp_room:372,700": "in the hatch's glow, a light, not a thing: beside the hatch he climbed, clear of the clockwork"
+      },
       "edge_copies": {
         "room|watch_room": "one spiral stair seen from its two landings, by design"
       },
@@ -34,7 +43,7 @@
     "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, was a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (28 calls, about $1.92). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 349 lines, every one of his, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with the platform's shared death sting.",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (28 calls, about $1.92). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 350 lines, every one of his, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects and three rooms' storms by ElevenLabs sound generation through the agent (scripts/recorded_sfx.json); the rest made by code (tools/sfx.py), with the platform's shared death sting.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -1723,6 +1732,7 @@
         "clock_crank",
         "clock_turning",
         "lantern_hook",
+        "hook_lit",
         "up_schooner_light",
         "up_schooner_light_1",
         "up_schooner_light_2",
@@ -1734,13 +1744,13 @@
         "burner_clean",
         "wick_new",
         "lens_lit",
-        "lamp_fire",
-        "lens_fixed"
+        "lens_fixed",
+        "lamp_fire"
       ],
       "ambient_audio": "audio/ambient_lamp.mp3",
       "character": {
-        "x": 604,
-        "y": 690,
+        "x": 372,
+        "y": 700,
         "facing": "down",
         "sprite_set": "idle"
       },
@@ -1784,6 +1794,20 @@
       "ambient_lighting": {
         "flicker": false,
         "lights": [
+          {
+            "x": 0.5,
+            "y": 0.42,
+            "radius": 1.4,
+            "color": [
+              4,
+              6,
+              14
+            ],
+            "pulse_speed": 0.0,
+            "pulse_amount": 0.0,
+            "alpha": 0.6,
+            "phase": 0
+          },
           {
             "x": 0.28,
             "y": 0.88,
@@ -4219,13 +4243,31 @@
                       "object": "matches_prop"
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "audio/hiss.mp3"
-                    },
-                    {
-                      "type": "message",
-                      "text": "The matchbox on the stove has stopped steaming.",
-                      "voice": "audio/voice/amos_023.mp3"
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "view_is",
+                          "view": "room"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/hiss.mp3"
+                        },
+                        {
+                          "type": "message",
+                          "text": "The matchbox on the stove has stopped steaming.",
+                          "voice": "audio/voice/amos_023.mp3"
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "message",
+                          "text": "Those matches ought to be dry by now. I'd best go down and look.",
+                          "voice": "audio/voice/amos_346.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -4448,7 +4490,7 @@
       ],
       "walk_to": {
         "x": 276,
-        "y": 676,
+        "y": 668,
         "facing": "left"
       }
     },
@@ -6696,11 +6738,29 @@
               "item": "oil_key"
             },
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "sequence",
+              "beats": [
                 {
-                  "object": "kneel_tap",
-                  "seconds": 2.0,
+                  "effects": [
+                    {
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "object": "kneel_tap",
+                          "seconds": 4.8
+                        }
+                      ],
+                      "ends_with_line": true
+                    },
+                    {
+                      "type": "message",
+                      "text": "The key turns. The padlock drops open. Haskell would be appalled.",
+                      "voice": "audio/voice/amos_175.mp3"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 2.6,
                   "effects": [
                     {
                       "type": "play_sound",
@@ -6714,17 +6774,10 @@
                       "type": "show_object",
                       "object": "padlock_open_prop"
                     }
-                  ],
-                  "at_frame": 2
+                  ]
                 }
               ],
-              "then": [
-                {
-                  "type": "message",
-                  "text": "The key turns. The padlock drops open. Haskell would be appalled.",
-                  "voice": "audio/voice/amos_175.mp3"
-                }
-              ]
+              "in_view": false
             }
           ]
         },
@@ -7264,8 +7317,8 @@
       "name": "Wet matches",
       "description": "Wet matches.",
       "position": {
-        "x": 216,
-        "y": 464
+        "x": 212,
+        "y": 456
       },
       "size": {
         "width": 10,
@@ -7293,8 +7346,8 @@
       "name": "Dry matches",
       "description": "Dry matches.",
       "position": {
-        "x": 216,
-        "y": 464
+        "x": 212,
+        "y": 456
       },
       "size": {
         "width": 10,
@@ -8046,8 +8099,8 @@
       "name": "Matchbox",
       "description": "The matchbox drying on the stove.",
       "position": {
-        "x": 196,
-        "y": 434
+        "x": 192,
+        "y": 426
       },
       "size": {
         "width": 40,
@@ -8159,7 +8212,7 @@
       ],
       "walk_to": {
         "x": 276,
-        "y": 676,
+        "y": 668,
         "facing": "left"
       },
       "look_range": 150
@@ -8612,66 +8665,18 @@
                   ],
                   "else": [
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_is",
-                          "flag": "schooner_2",
-                          "value": "true"
-                        }
+                      "type": "show_object",
+                      "object": "up_ship_away_2"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "up_ship_away_2",
+                      "path": [
+                        [91.0, 303.3]
                       ],
-                      "then": [
-                        {
-                          "type": "show_object",
-                          "object": "up_ship_away_2"
-                        },
-                        {
-                          "type": "move_object",
-                          "object": "up_ship_away_2",
-                          "path": [
-                            [91.0, 303.3]
-                          ],
-                          "seconds": 3.4,
-                          "hide_at_end": true,
-                          "fade_out": 1.4
-                        }
-                      ],
-                      "else": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "schooner_1",
-                              "value": "true"
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "move_object",
-                              "object": "up_schooner_light_1",
-                              "path": [
-                                [89.0, 302.7]
-                              ],
-                              "seconds": 3.4,
-                              "hide_at_end": true,
-                              "fade_out": 1.6
-                            }
-                          ],
-                          "else": [
-                            {
-                              "type": "move_object",
-                              "object": "up_schooner_light",
-                              "path": [
-                                [93.0, 294.7]
-                              ],
-                              "seconds": 3.4,
-                              "hide_at_end": true,
-                              "fade_out": 1.6
-                            }
-                          ]
-                        }
-                      ]
+                      "seconds": 3.4,
+                      "hide_at_end": true,
+                      "fade_out": 1.4
                     }
                   ]
                 },
@@ -8884,8 +8889,8 @@
         }
       ],
       "walk_to": {
-        "x": 634,
-        "y": 592,
+        "x": 574,
+        "y": 575,
         "facing": "left"
       },
       "look_range": false
@@ -9727,66 +9732,18 @@
                       ],
                       "else": [
                         {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "flag_is",
-                              "flag": "schooner_2",
-                              "value": "true"
-                            }
+                          "type": "show_object",
+                          "object": "up_ship_away_2"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "up_ship_away_2",
+                          "path": [
+                            [91.0, 303.3]
                           ],
-                          "then": [
-                            {
-                              "type": "show_object",
-                              "object": "up_ship_away_2"
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "up_ship_away_2",
-                              "path": [
-                                [91.0, 303.3]
-                              ],
-                              "seconds": 3.4,
-                              "hide_at_end": true,
-                              "fade_out": 1.4
-                            }
-                          ],
-                          "else": [
-                            {
-                              "type": "conditional_effect",
-                              "when": [
-                                {
-                                  "type": "flag_is",
-                                  "flag": "schooner_1",
-                                  "value": "true"
-                                }
-                              ],
-                              "then": [
-                                {
-                                  "type": "move_object",
-                                  "object": "up_schooner_light_1",
-                                  "path": [
-                                    [89.0, 302.7]
-                                  ],
-                                  "seconds": 3.4,
-                                  "hide_at_end": true,
-                                  "fade_out": 1.6
-                                }
-                              ],
-                              "else": [
-                                {
-                                  "type": "move_object",
-                                  "object": "up_schooner_light",
-                                  "path": [
-                                    [93.0, 294.7]
-                                  ],
-                                  "seconds": 3.4,
-                                  "hide_at_end": true,
-                                  "fade_out": 1.6
-                                }
-                              ]
-                            }
-                          ]
+                          "seconds": 3.4,
+                          "hide_at_end": true,
+                          "fade_out": 1.4
                         }
                       ]
                     },
@@ -10119,6 +10076,54 @@
         "hit_min": 36
       },
       "look_range": 150
+    },
+    {
+      "id": "hook_lit",
+      "name": "Lantern hook, lit",
+      "description": "Lantern hook, lit.",
+      "position": {
+        "x": 694,
+        "y": 363
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_lantern_hook_lit.png",
+        "frame_width": 18,
+        "frame_height": 16,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "flame_lit",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "hook_taken",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "w_window",
@@ -10657,8 +10662,8 @@
                       "type": "set_view",
                       "view": "lamp_room",
                       "at": {
-                        "x": 604,
-                        "y": 690
+                        "x": 372,
+                        "y": 700
                       },
                       "walk_in": false
                     },
@@ -11220,54 +11225,50 @@
               "item": "hook_line"
             },
             {
+              "type": "set_flag",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/tube_door.mp3"
+            },
+            {
               "type": "play_pose",
+              "facing": "right",
+              "ends_with_line": true,
               "steps": [
                 {
-                  "sprite_set": "reach",
-                  "seconds": 1.08
+                  "sprite_set": "fish",
+                  "seconds": 5.6
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 1.32,
+                  "sprite_set": "crank",
+                  "seconds": 1.6,
+                  "sound": "audio/chain.mp3",
                   "effects": [
                     {
+                      "type": "add_item",
+                      "item": "winding_crank"
+                    },
+                    {
                       "type": "set_flag",
-                      "flag": "tube_open",
+                      "flag": "crank_found",
                       "value": "true"
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "audio/tube_door.mp3"
+                      "type": "add_score",
+                      "id": "crank",
+                      "points": 1
                     }
                   ]
                 }
-              ],
-              "facing": "right",
-              "then": [
-                {
-                  "type": "add_item",
-                  "item": "winding_crank"
-                },
-                {
-                  "type": "set_flag",
-                  "flag": "crank_found",
-                  "value": "true"
-                },
-                {
-                  "type": "add_score",
-                  "id": "crank",
-                  "points": 1
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/chain.mp3"
-                },
-                {
-                  "type": "message",
-                  "text": "Down the tube, a feel for it, and up she comes, slow. The winding crank.",
-                  "voice": "audio/voice/amos_318.mp3"
-                }
               ]
+            },
+            {
+              "type": "message",
+              "text": "Down the tube, a feel for it, and up she comes, slow. The winding crank.",
+              "voice": "audio/voice/amos_318.mp3"
             }
           ]
         },
@@ -12205,6 +12206,11 @@
           "type": "flag_not",
           "flag": "schooner_1",
           "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "lamp_lit",
+          "value": "true"
         }
       ]
     },
@@ -12252,6 +12258,11 @@
         {
           "type": "flag_not",
           "flag": "schooner_2",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "lamp_lit",
           "value": "true"
         }
       ]
@@ -12397,6 +12408,11 @@
           "type": "flag_not",
           "flag": "schooner_1",
           "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "lamp_lit",
+          "value": "true"
         }
       ]
     },
@@ -12444,6 +12460,11 @@
         {
           "type": "flag_not",
           "flag": "schooner_2",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "lamp_lit",
           "value": "true"
         }
       ]
@@ -12589,6 +12610,11 @@
           "type": "flag_not",
           "flag": "schooner_1",
           "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "lamp_lit",
+          "value": "true"
         }
       ]
     },
@@ -12631,6 +12657,11 @@
         {
           "type": "flag_not",
           "flag": "schooner_1",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "lamp_lit",
           "value": "true"
         }
       ]
@@ -12680,6 +12711,11 @@
           "type": "flag_not",
           "flag": "schooner_2",
           "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "lamp_lit",
+          "value": "true"
         }
       ]
     },
@@ -12727,6 +12763,11 @@
         {
           "type": "flag_not",
           "flag": "schooner_2",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "lamp_lit",
           "value": "true"
         }
       ]
@@ -13507,6 +13548,65 @@
       ]
     },
     {
+      "id": "lens_fixed",
+      "name": "The lens, lit and still",
+      "description": "The lens, lit and still.",
+      "position": {
+        "x": 500.0,
+        "y": 426.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/lens_fixed.png",
+        "frame_width": 100,
+        "frame_height": 134,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "glow": {
+          "color": [
+            255,
+            214,
+            140
+          ],
+          "radius": 5,
+          "period": 4.0,
+          "brightness": 1.0,
+          "low": 1.0
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "flame_lit",
+          "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "lamp_lit",
+          "value": "true"
+        }
+      ]
+    },
+    {
       "id": "lamp_fire",
       "name": "The lamp flame",
       "description": "The lamp flame.",
@@ -13556,68 +13656,6 @@
         {
           "type": "flag_is",
           "flag": "flame_lit",
-          "value": "true"
-        }
-      ]
-    },
-    {
-      "id": "lens_fixed",
-      "name": "The lens, lit and still",
-      "description": "The lens, lit.",
-      "position": {
-        "x": 500.0,
-        "y": 426.7
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/idle/lens_lit.png",
-        "frame_width": 100,
-        "frame_height": 134,
-        "columns": 10,
-        "rows": 1,
-        "frame_rate": 8,
-        "scale": 2.0,
-        "pass_through": true,
-        "filter": "none",
-        "edge_ok": [
-          "left",
-          "right",
-          "top",
-          "bottom"
-        ],
-        "glow": {
-          "color": [
-            255,
-            214,
-            140
-          ],
-          "radius": 5,
-          "period": 4.0,
-          "brightness": 1.0,
-          "low": 1.0
-        },
-        "sequence": [
-          0
-        ]
-      },
-      "initial_state": "default",
-      "initially_visible": true,
-      "visible_when": [
-        {
-          "type": "flag_is",
-          "flag": "flame_lit",
-          "value": "true"
-        },
-        {
-          "type": "flag_not",
-          "flag": "lamp_lit",
           "value": "true"
         }
       ]
@@ -13736,6 +13774,30 @@
         "columns": 2,
         "rows": 1,
         "frame_rate": 5,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "fish": {
+        "file": "sprites/keeper_fish.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "crank": {
+        "file": "sprites/keeper_crank.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
         "scale": 2.0,
         "directions": [
           "right"

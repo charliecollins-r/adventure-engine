@@ -262,8 +262,8 @@
           },
           {
             "file": "sprites/intro_tamsin_shadow.png",
-            "frame_width": 60,
-            "frame_height": 10,
+            "frame_width": 44,
+            "frame_height": 8,
             "columns": 1,
             "frame_rate": 0,
             "scale": 1,
@@ -273,22 +273,22 @@
           },
           {
             "file": "sprites/tamsin_idle.png",
-            "frame_width": 51,
-            "frame_height": 122,
+            "frame_width": 42,
+            "frame_height": 82,
             "columns": 2,
             "rows": 3,
             "row": 1,
             "scale": 2.0,
             "frame_rate": 2,
-            "filter": "brightness(0.82) saturate(0.9)",
+            "filter": "brightness(0.72) saturate(0.9)",
             "at": [440, 690],
             "until_cue": "line:2",
             "fade": 0.01
           },
           {
             "file": "sprites/intro_tamsin_shadow.png",
-            "frame_width": 60,
-            "frame_height": 10,
+            "frame_width": 44,
+            "frame_height": 8,
             "columns": 1,
             "frame_rate": 0,
             "scale": 1,
@@ -304,14 +304,14 @@
           },
           {
             "file": "sprites/tamsin_walk.png",
-            "frame_width": 51,
-            "frame_height": 122,
+            "frame_width": 42,
+            "frame_height": 82,
             "columns": 4,
             "rows": 3,
             "row": 0,
             "scale": 2.0,
-            "frame_rate": 4.3,
-            "filter": "brightness(0.82) saturate(0.9)",
+            "frame_rate": 4.8,
+            "filter": "brightness(0.72) saturate(0.9)",
             "at": [440, 690],
             "move": {
               "to": [840, 640],
@@ -551,8 +551,8 @@
           },
           {
             "file": "sprites/intro_tamsin_shadow.png",
-            "frame_width": 60,
-            "frame_height": 10,
+            "frame_width": 44,
+            "frame_height": 8,
             "columns": 1,
             "frame_rate": 0,
             "scale": 1,
@@ -567,13 +567,13 @@
           },
           {
             "file": "sprites/tamsin_walk.png",
-            "frame_width": 51,
-            "frame_height": 122,
+            "frame_width": 42,
+            "frame_height": 82,
             "columns": 4,
             "rows": 3,
             "row": 1,
             "scale": 2.0,
-            "frame_rate": 4.3,
+            "frame_rate": 4.8,
             "filter": "brightness(0.72) saturate(0.8) hue-rotate(-10deg)",
             "at": [842, 548],
             "move": {
@@ -587,8 +587,8 @@
           },
           {
             "file": "sprites/intro_tamsin_shadow.png",
-            "frame_width": 60,
-            "frame_height": 10,
+            "frame_width": 44,
+            "frame_height": 8,
             "columns": 1,
             "frame_rate": 0,
             "scale": 1,
@@ -599,8 +599,8 @@
           },
           {
             "file": "sprites/tamsin_idle.png",
-            "frame_width": 51,
-            "frame_height": 122,
+            "frame_width": 42,
+            "frame_height": 82,
             "columns": 2,
             "rows": 3,
             "row": 0,
@@ -1288,7 +1288,7 @@
           }
         ]
       },
-      "sprite_filter": "brightness(0.82) saturate(0.9)",
+      "sprite_filter": "brightness(0.72) saturate(0.9)",
       "particles": [
         {
           "kind": "sparks",
@@ -2401,15 +2401,15 @@
       "wearable": {
         "slot": "head",
         "sprite_file": "sprites/nightcap_worn.png",
-        "frame_width": 40,
-        "frame_height": 16,
+        "frame_width": 27,
+        "frame_height": 11,
         "anchor": "head",
-        "pivot": [20.0, 3.0],
+        "pivot": [13.5, 2.0],
         "back": {
           "sprite_file": "sprites/nightcap_worn.png",
-          "frame_width": 40,
-          "frame_height": 16,
-          "pivot": [20.0, 3.0]
+          "frame_width": 27,
+          "frame_height": 11,
+          "pivot": [13.5, 2.0]
         }
       },
       "fallback": [
@@ -3028,8 +3028,8 @@
         }
       ],
       "walk_to": {
-        "x": 374,
-        "y": 673,
+        "x": 343,
+        "y": 655,
         "facing": "left"
       },
       "sprite": {
@@ -3192,7 +3192,7 @@
             {
               "type": "traverse",
               "path": [
-                [560, 636],
+                [541, 631],
                 [490, 570]
               ],
               "seconds": 1.4,
@@ -3513,8 +3513,8 @@
         }
       ],
       "walk_to": {
-        "x": 560,
-        "y": 636,
+        "x": 541,
+        "y": 631,
         "facing": "left"
       },
       "look_range": false
@@ -3987,8 +3987,8 @@
         }
       ],
       "walk_to": {
-        "x": 396,
-        "y": 650,
+        "x": 427,
+        "y": 648,
         "facing": "right"
       },
       "sprite": {
@@ -4952,8 +4952,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 560,
-        "y": 636
+        "x": 541,
+        "y": 631
       },
       "size": {
         "width": 10,
@@ -4965,8 +4965,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_crouch_l.png",
-        "frame_width": 85,
-        "frame_height": 92,
+        "frame_width": 66,
+        "frame_height": 65,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -4981,8 +4981,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 560,
-        "y": 636
+        "x": 541,
+        "y": 631
       },
       "size": {
         "width": 10,
@@ -4994,8 +4994,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_crouch_cap_l.png",
-        "frame_width": 85,
-        "frame_height": 97,
+        "frame_width": 66,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -5010,8 +5010,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 374,
-        "y": 673
+        "x": 343,
+        "y": 655
       },
       "size": {
         "width": 10,
@@ -5023,8 +5023,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_l.png",
-        "frame_width": 79,
-        "frame_height": 119,
+        "frame_width": 48,
+        "frame_height": 81,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -5039,8 +5039,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 374,
-        "y": 673
+        "x": 343,
+        "y": 655
       },
       "size": {
         "width": 10,
@@ -5052,8 +5052,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_cap_l.png",
-        "frame_width": 79,
-        "frame_height": 124,
+        "frame_width": 48,
+        "frame_height": 85,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -5068,8 +5068,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 396,
-        "y": 650
+        "x": 427,
+        "y": 648
       },
       "size": {
         "width": 10,
@@ -5081,8 +5081,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_r.png",
-        "frame_width": 79,
-        "frame_height": 119,
+        "frame_width": 48,
+        "frame_height": 81,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -5097,8 +5097,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 396,
-        "y": 650
+        "x": 427,
+        "y": 648
       },
       "size": {
         "width": 10,
@@ -5110,8 +5110,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_cap_r.png",
-        "frame_width": 79,
-        "frame_height": 124,
+        "frame_width": 48,
+        "frame_height": 85,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -5126,8 +5126,8 @@
       "name": "Tamsin singing",
       "description": "Tamsin singing.",
       "position": {
-        "x": 374,
-        "y": 673
+        "x": 343,
+        "y": 655
       },
       "size": {
         "width": 10,
@@ -5139,8 +5139,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_sing_cap.png",
-        "frame_width": 48,
-        "frame_height": 126,
+        "frame_width": 28,
+        "frame_height": 85,
         "columns": 2,
         "rows": 1,
         "frame_rate": 3,
@@ -5376,7 +5376,7 @@
       "description": "Tamsin.",
       "position": {
         "x": 470,
-        "y": 456
+        "y": 472
       },
       "size": {
         "width": 10,
@@ -5549,8 +5549,8 @@
         }
       ],
       "walk_to": {
-        "x": 200,
-        "y": 636,
+        "x": 181,
+        "y": 631,
         "facing": "left"
       }
     },
@@ -5860,7 +5860,7 @@
                           "path": [
                             [238, 318],
                             [300, 262],
-                            [320, 423]
+                            [320, 441]
                           ],
                           "seconds": 0.7,
                           "hide_at_end": true
@@ -5971,7 +5971,7 @@
                           "path": [
                             [238, 318],
                             [300, 262],
-                            [320, 423]
+                            [320, 441]
                           ],
                           "seconds": 0.7,
                           "hide_at_end": true
@@ -6047,7 +6047,7 @@
         }
       ],
       "walk_to": {
-        "x": 370,
+        "x": 339,
         "y": 626,
         "facing": "left"
       },
@@ -6322,7 +6322,7 @@
         }
       ],
       "walk_to": {
-        "x": 370,
+        "x": 339,
         "y": 626,
         "facing": "left"
       },
@@ -6590,8 +6590,8 @@
         }
       ],
       "walk_to": {
-        "x": 678,
-        "y": 606,
+        "x": 709,
+        "y": 588,
         "facing": "right"
       },
       "sprite": {
@@ -6871,8 +6871,8 @@
         }
       ],
       "walk_to": {
-        "x": 631,
-        "y": 607,
+        "x": 662,
+        "y": 589,
         "facing": "right"
       },
       "sprite": {
@@ -6987,8 +6987,8 @@
         }
       ],
       "walk_to": {
-        "x": 590,
-        "y": 606,
+        "x": 621,
+        "y": 588,
         "facing": "right"
       },
       "sprite": {
@@ -7071,8 +7071,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 200,
-        "y": 636
+        "x": 181,
+        "y": 631
       },
       "size": {
         "width": 10,
@@ -7084,8 +7084,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_crouch_l.png",
-        "frame_width": 85,
-        "frame_height": 92,
+        "frame_width": 66,
+        "frame_height": 65,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7100,8 +7100,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 200,
-        "y": 636
+        "x": 181,
+        "y": 631
       },
       "size": {
         "width": 10,
@@ -7113,8 +7113,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_crouch_cap_l.png",
-        "frame_width": 85,
-        "frame_height": 97,
+        "frame_width": 66,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7129,7 +7129,7 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 370,
+        "x": 339,
         "y": 626
       },
       "size": {
@@ -7142,8 +7142,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_l.png",
-        "frame_width": 79,
-        "frame_height": 119,
+        "frame_width": 48,
+        "frame_height": 81,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7158,7 +7158,7 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 370,
+        "x": 339,
         "y": 626
       },
       "size": {
@@ -7171,8 +7171,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_cap_l.png",
-        "frame_width": 79,
-        "frame_height": 124,
+        "frame_width": 48,
+        "frame_height": 85,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7188,7 +7188,7 @@
       "description": "Tamsin.",
       "position": {
         "x": 320,
-        "y": 423
+        "y": 441
       },
       "size": {
         "width": 10,
@@ -7248,7 +7248,7 @@
       "description": "Tamsin.",
       "position": {
         "x": 296,
-        "y": 428
+        "y": 446
       },
       "size": {
         "width": 10,
@@ -7277,8 +7277,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 678,
-        "y": 606
+        "x": 709,
+        "y": 588
       },
       "size": {
         "width": 10,
@@ -7290,8 +7290,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_r.png",
-        "frame_width": 79,
-        "frame_height": 119,
+        "frame_width": 48,
+        "frame_height": 81,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7306,8 +7306,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 678,
-        "y": 606
+        "x": 709,
+        "y": 588
       },
       "size": {
         "width": 10,
@@ -7319,8 +7319,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_cap_r.png",
-        "frame_width": 79,
-        "frame_height": 124,
+        "frame_width": 48,
+        "frame_height": 85,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7335,8 +7335,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 631,
-        "y": 607
+        "x": 662,
+        "y": 589
       },
       "size": {
         "width": 10,
@@ -7348,8 +7348,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_r.png",
-        "frame_width": 79,
-        "frame_height": 119,
+        "frame_width": 48,
+        "frame_height": 81,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7364,8 +7364,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 631,
-        "y": 607
+        "x": 662,
+        "y": 589
       },
       "size": {
         "width": 10,
@@ -7377,8 +7377,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_cap_r.png",
-        "frame_width": 79,
-        "frame_height": 124,
+        "frame_width": 48,
+        "frame_height": 85,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7393,8 +7393,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 590,
-        "y": 606
+        "x": 621,
+        "y": 588
       },
       "size": {
         "width": 10,
@@ -7406,8 +7406,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_r.png",
-        "frame_width": 79,
-        "frame_height": 119,
+        "frame_width": 48,
+        "frame_height": 81,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7422,8 +7422,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 590,
-        "y": 606
+        "x": 621,
+        "y": 588
       },
       "size": {
         "width": 10,
@@ -7435,8 +7435,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_cap_r.png",
-        "frame_width": 79,
-        "frame_height": 124,
+        "frame_width": 48,
+        "frame_height": 85,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -7811,8 +7811,8 @@
         }
       ],
       "walk_to": {
-        "x": 536,
-        "y": 611,
+        "x": 517,
+        "y": 606,
         "facing": "left"
       },
       "sprite": {
@@ -8310,8 +8310,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 536,
-        "y": 611
+        "x": 517,
+        "y": 606
       },
       "size": {
         "width": 10,
@@ -8323,8 +8323,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_crouch_l.png",
-        "frame_width": 85,
-        "frame_height": 92,
+        "frame_width": 66,
+        "frame_height": 65,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -8339,8 +8339,8 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 536,
-        "y": 611
+        "x": 517,
+        "y": 606
       },
       "size": {
         "width": 10,
@@ -8352,8 +8352,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_crouch_cap_l.png",
-        "frame_width": 85,
-        "frame_height": 97,
+        "frame_width": 66,
+        "frame_height": 69,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -8441,7 +8441,7 @@
       "description": "A flour sieve hung on a nail by the back door.",
       "position": {
         "x": 264,
-        "y": 434
+        "y": 452
       },
       "size": {
         "width": 44,
@@ -8536,7 +8536,7 @@
         }
       ],
       "walk_to": {
-        "x": 338,
+        "x": 307,
         "y": 633,
         "facing": "left"
       },
@@ -9239,7 +9239,7 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 338,
+        "x": 307,
         "y": 633
       },
       "size": {
@@ -9252,8 +9252,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_l.png",
-        "frame_width": 79,
-        "frame_height": 119,
+        "frame_width": 48,
+        "frame_height": 81,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -9268,7 +9268,7 @@
       "name": "Tamsin",
       "description": "Tamsin.",
       "position": {
-        "x": 338,
+        "x": 307,
         "y": 633
       },
       "size": {
@@ -9281,8 +9281,8 @@
       },
       "sprite": {
         "file": "sprites/tamsin_reach_cap_l.png",
-        "frame_width": 79,
-        "frame_height": 124,
+        "frame_width": 48,
+        "frame_height": 85,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -9485,8 +9485,8 @@
                 },
                 {
                   "type": "set_character",
-                  "x": 374,
-                  "y": 673,
+                  "x": 343,
+                  "y": 655,
                   "facing": "down"
                 },
                 {
@@ -9596,8 +9596,8 @@
     "sprite_sets": {
       "idle": {
         "file": "sprites/tamsin_idle.png",
-        "frame_width": 51,
-        "frame_height": 122,
+        "frame_width": 42,
+        "frame_height": 82,
         "columns": 2,
         "rows": 3,
         "frame_rate": 2,
@@ -9610,16 +9610,16 @@
         "anchors": {
           "head": [
             [
-              [24.0, 2],
-              [24.0, 1]
+              [21.0, 2],
+              [21.0, 1]
             ],
             [
-              [23.5, 3],
-              [23.5, 2]
+              [20.5, 2],
+              [20.5, 1]
             ],
             [
-              [24.2, 2],
-              [24.2, 1]
+              [20.5, 3],
+              [20.5, 2]
             ]
           ]
         },
@@ -9627,11 +9627,11 @@
       },
       "walk": {
         "file": "sprites/tamsin_walk.png",
-        "frame_width": 51,
-        "frame_height": 122,
+        "frame_width": 42,
+        "frame_height": 82,
         "columns": 4,
         "rows": 3,
-        "frame_rate": 4.3,
+        "frame_rate": 4.8,
         "scale": 2.0,
         "directions": [
           "right",
@@ -9641,31 +9641,31 @@
         "anchors": {
           "head": [
             [
-              [23.2, 3],
-              [23.5, 3],
-              [24.5, 3],
-              [23.5, 3]
+              [20.5, 3],
+              [20.5, 2],
+              [21.0, 3],
+              [20.0, 2]
             ],
             [
-              [24.5, 2],
-              [24.8, 2],
-              [24.5, 2],
-              [24.5, 2]
+              [21.0, 3],
+              [21.0, 2],
+              [21.0, 3],
+              [21.0, 2]
             ],
             [
-              [24.5, 2],
-              [24.2, 2],
-              [25.0, 2],
-              [24.2, 2]
+              [20.5, 4],
+              [20.5, 3],
+              [20.5, 4],
+              [20.5, 3]
             ]
           ]
         },
-        "walk_stride": 53.0
+        "walk_stride": 47.0
       },
       "talk": {
         "file": "sprites/tamsin_talk.png",
-        "frame_width": 51,
-        "frame_height": 122,
+        "frame_width": 42,
+        "frame_height": 82,
         "columns": 3,
         "rows": 1,
         "frame_rate": 0,
@@ -9676,17 +9676,17 @@
         "anchors": {
           "head": [
             [
-              [24.0, 2],
-              [24.0, 2],
-              [24.0, 2]
+              [21.0, 2],
+              [21.0, 2],
+              [21.0, 2]
             ]
           ]
         }
       },
       "tumble": {
         "file": "sprites/tamsin_tumble.png",
-        "frame_width": 143,
-        "frame_height": 121,
+        "frame_width": 104,
+        "frame_height": 82,
         "columns": 4,
         "rows": 1,
         "frame_rate": 5,
@@ -9697,12 +9697,12 @@
         "loop": false
       }
     },
-    "frame_width": 51,
-    "frame_height": 122,
+    "frame_width": 42,
+    "frame_height": 82,
     "scale": 2.0,
     "shadow": {
-      "width": 60,
-      "height": 10,
+      "width": 44,
+      "height": 8,
       "color": "rgba(16,14,40,0.7)",
       "opacity": 0.7,
       "offset_y": -2
