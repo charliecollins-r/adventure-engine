@@ -1,7 +1,7 @@
 {
- "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5.6",
- "total_usd_est": 5.538,
- "count": 86,
+ "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.2",
+ "total_usd_est": 6.141,
+ "count": 95,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -37,7 +37,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first)"
+   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-16T21:06:10Z",
@@ -109,7 +109,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first)"
+   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-16T21:07:56Z",
@@ -133,7 +133,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first)"
+   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-16T21:07:57Z",
@@ -145,7 +145,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first)"
+   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-16T21:07:57Z",
@@ -169,7 +169,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first)"
+   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp"
   },
   {
    "at": "2026-12-16T21:08:40Z",
@@ -205,7 +205,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first)"
+   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-16T21:08:41Z",
@@ -229,7 +229,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first)"
+   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-16T21:10:28Z",
@@ -608,20 +608,20 @@
   },
   {
    "at": "2026-12-20T05:56:36Z",
-   "out": "backgrounds/raw/stokehold.png",
-   "prompt": "scripts/prompts/stokehold.txt",
+   "out": "backgrounds/raw/v1/stokehold.png",
+   "prompt": "scripts/prompts/v1/stokehold.txt",
    "refs": [
     "backgrounds/raw/boiler.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "round 7: the scenic stokehold behind the boiler room (bunkers, furnace doors, shovels, the speaking tube), drawn with the boiler room attached"
+   "use": "the stokehold behind the boiler room (Dec 22 2026: drawn afresh whole with its edited room as the layout, its corner corals and the coral up high greyed for its own things: a tipped wheelbarrow and a water can, a fire rake and the ash; raw/v1/ is round 7's, drawn with the boiler room attached, with its two edits in edit_raw/v1/)"
   },
   {
    "at": "2026-12-20T10:00:57Z",
-   "out": "backgrounds/edit_raw/stokehold_own.png",
-   "prompt": "scripts/prompts/edit_stokehold_own.txt",
+   "out": "backgrounds/edit_raw/v1/stokehold_own.png",
+   "prompt": "scripts/prompts/v1/edit_stokehold_own.txt",
    "refs": [
     "backgrounds/raw/stokehold.png",
     "backgrounds/edit_masks/stokehold_own.png"
@@ -629,7 +629,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "edit, round 8: the stokehold made its own room: the boiler room's porthole repainted as a square bulkhead doorway with its door open, the grating as a coal chute down to the bunkers (merged in game pixels by build_rooms.py; first try)"
+   "use": "edit, round 8 (retired Dec 22 2026, the room drawn whole): the stokehold made its own room: the boiler room's porthole repainted as a square bulkhead doorway with its door open, the grating as a coal chute down to the bunkers (merged in game pixels by build_rooms.py; first try)"
   },
   {
    "at": "2026-12-20T14:19:16Z",
@@ -858,8 +858,8 @@
   },
   {
    "at": "2026-12-21T02:20:22Z",
-   "out": "backgrounds/edit_raw/stokehold_lamp.png",
-   "prompt": "scripts/prompts/edit_stokehold_lamp.txt",
+   "out": "backgrounds/edit_raw/v1/stokehold_lamp.png",
+   "prompt": "scripts/prompts/v1/edit_stokehold_lamp.txt",
    "refs": [
     "backgrounds/edit_raw/refs/stokehold_lamp_room.png",
     "backgrounds/edit_masks/stokehold_lamp.png",
@@ -868,7 +868,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "stokehold_lamp"
+   "use": "edit (retired Dec 22 2026, the room drawn whole): the stokehold's wall lamp dead"
   },
   {
    "at": "2026-12-21T02:22:17Z",
@@ -964,27 +964,27 @@
   },
   {
    "at": "2026-12-22T02:50:35Z",
-   "out": "backgrounds/raw/bridge.png",
-   "prompt": "scripts/prompts/bridge.txt",
+   "out": "backgrounds/raw/v2/bridge.png",
+   "prompt": "scripts/prompts/v2/bridge.txt",
    "refs": [
     "backgrounds/edit_raw/refs/bridge_regen_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first)"
+   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-22T02:50:36Z",
-   "out": "backgrounds/raw/galley.png",
-   "prompt": "scripts/prompts/galley.txt",
+   "out": "backgrounds/raw/v2/galley.png",
+   "prompt": "scripts/prompts/v2/galley.txt",
    "refs": [
     "backgrounds/edit_raw/refs/galley_regen_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first)"
+   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-22T02:50:37Z",
@@ -1000,63 +1000,63 @@
   },
   {
    "at": "2026-12-22T02:50:38Z",
-   "out": "backgrounds/raw/staircase.png",
-   "prompt": "scripts/prompts/staircase.txt",
+   "out": "backgrounds/raw/v2/staircase.png",
+   "prompt": "scripts/prompts/v2/staircase.txt",
    "refs": [
     "backgrounds/edit_raw/refs/staircase_regen_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first)"
+   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-22T02:50:38Z",
-   "out": "backgrounds/raw/boiler.png",
-   "prompt": "scripts/prompts/boiler.txt",
+   "out": "backgrounds/raw/v2/boiler.png",
+   "prompt": "scripts/prompts/v2/boiler.txt",
    "refs": [
     "backgrounds/edit_raw/refs/boiler_regen_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first)"
+   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp"
   },
   {
    "at": "2026-12-22T02:50:38Z",
-   "out": "backgrounds/raw/dining.png",
-   "prompt": "scripts/prompts/dining.txt",
+   "out": "backgrounds/raw/v2/dining.png",
+   "prompt": "scripts/prompts/v2/dining.txt",
    "refs": [
     "backgrounds/edit_raw/refs/dining_regen_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first)"
+   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-22T02:50:39Z",
-   "out": "backgrounds/raw/music.png",
-   "prompt": "scripts/prompts/music.txt",
+   "out": "backgrounds/raw/v2/music.png",
+   "prompt": "scripts/prompts/v2/music.txt",
    "refs": [
     "backgrounds/edit_raw/refs/music_regen_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first)"
+   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-22T02:50:39Z",
-   "out": "backgrounds/raw/hold.png",
-   "prompt": "scripts/prompts/hold.txt",
+   "out": "backgrounds/raw/v2/hold.png",
+   "prompt": "scripts/prompts/v2/hold.txt",
    "refs": [
     "backgrounds/edit_raw/refs/hold_regen_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first)"
+   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
   },
   {
    "at": "2026-12-22T02:50:39Z",
@@ -1107,6 +1107,114 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "edit: the engineer's store and the boiler-room hatch open (store_open, hatch_open; Dec 22 2026: made again on the redrawn room, v1/ the first)"
+  },
+  {
+   "at": "2026-12-22T04:56:53Z",
+   "out": "backgrounds/raw/tries/boiler_try1.png",
+   "prompt": "scripts/prompts/tries/boiler_try1.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/boiler_regen2_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "a try at the boiler room's second redraw, not used: the catwalk still floated with nothing under it and the lamp glowed (re-prompted)"
+  },
+  {
+   "at": "2026-12-22T04:56:53Z",
+   "out": "backgrounds/raw/dining.png",
+   "prompt": "scripts/prompts/dining.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/dining_regen2_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
+  },
+  {
+   "at": "2026-12-22T04:56:54Z",
+   "out": "backgrounds/raw/music.png",
+   "prompt": "scripts/prompts/music.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/music_regen2_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
+  },
+  {
+   "at": "2026-12-22T04:56:56Z",
+   "out": "backgrounds/raw/hold.png",
+   "prompt": "scripts/prompts/hold.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/hold_regen2_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
+  },
+  {
+   "at": "2026-12-22T04:56:56Z",
+   "out": "backgrounds/raw/staircase.png",
+   "prompt": "scripts/prompts/staircase.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/staircase_regen2_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
+  },
+  {
+   "at": "2026-12-22T04:56:56Z",
+   "out": "backgrounds/raw/stokehold.png",
+   "prompt": "scripts/prompts/stokehold.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/stokehold_regen2_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the stokehold behind the boiler room (Dec 22 2026: drawn afresh whole with its edited room as the layout, its corner corals and the coral up high greyed for its own things: a tipped wheelbarrow and a water can, a fire rake and the ash; raw/v1/ is round 7's, drawn with the boiler room attached, with its two edits in edit_raw/v1/)"
+  },
+  {
+   "at": "2026-12-22T04:56:56Z",
+   "out": "backgrounds/raw/bridge.png",
+   "prompt": "scripts/prompts/bridge.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/bridge_regen2_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
+  },
+  {
+   "at": "2026-12-22T04:56:56Z",
+   "out": "backgrounds/raw/galley.png",
+   "prompt": "scripts/prompts/galley.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/galley_regen2_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)"
+  },
+  {
+   "at": "2026-12-22T04:57:45Z",
+   "out": "backgrounds/raw/boiler.png",
+   "prompt": "scripts/prompts/boiler.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/boiler_regen2_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp"
   }
  ]
 }

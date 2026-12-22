@@ -17,16 +17,16 @@ USE = {
     "promenade": "Amidships, her hull side and the netted porthole (Dec 22 2026: drawn afresh, the room as it stood attached as the layout and its own edges: a fallen lifebuoy, a red sea fan and a giant clam; v1/ is the first, with its three edits)",
     "funnel": "the fallen funnel (Dec 22 2026: drawn afresh, its own edges: spilled coal and a funnel stay, barrel sponges; v1/ is the first)",
     "stern": "the stern, the screws and the charge (Dec 22 2026: drawn afresh, its own edges: volcanic rock and an elephant-ear sponge, the moray's hollow and coral rubble; v1/ is the first)",
-    "staircase": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first)",
-    "ballroom": "the ballroom", "dining": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first)",
-    "galley": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first)",
-    "music": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first)",
+    "staircase": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)",
+    "ballroom": "the ballroom", "dining": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)",
+    "galley": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)",
+    "music": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)",
     "purser": "the purser's office and the safe (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a ticket drawer, a basket and an inkstand, a mail sack and a desk lamp; v1/ is the first)",
     "cabin14": "cabin 14 (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a hatbox and buttoned boots, a steamer trunk; v1/ is the first)", "wireless": "the wireless room",
-    "bridge": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first)",
-    "hold": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first)",
+    "bridge": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)",
+    "hold": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw)",
     "engine": "the engine room (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a toolbox and an oil can, pipes and a valve wheel; v1/ is the first)",
-    "boiler": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first)", "intro_sea": "the opening: the sea over the wreck",
+    "boiler": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp", "intro_sea": "the opening: the sea over the wreck",
     "win": "the ending: the launch at sunset",
     "ida_model": "Ida's model sheet in the diving dress", "ida_side_walk": "Ida's side walk",
     "ida_front_back": "Ida's walk toward and away", "ida_poses": "Ida's poses (kneel, pry, hammer, reach, rope, spanner, float, swim)",
@@ -43,8 +43,10 @@ USE = {
     "ida_strike": "round 9: Ida side-on with the hammer (raised behind her helmet, half-way, the blow straight out), laid out by layout_guide.py strike and read by build_sprites.py into her strike_up/mid/hit sets: the climax's answer struck in Morse on the stern's plating",
     "ida_deaths": "Ida's death sheet: twelve one-off poses (clutching the cut hose, fouled in the net, blown back, the moray's recoil, the falling rail, the grouper's yank, the scorpionfish sting, the last gasp, up like a cork, hauled up) cut into her die_* sets by build_sprites.py",
     "tenants": "round 7: the interiors' tenants on one sheet (a hermit crab in a teacup, a cuttlefish, a red crab, a conger eel, a seahorse, a puffer, each with its reaction) and the two keepsakes (Anton's brass button, Sully's cap badge), cut by build_tenants.py; the lobster and turtle are the reef sheets' own (the octopus is drawn in code since round 8)",
-    "stokehold": "round 7: the scenic stokehold behind the boiler room (bunkers, furnace doors, shovels, the speaking tube), drawn with the boiler room attached",
-    "stokehold_own": "edit, round 8: the stokehold made its own room: the boiler room's porthole repainted as a square bulkhead doorway with its door open, the grating as a coal chute down to the bunkers (merged in game pixels by build_rooms.py; first try)",
+    "stokehold": "the stokehold behind the boiler room (Dec 22 2026: drawn afresh whole with its edited room as the layout, its corner corals and the coral up high greyed for its own things: a tipped wheelbarrow and a water can, a fire rake and the ash; raw/v1/ is round 7's, drawn with the boiler room attached, with its two edits in edit_raw/v1/)",
+    "stokehold_own": "edit, round 8 (retired Dec 22 2026, the room drawn whole): the stokehold made its own room: the boiler room's porthole repainted as a square bulkhead doorway with its door open, the grating as a coal chute down to the bunkers (merged in game pixels by build_rooms.py; first try)",
+    "boiler_try1": "a try at the boiler room's second redraw, not used: the catwalk still floated with nothing under it and the lamp glowed (re-prompted)",
+    "stokehold_lamp": "edit (retired Dec 22 2026, the room drawn whole): the stokehold's wall lamp dead",
     "sea_life2": "the reef's second cast: moray, scorpionfish, angelfish, parrotfish, barracuda, jack, lobster, jellyfish, octopus (build_sea_life.py)",
 }
 pics, total = [], 0.0
@@ -55,7 +57,7 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
     for line in log.read_text().splitlines():
         e = json.loads(line)
         stem = Path(e["out"]).stem
-        sub = next((d for d in ("v1", "tries") if f"/{d}/" in e["out"]), "")   # an older or rejected picture's own prompt
+        sub = next((d for d in ("v1", "v2", "tries") if f"/{d}/" in e["out"]), "")   # an older or rejected picture's own prompt
         p = SCN / "scripts/prompts" / sub / f"{stem}.txt"
         if not p.exists() and (SCN / "scripts/prompts" / sub / f"edit_{stem}.txt").exists():
             p = SCN / "scripts/prompts" / sub / f"edit_{stem}.txt"
@@ -67,7 +69,7 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
             "use": USE.get(stem, stem)})
         total += e.get("usd_est", 0)
 pics.sort(key=lambda p: p["at"] or "")
-out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5.6",
+out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.2",
        "total_usd_est": round(total, 3), "count": len(pics), "pictures": pics}
 (SCN / "scripts/prompts/pictures.json").write_text(json.dumps(out, indent=1) + "\n")
 print(f"pictures.json: {len(pics)} pictures, ${total:.2f}")
