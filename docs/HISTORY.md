@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The Light at Halfmoon Ledge, panel round 21: 9.39, green
+
+An independent five-reviewer panel at e216194, from real-play frames, play.cjs and the full tour: critic 9.50, player 9.45, designer 9.40, director 9.25, builder 9.35, all five ready. It confirmed round 20's fixes in real play (a skip ends the held poses; the kipper and the green book read; the crank, the gale and the tube hint work). Its finds: the fishing is told (he lifts his hands for a second, then stands idle through the line) and the winding shows no crank in his hands; the schooner in the lamp room's glass reads as a buoy; the hatch arrival lands right of the pedestal; the lantern hook is black in the lit room; the unlit room is not "Black as a boot"; the match is struck far from the burner; the fixed lens is a flat wash; the padlock opens before its words; small UI at 1080p; and the owner's go on recorded sound effects. `reviews/halfmoon-ledge/round-21.json`.
+
 ## Dec 22 2026: The Light at Halfmoon Ledge, round 20's fixes
 
 The independent panel's round 20 found what a skip left behind and props the words told but the hands didn't hold. Fixed, with no Gemini and 80 ElevenLabs credits:
