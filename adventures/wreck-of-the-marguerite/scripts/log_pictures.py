@@ -73,8 +73,11 @@ USE["wireless_card"] += "; made again on Dec 22 2026 on the wireless room's fift
 # the sixth (Dec 22 2026, the fifth review still found faint drips): the walls described positively ("clean, uniformly
 # silted ... no vertical marks, streaks, runs, drips or stains of any kind") with the galley attached as the clean
 # example, each room's layout with its walls smoothed of streaks outside the hotspots (v6/ the fifth)
-for _r in ("wireless", "hold", "stokehold", "music", "bridge", "cabin14", "boiler", "ballroom", "dining"):
+for _r in ("wireless", "cabin14", "boiler", "ballroom", "dining"):
     USE[_r] += "; drawn whole a sixth time on Dec 22 2026, walls described as evenly silted, the galley attached as the clean example (v6/ the one before)"
+for _r in ("hold", "stokehold", "music", "bridge"):
+    USE[_r + "_pass6"] = ("the room's sixth drawing, not used: its layout reference had been smoothed with a horizontal median, "
+                          "and the picture copied the smears and broken outlines; the fifth drawing is kept")
 USE["cabin14_try6"] = "a try at cabin 14's sixth drawing, not used: a slanting band of light still crossed the wall by the bunks (re-prompted)"
 USE["ballroom_try6"] = "a try at the ballroom's sixth drawing, not used: pale wedges of light across the marble (re-prompted)"
 USE["ballroom_try6b"] = "a second try at the ballroom's sixth drawing, not used: a little coral grew by the left mirror (re-prompted)"
