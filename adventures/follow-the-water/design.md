@@ -371,22 +371,39 @@ until the next voice batch (the credits reset on Dec 30 2026), all of them Nell'
   left, a big tree with pink orchids at the right, the outflow over rocks at the bottom left; pale sand in front.
 - `swath`: a lane of snapped trunks leading away to a blue valley, a yellow fabric strip in a broken tree at top left, a
   fallen trunk at the right.
-- `chicle`: three sapodilla trunks slashed in zigzags with sap bags at their feet, a notched pole on the left one, a
+- `chicle`: two sapodilla trunks slashed in zigzags (three until the Dec 22 2026 redraw) with sap bags at their feet, a notched pole on the left one, a
   black cauldron steaming on stones at the right, fallen fruit by the middle tree.
 - `ruin`: a stepped mound with a broken stair to a doorway, fig roots down its right side, a carved stela on the left,
   fallen blocks on the plaza.
 - `aguada`: a dark lily pond across the middle, old stone blocks on the far bank at the right, a gap of blue sky above.
 - `river`: the stream comes out under rock at the left; a gravel bar with a heap of bleached driftwood; green cane at
   the right; the brown river beyond.
-- Every room's left edge is its own (Dec 21 2026, the owner: "the left side in a lot of the jungle paintings is
-  identical … literally duplicated"): the rooms drawn with the crash attached had copied its left third, the dark path
-  climbing up and left between the same trunks under the same fronds and red heliconias. The crash keeps it (its way to
-  the creek); the creek has a limestone bluff with a trickle, the creek running out at the lower left (downstream to the
-  falls); the fig two tree ferns and hanging roots, a dark gap low on the left (back to the crash); the trail cohune
-  palms with a footpath between their trunks (to the chicle grove); the cave a wet limestone wall with a stone track
-  climbing out (up to the ridge); the ruin the corner of a lower platform gripped by fig roots; the reservoir thatch
-  palms over reeds; the chicle grove an old mahogany in philodendron and bromeliads; the swath a tree with its crown
-  sheared off by the Cub. Every left exit's box still sits over its way out; no floor, hotspot or exit moved.
+- Every room's edges are its own (Dec 21-22 2026, the owner: "the left side in a lot of the jungle paintings is
+  identical … literally duplicated", then the right: "make sure that the left and the right side are never copied like
+  that … it's going to scream AI created"): the rooms drawn with the crash attached had copied its frame, the dark path
+  climbing up and left and, down the right, a pale trunk with vines, an orange heliconia and a big glossy leaf. The
+  crash keeps them (it is the room they came from) and so does the ridge; the twelve others were redrawn whole (no
+  strip merged on), each with its own two edges:
+  - creek: a limestone bluff with a trickle, the creek running out at the lower left (downstream to the falls); a
+    red-brown clay bank cut by the creek, roots in its face, the path back to the crash under it;
+  - falls: a stunted, wind-bent tree on a rock pillar over the drop; a wet black rock wall with ferns, the stone path
+    upstream low on the right;
+  - fig: two tree ferns and hanging roots, a dark gap low on the left (back to the crash); two pacaya palms, bromeliads
+    and a mossy log, the faint trail to the ruin;
+  - trail: cohune palms with a footpath between them (to the chicle grove); a gumbo-limbo's copper-red trunk and mossy
+    rocks by the gully;
+  - cave: a wet limestone wall with a stone track climbing out (up to the ridge); a pale limestone buttress hung with
+    roots, wild taro by the stream;
+  - river: river-smoothed boulders and grass under the overhang; a stilt-rooted river tree and a stranded driftwood log;
+  - pool: a tree fern and a mossy boulder by the outflow; hanging roots and horsetail reeds behind the orchid tree;
+  - swath: a tree with its crown sheared off by the Cub; a tree knocked half over, its root plate torn up on end;
+  - chicle grove: an old mahogany in philodendron and bromeliads; rattan palm and a chiclero's rain cape on a stick,
+    the path to the camp (two tapped trees now, at 22% and 50%);
+  - ruin: the corner of a lower platform gripped by fig roots; a thorny ceiba and a fallen lintel, the paved path on to
+    the reservoir;
+  - reservoir: thatch palms over reeds; a gnarled logwood leaning over the water, cattails;
+  - the terrace: a gumbo-limbo and a fallen stela broken in two; a ruined corner of the terrace wall with a young tree.
+  Every exit's box sits over its way out; the falls' way upstream moved down to the stone path.
 
 ## Status
 

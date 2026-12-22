@@ -11,16 +11,16 @@ Each is read on its own pixel grid, one value per cell (advkit.pixgrid; never av
 480x270 and drawn back 4x with hard pixels: backgrounds/<room>.webp, and backgrounds/source/<room>_low.png (the game
 pixels) for the other art scripts to read.
 
-Six rooms carry an edit (advkit.edits, merged into Gemini's raw picture before the grid is read; only the masked area
+One room carries an edit (advkit.edits, merged into Gemini's raw picture before the grid is read; only the masked area
 and what clearly changed beside it are taken, every other pixel is the original's):
 
     canopy   backgrounds/edit_raw/canopy_smoke_mask.png (the camp smoke painted magenta) and canopy_smoke_edit.png
              (prompts/canopy_smoke_edit.txt): the first painting drew Tito's smoke as a thin blue zigzag (panel round 2,
              Art and Sound, AI Skeptic); the edit is a pale grey column widening as it climbs.
-    pool, ruin, aguada, chicle, swath   backgrounds/edit_raw/<room>_corners_mask.png and <room>_corners_edit.png
-             (prompts/<room>_corners_edit.txt): panel round 8 found every room framed by the crash room's heliconia,
-             orange flowers and glossy leaves; each side view's bottom corners get their own foreground (mossy
-             boulders and ferns, ruin blocks and roots, reeds and a log, philodendron and bromeliads, crash debris).
+
+Twelve rooms (REDRAWN) were drawn again whole on Dec 22 2026, each with its old built picture attached as the example of
+its layout: the frames they had copied from the crash (and the masked corner and left-edge repaints laid over them)
+are gone, and no strip is merged onto any of them.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,24 +44,17 @@ import numpy as np
 # order: each later mask was painted on the picture as the earlier edits left it
 EDITS = {'canopy': [('backgrounds/edit_raw/canopy_smoke_mask.png', 'backgrounds/edit_raw/canopy_smoke_edit.png',
                      (960, 0, 1240, 420))],
-         # panel round 8: every room wore the crash room's frame (red heliconia low left, orange flowers and glossy
-         # leaves low right); each side view's two bottom corners are repainted with its own foreground, the mask
-         # alone taken (Gemini also redrew things outside it)
-         **{room: [(f'backgrounds/edit_raw/{room}_corners_mask.png', f'backgrounds/edit_raw/{room}_corners_edit.png', None)]
-            for room in ('pool', 'ruin', 'aguada', 'chicle', 'swath')}}
-# Dec 21 2026 (owner: "the left side in a lot of the jungle paintings is identical ... a path leading up and to the
-# left, literally duplicated"): every room drawn with crash.png attached copied its left edge (the dark path climbing
-# up and left between the same trunks, the same fronds, the same red heliconias). The crash keeps it (its way to the
-# creek); each other room gets its own left edge, the mask alone taken.
-# A box (or list of boxes) takes what the edit clearly changed beside the mask too: the mahogany's and the reeds' feet
-# behind the corner foreground (else they stop on a straight line), the trail's palm base, and on the fig the tree
-# ferns' crowns and the dark gap where the old path ran (never the vine: the second tree fern Gemini drew in front of
-# it is outside every box).
-LEFT_EDGES = {'creek': None, 'fig': [(0, 0, 520, 160), (0, 370, 215, 545)], 'trail': (0, 0, 330, 700), 'cave': None,
-              'ruin': None, 'aguada': (0, 0, 300, 640), 'chicle': (0, 0, 300, 640), 'swath': None}
-for room, box in LEFT_EDGES.items():
-    EDITS.setdefault(room, []).append((f'backgrounds/edit_raw/{room}_left_mask.png',
-                                       f'backgrounds/edit_raw/{room}_left_edit.png', box))
+}
+# Dec 22 2026 (owner: "make sure that the left and the right side are never copied like that ... it's going to
+# scream AI created"; then "give it an example and then have it regenerate the entire background ... don't
+# superimpose a bunch of weird shit on it"): every room drawn with crash.png attached had copied its frame (the
+# path climbing left; the pale trunk, orange heliconia and big leaf at the right). The Dec 18 corner repaints and
+# the Dec 21 left-edge strips were masked edits merged on; twelve rooms are now redrawn whole instead, each with its
+# old built picture attached as the example of its layout (backgrounds/raw/source/<room>_example.webp; the old raw
+# beside it as <room>.png) and its own two edges described (prompts/<room>_redraw.txt). No strip is merged on: the
+# canopy's smoke is the one edit left. tools/check-edge-copies.py keeps it that way (make.py check).
+REDRAWN = ['creek', 'falls', 'fig', 'trail', 'cave', 'river', 'pool', 'swath', 'chicle', 'ruin', 'aguada',
+           'aguada_hill']
 
 
 def merged_raw(room, upto=None):
