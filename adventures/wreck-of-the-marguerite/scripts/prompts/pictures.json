@@ -1,7 +1,7 @@
 {
- "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
- "total_usd_est": 4.399,
- "count": 69,
+ "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5.6",
+ "total_usd_est": 4.734,
+ "count": 74,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -13,7 +13,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the bow on the sand: the style anchor (Blackmarsh's 480 grid attached for pixel size only)"
+   "use": "the bow on the sand (Dec 22 2026: drawn afresh with the room as it stood attached as the layout, its corners left grey for its own edges; the first, the style anchor, is raw/v1/bow.png)"
   },
   {
    "at": "2026-12-16T21:06:08Z",
@@ -49,7 +49,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the fallen funnel"
+   "use": "the fallen funnel (Dec 22 2026: drawn afresh, its own edges: spilled coal and a funnel stay, barrel sponges; v1/ is the first)"
   },
   {
    "at": "2026-12-16T21:06:11Z",
@@ -61,7 +61,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the stern, the screws and the charge"
+   "use": "the stern, the screws and the charge (Dec 22 2026: drawn afresh, its own edges: volcanic rock and an elephant-ear sponge, the moray's hollow and coral rubble; v1/ is the first)"
   },
   {
    "at": "2026-12-16T21:06:11Z",
@@ -73,7 +73,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the promenade deck, the netted porthole"
+   "use": "Amidships, her hull side and the netted porthole (Dec 22 2026: drawn afresh, the room as it stood attached as the layout and its own edges: a fallen lifebuoy, a red sea fan and a giant clam; v1/ is the first, with its three edits)"
   },
   {
    "at": "2026-12-16T21:06:11Z",
@@ -898,6 +898,69 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "staircase_stair"
+  },
+  {
+   "at": "2026-12-22T01:23:35Z",
+   "out": "backgrounds/raw/tries/bow_try1.png",
+   "prompt": "scripts/prompts/tries/bow_try1.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/bow_regen_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "a try at the bow, not used: an old cargo barrel and staghorn stood across the way on at the right edge (re-prompted)"
+  },
+  {
+   "at": "2026-12-22T01:23:51Z",
+   "out": "backgrounds/raw/promenade.png",
+   "prompt": "scripts/prompts/promenade.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/promenade_regen_layout.png",
+    "backgrounds/edit_raw/refs/bow_regen_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Amidships, her hull side and the netted porthole (Dec 22 2026: drawn afresh, the room as it stood attached as the layout and its own edges: a fallen lifebuoy, a red sea fan and a giant clam; v1/ is the first, with its three edits)"
+  },
+  {
+   "at": "2026-12-22T01:23:51Z",
+   "out": "backgrounds/raw/stern.png",
+   "prompt": "scripts/prompts/stern.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/stern_regen_layout.png",
+    "backgrounds/edit_raw/refs/bow_regen_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the stern, the screws and the charge (Dec 22 2026: drawn afresh, its own edges: volcanic rock and an elephant-ear sponge, the moray's hollow and coral rubble; v1/ is the first)"
+  },
+  {
+   "at": "2026-12-22T01:23:52Z",
+   "out": "backgrounds/raw/funnel.png",
+   "prompt": "scripts/prompts/funnel.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/funnel_regen_layout.png",
+    "backgrounds/edit_raw/refs/bow_regen_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the fallen funnel (Dec 22 2026: drawn afresh, its own edges: spilled coal and a funnel stay, barrel sponges; v1/ is the first)"
+  },
+  {
+   "at": "2026-12-22T02:01:06Z",
+   "out": "backgrounds/raw/bow.png",
+   "prompt": "scripts/prompts/bow.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/bow_regen_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the bow on the sand (Dec 22 2026: drawn afresh with the room as it stood attached as the layout, its corners left grey for its own edges; the first, the style anchor, is raw/v1/bow.png)"
   }
  ]
 }

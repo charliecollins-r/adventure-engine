@@ -24,6 +24,12 @@
     "version": "1.0",
     "lint": {
       "locale": "en-GB",
+      "edge_copies": {
+        "boiler|stokehold": "one room seen twice: the stokehold was drawn from the boiler room and lies behind it, the same plating and frames",
+        "descent|stern": "the open water's plain gradient at the top left, no shared art",
+        "bow|descent": "the open water's plain gradient at the top right, no shared art",
+        "bow|stern": "the plain rippled sand along the foot, no shared art"
+      },
       "stand_spot": {
         "tenant_lobster": "up on the pigeonholes, out of reach: a reach from the floor below startles him back, it never takes him",
         "screws": "a hiding spot from Sully's patrol in the afternoon; at dusk Sully kneels at the charge there, and she hides from no one"
@@ -48,8 +54,8 @@
           "why": "build_reactions.py's inputs (moray, scorpionfish, sully_charge, odile_doll): the game shows their reaction sheets, and build_win.py and build_closeups.py read odile_doll too"
         },
         "sprite-not-lit-like-its-room": {
-          "count": 3,
-          "why": "Ida's copper helmet and the grouper are warm in cool water on purpose; a hue filter turns the copper teal"
+          "count": 4,
+          "why": "Ida's copper helmet and the grouper are warm in cool water on purpose; a hue filter turns the copper teal; the moray's lunge bursts out of the stern's black hollow (Dec 22 2026) into the light, so it is brighter than the hole"
         },
         "exits-answer-different-verbs": {
           "count": 1,
@@ -2020,15 +2026,13 @@
       },
       "walk_area": {
         "floor": [
+          [670, 591],
+          [564, 582],
+          [448, 624],
           [384, 675],
           [407, 684],
-          [614, 684],
-          [838, 676],
-          [850, 673],
-          [836, 613],
-          [714, 597],
-          [564, 582],
-          [448, 624]
+          [663, 684],
+          [663, 599]
         ]
       },
       "particles": [
@@ -2324,8 +2328,8 @@
         "ida"
       ],
       "character": {
-        "x": 230,
-        "y": 628,
+        "x": 308,
+        "y": 640,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "ida",
@@ -2344,18 +2348,12 @@
       },
       "walk_area": {
         "floor": [
-          [276, 266],
-          [276, 602],
-          [270, 610],
-          [256, 617],
-          [192, 618],
-          [224, 674],
-          [768, 672],
-          [795, 624],
-          [777, 611],
-          [770, 602],
-          [774, 548],
-          [764, 266]
+          [301, 266],
+          [301, 602],
+          [296, 609],
+          [296, 674],
+          [759, 674],
+          [759, 266]
         ],
         "motion": "smooth",
         "footsteps": false,
@@ -2372,11 +2370,10 @@
           ],
           "walk_area": {
             "floor": [
-              [192, 618],
-              [224, 674],
-              [766, 674],
-              [795, 626],
-              [787, 618]
+              [296, 618],
+              [296, 674],
+              [759, 674],
+              [759, 618]
             ]
           }
         }
@@ -2672,8 +2669,8 @@
         "funnel_obj_hammer"
       ],
       "character": {
-        "x": 200,
-        "y": 636,
+        "x": 260,
+        "y": 621,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "ida",
@@ -2692,14 +2689,15 @@
       },
       "walk_area": {
         "floor": [
-          [171, 582],
-          [171, 616],
-          [221, 674],
-          [767, 674],
-          [810, 638],
-          [803, 628],
-          [612, 630],
-          [599, 625],
+          [241, 591],
+          [241, 633],
+          [320, 635],
+          [330, 641],
+          [336, 649],
+          [336, 674],
+          [729, 674],
+          [729, 622],
+          [611, 627],
           [549, 591]
         ]
       },
@@ -2978,7 +2976,7 @@
         "stern_hull_hammer"
       ],
       "character": {
-        "x": 220,
+        "x": 306,
         "y": 640,
         "facing": "right",
         "sprite_set": "idle",
@@ -2998,13 +2996,12 @@
       },
       "walk_area": {
         "floor": [
-          [176, 536],
-          [176, 597],
-          [223, 674],
-          [763, 674],
-          [801, 626],
-          [722, 626],
-          [703, 621],
+          [292, 536],
+          [296, 674],
+          [758, 674],
+          [773, 627],
+          [713, 625],
+          [699, 618],
           [693, 610],
           [693, 566],
           [402, 566],
@@ -13753,7 +13750,7 @@
         }
       ],
       "walk_to": {
-        "x": 688,
+        "x": 652,
         "y": 646,
         "facing": "right"
       },
@@ -14142,8 +14139,8 @@
               "type": "set_view",
               "view": "promenade",
               "at": {
-                "x": 230,
-                "y": 628
+                "x": 308,
+                "y": 640
               }
             }
           ]
@@ -14156,16 +14153,16 @@
               "type": "set_view",
               "view": "promenade",
               "at": {
-                "x": 230,
-                "y": 628
+                "x": 308,
+                "y": 640
               }
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 834,
-        "y": 648,
+        "x": 650,
+        "y": 600,
         "facing": "right"
       },
       "look_range": false
@@ -15159,8 +15156,8 @@
               "type": "set_view",
               "view": "bow",
               "at": {
-                "x": 832,
-                "y": 650
+                "x": 650,
+                "y": 600
               }
             }
           ]
@@ -15173,16 +15170,16 @@
               "type": "set_view",
               "view": "bow",
               "at": {
-                "x": 832,
-                "y": 650
+                "x": 650,
+                "y": 600
               }
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 208,
-        "y": 628,
+        "x": 306,
+        "y": 640,
         "facing": "left"
       },
       "look_range": false
@@ -15259,8 +15256,8 @@
               "type": "set_view",
               "view": "funnel",
               "at": {
-                "x": 200,
-                "y": 636
+                "x": 260,
+                "y": 621
               }
             }
           ]
@@ -15273,16 +15270,16 @@
               "type": "set_view",
               "view": "funnel",
               "at": {
-                "x": 200,
-                "y": 636
+                "x": 260,
+                "y": 621
               }
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 778,
-        "y": 636,
+        "x": 748,
+        "y": 630,
         "facing": "right"
       },
       "look_range": false
@@ -15292,12 +15289,12 @@
       "name": "Funnel",
       "description": "The fallen funnel, lying on the sand.",
       "position": {
-        "x": 130,
-        "y": 255
+        "x": 200,
+        "y": 260
       },
       "size": {
-        "width": 485,
-        "height": 290
+        "width": 390,
+        "height": 300
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -15496,7 +15493,7 @@
       ],
       "walk_to": {
         "x": 400,
-        "y": 600,
+        "y": 604,
         "facing": "up"
       },
       "look_range": false
@@ -15506,12 +15503,12 @@
       "name": "Funnel mouth",
       "description": "The open end of the funnel.",
       "position": {
-        "x": 615,
+        "x": 590,
         "y": 255
       },
       "size": {
-        "width": 185,
-        "height": 315
+        "width": 210,
+        "height": 320
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -15671,8 +15668,8 @@
               "type": "set_view",
               "view": "promenade",
               "at": {
-                "x": 776,
-                "y": 640
+                "x": 748,
+                "y": 630
               }
             }
           ]
@@ -15685,16 +15682,16 @@
               "type": "set_view",
               "view": "promenade",
               "at": {
-                "x": 776,
-                "y": 640
+                "x": 748,
+                "y": 630
               }
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 200,
-        "y": 636,
+        "x": 254,
+        "y": 621,
         "facing": "left"
       },
       "look_range": false
@@ -15737,7 +15734,7 @@
               "type": "set_view",
               "view": "stern",
               "at": {
-                "x": 220,
+                "x": 306,
                 "y": 640
               }
             }
@@ -15751,7 +15748,7 @@
               "type": "set_view",
               "view": "stern",
               "at": {
-                "x": 220,
+                "x": 306,
                 "y": 640
               }
             }
@@ -15759,8 +15756,8 @@
         }
       ],
       "walk_to": {
-        "x": 792,
-        "y": 640,
+        "x": 715,
+        "y": 636,
         "facing": "right"
       },
       "look_range": false
@@ -18187,8 +18184,8 @@
               "type": "set_view",
               "view": "funnel",
               "at": {
-                "x": 790,
-                "y": 640
+                "x": 715,
+                "y": 636
               }
             }
           ]
@@ -18201,15 +18198,15 @@
               "type": "set_view",
               "view": "funnel",
               "at": {
-                "x": 790,
-                "y": 640
+                "x": 715,
+                "y": 636
               }
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 220,
+        "x": 306,
         "y": 640,
         "facing": "left"
       },
@@ -34763,7 +34760,7 @@
       ],
       "walk_to": {
         "x": 470,
-        "y": 600,
+        "y": 604,
         "facing": "up"
       },
       "sprite": {
@@ -34870,7 +34867,7 @@
       "description": "Ida.",
       "position": {
         "x": 400,
-        "y": 600
+        "y": 604
       },
       "size": {
         "width": 10,

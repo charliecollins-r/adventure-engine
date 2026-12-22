@@ -10,10 +10,13 @@ from pathlib import Path
 
 SCN = Path(__file__).resolve().parents[1]
 USE = {
-    "bow": "the bow on the sand: the style anchor (Blackmarsh's 480 grid attached for pixel size only)",
+    "bow": "the bow on the sand (Dec 22 2026: drawn afresh with the room as it stood attached as the layout, its corners left grey for its own edges; the first, the style anchor, is raw/v1/bow.png)",
+    "bow_try1": "a try at the bow, not used: an old cargo barrel and staghorn stood across the way on at the right edge (re-prompted)",
     "launch": "the salvage launch on the surface: the first room and the hub up top",
-    "descent": "the shot line down through blue water", "promenade": "the promenade deck, the netted porthole",
-    "funnel": "the fallen funnel", "stern": "the stern, the screws and the charge",
+    "descent": "the shot line down through blue water",
+    "promenade": "Amidships, her hull side and the netted porthole (Dec 22 2026: drawn afresh, the room as it stood attached as the layout and its own edges: a fallen lifebuoy, a red sea fan and a giant clam; v1/ is the first, with its three edits)",
+    "funnel": "the fallen funnel (Dec 22 2026: drawn afresh, its own edges: spilled coal and a funnel stay, barrel sponges; v1/ is the first)",
+    "stern": "the stern, the screws and the charge (Dec 22 2026: drawn afresh, its own edges: volcanic rock and an elephant-ear sponge, the moray's hollow and coral rubble; v1/ is the first)",
     "staircase": "the grand staircase", "ballroom": "the ballroom", "dining": "the dining saloon",
     "galley": "the galley", "music": "the music salon and the dictating machine",
     "purser": "the purser's office and the safe", "cabin14": "cabin 14", "wireless": "the wireless room",
@@ -47,18 +50,19 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
     for line in log.read_text().splitlines():
         e = json.loads(line)
         stem = Path(e["out"]).stem
-        p = SCN / "scripts/prompts" / f"{stem}.txt"
+        sub = next((d for d in ("v1", "tries") if f"/{d}/" in e["out"]), "")   # an older or rejected picture's own prompt
+        p = SCN / "scripts/prompts" / sub / f"{stem}.txt"
         if not p.exists() and (SCN / "scripts/prompts" / f"edit_{stem}.txt").exists():
             p = SCN / "scripts/prompts" / f"edit_{stem}.txt"
         pics.append({
             "at": e.get("at"), "out": e['out'] if e['out'].startswith(folder + '/') else f"{folder}/{e['out']}",   # newer logs say the folder
-            "prompt": f"scripts/prompts/{p.name}" if p.exists() else e["prompt"][:400],
+            "prompt": str(p.relative_to(SCN)) if p.exists() else e["prompt"][:400],
             "refs": [f"{folder}/refs/{r}" if not r.startswith(("backgrounds", "sprites")) else r for r in e.get("refs", [])],
             "model": e["model"], "aspect": e.get("aspect"), "usd_est": e.get("usd_est", 0),
             "use": USE.get(stem, stem)})
         total += e.get("usd_est", 0)
 pics.sort(key=lambda p: p["at"] or "")
-out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5",
+out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 5.6",
        "total_usd_est": round(total, 3), "count": len(pics), "pictures": pics}
 (SCN / "scripts/prompts/pictures.json").write_text(json.dumps(out, indent=1) + "\n")
 print(f"pictures.json: {len(pics)} pictures, ${total:.2f}")

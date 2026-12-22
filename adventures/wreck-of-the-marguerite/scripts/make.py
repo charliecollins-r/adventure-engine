@@ -4,7 +4,7 @@
     python3 adventures/wreck-of-the-marguerite/scripts/make.py art              # every picture the ART scripts make, in order
     python3 adventures/wreck-of-the-marguerite/scripts/make.py audio            # stand-in sounds and music (make_audio.py)
     python3 adventures/wreck-of-the-marguerite/scripts/make.py adventure         # adventure.json from build_adventure.py, the cover, the route
-    python3 adventures/wreck-of-the-marguerite/scripts/make.py check            # the validator with the showcase bar under --strict
+    python3 adventures/wreck-of-the-marguerite/scripts/make.py check            # the validator with the showcase bar under --strict, no copied room edges
                                                                     # (metadata.lint.accept), the route in Node,
                                                                     # every floor proved against its mask, pixel art,
                                                                     # the proof's cache status
@@ -199,6 +199,8 @@ def check(strict=False):
     run(['node', 'tools/playthrough/route-check.mjs', ID])
     floors()
     run([sys.executable, 'tools/check-pixel-art.py', JSON])
+    # no two rooms share a copied edge strip (metadata.lint.edge_copies accepts the boiler room and stokehold, one room)
+    run([sys.executable, 'tools/check-edge-copies.py', JSON])
     # the proof's status, no search: each segment proven (date) or STALE (what changed)
     with proof_json() as pj:
         run(['node', 'tools/softlock-search.mjs', pj, '--milestones', '--ignore-meters', '--cache', CACHE, '--cache-status'])

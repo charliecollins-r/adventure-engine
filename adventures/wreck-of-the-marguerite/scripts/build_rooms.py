@@ -96,34 +96,11 @@ EDITS = {'staircase': [('backgrounds/edit_raw/staircase_porthole.png', 'backgrou
                      # submarine. Now a tall liner sitting upright, sheer line sweeping up to the bow toward us, rows
                      # of ports, her decks stepped along her top and only a funnel's broken base
                      ('backgrounds/edit_raw/descent_liner.png', 'backgrounds/edit_masks/descent_liner.png', [])],
-         # the promenade: the teak deck stopped at both sides with open water past it, like a shed on the sand. It
-         # sits in her iron now: black riveted plating with a brass port either side, a white frame edge where iron
-         # meets teak, and the deck's white girder along the foot of the planks (the second edit; the first only ran
-         # the planks off both edges, and the hull's framing was too quiet)
-         'promenade': [('backgrounds/edit_raw/promenade_hull.png', 'backgrounds/edit_masks/promenade_hull.png',
-                        [], [(0, 0, 76, 212), (392, 0, 480, 206), (60, 190, 392, 212)]),
-                       # and (the third edit) her iron to every edge: the hull drawn in the second still had rounded
-                       # top corners with a sliver of open water above and beside them, so it read as a box on the
-                       # sand. Every water cell above the sand, and the old rim round it, is her plating now, running
-                       # out of the top and both sides of the picture (edit_promenade_frame.txt; the mask was drawn on
-                       # the room as merged, refs/promenade_current.png)
-                       ('backgrounds/edit_raw/promenade_frame.png', 'backgrounds/edit_masks/promenade_frame.png', []),
-                       # and (the upright pass, Dec 21 2026, the owner: "isn't this the side of the ship?") the teak
-                       # deck standing up like a wall, the chairs hanging on it and the overhang are her hull side: the
-                       # funnel screen's plating, white rail band and row of ports; the open porthole, the davit and
-                       # the tear kept. The room before this edit is saved (source/promenade_net_low.png): the net is
-                       # cut from it (build_overlays.py)
-                       ('backgrounds/edit_raw/promenade_side.png', 'backgrounds/edit_masks/promenade_side.png', [])],
-         # the funnel: the hull behind it was blue-grey, another ship's; it is the bow's black riveted plating with
-         # rust streaks, a white rail band and brass ports
-         'funnel': [('backgrounds/edit_raw/funnel_one_ship.png', 'backgrounds/edit_masks/funnel_one_ship.png',
-                     [], None),
-                    # and her hull no longer ends: it had a rounded end at the left with open water past it, a small
-                    # ship's stern in the middle of the liner (the promenade is that way). Rail, ports and seams run
-                    # on to the left edge (edit_funnel_frame.txt); every cell the edit changed in the top-left box is
-                    # taken too, so the old end's outline and its rail stub go
-                    ('backgrounds/edit_raw/funnel_frame.png', 'backgrounds/edit_masks/funnel_frame.png',
-                     [], (0, 0, 132, 172))]}
+         # the promenade and the funnel had three and two masked edits here (her iron to every edge, her hull side
+         # instead of the teak deck, the funnel's hull the bow's black); since Dec 22 2026 they, the bow and the stern
+         # are whole new pictures (backgrounds/raw/<room>.png) drawn with the room as it stood attached as the layout,
+         # so no edit is merged onto them (the old pictures and edits are kept: raw/v1/, edit_raw/)
+         }
 # the stair hall (owner, Dec 19 2026: two portholes where neither made sense): one open porthole set in the back wall, the
 # dome gone. Its light falls across the panelling and the carpet outside the mask, so inside the last box (game pixels)
 # every cell the edit changed by more than CHANGED is taken too; cells it only re-rendered stay the room's.
@@ -245,8 +222,6 @@ for room in ROOMS:
     if room in EDITS:
         before = low
         for e in EDITS[room] if isinstance(EDITS[room], list) else [EDITS[room]]:
-            if e[0].endswith('promenade_side.png'):
-                P.save(low, os.path.join(SCN, 'backgrounds/source/promenade_net_low.png'))
             low = merge_edit(low, grid, *e)
         if room == 'descent':
             low = reef_sand(before, low)
