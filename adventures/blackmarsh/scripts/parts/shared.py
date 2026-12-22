@@ -15,6 +15,31 @@ def CAUGHT(die, *steps, facing=None):
         d["facing"] = facing
     return d
 
+# ── taking a thing: his own take sets (build_take.py), placed from the hand point measured on each sheet ──
+from advkit import anchors as _anchors  # noqa: E402
+_TAKE_SHEETS = {"take_up": ("gus_take_up", 80, False), "take": ("gus_take", 112, True)}   # set: sheet, frame width, low hand
+TAKE_OFFSET = {}
+for _set, (_sheet, _fw, _low) in _TAKE_SHEETS.items():
+    _im = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sprites", f"{_sheet}.png")
+    _pt = _anchors.hand_point(_im, _fw, 136, frame=(0, 0), toward="right", low=_low)
+    TAKE_OFFSET[_set] = _anchors.grab_offset(_pt, _fw, 136)
+
+
+def take_spot(set_, grab, facing):
+    """Where he stands (x, y, facing) so the open hand of `set_`'s first frame lands on `grab` (the thing's middle,
+    960x720): `take_up` from behind (facing up) for a shelf, a sink or a soap dish, `take` side-on for a bunk or a
+    table (facing left mirrors it)."""
+    x, y = _anchors.reach_spot(grab, TAKE_OFFSET[set_], facing)
+    return (x, y, facing)
+
+
+def TAKE(set_, facing, *deed):
+    """The reach: his hand out to it, open (frame 0), then closed on it (frame 1, half a second in), where `deed` (the
+    item, the thing hidden, its flag) lands; he is drawn standing where take_spot() put him."""
+    return {"type": "play_pose", "facing": facing,
+            "steps": [{"sprite_set": set_, "seconds": 1.1, "effects": list(deed), "at_frame": 1}]}
+
+
 def STEP_(seconds, *effects, sound=None, obj=None, set_="idle"):
     """One beat of CAUGHT: one of his sets where he stands (idle; `caught`: hands up, then cuffed; `collapse`: knees
     buckling, then flat; `flat`: held down; build_caught.py), or the pose object `obj` in his place, for `seconds`,

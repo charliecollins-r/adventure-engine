@@ -1,0 +1,10 @@
+{
+  "file": "sprites/gus_take.png",
+  "frame_width": 112,
+  "frame_height": 136,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 2,
+  "scale": 2.0,
+  "loop": false
+}

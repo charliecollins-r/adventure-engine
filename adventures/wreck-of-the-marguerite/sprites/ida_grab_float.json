@@ -1,0 +1,27 @@
+{
+  "file": "sprites/ida_grab_float.png",
+  "frame_width": 222,
+  "frame_height": 158,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 2.5,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ],
+  "loop": false,
+  "anchors": {
+    "hose": [
+      [
+        [
+          107,
+          66
+        ],
+        [
+          102,
+          65
+        ]
+      ]
+    ]
+  }
+}

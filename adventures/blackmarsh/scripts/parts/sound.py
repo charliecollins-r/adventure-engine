@@ -268,6 +268,8 @@ adventure["metadata"]["lint"]["accept"] = {
 adventure["metadata"]["lint"]["fine_sprites"] = {f"sprites/{f}.png": 2 for f in FINE_FACES}
 # one spelling: American, the setting's (tools/lint/locale.mjs)
 adventure["metadata"]["lint"]["locale"] = "en-US"
+# every pickup taken on screen, his hand on the thing as it goes (shared.py TAKE; tools/lint/pickups.mjs)
+adventure["metadata"]["lint"]["pickups"] = True
 adventure["metadata"]["lint"]["covered_hotspot"] = {"chase_hole": "pitch dark: the whole room answers as chase_dark until the penlight is on; the hole is clicked in the lit chase"}
 # phrases quoted on purpose: the two verses and the kite's words, read again where the player counts them
 # and four sentences said word for word in two voiced lines each: their words can't change without losing the take, so

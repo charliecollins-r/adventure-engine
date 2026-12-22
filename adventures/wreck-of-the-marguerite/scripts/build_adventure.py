@@ -278,6 +278,9 @@ character = {
         # the climax's answer struck in Morse on the plating where she stands, facing it
         **{f'strike_{n}': S(f'ida_strike_{n}') for n in ('up', 'mid', 'hit')},
         'reach_float': S('ida_reach_float'),            # afloat: the same reach, lying prone in the water
+        # taking a thing in her hand (Dec 22 2026, ida_grab.png): the near arm straight out at shoulder height
+        # standing (the bench, the spanner on the store's door), forward and up past her helmet afloat (Pomme)
+        'grab_high': S('ida_grab_high'), 'grab_float': S('ida_grab_float'),
         'settle': S('ida_settle'),
         # a one-off reaction before each death card (ida_deaths.png, Dec 19 2026): from her idle frame into the
         # moment, held on its last frame under the card; and two figures carried off (up like a cork, hauled up)
@@ -372,6 +375,51 @@ def _reach(sset):
     return {'type': 'play_pose', 'steps': [{'sprite_set': sset, 'seconds': 1.6, 'sound': 'audio/clamp.mp3',
                                             'effects': [REM('clamp'), REM('leak'), SF('leak', 'false'),
                                                         SCORE('leak_fixed', 2)]}]}
+
+
+def _hand(name, frame=0):
+    """Her reaching hand on a grab frame (drawn facing right): the farthest-forward pixel above the boots, a pixel
+    and a half back so the palm meets the thing; as an offset from her feet in 960x720 units (advkit.anchors)."""
+    from advkit import anchors
+    import numpy as np
+    from PIL import Image
+    js = json.load(open(os.path.join(SCN, 'sprites', f'{name}.json')))
+    fw, fh = js['frame_width'], js['frame_height']
+    a = np.asarray(Image.open(os.path.join(SCN, 'sprites', f'{name}.png')).convert('RGBA'))
+    on = a[:int(fh * 0.85), frame * fw:(frame + 1) * fw, 3] > 40
+    ys, xs = np.nonzero(on)
+    x = xs.max()
+    return anchors.grab_offset((x - 1.0, float(np.median(ys[xs == x])) + 0.5), fw, fh)
+
+
+GRAB_HAND = {'grab_high': _hand('ida_grab_high'), 'grab_float': _hand('ida_grab_float', 1)}
+
+
+def grab_at(grab, sset, facing='right'):
+    """Where she stands (or floats) so the grab set's hand lands on `grab` (960x720), facing `facing`."""
+    from advkit import anchors
+    return anchors.reach_spot(grab, GRAB_HAND[sset], facing)
+
+
+def GRAB(sset, deeds, facing='right'):
+    """A pickup seen taken (the pickups lint): her hand goes out, and the thing comes away as it closes. Standing
+    the set is one still frame, held a beat, then the deed on a second step of it; afloat the set plays the glide
+    into the reach (2.5 fps) and the deed lands on its reach frame (at_frame 1)."""
+    if sset == 'grab_float':
+        return {'type': 'play_pose', 'facing': facing,
+                'steps': [{'sprite_set': sset, 'seconds': 1.4, 'at_frame': 1, 'effects': deeds}]}
+    return {'type': 'play_pose', 'facing': facing,
+            'steps': [{'sprite_set': sset, 'seconds': 0.6}, {'sprite_set': sset, 'seconds': 0.8, 'effects': deeds}]}
+
+
+# the launch's bench, the spanner on the store's door and Pomme on the top bunk: where the hand closes (960x720)
+TOOLS_GRAB, SPANNER_AT, POMME_GRAB = (706, 450), (492, 494), (440, 190)
+TOOLS_SPOT = grab_at(TOOLS_GRAB, 'grab_high')
+# booted her feet are on the plates' front strip, afloat she lies just above them: the hand closes on the spanner's
+# middle standing, a little higher on its handle afloat, so both spots are on their floors
+SPANNER_SPOT = grab_at((SPANNER_AT[0], SPANNER_AT[1] - 22), 'grab_high')
+SPANNER_FLOAT = grab_at((SPANNER_AT[0], SPANNER_AT[1] - 32), 'grab_float')
+POMME_SPOT = grab_at(POMME_GRAB, 'grab_float')
 
 
 # afloat she reaches back lying prone (reach_float), never standing up in the water
@@ -585,10 +633,10 @@ launch_objs = [
     obj('tools_bench', 'Hammer and knife', "Teo's signal hammer and a knife, on the bench.", 706, 462, 1, 1, [
         I('look', SAY("My signal hammer and Teo's father's knife, laid out on the bench for me. I don't go down "
                       "without them.")),
-        I('hand', [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup'),
+        I('hand', [GRAB('grab_high', [ADD('hammer'), ADD('knife'), SF('tools'), *SFX('item_pickup')]),
                    SAY("Hammer on my belt, knife in its sheath."),
                    TEO_HERE("Signal hammer and your knife. Don't lose the knife; it was my father's.")]),
-    ], sprite=S('prop_tools', edge_ok=['bottom']), walk_to=(712, 600, 'up'), visible_when=[NF('tools')],
+    ], sprite=S('prop_tools', edge_ok=['bottom']), walk_to=(*TOOLS_SPOT, 'right'), visible_when=[NF('tools')],
         look_range=False),
     exit_obj('ladder', 'Diving ladder', 'The ladder over the side.', (820, 360, 100, 270), (790, 640, 'right'),
              DOWN_THE_LINE,
@@ -1187,11 +1235,12 @@ cabin14_objs = [
                       "a red bow. Pomme. Twenty-one years she's waited."), [SHOWN('pomme_doll')]),
         I('look', SAY("The top bunk, empty now except for the lace of the blanket.")),
         I('hand', SAY(NEED_FLOAT), [BOOTED, SHOWN('pomme_doll')]),
-        I('hand', [ADD('pomme'), HIDE('pomme_doll'), SCORE('pomme_found', 3), *SFX('item_pickup'),
+        I('hand', [GRAB('grab_float', [ADD('pomme'), HIDE('pomme_doll'), SCORE('pomme_found', 3),
+                                       *SFX('item_pickup')]),
                    SAY("I take her up as gently as I can. She's light as a sponge, and her button eyes are both "
                        "still on.")], [SHOWN('pomme_doll')]),
         I('hand', SAY("Nothing else up here but the blanket.")),
-    ], walk_to=(430, 330, 'up'), look_range=False),
+    ], walk_to=(*POMME_SPOT, 'right'), look_range=False),   # afloat, her reach on Pomme
     prop('pomme_doll', 'Pomme', 440, 210, S('prop_pomme', pass_through=True)),
     obj('anton_photo', 'Photograph', 'A framed photograph on the wall.', 264, 210, 72, 116, [
         I('look', SAY("A man in an engineer's uniform with a moustache like a broom. On the mount, in ink: "
@@ -1471,13 +1520,21 @@ engine_objs = [
                         SAY("The key from Pomme's seam turns as sweet as if he'd oiled it yesterday. Maybe he did. "
                             "Inside, among his spares, a big spanner, hung where he could find it in the dark.")],
           [ST('store', 'default')]),
-        I('hand', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'), *SFX('item_pickup'),
+        # the spanner hangs on the open door's mesh: she goes to it, booted or afloat, and takes it in her hand
+        I('hand', [IF([BOOTED],
+                      [{'type': 'traverse', 'path': [list(SPANNER_SPOT)], 'from_here': True, 'facing': 'right',
+                        'then': [GRAB('grab_high', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
+                                                    *SFX('item_pickup')])]}],
+                      [{'type': 'traverse', 'path': [list(SPANNER_FLOAT)], 'from_here': True, 'facing': 'right',
+                        'sprite_set': 'swim',
+                        'then': [GRAB('grab_float', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
+                                                     *SFX('item_pickup')])]}]),
                    SAY("The spanner. Two feet of forged steel, his initials stamped on the handle.")],
           [ST('store', 'open'), NF('spanner_taken')]),
         I('hand', SAY("Spare gauge glasses and a tin of tobacco. Nothing more I need.")),
     ], walk_to=(620, 560, 'up')),
     PATCH('store_open', 'Open store', 'store_open', layer='floor'),
-    prop('spanner_hung', 'Spanner', 636, 374, S('prop_spanner', pass_through=True), visible=False),   # on the store's hook
+    prop('spanner_hung', 'Spanner', *SPANNER_AT, S('prop_spanner', pass_through=True), visible=False),   # on the door's mesh
     obj('desk', "Engineer's desk", 'The engineer\'s roll-top desk.', 205, 380, 185, 187, [
         I('look', SAY("His desk. Logs of coal and water in a square hand, every page signed A.M. The last entry, "
                       "eleven thirty-five: 'Bridge rings full ahead in the passage. Refused. Overruled.'")),
@@ -2791,6 +2848,9 @@ adventure = {
                  'feature: patrol', 'mystery', 'danger'],
         'version': '1.0',
         'lint': {'locale': 'en-GB',
+                 # every pickup is seen taken (Dec 22 2026): a kneel for the floor, a reach for the bench, the store's
+                 # door and the top bunk, the thing coming away as the hand closes (tools/lint/pickups.mjs)
+                 'pickups': True,
                  # tools/check-edge-copies.py: no two rooms share a copied edge (owner, Dec 21 2026). These pairs
                  # are by design: flat open water and sand with no shared art
                  'edge_copies': {'descent|stern': "the open water's plain gradient at the top left, no shared art",

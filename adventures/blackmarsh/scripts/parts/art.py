@@ -119,7 +119,8 @@ def answers_as(at, own=()):
     answers_like: no copy that one of his own, or an earlier copy, always wins over)."""
     return kit.answers_like(list(own), byid[at]["interactions"])
 
-add(obj("spoon_on_table", "Spoon", "A steel spoon left on the table.", 240, 554.7, 65, 43, [], color=ITEMC,
+add(obj("spoon_on_table", "Spoon", "A steel spoon left on the table.", SPOON_AT[0], SPOON_AT[1] + 13.7,   # moved along the table to where his hand reaches (the spoon alone: build_state_sprites.py)
+        65, 43, [], color=ITEMC,
         sprite=sp("spoon_on_table", 128, 68, scale=0.5, pass_through=True)))
 add(obj("dunleavy_smoke", "Dunleavy", "Dunleavy, outside the gate.", 108, 701.3, 125, 533, answers_as("yard_gate"), color=PERSON,
         # unpaid he's on duty, radio in hand; paid, he smokes slow (the loop's cigarette and puff)

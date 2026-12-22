@@ -153,7 +153,10 @@ the scripts key, align, pixelate and place them (`scripts/README.md`).
 Reactions (Dec 22 2026): every person answers on screen as well as in words, on his own frames (`parts/reactions.py`:
 a glare, a laugh, a look up over the glasses, a ladle raised, a hand to a beard, a phone checked), his catch-all lines
 included, and Ruiz looks up from his ledger for every line of his (`SPOKEN`); the deaths end on Gus caught (hands up,
-cuffed) or down (`build_caught.py`).
+cuffed) or down (`build_caught.py`). Every pickup is taken on screen (the pickup audit, Dec 22 2026): he stands where his
+hand reaches the thing, measured from his take sheets (`build_take.py`: a hand up to the shelf, the sink or the soap
+dish from behind; a hand out side-on to the blanket's thread, the dummy, the spoon), and the item comes as the hand
+closes; the spoon lies further along the table, at the floor's end (`metadata.lint.pickups` on).
 
 Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `scripts/parts/setting.py`, 100-220 units, no
 default), so a Look on the Bible's verse, the shelf's things, the door's glass and slot, the soap or the valve's stencil
