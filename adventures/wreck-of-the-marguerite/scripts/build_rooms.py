@@ -193,8 +193,11 @@ def grade(low, room):
         return 1 - _ramp(np.hypot(dx, dy), 0, soft)
     w = _ramp(h, 95, 105) * (1 - _ramp(h, 135, 145))                    # the room's blues and violets
     h = h - 11 * w; v = v * (1 - 0.2 * w)
-    w = (box(138, 66, 168, 98) + box(320, 66, 350, 98)).clip(0, 1) * _ramp(v, 200, 235)
-    v = v * (1 - 0.55 * w); s = s * (1 - 0.3 * w)                     # the portholes' glass: a faint far glow
+    near = (box(138, 66, 168, 98) + box(320, 66, 350, 98)).clip(0, 1)
+    w = near * _ramp(v, 175, 195)
+    v = v * (1 - 0.72 * w); s = s * (1 - 0.2 * w)                      # the portholes' glass: dark, dirty, deep
+    w = near * _ramp(v, 150, 160)
+    v = v * (1 - 0.3 * w)                                              # and their cyan rims no longer lit
     hsv = np.dstack([np.clip(h, 0, 179), np.clip(s, 0, 255), np.clip(v, 0, 255)]).astype(np.uint8)
     return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
 

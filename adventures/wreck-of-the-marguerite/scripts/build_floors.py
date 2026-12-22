@@ -60,7 +60,7 @@ FLOORS = {
     'ballroom': ([(250, 570), (920, 570), (940, 706), (240, 706)], []),    # in front of the chairs and mirrors
     'cabin14': ([(150, 535), (700, 535), (705, 600), (740, 706), (170, 706), (140, 600)],   # clear of the washstand
                 [[120, 580, 115, 140]]),                   # the hatbox and the buttoned boots
-    'dining': ([(250, 545), (720, 545), (740, 600), (720, 706), (250, 706)],    # in front of the table feet
+    'dining': ([(250, 615), (720, 615), (740, 640), (720, 706), (250, 706)],    # in front of the cloche and candlestick
                [[0, 480, 250, 240], [715, 545, 245, 175]]),   # the plate rack and tablecloth; the wine bottles
     'galley': ([(330, 572), (610, 572), (610, 600), (670, 640), (670, 706), (330, 706)],   # below the stones
                [[372, 572, 60, 148]]),                      # the hole in the boards, top to foot
