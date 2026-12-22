@@ -721,13 +721,13 @@ bow_objs = [
         U('pomme', [REM('pomme'), SF('pomme_home'), SCORE('pomme', 3), SHOW('basket'), BASKET_DOWN, *SFX('basket'),
                     SEQ(BEAT(SAY("I sit Pomme in the basket and tug twice. Up she goes, into the light."),
                              BASKET_UP),
-                        BEAT(TEO("She's here. Odile's crying. No, wait. Laughing."), after_voice=True, wait=2.5),
+                        BEAT(TEO("She's here. Odile's crying. No, wait. Laughing."), after_voice=True, wait=1.0),
                         BEAT(TEO("She says her papa sewed a secret into the doll, so she'd never be scared of the "
-                                 "dark. She's opening the seam."), after_voice=True, wait=1.0),
+                                 "dark. She's opening the seam."), after_voice=True, wait=0.4),
                         BEAT(BASKET_DOWN, TEO("Basket's coming down. A key, on a brass tag."),
-                             ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), after_voice=True, wait=1.5),
+                             ADD('store_key'), SF('key_found'), PHASE_TO('afternoon'), after_voice=True, wait=0.6),
                         BEAT(SAY("'Eng. Store.' The chief engineer's store, in the engine room."),
-                             after_voice=True, wait=1.2), in_view=False)]),
+                             after_voice=True, wait=0.4), in_view=False)]),   # round 10: 4.2 s of idle waits cut
         U('sealed_cylinder', SAY("Not in a wire basket. This goes up in my own hands.")),
         U('photograph', SAY("Teo has seen it. It stays with me.")),
     ], walk_to=(688, 646, 'right'), color=NAV_COLOR, look_range=False),   # beside the sinker, never in front of it
@@ -1006,15 +1006,14 @@ stern_objs = [
                         "room."), [PHASE('dusk'), NF('charge_lifted'), NHAS('morse_card')]),
         U('hammer', [SF('morse_tried'), WIDGET('morse')], [PHASE('dusk'), NF('charge_lifted')]),
         U('hammer', [*SFX('tap'), SAY("Two taps on her plates: all's well."), TEO("Heard you.")]),
-        # The card held up (round 6: it used to tap all of S-T-O-P for her after one try, so the climax could be
-        # skipped with Escape): it opens the tapping puzzle slower, with the card beside the beats and Teo counting
-        # (the `morse_card` widget). Only after three tries at that does Teo count her through it, a net for hands
-        # that can't keep the beat, never a way round the puzzle.
+        # The card held up opens the same message (no beat to keep: the keypad above). Only after three wrong
+        # messages does Teo count her through it, a net for a player who keeps losing her place, never a way round
+        # the puzzle.
         U('morse_card', [TEO("Slow, Ida. Card up to your glass, and I'll count you in. One letter at a time."),
                          SAY("Dot. Dot. Dot. Dash. Dash, dash, dash. Dot, dash, dash, dot. Slow as a funeral bell, "
                              "but every one of them true."), *MORSE_SEQ],
           [PHASE('dusk'), NF('charge_lifted'), F('morse_card_f3'), HAS('hammer')]),
-        U('morse_card', [SF('morse_tried'), WIDGET('morse_card')], [PHASE('dusk'), NF('charge_lifted'), HAS('hammer')]),
+        U('morse_card', [SF('morse_tried'), WIDGET('morse')], [PHASE('dusk'), NF('charge_lifted'), HAS('hammer')]),
         U('morse_card', SAY("I know the letters now. I need the hammer to say them."), [PHASE('dusk')]),
     ], walk_to=(480, 560, 'up'), look_range=False),
     obj('screws', 'Screws', 'The two bronze screws.', 515, 140, 305, 420, [
@@ -1108,6 +1107,7 @@ DOWN_SHAFT = [TRAVERSE([(408, 640), WIRELESS_HOLE], 1.2,
                        then=[VIEW('staircase', at=(485, 650), walk_in=False),
                              IF([BOOTED], [TRAVERSE([SHAFT_TOP, (485, 650)], 1.4, 'idle')],
                                 [TRAVERSE([SHAFT_TOP, (485, 650)], 2.0, 'float')])])]
+MORSE_STOP = '/'.join(morse.CODE[c] for c in 'STOP')     # ...-/---/.--. as the keypad takes it
 RAIL_AT = tuple(json.load(open(os.path.join(SCN, 'sprites', 'rail_fall.json')))['anchor'])
 RAIL_FALLS = [SHOW('rail_gap'), SHOW('rail_fall'),
               MOVE_OBJ('rail_fall', [(RAIL_AT[0] - 10, RAIL_AT[1] + 160), (610, 640)], 0.7)]
@@ -1963,8 +1963,8 @@ H_PATROL = H("Sully's coming. I should hide (the anchor, the davit, the funnel, 
 H_DUSK = H("The charge is at the stern. I should tap STOP on the hull there with my hammer, with the Morse card "
            "from the wireless room in my bag.", [PHASE('dusk'), NF('charge_lifted')],
            nudge="The Corbetts can't hear me shout. They can hear iron.")
-H_DUSK_SLOW = H("If my hands won't keep the beat, I can hold the Morse card up against the hull plates by the "
-                "charge, and Teo will count me in on the line.", [PHASE('dusk'), NF('charge_lifted'), F('morse_tried')],
+H_DUSK_SLOW = H("Card up, one letter at a time. If I lose my place, Teo will count it with me.",
+                [PHASE('dusk'), NF('charge_lifted'), F('morse_tried')],
                 nudge="Teo can count.")
 H_HOME = H("I should go up the shot line at the reef with the cylinder.", [F('charge_lifted')],
            nudge="Odile is waiting up top.")
@@ -2505,41 +2505,22 @@ WIDGETS = [
                                   "and the door swings out on a cloud of silt.")],
      'max_attempts': 4,
      'on_max_fail': [SAY("I'm guessing. The purser's ledger should say how he set it.")]},
-    {'id': 'morse', 'widget_type': 'rhythm', 'presentation': 'overlay',
-     'config': {'title': 'S-T-O-P, on the hull', 'phrases': ['SSS', 'L', 'LLL', 'SLLS'],
-                # the card beside the beats spells it (round 10: the prompt read the answer out)
-                'prompt': "Four letters, the way the card has them. Hold for a dash, tap for a dot (mouse or Space).",
-                'beat_ms': 620, 'long_ms': 300, 'max_errors': 3, 'slow_after': 2, 'slow_factor': 1.5,
-                'hint_when': [HAS('morse_card')],
-                'reference': {'image': 'closeups/morse_ref.png', 'when': [HAS('morse_card')]},
-                **({'long_sound': 'audio/tap_long.mp3', 'short_sound': 'audio/tap_short.mp3'}
-                   if have('audio/tap_long.mp3') else {}),
-                'lines': {'start': 'Tap', 'call': 'The card says...', 'your_turn': 'Your hammer.',
-                          'good': 'Clear as a bell.', 'wanted_long': 'That wanted a dash.',
-                          'wanted_short': 'That wanted a dot.', 'off_beat': 'Off the beat. Steady.',
-                          'solved': 'S-T-O-P.', 'failed': 'Garbled. Sully keeps working.'}},
+    # STOP on the hull, read off the card (Dec 22 2026, the owner: no timing or dexterity puzzles; "a memorization or a
+    # clued sequence"): a keypad of a dot, a dash and a letter break, the Morse card beside the keys, no beat and no
+    # clock. A wrong message just clears; after three, Teo offers to count it with her (the card on the hull).
+    {'id': 'morse', 'widget_type': 'keypad', 'presentation': 'overlay',
+     'config': {'title': 'S-T-O-P, on the hull',
+                'prompt': "Four letters, the way the card has them: a dot, a dash, and a break between letters.",
+                'keys': [{'value': '.', 'label': '•'}, {'value': '-', 'label': '—'}, {'value': '/', 'label': '|'}],
+                'columns': 3, 'solution': list(MORSE_STOP), 'look': 'console',
+                'fail_text': ["Garbled. Sully keeps working.", "Not that. The card has every letter.",
+                              "Wrong again. One letter at a time, off the card."],
+                **({'press_sound': 'audio/tap_short.mp3'} if have('audio/tap_short.mp3') else {}),
+                'reference': {'image': 'closeups/morse_ref.png', 'when': [HAS('morse_card')]}},
      'on_solve': MORSE_SEQ,
-     'on_fail': [SAY("Garbled. Sully doesn't even look up. Again, slower: the card's in my bag.")]},
-    # the same message with the card held up to her glass: half as fast again, the card beside the beats, every next
-    # beat lit, and four slips a letter; three failed tries and Teo counts her through it (stern_hull)
-    {'id': 'morse_card', 'widget_type': 'rhythm', 'presentation': 'overlay',
-     'config': {'title': 'S-T-O-P, with the card', 'phrases': ['SSS', 'L', 'LLL', 'SLLS'],
-                'prompt': "The card up to my glass, and Teo counting on the line. Hold for a dash, tap for a dot "
-                          "(mouse or Space).",
-                'beat_ms': 930, 'long_ms': 380, 'max_errors': 4,
-                'hint_when': [HAS('morse_card')],
-                'reference': {'image': 'closeups/morse_ref.png', 'when': [HAS('morse_card')]},
-                **({'long_sound': 'audio/tap_long.mp3', 'short_sound': 'audio/tap_short.mp3'}
-                   if have('audio/tap_long.mp3') else {}),
-                'lines': {'start': 'Tap', 'call': 'Teo counts it...', 'your_turn': 'Your hammer.',
-                          'good': 'Clear as a bell.', 'wanted_long': 'That wanted a dash.',
-                          'wanted_short': 'That wanted a dot.', 'off_beat': 'Off the beat. Steady.',
-                          'solved': 'S-T-O-P.', 'failed': 'Garbled. Sully keeps working.'}},
-     'on_solve': MORSE_SEQ,
-     'on_fail': [IF([F('morse_card_f2')], [SF('morse_card_f3'),
-                                           TEO("Ida. Hold the card up again and I'll count every one with you.")],
-                    [IF([F('morse_card_f1')], [SF('morse_card_f2')], [SF('morse_card_f1')]),
-                     SAY("Garbled. Sully keeps working. Again, on Teo's count.")])]},
+     'max_attempts': 3,
+     'on_max_fail': [SF('morse_card_f3'),
+                     TEO("Ida. Hold the card up again and I'll count every one with you.")]},
 ]
 
 # ── the patrol: Sully Corbett on the outside decks in the afternoon ─────────────────────────────────────────────
@@ -2878,7 +2859,7 @@ adventure = {
         'difficulty_rating': 6,
         'play_time': '45-60 min',
         'tags': ['theme: shipwreck', 'theme: 1920s diving', 'style: pixel art', 'feature: float and walk',
-                 'feature: air meter', 'feature: Morse rhythm', 'feature: safe combination',
+                 'feature: air meter', 'feature: Morse code', 'feature: safe combination',
                  'feature: patrol', 'mystery', 'danger'],
         'version': '1.0',
         'lint': {'locale': 'en-GB',
