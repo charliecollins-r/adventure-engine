@@ -5,9 +5,11 @@ Gemini, handed one room as a reference, copies its frame: the same trunk, vines,
 every room drawn with it attached (Follow the Water, Dec 21 2026: up to 59% of the right third identical between two
 rooms; the owner: "it's going to scream AI created"). This tool compares every pair of rooms in an adventure, side by
 side, on the left third and the right third: the share of near-identical pixels (sum of |R|+|G|+|B| differences at most
-12) with both pictures read at 240x135, nearest neighbour.
+12) with both pictures read at 240x135, nearest neighbour. Near-black pixels (no channel over 40) don't count: every room
+of a game shares its shadow and backdrop fill from one palette, which matched up to 13% between Follow the Water rooms
+drawn apart, while a copied strip matches in its leaves, trunks and flowers (35-43% with them alone).
 
-    python3 tools/check-edge-copies.py adventures/<id>/adventure.json [--max 10] [--all] [--json]
+    python3 tools/check-edge-copies.py adventures/<id>/adventure.json [--max 10] [--dark 40] [--all] [--json]
 
 A pair over --max percent (default 10) on either side fails (exit 1). Close-ups (views with `back_label`) are skipped,
 and a picture used by two views is compared once. Accept a pair by design in the adventure's
@@ -26,17 +28,22 @@ from PIL import Image
 SIZE = (240, 135)
 THIRD = 72          # 30% of 240
 TOLERANCE = 12      # sum of absolute RGB differences that still counts as the same pixel
+DARK = 40           # a pixel with no channel over this is shadow or backdrop fill, never counted (--dark 0 counts it)
 
 
 def read(path):
     return np.asarray(Image.open(path).convert('RGB').resize(SIZE, Image.NEAREST)).astype(np.int16)
 
 
-def shared(a, b):
-    """{'left': %, 'right': %}: the share of near-identical pixels in each outer third of two pictures."""
+def shared(a, b, dark=DARK):
+    """{'left': %, 'right': %}: the share of each outer third of two pictures that is near-identical in both and
+    brighter than `dark` (near-black shadow fill is left out)."""
     out = {}
     for side, sl in (('left', slice(0, THIRD)), ('right', slice(SIZE[0] - THIRD, SIZE[0]))):
-        out[side] = float((np.abs(a[:, sl] - b[:, sl]).sum(2) <= TOLERANCE).mean() * 100)
+        same = np.abs(a[:, sl] - b[:, sl]).sum(2) <= TOLERANCE
+        if dark:
+            same &= np.maximum(a[:, sl].max(2), b[:, sl].max(2)) > dark
+        out[side] = float(same.mean() * 100)
     return out
 
 
@@ -64,7 +71,7 @@ def pair_key(a, b):
     return '|'.join(sorted((a, b)))
 
 
-def check(adventure_path, limit=10.0):
+def check(adventure_path, limit=10.0, dark=DARK):
     """(failures, accepted, stale, all pairs): each pair as (key, side, percent)."""
     adv, rs = rooms(adventure_path)
     exempt = {pair_key(*k.split('|', 1)): why
@@ -74,7 +81,7 @@ def check(adventure_path, limit=10.0):
     over = set()
     for (va, _), (vb, _) in itertools.combinations(rs, 2):
         key = pair_key(va, vb)
-        for side, pct in shared(pics[va], pics[vb]).items():
+        for side, pct in shared(pics[va], pics[vb], dark).items():
             pairs.append((key, side, pct))
             if pct > limit:
                 over.add(key)
@@ -87,10 +94,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('adventure')
     ap.add_argument('--max', type=float, default=10.0, help='the most a pair may share on one side, in percent')
+    ap.add_argument('--dark', type=int, default=DARK, help='pixels with no channel over this are not counted (0: all)')
     ap.add_argument('--all', action='store_true', help='print every pair, highest first')
     ap.add_argument('--json', action='store_true')
     args = ap.parse_args(argv)
-    failures, accepted, stale, pairs = check(args.adventure, args.max)
+    failures, accepted, stale, pairs = check(args.adventure, args.max, args.dark)
     if args.json:
         print(json.dumps({'failures': failures, 'accepted': accepted, 'stale': stale}, indent=2))
     else:

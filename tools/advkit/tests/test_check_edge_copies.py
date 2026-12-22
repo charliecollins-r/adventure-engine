@@ -58,3 +58,12 @@ def test_closeups_shared_pictures_and_stale_exemptions(tmp_path):
     assert not failures and not accepted
     assert stale == ['a|b']
     assert len(pairs) == 2
+
+
+def test_shared_dark_fill_is_not_a_copy():
+    dark = np.full((135, 240, 3), 30, dtype=np.int16)          # the same near-black backdrop in both rooms
+    assert cec.shared(dark, dark) == {'left': 0.0, 'right': 0.0}
+    assert cec.shared(dark, dark, dark=0) == {'left': 100.0, 'right': 100.0}
+    leaf = dark.copy()
+    leaf[:, :72] = (40, 140, 60)                                 # a bright copied leaf down the left edge
+    assert cec.shared(leaf, leaf)['left'] == 100.0
