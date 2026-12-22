@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 9.50",
- "total_usd_est": 9.089,
- "count": 139,
+ "total_usd_est": 9.223,
+ "count": 141,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -1472,8 +1472,8 @@
   },
   {
    "at": "2026-12-22T07:45:14Z",
-   "out": "backgrounds/raw/bridge.png",
-   "prompt": "scripts/prompts/bridge.txt",
+   "out": "backgrounds/raw/v7/bridge.png",
+   "prompt": "scripts/prompts/v7/bridge.txt",
    "refs": [
     "backgrounds/edit_raw/refs/bridge_regen5_layout.png"
    ],
@@ -1754,8 +1754,8 @@
   },
   {
    "at": "2026-12-22T14:00:19Z",
-   "out": "backgrounds/raw/tries/bridge_try7.png",
-   "prompt": "scripts/prompts/tries/bridge_try7.txt",
+   "out": "backgrounds/raw/bridge.png",
+   "prompt": "scripts/prompts/bridge.txt",
    "refs": [
     "backgrounds/edit_raw/refs/bridge_regen7_layout.png",
     "backgrounds/edit_raw/refs/galley_clean_example.png"
@@ -1763,7 +1763,33 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the bridge on its own: its fifth drawing attached as the layout with the five window panes, the header, the left and right walls, the lower wall by the wheel, the hatch wells and the coaming's foot greyed, each described: every window different, plain panelling, closed planked hatch covers"
+   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
+  },
+  {
+   "at": "2026-12-22T14:09:16Z",
+   "out": "backgrounds/raw/tries/hold_try7.png",
+   "prompt": "scripts/prompts/tries/hold_try7.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/hold_regen7_layout.png",
+    "backgrounds/edit_raw/refs/galley_clean_example.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the hold on its own: its fifth drawing attached with two back-wall patches, the right wall and the open deck greyed; not used: the rust came back inside the patches and the deck's grey patch was drawn back"
+  },
+  {
+   "at": "2026-12-22T14:10:07Z",
+   "out": "backgrounds/raw/tries/hold_try7b.png",
+   "prompt": "scripts/prompts/tries/hold_try7b.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/hold_regen7_layout.png",
+    "backgrounds/edit_raw/refs/galley_clean_example.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the hold's second try: the whole bays, the right wall and the open deck greyed, the rust wording dropped; not used: the deck came back as one big flat darker rectangle, and rust stayed round the doorway"
   }
  ]
 }
