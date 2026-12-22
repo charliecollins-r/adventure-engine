@@ -41,7 +41,7 @@ def low_of(raw_path, grid):
     return P.fit(P.sample(P.load(raw_path), *grid), GAME)
 
 
-def patch(room, edit, name, window, threshold=36, keep=None, close=2, base=None):
+def patch(room, edit, name, window, threshold=36, keep=None, close=2, base=None, after=None):
     """Cut the cells of `edit` that differ from `room` inside window (x0, y0, x1, y1, in game pixels) into a sprite.
     keep(mask, low_edit, low_room) may narrow the mask further. close: how far the changed cells are joined before
     the holes are filled (a big redrawn thing, the store's open cage, wants a solid patch, not a sieve)."""
@@ -67,6 +67,8 @@ def patch(room, edit, name, window, threshold=36, keep=None, close=2, base=None)
     cell = np.zeros((by1 - by0, bx1 - bx0, 4), np.uint8)
     cell[..., :3] = b[by0:by1, bx0:bx1]
     cell[..., 3] = m[by0:by1, bx0:bx1] * 255
+    if after:
+        after(cell)
     anchor = [float(bx0 + bx1), round(by1 * 720 / 270, 3)]          # bottom-centre in 960x720 units
     S.save_sheet([cell], f'sprites/{name}.png', scale=2.0, anchor=anchor)
     print(f'{name}: {bx1 - bx0}x{by1 - by0} game px at {anchor}')
@@ -117,7 +119,27 @@ patch('wireless', 'wireless_card', 'card_gone', (35, 60, 110, 140))
 # door stays shut in the edit, as in the room), so an open store beside a shut hatch has no stray leaf, and the hatch
 # opens only after the store (its spanner), so the leaf is always drawn over an open store.
 m, a, b = patch('engine', 'engine_open', 'store_open', (236, 98, 350, 216), close=4)
-patch('engine', 'engine_open', 'hatch_open', (348, 86, 480, 212), close=4)
+
+
+def dark_hole(cell):
+    """The hatch's opening is black all the way down (Dec 22 2026: the edit drew a pale water surface in its foot, and
+    the boiler room is flooded to the ceiling there): the hole's dark ellipse, fitted to its upper rim, is carried down
+    over the bottom rows in its own darkest colour, whole pixels, up to the rim's dark outline on the right."""
+    s = cell[..., :3].astype(int).sum(2)
+    dark = (s < 40) & (cell[..., 3] > 0)
+    cx, cy, ax, ay = 88.98, 54.0, 23.0, 51.0            # the hole's ellipse in the sprite, fitted to rows 6-81
+    blk = cell[60, 85].copy()
+    for y in range(82, min(cell.shape[0], int(cy + ay) + 1)):
+        t = 1 - ((y - cy) / ay) ** 2
+        if t <= 0:
+            continue
+        x0 = int(round(cx - ax * t ** 0.5))
+        dk = [x for x in range(88, cell.shape[1]) if dark[y, x]]
+        op = [x for x in range(x0, cell.shape[1]) if cell[y, x, 3] > 0]
+        cell[y, x0:(max(dk) if dk else (max(op) if op else x0))] = blk
+
+
+patch('engine', 'engine_open', 'hatch_open', (348, 86, 480, 212), close=4, after=dark_hole)
 # the purser's office: the safe open. Only the safe's own outline (round 7: a window took the edit's redrawn coral and
 # cut the open door's foot off): the box and its door swung open to the right, down past the feet, in game pixels;
 # the mail sack beside it stays the room's (redrawn Dec 22 2026 from an edit of the new painting)

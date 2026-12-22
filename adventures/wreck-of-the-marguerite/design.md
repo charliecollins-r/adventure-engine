@@ -132,9 +132,10 @@ rake and an ash bucket, a cracked gauge and a pipe. Everything the game uses sta
 the collapsed stair, the safe, the store and its padlock, the hatch, the ledge and its ladder), so only the floors
 (cut short of the new corner things, top to foot), the hose's floor points in the deep rooms and the purser's way
 back were refitted. The open safe and the open store and hatch are masked edits of the new rooms. Twelve calls,
-$0.81 ($5.54 of the $5.60 cap). Open: the stokehold, drawn from the old boiler room, keeps its two edits and an orange
-coral at its lower left (a whole-room pass when the cap allows), and small coral sprigs on the walls recur from room
-to room.
+$0.81 ($5.54 of the $5.60 cap). Open (a whole-room pass each when the cap allows): the stokehold, drawn from the old
+boiler room, keeps its two edits and its corner corals; inside the rooms the same coral motifs recur (a pink branching
+coral high in a ceiling corner in six rooms, a coral-and-kelp rock shelf in the galley and the hold, a coral mound on
+three floors), and the dining saloon's ceiling has a pale ripple band that reads as a water surface.
 
 **She sank upright, and every room agrees (owner, Dec 21 2026).** She sits upright on the sand, so nothing inside lies
 on its side, and the sea fills every room to the ceiling: the only dry place is the boiler room's trapped air. The
