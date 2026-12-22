@@ -5704,9 +5704,22 @@
               "type": "set_view",
               "view": "fig",
               "at": {
-                "x": 90,
-                "y": 525
-              }
+                "x": 70,
+                "y": 490
+              },
+              "walk_in": false
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [70, 490],
+                [74, 520],
+                [84, 548],
+                [98, 566]
+              ],
+              "seconds": 2.2,
+              "sprite_set": "walk",
+              "facing": "right"
             }
           ]
         },
@@ -5718,9 +5731,22 @@
               "type": "set_view",
               "view": "fig",
               "at": {
-                "x": 90,
-                "y": 525
-              }
+                "x": 70,
+                "y": 490
+              },
+              "walk_in": false
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [70, 490],
+                [74, 520],
+                [84, 548],
+                [98, 566]
+              ],
+              "seconds": 2.2,
+              "sprite_set": "walk",
+              "facing": "right"
             }
           ]
         }
