@@ -238,6 +238,18 @@ for room in ROOMS:
             low = merge_edit(low, grid, *e)
         if room == 'descent':
             low = reef_sand(before, low)
+    if room == 'bridge':
+        # the bridge's single-room redraw (Dec 22 2026) dropped the engine telegraph's brass lever above its dial (a
+        # reviewer): the room's own lever is put back from its drawing before (raw/v7/), whole game pixels at its own
+        # spot, the lever and its outline only (the old window's blue around it is left as the new glass)
+        import numpy as np
+        old = P.load(os.path.join(SCN, 'backgrounds/raw/v7/bridge.png'))
+        old = P.sample(old, *P.grid_of(old)).astype(int)
+        y0, y1, x0, x1 = 69, 82, 233, 242          # the lever, above the dial's rim (dial and rim the same in both)
+        b = old[y0:y1, x0:x1]
+        lever = ~((b[..., 2] > b[..., 0] + 60) & (b[..., 2] > 140) & (b[..., 1] > 100))
+        low = low.copy()
+        low[y0:y1, x0:x1][lever] = b[lever].astype(low.dtype)
     low = grade(low, room)
     P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
     if room != 'win':       # the win picture itself is only a source now: the game shows sunset.webp and win_card.webp
