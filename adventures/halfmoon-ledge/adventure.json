@@ -1169,13 +1169,17 @@
       "ambient_audio": "audio/ambient_watch.mp3",
       "walk_area": {
         "floor": [
-          [278, 557],
-          [278, 666],
-          [611, 666],
           [611, 587],
           [484, 586],
           [467, 575],
-          [465, 557]
+          [465, 557],
+          [462, 557],
+          [460, 567],
+          [451, 575],
+          [440, 579],
+          [278, 608],
+          [278, 666],
+          [611, 666]
         ]
       },
       "ambient_lighting": {
@@ -9295,12 +9299,12 @@
       "name": "Clockwork",
       "description": "The clockwork that turns the lens.",
       "position": {
-        "x": 472,
-        "y": 440
+        "x": 448,
+        "y": 432
       },
       "size": {
-        "width": 76,
-        "height": 74
+        "width": 80,
+        "height": 76
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -9643,8 +9647,8 @@
         }
       ],
       "walk_to": {
-        "x": 596,
-        "y": 689,
+        "x": 576,
+        "y": 683,
         "facing": "left"
       },
       "look_range": 150
@@ -9654,8 +9658,8 @@
       "name": "Clockwork, run down",
       "description": "Clockwork, run down.",
       "position": {
-        "x": 516,
-        "y": 507
+        "x": 496,
+        "y": 501
       },
       "size": {
         "width": 10,
@@ -9701,8 +9705,8 @@
       "name": "Clockwork, wound",
       "description": "Clockwork, wound.",
       "position": {
-        "x": 516,
-        "y": 507
+        "x": 496,
+        "y": 501
       },
       "size": {
         "width": 10,
@@ -9748,8 +9752,8 @@
       "name": "Clockwork, winding",
       "description": "Clockwork, winding.",
       "position": {
-        "x": 516,
-        "y": 507
+        "x": 496,
+        "y": 501
       },
       "size": {
         "width": 10,
@@ -9991,7 +9995,7 @@
       ],
       "walk_to": {
         "x": 320,
-        "y": 600,
+        "y": 612,
         "facing": "up"
       },
       "look_range": false
@@ -10596,11 +10600,11 @@
       "description": "A low bookcase under the watch window.",
       "position": {
         "x": 234,
-        "y": 403
+        "y": 400
       },
       "size": {
-        "width": 192,
-        "height": 152
+        "width": 198,
+        "height": 187
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -10644,12 +10648,12 @@
       "name": "Green Book",
       "description": "Instructions to Light-Keepers.",
       "position": {
-        "x": 382,
-        "y": 415
+        "x": 388,
+        "y": 417
       },
       "size": {
         "width": 32,
-        "height": 61
+        "height": 59
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -11021,7 +11025,7 @@
       ],
       "walk_to": {
         "x": 396,
-        "y": 563,
+        "y": 590,
         "facing": "right"
       },
       "look_range": 150

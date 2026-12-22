@@ -254,9 +254,9 @@ RAIL_SPOT = (630, 650)          # the gallery: at the near rail, the ledge ahead
 CW = json.load(open(os.path.join(SCN, 'sprites', 'clockwork.json'), encoding='utf-8'))
 def reach_spot(target, facing):
     return (round(target[0] + (CW['reach_dx'] if facing == 'left' else -CW['reach_dx'])), round(target[1] + CW['reach_dy']))
-CLOCK_SPOT = reach_spot((536, 462), 'left')     # the lamp room: right of the pedestal, his hands on the crank's handle
+CLOCK_SPOT = reach_spot((CW['clock_shaft'][0] + 4, round(CW['clock_shaft'][1])), 'left')   # the lamp room: right of the pedestal, his hands on the crank's handle
 HOOK_SPOT = reach_spot((690, 350), 'right')     # the lamp room: under the window post right of the lens
-TUBE_SPOT = reach_spot((456, 336), 'right')     # the watch room: at the tube's little door
+TUBE_SPOT = reach_spot(CW['tube_door'], 'right') # the watch room: at the tube's little door, clear of the bookcase
 TWINE_SPOT = reach_spot((604, 364), 'right')    # the watch room: at the nail over the chimney crate
 WSHELF_SPOT = (392, 600)                        # the watch room: before the bookcase's right end, under the green book
 def _box(b, pad=4):                              # a game-pixel box [x0, y0, x1, y1] as a hotspot (x, y, w, h) in units
@@ -796,7 +796,7 @@ up = [
         I('hand', SAY("The rail's warm from the stove below. Everything up here is cold but that.")),
     ], walk_to=(*HATCH_FRONT, 'up')),
     # the clockwork under the lens (build_clockwork.py): on the floor layer, so he is never behind the pedestal
-    obj('clockwork', 'Clockwork', 'The clockwork that turns the lens.', 472, 440, 76, 74, [
+    obj('clockwork', 'Clockwork', 'The clockwork that turns the lens.', 448, 432, 80, 76, [
         I('look', SAY(WIND_LINE), [F('clock_wound')]),
         I('look', [SF('clock_seen'), SAY(CLOCK_LOOK), SAY(MARK_LINE)]),
         I('hand', SAY(WIND_LINE), [F('clock_wound')]),
@@ -831,7 +831,7 @@ mid = [
         I('look', SAY("Her lantern's nearer than it was at the foot of the stair."), [F('schooner_1')]),
         I('look', SAY("The watch window. A schooner's lantern out past the ledge, and every wave between us white.")),
         I('hand', SAY("It doesn't open. It was built for watching, and tonight that's all it's good for.")),
-    ], walk_to=(320, 600, 'up'), look_range=False),
+    ], walk_to=(320, 612, 'up'), look_range=False),
     obj('desk', 'Watch Desk', "The fog watch's standing desk.", *U2(25, 125), 188, 330, [
         I('look', SAY("The watch desk. When fog comes in I stand here and wind the horn and write the hours. Tonight "
                       "there's no fog, only weather, and the horn's no use to a ship that can't see a light.")),

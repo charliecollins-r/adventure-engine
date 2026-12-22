@@ -6,8 +6,9 @@
                                      reference (scripts/prompts/room_480.txt; Blackmarsh's 480x270 cell attached)
     backgrounds/raw/lamp_room.png    the lantern room at the top of the tower (scripts/prompts/lamp_room.txt, the anchor
                                      attached, so it lands on the same 2.865-pixel grid)
-    backgrounds/raw/watch_room.png   the watch room, the landing halfway up the tower (scripts/prompts/watch_room.txt,
-                                     the anchor attached)
+    backgrounds/raw/watch_room.png   the watch room, the landing halfway up the tower: the first one (watch_room.txt,
+                                     the anchor attached) redrawn whole with its bookcase rebuilt
+                                     (scripts/prompts/watch_room_bookcase.txt, the built room and the anchor attached)
     backgrounds/raw/gallery.png      the gallery, the iron walkway round the lantern outside (scripts/prompts/gallery.txt,
                                      the anchor and the ending's raw attached)
     backgrounds/raw/ending_480.png   the win card: the tower lit, its beam on the schooner (scripts/prompts/ending_480.txt)
@@ -110,20 +111,17 @@ save(lamp, 'lamp')
 print('wrote backgrounds/lamp_room.webp')
 
 # ── the watch room: a low bookcase under the window ──────────────────────────────────────────────────────────────
-# The owner, Dec 21 2026: a plank shelf drawn in code floated flat on the curved wall at knee height ("doesn't make
-# any sense"). One masked edit (scripts/prompts/watch_bookcase_edit.txt, backgrounds/edits/watch_bookcase_mask.png)
-# drew a waist-high oak bookcase standing on the boards under the window, lit like the room, with the Board's green
-# Instructions at the right end of its upper shelf. Gemini drew it wider than the mask, out across the weight tube, so
-# it is merged in whole game pixels from three runs of its columns, end to end: the left side and the first books,
-# the flat stack on the lower shelf, and the right end with the green book and the right side board. The case ends at
-# x 213, clear of the tube (x 218-238, build_clockwork.py); the desk's back leg (x 108-116) stays in front of it.
+# The owner, Dec 21 2026: a plank shelf drawn in code floated flat on the curved wall ("doesn't make any sense"); a
+# masked edit then drew a bookcase, spliced in from three runs of its columns, and its foot stepped and floated (the
+# owner, Dec 22 2026: "the bottom of it, it just doesn't look good"). So the whole room was redrawn in one call
+# (scripts/prompts/watch_room_bookcase.txt) with the built room attached as the example: everything kept, the case
+# redrawn whole, a waist-high oak case on a full-width plinth with a contact shadow on the boards, ending under the
+# window arch's right edge, clear of the weight tube (x 218-238, build_clockwork.py). Read as drawn, no merge. Gemini
+# drew it one cell higher than the first watch room, so it is moved down one whole game pixel (the top row of
+# ceiling boards repeated): every hotspot and sprite of the room keeps its place. The first raw and the edit are
+# kept in backgrounds/source/ (watch_room_v1_raw.png, watch_bookcase_*_v1.png).
 watch = read('watch_room')
-edit = P.load(os.path.join(SCN, 'backgrounds/edits/watch_bookcase_edit.png'))
-assert P.same_grid(edit, P.load(ANCHOR))[0], 'the bookcase edit is off the anchor grid'
-edit = P.fit(P.sample(edit, *P.grid_of(edit)), GAME).astype(np.uint8)
-CASE_RUNS, CASE_X, CASE_ROWS = ((117, 166), (177, 198), (212, 238)), 117, (150, 209)
-case = np.concatenate([edit[:, a:b] for a, b in CASE_RUNS], 1)
-watch[CASE_ROWS[0]:CASE_ROWS[1], CASE_X:CASE_X + case.shape[1]] = case[CASE_ROWS[0]:CASE_ROWS[1]]
+watch = np.concatenate([watch[:1], watch[:-1]])
 save(watch, 'watch_room')
 
 # ── the gallery: as drawn ─────────────────────────────────────────────────────────────────────────────────────────

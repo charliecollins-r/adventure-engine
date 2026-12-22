@@ -90,7 +90,10 @@ CASE = ['kkkkkkkkkkkkkkkkkkkkkkkk',
         'kBbbbbbbbbbbbbbbbbbbbbbk',
         'kyYYYYYYYYYYYYYYYYYYYyBk',
         'kkkkkkkkkkkkkkkkkkkkkkkk']
-CASE_X, CASE_Y = 238, 166                       # game pixels: its top-left, over the collar under the lens's ring
+CASE_X, CASE_Y = 228, 164                       # game pixels: its top-left, centred on the pedestal's axis (x 240: the
+                                                # bell under the lens's ring, the collar and the column all centre there)
+                                                # and on the bell's face, inside its outline (owner, Dec 22 2026: it sat
+                                                # 10 pixels right of the axis, half off the bell)
 SHAFT = (CASE_X + 24, CASE_Y + 6)               # the shaft's root on the case's right side
 def clock_frame(turn=None):
     """turn None: the bare shaft; 0-3: the crank on it, its handle down, toward us, up, away."""
@@ -121,7 +124,8 @@ save(clock_cells, 'prop_clockwork', CLOCK_AT)
 # ── the weight tube, watch room: down the wall between the window and the barometer, out of the ceiling and into
 # the floor, iron like the spiral stair's column, with a little door at the height of his hands ─────────────────
 TUBE_X, TUBE_TOP, TUBE_FOOT = 228, 36, 195      # its centre, where it leaves the ceiling boards, where it meets floor
-DOOR_Y = 120                                    # the door's top row: his hands' height from the wall's foot
+DOOR_Y = 130                                    # the door's top row: his hands' height where he stands, a step clear
+                                                # of the bookcase's plinth (the door was at 120 with the first case)
 def tube_frame(open_):
     H = TUBE_FOOT - TUBE_TOP
     a = np.zeros((H, 20, 4), np.uint8)
@@ -206,8 +210,8 @@ tw = pix(TWINE)
 save([tw], 'prop_twine', U(TWINE_X, TWINE_Y))
 
 # ── the watch room's bookcase: painted (build_room.py merges a masked edit), so only its boxes are kept here ─────
-CASE_BOX = [117, 151, 213, 208]                 # the low oak bookcase under the window: its top board to its foot
-BOOK_BOX = [193, 157, 205, 177]                 # the green Instructions at the right end of its upper shelf
+CASE_BOX = [117, 150, 216, 220]                 # the low oak bookcase under the window: its top board to its plinth's foot
+BOOK_BOX = [196, 158, 208, 177]                 # the green Instructions at the right end of its upper shelf
 
 # ── the keeper's room shelf's green book, recoloured to the brown of the spines beside it ──────────────────────
 bx0, by0, bx1, by1 = 300, 40, 340, 95
