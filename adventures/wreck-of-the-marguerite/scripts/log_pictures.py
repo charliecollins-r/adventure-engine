@@ -81,8 +81,9 @@ for _r in ("hold", "stokehold", "music", "bridge"):
 # from Dec 22 2026 one room at a time (the owner): one call, judged at 300%, reviewed alone, then installed or set aside
 USE["ballroom_try7"] = ("a try at the ballroom on its own, not used: its layout (the room unfiltered, the lit back wall and the "
                         "floor greyed) came back with the same pale wedge and a cream floor")
-USE["ballroom_try7b"] = ("the ballroom's second try on its own: the whole back wall left of the doorway and the whole floor greyed, "
-                         "the wall described in soft shadow and the marble a deep grey-green")
+USE["ballroom"] += ("; drawn alone a seventh time on Dec 22 2026, its own picture attached unfiltered with the back wall left of "
+                    "the doorway and the floor greyed, the wall in soft shadow and the marble a deep grey-green (reviewed alone, "
+                    "installed; v7/ the one before; the first try is in tries/)")
 USE["cabin14_try6"] = "a try at cabin 14's sixth drawing, not used: a slanting band of light still crossed the wall by the bunks (re-prompted)"
 USE["ballroom_try6"] = "a try at the ballroom's sixth drawing, not used: pale wedges of light across the marble (re-prompted)"
 USE["ballroom_try6b"] = "a second try at the ballroom's sixth drawing, not used: a little coral grew by the left mirror (re-prompted)"
@@ -95,7 +96,7 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
     for line in log.read_text().splitlines():
         e = json.loads(line)
         stem = Path(e["out"]).stem
-        sub = next((d for d in ("v1", "v2", "v3", "v4", "v5", "v6", "tries") if f"/{d}/" in e["out"]), "")   # an older or rejected picture's own prompt
+        sub = next((d for d in ("v1", "v2", "v3", "v4", "v5", "v6", "v7", "tries") if f"/{d}/" in e["out"]), "")   # an older or rejected picture's own prompt
         p = SCN / "scripts/prompts" / sub / f"{stem}.txt"
         if not p.exists() and (SCN / "scripts/prompts" / sub / f"edit_{stem}.txt").exists():
             p = SCN / "scripts/prompts" / sub / f"edit_{stem}.txt"

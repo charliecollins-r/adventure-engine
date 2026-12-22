@@ -19,7 +19,7 @@ The single most common rejection in review was a sprite whose fidelity didn't ma
 1. [Background Prompts](#background-prompts)
 2. [Sprite and Item Prompts](#sprite-and-item-prompts)
 3. [Processing Pipeline](#processing-pipeline)
-4. [Reference Pictures at True Size](#reference-pictures-at-true-size), [Editing an Approved Painting](#editing-an-approved-painting-masks-never-the-edit-itself), [Floor Masks](#floor-masks-the-floor-he-may-stand-on), [Painted Facts](#painted-facts-reconcile-the-painting-with-the-script)
+4. [Reference Pictures at True Size](#reference-pictures-at-true-size), [Redrawing a Room: One Picture at a Time](#redrawing-a-room-one-picture-at-a-time), [Editing an Approved Painting](#editing-an-approved-painting-masks-never-the-edit-itself), [Floor Masks](#floor-masks-the-floor-he-may-stand-on), [Painted Facts](#painted-facts-reconcile-the-painting-with-the-script)
 5. [Sizing](#sizing)
 6. [Placement](#placement)
 7. [Inventory Icons](#inventory-icons)
@@ -276,6 +276,10 @@ The biggest single fix for sprites that don't fit their room (Tilly, Blackmarsh 
 4. Attach it to the prompt and say the ratio in words too ("the lid's front edge is at about her shoulder height").
 
 Tilly's first ride came back with her as tall as the rocking horse because the reference showed her that size; `sprites/raw/ref_pepper_and_tilly_v2.png` (true size) fixed it. Make the references with `advkit.refs.true_size(adventure, view, at=(x, y), layers=…, crop=…, zoom=2, guides=True)`, which reads `character.scale`, the frame and `walk_area.depth_scale` from the JSON (never a copied depth formula: it drifts when the floor changes), and keep them under `sprites/raw/` or `art_refs/`. When the pose comes back, check it in place with `node tools/preview-hotspots.mjs adventure.json <view> --pose <object id>` (the pose at its anchor beside a ghost of the hero at the spot he plays it from, with both heights printed). The agent guide's Showcase Recipe has the pose-sheet lessons that go with this.
+
+## Redrawing a Room: One Picture at a Time
+
+**Redraw one picture at a time: one call, evaluate it yourself, get it reviewed, then the next. Never a batch pass** (the owner, Dec 22 2026, after nine of the Marguerite's rooms were redrawn at once, twice, and copied each other's faults). For each room: attach the room's current picture unfiltered, with only its faults masked flat grey, and describe each grey patch positively ("the back wall stands in soft shadow, a deeper teal", not "no light wedge"); make one call; compare it with the room it replaces at 300% yourself, and set it aside unless it is clearly better on every listed fault with no new one; have a fresh reviewer judge that one room from the before, the after and the fault list; then install, refit, check and push before the next room. After two failed tries on one room, stop and work out why the prompt failed. **Never filter a layout reference**: Gemini copies it closely, smears and all.
 
 ## Editing an Approved Painting (masks, never the edit itself)
 

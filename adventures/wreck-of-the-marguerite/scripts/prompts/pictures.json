@@ -25,7 +25,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the ballroom; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before); drawn whole a sixth time on Dec 22 2026, walls described as evenly silted, the galley attached as the clean example (v6/ the one before)"
+   "use": "the ballroom; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before); drawn whole a sixth time on Dec 22 2026, walls described as evenly silted, the galley attached as the clean example (v6/ the one before); drawn alone a seventh time on Dec 22 2026, its own picture attached unfiltered with the back wall left of the doorway and the floor greyed, the wall in soft shadow and the marble a deep grey-green (reviewed alone, installed; v7/ the one before; the first try is in tries/)"
   },
   {
    "at": "2026-12-16T21:06:09Z",
@@ -1432,7 +1432,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the ballroom; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before); drawn whole a sixth time on Dec 22 2026, walls described as evenly silted, the galley attached as the clean example (v6/ the one before)"
+   "use": "the ballroom; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before); drawn whole a sixth time on Dec 22 2026, walls described as evenly silted, the galley attached as the clean example (v6/ the one before); drawn alone a seventh time on Dec 22 2026, its own picture attached unfiltered with the back wall left of the doorway and the floor greyed, the wall in soft shadow and the marble a deep grey-green (reviewed alone, installed; v7/ the one before; the first try is in tries/)"
   },
   {
    "at": "2026-12-22T07:45:13Z",
@@ -1689,8 +1689,8 @@
   },
   {
    "at": "2026-12-22T13:14:52Z",
-   "out": "backgrounds/raw/ballroom.png",
-   "prompt": "scripts/prompts/ballroom.txt",
+   "out": "backgrounds/raw/v7/ballroom.png",
+   "prompt": "scripts/prompts/v7/ballroom.txt",
    "refs": [
     "backgrounds/edit_raw/refs/ballroom_regen6b_layout.png",
     "backgrounds/edit_raw/refs/galley_clean_example.png"
@@ -1698,7 +1698,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the ballroom; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before); drawn whole a sixth time on Dec 22 2026, walls described as evenly silted, the galley attached as the clean example (v6/ the one before)"
+   "use": "the ballroom; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before); drawn whole a sixth time on Dec 22 2026, walls described as evenly silted, the galley attached as the clean example (v6/ the one before); drawn alone a seventh time on Dec 22 2026, its own picture attached unfiltered with the back wall left of the doorway and the floor greyed, the wall in soft shadow and the marble a deep grey-green (reviewed alone, installed; v7/ the one before; the first try is in tries/)"
   },
   {
    "at": "2026-12-22T13:44:37Z",
@@ -1715,8 +1715,8 @@
   },
   {
    "at": "2026-12-22T13:45:12Z",
-   "out": "backgrounds/raw/tries/ballroom_try7b.png",
-   "prompt": "scripts/prompts/tries/ballroom_try7b.txt",
+   "out": "backgrounds/raw/ballroom.png",
+   "prompt": "scripts/prompts/ballroom.txt",
    "refs": [
     "backgrounds/edit_raw/refs/ballroom_regen7_layout.png",
     "backgrounds/edit_raw/refs/galley_clean_example.png"
@@ -1724,7 +1724,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the ballroom's second try on its own: the whole back wall left of the doorway and the whole floor greyed, the wall described in soft shadow and the marble a deep grey-green"
+   "use": "the ballroom; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before); drawn whole a sixth time on Dec 22 2026, walls described as evenly silted, the galley attached as the clean example (v6/ the one before); drawn alone a seventh time on Dec 22 2026, its own picture attached unfiltered with the back wall left of the doorway and the floor greyed, the wall in soft shadow and the marble a deep grey-green (reviewed alone, installed; v7/ the one before; the first try is in tries/)"
   }
  ]
 }
