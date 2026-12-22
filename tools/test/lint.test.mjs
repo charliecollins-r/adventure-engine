@@ -1873,6 +1873,30 @@ test('particle count: an emitter asking for more than the engine draws', async (
   assert.deepEqual(check(sc), []);
 });
 
+test('early hint: a hint that holds from the start, listed after conditional ones (opt-in)', async () => {
+  const { check, find } = await import('../lint/early-hint.mjs');
+  const sc = clone(BASE);
+  sc.phases = [{ id: 'p', on_enter: [{ type: 'add_item', item: 'wet_matches' }] }];
+  sc.views[0].hints = [
+    { text: 'Look around.' },
+    { text: 'Feed the cat.', when: [{ type: 'flag_is', flag: 'lamp_seen' }] },
+    { text: 'Dry the matches.', when: [{ type: 'has_item', item: 'wet_matches' }] },
+  ];
+  assert.deepEqual(check(sc), []);                                 // off unless asked for
+  sc.metadata.lint = { early_hint: true };
+  const ws = check(sc);
+  assert.equal(ws.length, 1);
+  assert.ok(/hall\.hints\[2\] "Dry the matches\." holds from the start and follows 1 conditional hint/.test(ws[0]), ws[0]);
+  sc.views[0].hints = [sc.views[0].hints[0], sc.views[0].hints[2], sc.views[0].hints[1]];   // listed first: fine
+  assert.deepEqual(find(sc), []);
+  sc.views[0].hints.push({ text: 'Wind it.', when: [{ type: 'meter_below', meter: 'x', threshold: 1 }] });
+  assert.deepEqual(find(sc), []);                                  // undecided at the start: never warned
+  sc.metadata.lint = { early_hint: { allow: ['hall'] } };
+  sc.views[0].hints.push({ text: 'Not yet lit.', when: [{ type: 'flag_not', flag: 'lit' }] });
+  assert.equal(find(sc).length, 1);
+  assert.deepEqual(check(sc), []);                                 // allowed by view
+});
+
 test('stand spot (e): an arrival at the foot of something cut from the floor (opt-in), not at its back edge', async () => {
   const { atFootOfCut, check } = await import('../lint/stand-spot.mjs');
   // a floor with a fire ring cut out of it: a notch from y 400 down to 540 between x 300 and 400
