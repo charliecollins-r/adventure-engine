@@ -1109,7 +1109,7 @@ STAIR_LOOK = ("The grand stair goes up to the landing and stops: the upper fligh
               "gilt rail hangs off the broken end by one bracket, groaning when the swell moves it. The shaft's the "
               "only way up now.")
 staircase_objs = [
-    obj('deck_plan', 'Deck plan', 'A framed deck plan of the ship.', 440, 282, 80, 82, [
+    obj('deck_plan', 'Deck plan', 'A framed deck plan of the ship.', 438, 220, 110, 108, [
         I('look', [CLOSE('closeup_deck_plan'), SF('read_plan')]),
         I('hand', SAY("Screwed to the panelling. I'd rather read it here.")),
     ], walk_to=(600, 640, 'up')),
@@ -1128,7 +1128,7 @@ staircase_objs = [
     # the grand stair (the owner, Dec 21 2026: a gallery up by the ceiling with no stairs to it): the lower flight
     # climbs to a landing at the right, and the upper flight has come down; its gilt rail hangs off the broken landing
     # by one bracket (still Gilt Edge), and the shaft in the ceiling is the only way up
-    obj('grand_stair', 'Grand staircase', 'The grand staircase, up to a broken landing.', 395, 368, 180, 222, [
+    obj('grand_stair', 'Grand staircase', 'The grand staircase, up to a broken landing.', 395, 360, 180, 228, [
         I('look', SAY(STAIR_LOOK)),
     ], walk_to=(490, 650, 'up'), look_range=False),
     obj('balustrade', 'Collapsed stair', 'The upper flight, collapsed, its gilt rail hanging.', 584, 60, 276, 250, [
@@ -2090,7 +2090,7 @@ views = [
          [motes([[100, 40], [360, 40], [560, 600], [300, 600]], 14, (190, 250, 240), 0.35),
           bubbles({'x': 400, 'y': 140, 'width': 170, 'height': 400}, 5),
           BURST('rail_down', {'x': 480, 'y': 260, 'width': 320, 'height': 420}, silt=True)],
-         {**inside_dusk(BEAM(0.22, 0.18, 0.3, 0.14), at=(0.35, 0.48)), 'sprite_filter': 'brightness(0.8) saturate(0.9)'},
+         {**inside_dusk(BEAM(0.22, 0.18, 0.3, 0.14), at=(0.35, 0.48)), 'sprite_filter': 'brightness(0.68) saturate(0.9)'},
          hose_from=HOSE_FROM["staircase"]),
     view('ballroom', 'The Ballroom', ballroom_objs, (300, 640, 'right'),
          [twinkle({'x': 650, 'y': 40, 'width': 290, 'height': 270}, 14), twinkle({'x': 40, 'y': 220, 'width': 220,

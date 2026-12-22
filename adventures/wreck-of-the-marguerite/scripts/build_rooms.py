@@ -171,6 +171,34 @@ def hull_to_ceiling(low, cols=(172, 320), keel=50, bottom=120, level=5, keep=0.3
     return low
 
 
+def _ramp(x, lo, hi):
+    import numpy as np
+    return np.clip((x - lo) / (hi - lo), 0, 1)
+
+
+def grade(low, room):
+    """Small tone fixes on a room's game pixels, each a smooth function of the pixel's own colour (and a soft box),
+    never a pixel from anywhere else (Follow the Water's grade()): the stokehold, drawn from text, came back blue-violet
+    and brighter than the teal boiler room it opens off, with its two portholes glowing cyan in one of the four lowest
+    rooms, where no daylight reaches (a reviewer, Dec 22 2026): its blues turned toward the boiler room's teal and a
+    step darker, and the portholes' glass dimmed to a faint far glow."""
+    import numpy as np, cv2
+    if room != 'stokehold':
+        return low
+    hsv = cv2.cvtColor(low, cv2.COLOR_RGB2HSV).astype(np.float32)        # H 0-180, S and V 0-255
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    yy, xx = np.mgrid[0:low.shape[0], 0:low.shape[1]]
+    def box(x0, y0, x1, y1, soft=4):
+        dx = np.maximum(np.maximum(x0 - xx, xx - x1), 0); dy = np.maximum(np.maximum(y0 - yy, yy - y1), 0)
+        return 1 - _ramp(np.hypot(dx, dy), 0, soft)
+    w = _ramp(h, 95, 105) * (1 - _ramp(h, 135, 145))                    # the room's blues and violets
+    h = h - 11 * w; v = v * (1 - 0.2 * w)
+    w = (box(138, 66, 168, 98) + box(320, 66, 350, 98)).clip(0, 1) * _ramp(v, 200, 235)
+    v = v * (1 - 0.55 * w); s = s * (1 - 0.3 * w)                     # the portholes' glass: a faint far glow
+    hsv = np.dstack([np.clip(h, 0, 179), np.clip(s, 0, 255), np.clip(v, 0, 255)]).astype(np.uint8)
+    return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+
+
 for room in ROOMS:
     if not os.path.exists(os.path.join(SCN, f'backgrounds/raw/{room}.png')):
         print(f'{room}: no picture yet'); continue
@@ -204,6 +232,7 @@ for room in ROOMS:
             low = merge_edit(low, grid, *e)
         if room == 'descent':
             low = reef_sand(before, low)
+    low = grade(low, room)
     P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
     if room != 'win':       # the win picture itself is only a source now: the game shows sunset.webp and win_card.webp
         P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))

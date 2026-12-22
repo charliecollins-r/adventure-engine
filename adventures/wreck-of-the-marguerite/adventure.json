@@ -3714,7 +3714,7 @@
           }
         }
       ],
-      "sprite_filter": "brightness(0.8) saturate(0.9)",
+      "sprite_filter": "brightness(0.68) saturate(0.9)",
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -18518,12 +18518,12 @@
       "name": "Deck plan",
       "description": "A framed deck plan of the ship.",
       "position": {
-        "x": 440,
-        "y": 282
+        "x": 438,
+        "y": 220
       },
       "size": {
-        "width": 80,
-        "height": 82
+        "width": 110,
+        "height": 108
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -19129,11 +19129,11 @@
       "description": "The grand staircase, up to a broken landing.",
       "position": {
         "x": 395,
-        "y": 368
+        "y": 360
       },
       "size": {
         "width": 180,
-        "height": 222
+        "height": 228
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
