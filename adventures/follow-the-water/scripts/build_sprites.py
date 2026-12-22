@@ -295,6 +295,46 @@ def with_banana(cell):
     return out
 
 
+def with_machete(cell):
+    """The reach_high pose with the machete in the raised fist, its blade struck up and out ahead of her (round 19,
+    the panel: her swipe at the creek's bananas landed at knee height, a long way under the bunch): a blade three
+    pixels wide drawn up out of the hand, leaning one pixel forward every two rows and curving back at the tip, in the
+    blade's own colours off chop_down (outline, steel, a lit edge), the grip in the fist. Whole game pixels."""
+    out = np.pad(cell, ((20, 0), (0, 10), (0, 0)))
+    al = out[..., 3] > 0
+    top = int(np.nonzero(al.any(1))[0][0])
+    xs = np.nonzero(al[top + 1])[0]
+    hx = int(xs.max())                          # the fist's forward edge (the raised hand is the rightmost thing)
+    ink, steel, edge, grip = (24, 20, 30), (94, 104, 106), (181, 189, 200), (92, 58, 36)
+    out[top + 1, hx - 1] = (*grip, 255)        # the grip's end showing in the fist
+    for i in range(18):                         # bottom-up: the blade's back (ink), steel, its lit edge, ink
+        y = top - i
+        x = hx - 1 + (i + 1) // 2 - (1 if i >= 16 else 0)
+        row = [ink, steel, steel, edge, ink] if i < 15 else [ink, steel, edge, ink] if i < 17 else [ink, edge, ink]
+        if i == 0:
+            row = [ink, grip, ink]
+        for j, c in enumerate(row):
+            out[y, x + j] = (*c, 255)
+    out[top - 18, hx - 1 + 8] = (*ink, 255)     # the tip
+    return out
+
+
+def defringe(cell, x0=0):
+    """The flame's magenta and violet fringe (round 19, the panel: keyed edge pixels of Gemini's pink glow, at 200%
+    a purple halo round every torch flame): each bright pixel that is redder and bluer than it is green becomes an
+    ember of the flame's own (lit orange, or dark red for a dim one). Dark purples (her hair's outline) stay;
+    `x0`: the first column it looks at."""
+    out = cell.copy()
+    rgb = out[..., :3].astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    m = (out[..., 3] > 0) & (r > 80) & (b > g + 15) & (r > g + 15)
+    m[:, :x0] = False                                   # only the torch's own columns (her cheeks and knuckles stay)
+    lit = m & (r + g + b > 330)
+    out[lit, :3] = (226, 122, 50)
+    out[m & ~lit, :3] = (150, 54, 32)
+    return out
+
+
 ps_rgb, ps = figures('sprites/raw/nell_poses.png', row_height=330)
 assert len(ps) == 9, len(ps)
 POSE_NAMES = ['kneel', 'chop_up', 'chop_down', 'reach_high', 'rope', 'mirror', 'drink', 'sit', 'torch']
@@ -305,6 +345,8 @@ POSES = {}
 POSE_CELLS = {}
 for name, piece in zip(POSE_NAMES, ps):
     cell = read(ps_rgb, piece, k_ps)
+    if name == 'torch':
+        cell = defringe(cell, int(cell.shape[1] * 0.78))
     POSE_CELLS[name] = cell
     (cr,), PW, PH = S.cells([cell], anchor='feet', pad=1)
     if name in USED_POSES:                    # the sheet has nine; the game plays these (build_adventure.py POSED)
@@ -316,6 +358,10 @@ for name, piece in zip(POSE_NAMES, ps):
         for c, nm in ((cell, 'reach_high'), (with_banana(cell), 'offer')):
             (cc,), _, _ = S.cells([c], anchor='feet', pad=1)
             save([S.mirror(cc)], f'nell_{nm}_l', frame_rate=0)
+        # round 19: the blade struck up into the creek's banana bunch (build_adventure.py CHOP_HIT)
+        (cc,), CW, CH = S.cells([with_machete(cell)], anchor='feet', pad=1)
+        save([cc], 'nell_chop_high_r', frame_rate=0)
+        POSES['chop_high'] = {'frame_width': CW, 'frame_height': CH}
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
 
@@ -498,7 +544,7 @@ part[flame_bottom + 1:, np.abs(xs_ - stick_x) > 1.5] = 0   # under the flame: th
 part[int(gy.max()) + 3:] = 0                               # and nothing below her fist
 rows_ = np.nonzero((part[..., 3] > 0).any(1))[0]
 cols_ = np.nonzero((part[..., 3] > 0).any(0))[0]
-torch = part[rows_[0]:rows_[-1] + 1, cols_[0]:cols_[-1] + 1]
+torch = defringe(part[rows_[0]:rows_[-1] + 1, cols_[0]:cols_[-1] + 1])
 TORCH_PIVOT = [round(stick_x - float(cols_[0]) + 0.5, 1), round(float(gy.mean()) - float(rows_[0]) + 0.5, 1)]
 
 
@@ -543,7 +589,7 @@ def held_torch(lean_deg, length=15, tail=3, gap=2):
 # (drawn facing right; the engine mirrors it for left); from behind her right hand is on our right (the front one
 # mirrored)
 front_t, front_p = held_torch(-32)
-side_t, side_p = held_torch(55)
+side_t, side_p = held_torch(18)     # round 19: held up ahead of her in the near fist (the carry sets below)
 back_t = front_t[:, ::-1].copy()
 back_p = [round(front_t.shape[1] - front_p[0], 1), front_p[1]]
 Image.fromarray(front_t).save('sprites/torch_held.png')        # in frame pixels: the engine scales it with her
@@ -556,6 +602,81 @@ TORCH = {'frame_width': int(front_t.shape[1]), 'frame_height': int(front_t.shape
                   'frame_height': int(back_t.shape[0]), 'pivot': back_p}}
 HANDS = {'nell_idle': hand_points(idle, ['down', 'right', 'up']), 'nell_walk': hand_points(walk, ['right', 'down', 'up']),
          'nell_talk': hand_points(talk, ['down'])}
+
+
+# round 19 (the panel: side-on the flame sat over her torso, the stick across her hips to the far hand, because the
+# grip followed whichever fist swung): while she carries the torch she is drawn from her own carry sets
+# (`nell_idle_torch`, `nell_walk_torch`; the torch's wearable `sprite_sets`). Their front and back rows are her idle
+# and walk rows as they are; side-on, her upper body is the side idle frame's with the near forearm brought up level
+# and forward, the fist ahead of her belt (the torch stands out of it, held up ahead), over each walk frame's own legs,
+# moved with the frame's bob and lean. The near forearm is cleared off her hip first: each cleared pixel is the
+# trousers or shirt mirrored about the arm's front edge, the back outline drawn again. Whole game pixels.
+INK = np.array([24, 20, 30, 255], np.uint8)
+
+
+def clear_near_hand(f, rows, xmax):
+    sk = skin(f)
+    keep = np.zeros_like(sk); keep[rows[0]:rows[1], 5:xmax] = True
+    arm = ndimage.binary_dilation(sk & keep, structure=np.ones((3, 3))) & keep
+    for y in range(*rows):
+        xs = np.nonzero(arm[y])[0]
+        if not len(xs):
+            continue
+        x0, x1 = int(xs.min()), int(xs.max())
+        for x in range(x0, x1 + 1):
+            src = min(x1 + 1 + (x1 - x), f.shape[1] - 1)
+            f[y, x] = f[y, src] if f[y, src, 3] and not arm[y, src] else 0
+        xs = np.nonzero(f[y, :, 3])[0]
+        if len(xs) and xs.min() >= x0 - 1:
+            f[y, xs.min()] = INK
+    return f
+
+
+def carry_upper(f):
+    """The side idle frame with the near forearm level and forward: (picture, fist point)."""
+    f = clear_near_hand(f.copy(), (37, 56), 27)
+    lit, mid, dk = (np.array(c + (255,), np.uint8) for c in ((232, 150, 110), (206, 120, 88), (150, 78, 60)))
+    ex, fy, fx = 20, 38, 31                       # the elbow under the rolled cuff, the forearm's row, the fist
+    for x in range(ex, fx):
+        f[fy - 1, x], f[fy, x], f[fy + 1, x], f[fy + 2, x] = INK, lit, mid, INK
+    for y in range(fy - 2, fy + 4):
+        for x in range(fx, fx + 4):
+            f[y, x] = INK if (y in (fy - 2, fy + 3) or x == fx + 3) else (lit if y <= fy else mid)
+    f[fy + 2, fx] = dk
+    return f, (fx + 1.5, fy + 0.5)
+
+
+def first_row(f):
+    return int(np.nonzero((f[..., 3] > 0).any(1))[0][0])
+
+
+def mid_x(f, y):
+    xs = np.nonzero(f[y, :, 3])[0]
+    return (xs.min() + xs.max()) / 2
+
+
+CARRY_CUT = 55                                    # the idle's carry torso down to here, the walk's legs below
+
+
+def carry_frame(f, upper, fist, ref):
+    dy = first_row(f) - first_row(ref)
+    dx = int(round(mid_x(f, 30) - mid_x(ref, 30)))
+    up = np.roll(np.roll(upper, dy, 0), dx, 1)
+    o = clear_near_hand(f.copy(), (CARRY_CUT + dy, f.shape[0]), 27 + dx)
+    o[:CARRY_CUT + dy] = up[:CARRY_CUT + dy]
+    return o, [round(fist[0] + dx, 1), round(fist[1] + dy, 1)]
+
+
+carry_idle, carry_walk = [], []
+for c in idle[1]:
+    up_, fist_ = carry_upper(c)
+    carry_idle.append((up_, [round(fist_[0], 1), round(fist_[1], 1)]))
+up_, fist_ = carry_upper(idle[1][0])
+carry_walk = [carry_frame(c, up_, fist_, idle[1][0]) for c in walk[0]]
+save([idle[0], [p for p, _ in carry_idle], idle[2]], 'nell_idle_torch', frame_rate=2, directions=['down', 'right', 'up'])
+save([[p for p, _ in carry_walk], walk[1], walk[2]], 'nell_walk_torch', frame_rate=0, directions=['right', 'down', 'up'])
+HANDS['nell_idle_torch'] = [HANDS['nell_idle'][0], [pt for _, pt in carry_idle], HANDS['nell_idle'][2]]
+HANDS['nell_walk_torch'] = [[pt for _, pt in carry_walk], HANDS['nell_walk'][1], HANDS['nell_walk'][2]]
 
 # ── Don Tito ────────────────────────────────────────────────────────────────────────────────────────────────────
 tt_rgb, tt_mask = key_gradient('sprites/raw/tito.png')
@@ -630,6 +751,39 @@ for p in cp:
     hh = np.nonzero(al.any(1))[0]
     cap.append(read(cp_rgb, p, (hh[-1] - hh[0] + 1) / CAP_H))
 cc, CW, CH = S.cells(cap, anchor='feet', pad=1)
+
+
+# round 19 (the panel: his tail still curled up in the air and never touched the log): Gemini's tail (a question mark
+# standing up behind him) is cleared, and a tail drawn in whole pixels from his rump down over the branch's near face
+# and round under it, its tip hooked back beneath: TAIL_PAD rows under his feet (the branch is about ten game pixels
+# thick where he sits; build_adventure.py moves his foot down by the same, CAP_TAIL_DY). Every capuchin sheet and
+# reaction is drawn from these cells; the swing (capuchin_hang) from the bare ones, its tail drawn from the same hook.
+TAIL_PAD = 6
+TAIL_INK, TAIL_LIT = (16, 15, 28), (58, 50, 66)
+# (x, y) on the 40-wide cell, rows past 24 under his feet: out of the rump, down the branch's face, the tip under it
+TAIL_PATH = [(24, 21), (25, 22), (26, 23), (27, 24), (27, 25), (27, 26), (27, 27), (26, 28), (25, 29), (24, 29)]
+TAIL_HOOK = TAIL_PATH[3:]                              # the part that lies on the branch: it never moves
+
+
+def bare(cell):
+    out = cell.copy()
+    out[:23, 25:] = 0                                   # the old tail: everything right of his back
+    return out
+
+
+def with_tail(cell, path=TAIL_PATH):
+    out = np.zeros((cell.shape[0] + TAIL_PAD,) + cell.shape[1:], np.uint8)
+    out[:cell.shape[0]] = bare(cell)
+    for i, (x, y) in enumerate(path):
+        out[y, x] = (*TAIL_INK, 255)
+        if 0 < i < len(path) - 1 and y >= 23:          # two pixels thick where it lies on the bark, lit on its edge
+            out[y, x + 1] = (*(TAIL_LIT if y < 28 else TAIL_INK), 255)
+    return out
+
+
+cc_bare = [bare(c) for c in cc]
+cc = [with_tail(c) for c in cc]
+CH += TAIL_PAD
 save([cc[0], cc[0], cc[0], cc[0], cc[0], cc[5]], 'capuchin', frame_rate=2)       # with the mirror, now and then a look
 save([cc[3], cc[3], cc[4], cc[3]], 'capuchin_eat', frame_rate=2)
 # the snatch's begging frames (cc[1], cc[2]) are drawn into capuchin_hang below (round 18; capuchin_beg retired)
@@ -648,22 +802,25 @@ HANG_GRAB = (4, 5, 6)                                 # the frames on the open-m
 def capuchin_hang(cells, ks, grab):
     a, b = cells[0][:, ::-1], cells[1][:, ::-1]
     h, w = a.shape[:2]
-    al = a[..., 3] > 0
-    ys, xs = np.nonzero(al)
-    dark = al & (a[..., :3].astype(int).sum(2) < 120)
-    side = dark & (np.arange(w)[None, :] < w // 3)    # the tail's tip: its highest dark pixel, the side away from her
-    ty, tx = [int(v[0]) for v in np.nonzero(side)] if side.any() else (int(ys[0]), int(xs[0]))
-    tip_col = a[ty, tx].copy()
+    tip_col = np.array((*TAIL_INK, 255), np.uint8)
+    # round 19: the tail hooked round the branch under his seat (TAIL_HOOK, mirrored with him), on every frame; from
+    # the hook's top it runs to his rump on the moved body
+    hook = [(w - 1 - x, y) for x, y in TAIL_HOOK]
+    (tx, ty), (rx, ry) = hook[0], (w - 1 - TAIL_PATH[0][0], TAIL_PATH[0][1])
     out = []
     for i, k in enumerate(ks):
         cv = np.zeros((h + HANG_DY, w + HANG_DX, 4), np.uint8)
         ox, oy = round(HANG_DX * k), round(HANG_DY * k)
         cell = b if i in grab else a
-        n = max(abs(ox), abs(oy))                      # the tail from the branch to its tip on the moved body
+        for x, y in hook:
+            cv[y, x] = tip_col
+            cv[y, x - 1] = (*TAIL_LIT, 255) if 23 <= y < 28 else tip_col
+        ex, ey = rx + ox, ry + oy                      # his rump, where the tail leaves him
+        n = max(abs(ex - tx), abs(ey - ty), 1)
         for j in range(n + 1):
-            t = j / n if n else 0
-            x = tx + ox * t - (round(2 * np.sin(np.pi * t)) if oy > 6 else 0)
-            cv[int(round(ty + oy * t)), int(round(x))] = tip_col
+            t = j / n
+            x = tx + (ex - tx) * t - (round(2 * np.sin(np.pi * t)) if oy > 6 else 0)
+            cv[int(round(ty + (ey - ty) * t)), int(round(x))] = tip_col
         body = np.zeros_like(cv)
         body[oy:oy + h, ox:ox + w] = cell
         on = body[..., 3] > 0
@@ -672,7 +829,7 @@ def capuchin_hang(cells, ks, grab):
     return out
 
 
-save(capuchin_hang([cc[1], cc[2]], HANG_KS, HANG_GRAB), 'capuchin_hang', frame_rate=10, loop=False)
+save(capuchin_hang([cc_bare[1], cc_bare[2]], HANG_KS, HANG_GRAB), 'capuchin_hang', frame_rate=10, loop=False)
 
 # ── the launch ──────────────────────────────────────────────────────────────────────────────────────────────────
 ln_rgb, ln = figures('sprites/raw/launch.png', 6000, gradient=True, group=6)
@@ -698,8 +855,11 @@ save([lcc[1]], 'launch_look', frame_rate=0)
 from advkit.sprites import drawn_mouth_overlay
 # round 18 (the owner: Tito's mouth "tiny, a couple pixels too low"): it opens from the moustache's lower row (16; 17
 # was the row under it, so the open mouth sat on his chin), four pixels wide (was three)
+# round 19 (the panel: a heavy four-cell black box): two cells wide under the moustache, a dark mouth over a lip in
+# his own skin's shadow, opening a pixel then two (TITO_LIPS; build_reactions.py draws his reactions' mouths the same)
+TITO_LIPS = ((64, 30, 32), (122, 66, 58))
 drawn_mouth_overlay('sprites/tito.png', 57, 61, 4, [(28, 16), (28, 16), (28, 16), (23, 16)],
-                    width=4, shapes=3, out='sprites/tito_mouth.png')
+                    width=2, shapes=3, colours=TITO_LIPS, lip_from=2, out='sprites/tito_mouth.png')
 drawn_mouth_overlay('sprites/launch_look.png', 100, 45, 1, [(55, 19)], width=2, shapes=2,
                     out='sprites/launch_look_mouth.png')
 save([lcc[2]], 'launch_wave', frame_rate=0)
@@ -930,8 +1090,115 @@ save([trodden_path()], 'crash_path')
 ft_rgb, ft = figures('sprites/raw/fallen_tops.png', 3000)
 FALLEN_W = 92
 _ft = read(ft_rgb, ft[0], (ft[0][0][1].stop - ft[0][0][1].start) / FALLEN_W)
-_ft[..., :3] = (_ft[..., :3] * 0.72).round().astype(np.uint8)   # graded to the lane's shade, still a step brighter
+# round 19 (the panel: "a pale, symmetric X sticker on the lane"): seated in the lane's shadow, in whole pixels on its
+# own grid. The upper-left end of one top is snapped short under a clump of its own leaves and another clump lies
+# over the crossing, so the X breaks; the pale cut ends are a muted ochre; the wood and leaves are graded darker
+# (0.6, was 0.72); and a pixel of shadow sits round its lower half, dithered on the outer row.
+OCHRE = [(128, 96, 54), (108, 80, 44), (88, 64, 36)]
+CUT_FACE = (176, 138, 78)                               # a fresh cut, after the chop: brighter than the old ends
+
+
+def seat_tops(a):
+    a = a.copy()
+    rgb = a[..., :3].astype(int)
+    on = a[..., 3] > 0
+    leaf = on & (rgb[..., 1] > rgb[..., 0] + 8) & (rgb[..., 1] > rgb[..., 2] + 8)
+    lum = rgb.sum(2)
+    pale = on & ~leaf & (lum > 330)
+    # the cut ends: ochre by their own light, three steps
+    a[pale, :3] = np.array([OCHRE[0] if v > 480 else OCHRE[1] if v > 400 else OCHRE[2] for v in lum[pale]],
+                           np.uint8).reshape(-1, 3)
+    out = a.copy()
+    out[..., :3] = (a[..., :3] * 0.6).round().astype(np.uint8)
+    out[pale, :3] = a[pale, :3]                         # the ochre keeps its value: the one warm note, muted already
+    # one top snapped short: its upper-left end gone, a clump of its own leaves over the break
+    box = (slice(4, 17), slice(14, 31))
+    wood = out[box][..., 3] > 0
+    g = leaf[box]
+    out[box][wood & ~g] = 0
+    clump = out[1:11, 32:45].copy()                    # the leafy clump at its top
+    cm = clump[..., 3] > 0
+    for (y, x) in ((6, 19), (15, 38), (12, 44)):        # over the break, then over the crossing twice
+        dst = out[y:y + 10, x:x + 13]
+        dst[cm] = clump[cm]
+    # the shadow: a ring under the lower half, solid at the foot, every other pixel on the outer row
+    from scipy import ndimage as nd
+    al = out[..., 3] > 0
+    ring1 = nd.binary_dilation(al) & ~al
+    ring2 = nd.binary_dilation(al, iterations=2) & ~al & ~ring1
+    rows = np.arange(al.shape[0])[:, None]
+    low = rows >= al.shape[0] * 0.45
+    out[ring1 & low] = (30, 24, 16, 255)
+    chk = ((np.arange(al.shape[0])[:, None] + np.arange(al.shape[1])[None, :]) % 2 == 0)
+    out[ring2 & low & chk] = (36, 28, 19, 255)
+    return out
+
+
+_ft = seat_tops(_ft)
 save([_ft], 'lane_brush')
+
+
+# what the chop leaves (round 19: the lane went bare): chips of ochre, short cut lengths and torn leaves lying either
+# side of the lane's head, drawn in code on the grid; shown when the lane is cut (build_adventure.py lane_debris)
+def lane_debris(w=96, h=18, seed=19):
+    rng = np.random.default_rng(seed)
+    a = np.zeros((h, w, 4), np.uint8)
+    leaves = [(58, 96, 34), (80, 122, 42), (104, 146, 52), (46, 76, 28)]
+    bark, lit, ink = (104, 88, 64), (140, 120, 86), (26, 20, 14)
+    # cut lengths of the tops, two pixels thick, a fresh ochre face at the cut end, lying either side of the lane
+    for (x, y, n, d) in ((4, 11, 14, 1), (70, 5, 16, -1), (18, 4, 9, 1), (78, 14, 11, 0)):
+        for k in range(n):
+            yy = y + (k * d) // 5
+            a[yy, x + k] = (*lit, 255)
+            a[yy + 1, x + k] = (*bark, 255)
+            a[yy + 2, x + k] = (*ink, 255)
+        for e in (0, n - 1):
+            yy = y + (e * d) // 5
+            a[yy, x + e] = (*CUT_FACE, 255)
+            a[yy + 1, x + e] = (*OCHRE[0], 255)
+    # torn leaves, little sprays of three to five pixels, a dark pixel under each, off the lane's middle
+    for _ in range(90):
+        x = int(rng.integers(1, w - 5)); y = int(rng.integers(1, h - 2))
+        if 40 < x < 54 and rng.random() < 0.8:
+            continue
+        c = int(rng.integers(4))
+        for k in range(int(rng.integers(3, 6))):
+            xx, yy = x + k, y - (k % 2)
+            a[yy, xx] = (*leaves[(c + k) % 4], 255)
+        a[y + 1, x:x + 2] = (*ink, 255)
+    # chips, here and there down the middle too
+    for _ in range(22):
+        x = int(rng.integers(2, w - 2)); y = int(rng.integers(2, h - 1))
+        a[y, x] = (*(CUT_FACE if rng.random() < 0.4 else OCHRE[0]), 255)
+    return a
+
+
+save([lane_debris()], 'lane_debris')
+
+
+# round 19 (the panel: "drops into my arm" and the bunch stayed whole): the creek's painted bunch with its lowest hand
+# cut away, shown once she has cut one (build_adventure.py `bananas_cut`). The hand's pixels are filled from the
+# painting either side of it, mirrored about the bunch's edge (the mossy boulder on the left, dark leaves on the
+# right), and the bare stalk carried up through the gap; one cell per game pixel. BUNCH_CUT is the crop's box in
+# game pixels, its foot on a whole 720-unit row (138 * 8 / 3 = 368).
+BUNCH_CUT = (378, 123, 404, 138)
+def bunch_cut():
+    a = np.array(Image.open('backgrounds/source/creek_low.png').convert('RGB'))
+    b = a.copy()
+    for y in range(125, 136):
+        for x in range(380, 390):
+            b[y, x] = a[y, 379 - (x - 380)]
+        for x in range(393, 402):
+            b[y, x] = a[y, 402 + (401 - x)]
+        b[y, 390:393] = a[137, 390:393]
+    x0, y0, x1, y1 = BUNCH_CUT
+    out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    out[..., :3] = b[y0:y1, x0:x1]
+    out[..., 3] = 255
+    return out
+
+
+save([bunch_cut()], 'banana_bunch_cut')
 
 
 # the swath's find: a canvas mail sack thrown out of the Cub when she hit the first trees, lying on its side with the
@@ -1101,14 +1368,40 @@ def machete_glint(x, big):
 # column from the grip, so no pixel is resampled), the blade inside the opening's walls and its tip down by the
 # near-left corner, the grip up over the far-right rim on the dirt beside the corner where her kneeling hand lands
 # (build_adventure.py MACHETE_SPOT). The sheet is drawn grip-left and laid flipped.
-MACHETE_SHEAR = 0.42
+# round 19 (the panel: it still floated over the opening, lit like a sticker): steeper (0.62 of a pixel a column), so
+# the tip goes down to the tin's floor by its near wall, and laid against the painting: whatever falls below the near
+# rim is cut off (the wall hides it) and the blade inside the opening is in the tin's shade. TIN_AT is the sheet's
+# top-left on the painting as build_adventure.py lays it (MACHETE_AT asserts it); TIN_RIM the near rim's left, near
+# and right corners and TIN_BACK the back rim's ends, in painting pixels. The grip, which drops nothing, stays put.
+MACHETE_SHEAR = 0.62
+TIN_AT = (174, 211)
+TIN_RIM = [(156, 234), (181, 245), (209, 228)]
+TIN_BACK = [(182, 220), (209, 228)]
+
+
+def rim_y(x, pts):
+    """The y of the polyline `pts` at x (painting pixels)."""
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if x <= x1 or (x1, y1) == pts[-1]:
+            return y0 + (x - x0) * (y1 - y0) / (x1 - x0)
+
+
 def machete_in_tin(cell):
     h, w = cell.shape[:2]
     drop = [int(round(x * MACHETE_SHEAR)) for x in range(w)]
     out = np.zeros((h + max(drop), w, 4), np.uint8)
     for x in range(w):
         out[drop[x]:drop[x] + h, x] = cell[:, x]
-    return out
+    laid = out[:, ::-1]                                 # as the game lays it (flip): the grip on the right
+    for y, x in zip(*np.nonzero(laid[..., 3])):
+        px, py = TIN_AT[0] + x, TIN_AT[1] + y
+        if py > rim_y(px, TIN_RIM) - 0.5:
+            laid[y, x] = 0                              # behind the near wall
+        elif px < TIN_BACK[1][0] - 1 and py > rim_y(px, TIN_BACK):
+            laid[y, x, :3] = (laid[y, x, :3] * 0.72).astype(np.uint8)     # down in the tin, in its shade
+    return laid[:, ::-1].copy()
+
+
 save([machete_in_tin(pix(MACHETE, MACHETE_PIX))] * 9 + [machete_in_tin(pix(machete_glint(x, big), MACHETE_PIX))
                                                          for x, big in ((18, False), (27, True), (36, False))],
      'machete_tin', frame_rate=6)

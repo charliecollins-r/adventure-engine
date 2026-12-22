@@ -701,7 +701,8 @@ def talk_overlay(base_sheet, talk_sheet, frame_w, frame_h, columns, shapes, thre
     return sheet, spec
 
 
-def drawn_mouth_overlay(base_sheet, frame_w, frame_h, columns, mouths, width=3, shapes=4, colours=None, out=None):
+def drawn_mouth_overlay(base_sheet, frame_w, frame_h, columns, mouths, width=3, shapes=4, colours=None, out=None,
+                        lip_from=3):
     """Give a pixel-art person a talking mouth with no new pictures: a `talk_overlay` sheet drawn by code from one
     mouth point per column of their sheet, on the sheet's own pixel grid (never resampled).
 
@@ -717,8 +718,12 @@ def drawn_mouth_overlay(base_sheet, frame_w, frame_h, columns, mouths, width=3, 
                 the sprite's own pixels around the mouth, the darkest opaque one and the next darker skin shadow,
                 so it never brings a colour the sheet doesn't have.
 
-    The open shapes are a `width`-wide block `k` pixels tall below the mouth line; from three pixels tall its
-    bottom corners are left as the face (rounded) and its bottom middle is the shade (a lip). Every pixel is a
+    lip_from    the opening's height from which its bottom row is the shade, a lip (default 3). From three pixels
+                wide its bottom corners are left as the face (rounded) and only its middle is the lip; a narrower
+                mouth gets the whole bottom row: `width=2, lip_from=2` is a small mouth, dark over a lip.
+
+    The open shapes are a `width`-wide block `k` pixels tall below the mouth line; from `lip_from` pixels tall its
+    bottom row is the shade (a lip; a mouth three or more pixels wide keeps its bottom corners as the face). Every pixel is a
     whole sheet pixel. Returns (overlay_rgba, spec): spec is the JSON for `talk_overlay` minus `file` (one column
     when every column's patch is the same picture, else one per column; `anchor` one per column). With `out=path`
     it saves the sheet and puts the path in spec["file"]. Pair it with the object sprite's `speaker` (the names
@@ -771,10 +776,12 @@ def drawn_mouth_overlay(base_sheet, frame_w, frame_h, columns, mouths, width=3, 
             p = under.copy()
             p[:k, :, :3] = dark
             p[:k, :, 3] = 255
-            if k >= 3 and pw >= 3:
+            if k >= lip_from and pw >= 3:
                 p[k - 1, 0] = under[k - 1, 0]
                 p[k - 1, pw - 1] = under[k - 1, pw - 1]
                 p[k - 1, 1:pw - 1, :3] = shade
+            elif k >= lip_from and k >= 2:
+                p[k - 1, :, :3] = shade
             rows.append(p)
         patches.append(rows)
     shown = [i for i, p in enumerate(patches) if p is not None]

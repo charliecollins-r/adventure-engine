@@ -1672,6 +1672,10 @@ export interface WearableOverlay {
   /** Drawn instead in rows facing "left" or "right" (side-on), drawn for facing right (mirrored for left): its own
    *  picture, pivot and scale. A torch held out from her side faces front; side-on it leans forward. */
   side?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
+  /** While it is worn, the hero is drawn from these sprite sets instead (set name → carry set: `{"idle":
+   *  "idle_torch", "walk": "walk_torch"}`): a body that holds the thing (an arm up with a torch). Presentation only;
+   *  each carry set has the same rows, columns and timing as the set it stands in for, and its own `anchors`. */
+  sprite_sets?: Record<string, string>;
 }
 
 export interface Item {

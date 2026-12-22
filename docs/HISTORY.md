@@ -8,6 +8,17 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: Follow the Water, panel round 19 (independent): 9.15, and its fixes
+
+Round 19 (`reviews/follow-the-water/round-19.json`): Critic 9.25 and Player 9.30 ready, Designer 9.15, Director 8.80 and Builder 9.25 not. Fixed (presentation only; no state a move reads changed, so route-check stands for the proof):
+- The finale: after the smoke line she walks to her mark on the bar and turns right; the launch snakes in to (400, 430), clear of her; the mirror and the wave face it (`build_adventure.py` `LAUNCH_*`).
+- The fallen tops seated in the lane's shadow, ochre cut ends, a broken X; cut tops lie on the lane after the chop (`lane_debris`, `visible_when` `lane_cut`).
+- The bananas: she stands under the bunch, chops upward (`nell_chop_high_r`), and the bunch shows a hand gone (`bananas_cut`).
+- The torch carried out ahead side-on: a new engine field, `wearable.sprite_sets` (carry sets drawn while the item is worn; `engine/wearables.ts` `carrySet`, `wearables.carry.test.ts`); the flame's fringe cleaned in its own columns only; it leans into the cave passage before she walks in.
+- The capuchin's tail down and round the branch on every frame; Don Tito's mouth two cells with a lip colour (`advkit.sprites.drawn_mouth_overlay` `lip_from`); the machete inside the open tin; Tito's talk range 16 from his boards' edge.
+- Sound: the launch horn one recorded take of two honks (21 ElevenLabs credits); the stone tumble spliced longer from its own take (`make_recorded_sfx.py` `pieces`).
+- Tools: the opt-in `move_near` lint (`tools/lint/move-near.mjs`); `exit verbs` counts a Hand that does exactly what Move does, pose and all, as the same door; design.md no longer names a `camera_drift` it doesn't use.
+
 ## Dec 22 2026: Blackmarsh, panel round 24 (independent): 8.72, and round 25's fixes
 
 - **Panel (independent, five reviewers, at e216194):** critic 8.70, player 8.80, designer 8.80, director 8.50, builder 8.80; average 8.72, red, none ready. The baseline for the push to 9.5 (round 23's 8.88 was partly self-reviewed). Found: with a real mouse a second Talk on Preacher stalled the route at step 36; deeds told over an idle Gus (the climax's valve and padlock, the soak, the mirror's stash, the dummy, the grille, the shower mirror, the tray, the hair, the strip); deaths with their people off stage; a speck of a cockroach; the king raised before it was found; synthesized effects.
