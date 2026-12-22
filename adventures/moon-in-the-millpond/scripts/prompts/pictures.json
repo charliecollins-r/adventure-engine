@@ -1,6 +1,6 @@
 {
   "about": "Every picture in this game, in the order it was made, at the 480x270 density (owner, Dec 16 2026: the 320x180 set of ten pictures, $0.61, was replaced; its calls stay in the imagegen-log.jsonl files): the prompt, the references attached in order, the model, aspect and cost, and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.2 Tamsin was redrawn on Dec 17 2026 (six pictures, $0.40): her first sheets are in sprites/raw/source/v1/, their prompts in scripts/prompts/v1/.",
-  "total_usd_est": 1.741,
+  "total_usd_est": 1.808,
   "pictures": [
     {
       "out": "backgrounds/raw/pond.png",
@@ -359,6 +359,19 @@
       "aspect": "16:9",
       "usd_est": 0.039,
       "use": "Mister Hob woken, fists up (capped and bare-headed): the Woken at Midnight death shown before its card (build_sprites.py reads the first and last millers)"
+    },
+    {
+      "out": "sprites/raw/nell_style/tamsin_model.png",
+      "prompt": "scripts/prompts/nell_style/tamsin_model.txt",
+      "refs": [
+        "../follow-the-water/sprites/raw/nell_model.png",
+        "backgrounds/raw/pond.png",
+        "sprites/raw/tamsin_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "(candidate, not installed) Tamsin restyled after Follow the Water's Nell (owner, Dec 22 2026): front, side, back and a talking front, realistic child proportions, Nell's blocks, outline and simple face; first try. Waits for the owner's look before any other sheet is redrawn"
     }
   ]
 }

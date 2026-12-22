@@ -32,6 +32,7 @@ from advkit.adventure import *
 from advkit.adventure import NAV_COLOR
 from advkit import voice as voicekit, floors, walk
 import morse
+from build_floors import FLOAT_CAP
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'adventure.json')
 VOICE_MAP = os.path.join(SCN, 'audio', 'voice', 'voices.json')
@@ -329,7 +330,9 @@ def LIFT(set_name, then=None):
 # settles straight down onto the standing floor below her (traverse `to_floor`), never walked across the room. Each
 # switch first puts the new floor in force, so the drift is to that floor; already on it, there is no drift.
 TO_FLOOR = {'type': 'traverse', 'to_floor': True, 'sprite_set': 'float'}     # prone, the way she faces
-BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), LIFT('lift', then=[TO_FLOOR]),
+# rising: in a room with a rest height (build_floors.FLOAT_CAP) she drifts up to it, then the whole column is hers
+RISE = [SF('rising'), {**TO_FLOOR, 'then': [SF('rising', 'false')]}]
+BOOTS_OFF = [SF('afloat'), SET_CHAR(sprite_set='float'), *SFX('boots_off'), LIFT('lift', then=RISE),
              IF([NF('floated_once')], [SF('floated_once'),
                 SAY("I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. "
                     "Floating, I can reach anything. I just can't push anything.")])]
@@ -861,7 +864,7 @@ funnel_objs = [
     obj('funnel_obj', 'Funnel', 'The fallen funnel, lying on the sand.', 200, 260, 390, 300, [
         I('look', SAY("Her forward funnel, broken off at the deck and lying on the sand. "
                       "The reef has moved into it.")),
-        I('hand', SAY("It rings faintly when I touch it. Thin steel, and fifty feet of echo.")),
+        I('hand', [*SFX('funnel_touch'), SAY("It rings faintly when I touch it. Thin steel, and fifty feet of echo.")]),
         U('hammer', SAY(NEED_BOOTS), [AFLOAT]),
         U('hammer', [*SFX('funnel_bell'),
                      SAY("BONNNG. Again it hums through the sand into my boots. Small fish scatter. Something big inside the ship "
@@ -1105,6 +1108,9 @@ DOWN_SHAFT = [TRAVERSE([(408, 640), WIRELESS_HOLE], 1.2,
                        then=[VIEW('staircase', at=(485, 650), walk_in=False),
                              IF([BOOTED], [TRAVERSE([SHAFT_TOP, (485, 650)], 1.4, 'idle')],
                                 [TRAVERSE([SHAFT_TOP, (485, 650)], 2.0, 'float')])])]
+RAIL_AT = tuple(json.load(open(os.path.join(SCN, 'sprites', 'rail_fall.json')))['anchor'])
+RAIL_FALLS = [SHOW('rail_gap'), SHOW('rail_fall'),
+              MOVE_OBJ('rail_fall', [(RAIL_AT[0] - 10, RAIL_AT[1] + 160), (610, 640)], 0.7)]
 STAIR_LOOK = ("The grand stair goes up to the landing and stops: the upper flight came down in the sinking. Its "
               "gilt rail hangs off the broken end by one bracket, groaning when the swell moves it. The shaft's the "
               "only way up now.")
@@ -1140,9 +1146,14 @@ staircase_objs = [
                          "You give the rail one more tug, to be sure. The last bracket lets go, and forty feet of "
                          "gilt brass comes down out of the gallery with half the ceiling behind it. Some things in "
                          "a wreck only hang on out of habit: when one groans, leave it be.",
-                         staging=lambda card: DIE_POSE('shield', card, lead=[SF('rail_down'), *SFX('clang'),
+                         staging=lambda card: DIE_POSE('shield', card, lead=[SF('rail_down'), *RAIL_FALLS, *SFX('clang'),
                                                                              CUE('shake', seconds=1.0)]))),
     ], walk_to=(620, 650, 'up'), look_range=False),
+    # round 10 (the director): the rail is seen to come down on her, cut from the painting (build_rail_fall.py)
+    prop('rail_gap', 'Collapsed stair', *RAIL_AT, S('rail_gap', pass_through=True, filter='none'), visible=False,
+         layer='floor'),   # a piece of the painting itself: never dimmed like a sprite
+    prop('rail_fall', 'Gilt rail', *RAIL_AT, S('rail_fall', pass_through=True, filter='none'), visible=False,
+         layer='front'),
     exit_obj('to_ballroom', 'Ballroom doors', 'Doors to the ballroom.', (40, 270, 90, 330), (180, 650, 'left'),
              [VIEW('ballroom', at=(300, 640))], "The ballroom doors, forward."),
     exit_obj('to_dining', 'Dining saloon', 'The doorway to the dining saloon.', (835, 270, 85, 330),
@@ -1359,7 +1370,7 @@ music_objs = [
         I('hand', SAY("Swollen and soft. Wax and seawater don't keep company.")),
     ], walk_to=(610, 565, 'up')),
     obj('piano', 'Piano', 'A grand piano, its lid open.', 170, 110, 290, 380, [
-        I('look', SAY("A Broadwood grand, lid up, as if somebody had just finished. Coral in the strings.")),
+        I('look', SAY("A Broadwood grand, lid up, as if somebody had just finished. Silt in the strings.")),
         I('hand', [*SFX('piano'), SAY("One key. It gives a dull, drowned plonk, and a sea worm leaves in a hurry.")]),
     ], walk_to=(480, 560, 'left'), look_range=False),
     exit_obj('music_to_purser', "Purser's office", "The doorway to the purser's office.", (745, 100, 155, 430),
@@ -1404,7 +1415,10 @@ purser_objs = [
                    SAY("The envelope for cabin 14 holds a silver locket. A photograph of a woman on one side, and "
                        "a curl of a child's hair on the other.")], [NF('locket_taken')]),
         I('hand', SAY("Gold, which can stay down here. It's paid for enough.")),
-    ], sprite=S('safe_open', edge_ok=['top', 'left', 'right']), visible=False, walk_to=(640, 600, 'up'), look_range=False),
+    ], sprite=S('safe_open', edge_ok=['top', 'left', 'right']), visible=False, walk_to=(640, 600, 'up'), look_range=False,
+       # under her always (the owner, Dec 22 2026: afloat over the open safe she went behind it): sorted by its base
+       # (y 579) it hid her whenever she floated higher; booted she is never behind it (the floor starts at y 606)
+       layer='floor'),
     exit_obj('purser_to_music', 'Music salon', 'Back to the music salon.', (0, 40, 70, 520),
              (200, 620, 'left'), [VIEW('music', at=(630, 570))], "Back to the music salon."),
 ]
@@ -1924,6 +1938,8 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
             assert not bad, f'{id}: the floor leaves the water column at {bad[:3]}'
             v['walk_area'] = fa
             v['walk_area_variants'] = [{'when': [BOOTED], 'walk_area': ground}]
+            if id in FLOAT_CAP:     # rising as the boots come off: only the water above the room's rest height
+                v['walk_area_variants'].insert(0, {'when': [F('rising')], 'walk_area': area(f'{id}_float_rest')})
     if particles:
         v['particles'] = list(particles)
     v['hints'] = HINTS.get(id, [])
@@ -2128,7 +2144,15 @@ views = [
          hose_from=HOSE_FROM["bridge"]),
     view('hold', 'The Hold', hold_objs, (340, 620, 'right'),
          [bubbles({'x': 140, 'y': 30, 'width': 100, 'height': 460}, 5)],
-         {**lights(light(0.4, 0.15, 0.35, [255, 230, 170], 0.15, 0.1, 0.12)), 'sprite_filter': 'brightness(0.72) saturate(0.85)'},
+         # "My lamp makes a white room in the dark": the painting falls away into the dark at its edges
+         # (build_rooms.py grade()), and while her lamp is on a cold white pool lights the plates round the car where
+         # she works; with no lamp only the faint cold light from the hatch
+         {**lights(light(0.15, 0.1, 0.3, [110, 160, 180], 0.2, 0.1, 0.07),
+                   variants=[{'when': [F('lamp_on')],
+                              'lighting': {'flicker': False,
+                                           'lights': [light(0.46, 0.7, 0.42, [235, 245, 255], 0.12, 0.06, 0.16),
+                                                      light(0.15, 0.1, 0.3, [110, 160, 180], 0.2, 0.1, 0.07)]}}]),
+          'sprite_filter': 'brightness(0.58) saturate(0.85)'},     # the darker hold (round 10)
          hose_from=HOSE_FROM["hold"]),
     # the deep rooms' wall lamps are dead (the upright pass: no electric light 21 years down), so no warm lamp glow:
     # only a faint cold light from above
@@ -2483,8 +2507,8 @@ WIDGETS = [
      'on_max_fail': [SAY("I'm guessing. The purser's ledger should say how he set it.")]},
     {'id': 'morse', 'widget_type': 'rhythm', 'presentation': 'overlay',
      'config': {'title': 'S-T-O-P, on the hull', 'phrases': ['SSS', 'L', 'LLL', 'SLLS'],
-                'prompt': "The card says it: three dots, one dash, three dashes, dot dash dash dot. Hold for a dash, "
-                          "tap for a dot (mouse or Space).",
+                # the card beside the beats spells it (round 10: the prompt read the answer out)
+                'prompt': "Four letters, the way the card has them. Hold for a dash, tap for a dot (mouse or Space).",
                 'beat_ms': 620, 'long_ms': 300, 'max_errors': 3, 'slow_after': 2, 'slow_factor': 1.5,
                 'hint_when': [HAS('morse_card')],
                 'reference': {'image': 'closeups/morse_ref.png', 'when': [HAS('morse_card')]},
@@ -2921,8 +2945,9 @@ adventure = {
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
                     "Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in "
                     "A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its "
-                    "directions chosen by a person and cut into loops by the agent; the dusk pulse and the sound "
-                    "made by code (tools/chiptune.py, tools/sfx.py). "
+                    "directions chosen by a person and cut into loops by the agent. Sound effects and the room beds "
+                    "from ElevenLabs sound generation; the chimes, a few small sounds and the dusk pulse made by code "
+                    "(tools/sfx.py, tools/chiptune.py). "
                     "Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), "
                     "from ElevenLabs, cast by a person."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
@@ -3140,7 +3165,8 @@ def kneel_to(adventure, oid, room):
         KNEEL_HAND = anchors.grab_offset(anchors.hand_point(os.path.join(SCN, 'sprites', 'ida_kneel.png')), 58, 71)
     o = next(x for x in adventure['objects'] if x['id'] == oid)
     v = next(x for x in adventure['views'] if x['id'] == room)
-    polys = [v['walk_area']['floor']] + [w['walk_area']['floor'] for w in v.get('walk_area_variants', [])]
+    polys = [v['walk_area']['floor']] + [w['walk_area']['floor'] for w in v.get('walk_area_variants', [])
+                                          if F('rising') not in w['when']]
     dx, dy = KNEEL_HAND
     tx, ty = o['position']['x'], o['position']['y'] - 4
     for facing, sx in (('right', tx - dx), ('left', tx + dx)):
@@ -3189,8 +3215,10 @@ def pose_props(adventure):
             deeds = [e for e in then if e.get('type') not in WORDS and e.get('type') != 'play_sound']
             # every pose sheet is one still frame, so an at_frame lands at once: the pose holds a beat, then the deed
             # on a second step of the same sheet, as her hands get there (it used to run as the pose appeared)
-            it_['then'] = [play_pose(steps=[pose_step(pid, 0.6, sound=sounds[0] if sounds else None),
-                                            pose_step(pid, 0.8, effects=deeds)]), *words]
+            # the sound lands with the deed, as the hammer comes down (round 10: the funnel's bell rang as she raised it)
+            it_['then'] = [play_pose(steps=[pose_step(pid, 0.6),
+                                            pose_step(pid, 0.8, sound=sounds[0] if sounds else None, effects=deeds)]),
+                           *words]
 
 
 if __name__ == '__main__':
@@ -3239,6 +3267,38 @@ if __name__ == '__main__':
     for p in adventure['patrols']:
         if p.get('warn_message') in VOICES:
             p['warn_voice'] = VOICES[p['warn_message']]
+    # Afloat she comes into a capped room at its float height (build_floors.FLOAT_CAP: her feet's lowest y afloat
+    # there), not down at the floor's arrival spot among the table legs; booted, the floor's spot as before
+    def lift_arrivals(n):
+        if isinstance(n, list):
+            return [lift_arrivals(x) for x in n]
+        if not isinstance(n, dict):
+            return n
+        n = {k: lift_arrivals(v) for k, v in n.items()}
+        at = n.get('at')
+        if n.get('type') == 'set_view' and n.get('view') in FLOAT_CAP and isinstance(at, dict) \
+                and at.get('y', 0) > FLOAT_CAP[n['view']]:
+            y = FLOAT_CAP[n['view']] - 6     # inside the rest band (its foot is a unit or two above the cap)
+            # across the room's rest band at that height, kept 12 units inside its edges (the music salon's slants
+            # in past the piano), and off the grouper in his doorway
+            v = by_id[n['view']]
+            lo, hi = -1e9, 1e9
+            for poly in (v['walk_area']['floor'], next(w['walk_area']['floor'] for w in v['walk_area_variants']
+                                                         if F('rising') in w['when'])):
+                xs = sorted(x1 + (x2 - x1) * (y - y1) / (y2 - y1)
+                            for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]) if (y1 - y) * (y2 - y) < 0)
+                lo, hi = max(lo, xs[0]), min(hi, xs[-1])
+            x = min(max(at['x'], lo + 12), hi - 12)
+            if n['view'] == 'ballroom' and abs(x - 620) < 160:
+                x = 420
+            up = {**n, 'at': {**at, 'x': round(x), 'y': y}}
+            return IF([AFLOAT], [up], [n])
+        return n
+    by_id = {v['id']: v for v in adventure['views']}
+    for holder in [*adventure['objects'], *adventure.get('events', []), adventure['setting']]:
+        for k in ('interactions', 'effects'):
+            if k in holder:
+                holder[k] = lift_arrivals(holder[k])
     write_json(adventure, OUT)
     print(f"wrote {os.path.relpath(OUT)}: {len(views)} views, {len(adventure['objects'])} objects, "
           f"{len(items)} items")
