@@ -1,6 +1,6 @@
 {
   "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect>",
-  "total_usd_est": 1.777,
+  "total_usd_est": 1.911,
   "pictures": [
     {
       "out": "backgrounds/raw/room_a.png",
@@ -254,7 +254,7 @@
       "use": "Amos side-on: idle, walk, talk at 480"
     },
     {
-      "out": "backgrounds/raw/watch_room.png",
+      "out": "backgrounds/source/watch_room_v1_raw.png",
       "prompt": "scripts/prompts/watch_room.txt",
       "refs": [
         "backgrounds/raw/room_480.png"
@@ -262,7 +262,7 @@
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "the watch room halfway up the stair (an atmosphere screen, Ground Rule 24), with the anchor room attached"
+      "use": "the watch room halfway up the stair (an atmosphere screen, Ground Rule 24), with the anchor room attached (the first watch room, kept in source/ since Dec 22 2026)"
     },
     {
       "out": "backgrounds/raw/gallery.png",
@@ -289,15 +289,27 @@
       "use": "round 14: Amos asleep at the table on a ladder-back chair, then sitting up rubbing his eye, and the chair alone (the wake pose and the chair, first try)"
     },
     {
-      "out": "backgrounds/edits/watch_bookcase_edit.png",
+      "out": "backgrounds/source/watch_bookcase_edit_v1.png",
       "prompt": "scripts/prompts/watch_bookcase_edit.txt",
       "refs": [
-        "backgrounds/edits/watch_bookcase_mask.png"
+        "backgrounds/source/watch_bookcase_mask_v1.png"
       ],
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
       "usd_est": 0.067,
-      "use": "the watch room's low bookcase under the window with the green Instructions (owner, Dec 21 2026: the code-drawn plank shelf made no sense); mask edit, merged in game pixels by build_room.py"
+      "use": "the watch room's low bookcase under the window with the green Instructions (owner, Dec 21 2026: the code-drawn plank shelf made no sense); mask edit, merged in game pixels by build_room.py; retired Dec 22 2026 (its spliced foot floated), kept in source/"
+    },
+    {
+      "out": "backgrounds/raw/watch_room.png",
+      "prompt": "scripts/prompts/watch_room_bookcase.txt",
+      "refs": [
+        "backgrounds/raw/refs/watch_room_built.png",
+        "backgrounds/raw/room_480.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.134,
+      "use": "the whole watch room redrawn with the built room as the example, only its bookcase rebuilt: one piece on a full-width plinth with a contact shadow, ending under the window arch's right edge (owner, Dec 22 2026: the bottom of the spliced case didn't look good). Two calls: the first drew the case across the weight tube, the prompt was narrowed to the arch's edge"
     }
   ]
 }

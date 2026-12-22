@@ -47,6 +47,7 @@ import * as npcMouth from './npc-mouth.mjs';
 import * as traverseFloor from './traverse-floor.mjs';
 import * as particleCount from './particle-count.mjs';
 import * as toldDeed from './told-deed.mjs';
+import * as pickups from './pickups.mjs';
 import * as designOpening from './design-opening.mjs';
 import * as endCards from './end-cards.mjs';
 import * as deathStaging from './death-staging.mjs';
@@ -54,7 +55,7 @@ import * as invisibleSwap from './invisible-swap.mjs';
 import * as deathZonePath from './death-zone-path.mjs';
 import * as secrets from './secrets.mjs';
 
-export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'pop-in': popIn, 'delay-after-pose': delayAfterPose, 'deed-before-pose': deedBeforePose, 'deed-before-words': deedBeforeWords, 'cctv-count': cctvCount, 'read-foley': readFoley, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition, locale, reactions, 'item-blurbs': itemBlurbs, presence, 'widget-verb': widgetVerb, 'day-words': dayWords, 'said-twice': saidTwice, 'near-miss': nearMiss, 'meter-empty-view': meterEmptyView, 'item-examine-verb': itemExamineVerb, 'covered-hotspot': coveredHotspot, 'when-list': whenList, 'action-keys': actionKeys, 'meter-threshold': meterThreshold, 'npc-mouth': npcMouth, 'traverse-floor': traverseFloor, 'particle-count': particleCount, 'told-deed': toldDeed, 'wearable-anchor': wearableAnchor, 'design-opening': designOpening, 'end-cards': endCards, 'death-staging': deathStaging, 'invisible-swap': invisibleSwap, 'death-zone-path': deathZonePath, secrets };
+export const CHECKS = { 'unknown-keys': unknownKeys, 'exit-verbs': exitVerbs, 'fair-hunt': fairHunt, reveals, 'pose-fit': poseFit, 'roaming-talk': roamingTalk, 'item-icon-path': itemIconPath, 'speaker-portraits': speakerPortraits, 'sprite-light': spriteLight, 'look-range': lookRange, characters, 'face-size': faceSize, 'choice-voice': choiceVoice, 'stand-spot': standSpot, 'words-picture': wordsPicture, vanish, 'pop-in': popIn, 'delay-after-pose': delayAfterPose, 'deed-before-pose': deedBeforePose, 'deed-before-words': deedBeforeWords, 'cctv-count': cctvCount, 'read-foley': readFoley, 'walk-slide': walkSlide, passwords, shadowed, tags, repetition, locale, reactions, 'item-blurbs': itemBlurbs, presence, 'widget-verb': widgetVerb, 'day-words': dayWords, 'said-twice': saidTwice, 'near-miss': nearMiss, 'meter-empty-view': meterEmptyView, 'item-examine-verb': itemExamineVerb, 'covered-hotspot': coveredHotspot, 'when-list': whenList, 'action-keys': actionKeys, 'meter-threshold': meterThreshold, 'npc-mouth': npcMouth, 'traverse-floor': traverseFloor, 'particle-count': particleCount, 'told-deed': toldDeed, pickups, 'wearable-anchor': wearableAnchor, 'design-opening': designOpening, 'end-cards': endCards, 'death-staging': deathStaging, 'invisible-swap': invisibleSwap, 'death-zone-path': deathZonePath, secrets };
 
 export function lint(s, ctx = {}) {
   const out = [];

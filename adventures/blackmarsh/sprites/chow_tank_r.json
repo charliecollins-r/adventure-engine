@@ -1,0 +1,9 @@
+{
+  "file": "sprites/chow_tank_r.png",
+  "frame_width": 60,
+  "frame_height": 58,
+  "columns": 15,
+  "rows": 1,
+  "frame_rate": 1.5,
+  "scale": 2.0
+}

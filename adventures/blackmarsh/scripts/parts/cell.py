@@ -111,7 +111,7 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
             "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts."),
             STEP_(1.2, SHOW("kroll_face"), sound="kroll_round"),
             STEP_(1.0, CUE("shake"), sound="door_bang"),
-            STEP_(1.4, sound="cuffs"), facing="right")], [F("kroll_jab_warned")]),
+            STEP_(1.6, sound="cuffs", set_="caught"), facing="right")], [F("kroll_jab_warned")]),
     ]), [NIGHT]),
     I("hand", M("I bang on the door. Somewhere down the tier, Kroll laughs. I stop banging.", sfx="door_bang"), [NIGHT]),
     I("hand", M("Nobody's opening that door again till the morning count."), [F("went_out")]),
@@ -585,7 +585,7 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
     I("use_item", CAUGHT(DIE("Ring of Steel", "One stroke of a hacksaw on a steel bolt at 1 a.m. rings down the tier like a dropped tray. Sergeant Kroll was at your door before the second. Get somebody to make a racket first: a man who can flush on command, for instance."),
                          STEP_(1.2, obj="gus_saw", sound="saw_rasp"),
                          STEP_(1.4, SHOW("kroll_face"), CUE("red_pulse"), sound="slot_clank"),
-                         STEP_(1.2, sound="door_clunk")), [SAWING], item="wrapped_blade"),
+                         STEP_(1.6, sound="door_clunk", set_="caught")), [SAWING], item="wrapped_blade"),
     I("use_item", M("It's already cut."), item="wrapped_blade"),
     I("use_item", M("The spork bends against the bolts like it's apologizing."), item="bent_spork"),
     I("use_item", M("The mortar's already soft. Preacher saw to that. It's the bolts that need cutting."), item="steel_spoon"),
@@ -753,8 +753,8 @@ add(obj("cell_mirror", "Steel Mirror", "A polished-steel mirror bolted over the 
 ]))
 
 # shown (round 21): a white flash at the cage, the shake, the tier's lights flickering out, and the dark
-LIGHTS_OUT_STEPS = (STEP_(0.5, CUE("flash"), CUE("shake")), STEP_(1.1, CUE("flicker")),
-                    STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6)))
+LIGHTS_OUT_STEPS = (STEP_(0.5, CUE("flash"), CUE("shake")), STEP_(1.1, CUE("flicker"), set_="collapse"),
+                    STEP_(1.4, CUE("fade_to_black", seconds=0.9, hold=3, fade_back=0.6), set_="flat"))
 add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 61, [
     I("look", M("A bulb in a cage. Live wires run in behind it. Live wires and wet hands: pass.")),
     I("hand", M("Hot. And caged. And wired to a building that would love to electrocute me.")),
@@ -793,7 +793,7 @@ PICKUP_ART = ["chess_pawn_art", "blanket_thread_art"]
 add(obj("sunbar", "Stripe of Sun", "Sun from the slit window, lying on the floor.", 510, 714, 420, 136, [], layer="floor",
         sprite=sp("sunbar", 210, 68, cols=2, pass_through=True, filter="none", frame_when=[{"when": [EVENING], "frame": 1}])))
 V["cell"] = view("cell", "Cell D-14", None, START,
-    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["door_waiting", "tray_slot", "tray", "shoes_body", "kroll_body", "dunleavy_body", "dunleavy_waiting_body", "shoes_face", "dunleavy_waiting", "cup_glint"] + CELL_OBJS[16:] + SHELF_ART + PICKUP_ART, bg="cell_day", hints=[
+    ["sunbar", "cell_dust", "cell_moth"] + CELL_OBJS[:16] + ["door_waiting", "tray_slot", "shoes_body", "kroll_body", "dunleavy_body", "dunleavy_waiting_body", "shoes_face", "dunleavy_waiting", "cup_glint"] + CELL_OBJS[16:] + ["tray"] + SHELF_ART + PICKUP_ART, bg="cell_day", hints=[
     H("Everything in this cell is something else waiting to happen. Look at everything, then try your hands on it."),
     H("Mornings, the cell door opens: knock on it, and you go out to the yard or the showers, depending on the day. To come back, knock on the gate or the bars, or talk to the guard.", [MORNING, NOT_OUT],
       "Somebody always comes by this door in the mornings. Maybe it opens for you, too."),

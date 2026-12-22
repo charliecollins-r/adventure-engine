@@ -16,7 +16,7 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
             # shown (round 21): the arch goes off (the red pulse, the alarm), and the CO steps in from his post
             [CAUGHT(DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it."),
                     STEP_(1.2, CUE("red_pulse"), sound="siren_distant"),
-                    STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 1.2), sound="cuffs"))])],
+                    STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 1.2), sound="cuffs", set_="caught"))])],
             [SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR), M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), copy.deepcopy(SOCK_BACK), *BACK_IN])]),
         CH("Not yet.", [M("\"Bell's soon. Eat.\"", speaker="CO")]),
     ])), "talk", "move"),
@@ -91,7 +91,7 @@ def tank_talk():
                                              IF([F("chow_left", "2")], copy.deepcopy(RUIZ_LESSON))]),
         # no near miss (the owner, Dec 19 2026: "we don't have to be so forgiving"): Dunleavy warned him on the walk
         # over (TANK_TIP, cell.py), so the wrong answer kills; Tank gets up (tank_stand, below) and the card follows
-        CH("\"Get your own.\"", [SF("tank_standing"), SOUND("tray_clank"), DELAY(1.2, [DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.")])]),
+        CH("\"Get your own.\"", [SF("tank_standing"), CAUGHT(DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread."), STEP_(1.2, sound="tray_clank"), STEP_(1.6, CUE("shake"), set_="collapse"))]),
         CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
         # asking before paying: the cornbread is the price of the answer
         CH("\"Who's the man in the corner?\"", [IF([F("chow_left", "2")],
@@ -108,7 +108,7 @@ add(obj("tank", "Tank", "A very large man at the left table.", 128, 509.3, 124, 
     I("use_item", M("Tank already has a spoon. By the size of him he's had several of everybody's."), item="steel_spoon"),
     I("use_item", M("Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."), item="stamp_book"),
     I("talk", tank_talk()),
-], color=PERSON, sprite=sp("chow_tank", 60, 58, 13, 1.5, **mouth("chow_tank", "Tank")), visible_when=[NF("tank_standing")], walk_to=AT_TANK))
+], color=PERSON, sprite=sp("chow_tank_r", 60, 58, 15, 1.5, **mouth("chow_tank_r", "Tank")), visible_when=[NF("tank_standing")], walk_to=AT_TANK))
 # Tank on his feet when told to get his own cornbread (build_props.py tank(): the same sheet as the seated Tank), in
 # his seat's place, the same table edge under him, as the Food Fight card comes up
 add(obj("tank_stand", "Tank", "A very large man, standing.", 127, 509.3, 138, 206, copy.deepcopy(the("tank")["interactions"]),
@@ -147,7 +147,7 @@ add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155,
     I("talk", [SF("ruiz_greeted"), DLG("\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"", ruiz_choices())]),
     I("use_item", ruiz_radio_confirm(), [NF("marker_given")], item="fixed_radio"),
     I("use_item", M("\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"", speaker="Ruiz"), item="stamp_book"),
-], color=PERSON, sprite=sp("chow_ruiz", 64, 58, **mouth("chow_ruiz", "Ruiz")), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
+], color=PERSON, sprite=sp("chow_ruiz_r", 64, 61, 4, 1.5, **mouth("chow_ruiz_r", "Ruiz")), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
 # Their shins and sandals under the tables, so they read as sitting, not as busts on the table top (owner, Dec 5 2026);
 # shown with the man (visible_with), answering like him. Tank's are his own legs, cut from the same figure as his bust
 # (build_props.py tank(), owner, Dec 19 2026: "Tank's legs don't match his body"), sitting and standing; Ruiz's are

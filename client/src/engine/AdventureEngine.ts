@@ -32,7 +32,7 @@ import type {
   Pursuer,
   RhythmConfig,
   PlayerAction,
-  CharacterShadow, Password, Fallbacks, FallbackPools, FallbackLine, Secret } from './types';
+  CharacterShadow, Password, Fallbacks, FallbackPools, FallbackLine, FallbackReact, Secret } from './types';
 
 /** A patrol unit walking through the room the player is in, for the UI to draw. */
 export interface PatrolSighting {
@@ -1511,6 +1511,11 @@ export class AdventureEngine {
       const own = this.fallbackEntry(verb === 'use' ? 'use_item' : verb, undefined, obj.name, item?.name, obj.fallbacks,
         { objectInLine: obj.name_in_line, itemInLine: item?.name_in_line, itemFallback: item?.fallback });
       const msg = own?.text ?? this.narrate(this.defaultFailLine(verb, obj.name));
+      // the line's own reaction (presentation only): the person who answers plays those frames of his sheet once
+      if (own?.react?.frames?.length) {
+        this.applyEffects([{ type: 'play_animation', object: own.react.object ?? obj.id, frames: own.react.frames,
+          ...(own.react.fps ? { fps: own.react.fps } : {}) } as Effect]);
+      }
       this.showMessage(msg, own?.voice);
       return {
         success: false,
@@ -3957,14 +3962,14 @@ export class AdventureEngine {
   }
 
   /** A pool entry as words and an optional voice: a plain string, or `{text, voice}`. */
-  static fallbackText(l: FallbackLine): { text: string; voice?: string } {
-    return typeof l === 'string' ? { text: l } : { text: l?.text ?? '', voice: l?.voice };
+  static fallbackText(l: FallbackLine): { text: string; voice?: string; react?: FallbackReact } {
+    return typeof l === 'string' ? { text: l } : { text: l?.text ?? '', voice: l?.voice, ...(l?.react ? { react: l.react } : {}) };
   }
 
   /** fallbackLine with the entry's recorded take: `{text, voice}` (voice only on a `{text, voice}` entry). Show it
    *  with `showMessage(text, voice)`. */
   fallbackEntry(verb: string, where?: 'empty' | 'self', objectName = '', itemName = '', objectFallbacks?: FallbackPools,
-    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[] } = {}): { text: string; voice?: string } | null {
+    extra: { objectInLine?: string; itemInLine?: string; itemFallback?: FallbackLine[] } = {}): { text: string; voice?: string; react?: FallbackReact } | null {
     // Pool by pool: the object's own `fallbacks`, then the held item's own `fallback` (use_item on an object), then
     // the current view's, then the adventure's `setting.fallbacks`.
     const fbs: (Fallbacks | FallbackPools | undefined)[] = [
@@ -3973,7 +3978,7 @@ export class AdventureEngine {
       this.adventure.views.find((v) => v.id === this._currentViewId)?.fallbacks,
       this.adventure.setting.fallbacks,
     ];
-    let pool: { text: string; voice?: string }[] | undefined;
+    let pool: { text: string; voice?: string; react?: FallbackReact }[] | undefined;
     for (const fb of fbs) {
       const pools: FallbackPools | undefined = fb ? (where ? (fb as Fallbacks)[where] : fb) : undefined;
       const p = (pools?.[verb as keyof typeof pools] as FallbackLine[] | undefined)?.map(AdventureEngine.fallbackText).filter((l) => l.text);
@@ -3985,7 +3990,7 @@ export class AdventureEngine {
     const text = got.text
       .replace(/\{object\}/g, AdventureEngine.inLine(objectName, extra.objectInLine)).replace(/\{Object\}/g, objectName)
       .replace(/\{item\}/g, AdventureEngine.inLine(itemName, extra.itemInLine)).replace(/\{Item\}/g, itemName);
-    return got.voice ? { text, voice: got.voice } : { text };
+    return { text, ...(got.voice ? { voice: got.voice } : {}), ...(got.react ? { react: got.react } : {}) };
   }
 
   private defaultFailLine(verb: string, name: string): string {

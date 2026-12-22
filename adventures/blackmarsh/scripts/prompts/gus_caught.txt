@@ -1,0 +1,6 @@
+Pixel art sprite sheet of the same man as in the attached picture (Gus: about forty, short dark hair going grey at the sides, dark stubble beard, muscular forearms, orange prison jumpsuit, white socks and black slide sandals), drawn on exactly the same chunky pixel grid, outline weight and palette as the attached picture, at the same height as the standing figure there. Four frames in one single row, evenly spaced, each in its own equal cell, on a flat pure #0000FF blue background:
+Frame 1: standing facing the camera, both hands raised open to shoulder height, palms out, startled, caught.
+Frame 2: standing turned three-quarters to the right, both hands cuffed behind his back with small steel handcuffs, head down.
+Frame 3: facing the camera, knees buckling as he sinks, one hand reaching down toward the floor, the other arm loose.
+Frame 4: lying flat on his back on the floor, head to the left, arms out to the sides, eyes closed, drawn low at the bottom of its cell.
+Full figure in every frame, nothing cropped, feet on the same baseline in frames 1 to 3. No floor, no cast shadow, no other people, no blue anywhere in the figure, no text, no numbers or labels.

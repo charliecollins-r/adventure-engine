@@ -397,6 +397,75 @@
       ]
     ]
   },
+  "chow_guard": {
+    "file": "sprites/chow_guard_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 15,
+    "anchor": [
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        31,
+        19
+      ],
+      [
+        31,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ]
+    ]
+  },
   "chow_shoes": {
     "file": "sprites/chow_shoes_mouth.png",
     "frame_width": 3,
@@ -519,12 +588,12 @@
       ]
     ]
   },
-  "chow_tank": {
-    "file": "sprites/chow_tank_mouth.png",
+  "chow_tank_r": {
+    "file": "sprites/chow_tank_r_mouth.png",
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 13,
+    "columns": 15,
     "anchor": [
       [
         29,
@@ -577,6 +646,14 @@
       [
         29,
         19
+      ],
+      [
+        29,
+        20
+      ],
+      [
+        29,
+        21
       ]
     ]
   },
@@ -593,16 +670,28 @@
       ]
     ]
   },
-  "chow_ruiz": {
-    "file": "sprites/chow_ruiz_mouth.png",
+  "chow_ruiz_r": {
+    "file": "sprites/chow_ruiz_r_mouth.png",
     "frame_width": 3,
     "frame_height": 2,
     "shapes": 3,
-    "columns": 1,
+    "columns": 4,
     "anchor": [
       [
         38,
-        27
+        30
+      ],
+      [
+        38,
+        29
+      ],
+      [
+        38,
+        28
+      ],
+      [
+        38,
+        30
       ]
     ]
   }
