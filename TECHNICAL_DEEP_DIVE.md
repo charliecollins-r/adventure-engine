@@ -525,7 +525,7 @@ App
     ├── Stage (16:9, scaled to the window; CSS `zoom` instead of a transform for setting.pixel_art)
     │   └── GameView (960x540 picture; enter_camera / camera_drift / camera_zoom transforms around it)
     │       ├── Background image (view.background_fit, default cover) or labelled boxes when a view has no art
-    │       ├── AmbientCanvas (view.ambient_lighting; lighting_variants)
+    │       ├── AmbientCanvas (view.ambient_lighting; lighting_variants; a variant's sprite_filter through engine.getSpriteFilter())
     │       ├── ParticleCanvas (view.particles: a "back" canvas over the painting, a "front" one over the sprites)
     │       ├── SpriteObject (sprite objects: sync_cycle, frame_when, fade_in/out, Mouth / TalkOverlayPatch) and hotspot divs
     │       ├── CharacterSprite (placement + set_character override + walked position; TetherLine; talk frames from talkSignal)
