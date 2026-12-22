@@ -28,6 +28,7 @@ import { currentMusic } from '../engine/music';
 import { PortraitFrame, portraitImages, preloadPortraits } from './PortraitFrame';
 import { PIXEL_ART_CSS, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
+import { menuWaits } from '../dialogueHold';
 import { KeypadWidget, keypadKeys, keypadLength, type PadPress } from './KeypadWidget';
 import { RhythmWidget } from './RhythmWidget';
 import { EyeOpenTransition } from './EyeOpenTransition';
@@ -2953,6 +2954,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [endKey, gameOverResult?.sound, adventure, playSound, muted]);
   const closeupImage = engine.getCloseupImage();
   const dialogue = engine.getDialogue();
+  // full screen: a conversation's menu waits while its own speaker's caption is still up (dialogueHold.ts)
+  const menuHeld = !!dialogue && fullscreen && menuWaits(dialogue.portrait,
+    engine.getMessages().map((m) => ({ portrait: engine.getPortrait(m), speaker: engine.getSpeaker(m) })));
   const activeWidget = engine.getActiveWidget();
   // the line beside an open widget fits the room left of its panel as drawn (a keypad with its reference beside the
   // keys is wider than a plain one), so it never runs over the panel's edge
@@ -3484,7 +3488,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       )}
 
       {/* Dialogue choice overlay */}
-      {dialogue && (
+      {dialogue && !menuHeld && (
         <DialogueOverlay
           prompt={dialogue.prompt}
           choices={dialogue.choices}
@@ -3984,7 +3988,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const wrapped = wrappedLineCount(shownLines, 960 * stageScale * 0.6 - 1.6 * fsLine, fsLine);
     return bandAvoids(avoid, bandTopFraction(wrapped + boxExtra, fsLine, 540 * stageScale), engine.getPoseFeet(), hero, patrols);
   })();
-  const linesUp = hasLine && !activeWidget && (linesAvoid || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
+  const linesUp = hasLine && !activeWidget && (linesAvoid || engine.getCurrentView().subtitle_position === 'top'
+    || shownLines.some((m) => engine.getLinePosition(m) === 'top'));
   // a speaker's portrait beside the line keeps off the hero: the side away from him, up with the line when he is low
   // (subtitleBand.portraitPlace; the dialogue box follows the same rule, DialogueOverlay's `avoid`)
   const linePortrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null;
