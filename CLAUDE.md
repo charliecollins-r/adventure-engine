@@ -44,7 +44,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 │   │   │   ├── introTimeline.ts  ←   Intro cinematic timing
 │   │   │   ├── assetResolver.ts  ←   resolveAsset()/setAssetBase()/registerPackage(): every asset URL goes through here
 │   │   │   ├── sizes.ts          ←   pickSize() (a sheet's drawn `sizes`: crisp size steps in pixel art) and inRegion() (walk_area.zones)
-│   │   │   ├── lines.ts, wearables.ts ← object.line geometry (traverse.along) and wearables on a sprite set's anchors
+│   │   │   ├── lines.ts, wearables.ts ← object.line geometry (traverse.along) and wearables on a sprite set's anchors; tetherPath.ts: a tether's path, smooth through its via/rest points
 │   │   │   ├── hitbox.ts         ←   The hero's click box and shadow per sprite set (`hitbox`, set `shadow`)
 │   │   │   ├── particles.ts      ←   view.particles simulation (seeded, pure; ParticleCanvas.tsx draws it)
 │   │   │   ├── walkStep.ts       ←   Walking by elapsed time in sub-steps; the walk frame and its footsteps (+ test)
