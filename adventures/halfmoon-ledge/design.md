@@ -49,7 +49,7 @@ What the player learns upstairs instead of from Amos: the lamp's Look reads what
 
 Steps 1, 2-4, 5 and 7 can be done in any order. 26 points: notice 2, key 4, oil 4, cat 2, wick 2, matches 3, trim 1, fit 1, fill 1, lit 3, the hook and line 1, the crank 1, wound 1. Ten bonus "keeper's asides" (`setting.max_bonus`) in all four rooms: the wet matches, the letter, the whale book, Commodore, the notice try, the log, the hook, the fog book, the barometer and the sky. The first one heard says there are ten.
 
-**The schooner comes on.** Three timed events (`schooner_1`-`_3`) bring her nearer in three stages, drawn in code in every room's glass (and over the gallery's sea). Each room's window Look follows her distance; at the last stage Amos names what the lamp still lacks.
+**The schooner comes on.** Four timed events (`schooner_1`-`_4`) bring her nearer in four stages, drawn in code in every room's glass (and over the gallery's sea): a lantern, then her silhouette a step bigger each stage until her two masts, sails and hull read, and at stage 4 the white water breaking round her (at the ledge's surf in the gallery), her bell heard in every room. Only one stage shows at a time, and none once the lamp is lit: the lamp room's glass then shows her going about at the size she was (round 22: the stage sprite once stayed under the turned ship, two ships in one window; the `stage sprites together` lint guards it). Each room's window Look follows her distance; at the last stage Amos names what the lamp still lacks.
 
 ## Items
 
@@ -93,13 +93,13 @@ Every picture was made by the agent through `tools/advkit/imagegen.py`, each cal
 
 What happens in code:
 - Everything is read on each picture's own grid (2.865 picture pixels a game pixel, 480 across). Nothing is averaged or resampled (`check-pixel-art.py`).
-- Drawn pixel by pixel: the matchbox, the scissors lying flat on the table, the lamp's burnt stub, new wick and flame, Haskell's notice and the Regulation Fifteen stencil.
+- Drawn pixel by pixel: the matchbox (lying flat on the stove top), the scissors lying flat on the table, the lamp's burnt stub, new wick and flame, Haskell's notice and the Regulation Fifteen stencil.
 - Idle life from the paintings: the stove fire, the reading lamp, the schooner's stages in every room's glass, the stair rails, the stairwell's and the hatch's glow, the lit lens and the beam, the surf on the ledge (`build_idle_life.py`).
 - Each floor is flood-filled from a mask with the furniture boxed out top to base (`build_floors.py`) and proved with `preview-hotspots --check --mask`.
 
 ## Sound and voices
 
-**Recorded effects (Dec 22 2026, round 21, the owner's go).** Fifteen of the code-made sounds are ElevenLabs sound-generation takes, one each from the prompts in `scripts/recorded_sfx.json` (866 credits): the watch room's, the lamp room's and the gallery's storm beds (each cut to its steady part and crossfaded into a seamless loop), the stair climb, the pour, Commodore's growl, the gallery door, the padlock, the crank hauled up the tube, the clockwork winding, the tube's tin door, the matchbox's hiss, the lamp catching, the blast and the schooner's bell. `scripts/make_recorded_sfx.py` masters each over the stand-in at the same path; the keeper's room's take was not a steady bed (near silence and two bursts), so that room keeps its bed in code, with the snip, the cat's thump, the opening's fog horn and thunder, the chimes and the footsteps. What follows describes the code-made set they replace.
+**Recorded effects (Dec 22 2026, round 21, the owner's go).** Fifteen of the code-made sounds are ElevenLabs sound-generation takes, one each from the prompts in `scripts/recorded_sfx.json` (866 credits): the watch room's, the lamp room's and the gallery's storm beds (each cut to its steady part, evened out and played forward then backward into a 19-27 s loop since round 22, crossfaded seamless), the stair climb, the pour, Commodore's growl, the gallery door, the padlock, the crank hauled up the tube, the clockwork winding, the tube's tin door, the matchbox's hiss, the lamp catching, the blast and the schooner's bell. `scripts/make_recorded_sfx.py` masters each over the stand-in at the same path; the keeper's room's take was not a steady bed (near silence and two bursts), so that room keeps its bed in code, with the snip, the cat's thump, the opening's fog horn and thunder, the chimes and the footsteps. What follows describes the code-made set they replace.
 
 The effects and room sound are synthesised in `scripts/make_audio.py` with `tools/sfx.py`: a storm bed for each room (rain and the stove below; louder rain halfway up; all glass at the top; the full gale and the surf outside), footsteps on boards, grating and plate, and the effects (pour, padlock, cat, hiss, stairs, snip, the gallery door, the lamp, the blast).
 
@@ -125,3 +125,5 @@ Every line Amos says is voiced (Dec 20 2026; the clockwork and the watch shelf's
 - `python3 adventures/halfmoon-ledge/scripts/make.py prove`: exhaustive, 8,257 states, 0 soft-locked, a 26-action shortest win (Dec 21 2026, with the clockwork and the book upstairs).
 - `node tools/playthrough/route-check.mjs halfmoon-ledge`: wins, 26 of 26.
 - `play.cjs` (and `--mouse`), `tour.cjs` (54 stops: the dip to black on the stair, every room, the lamp's states, the clockwork (the tube open, the hook and line, the fishing, the winding, the fixed light), Commodore's reactions, the gulls and the moth, the climax, the win and all five deaths) and `footsteps.cjs`.
+
+**The lamp room by its light (round 22).** Unlit, a dark wash and a darker sprite filter keep it "black as a boot" round the hatch's orange; once the lamp burns, the lighting variant's own `sprite_filter` warms Amos to the lamp (a fixed light a step less). The beam lies on the water as a flat oval of the sea's own pixels lifted toward the gold, never a shape that could read as a sail.

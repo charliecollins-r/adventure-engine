@@ -1,5 +1,5 @@
 {
-  "about": "Halfmoon's recorded sounds (round 21, the owner's go: replace the sounds made in code with professional ones, a 1,000-credit cap). One ElevenLabs sound generation per sound (tools/advkit/soundgen.py: the raw take to audio/source/sfx/<name>.mp3, never fetched twice, credits in its credits.log), trimmed and mastered by make_recorded_sfx.py over the stand-in make_audio.py wrote at the same `out`, to `lufs`. `trim` keeps [start, end] seconds of the take (a bed's steady part); `out` null: fetched but not installed (its `note` says why). `loop`: a room bed, its end crossfaded into its start (`crossfade` seconds) so it plays seamlessly; kept stereo.",
+  "about": "Halfmoon's recorded sounds (round 21, the owner's go: replace the sounds made in code with professional ones, a 1,000-credit cap). One ElevenLabs sound generation per sound (tools/advkit/soundgen.py: the raw take to audio/source/sfx/<name>.mp3, never fetched twice, credits in its credits.log), trimmed and mastered by make_recorded_sfx.py over the stand-in make_audio.py wrote at the same `out`, to `lufs`. `trim` keeps [start, end] seconds of the take (a bed's steady part); `out` null: fetched but not installed (its `note` says why). `loop`: a room bed, its end crossfaded into its start (`crossfade` seconds) so it plays seamlessly; kept stereo. `steady` (dB): its loudness evened out half a second at a time, at most that far; `mirror`: played forward then backward before the loop closes, twice as long with no new take (round 22).  (dB): its loudness evened out half a second at a time, at most that far; : played forward then backward before the loop closes, twice as long with no new take (round 22).",
   "sounds": [
     {
       "name": "ambient_room",
@@ -22,9 +22,11 @@
       "crossfade": 1.5,
       "influence": 0.4,
       "trim": [
-        1.5,
-        10.5
-      ]
+        1.0,
+        11.5
+      ],
+      "steady": 6,
+      "mirror": true
     },
     {
       "name": "ambient_lamp",
@@ -34,7 +36,9 @@
       "prompt": "Inside the glass lantern room at the top of a lighthouse in a night gale: rain drumming on glass panes all round, the panes rattling in their iron frames, wind howling outside; steady, no thunder, no music, no voices",
       "loop": true,
       "crossfade": 1.5,
-      "influence": 0.4
+      "influence": 0.4,
+      "steady": 6,
+      "mirror": true
     },
     {
       "name": "ambient_gallery",
@@ -46,9 +50,11 @@
       "crossfade": 1.5,
       "influence": 0.4,
       "trim": [
-        4.0,
-        12.5
-      ]
+        2.0,
+        13.5
+      ],
+      "steady": 6,
+      "mirror": true
     },
     {
       "name": "stair_climb",

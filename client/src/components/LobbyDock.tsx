@@ -82,7 +82,8 @@ export function LobbyDock({ lobby, pickTitle }: { lobby: LobbyView; pickTitle?: 
 
 export const LOBBY_DOCK_CSS = `
 @keyframes ae-dock-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.ae-dock { display: flex; align-items: center; gap: 1em; border-radius: 999px; padding: 0.55em 0.6em 0.55em 1.5em; font-size: 1.02em; font-weight: 500; min-height: 3.4em; box-sizing: border-box;
+.ae-dock { display: flex; align-items: center; gap: 1em; border-radius: 999px; padding: 0.55em 0.6em 0.55em 1.5em; font-size: 1.02em; font-weight: 500; min-height: 3.6em; box-sizing: border-box;
+  border-color: rgba(255,235,200,0.16); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 0 0 1px rgba(242,200,107,0.08), 0 12px 40px rgba(0,0,0,0.35);
   animation: ae-dock-in 0.35s ease-out both; }
 .ae-dock b { font-weight: 700; }
 .ae-dock-gap { flex: 1; }
@@ -93,6 +94,8 @@ export const LOBBY_DOCK_CSS = `
 .ae-dock-mode button.on { background: rgba(255,214,140,0.2); color: #ffe7b8; box-shadow: inset 0 0 0 1px rgba(255,214,140,0.45); }
 .ae-dock-mode-read { border-radius: 999px; padding: 0.45em 1em; background: rgba(255,214,140,0.12); color: #ffe7b8; font-weight: 600; font-size: 0.92em; white-space: nowrap; }
 .ae-dock-count { border-radius: 999px; padding: 0.45em 1em; background: rgba(255,255,255,0.06); font-weight: 600; font-size: 0.92em; white-space: nowrap; }
+/* a landscape phone: the pick's name on its own line above the controls, never one word a line */
+@media (max-height: 520px) and (min-width: 761px) { .ae-dock { border-radius: 22px; flex-wrap: wrap; row-gap: 0.4em; padding: 0.6em 0.7em 0.6em 1.2em; } .ae-dock > :first-child { flex: 1 1 100%; } .ae-dock-gap { display: none; } }
 @media (max-width: 760px) { .ae-dock { border-radius: 22px; flex-wrap: wrap; padding: 0.7em 0.8em 0.7em 1.1em; gap: 0.6em; } .ae-dock .ae-cta { flex: 1 1 100%; } }
 @media (prefers-reduced-motion: reduce) { .ae-dock { animation: none; } }
 `;

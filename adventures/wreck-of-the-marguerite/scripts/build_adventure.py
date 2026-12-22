@@ -238,7 +238,18 @@ STRIDE = IDA['stride_px'] * 2.0
 PACE = walk.numbers(STRIDE, columns=4, seconds_across=7.8)          # a hard-hat diver's walk: slow, deliberate
 # (owner, Dec 19 2026: 20% quicker on the seafloor, from 9.5 s across; floating keeps its old pace, FLOAT_SPEED)
 FLOAT_SPEED = round(7.8 / 9.5, 3)
-STEPS = [f'audio/steps/boot_{i}.mp3' for i in range(1, 5)]
+# her steps by surface (Dec 22 2026, the panel: one boot set everywhere, too quiet): iron her own, on the plating and
+# every room inside; sand on the bottom outside her; the first boot takes on the launch's deck. Each set is mastered
+# at -24 (make_recorded_sfx.py more_steps()) and played at 0.5, the top of the loudness table's footstep volumes, so
+# heard at -30, 2 dB up; the panel's "-24 heard" is the file target, and the table keeps steps heard at -42 to -27
+# (the owner halved The Harvest's)
+def STEP_SET(kind):
+    files = [f'audio/steps/{kind}_{i}.mp3' for i in range(1, 5)]
+    return files if all(have(f) for f in files) else None
+
+
+STEPS = STEP_SET('iron') or [f'audio/steps/boot_{i}.mp3' for i in range(1, 5)]
+STEP_VOLUME = 0.5 if STEP_SET('iron') else 0.4
 CHEST = IDA['chest']
 
 
@@ -295,7 +306,7 @@ character = {
     'talk_facing': 'camera',
     'lip_sync': 'always',   # she talks down the speaking line to Teo all dive long: every voiced line of hers moves it
     'walk_in': 100,     # she walks a few steps in from the door or edge she came through (ladders and shafts opt out)
-    **({'footsteps': {'sounds': STEPS, 'volume': 0.4}} if all(have(s) for s in STEPS) else {}),
+    **({'footsteps': {'sounds': STEPS, 'volume': STEP_VOLUME}} if all(have(s) for s in STEPS) else {}),
 }
 
 INSIDE = ['staircase', 'ballroom', 'cabin14', 'dining', 'galley', 'music', 'purser', 'wireless', 'bridge', 'hold',
@@ -315,6 +326,9 @@ IN_ANY = lambda rooms: ANY(*[INV(r) for r in rooms])
 # in open water (the descent and the outer decks), where it is the setting's own music
 MUSIC_FILE = {'surface': 'audio/music/salvage_folk.mp3', 'wreck': 'audio/music/ghost_waltz.mp3',
               'deep': 'audio/music/deep_water.mp3'}
+# the dusk cue: recorded since Dec 22 2026 (make_audio.py cuts audio/music/dusk.mp3 from its take), the chiptune only
+# while that take is missing
+DUSK_MUSIC = next((f for f in ('audio/music/dusk.mp3', 'audio/music_dusk.mp3') if have(f)), None)
 MUSIC_AREAS = {'surface': ['launch', 'sunset'], 'wreck': [r for r in INSIDE if r not in DEEP]}
 
 # the lift and the settle play side-on the way she faces (the lift: up off the floor, tipping forward into the
@@ -1925,6 +1939,9 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
                                         **({'via': [list(p) if isinstance(p, tuple) else p for p in HOSE_VIA[id]],
                                             'rest': True} if id in HOSE_VIA else {})}
         v['walk_area'] = area(id)
+        floor = STEP_SET('sand') if id in OUTSIDE else STEP_SET('boot') if id == 'launch' else None
+        if floor and STEP_SET('iron'):          # the booted floor's own surface (the variant, when she can float)
+            v['walk_area']['footsteps'] = {'sounds': floor, 'volume': STEP_VOLUME}
         if float_area and have(f'backgrounds/floor_masks/{id}_float.png'):
             # Afloat she has the whole water column; in boots only the floor. The column (which holds the floor) is
             # the view's own walk_area, so every spot a check reads, floor or high, is on it; the boots get the floor
@@ -2924,14 +2941,14 @@ adventure = {
                       "it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to "
                       "the bottom, how a fall looks. The agent fixed each one, round after round. A person chose every "
                       "voice from casting pages, one character at a time, and the three pieces of music, made for "
-                      "this game with ElevenLabs Music."),
+                      "this game with ElevenLabs Music; the agent added a dusk cue in their key."),
         'rooms': 19,
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
                     "Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in "
                     "A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its "
-                    "directions chosen by a person and cut into loops by the agent. Sound effects and the room beds "
-                    "from ElevenLabs sound generation; the chimes, a few small sounds and the dusk pulse made by code "
-                    "(tools/sfx.py, tools/chiptune.py). "
+                    "directions chosen by a person and cut into loops by the agent, and the dusk cue in the same key "
+                    "and world. Every sound effect, chime and room bed from ElevenLabs sound generation (the hull's "
+                    "Morse laid out from its recorded taps). "
                     "Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), "
                     "from ElevenLabs, cast by a person."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
@@ -2984,8 +3001,7 @@ adventure = {
                              if have('audio/leak_whistle.mp3') else []),
                            *([{'when': [INV('sunset')], 'music': MUSIC_FILE['surface']}]
                              if have(MUSIC_FILE['surface']) else []),
-                           *([{'when': [PHASE('dusk')], 'music': 'audio/music_dusk.mp3'}]
-                             if have('audio/music_dusk.mp3') else []),
+                           *([{'when': [PHASE('dusk')], 'music': DUSK_MUSIC}] if DUSK_MUSIC else []),
                            *([{'when': [IN_ANY(MUSIC_AREAS['surface'])], 'music': MUSIC_FILE['surface']}]
                              if have(MUSIC_FILE['surface']) else []),
                            *([{'when': [IN_ANY(MUSIC_AREAS['wreck'])], 'music': MUSIC_FILE['wreck']}]

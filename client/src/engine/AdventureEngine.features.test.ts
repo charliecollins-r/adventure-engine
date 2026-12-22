@@ -58,6 +58,16 @@ describe('engine features for set pieces', () => {
     e.interact('switch', 'hand');
     expect(e.getLighting()?.lights[0].color).toEqual([255, 0, 0]);
   });
+  it("a lighting variant's sprite_filter replaces the view's while it holds", () => {
+    const e = make();
+    const view = { sprite_filter: 'brightness(0.6)', lighting_variants: [
+      { when: [{ type: 'flag_is', flag: 'alarm' }], sprite_filter: 'sepia(0.4)' },
+      { when: [{ type: 'flag_is', flag: 'other' }] }] } as never;
+    expect(e.getSpriteFilter(view)).toBe('brightness(0.6)');
+    e.interact('switch', 'hand');
+    expect(e.getSpriteFilter(view)).toBe('sepia(0.4)');
+    expect(e.getSpriteFilter()).toBeUndefined();   // a variant without one keeps the view's (none here)
+  });
   it('play_animation shows the object and restarts its sprite', () => {
     const e = make();
     expect(e.getAnimationRun('fan')).toBe(0);

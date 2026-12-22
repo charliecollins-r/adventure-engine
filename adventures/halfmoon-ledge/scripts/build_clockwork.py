@@ -249,6 +249,13 @@ hook[~glass] = np.concatenate([src[~glass], np.full((int((~glass).sum()), 1), 25
 hook = S.crop_to_content(hook)
 HOOK_X, HOOK_Y = 338, 136                       # its left on the post's right edge; its bottom at his hands' height
 HOOK_AT = U(HOOK_X + hook.shape[1] / 2, HOOK_Y)
+# one warm glint on the hook's top bend (round 22, the Director: unlit it was a black squiggle that didn't read as a
+# thing to take): the topmost pixel inside its outline catches the lamp-room's dark a little
+_hy, _hx = np.nonzero(hook[..., 3] > 0)
+_inner = [(y, x) for y, x in zip(_hy, _hx) if hook[y, x, :3].astype(int).sum() > 3 * 30]
+if _inner:
+    _gy, _gx = min(_inner)
+    hook[_gy, _gx, :3] = (176, 140, 92)
 save([hook], 'prop_lantern_hook', [round(HOOK_X * 2 + even(hook).shape[1], 1), HOOK_AT[1]])
 # the same hook in the lit room (round 21, the Director: a black squiggle beside the lit lens): its iron caught by the
 # lamp a few feet away, warmed and lifted, the darkest pixels kept as its outline
@@ -261,25 +268,26 @@ rgb = np.where(m[..., None], np.round(lit_rgb / 4) * 4, rgb)
 hk[..., :3] = rgb.astype(np.uint8)
 save([hk], 'prop_lantern_hook_lit', [round(HOOK_X * 2 + hk.shape[1], 1), HOOK_AT[1]])
 
-# ── the twine, watch room: a hank of tarred twine on a nail over the chimney crate (what the chimneys came tied in)
+# ── the twine, watch room: a hank of tarred twine on a nail over the chimney crate (what the chimneys came tied in).
+# Round 22 (the Director: it read as a pale tan loop with two tails, a strap more than twine): a coiled hank in dark
+# tar browns, its turns marked across the coil and its two ends tucked under, so it reads as line wound for storing
+PIX['d'] = (54, 40, 28)                                  # the tar's darkest
 TWINE = ['....kk....',
          '...kJIk...',
          '...kkkk...',
-         '..kuTTuk..',
-         '.kuTkkTuk.',
-         'kuTk..kTuk',
+         '..ktTTtk..',
+         '.ktTkkTtk.',
+         'ktdk..kdtk',
          'kTtk..ktTk',
-         'kuTk..kTuk',
+         'ktdk..kdtk',
          'kTtk..ktTk',
-         'kuTk..kTuk',
+         'ktdk..kdtk',
          'kTtk..ktTk',
-         'kuTk..kTuk',
+         'ktdk..kdtk',
          'kTtkkkktTk',
-         '.kTuTTuTk.',
-         '.kktTtTkk.',
-         '..kTkkTk..',
-         '..kuk.kuk.',
-         '..kk...kk.']
+         '.ktTdTdtk.',
+         '..kdtTdk..',
+         '...kkkk...']
 TWINE_X, TWINE_Y = 302, 144
 tw = pix(TWINE)
 save([tw], 'prop_twine', U(TWINE_X, TWINE_Y))
@@ -342,19 +350,49 @@ def fist_bottom(a, x):
 # winding (round 21, the Director: his hands turned an empty shaft): the crank's wooden handle stands out of his fists
 # and its iron arm runs on toward the shaft, so the crank is in his hands, not hidden behind them
 GRIP_X = 61                                     # between his two fists (the sheet faces right; the game mirrors it)
-def crank_in_fists(src):
+# Round 22 (the Director: two frames that only lifted his hands read as a shrug, not a turn): four frames of a turn,
+# his fists carried up and down on the crank's knob (WIND_RING: dx, dy in game pixels each quarter turn; sideways
+# moves are left at 0, since moving his forearms tears the sleeve at the coat's edge), the handle standing out of his
+# grip and the iron arm drawn from his fists to the shaft's boss at the sheet's edge, which stays put, so the arm
+# swings up and down round it as he turns. Played in a loop for the whole wind, with the clockwork's ratchet.
+WIND_RING = ((0, 0), (0, 2), (0, 5), (0, 2))
+def shift_hands(src, dx, x0=47):
+    """His forearms and hands moved `dx` game pixels sideways (the part right of his coat's edge, x0, from the
+    shoulder to the elbow), the way lift() moves them up."""
+    if dx == 0:
+        return src.copy()
     a = src.copy()
-    top = int(np.nonzero(a[8:45, GRIP_X, 3] > 0)[0].min()) + 8
-    bot = fist_bottom(a, GRIP_X)
+    arm = src[20:54, x0:].copy()
+    a[20:54, x0:] = 0
+    m = arm[..., 3] > 0
+    ys, xs = np.nonzero(m)
+    xs2 = xs + dx
+    ok = (xs2 >= 0) & (xs2 < arm.shape[1])
+    a[20 + ys[ok], x0 + xs2[ok]] = arm[ys[ok], xs[ok]]
+    return a
+BOSS = None
+def crank_turn(dx, dy):
+    global BOSS
+    a = shift_hands(lift(reach, 4 - dy), dx)            # dy 0 is the knob's top: his fists highest
+    gx = GRIP_X + dx
+    top = int(np.nonzero(a[8:45, gx, 3] > 0)[0].min()) + 8
+    bot = fist_bottom(a, gx)
+    if BOSS is None:                                   # the boss sits right of the ring's middle, under his fists
+        BOSS = (65, fist_bottom(lift(reach, 2), GRIP_X) + 1)
     c = {}
-    for y in range(top - 5, top):
-        c[(GRIP_X, y)] = 'u'; c[(GRIP_X + 1, y)] = 'H'
-    c[(GRIP_X, top - 6)] = 'Y'; c[(GRIP_X + 1, top - 6)] = 'B'          # the ferrule's brass cap
-    for x in range(GRIP_X, 67):                                          # the arm, out under his fists to the shaft
-        c[(x, bot + 1)] = 'J'; c[(x, bot + 2)] = 'j'
+    for y in range(top - 4, top):                       # the wooden handle standing out of his grip
+        c[(gx, y)] = 'u'; c[(gx + 1, y)] = 'H'
+    c[(gx, top - 5)] = 'Y'; c[(gx + 1, top - 5)] = 'B'
+    x1, y1 = BOSS                                      # the iron arm, from under his fists to the boss
+    x0_, y0_ = gx + 1, bot + 1
+    n = max(abs(x1 - x0_), abs(y1 - y0_), 1)
+    for i in range(n + 1):
+        x = round(x0_ + (x1 - x0_) * i / n); y = round(y0_ + (y1 - y0_) * i / n)
+        c[(x, y)] = 'J'; c[(x, y + 1)] = 'j'; c[(x, y + 2)] = 'j'
+    c[(x1, y1)] = 'B'; c[(x1 + 1, y1)] = 'y'; c[(x1, y1 + 1)] = 'b'; c[(x1 + 1, y1 + 1)] = 'B'   # the boss
     put_cells(a, c)
     return a
-S.save_sheet([crank_in_fists(reach), crank_in_fists(wind)], 'sprites/keeper_wind.png', scale=2.0, frame_rate=5,
+S.save_sheet([crank_turn(dx, dy) for dx, dy in WIND_RING], 'sprites/keeper_wind.png', scale=2.0, frame_rate=6,
              directions=['right'])
 
 # fishing the crank up the weight tube (round 21: the fishing was told with his hands idle): his hands raised over the
@@ -365,9 +403,30 @@ def fishing(dy, kink=0):
     a = lift(reach, dy)
     c = {}
     for y in range(fist_bottom(a, TWINE_COL) + 1, DOOR_FOOT + 1):
-        c[(TWINE_COL + (kink if y % 4 == 1 else 0), y)] = 'T' if y % 2 else 'u'
+        c[(TWINE_COL + (kink if y % 4 == 1 else 0), y)] = TWINE_LIT[y % 2]
     for (x, y), ch in c.items():
         a[y, x] = (*PIX[ch], 255)
+    return a
+# the twine he fishes with reads against the tube's dark (round 22, the Director: the tarred browns vanished in it): a
+# pale hemp, its two shades alternating down the line
+TWINE_LIT = ('u', 'l')
+def fish_up():
+    """The catch coming out of the tube door (round 22, the Director: the crank went from the dark to his fist with
+    nothing seen between): the line drawn up short, the crank hanging on the hook at its foot, its iron arm and
+    wooden handle in the door's mouth."""
+    a = lift(reach, 12)
+    y0 = fist_bottom(a, TWINE_COL) + 1
+    hook = DOOR_FOOT - 9
+    c = {}
+    for y in range(y0, hook):
+        c[(TWINE_COL, y)] = TWINE_LIT[y % 2]
+    c[(TWINE_COL, hook)] = 'J'; c[(TWINE_COL + 1, hook + 1)] = 'J'; c[(TWINE_COL, hook + 2)] = 'j'   # the hook's curl
+    c[(TWINE_COL - 1, hook + 2)] = 'B'; c[(TWINE_COL, hook + 3)] = 'y'                              # the boss on it
+    for y in range(hook + 4, hook + 8):                                  # the iron arm hanging
+        c[(TWINE_COL, y)] = 'J'; c[(TWINE_COL + 1, y)] = 'j'
+    for x in range(TWINE_COL, TWINE_COL + 3):                            # the wooden handle across its foot
+        c[(x, hook + 8)] = 'H'; c[(x, hook + 9)] = 'h'
+    put_cells(a, c)
     return a
 def crank_held():
     a = lift(reach, 8)
@@ -383,6 +442,7 @@ def crank_held():
     return a
 S.save_sheet([fishing(12), fishing(11, 1), fishing(12), fishing(10, -1)], 'sprites/keeper_fish.png', scale=2.0,
              frame_rate=3, directions=['right'])
+S.save_sheet([fish_up()], 'sprites/keeper_fish_up.png', scale=2.0, frame_rate=0, directions=['right'])
 S.save_sheet([crank_held()], 'sprites/keeper_crank.png', scale=2.0, frame_rate=0, directions=['right'])
 
 # ── the green book in his hands (round 19, the Critic: "I take it down and thumb it" was said with empty hands): his

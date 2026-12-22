@@ -2,14 +2,16 @@
 audio/source/sfx/<name>.mp3 (fetch_recorded_sfx.py) is mastered to its `out` file.
 
 A one-shot: leading and trailing silence cut (under -50 dB), an optional `trim` [start, end] in seconds, a short
-fade-in so the cut never clicks, optional `pieces` (stretches of the take spliced with silences between), a fade-out
-(`fade`, default 0.08 s), then mastered to its `lufs` by advkit.audio
-(measure, gain, limiter, measure again; a clip under 1.2 s measured looped). A `loop` bed is mastered whole, as cut,
-so its seamless seam is kept. make_audio.py and make_intro_audio.py skip every sound that has a take here
+fade-in so the cut never clicks, optional `pieces` (stretches of the take spliced with silences between), a fade-out (`fade`, default 0.08 s), then mastered to its `lufs` by advkit.audio
+(measure, gain, limiter, measure again; a clip under 1.2 s measured looped). A `loop` bed (asked of ElevenLabs as a
+seamless loop) has its last two seconds crossfaded into its first as well (advkit.audio.make_loop, Dec 22 2026), and
+a bed may name a second take (`also`, with no `out` of its own) laid after it into one bed over 40 s; its wrap is
+read back from the finished file, played three times: a sample step at the wrap larger than any inside the bed, or the 100 ms round it
+under the bed's own quietest 100 ms and 9 dB under the 4 s round it, stops the build. make_audio.py and make_intro_audio.py skip every sound that has a take here
 (`recorded_outs`), so a recorded clip is never overwritten by a code-made stand-in.
 
 Run from the adventure folder after make_audio.py: python3 scripts/make_recorded_sfx.py (needs ffmpeg)."""
-import json, os, subprocess, sys, tempfile
+import json, os, subprocess, sys, tempfile, wave
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit import audio
 
@@ -54,10 +56,36 @@ def splice(src, pieces, tmp):
     return out
 
 
+def loop_bed(src, dst, lufs, also=None):
+    """A room bed: the take (with a second take `also` laid after it, advkit.audio.joined, into a bed over 40 s), its
+    last two seconds crossfaded into its first, mastered to `lufs`; its wrap read back from the finished file
+    (advkit.audio.wrap_report) and a click or a hole stops the build. Returns (LUFS, the wrap report)."""
+    import numpy as np
+    x, sr = audio._load_stereo(src)
+    if also and os.path.exists(os.path.join(RAW, f'{also}.mp3')):
+        x = audio.joined([x, audio._load_stereo(os.path.join(RAW, f'{also}.mp3'))[0]], sr)
+    cross = min(2.0, len(x) / sr / 4)
+    loop = audio.make_loop(x, sr, len(x) - int(cross * sr), cross)
+    with tempfile.TemporaryDirectory() as tmp:
+        w = os.path.join(tmp, 'loop.wav')
+        with wave.open(w, 'wb') as f:
+            f.setnchannels(2), f.setsampwidth(2), f.setframerate(sr)
+            f.writeframes((np.clip(loop, -1, 1) * 32767).astype('<i2').tobytes())
+        # 96 kbps (Dec 22 2026): nine beds of 22-48 s at 128 put the package over its budget; a bed of leaves,
+        # water and insects under the music loses nothing a player hears at 96
+        got = audio.master(w, dst, lufs, channels=2, bitrate='96k')
+    rep = audio.wrap_report(dst)
+    if not audio.wraps_cleanly(rep):
+        sys.exit(f'{dst}: the bed does not wrap cleanly (100 ms {rep[0]:.1f} dB, 4 s {rep[1]:.1f} dB, step {rep[2]:.3f})')
+    return got, (rep[0], rep[1], rep[2], rep[3], rep[4])
+
+
 def make(s):
     src, dst = os.path.join(RAW, f"{s['name']}.mp3"), os.path.join(SCN, s['out'])
     if s.get('loop'):
-        got = audio.master(src, dst, s['lufs'], channels=2)
+        got, seam = loop_bed(src, dst, s['lufs'], s.get('also'))
+        print(f"  {s['out']}: wrap 100 ms {seam[0]:.1f} dB / 4 s {seam[1]:.1f} dB, step {seam[2]:.3f} (largest inside "
+              f"{seam[3]:.3f}), quietest 100 ms inside {seam[4]:.1f} dB")
     else:
         start, end = s.get('trim', [0, None])
         fade = s.get('fade', 0.08)

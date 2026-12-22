@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import { marked } from 'marked';
 import { preloadUiSounds, playUiSound } from '../uiSound';
+import { DISPLAY, MENU_CSS, UI } from './menuStyle';
 
 /**
  * The creator guides, read in the app (?docs=<id>): the Markdown files in the repository, served by Vite through
@@ -24,10 +25,10 @@ const MENU_URL = '/?menu';
 const SERIF = '"Georgia", "Times New Roman", serif';
 const styles: Record<string, CSSProperties> = {
   page: { minHeight: '100vh', background: 'linear-gradient(rgba(11,10,8,0.95), rgba(11,10,8,0.95)), #0b0a08 url(/menu/build.webp) center / cover fixed', color: '#e2d8bf', fontFamily: SERIF, display: 'flex' },
-  nav: { width: '260px', flexShrink: 0, padding: '28px 20px', borderRight: '1px solid rgba(217,181,74,0.28)', background: 'rgba(14,12,9,0.72)', position: 'sticky', top: 0, height: '100vh', boxSizing: 'border-box', overflowY: 'auto' },
-  brand: { fontSize: '13px', letterSpacing: '4px', textTransform: 'uppercase', color: '#d9b54a', textDecoration: 'none', display: 'block', marginBottom: '14px' },
+  nav: { width: '260px', flexShrink: 0, padding: '28px 20px', borderRight: '1px solid rgba(242,200,107,0.28)', background: 'rgba(14,12,9,0.72)', fontFamily: UI, position: 'sticky', top: 0, height: '100vh', boxSizing: 'border-box', overflowY: 'auto' },
+  brand: { fontFamily: DISPLAY, fontWeight: 700, fontSize: '20px', letterSpacing: '-0.01em', color: '#f6efe1', textDecoration: 'none', display: 'block', marginBottom: '14px' },
   link: { display: 'block', padding: '8px 10px', borderRadius: '4px', color: '#b8a878', textDecoration: 'none', marginBottom: '4px' },
-  linkOn: { background: '#1d1810', color: '#f0d27a' },
+  linkOn: { background: 'rgba(242,200,107,0.12)', color: '#f2c86b', boxShadow: 'inset 0 0 0 1px rgba(242,200,107,0.35)', borderRadius: '10px' },
   blurb: { display: 'block', fontSize: '12px', color: '#7a6c4c', marginTop: '2px' },
   tocHead: { fontSize: '10px', letterSpacing: '2px', textTransform: 'uppercase', color: '#9a8c6c', margin: '18px 0 6px 10px' },
   toc: { display: 'block', padding: '3px 10px', color: '#a8986c', textDecoration: 'none', fontSize: '13px', lineHeight: 1.35 },
@@ -39,10 +40,10 @@ const styles: Record<string, CSSProperties> = {
 };
 
 const CSS = `
-[data-docs] h1, [data-docs] h2, [data-docs] h3 { color: #f0d27a; line-height: 1.25; scroll-margin-top: 64px; }
+[data-docs] h1, [data-docs] h2, [data-docs] h3 { color: #f2c86b; line-height: 1.25; scroll-margin-top: 64px; font-family: ${DISPLAY}; font-weight: 600; }
 [data-docs-toc] a:hover { color: #f0d27a; }
-[data-docs] h1 { font-size: 34px; font-weight: normal; letter-spacing: 0.12em; color: #e8c86a; }
-[data-docs] h2 { font-size: 24px; font-weight: normal; letter-spacing: 0.06em; margin-top: 2em; border-bottom: 1px solid rgba(217,181,74,0.35); padding-bottom: 6px; }
+[data-docs] h1 { font-size: 38px; letter-spacing: -0.015em; color: #f6efe1; }
+[data-docs] h2 { font-size: 26px; letter-spacing: -0.01em; margin-top: 2em; border-bottom: 1px solid rgba(242,200,107,0.35); padding-bottom: 6px; }
 [data-docs] a { color: #d9b54a; text-decoration: none; } [data-docs] a:hover { text-decoration: underline; }
 [data-docs] code { font-family: ui-monospace, Menlo, monospace; font-size: 0.88em; background: #17140e; padding: 1px 5px; border-radius: 3px; color: #e8d9a8; }
 [data-docs] pre { background: #14110c; border: 1px solid #2a241a; border-radius: 6px; padding: 14px; overflow-x: auto; }
@@ -128,7 +129,7 @@ export function DocsViewer({ docId }: { docId: string }) {
 
   return (
     <div data-docs-page style={styles.page}>
-      <style>{CSS}</style>
+      <style>{MENU_CSS + CSS}</style>
       <div data-docs-bar style={styles.bar}>
         <a data-docs-menu href={MENU_URL} style={styles.barMenu}>‹ Menu</a>
         <select data-docs-select aria-label="Choose a guide" value={guide.id} style={styles.barSelect} onChange={(e) => go(e.target.value)}>

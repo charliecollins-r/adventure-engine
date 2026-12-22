@@ -388,8 +388,8 @@ export function GameView({
   const charConfig = engine.getAdventure().character;
   // Clicks pass through the character unless his placement names a real object.
   const charClickable = !!placement?.object_id && engine.getAdventure().objects.some((o) => o.id === placement.object_id);
-  // view.sprite_filter: the hero and every sprite lit like the room
-  const roomFilter = engine.getCurrentView().sprite_filter;
+  // view.sprite_filter (or the lighting variant's that holds now): the hero and every sprite lit like the room
+  const roomFilter = engine.getSpriteFilter();
   // setting/view sprite_grain: paper grain on the hero and the object sprites (spriteGrain.tsx)
   const grain = grainOf(engine.getAdventure().setting, engine.getCurrentView());
   const characterEl = charConfig && placement ? (

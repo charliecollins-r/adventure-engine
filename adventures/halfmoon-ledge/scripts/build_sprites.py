@@ -508,8 +508,10 @@ def small(name, cells_wide=None, cells_high=None, rotate=0):
     g = P.grid_of(crop[..., :3], step)
     return fringe(S.crop_to_content(P.cells(crop, g)))
 
-# Drawn here pixel by pixel: the matchbox drying on the stove top (an 1890s Lucifer box on its side, red and yellow,
-# the white match heads at its open end; wet: darker and bluer). Read off the icons it came out a smudge.
+# Drawn here pixel by pixel: the matchbox drying on the stove top (an 1890s Lucifer box lying flat on the iron, seen
+# from a little above: its yellow label with the red mark on top, the white match heads showing at the open end of the
+# tray, and a thin red side under it; wet: darker and bluer). Read off the icons it came out a smudge. Round 22 (the
+# Director): it was drawn standing on its side, five pixels tall, and read as a block propped on the stove; now flat.
 PIX = {'r': (178, 46, 38), 'R': (120, 28, 26), 'y': (226, 186, 70), 'w': (238, 232, 214), 'k': (24, 20, 30),
        's': (196, 202, 210), 'S': (112, 118, 132), 'b': (176, 130, 44), 'B': (110, 74, 26), 'h': (250, 238, 176)}
 def pix(rows, wet=False):
@@ -522,11 +524,11 @@ def pix(rows, wet=False):
                     c = c * 0.72 + np.array([0, 6, 26])
                 a[y, x] = (*np.clip(c, 0, 255).astype(np.uint8), 255)
     return a
-MATCHBOX = ['kkkkkkkkkkk',
-            'kryyyyyrwwk',
-            'kryyRyyrwww',
-            'kryyyyyrwwk',
-            'kRRRRRRRRkk']
+MATCHBOX = ['.kkkkkkkkkk.',
+            'kyyRyyyrwhwk',
+            'kyyyyyyrwwwk',
+            'kRRRRRRRRRRk',
+            '.kkkkkkkkkk.']
 # the wick scissors lying flat on the tabletop, seen from above at the table's slant: two black finger loops, the
 # steel blades closed to a point (a light upper blade, a shaded lower one). Read off the icons they stood upright.
 # Haskell's padlock on the oil butt's tap, shut and open: a steel shackle (it stands out against the butt's brown
