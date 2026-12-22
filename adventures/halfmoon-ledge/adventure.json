@@ -1170,14 +1170,13 @@
       "walk_area": {
         "floor": [
           [611, 587],
-          [484, 586],
-          [467, 575],
-          [465, 557],
-          [462, 557],
-          [460, 567],
-          [451, 575],
-          [440, 579],
-          [278, 608],
+          [492, 587],
+          [480, 585],
+          [468, 576],
+          [468, 600],
+          [460, 610],
+          [449, 615],
+          [278, 616],
           [278, 666],
           [611, 666]
         ]
@@ -9658,7 +9657,7 @@
       "name": "Clockwork, run down",
       "description": "Clockwork, run down.",
       "position": {
-        "x": 496,
+        "x": 492,
         "y": 501
       },
       "size": {
@@ -9671,7 +9670,7 @@
       },
       "sprite": {
         "file": "sprites/prop_clockwork.png",
-        "frame_width": 44,
+        "frame_width": 48,
         "frame_height": 36,
         "columns": 5,
         "rows": 1,
@@ -9705,7 +9704,7 @@
       "name": "Clockwork, wound",
       "description": "Clockwork, wound.",
       "position": {
-        "x": 496,
+        "x": 492,
         "y": 501
       },
       "size": {
@@ -9718,7 +9717,7 @@
       },
       "sprite": {
         "file": "sprites/prop_clockwork.png",
-        "frame_width": 44,
+        "frame_width": 48,
         "frame_height": 36,
         "columns": 5,
         "rows": 1,
@@ -9752,7 +9751,7 @@
       "name": "Clockwork, winding",
       "description": "Clockwork, winding.",
       "position": {
-        "x": 496,
+        "x": 492,
         "y": 501
       },
       "size": {
@@ -9765,7 +9764,7 @@
       },
       "sprite": {
         "file": "sprites/prop_clockwork.png",
-        "frame_width": 44,
+        "frame_width": 48,
         "frame_height": 36,
         "columns": 5,
         "rows": 1,
@@ -9995,7 +9994,7 @@
       ],
       "walk_to": {
         "x": 320,
-        "y": 612,
+        "y": 624,
         "facing": "up"
       },
       "look_range": false
@@ -10599,12 +10598,12 @@
       "name": "Watch Shelf",
       "description": "A low bookcase under the watch window.",
       "position": {
-        "x": 234,
-        "y": 400
+        "x": 228,
+        "y": 397
       },
       "size": {
-        "width": 198,
-        "height": 187
+        "width": 206,
+        "height": 197
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -10638,7 +10637,7 @@
       ],
       "walk_to": {
         "x": 392,
-        "y": 600,
+        "y": 624,
         "facing": "up"
       },
       "look_range": 150
@@ -10648,12 +10647,12 @@
       "name": "Green Book",
       "description": "Instructions to Light-Keepers.",
       "position": {
-        "x": 388,
+        "x": 402,
         "y": 417
       },
       "size": {
-        "width": 32,
-        "height": 59
+        "width": 26,
+        "height": 75
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -10796,7 +10795,7 @@
       ],
       "walk_to": {
         "x": 392,
-        "y": 600,
+        "y": 624,
         "facing": "up"
       },
       "look_range": 150
@@ -11025,7 +11024,7 @@
       ],
       "walk_to": {
         "x": 396,
-        "y": 590,
+        "y": 619,
         "facing": "right"
       },
       "look_range": 150
