@@ -2,41 +2,53 @@
   "adventure": "follow-the-water",
   "title": "Follow the Water",
   "date": "2026-12-22",
-  "commit": "77cb6ab",
-  "round": 17,
+  "commit": "8bc2bbc",
+  "round": 18,
   "panel": 5,
   "status": "red",
   "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
-  "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator at 77cb6ab, on real play (play.cjs --mouse) and the full tour. It replaces the builder agent's own self-scored 9.50, which did not stand.",
-  "average": 9.26,
-  "why": "Red at 9.26: the director is not ready (8.9). She speaks side-on or with her back to us on key lines, several deeds are told and not seen, and Don Tito's menu stays up under his own name line with two portraits; the rest are small (Energy at 1/5 on the route, flat hints, stand spots in the smudge ring, the finale's launch on the bar, subtitles over the tin).",
+  "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator at 8bc2bbc, on real play (play.cjs --mouse --film) and the full tour.",
+  "average": 9.27,
+  "why": "Red at 9.27: the critic and the player are ready; the designer, director and builder are not. The cave's flame clue doesn't read, the lane chop hits air, some deeds are still told, the water milestone never comes on the direct route, and small blocking and dither faults remain.",
   "next": [
-    "Talk to camera at the root (director).",
-    "Stage the five told deeds; the torch flame leans (director).",
-    "Hide a menu under its speaker's timed line, with a test (critic, builder).",
-    "Cut Tito's smudge ring from the floor (director).",
-    "One safe food on the trail or ridge, re-proved (player).",
-    "A nudge rung on every hint (player).",
-    "The finale's launch on the water; the crash room's subtitle band off the tin (director).",
-    "Ruin steps, the ridge stump, design.md's Water max and art table (designer)."
+    "The cave torch's lean unmistakable (designer).",
+    "The lane chop reaches the tops (director).",
+    "Stage the liana tie and the driftwood kneels; the told-deed lint counts show_object (director, builder).",
+    "met_tito on the name line (designer).",
+    "Blocking at the bananas and the finale; soft puffs for steam and smoke tops (director).",
+    "A drink prompt for the water milestone, partial proof (player).",
+    "An Energy-at-1 nudge (player).",
+    "The croc's turn, the capuchin's flash, the falls death's title (designer, critic).",
+    "play.cjs film rows name the pose (builder)."
   ],
-  "owner_asks": [],
-  "since": "round 16 (9.46, six reviewers); this round's own fixes: four Bush lore secrets, Tito's talk spot, the machete rap, the anole frames.",
+  "owner_asks": [
+    "Longer music loops: new ElevenLabs Music takes of about two minutes for the six cues (the jungle, the water, the fig, the opening, the cave, the finale), about 8,000-10,000 credits at the rate Halfmoon's two 36 s takes cost (about 1,000 credits)."
+  ],
+  "since": "round 17 (9.26, five reviewers); its fixes: one portrait under Tito's name line, talking to camera after a pose, the smudge ring off the floor, the boil and the torch shown, the launch on the water, food on the trail.",
   "personas": [
     {
       "persona": "critic",
-      "score": 9.3,
-      "potential": 9.55,
+      "score": 9.4,
+      "potential": 9.6,
       "ready": true,
       "lenses": "Critic, AI Skeptic, Streamer",
-      "verdict": "Fully voiced, recorded music, a real survival story and four secrets for replay; what a hostile viewer clips is Don Tito's two portraits over his own question menu, and a hero who tells deeds she isn't seen doing.",
+      "verdict": "Ready: the round 17 faults are gone (one portrait, to camera, food in sight). What a hostile viewer still clips: the win card and the falls death share the title 'Follow the Water', and the capuchin's flash never reaches her.",
       "improvements": [
         {
-          "title": "Don Tito's double portrait",
-          "summary": "The question menu stays up while his name line plays, two portraits over the menu box (real play 046); 'Thank you, Don Tito' is offered before he has said his name.",
-          "where": "client/src/components/AdventurePlayer.tsx, DialogueOverlay.tsx",
-          "fix": "Hide the menu while a timed line from the same speaker plays; a test so it stays fixed.",
-          "gain": 0.05,
+          "title": "A death card with the game's own title",
+          "summary": "The falls death is titled \"Follow the Water\", the win card's title.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Rename the death card, unvoiced.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The capuchin's flash",
+          "summary": "One frame drops the mirror and no flash reaches her.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "A white visual_cue flash on her.",
+          "gain": 0.02,
           "effort": "S",
           "needs_owner": false
         }
@@ -44,27 +56,27 @@
     },
     {
       "persona": "player",
-      "score": 9.3,
-      "potential": 9.55,
+      "score": 9.35,
+      "potential": 9.6,
       "ready": true,
       "lenses": "Casual Player, Adventure Veteran",
-      "verdict": "The first fifteen minutes are generous, but Energy falls to 1 of 5 around the gully and the ocote on the main route with no food in reach, and every hint ladder is one flat answer with no nudge first.",
+      "verdict": "Ready: fair and generous, but the direct route never drinks the boiled water, so the water milestone is never reached and the meter keeps draining; Energy at 1 gives no prompt; the cave's flame clue is hard to read.",
       "improvements": [
         {
-          "title": "Energy at 1 of 5 on the main route",
-          "summary": "Around the gully and the ocote stump Energy hits 1/5; the nearest food is off the route.",
+          "title": "The water milestone",
+          "summary": "The direct route never drinks the boiled water; water_solved is never set.",
           "where": "adventures/follow-the-water/scripts/build_adventure.py",
-          "fix": "One safe food on the trail or the ridge (re-prove).",
+          "fix": "A prompt to drink at the first boil-and-carry beat (partial proof if the logic changes).",
           "gain": 0.05,
           "effort": "S",
           "needs_owner": false
         },
         {
-          "title": "Hints are one flat answer",
-          "summary": "Every ladder gives the solution at once.",
-          "where": "adventures/follow-the-water/scripts/build_adventure.py (hints)",
-          "fix": "A nudge rung before each answer, unvoiced.",
-          "gain": 0.05,
+          "title": "Energy at 1/5",
+          "summary": "No nudge when Energy hits 1.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "A one-time \"I could eat\" nudge.",
+          "gain": 0.02,
           "effort": "S",
           "needs_owner": false
         }
@@ -72,17 +84,35 @@
     },
     {
       "persona": "designer",
-      "score": 9.4,
-      "potential": 9.6,
-      "ready": true,
+      "score": 9.25,
+      "potential": 9.55,
+      "ready": false,
       "lenses": "Game Designer, World Builder",
-      "verdict": "A big, lived-in valley with a purpose in every room; small inconsistencies cost it: the ruin stair's 'three steps up' against design.md's two and a pose at the foot, a second amber stump on the ridge that says nothing, and design.md's stale Water maximum and 320x180 art table.",
+      "verdict": "The cave's puzzle turns on a flame that leans at the passage and stands at the crack, and the two look the same (REAL 065 vs 066); the hover name stays \"Old man\" after he names himself; the croc's \"two knobs turn my way\" shows nothing.",
       "improvements": [
         {
-          "title": "Small inconsistencies",
-          "summary": "Ruin warning step count; the ridge's second amber stump; design.md Water max 12 (game 20) and its art table.",
-          "where": "adventures/follow-the-water/scripts/build_adventure.py, design.md",
-          "fix": "Make the three agree; answer the stump; update design.md.",
+          "title": "The cave clue reads",
+          "summary": "Passage and crack flames look alike.",
+          "where": "adventures/follow-the-water/scripts/build_reactions.py",
+          "fix": "A strongly tilted flame with a streaming tail at the passage, upright at the crack.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Tito's hover name",
+          "summary": "Stays \"Old man\" after the name line (046-051).",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "met_tito on the name line.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The croc's turn",
+          "summary": "\"Two knobs turn my way\" shows nothing.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py",
+          "fix": "Turned eyes or a ripple V, in code.",
           "gain": 0.03,
           "effort": "S",
           "needs_owner": false
@@ -91,73 +121,91 @@
     },
     {
       "persona": "director",
-      "score": 8.9,
+      "score": 9.05,
       "potential": 9.5,
       "ready": false,
       "lenses": "Film Director, Art and Sound Director, Polish Lead",
-      "verdict": "Not ready: she speaks in profile or with her back to us at the fire heap, the boil, the cave torch, the snake Look and rap and the ruin warning, against the owner's always-to-camera rule; deeds are told but not seen (the vine drink, the termite heap 150 px off the ring, the bamboo in the coals, the torch's flame, the rap); stand spots sit inside Tito's smudge ring; the finale's launch is drawn against the gravel bar and the boatman hidden in the smoke; the crash room's subtitle band hides the survival tin.",
+      "verdict": "Better, not ready: the lane chop hits air 200 px above the tops; the liana tie and the driftwood kneels are told, the fire full on frame 0; she stands in the creek at the bananas; the launch sits behind her at the finale; the bamboo steam and smoke tops are hard checker dithers; the cave's bottom 12 px is a band of smears and its stream flows out where the words say in; the music loops are 22-30 s over a 40-60 minute game.",
       "improvements": [
         {
-          "title": "She talks to camera",
-          "summary": "Profile or back-to-camera lines at 041, 043, 066, 080, 082 and the ruin stair.",
-          "where": "engine talk_facing; adventures/follow-the-water/scripts/build_adventure.py",
-          "fix": "Find why talk_facing \"camera\" does not turn her and fix it at the root.",
-          "gain": 0.15,
-          "effort": "M",
-          "needs_owner": false
-        },
-        {
-          "title": "Deeds seen as told",
-          "summary": "030, 041, 043, 066, 082.",
+          "title": "The lane chop",
+          "summary": "She swings 200 px above the fallen tops (009).",
           "where": "adventures/follow-the-water/scripts/build_adventure.py",
-          "fix": "play_pose steps or sequence beats; the torch flame leans in the cave.",
-          "gain": 0.15,
-          "effort": "M",
-          "needs_owner": false
-        },
-        {
-          "title": "Tito's smudge ring is floor",
-          "summary": "Stand spots in the ring (050, 061).",
-          "where": "adventures/follow-the-water/backgrounds/floor_masks/trail.png",
-          "fix": "Cut the ring out of the mask; move the spots.",
+          "fix": "Stand at the lane's head facing down, a chop that reaches, the tops a visible tangle.",
           "gain": 0.05,
           "effort": "S",
           "needs_owner": false
         },
         {
-          "title": "The finale reads",
-          "summary": "The launch against the gravel bar; the boatman under the smoke (087).",
+          "title": "Told deeds",
+          "summary": "The liana tie; the driftwood kneels for the torch and the leaves.",
           "where": "adventures/follow-the-water/scripts/build_adventure.py",
-          "fix": "The launch on the water or the smoke moved.",
+          "fix": "A kneel/reach pose with the deed at its frame; the prop in hand.",
           "gain": 0.05,
-          "effort": "S",
+          "effort": "M",
           "needs_owner": false
         },
         {
-          "title": "The crash room subtitles hide the tin",
-          "summary": "003, 041, 043.",
+          "title": "Blocking",
+          "summary": "In the creek at the bananas (017); the launch behind her at the finale.",
           "where": "adventures/follow-the-water/scripts/build_adventure.py",
-          "fix": "subtitle_avoid or a top band there.",
+          "fix": "Gravel spot; separate marks.",
           "gain": 0.03,
           "effort": "S",
           "needs_owner": false
+        },
+        {
+          "title": "Dithered steam and smoke tops",
+          "summary": "Hard checker dithers.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py, build_adventure.py",
+          "fix": "Round puffs like the signal smoke.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Cave painting",
+          "summary": "A smeared bottom band; the stream's direction against the words.",
+          "where": "adventures/follow-the-water/scripts/build_rooms.py, build_adventure.py",
+          "fix": "Blend in code if it holds at 300%; reword unvoiced.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Longer music loops",
+          "summary": "22-30 s loops over a 40-60 minute game.",
+          "where": "adventures/follow-the-water/scripts/make_music.py",
+          "fix": "New ElevenLabs Music takes, about 2 minutes each (the owner's go and credits).",
+          "gain": 0.05,
+          "effort": "M",
+          "needs_owner": true
         }
       ]
     },
     {
       "persona": "builder",
-      "score": 9.4,
+      "score": 9.3,
       "potential": 9.6,
-      "ready": true,
+      "ready": false,
       "lenses": "Builder, AI Agent",
-      "verdict": "The generator, kit and tools are in good shape; what got through needs a guard: a dialogue menu left up under its own speaker's timed line, which a lint or player test should catch, and stand spots the floor snap picks.",
+      "verdict": "Good tooling; two guards would have caught this round's finds: the told-deed lint passes a deed shown by show_object though she isn't seen doing it, and play.cjs film rows say 'idle' while a pose object plays.",
       "improvements": [
         {
-          "title": "A guard for a menu under its own speaker",
-          "summary": "Nothing caught the double portrait.",
-          "where": "tools/lint or client tests",
-          "fix": "A player test (or lint) for a dialogue menu shown while its speaker's timed line plays.",
+          "title": "told deed counts show_object as not shown",
+          "summary": "A show_object beside the line passes the lint.",
+          "where": "tools/lint/told-deed.mjs",
+          "fix": "Count show_object as not showing her do it.",
           "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Film rows name the pose",
+          "summary": "play.cjs --film writes \"idle\" under a pose object.",
+          "where": "tools/playthrough/play.cjs",
+          "fix": "Record the active pose object.",
+          "gain": 0.02,
           "effort": "S",
           "needs_owner": false
         }
