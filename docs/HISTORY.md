@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The Light at Halfmoon Ledge, panel round 22: 9.18, red
+
+An independent five-reviewer panel at a902a7b: critic 9.20, player 9.30, designer 9.25, director 8.85 (not ready), builder 9.30. Its finds: two schooners in the lamp room's glass once the lamp is lit (the stage icon stays under the turned ship; the win card's backdrop too); Amos keeps the dark navy sprite filter in the lit lamp room; stage 4 ("in the broken water now, white all round her") drawn as stage 3, and the ship too small to count her sails; deeds told but not done (the rail warning far from the rail, the tube door opened with his hands down, a one-frame wind, the crank not seen on the hook); the matchbox reading upright; the twine a gold ring, the unlit S-hook hard to find, "black as a boot" overstated, a seven-line win card, padded repeat stair climbs; short, quiet room beds; tour stops with Amos asleep or missing. `reviews/halfmoon-ledge/round-22.json`.
+
 ## Dec 22 2026: The Moon Fell in the Millpond, the Rising Song without timing
 
 - **Why:** the owner on the song's rhythm widget: "It should be more of like a memorization or like a clued sequence instead of like a physical skill based timing thing. I hate that." It is now a rule (CLAUDE.md → User Preferences, agent guide Ground Rule 29 and the First-Try Checklist): no timing or dexterity puzzles.
