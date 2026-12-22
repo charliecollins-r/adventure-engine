@@ -80,19 +80,20 @@ export function statusNote(_a: AdventureInfo): string {
   return UC_LABEL;
 }
 
-/** An adventure still being built is marked one way everywhere (round 9): a small amber caps label (UC_TAG) saying only
- *  "Still being built", on a dark glass pill with a thin amber edge; never hazard tape, never a note. */
+/** The amber caps label (UC_TAG) saying only "Still being built", for the About panel and the lobby's chip; the card's
+ *  cover carries the corner ribbon (ConstructionBadge). Never a note of what is missing. */
 const UC_TAG: CSSProperties = {
   fontFamily: UI, fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#1a1408', background: '#e8b53a',
   borderRadius: '999px', padding: '2px 8px', whiteSpace: 'nowrap', flexShrink: 0,
 };
 
-/** One small badge at the cover's top: "Still being built", nothing more (round 8: a striped
- *  tape across a third of the painting was the loudest thing on the grid, and said it twice with the caption). */
+/** The cover's corner ribbon: "Still being built" on a gold sign band across the top-right corner, the painting dimmed
+ *  under it (owner, Dec 22 2026: "much more pronounced in the menus", replacing round 8's small pill). Sized in the card's
+ *  em, so it reads the same on the three-across carousel, a phone and the lobby; it never takes the cover's click. */
 function ConstructionBadge({ a }: { a: AdventureInfo }) {
   return (
-    <div data-card-construction aria-label={statusNote(a)} style={s.coverNote}>
-      <span style={s.coverNoteTag}>{UC_LABEL}</span>
+    <div data-card-construction className="ae-uc-ribbon" role="note" aria-label={statusNote(a)}>
+      <span className="ae-uc-band" aria-hidden="true">{UC_LABEL}</span>
     </div>
   );
 }
@@ -336,6 +337,10 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
   const building = underConstruction(a);
   const close = () => { setOpen(false); toggleRef.current?.focus(); };
   const primary = action ? action.onClick : (onContinue ?? onPlay);
+  // the badge corner (Workshop, highlight): on a card still being built the ribbon holds the top-right corner, so the
+  // badge moves to the left column under who suggested it
+  const corner = workshop ? <span data-card-badge data-card-workshop style={s.wsBadge} title="From the Steam Workshop">Workshop</span>
+    : <Badge showcase={a.showcase && badge} highlight={a.highlight} />;
   const coverClick = () => { if (action ? !actDisabled : !disabled) primary(); };
 
   const glance: { key: string; label: string; value: ReactNode; title?: string; hot?: boolean }[] = [
@@ -375,12 +380,12 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
                   <i className="ae-av" style={{ background: tag.colour }}>{tag.initial}</i>{tag.text}
                 </span>
               )}
-              {building && <ConstructionBadge a={a} />}
+              {building && corner}
             </div>
           )}
-          {workshop ? <span data-card-badge data-card-workshop style={s.wsBadge} title="From the Steam Workshop">Workshop</span>
-            : <Badge showcase={a.showcase && badge} highlight={a.highlight} />}
+          {!building && corner}
         </div>
+        {building && <ConstructionBadge a={a} />}
         {waiting && (
           <div data-card-download={workshop.state} style={s.wsDownload} role="status" title={workshop.reason || undefined}>
             <div style={s.wsDownloadText}>{workshop.status}</div>
@@ -566,6 +571,17 @@ export const ADVENTURE_CARD_CSS = `
 .ae-card-foot .ae-cta, .ae-card-foot .ae-ghost { font-size: 0.92em; padding: 0.6em 0.95em; }
 .ae-card-foot .ae-round { font-size: 0.88em; font-family: ${DISPLAY}; }
 @keyframes kq-pixel-glint { 0% { transform: scale(0); opacity: 0; } 30% { transform: scale(1); opacity: 1; } 55% { transform: scale(1.5); opacity: 1; } 100% { transform: scale(0); opacity: 0; } }
+.ae-card[data-under-construction] .ae-card-art { filter: saturate(0.62) brightness(0.66); }
+.ae-card[data-under-construction]:hover .ae-card-art, .ae-card[data-under-construction][data-card-live] .ae-card-art { filter: saturate(0.8) brightness(0.82); }
+.ae-uc-ribbon { position: absolute; z-index: 2; top: 0; right: 0; width: 14em; height: 14em; overflow: hidden; pointer-events: none; }
+.ae-uc-band { position: absolute; top: 4.35em; right: -4.6em; width: 20em; height: 2.1em; display: flex; align-items: center; justify-content: center; box-sizing: border-box; text-align: center;
+  transform: rotate(45deg); font-family: ${UI}; font-size: 1em; line-height: 1; white-space: nowrap; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: #1a1206;
+  background: linear-gradient(180deg, #f6d37a 0%, #e8b53a 55%, #c98f1f 100%);
+  border-top: 0.18em solid #4a3315; border-bottom: 0.18em solid #4a3315;
+  box-shadow: inset 0 0.12em 0 rgba(255,245,210,0.55), inset 0 -0.12em 0 rgba(90,55,10,0.35), 0 0.25em 0.9em rgba(0,0,0,0.6);
+  text-shadow: 0 1px 0 rgba(255,236,180,0.45); }
+.ae-uc-band::before, .ae-uc-band::after { content: ""; position: absolute; left: 0; right: 0; height: 0; border-top: 0.07em dashed rgba(60,38,10,0.55); }
+.ae-uc-band::before { top: 0.2em; } .ae-uc-band::after { bottom: 0.2em; }
 [data-construction-play]:hover, [data-construction-play]:focus-visible { filter: brightness(1.08); outline: none; }
 @media (prefers-reduced-motion: reduce) { .ae-card, .ae-card-art, [data-card-sheen] { animation: none !important; transition: none !important; } .ae-card:hover, .ae-card[data-selected] { transform: none; } [data-card-video] { display: none !important; } }
 `;
@@ -625,13 +641,6 @@ const s: Record<string, CSSProperties> = {
   wsBar: { height: '6px', borderRadius: '999px', background: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
   wsBarFill: { height: '100%', borderRadius: '999px', background: '#66c0f4', transition: 'width 0.6s ease' },
   wsPanel: { display: 'grid', gap: '6px', paddingTop: '10px', borderTop: '1px solid rgba(102,192,244,0.3)', flexShrink: 0 },
-  coverNote: {
-    // the tag and its note side by side when they fit, the note under the tag when not; never cut (round 10)
-    display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.25em 0.5em', maxWidth: '100%', boxSizing: 'border-box',
-    background: 'rgba(14,11,5,0.78)', borderRadius: '0.9em', padding: '0.2em 0.75em 0.25em 0.2em', fontSize: '0.78em',
-    boxShadow: '0 0 0 1px rgba(232,181,58,0.5)', overflow: 'hidden', backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
-  } as CSSProperties,
-  coverNoteTag: UC_TAG,
   panelConstruction: { display: 'grid', gap: '6px', justifyItems: 'start', padding: '9px 12px 10px', borderRadius: '10px', boxShadow: 'inset 0 0 0 1px rgba(232,181,58,0.5)', background: 'rgba(14,11,5,0.82)', flexShrink: 0 },
   chipTag: UC_TAG,
   // the notice before Play

@@ -19,6 +19,16 @@ bench (`scripts/build_cover.py`: `warmhouse`, centre 1450, middle 560, zoom 1.25
 the pixel art stays even). It is the owner's own pick, though it is the game's third room. The hover loop was filmed
 again (`tools/cover-video.mjs`).
 
+## Dec 22 2026: Tilly, the walk-out drawn whole and faded (the owner)
+
+The owner: at the very end, when she goes through the door, she must not get cropped; just have her fade out, always on top of the background, and the same for Biscuit running off. Filmed at 10 fps from the "Ending: the last step" test start: the rim's lower arc (`door_rim_front`, shown in front of her by `traverse.front` once her feet passed y 462) cut Tilly off at the shins, then `hide_at_end` popped her out; Biscuit trotted under the same rim as a faded ghost (her trot's last frames 0.85 transparent, then gone) and blinked out in three frames.
+- Engine (presentation only): `traverse.fade_out` (seconds): the player fades the hero over the route's last seconds, drawn whole on top of the room, and holds him unseen until `hide_at_end` lands (`engine/walkStep.ts` `fadeOutOpacity`, `CharacterPlacement.opacity` set by the player only, `CharacterSprite`; tests in `walkStep.test.ts` and `AdventureEngine.engineart.test.ts`).
+- Tilly: `WALK_OUT`'s traverse has `fade_out` 0.9 and no `front`; `door_rim_front` and `build_door_rim.py` are retired. Biscuit's trot (`build_walkout_poses.py`) slows to 0.6 of its speed from the doorway's foot and fades from y 526 to nothing at 436 over about 0.7 s (ten frames in `biscuit_trot_c`, was eight); the trot is 4.0 s (was 3.75), the win card still 0.3 s after it. No proof needed (no state changed).
+
+## Dec 22 2026: Menu, "Still being built" made unmistakable
+
+The owner: the under-construction marking on the Millpond's and As Big as It Looks' cards should be "much more pronounced in the menus". Round 8's small amber pill at the cover's top is now a gold sign band across the cover's top-right corner (dark wood edges, stitched lines, `.ae-uc-ribbon`/`.ae-uc-band` in `AdventureCard.tsx`), sized in the card's em so it reads the same three-across, on a phone and in the lobby, and the painting under it is dimmed (lifted a little on hover). Same words, nothing more said (owner, Dec 21 2026); a Workshop or highlight badge moves to the left column on such a card. The About panel's pill stays. `menu.cjs` checks one labelled ribbon per such card with its words uncut.
+
 ## Dec 22 2026: The Wreck of the Marguerite, round 10's fixes and recorded sound
 
 What round 10's independent panel and the owner found, fixed in the generators (no Gemini spend):
