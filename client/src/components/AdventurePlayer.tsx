@@ -1473,13 +1473,21 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     return () => { cancelAnimationFrame(r); clearTimeout(held); clearTimeout(done); clearTimeout(quiet); if (!finished) { camSeen.current.delete(camView); setEnterCam(null); } };
   }, [camView, cinematicUp, engine]);
   // camera_zoom effect: the room's camera pushes in on a point (and holds) until the room changes or a cutscene ends.
-  const [fxCam, setFxCam] = useState<{ z: number; tx: number; ty: number; seconds: number } | null>(null);
+  // `out`: easing back out to the whole room (zoom 1), still drawn pushed in until its transition ends
+  const [fxCam, setFxCam] = useState<{ z: number; tx: number; ty: number; seconds: number; out?: boolean } | null>(null);
   const fxCamRaf = useRef(0);
+  const fxCamOut = useRef(0);
   useEffect(() => {
     const c = engine.takeCameraZoom();
     if (!c) return;
     const z = Math.max(1, c.zoom);
-    if (z === 1) { setFxCam((f) => (f ? { z: 1, tx: 0, ty: 0, seconds: c.seconds } : f)); return; }
+    if (z === 1) {
+      setFxCam((f) => (f ? { z: 1, tx: 0, ty: 0, seconds: c.seconds, out: true } : f));
+      clearTimeout(fxCamOut.current);
+      fxCamOut.current = window.setTimeout(() => setFxCam((f) => (f && f.out ? { ...f, out: false } : f)), c.seconds * 1000);
+      return;
+    }
+    clearTimeout(fxCamOut.current);
     const fx = c.focus[0], fy = c.focus[1] * 0.75;   // 960x540 picture pixels
     const tx = Math.min(0, Math.max(960 - 960 * z, 480 - fx * z)), ty = Math.min(0, Math.max(540 - 540 * z, 270 - fy * z));
     setFxCam({ z: 1, tx: 0, ty: 0, seconds: c.seconds });
@@ -1488,7 +1496,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     cancelAnimationFrame(fxCamRaf.current);
     fxCamRaf.current = requestAnimationFrame(() => { fxCamRaf.current = requestAnimationFrame(() => setFxCam({ z, tx, ty, seconds: c.seconds })); });
   });
-  useEffect(() => () => cancelAnimationFrame(fxCamRaf.current), []);
+  useEffect(() => () => { cancelAnimationFrame(fxCamRaf.current); clearTimeout(fxCamOut.current); }, []);
   const fxCamUp = useRef(false);
   useEffect(() => {   // a cutscene ending, or another room, puts the camera back at once
     if (cinematicUp) { fxCamUp.current = true; return; }
@@ -3791,8 +3799,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           // (while the prologue's Skip intro button shows, the label sits under it and the item tray moves down to 22%)
           labelTop={fullscreen ? (prologueActive && !cinematic ? 84 : Math.ceil(44 / stageScale) + 2) : 6}
           labelRight={fullscreen ? 16 : 8}
-          // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in
-          hideVerbLabel={inputLocked || engine.isGameOver() || !!enterCam || !!(fxCam && fxCam.z > 1)}
+          // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in,
+          // and while the push eases back out (it once showed, blown up over ☰, as Blackmarsh's lights out zoomed back)
+          hideVerbLabel={inputLocked || engine.isGameOver() || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
           reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}
