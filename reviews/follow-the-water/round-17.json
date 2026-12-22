@@ -1,0 +1,137 @@
+{
+  "adventure": "follow-the-water",
+  "title": "Follow the Water",
+  "date": "2026-12-22",
+  "commit": "d490f8c",
+  "round": 17,
+  "panel": 5,
+  "status": "green",
+  "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+  "reviewers": "A full five-reviewer round (critic, player, designer, director with the polish lead folded in, builder), no carried scores, run in turn by one reviewer playing each persona on one gathered folder (playthrough-out/ftw-r17 at d490f8c), since no sub-agents could be spawned: route-check 89 steps, win, 22 of 22; play.cjs --mouse 89 steps, win, 0 errors; tour.cjs 67 stops, 0 page errors (the six changed stops re-shot); intro.cjs all passed (38.4 s); validate --showcase --strict clean but one advisory; make.py check --strict passed; voice.py --report 810 of 810; check-pixel-art clean; audio --check 0 off the table.",
+  "average": 9.5,
+  "why": "Green at 9.5 (round 16: 9.46 on six reviewers), all five ready, every score 9.45 or more: the goal's 9.5 average is met. Since round 16 every line is voiced and the cave and finale have recorded cues; this round added four Bush lore secrets for replay, moved Nell off Don Tito's figure, staged the snake rap with the machete, and fixed the anole's cut-off frames.",
+  "next": [
+    "Fit far_river's box around the falls' rainbow (~0.02; critic, director).",
+    "Hand-pick the stand spots the floor snap still moves, then fail the build on a far snap (advkit snap_spot) (~0.03; director, builder).",
+    "One hint rung pointing at the stone throw at the reservoir (~0.02; player).",
+    "A fifth secret on the jungle side (~0.02; designer)."
+  ],
+  "owner_asks": [],
+  "ceiling": "9.6 is in reach with the four small agent cards above; past that, more of the owner's taste: a play of the secrets to judge whether the count should show before a first win.",
+  "since": "round 16 (9.46, six reviewers): pairs of creatures leave together (leave.with), the rainbow box fitted, the bat's rim, the intro check on 42 s, the croc's bank warning; then every line voiced (the last 114, Dec 20) and recorded cave and finale cues; this round: secrets, Tito's spot, the machete rap, the anole frames, read-foley and the tour's picture wait.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.55,
+      "potential": 9.65,
+      "ready": true,
+      "lenses": "Critic, AI Skeptic, Streamer",
+      "verdict": "Round 16's two skeptic points are gone: every line is voiced (810 of 810; the toucan, the coatis and the shout at the launch in Nell's own voice) and the cave and the finale have recorded cues of their own. The new Bush lore secrets give a streamer something for chat to chase ('Secrets: 1 of 4, ???'). What a hostile viewer could still clip: the falls' rainbow that answers as the river on half its bow.",
+      "improvements": [
+        {
+          "title": "The falls' rainbow answers as the river on half its bow",
+          "summary": "validate --showcase (round 17): `rainbow` is 47% under `far_river` in falls, an advisory. A click on the bow's left half says the river's line, not the rainbow's bonus Look.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (falls objects); playthrough-out/ftw-r17/validate2.log",
+          "fix": "Cut the far_river box around the bow (two boxes, or a lower top edge left of the falls) so each answers where it is painted; the river's bend keeps its own box.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Show the secrets' count on the card's About before a win",
+          "summary": "A player who never wins never learns the game has Bush lore. The card's About already says 'Secrets found (best)' once found; a 'four to find' line before the first would invite the replay the owner asked for.",
+          "where": "client/src/components/AdventureCard.tsx (shared: the player's owner)",
+          "fix": "Shared player work, filed: About shows 'Bush lore: 4 to find' from setting.secrets' length when none is found yet.",
+          "gain": 0.01,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.5,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Casual Player, Adventure Veteran",
+      "verdict": "The first fifteen minutes stay the best on the menu: the machete on the tin, full meters, Tito's questions coming back. Talking to Don Tito no longer puts Nell on top of him, and the snake heap is rapped with the blade the words name. The secrets reward exactly what a curious veteran already does here (eat everything, ask everything, refuse the jumbie beads).",
+      "improvements": [
+        {
+          "title": "The crocodile's crossing is easy to miss as the 'behind the croc' secret",
+          "summary": "The fourth secret (the Old Steps) is found only by the stone throw; the pebbles' Look carries Pruitt's rule, but nothing else points at the far reeds.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (pebbles, LURE_SPOT)",
+          "fix": "One more hint rung at the reservoir after the croc's first warning: 'Pruitt said a croc goes to a splash' (unvoiced is fine for a hint; or reuse a voiced Pruitt line).",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.5,
+      "potential": 9.65,
+      "ready": true,
+      "lenses": "Game Designer, World Builder",
+      "verdict": "Ground Rule 28 was the gap: the game now has four secrets, each read from flags it already set (ten foods, seven questions, three poison warnings, the Old Steps), so the proof is untouched and the replay has a reason. Every room has its creature and second mover; the world is big without a dead screen.",
+      "improvements": [
+        {
+          "title": "A fifth secret off the jungle side, for symmetry with the water side",
+          "summary": "Three of the four secrets lean on the river half (foods, warnings, the reservoir). The cave and the swath have none of their own.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (SECRETS)",
+          "fix": "e.g. 'Left every creature in peace' (no Hand on any creature: needs a flag per creature Hand, so a small generator change) or 'Read every stone' (the stela, the altar and the stair Looks).",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 9.45,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Film Director, Art and Sound Director, Polish Lead",
+      "verdict": "Three staging slips fixed this round: Nell stood in front of Don Tito's figure whenever she talked to him (a stand spot snapped out of the smudge's floor cut onto him), the rap on the snake's heap was a kneel with a bare hand, and the anole's push-up lost its top row on two frames. At 200% the rooms, the creatures and the death poses hold. Left: a few walk spots still chosen by the floor snap rather than by eye.",
+      "improvements": [
+        {
+          "title": "Spots the floor snap still chooses",
+          "summary": "build_adventure.py prints 'stand spot moved far' for a few walk_to spots (the chicle grove's exit (676, 588) → (552, 584), the champa (330, 470) → (402, 474)). None is on a person (stands preview: 0 flagged), but a spot the snap chose can face her oddly.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (snap_to_floors); tools/preview-hotspots.mjs --stands",
+          "fix": "Give each a spot inside its floor by hand, then make the generator fail on a move over 30 units.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The rainbow's click box",
+          "summary": "As the critic: half the bow answers as the river.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Fit far_river's box around it.",
+          "gain": 0.01,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.5,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Builder, AI Agent",
+      "verdict": "The tools got straighter: read-foley no longer flags a shout ('Here! Over here!'), the tour waits for every picture before a shot (a stop had shown one room's pose over another's painting), and secrets come from one FOODS table and a generator pass with an assert per food. The lesson that cost this round (a snapped stand spot on a person) is in the First-Try Checklist. The one trap left is the snap's warning that nobody reads.",
+      "improvements": [
+        {
+          "title": "Make 'stand spot moved far' fail the build",
+          "summary": "The generator prints it and goes on; Don Tito's overlap shipped through several rounds that way.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (snap_to_floors); tools/advkit (a shared snap with a max move)",
+          "fix": "An advkit helper `snap_spot(view, xy, max_move=30)` that raises past the limit, used by every generator, with a test.",
+          "gain": 0.03,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    }
+  ]
+}
