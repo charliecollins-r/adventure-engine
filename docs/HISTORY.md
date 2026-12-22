@@ -8,6 +8,11 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The Wreck of the Marguerite: the hold left open, the wireless room redrawn alone
+
+- The hold: two single-room tries, both set aside ($0.13). With small grey patches, Gemini drew the rust and the deck's grey patch back. With the whole bays, wall and deck greyed, it drew the deck as one flat darker rectangle. Lesson: never grey a big flat floor area; describe a floor by the seams or planks that cross it. The hold keeps its fifth drawing (design.md → Open).
+- The wireless room: one call ($0.067), its left wall and ceiling greyed and described. The slanting shaft of light, the glaring blank card and the ceiling's light ovals are gone, and the half porthole at the left edge with them. The Morse card is now aged paper on its pins, lower and smaller, so `morse_chart` is refit to (92, 250, 64, 106). Its taken state (`card_gone`) is cut again from one masked edit of the new room ($0.067; the old edit is in `edit_raw/v7/`). The edit drew its pin above the card, outside the mask, so only the card's own cells are cut. Reviewed alone. 143 pictures, $9.36.
+
 ## Dec 22 2026: The Wreck of the Marguerite: the music salon left open, the bridge redrawn alone
 
 - The music salon: two single-room tries, each reviewed alone, both set aside ($0.13). The first fixed the piano, the palm and the stair hall's opening but drew two new rust runs. The second, with the first attached and the runs greyed, came back with an olive moulding and an olive tongue by the office door; a per-pixel tone grade left visible patches. The room keeps its fifth drawing; `raw/tries/music_try7b.png` is the start for a later masked fix (design.md → Open).

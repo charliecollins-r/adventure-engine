@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 9.50",
- "total_usd_est": 9.29,
- "count": 142,
+ "total_usd_est": 9.357,
+ "count": 143,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -364,7 +364,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "edit: the wireless room wall without its Morse card (card_gone); made again on Dec 22 2026 on the wireless room's fifth drawing (v1/ the first); and again on the sixth drawing (v5/ the second)"
+   "use": "edit: the wireless room wall without its Morse card (card_gone); redone Dec 22 2026 on the redrawn room (the first in edit_raw/v7/), its pin drawn outside the mask and left out of the cut; made again on Dec 22 2026 on the wireless room's fifth drawing (v1/ the first); and again on the sixth drawing (v5/ the second)"
   },
   {
    "at": "2026-12-16T21:33:37Z",
@@ -1517,7 +1517,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "edit: the wireless room wall without its Morse card (card_gone); made again on Dec 22 2026 on the wireless room's fifth drawing (v1/ the first); and again on the sixth drawing (v5/ the second)"
+   "use": "edit: the wireless room wall without its Morse card (card_gone); redone Dec 22 2026 on the redrawn room (the first in edit_raw/v7/), its pin drawn outside the mask and left out of the cut; made again on Dec 22 2026 on the wireless room's fifth drawing (v1/ the first); and again on the sixth drawing (v5/ the second)"
   },
   {
    "at": "2026-12-22T07:46:55Z",
@@ -1559,8 +1559,8 @@
   },
   {
    "at": "2026-12-22T13:11:54Z",
-   "out": "backgrounds/raw/wireless.png",
-   "prompt": "scripts/prompts/wireless.txt",
+   "out": "backgrounds/raw/v7/wireless.png",
+   "prompt": "scripts/prompts/v7/wireless.txt",
    "refs": [
     "backgrounds/edit_raw/refs/wireless_regen6_layout.png",
     "backgrounds/edit_raw/refs/galley_clean_example.png"
@@ -1672,7 +1672,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "edit: the wireless room wall without its Morse card (card_gone); made again on Dec 22 2026 on the wireless room's fifth drawing (v1/ the first); and again on the sixth drawing (v5/ the second)"
+   "use": "edit: the wireless room wall without its Morse card (card_gone); redone Dec 22 2026 on the redrawn room (the first in edit_raw/v7/), its pin drawn outside the mask and left out of the cut; made again on Dec 22 2026 on the wireless room's fifth drawing (v1/ the first); and again on the sixth drawing (v5/ the second)"
   },
   {
    "at": "2026-12-22T13:13:56Z",
@@ -1793,8 +1793,8 @@
   },
   {
    "at": "2026-12-22T14:11:19Z",
-   "out": "backgrounds/raw/tries/wireless_try7.png",
-   "prompt": "scripts/prompts/tries/wireless_try7.txt",
+   "out": "backgrounds/raw/wireless.png",
+   "prompt": "scripts/prompts/wireless.txt",
    "refs": [
     "backgrounds/edit_raw/refs/wireless_regen7_layout.png",
     "backgrounds/edit_raw/refs/galley_clean_example.png"
@@ -1802,7 +1802,20 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the wireless room on its own: its drawing attached with the left wall (its slanting shaft of light and the blank white card) and the ceiling's light patches greyed and described plain"
+   "use": "the wireless room; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before); drawn whole a sixth time on Dec 22 2026, walls described as evenly silted, the galley attached as the clean example (v6/ the one before)"
+  },
+  {
+   "at": "2026-12-22T14:13:33Z",
+   "out": "backgrounds/edit_raw/wireless_card.png",
+   "prompt": "scripts/prompts/edit_wireless_card.txt",
+   "refs": [
+    "backgrounds/raw/wireless.png",
+    "backgrounds/edit_raw/refs/wireless_card_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the wireless room wall without its Morse card (card_gone); redone Dec 22 2026 on the redrawn room (the first in edit_raw/v7/), its pin drawn outside the mask and left out of the cut; made again on Dec 22 2026 on the wireless room's fifth drawing (v1/ the first); and again on the sixth drawing (v5/ the second)"
   }
  ]
 }

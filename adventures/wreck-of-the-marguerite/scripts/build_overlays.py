@@ -111,8 +111,10 @@ net[:, 330:] = False
 NET_SHIFT = (-36, 6)                                                # over the opening, hanging off its rim
 cut('promenade', net, 'net_hung', NET_SHIFT, base=NET_BASE)
 cut('promenade', net, 'net_drift', NET_SHIFT, base=NET_BASE)
-# the wireless room: the Morse card gone from the wall
-patch('wireless', 'wireless_card', 'card_gone', (35, 60, 110, 140))
+# the wireless room: the Morse card gone from the wall. Since the room's single-room redraw (Dec 22 2026) the card hangs
+# lower and smaller; the edit of the new room drew its pin well above the card, outside the masked area, so only the
+# card's own cells are cut (the bare wall where it hung)
+patch('wireless', 'wireless_card', 'card_gone', (38, 92, 80, 138))
 # the engine room: the store open (its left door swung out to the left, the shelves inside; the spanner hangs on the
 # hook as its own prop), and the hatch open (the whole ring, its leaf swung toward us over the cage's right end). Each
 # window takes the whole redrawn thing; the store's ends where the hatch leaf starts (the cage's narrow right-hand

@@ -34,7 +34,7 @@ USE = {
     "boats": "the liner and the launches for the opening", "items_a": "item icons, sheet A", "items_b": "item icons, sheet B",
     "photo_closeup": "the photograph close-up",
     "promenade_net": "edit: the porthole with the ghost net cut away (net_cleared, net_drift)",
-    "wireless_card": "edit: the wireless room wall without its Morse card (card_gone)",
+    "wireless_card": "edit: the wireless room wall without its Morse card (card_gone); redone Dec 22 2026 on the redrawn room (the first in edit_raw/v7/), its pin drawn outside the mask and left out of the cut",
     "engine_open": "edit: the engineer's store and the boiler-room hatch open (store_open, hatch_open; Dec 22 2026: made again on the redrawn room, v1/ the first)",
     "purser_safe": "edit: the purser's safe open (safe_open; Dec 22 2026: made again on the redrawn room, v1/ the first)",
     "staircase_porthole": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)",
@@ -88,7 +88,7 @@ USE["music_try7"] = ("the music salon's try on its own: its own picture unfilter
                      "piano and the palm greyed, the piano described as dulled black lacquer; not used: it fixed the piano, the palm and "
                      "the stair hall but drew two new rust runs (reviewed alone)")
 USE["wireless_try7"] = ("the wireless room on its own: its drawing attached with the left wall (its slanting shaft of light and "
-                       "the blank white card) and the ceiling's light patches greyed and described plain")
+                       "the blank white card) and the ceiling's light patches greyed and described plain; reviewed alone, installed")
 USE["hold_try7"] = ("the hold on its own: its fifth drawing attached with two back-wall patches, the right wall and the open "
                    "deck greyed; not used: the rust came back inside the patches and the deck's grey patch was drawn back")
 USE["hold_try7b"] = ("the hold's second try: the whole bays, the right wall and the open deck greyed, the rust wording dropped; "

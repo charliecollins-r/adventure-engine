@@ -22645,12 +22645,12 @@
       "name": "Morse card",
       "description": "A card pinned to the wall.",
       "position": {
-        "x": 86,
-        "y": 198
+        "x": 92,
+        "y": 250
       },
       "size": {
-        "width": 70,
-        "height": 124
+        "width": 64,
+        "height": 106
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -22749,8 +22749,8 @@
       "name": "Wall",
       "description": "Wall.",
       "position": {
-        "x": 119,
-        "y": 315
+        "x": 123,
+        "y": 360
       },
       "size": {
         "width": 10,
@@ -22763,7 +22763,7 @@
       "sprite": {
         "file": "sprites/card_gone.png",
         "frame_width": 29,
-        "frame_height": 50,
+        "frame_height": 39,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,

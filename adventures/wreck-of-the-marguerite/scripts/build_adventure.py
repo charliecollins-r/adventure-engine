@@ -1411,7 +1411,7 @@ purser_objs = [
 
 # ── the wireless room: the Morse card, the message spike ────────────────────────────────────────────────────────
 wireless_objs = [
-    obj('morse_chart', 'Morse card', 'A card pinned to the wall.', 86, 198, 70, 124, [
+    obj('morse_chart', 'Morse card', 'A card pinned to the wall.', 92, 250, 64, 106, [
         I('look', CLOSE('closeup_morse')),
         I('hand', SAY(NEED_FLOAT), [BOOTED, NF('card_taken')]),
         I('hand', [ADD('morse_card'), SHOW('card_gone'), SF('card_taken'), *SFX('paper'),

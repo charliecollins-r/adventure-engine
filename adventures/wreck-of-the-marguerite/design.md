@@ -144,6 +144,8 @@ From then on one room at a time, each judged and reviewed alone before the next 
 
 The bridge was drawn alone the same way (one call, $0.067). Its five windows are each different, its walls plain where rust ran, and its hatches closed planked covers. The telegraph's lever, which the redraw dropped, is put back from the drawing before (`raw/v7/`) in whole game pixels.
 
+The wireless room was drawn alone too (one call): no shaft of light across its left wall, no light ovals on its ceiling, and the Morse card aged paper on its pins (its taken state cut again from a masked edit of the new room).
+
 **Open: the hold.** It keeps its fifth drawing (rust runs on the back wall's bays and round the right doorway, a grey patch on the deck). Two single-room tries were set aside: with small patches greyed Gemini drew the rust and the patch back; with the whole bays, wall and deck greyed it drew the deck as one flat darker rectangle (`raw/tries/hold_try7*.png`).
 
 **Open: the music salon.** It keeps its fifth drawing, with its faults: rust runs under the cornice, rust on the piano, one palm in two pots and a sofa lounge through the stair hall's opening. Its two single-room tries are set aside. The first fixed the piano (dulled black lacquer), the palm (loose sheet music) and the opening (dark, with the stair's first steps) but drew two new rust runs. The second, with the first attached and the runs greyed, cleared them, but came back with an olive moulding on the panel behind the dictating machine and an olive tongue beside the office door. A per-pixel tone grade left visible patches. `raw/tries/music_try7b.png` (prompt `prompts/tries/music_try7b.txt`) is the best start for a later masked fix of those two spots.
