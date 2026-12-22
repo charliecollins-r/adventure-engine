@@ -1522,12 +1522,17 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     }
   });
 
+  // The verb nudge waits for the opening's lines too (a control hint is no use while clicks are held, and it sits
+  // where the caption box goes), then shows after 2.5 s with the controls free and nothing being said.
+  const nudgeLinesUp = lockedLineKey !== '';
   useEffect(() => {
-    if (nudgeMode) {
-      if (gateWaiting || showIntro || wakeBlack || (standupSet && !standingUp) || nudgeReady) return;
-      const t = setTimeout(() => setNudgeReady(true), 2500);
-      return () => clearTimeout(t);
-    }
+    if (!nudgeMode) return;
+    if (gateWaiting || showIntro || wakeBlack || (standupSet && !standingUp) || inputLocked || nudgeLinesUp || nudgeReady) return;
+    const t = setTimeout(() => setNudgeReady(true), 2500);
+    return () => clearTimeout(t);
+  }, [nudgeMode, gateWaiting, showIntro, wakeBlack, standupSet, standingUp, inputLocked, nudgeLinesUp, nudgeReady]);
+  useEffect(() => {
+    if (nudgeMode) return;
     if (gateWaiting || showIntro || wakeBlack || !tutorialSteps.length) return;
     // wait until the player is on their feet (the wake-up narration has had its moment)
     if (standupSet && !standingUp) return;
@@ -3834,7 +3839,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         )}
 
         {nudgeMode && (
-          <VerbNudge cycles={verbCycles} onCycle={handleCycleVerb} visible={nudgeReady && !verbsLearnt(usedVerbs.length, verbCycles) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
+          <VerbNudge cycles={verbCycles} onCycle={handleCycleVerb} visible={nudgeReady && !inputLocked && !verbsLearnt(usedVerbs.length, verbCycles) && !tipsOff && !cinematicUp && !(wakeArmed && standupSet && !standingUp)
             && !engine.isGameOver() && (!(dev.isDev || dev.skipIntro) || dev.forceTutorial)} />
         )}
         {verbFlash && !simpleVerbs && cursorSet.icons[activeVerb] && createPortal(

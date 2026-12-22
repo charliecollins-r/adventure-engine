@@ -1174,7 +1174,7 @@ CI (`.github/workflows/ci.yml`) runs these, the docs drift lint, the validator a
 | `client/src/components/ObjectLineEl.tsx` | `object.line`: an engine-drawn rope (SVG, crisp edges; outline, colour, twist bands), loaded while he travels it |
 | `client/src/engine/lines.ts`, `wearables.ts` | Line geometry (rest curve, loaded dip, routes) and wearable placement on a sprite set's anchors; pure, tested in `AdventureEngine.engineart.test.ts` |
 | `client/src/components/Mouth.tsx`, `TalkOverlayPatch.tsx` | Lip movement: the drawn oval mouth (`mouth`) and mouth patches (`talk_overlay`) |
-| `client/src/components/VerbNudge.tsx` | The right-click badge (`setting.verb_nudge`, tutorial style `"nudge"`); a click or right-click on it steps the verb; gone once `verbsLearnt()` (two different verbs used, or three verb changes) |
+| `client/src/components/VerbNudge.tsx` | The right-click badge (`setting.verb_nudge`, tutorial style `"nudge"`); shown 2.5 s after the controls are free and no line is up (`nudgeReady` in AdventurePlayer waits out `inputLocked` and the opening's lines); a click or right-click on it steps the verb; gone once `verbsLearnt()` (two different verbs used, or three verb changes) |
 | `client/src/verbInput.ts`, `client/src/captionTime.ts` | Verb keys, wheel and typing-target tests; how long a caption stays (voice end + tail, or reading time) |
 | `client/src/engine/walkStep.ts` | Walking by elapsed time in sub-steps; the walk frame and its footsteps |
 | `client/src/components/DocsViewer.tsx` | The guides read in the app (`?docs=builder\|schema\|art\|hotspots\|agent\|tools`), rendered with `marked` |
