@@ -8,7 +8,8 @@
 | `voice/intro_narr_*.mp3`, `voice/death_*.mp3`, `voice/win_narr.mp3` (the opening, the death cards, the win card's closing line) | ElevenLabs, Eleven v4: the platform narrator "David" (`scripts/narrator_takes.json`, `docs/voice/narrator_batch.json`) | ElevenLabs paid-plan commercial licence |
 | `death.mp3` | The platform's death sting, `tools/sounds/death_sting.mp3`: ElevenLabs sound generation (Dec 19 2026), written here by `tools/sfx.py` `death_sting()` at about -18 LUFS | ElevenLabs paid-plan commercial licence |
 
-Everything else is made by code in `scripts/make_audio.py` (`tools/sfx.py`): the effects (pour, padlock, cat, the
-matchbox's hiss, the stair, the snip, the gallery door, the lamp catching, the blast), the opening's fog horn and
-thunderclap, the schooner's bell, the chimes, the footsteps on boards, grating and plate (`steps/`) and the four
-rooms' storm beds. A real recording replaces any of them at the same path; credit it here and in `metadata.credits`.
+| `ambient_watch.mp3`, `ambient_lamp.mp3`, `ambient_gallery.mp3` (three rooms' storm beds), `stair_climb.mp3`, `pour.mp3`, `cat_grumble.mp3`, `gallery_door.mp3`, `padlock.mp3`, `chain.mp3`, `clock_wind.mp3`, `tube_door.mp3`, `hiss.mp3`, `lamp_lit.mp3`, `boom.mp3`, `ship_bell.mp3` | Made for this game with ElevenLabs sound generation (Dec 22 2026, the owner's go): one generation per sound from the prompts in `scripts/recorded_sfx.json`, never regenerated; raw takes in `source/sfx/` (866 credits, `source/sfx/credits.log`); trimmed, looped (the beds) and mastered by `scripts/make_recorded_sfx.py` | ElevenLabs paid-plan commercial licence |
+
+Everything else is made by code in `scripts/make_audio.py` (`tools/sfx.py`): the keeper's room's storm bed (its
+recorded take was not a steady bed and is not installed: `recorded_sfx.json` says why), the snip, the cat's thump,
+the opening's fog horn and thunderclap, the chimes, and the footsteps on boards, grating and plate (`steps/`). A real recording replaces any of them at the same path; credit it here and in `metadata.credits`.
