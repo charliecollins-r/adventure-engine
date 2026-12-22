@@ -1,0 +1,17 @@
+Pixel art character sprite sheet for a 1993 VGA point-and-click adventure game: three small figures of the same diver reaching out a hand to take something, in one row.
+
+The three attached pictures, in order:
+1. A room of this game. Draw with exactly its pixel size: every pixel a hard square block exactly as big as the blocks in that room (480 blocks across the whole picture), with its crisp dark outlines and no anti-aliasing.
+2. The layout and size guide: three grey mannequins drawn with the same block size. Put one figure exactly where each mannequin is, exactly as big as it and in its pose. No figure may be bigger than its mannequin or overlap another. The ORANGE limbs are the NEAR leg and arm (lighter, drawn on top) and the PURPLE limbs the FAR leg and arm (darker, drawn behind). Do NOT draw the mannequins, their colours or the grey background.
+3. This game's character sheet: copy Ida (the diver) exactly: her design, size, block size, colours and simple, bold way of drawing. Her side-on standing figure in its top row is exactly how she must look standing side-on, and its first swimming figure in its bottom row (the glide) is exactly how she must look lying flat in the water.
+
+How to draw her: SIMPLE and BOLD, like the sprites of a 1990s Sierra adventure. A clean dark outline, one block wide, all the way round the figure and round each big shape. Big flat areas of colour, each with only one lit tone and one shadow tone: no dithering, no speckle, no streaks, no fine texture. The reaching hand is a clear open mitten shape with its thumb up, the fingers curled a little as if about to close on something; her other hand hangs at her side.
+
+Ida: a young woman salvage diver of 1922 in the hard-hat diving dress of picture 3: the big round polished copper helmet with a brass band, one round front window with her face, a small round window on each side, a short brass hose fitting at the back (no hose drawn), a copper breastplate edged in brass, a baggy oatmeal canvas dress with a teal-grey shadow, a dark brown belt, brass cuffs, bare hands.
+
+All three face RIGHT and are side-on:
+Figure 1, standing in her heavy weighted diving boots, firmly on the ground, the near foot a little ahead, leaning forward a little: her near arm reaching forward and a little down, the hand out in front of her at the height of her belt, as if taking something off a workbench.
+Figure 2, standing in her heavy weighted diving boots, firmly on the ground, upright: her near arm stretched straight out forward at the height of her shoulder, the hand level with the bottom of her helmet, as if lifting something off a hook on a wall in front of her.
+Figure 3, afloat: she has taken her boots off and wears thick grey wool socks, lying flat and prone in the water like the glide, her legs straight out behind her; her near arm reaches forward and up past the front of her helmet, the hand above and ahead of the helmet, as if taking something off a high shelf above her.
+
+Lit from the upper left with warm sunlight, cool teal shadows. The background is one flat, pure blue (#0000FF) everywhere around the figures, from edge to edge, with no blue anywhere on them, no shadow, no floor, no scenery, no wall, no water, no bubbles. No text, no letters, numbers or labels.

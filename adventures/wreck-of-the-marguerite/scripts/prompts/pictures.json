@@ -1,7 +1,7 @@
 {
- "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.2",
- "total_usd_est": 6.141,
- "count": 95,
+ "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.3",
+ "total_usd_est": 6.208,
+ "count": 96,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -1215,6 +1215,20 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp"
+  },
+  {
+   "at": "2026-12-22T05:18:47Z",
+   "out": "sprites/raw/ida_grab.png",
+   "prompt": "scripts/prompts/ida_grab.txt",
+   "refs": [
+    "backgrounds/raw/v1/bow.png",
+    "sprites/raw/ref_layout_grab.png",
+    "sprites/raw/ida_sheet3.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "Dec 22 2026: Ida taking a thing in her hand (her near arm straight out at belt and at shoulder height standing, forward and up past the helmet afloat), laid out by layout_guide.py grab and read by build_sprites.py into her grab_high and grab_float sets: the launch bench's tools, the spanner on the store's door and Pomme off the top bunk"
   }
  ]
 }

@@ -4,6 +4,7 @@ as many blocks tall as in the game) and a pixel-size reference (a guide block is
 drawn on top, far limbs purple and drawn behind; heads grey with a nose that shows the way she faces.
 
     python3 scripts/layout_guide.py      # sprites/raw/ref_layout_ida.png, ref_layout_poses.png
+    python3 scripts/layout_guide.py grab # sprites/raw/ref_layout_grab.png (the arm-forward reaches)
 """
 import math, os
 from PIL import Image, ImageDraw
@@ -245,8 +246,23 @@ def strike_sheet():
     return g.save('ref_layout_strike.png')
 
 
+def grab_sheet():
+    """16:9, three figures facing right (Dec 22 2026: a pickup is seen taken; her reach sheet has both arms overhead and
+    her kneel is too low for a bench or a hook): standing, the near arm reaching forward to waist height (the launch's
+    bench); standing, the near arm reaching straight forward at shoulder height (a hook); afloat and prone, the near arm
+    reaching forward and up (a high bunk)."""
+    g = G(480, 270)
+    base = 206
+    g.side(100, base, (8, 2, -10, -6), (40, 70, -4, -4), lean=8)                  # forward to waist height
+    g.side(240, base, (8, 2, -10, -6), (94, 98, -4, -4))                          # straight forward, shoulder height
+    swimmer(g, 380, 176, ((-30, -36), (150, 160), (178, 180), (182, 180)))         # afloat, forward and up
+    return g.save('ref_layout_grab.png')
+
+
 if __name__ == '__main__':
     import sys
+    if sys.argv[1:] == ['grab']:
+        print(grab_sheet())
     if sys.argv[1:] == ['deaths']:
         print(deaths_sheet())
     elif sys.argv[1:] == ['float']:
