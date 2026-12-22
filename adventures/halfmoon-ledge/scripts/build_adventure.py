@@ -1457,8 +1457,9 @@ def _n(clips):
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}
 
 # Hints: the LAST matching one is shown, so the order is least to most urgent. Each nudges first, then answers. Both
-# rooms share the item hints; each room adds where to go.
-SHARED_HINTS = [
+# rooms share the item hints; each room adds where to go. `down`: said in the keeper's room, where the stove is.
+def shared_hints(down=False):
+  return [
     H("Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.",
       [cat_on_box, F('lamp_seen')], nudge="Commodore doesn't move for words. He moves for supper."),
     H("He turns his nose up at cold herring. Warm the kipper on the stove first, then put it in his dish.",
@@ -1484,7 +1485,8 @@ SHARED_HINTS = [
     H("The matches on the stove are dry. Take them.", [F('matches_dry'), NHAS('dry_matches')],
       nudge="The matchbox on the stove has stopped steaming."),
     H("Set the wet matches on the hot stove to dry.", [HAS('wet_matches')],
-      nudge="Wet matches want heat, and I know what's hot in here."),
+      nudge="Wet matches want heat, and I know what's hot in here." if down else
+            "Wet matches want heat. The stove downstairs has plenty."),
     # the clockwork (it matters once he has seen it, or lit the lamp and seen the lens stand still)
     H("The crank went down the weight tube. It has a little door in the watch room.",
       [F('clock_seen'), NF('tube_open'), NHAS('winding_crank'), NHAS('hook_line'), NF('clock_wound')],
@@ -1495,10 +1497,10 @@ SHARED_HINTS = [
       nudge="A hook and line, and a crank at the foot of a tube."),
     H("Fit the winding crank on the clockwork under the lens, and wind it.", [HAS('winding_crank')],
       nudge="A crank, and a clock that wants winding."),
-]
+  ]
 DOWN_HINTS = [
     H("Go up the spiral stair and look at the lamp.", nudge="The light's out up top. I should see what it needs."),
-    *SHARED_HINTS,
+    *shared_hints(down=True),
     H("The lamp wants trimming first, and my wick scissors are on the table, by the reading lamp.",
       [F('lamp_seen'), NF('wick_trimmed'), NHAS('wick_scissors')], nudge="The stub upstairs wants cutting out."),
     H("Up the stairs with the wick, the full can and the dry matches.",
@@ -1507,20 +1509,20 @@ DOWN_HINTS = [
 ]
 MID_HINTS = [
     H("Up the stair to the lamp room, and look at the lamp.", nudge="The light's out up top. I should see what it needs."),
-    *SHARED_HINTS,
+    *shared_hints(),
     H("Up the stair with the wick, the full can and the dry matches.",
       [HAS('dry_matches'), ANY(HAS('lamp_wick'), F('wick_fitted')), ANY(HAS('oil_can_full'), F('lamp_filled'))],
       nudge="Wick, oil, match. That's everything. Up I go."),
 ]
 OUT_HINTS = [
     H("Back inside. Waving won't turn her; only the lamp will.", nudge="She can't see me. She could see a light."),
-    *SHARED_HINTS,
+    *shared_hints(),
 ]
 UP_HINTS = [
     H("Look at the lamp in the lens: it says what it needs.", nudge="The lamp's the reason I'm up here."),
     H("The log on the shelf gives the order: trim, wick, fill, light.", [F('lamp_seen'), NF('log_read')],
       nudge="The log says what the Board wants done, every night."),
-    *SHARED_HINTS,
+    *shared_hints(),
     H("My wick scissors are on the table in the keeper's room. Bring them up and trim the burnt stub out.",
       [F('lamp_seen'), NF('wick_trimmed'), NHAS('wick_scissors')], nudge="The stub wants cutting out, and I left the "
       "scissors at supper."),

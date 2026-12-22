@@ -32,7 +32,7 @@
     "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 335 lines, all of his but three answers to two items tried together, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with the platform's shared death sting.",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 342 lines, all of his but three answers to two items tried together, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with the platform's shared death sting.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -1533,9 +1533,9 @@
               "item": "wet_matches"
             }
           ],
-          "nudge": "Wet matches want heat, and I know what's hot in here.",
+          "nudge": "Wet matches want heat. The stove downstairs has plenty.",
           "voice": "audio/voice/amos_024.mp3",
-          "nudge_voice": "audio/voice/amos_025.mp3"
+          "nudge_voice": "audio/voice/amos_338.mp3"
         },
         {
           "text": "The crank went down the weight tube. It has a little door in the watch room.",
@@ -2412,9 +2412,9 @@
               "item": "wet_matches"
             }
           ],
-          "nudge": "Wet matches want heat, and I know what's hot in here.",
+          "nudge": "Wet matches want heat. The stove downstairs has plenty.",
           "voice": "audio/voice/amos_024.mp3",
-          "nudge_voice": "audio/voice/amos_025.mp3"
+          "nudge_voice": "audio/voice/amos_338.mp3"
         },
         {
           "text": "The crank went down the weight tube. It has a little door in the watch room.",
@@ -3006,9 +3006,9 @@
               "item": "wet_matches"
             }
           ],
-          "nudge": "Wet matches want heat, and I know what's hot in here.",
+          "nudge": "Wet matches want heat. The stove downstairs has plenty.",
           "voice": "audio/voice/amos_024.mp3",
-          "nudge_voice": "audio/voice/amos_025.mp3"
+          "nudge_voice": "audio/voice/amos_338.mp3"
         },
         {
           "text": "The crank went down the weight tube. It has a little door in the watch room.",
@@ -6099,7 +6099,8 @@
             },
             {
               "type": "message",
-              "text": "Empty, and he knows it. He checked it at noon."
+              "text": "Empty, and he knows it. He checked it at noon.",
+              "voice": "audio/voice/amos_332.mp3"
             }
           ]
         },
@@ -6173,7 +6174,8 @@
             },
             {
               "type": "message",
-              "text": "He's wound tight enough already."
+              "text": "He's wound tight enough already.",
+              "voice": "audio/voice/amos_333.mp3"
             }
           ]
         },
@@ -6197,7 +6199,8 @@
             },
             {
               "type": "message",
-              "text": "Fish for a cat? He'd take the hook and the hand."
+              "text": "Fish for a cat? He'd take the hook and the hand.",
+              "voice": "audio/voice/amos_334.mp3"
             }
           ]
         },
@@ -6221,7 +6224,8 @@
             },
             {
               "type": "message",
-              "text": "String, for an eighteen-pound tom? He retired from string in '82."
+              "text": "String, for an eighteen-pound tom? He retired from string in '82.",
+              "voice": "audio/voice/amos_335.mp3"
             }
           ]
         },
@@ -6245,7 +6249,8 @@
             },
             {
               "type": "message",
-              "text": "He's caught more fish off the Mary Pell than I ever did. He won't rise to it."
+              "text": "He's caught more fish off the Mary Pell than I ever did. He won't rise to it.",
+              "voice": "audio/voice/amos_336.mp3"
             }
           ]
         }
@@ -12867,7 +12872,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Shoo. Go and find a lit lamp, like the rest of us."
+              "text": "Shoo. Go and find a lit lamp, like the rest of us.",
+              "voice": "audio/voice/amos_337.mp3"
             }
           ]
         }

@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The Light at Halfmoon Ledge, panel round 19: 9.54, over the 9.5 goal
+
+- **The round's fixes:** the verb badge (`VerbNudge`, shared player code) now waits until input is free and no line is up, so it no longer sits on the caption box stepping through the verbs over the locked wake lines (`nudgeReady` in `AdventurePlayer.tsx`; ADVENTURE_SCHEMA → `verb_nudge`); the six captions written with the clockwork after its batch (Commodore's answers to the empty can, the S-hook, the twine, the hook and line and the crank, and the moth's Hand) recorded in Amos's voice, and the wet matches' nudge, which said "I know what's hot in here" in every room, now says "The stove downstairs has plenty" upstairs (`shared_hints(down)` in `build_adventure.py`): 7 takes, 194 credits through the API, `amos_332`-`338`; two stale `voices.json` entries for lines that moved with the green book dropped; the tour's winding stop shot from the clockwork's stand spot (it wound the air in front of the pedestal where the room set him down). 541 of 544 lines voiced; proof unchanged, 8,257 states, 0 soft-locked.
+- **Material:** route-check 53 steps, 26 of 26; play.cjs and `--mouse` 0 errors; tour 54 stops, 0 errors; both intro checks passed (26 s); footsteps 20 of 20; validate `--showcase --strict` 0 errors, 0 warnings (22 pass, 0 fail, 10 by eye); `make.py check --strict` passed; the theme 8.0 dB under the whole through a 200 Hz high-pass (round 18: 16.3).
+- **Panel (five reviewers, one reviewer playing each in turn):** critic 9.6, player 9.55, designer 9.5, director 9.5 (polish folded in), builder 9.55; average 9.54, all ready, green. Next for an agent: the fishing shown on screen (the twine into the tube, the crank in the doorway) and the clockwork given more presence in code; a lint for shared hints with room words. The owner's: a listen on small speakers, three combination lines (about 70 credits), a longer theme and a finale, the fog-bell house.
+
 ## Dec 22 2026: The Wreck of the Marguerite: the hold left open, the wireless room redrawn alone
 
 - The hold: two single-room tries, both set aside ($0.13). With small grey patches, Gemini drew the rust and the deck's grey patch back. With the whole bays, wall and deck greyed, it drew the deck as one flat darker rectangle. Lesson: never grey a big flat floor area; describe a floor by the seams or planks that cross it. The hold keeps its fifth drawing (design.md → Open).
