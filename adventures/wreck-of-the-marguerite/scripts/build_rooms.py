@@ -181,11 +181,36 @@ def grade(low, room):
     rooms, where no daylight reaches (a reviewer, Dec 22 2026): its blues turned toward the boiler room's teal and a
     step darker, and the portholes' glass dimmed to a faint far glow."""
     import numpy as np, cv2
-    if room != 'stokehold':
+    if room not in ('stokehold', 'purser', 'hold'):
         return low
     hsv = cv2.cvtColor(low, cv2.COLOR_RGB2HSV).astype(np.float32)        # H 0-180, S and V 0-255
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
     yy, xx = np.mgrid[0:low.shape[0], 0:low.shape[1]]
+    if room == 'hold':
+        # "My lamp makes a white room in the dark" (round 10: the hold was lit evenly, ceiling to corners): the hold
+        # falls away into the dark round the lamp's reach, its ceiling and its far corners a step or two darker, the
+        # middle where she stands untouched (the game's white lamp pool, lighting_variants, sits on it)
+        r = np.hypot((xx - 225) / 250.0, (yy - 190) / 150.0)
+        v = v * (1 - 0.5 * _ramp(r, 0.45, 1.25))
+        hsv = np.dstack([h, s, np.clip(v, 0, 255)]).astype(np.uint8)
+        return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+    if room == 'purser':
+        # the purser's office had a shaft of sunlight from its porthole across the panelling, fifteen fathoms down
+        # (round 10, the director): along the shaft (from the porthole's centre, down and right) its pale yellow-green
+        # cells go back to the wall's teal and a step darker, the moulding lines kept by scaling, not replacing; the
+        # glass itself dimmed to a far glow. The safe and the brass rim are outside the hue gate and the box.
+        d = np.array([1, 0.62]) / np.hypot(1, 0.62)
+        px, py = xx - 125.0, yy - 30.0
+        along, across = px * d[0] + py * d[1], -px * d[1] + py * d[0]
+        band = _ramp(along, 12, 34) * _ramp(across, -26, -18) * (1 - _ramp(across, 30, 38)) * (1 - _ramp(xx, 262, 270))
+        w = band * _ramp(h, 36, 48) * np.maximum(_ramp(86 - h, 0, 4), _ramp(205 - s, 0, 40))
+        lit = _ramp(v, 140, 170)
+        h = h + (87 - h) * w
+        s = s + (212 - s) * w * lit + s * 0.25 * w * (1 - lit)
+        v = v * (1 - 0.13 * w)
+        v = v * (1 - 0.28 * (np.hypot(xx - 125, yy - 30) < 19) * _ramp(v, 160, 185))
+        hsv = np.dstack([np.clip(h, 0, 179), np.clip(s, 0, 255), np.clip(v, 0, 255)]).astype(np.uint8)
+        return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
     def box(x0, y0, x1, y1, soft=4):
         dx = np.maximum(np.maximum(x0 - xx, xx - x1), 0); dy = np.maximum(np.maximum(y0 - yy, yy - y1), 0)
         return 1 - _ramp(np.hypot(dx, dy), 0, soft)
@@ -198,6 +223,49 @@ def grade(low, room):
     v = v * (1 - 0.3 * w)                                              # and their cyan rims no longer lit
     hsv = np.dstack([np.clip(h, 0, 179), np.clip(s, 0, 255), np.clip(v, 0, 255)]).astype(np.uint8)
     return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+
+
+# Rust drips under the cornice and the beams (round 10, the director: three interiors read as another painting from
+# the rest of the wreck, which two redraws a room could not clean). Each drip is found in a small box, in game pixels,
+# and filled with whole pixels copied from the same wall a few rows either way (advkit.edits.patch_fill: no pixel
+# averaged or resampled). `wall`: a cell more than `n` (sum of |RGB|) from the wall just left and right of the box on
+# its row (the salon's grey-green drips on its teal panels); `grey`: a cell whose green is not `n` over its red, and
+# not a black line (the stokehold's red and brown rust); `navy`: a brown cell (blue not 30 over red) or a dark grey one
+# (blue not 26 over green and dark) in the hold's lit bays, which keeps the navy arch frames.
+DRIPS = {
+    'music': ('wall', 30, [(117, 31, 131, 62), (238, 31, 258, 52), (316, 31, 332, 50)]),
+    'hold': ('navy', 0, [(110, 36, 152, 80), (164, 37, 201, 80), (205, 38, 250, 70)]),
+    'stokehold': ('grey', 12, [(2, 18, 50, 75), (268, 64, 302, 88), (2, 100, 24, 128)]),
+}
+
+
+def dedrip(low, room):
+    import numpy as np, cv2
+    from advkit.edits import patch_fill
+    if room not in DRIPS:
+        return low
+    kind, n, boxes = DRIPS[room]
+    f = low.astype(int); H, W = f.shape[:2]
+    r, g, b = f[..., 0], f[..., 1], f[..., 2]
+    inbox = np.zeros((H, W), bool)
+    for x0, y0, x1, y1 in boxes:
+        inbox[y0:y1, x0:x1] = True
+    if kind == 'wall':
+        drip = np.zeros((H, W), bool)
+        for x0, y0, x1, y1 in boxes:
+            side = np.median(np.concatenate([f[y0:y1, max(0, x0 - 6):x0], f[y0:y1, x1:x1 + 6]], 1), axis=1)
+            drip[y0:y1, x0:x1] = np.abs(f[y0:y1, x0:x1] - side[:, None, :]).sum(-1) > n
+        grow = 3
+    elif kind == 'grey':
+        drip = (g - r < n) & (f.sum(-1) > 60); grow = 2
+    else:
+        drip = (b - r < 30) | ((b - g < 26) & (f.sum(-1) < 0x9a)); grow = 3
+    k = np.ones((grow, grow), np.uint8)
+    target = cv2.dilate((drip & inbox).astype(np.uint8), k).astype(bool) & inbox
+    near = cv2.dilate(inbox.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool) if kind != 'wall' else \
+        cv2.dilate(inbox.astype(np.uint8), np.ones((9, 49), np.uint8)).astype(bool)
+    source = near & ~cv2.dilate((drip & near).astype(np.uint8), np.ones((5, 5) if kind == 'wall' else (3, 3), np.uint8)).astype(bool)
+    return patch_fill(low, target, source, half=2, row_window=3 if kind != 'navy' else 4)
 
 
 for room in ROOMS:
@@ -250,6 +318,18 @@ for room in ROOMS:
         lever = ~((b[..., 2] > b[..., 0] + 60) & (b[..., 2] > 140) & (b[..., 1] > 100))
         low = low.copy()
         low[y0:y1, x0:x1][lever] = b[lever].astype(low.dtype)
+    low = dedrip(low, room)
+    if room == 'boiler':
+        # the air pocket's surface was one white line across the whole frame, over the near bulkhead and its door too
+        # (round 10, the director): a level surface meets the far wall at one height and a nearer wall elsewhere, so
+        # it now stops where the first boiler starts and the bulkhead is whole there (its rows copied from its own
+        # wall just above and below, advkit.edits.patch_fill, whole pixels)
+        import numpy as np
+        from advkit.edits import patch_fill
+        target = np.zeros(low.shape[:2], bool); source = np.zeros(low.shape[:2], bool)
+        target[121:135, 0:118] = True
+        source[100:121, 0:118] = True; source[135:160, 0:118] = True
+        low = patch_fill(low, target, source, half=3, row_window=16)
     low = grade(low, room)
     P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
     if room != 'win':       # the win picture itself is only a source now: the game shows sunset.webp and win_card.webp
