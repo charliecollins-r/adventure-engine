@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: Follow the Water, panel round 18: 9.27 (an independent panel), red
+
+An independent five-reviewer panel at 8bc2bbc, on real play (`play.cjs --mouse --film`) and the full tour: critic 9.40 and player 9.35 ready, designer 9.25, director 9.05, builder 9.30. Round 17's faults are gone; what is left is the cave's flame clue (the passage and the crack look alike), the lane chop hitting air, told deeds (the liana tie, the driftwood kneels), Tito's hover name, blocking at the bananas and the finale, dithered steam and smoke tops, the cave painting's bottom band and stream direction, the water milestone never reached on the direct route, no nudge at Energy 1, the croc's unseen turn, the capuchin's unseen flash, a death card titled like the game, and `play.cjs` film rows that say "idle" under a pose. For the owner: longer music loops (new ElevenLabs Music takes). Results in `reviews/follow-the-water/round-18.json`.
+
 ## Dec 22 2026: proofs only when the logic changed
 
 - **Why:** the owner found the soft-lock proofs took hours, slowed the shared machine and mostly followed changes that can't affect solvability. The Marguerite went stale ("logic changed") from adding `mirror_right`, a look-only hotspot.
