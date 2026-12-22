@@ -85,9 +85,12 @@ USE["ballroom"] += ("; drawn alone a seventh time on Dec 22 2026, its own pictur
                     "the doorway and the floor greyed, the wall in soft shadow and the marble a deep grey-green (reviewed alone, "
                     "installed; v7/ the one before; the first try is in tries/)")
 USE["music_try7"] = ("the music salon's try on its own: its own picture unfiltered, the upper walls, the stair hall opening, the "
-                     "piano and the palm greyed, the piano described as dulled black lacquer")
+                     "piano and the palm greyed, the piano described as dulled black lacquer; not used: it fixed the piano, the palm and "
+                     "the stair hall but drew two new rust runs (reviewed alone)")
 USE["music_try7b"] = ("the music salon's second try on its own: the first try attached as the layout with its two rust runs "
-                      "greyed and the wall there described plain and unmarked")
+                      "greyed and the wall there described plain and unmarked; not used: the runs gone, but the panel behind the dictating "
+                      "machine came back with an olive moulding and an olive tongue by the office door, which a tone grade could not "
+                      "clean without leaving patches (reviewed alone; kept as the start for a later masked fix)")
 USE["cabin14_try6"] = "a try at cabin 14's sixth drawing, not used: a slanting band of light still crossed the wall by the bunks (re-prompted)"
 USE["ballroom_try6"] = "a try at the ballroom's sixth drawing, not used: pale wedges of light across the marble (re-prompted)"
 USE["ballroom_try6b"] = "a second try at the ballroom's sixth drawing, not used: a little coral grew by the left mirror (re-prompted)"

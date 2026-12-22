@@ -1737,7 +1737,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the music salon's try on its own: its own picture unfiltered, the upper walls, the stair hall opening, the piano and the palm greyed, the piano described as dulled black lacquer"
+   "use": "the music salon's try on its own: its own picture unfiltered, the upper walls, the stair hall opening, the piano and the palm greyed, the piano described as dulled black lacquer; not used: it fixed the piano, the palm and the stair hall but drew two new rust runs (reviewed alone)"
   },
   {
    "at": "2026-12-22T13:53:53Z",
@@ -1750,7 +1750,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the music salon's second try on its own: the first try attached as the layout with its two rust runs greyed and the wall there described plain and unmarked"
+   "use": "the music salon's second try on its own: the first try attached as the layout with its two rust runs greyed and the wall there described plain and unmarked; not used: the runs gone, but the panel behind the dictating machine came back with an olive moulding and an olive tongue by the office door, which a tone grade could not clean without leaving patches (reviewed alone; kept as the start for a later masked fix)"
   }
  ]
 }
