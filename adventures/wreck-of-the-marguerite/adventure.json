@@ -24,6 +24,7 @@
     "version": "1.0",
     "lint": {
       "locale": "en-GB",
+      "pickups": true,
       "edge_copies": {
         "descent|stern": "the open water's plain gradient at the top left, no shared art",
         "bow|descent": "the open water's plain gradient at the top right, no shared art",
@@ -11511,21 +11512,37 @@
                 {
                   "effects": [
                     {
-                      "type": "add_item",
-                      "item": "hammer"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "knife"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "tools",
-                      "value": "true"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "audio/item_pickup.mp3"
+                      "type": "play_pose",
+                      "facing": "right",
+                      "steps": [
+                        {
+                          "sprite_set": "grab_high",
+                          "seconds": 0.6
+                        },
+                        {
+                          "sprite_set": "grab_high",
+                          "seconds": 0.8,
+                          "effects": [
+                            {
+                              "type": "add_item",
+                              "item": "hammer"
+                            },
+                            {
+                              "type": "add_item",
+                              "item": "knife"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "tools",
+                              "value": "true"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/item_pickup.mp3"
+                            }
+                          ]
+                        }
+                      ]
                     },
                     {
                       "type": "message",
@@ -11553,9 +11570,9 @@
         }
       ],
       "walk_to": {
-        "x": 712,
-        "y": 620,
-        "facing": "up"
+        "x": 636,
+        "y": 622,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/prop_tools.png",
@@ -20710,21 +20727,34 @@
           ],
           "then": [
             {
-              "type": "add_item",
-              "item": "pomme"
-            },
-            {
-              "type": "hide_object",
-              "object": "pomme_doll"
-            },
-            {
-              "type": "add_score",
-              "id": "pomme_found",
-              "points": 3
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/item_pickup.mp3"
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "grab_float",
+                  "seconds": 1.4,
+                  "at_frame": 1,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "pomme"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "pomme_doll"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "pomme_found",
+                      "points": 3
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/item_pickup.mp3"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -20746,9 +20776,9 @@
         }
       ],
       "walk_to": {
-        "x": 430,
-        "y": 358,
-        "facing": "up"
+        "x": 394,
+        "y": 413,
+        "facing": "right"
       },
       "look_range": false
     },
@@ -24111,21 +24141,102 @@
           ],
           "then": [
             {
-              "type": "add_item",
-              "item": "spanner"
-            },
-            {
-              "type": "set_flag",
-              "flag": "spanner_taken",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "spanner_hung"
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/item_pickup.mp3"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [422, 644]
+                  ],
+                  "from_here": true,
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "facing": "right",
+                      "steps": [
+                        {
+                          "sprite_set": "grab_high",
+                          "seconds": 0.6
+                        },
+                        {
+                          "sprite_set": "grab_high",
+                          "seconds": 0.8,
+                          "effects": [
+                            {
+                              "type": "add_item",
+                              "item": "spanner"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "spanner_taken",
+                              "value": "true"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "spanner_hung"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/item_pickup.mp3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [446, 685]
+                  ],
+                  "from_here": true,
+                  "facing": "right",
+                  "sprite_set": "swim",
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "facing": "right",
+                      "steps": [
+                        {
+                          "sprite_set": "grab_float",
+                          "seconds": 1.4,
+                          "at_frame": 1,
+                          "effects": [
+                            {
+                              "type": "add_item",
+                              "item": "spanner"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "spanner_taken",
+                              "value": "true"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "spanner_hung"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/item_pickup.mp3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -24194,8 +24305,8 @@
       "name": "Spanner",
       "description": "Spanner.",
       "position": {
-        "x": 636,
-        "y": 374
+        "x": 492,
+        "y": 494
       },
       "size": {
         "width": 10,
@@ -35959,6 +36070,47 @@
             [
               [107, 26],
               [106, 25]
+            ]
+          ]
+        }
+      },
+      "grab_high": {
+        "file": "sprites/ida_grab_high.png",
+        "frame_width": 88,
+        "frame_height": 97,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "anchors": {
+          "hose": [
+            [
+              [40, 11]
+            ]
+          ]
+        }
+      },
+      "grab_float": {
+        "file": "sprites/ida_grab_float.png",
+        "frame_width": 222,
+        "frame_height": 158,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2.5,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "loop": false,
+        "anchors": {
+          "hose": [
+            [
+              [107, 66],
+              [102, 65]
             ]
           ]
         }

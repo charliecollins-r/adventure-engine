@@ -40,6 +40,7 @@ USE = {
     "staircase_porthole": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)",
     "boiler_ledge": "edit: the boiler room's one way up: an iron ladder between the boilers through the silver to a catwalk ledge with a handrail in the trapped air (merged in game pixels by build_rooms.py)",
     "ida_float": "Ida afloat, side-on (Dec 20 2026: floating is always the prone swim): the tip forward from upright to the glide (two frames, the lift and the settle), and prone the hands to the hose coupling (the leak clamp), fouled in the net and yanked ahead (her deaths afloat), read by build_sprites.py",
+    "ida_grab": "Dec 22 2026: Ida taking a thing in her hand (her near arm straight out at belt and at shoulder height standing, forward and up past the helmet afloat), laid out by layout_guide.py grab and read by build_sprites.py into her grab_high and grab_float sets: the launch bench's tools, the spanner on the store's door and Pomme off the top bunk",
     "ida_strike": "round 9: Ida side-on with the hammer (raised behind her helmet, half-way, the blow straight out), laid out by layout_guide.py strike and read by build_sprites.py into her strike_up/mid/hit sets: the climax's answer struck in Morse on the stern's plating",
     "ida_deaths": "Ida's death sheet: twelve one-off poses (clutching the cut hose, fouled in the net, blown back, the moray's recoil, the falling rail, the grouper's yank, the scorpionfish sting, the last gasp, up like a cork, hauled up) cut into her die_* sets by build_sprites.py",
     "tenants": "round 7: the interiors' tenants on one sheet (a hermit crab in a teacup, a cuttlefish, a red crab, a conger eel, a seahorse, a puffer, each with its reaction) and the two keepsakes (Anton's brass button, Sully's cap badge), cut by build_tenants.py; the lobster and turtle are the reef sheets' own (the octopus is drawn in code since round 8)",
@@ -69,7 +70,7 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
             "use": USE.get(stem, stem)})
         total += e.get("usd_est", 0)
 pics.sort(key=lambda p: p["at"] or "")
-out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.2",
+out = {"about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.3",
        "total_usd_est": round(total, 3), "count": len(pics), "pictures": pics}
 (SCN / "scripts/prompts/pictures.json").write_text(json.dumps(out, indent=1) + "\n")
 print(f"pictures.json: {len(pics)} pictures, ${total:.2f}")

@@ -22,7 +22,9 @@ Twelve rooms (REDRAWN) were drawn again whole on Dec 22 2026, each with its old 
 its layout: the frames they had copied from the crash (and the masked corner and left-edge repaints laid over them)
 are gone, and no strip is merged onto any of them.
 The falls, the creek and the fig were drawn whole once more the same day with that first redraw attached
-(prompts/<room>_redraw2.txt; the owner: the falls' dead tree, the creek's cut-in left, the fig's blocked way west).
+(prompts/<room>_redraw2.txt; the owner: the falls' dead tree, the creek's cut-in left, the fig's blocked way west), and
+the creek a third time (prompts/creek_redraw3.txt: its second left bank was a wall of blocks). grade() tones a few
+colours in code afterwards.
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -85,6 +87,33 @@ def raw_picture(room):
         return P.load(merged)
 
 
+def _ramp(x, lo, hi):
+    return np.clip((x - lo) / (hi - lo), 0, 1)
+
+def grade(low, room):
+    """Small tone fixes on a room's game pixels, each a smooth function of the pixel's own colour inside a box
+    (no mask edge, no pixel from anywhere else): the falls' lime moss calmed to the room's moss greens, the fig's
+    gap light warmed from mint and its trodden trail brought down toward the forest floor (a reviewer, Dec 22 2026)."""
+    hsv = cv2.cvtColor(low, cv2.COLOR_RGB2HSV).astype(np.float32)        # H 0-180, S and V 0-255
+    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+    def box(x0, y0, x1, y1, soft=10):
+        yy, xx = np.mgrid[0:low.shape[0], 0:low.shape[1]]
+        dx = np.maximum(np.maximum(x0 - xx, xx - x1), 0); dy = np.maximum(np.maximum(y0 - yy, yy - y1), 0)
+        return 1 - _ramp(np.hypot(dx, dy), 0, soft)
+    if room == 'falls':
+        w = box(0, 110, 150, 270) * _ramp(h, 26, 32) * (1 - _ramp(h, 48, 54)) * _ramp(s, 120, 200)
+        s = s * (1 - 0.35 * w); v = v * (1 - 0.14 * w); h = h + 4 * w     # lime toward moss green, a step darker
+    elif room == 'fig':
+        w = box(18, 60, 62, 170) * _ramp(h, 40, 50) * (1 - _ramp(h, 85, 95)) * _ramp(v, 120, 190)
+        h = h - 12 * w; s = s * (1 - 0.1 * w)                              # mint toward the sunlit yellow-green
+        w = box(10, 160, 70, 240) * _ramp(h, 5, 10) * (1 - _ramp(h, 22, 28)) * _ramp(v, 100, 170)
+        v = v * (1 - 0.2 * w); s = s * (1 - 0.1 * w)                       # the tan trail toward the dark floor
+    else:
+        return low
+    hsv = np.dstack([np.clip(h, 0, 179), np.clip(s, 0, 255), np.clip(v, 0, 255)]).astype(np.uint8)
+    return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
+
+
 GAME = (480, 270)
 ROOMS = ['crash', 'creek', 'falls', 'fig', 'canopy', 'trail', 'ridge', 'cave', 'river', 'win', 'valley',
          'pool', 'ruin', 'aguada', 'chicle', 'swath',          # the five side views (Dec 18 2026)
@@ -96,6 +125,7 @@ if __name__ == '__main__':
         raw = raw_picture(room)
         grid = P.grid_of(raw)
         low = P.fit(P.sample(raw, *grid), GAME)
+        low = grade(low, room)
         P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
         P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
         print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')

@@ -523,6 +523,26 @@ print(f'  ida_strike: read at {k_st:.2f}, {[h_.shape[0] for h_ in STRIKE]} tall 
 for name, c in zip(('up', 'mid', 'hit'), STRIKE_C):
     save([[c]], f'ida_strike_{name}', frame_rate=0, directions=['right'], anchors=hoses([c]))
 
+# taking a thing in her hand (Dec 22 2026: a pickup is seen taken; her reach has both arms overhead and her kneel is
+# too low for a bench or a hook): ida_grab.png (prompts/ida_grab.txt, laid out by layout_guide.py grab) draws her
+# side-on facing right, the near arm forward to belt height (the launch's bench), straight out at shoulder height (a
+# hook) and, afloat and prone, forward and up past her helmet (a high bunk). The two standing ones are read as tall as
+# her side idle (its helmet came out big), in cells with her standing frame's helmet column and feet as the strike's; the prone one as the
+# float's moments are (its helmet on the float's hose point, in a cell padded above for the raised hand).
+GR_RGB, GRP = figures('sprites/raw/ida_grab.png', 1200, row_height=None, pure=True, group=4)
+assert len(GRP) == 3, len(GRP)
+GRP = sorted(GRP, key=lambda p: p[0][1].start)
+k_gr = GRID * float(np.median([S.crop_to_content(read(GR_RGB, p, GRID)).shape[0] for p in GRP[:2]])) / idle_side.shape[0]
+GRAB_LOW, GRAB_HIGH = by_helmet([S.crop_to_content(read(GR_RGB, p, k_gr)) for p in GRP[:2]])
+k_grf = GRID * copper_w(read(GR_RGB, GRP[2], GRID)) / copper_w(S1)
+GRAB_F = read(GR_RGB, GRP[2], k_grf)
+print(f'  ida_grab: read at {k_gr:.2f} standing, {k_grf:.2f} afloat; {GRAB_LOW.shape[0]}, {GRAB_HIGH.shape[0]} tall')
+# the belt-height reach is not used yet (every standing pickup is at her shoulder): it stays on the sheet, unsaved
+save([[GRAB_HIGH]], 'ida_grab_high', frame_rate=0, directions=['right'], loop=False, anchors=hoses([GRAB_HIGH]))
+# afloat: from the glide she was in to the reach, once (2.5 fps: the hand is out 0.4 s in), held
+GRF = [[on_hose(S1, PW_F, PH_F + 40), on_hose(GRAB_F, PW_F, PH_F + 40)]]
+save(GRF, 'ida_grab_float', frame_rate=2.5, directions=['right'], loop=False, anchors=hoses_prone(GRF))
+
 # ── her deaths (ida_deaths.png, Dec 19 2026): a one-off reaction before each death card, laid out by
 # layout_guide.py's deaths_sheet. Drawn a little big (her front frame 114 cells): read so it stands as tall as her idle.
 D_RGB, DP = figures('sprites/raw/ida_deaths.png', 1200, row_height=None, pure=True, group=4)
