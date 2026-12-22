@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 9.50",
- "total_usd_est": 9.022,
- "count": 138,
+ "total_usd_est": 9.089,
+ "count": 139,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -1751,6 +1751,19 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the music salon's second try on its own: the first try attached as the layout with its two rust runs greyed and the wall there described plain and unmarked; not used: the runs gone, but the panel behind the dictating machine came back with an olive moulding and an olive tongue by the office door, which a tone grade could not clean without leaving patches (reviewed alone; kept as the start for a later masked fix)"
+  },
+  {
+   "at": "2026-12-22T14:00:19Z",
+   "out": "backgrounds/raw/tries/bridge_try7.png",
+   "prompt": "scripts/prompts/tries/bridge_try7.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/bridge_regen7_layout.png",
+    "backgrounds/edit_raw/refs/galley_clean_example.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the bridge on its own: its fifth drawing attached as the layout with the five window panes, the header, the left and right walls, the lower wall by the wheel, the hatch wells and the coaming's foot greyed, each described: every window different, plain panelling, closed planked hatch covers"
   }
  ]
 }

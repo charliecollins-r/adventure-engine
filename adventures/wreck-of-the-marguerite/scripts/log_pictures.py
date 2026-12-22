@@ -87,6 +87,9 @@ USE["ballroom"] += ("; drawn alone a seventh time on Dec 22 2026, its own pictur
 USE["music_try7"] = ("the music salon's try on its own: its own picture unfiltered, the upper walls, the stair hall opening, the "
                      "piano and the palm greyed, the piano described as dulled black lacquer; not used: it fixed the piano, the palm and "
                      "the stair hall but drew two new rust runs (reviewed alone)")
+USE["bridge_try7"] = ("the bridge on its own: its fifth drawing attached as the layout with the five window panes, the header, the "
+                     "left and right walls, the lower wall by the wheel, the hatch wells and the coaming's foot greyed, each "
+                     "described: every window different, plain panelling, closed planked hatch covers")
 USE["music_try7b"] = ("the music salon's second try on its own: the first try attached as the layout with its two rust runs "
                       "greyed and the wall there described plain and unmarked; not used: the runs gone, but the panel behind the dictating "
                       "machine came back with an olive moulding and an olive tongue by the office door, which a tone grade could not "
