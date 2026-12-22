@@ -24,6 +24,22 @@ Round 22's list, no Gemini, no ElevenLabs, no self-score; re-proved (8,257 state
 ## Dec 22 2026: The Light at Halfmoon Ledge, panel round 22: 9.18, red
 
 An independent five-reviewer panel at a902a7b: critic 9.20, player 9.30, designer 9.25, director 8.85 (not ready), builder 9.30. Its finds: two schooners in the lamp room's glass once the lamp is lit (the stage icon stays under the turned ship; the win card's backdrop too); Amos keeps the dark navy sprite filter in the lit lamp room; stage 4 ("in the broken water now, white all round her") drawn as stage 3, and the ship too small to count her sails; deeds told but not done (the rail warning far from the rail, the tube door opened with his hands down, a one-frame wind, the crank not seen on the hook); the matchbox reading upright; the twine a gold ring, the unlit S-hook hard to find, "black as a boot" overstated, a seven-line win card, padded repeat stair climbs; short, quiet room beds; tour stops with Amos asleep or missing. `reviews/halfmoon-ledge/round-22.json`.
+## Dec 22 2026: The menu in Lantern Glass, and the dither wipe
+
+- **Why:** the owner chose the Lantern Glass pitch for the menu revamp ("Go ahead and go with lantern glass"), with the Pixel Atelier pitch's dither wipe as a game starts and ends.
+- **The splash:** two layers of the same painting, cut by `tools/make-menu-layers.py` from the painting and the clean plate already kept in `client/public/menu/source/pitches/` (no new Gemini picture): `menu/splash_plate.webp` (the telescope and books painted out, the original's pixels everywhere else, so every `GalleryLife` anchor holds) behind `menu/splash_front.webp` (the telescope and books with a soft edge). They drift with the mouse (a slow figure of eight when it rests) and never on touch, phones or reduced motion. `GalleryLife`'s new `bloom` puts a breathing halo on every lantern and candle and sends warm motes up through the room. The title is gold with a slow light sweep between hairlines and corner marks, and "Click anywhere to begin" breathes. The reveal's order and timing are as before.
+- **The menu:**
+  - The doors are glass panels with an inset gold hairline, a tilt toward the cursor (`tiltHandlers()` in `menuStyle.ts`), a glare and a sheen, over a backdrop blurred once (`splash_blur.webp`, `community_blur.webp`) instead of a live blur.
+  - Frosted pills.
+  - The cards stand on a lit shelf and lift and tilt on hover or focus; the carousel's view reaches past the row so a lift or the gold ring is never clipped.
+  - Seats glow in each player's colour and the dock is one glass bar.
+  - A portrait phone keeps the dock pinned at the foot under about 1.5 cards. A landscape phone puts the pick's name on its own line in the dock: it was one word a line.
+  - On touch, the first tap on a cover previews its loop.
+  - The Build page and the guide reader take the same Fraunces and gold.
+- **The cheap path:** `lowFx()` (`?lowfx`, `ae.lowfx`, no backdrop-filter, two cores or fewer, a software renderer; `?fullfx` forces the full look) swaps live blur for a near-opaque fill and holds the painting, the title sweep and the bloom still. A hidden tab pauses the menu's animations.
+- **The dither wipe** (`DitherWipe.tsx`): Bayer 8x8 on a 480x270 grid, 0.3 s to cover and 0.3 s to clear. It plays only when a game played alone starts from the menu and when it goes back. A lobby (co-op) start never goes through it, so `CoopWaiting` and every timing are untouched; leaving a co-op game plays only the clearing half. Reduced motion makes it a cut, and `?play=` on a first visit starts at once.
+- **Checks:** `menu.cjs` now checks both layers (each sharp and framed the same), the parallax (with `?fullfx`), no parallax or sweep under reduced motion, and a game opened and closed through the wipe (a cut under reduced motion). `DitherWipe.test.ts` covers the dither.
+
 ## Dec 22 2026: Blackmarsh, panel round 24 (independent): 8.72, and round 25's fixes
 
 - **Panel (independent, five reviewers, at e216194):** critic 8.70, player 8.80, designer 8.80, director 8.50, builder 8.80; average 8.72, red, none ready. The baseline for the push to 9.5 (round 23's 8.88 was partly self-reviewed). Found: with a real mouse a second Talk on Preacher stalled the route at step 36; deeds told over an idle Gus (the climax's valve and padlock, the soak, the mirror's stash, the dummy, the grille, the shower mirror, the tray, the hair, the strip); deaths with their people off stage; a speck of a cockroach; the king raised before it was found; synthesized effects.

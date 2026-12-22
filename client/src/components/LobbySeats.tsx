@@ -78,7 +78,7 @@ export const LOBBY_SEATS_CSS = `
 .ae-seat { display: inline-flex; align-items: center; gap: 0.6em; padding: 0.22em 0.95em 0.22em 0.22em; border-radius: 999px; position: relative; font-family: inherit; font-weight: 600; font-size: 0.95em; line-height: 1.15;
   color: inherit; background: transparent; border: 0; text-align: left; white-space: nowrap; }
 .ae-seat small { display: block; font-weight: 500; font-size: 0.78em; color: #b7ab97; }
-.ae-seat-av { width: 2.2em; height: 2.2em; font-size: 0.95em; box-shadow: 0 0 0 0.16em rgba(0,0,0,0.5), 0 0 0 0.32em var(--ring, transparent); }
+.ae-seat-av { width: 2.2em; height: 2.2em; font-size: 0.95em; box-shadow: 0 0 0 0.16em rgba(0,0,0,0.5), 0 0 0 0.32em var(--ring, transparent), 0 0 1.1em var(--ring, transparent); }
 .ae-seat-empty { color: #f2c86b; cursor: pointer; transition: background-color 0.2s ease; }
 .ae-seat-empty .ae-seat-av { display: grid; place-items: center; border-radius: 50%; border: 0.13em dashed rgba(242,200,107,0.7); font-size: 1.15em; width: 1.9em; height: 1.9em; box-shadow: none; font-weight: 600; }
 button.ae-seat-empty:hover, button.ae-seat-empty:focus-visible { background: rgba(242,200,107,0.12); outline: none; }
