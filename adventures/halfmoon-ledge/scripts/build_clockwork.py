@@ -97,12 +97,15 @@ CASE_X, CASE_Y = 228, 164                       # game pixels: its top-left, cen
 SHAFT = (CASE_X + 24, CASE_Y + 6)               # the shaft's root on the case's right side
 def clock_frame(turn=None):
     """turn None: the bare shaft; 0-3: the crank on it, its handle down, toward us, up, away."""
-    W, H = 44, 36
+    W, H = CLOCK_W, 36
     a = np.zeros((H, W, 4), np.uint8)
-    ox, oy = CASE_X - 2, CASE_Y - 12             # the sheet's top-left in game pixels
+    ox, oy = CLOCK_OX, CASE_Y - 12               # the sheet's top-left in game pixels
     paste(a, pix(CASE), CASE_X - ox, CASE_Y - oy)
     sx, sy = SHAFT[0] - ox, SHAFT[1] - oy
     paste(a, pix(['kkkk', 'yYBk', 'Bbbk', 'kkkk']), sx, sy - 1)          # the square shaft, brass
+    # its bearing on the left side, the shaft's own brass cap, so the case reads balanced on the pedestal's axis
+    # (the owner, Dec 22 2026: the shaft alone on the right made it look right-heavy)
+    paste(a, pix(['kkkk', 'kBYy', 'kbbB', 'kkkk']), CASE_X - 4 - ox, sy - 1)
     if turn is None:
         return a
     hx, hy = sx + 4, sy + 1                     # the crank's boss on the shaft's end
@@ -117,15 +120,16 @@ def clock_frame(turn=None):
     kn = pix(knob)
     paste(a, kn, ex - kn.shape[1] // 2 + (1 if turn == 1 else 0), ey + (1 if turn == 0 else (-4 if turn == 2 else 0)))
     return a
+CLOCK_OX, CLOCK_W = CASE_X - 6, 48             # the sheet's left edge and width: the bearing, the case, the crank
 clock_cells = [clock_frame()] + [clock_frame(t) for t in range(4)]
-CLOCK_AT = U(CASE_X - 2 + 22, CASE_Y - 12 + 36)
+CLOCK_AT = U(CLOCK_OX + CLOCK_W / 2, CASE_Y - 12 + 36)
 save(clock_cells, 'prop_clockwork', CLOCK_AT)
 
 # ── the weight tube, watch room: down the wall between the window and the barometer, out of the ceiling and into
 # the floor, iron like the spiral stair's column, with a little door at the height of his hands ─────────────────
 TUBE_X, TUBE_TOP, TUBE_FOOT = 228, 36, 195      # its centre, where it leaves the ceiling boards, where it meets floor
-DOOR_Y = 130                                    # the door's top row: his hands' height where he stands, a step clear
-                                                # of the bookcase's plinth (the door was at 120 with the first case)
+DOOR_Y = 141                                    # the door's top row: his hands' height where he stands, a step clear
+                                                # of the bookcase's kick board (the door was at 120 with the first case)
 def tube_frame(open_):
     H = TUBE_FOOT - TUBE_TOP
     a = np.zeros((H, 20, 4), np.uint8)
@@ -210,8 +214,8 @@ tw = pix(TWINE)
 save([tw], 'prop_twine', U(TWINE_X, TWINE_Y))
 
 # ── the watch room's bookcase: painted (build_room.py merges a masked edit), so only its boxes are kept here ─────
-CASE_BOX = [117, 150, 216, 220]                 # the low oak bookcase under the window: its top board to its plinth's foot
-BOOK_BOX = [196, 158, 208, 177]                 # the green Instructions at the right end of its upper shelf
+CASE_BOX = [114, 149, 217, 223]                 # the low oak bookcase under the window: its top board to its plinth's foot
+BOOK_BOX = [203, 158, 212, 183]                 # the green Instructions at the right end of its upper shelf
 
 # ── the keeper's room shelf's green book, recoloured to the brown of the spines beside it ──────────────────────
 bx0, by0, bx1, by1 = 300, 40, 340, 95

@@ -258,7 +258,7 @@ CLOCK_SPOT = reach_spot((CW['clock_shaft'][0] + 4, round(CW['clock_shaft'][1])),
 HOOK_SPOT = reach_spot((690, 350), 'right')     # the lamp room: under the window post right of the lens
 TUBE_SPOT = reach_spot(CW['tube_door'], 'right') # the watch room: at the tube's little door, clear of the bookcase
 TWINE_SPOT = reach_spot((604, 364), 'right')    # the watch room: at the nail over the chimney crate
-WSHELF_SPOT = (392, 600)                        # the watch room: before the bookcase's right end, under the green book
+WSHELF_SPOT = (392, 624)                        # the watch room: before the bookcase's right end, under the green book
 def _box(b, pad=4):                              # a game-pixel box [x0, y0, x1, y1] as a hotspot (x, y, w, h) in units
     return (b[0] * 2 - pad, round(b[1] * 8 / 3) - pad, (b[2] - b[0]) * 2 + 2 * pad, round((b[3] - b[1]) * 8 / 3) + 2 * pad)
 BOOK_BOX, WSHELF_BOX = _box(CW['book_box']), _box(CW['shelf_box'], 0)
@@ -848,7 +848,7 @@ mid = [
         I('look', SAY("Her lantern's nearer than it was at the foot of the stair."), [F('schooner_1')]),
         I('look', SAY("The watch window. A schooner's lantern out past the ledge, and every wave between us white.")),
         I('hand', SAY("It doesn't open. It was built for watching, and tonight that's all it's good for.")),
-    ], walk_to=(320, 612, 'up'), look_range=False),
+    ], walk_to=(320, 624, 'up'), look_range=False),
     obj('desk', 'Watch Desk', "The fog watch's standing desk.", *U2(25, 125), 188, 330, [
         I('look', SAY("The watch desk. When fog comes in I stand here and wind the horn and write the hours. Tonight "
                       "there's no fog, only weather, and the horn's no use to a ship that can't see a light.")),

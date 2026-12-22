@@ -71,7 +71,7 @@ ROOMS = {
         'include': [[250, 540, 390, 144]],
         'exclude': [[0, 0, 960, 540],           # the wall, down to where the boards start
                     [40, 330, 214, 340],        # the standing desk, down to its feet
-                    [[230, 0], [436, 0], [436, 560], [230, 596]],   # the bookcase, down to its plinth's foot and shadow
+                    [226, 0, 218, 600],         # the bookcase, down to its kick board's foot and shadow
                     [490, 400, 180, 170],       # the crate of lamp chimneys and the floor just in front of it
                     [636, 0, 324, 704],         # the spiral stair and the stairwell it goes down through
                     [0, 684, 960, 36]],         # the bottom row of boards, broken by dark seams
