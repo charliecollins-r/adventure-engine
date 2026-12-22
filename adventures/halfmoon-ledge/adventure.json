@@ -22,6 +22,7 @@
       "locale": "en-US",
       "pickups": true,
       "early_hint": true,
+      "pose_outlasts_line": true,
       "edge_copies": {
         "room|watch_room": "one spiral stair seen from its two landings, by design"
       },
@@ -33,7 +34,7 @@
     "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, was a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (28 calls, about $1.92). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 347 lines, every one of his, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with the platform's shared death sting.",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (28 calls, about $1.92). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 349 lines, every one of his, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with the platform's shared death sting.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -565,6 +566,7 @@
         "cat_snub",
         "cat_glare",
         "kneel_dish",
+        "kneel_dish_hold",
         "kneel_tap",
         "kneel_fill",
         "kneel_box",
@@ -1040,6 +1042,29 @@
           "nudge": "My arm won't reach. A hook on a string would.",
           "voice": "audio/voice/amos_325.mp3",
           "nudge_voice": "audio/voice/amos_329.mp3"
+        },
+        {
+          "text": "The weight tube drops from the clockwork under the lens. Look at the clockwork in the lamp room.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "clock_seen",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crank_found",
+              "value": "true"
+            }
+          ],
+          "nudge": "That tube runs up to the lamp room. Whatever it drives is up there.",
+          "voice": "audio/voice/amos_344.mp3",
+          "nudge_voice": "audio/voice/amos_345.mp3"
         },
         {
           "text": "Lower the hook and line into the weight tube in the watch room.",
@@ -1592,6 +1617,29 @@
           "nudge_voice": "audio/voice/amos_329.mp3"
         },
         {
+          "text": "The weight tube drops from the clockwork under the lens. Look at the clockwork in the lamp room.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "clock_seen",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crank_found",
+              "value": "true"
+            }
+          ],
+          "nudge": "That tube runs up to the lamp room. Whatever it drives is up there.",
+          "voice": "audio/voice/amos_344.mp3",
+          "nudge_voice": "audio/voice/amos_345.mp3"
+        },
+        {
           "text": "Lower the hook and line into the weight tube in the watch room.",
           "when": [
             {
@@ -1691,8 +1739,8 @@
       ],
       "ambient_audio": "audio/ambient_lamp.mp3",
       "character": {
-        "x": 470,
-        "y": 692,
+        "x": 604,
+        "y": 690,
         "facing": "down",
         "sprite_set": "idle"
       },
@@ -2453,6 +2501,29 @@
           "nudge_voice": "audio/voice/amos_329.mp3"
         },
         {
+          "text": "The weight tube drops from the clockwork under the lens. Look at the clockwork in the lamp room.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "clock_seen",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crank_found",
+              "value": "true"
+            }
+          ],
+          "nudge": "That tube runs up to the lamp room. Whatever it drives is up there.",
+          "voice": "audio/voice/amos_344.mp3",
+          "nudge_voice": "audio/voice/amos_345.mp3"
+        },
+        {
           "text": "Lower the hook and line into the weight tube in the watch room.",
           "when": [
             {
@@ -3063,6 +3134,29 @@
           "nudge": "My arm won't reach. A hook on a string would.",
           "voice": "audio/voice/amos_325.mp3",
           "nudge_voice": "audio/voice/amos_329.mp3"
+        },
+        {
+          "text": "The weight tube drops from the clockwork under the lens. Look at the clockwork in the lamp room.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "tube_open",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "clock_seen",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "crank_found",
+              "value": "true"
+            }
+          ],
+          "nudge": "That tube runs up to the lamp room. Whatever it drives is up there.",
+          "voice": "audio/voice/amos_344.mp3",
+          "nudge_voice": "audio/voice/amos_345.mp3"
         },
         {
           "text": "Lower the hook and line into the weight tube in the watch room.",
@@ -4446,7 +4540,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "kneel_dish",
+                  "object": "kneel_dish_hold",
                   "seconds": 10.6
                 }
               ],
@@ -4455,7 +4549,8 @@
               ],
               "instead_of": [
                 "cat"
-              ]
+              ],
+              "ends_with_line": true
             },
             {
               "type": "message",
@@ -6605,7 +6700,7 @@
               "steps": [
                 {
                   "object": "kneel_tap",
-                  "seconds": 1.2,
+                  "seconds": 2.0,
                   "effects": [
                     {
                       "type": "play_sound",
@@ -7656,6 +7751,36 @@
       },
       "sprite": {
         "file": "sprites/keeper_kneel_dish_l.png",
+        "frame_width": 102,
+        "frame_height": 105,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "kneel_dish_hold",
+      "name": "Amos kneeling",
+      "description": "Amos kneeling.",
+      "position": {
+        "x": 403,
+        "y": 636
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/keeper_kneel_dish_hold_l.png",
         "frame_width": 102,
         "frame_height": 105,
         "columns": 3,
@@ -9403,9 +9528,9 @@
         }
       ],
       "walk_to": {
-        "x": 470,
-        "y": 692,
-        "facing": "up"
+        "x": 452,
+        "y": 696,
+        "facing": "left"
       }
     },
     {
@@ -9772,7 +9897,7 @@
       "name": "Clockwork, run down",
       "description": "Clockwork, run down.",
       "position": {
-        "x": 490,
+        "x": 492,
         "y": 496
       },
       "size": {
@@ -9785,7 +9910,7 @@
       },
       "sprite": {
         "file": "sprites/prop_clockwork.png",
-        "frame_width": 48,
+        "frame_width": 50,
         "frame_height": 36,
         "columns": 5,
         "rows": 1,
@@ -9819,7 +9944,7 @@
       "name": "Clockwork, wound",
       "description": "Clockwork, wound.",
       "position": {
-        "x": 490,
+        "x": 492,
         "y": 496
       },
       "size": {
@@ -9832,7 +9957,7 @@
       },
       "sprite": {
         "file": "sprites/prop_clockwork.png",
-        "frame_width": 48,
+        "frame_width": 50,
         "frame_height": 36,
         "columns": 5,
         "rows": 1,
@@ -9866,7 +9991,7 @@
       "name": "Clockwork, winding",
       "description": "Clockwork, winding.",
       "position": {
-        "x": 490,
+        "x": 492,
         "y": 496
       },
       "size": {
@@ -9879,7 +10004,7 @@
       },
       "sprite": {
         "file": "sprites/prop_clockwork.png",
-        "frame_width": 48,
+        "frame_width": 50,
         "frame_height": 36,
         "columns": 5,
         "rows": 1,
@@ -10532,8 +10657,8 @@
                       "type": "set_view",
                       "view": "lamp_room",
                       "at": {
-                        "x": 470,
-                        "y": 692
+                        "x": 604,
+                        "y": 690
                       },
                       "walk_in": false
                     },
@@ -10819,7 +10944,8 @@
                   "seconds": 17.7
                 }
               ],
-              "facing": "right"
+              "facing": "right",
+              "ends_with_line": true
             },
             {
               "type": "message",
@@ -10864,7 +10990,8 @@
                   "at_frame": 1
                 }
               ],
-              "facing": "right"
+              "facing": "right",
+              "ends_with_line": true
             },
             {
               "type": "message",
@@ -13471,10 +13598,10 @@
             214,
             140
           ],
-          "radius": 13,
-          "period": 2.6,
+          "radius": 5,
+          "period": 4.0,
           "brightness": 1.0,
-          "low": 0.75
+          "low": 1.0
         },
         "sequence": [
           0

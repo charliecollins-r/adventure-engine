@@ -8,6 +8,15 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The Light at Halfmoon Ledge, round 20's fixes
+
+The independent panel's round 20 found what a skip left behind and props the words told but the hands didn't hold. Fixed, with no Gemini and 80 ElevenLabs credits:
+
+- **Engine:** `play_pose.ends_with_line`: a pose held for the voiced line beside it ends when that line is skipped (Esc, Space, a click) or a new action begins; its step deeds and `then` still run in order, and in co-op the host's skip decides (a gate, like a hurried sequence pause). `AdventureEngine.poselineskip.test.ts`. The opt-in lint `pose outlasts line` (`tools/lint/pose-outlasts-line.mjs`) finds a pose held for, or well past, its line without it; Follow the Water, the Marguerite and Tilly have some, so it is opt-in.
+- **Halfmoon:** the book, the scissors on the book and every cat beat end with their line; the cold kipper is held over the dish on both kneel frames (`keeper_kneel_dish_hold_l`, `build_sprites.py`); the held Instructions are the shelf's seasick greens; the crank reads as a crank (brass boss, iron arm, wooden handle with a ferrule); the lamp room's arrival moved to the pedestal's right (604, 690), the hatch's own spot to its rail; the gale lifts the coat hem and the cap's end; the fixed light's glow is one tight steady ring (radius 5, no pulse); the tap kneel holds 2 s so its hands-on-the-padlock frame reads; a hint and nudge on the opened weight tube point up to the clockwork (amos_344, amos_345).
+- **Player:** the item strip's names are a quarter larger (`InventoryPanel`, `labelPx × 1.25`).
+- Re-proved: 8,257 states, exhaustive, 0 soft-locked.
+
 ## Dec 22 2026: The Light at Halfmoon Ledge, panel round 20: 9.28, green
 
 - **Panel (independent, five reviewers, at 847a5b6, real play with play.cjs and the full tour):** critic 9.35, player 9.20, designer 9.40, director 9.15 (polish folded in), builder 9.30; average 9.28, all five ready, green on the 9 bar (round 19: 9.15). Found: a skipped line leaves him holding a padded pose (the book about 11 s, the kipper kneel about 4 s), the kipper and the book's colour and the fitted crank told rather than drawn, the lamp room's arrival and climax spots on the pedestal's centre, a small gale idle, the fixed light's soft halo, tiny item-tray captions, no tube hint pointing to the clock, the tap kneel's hands off the padlock. `reviews/halfmoon-ledge/round-20.json`.

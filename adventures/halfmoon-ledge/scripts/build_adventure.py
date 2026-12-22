@@ -211,8 +211,10 @@ def KNEEL(id, seconds, deed=(), then=(), sound=None):
     """He kneels in his place; `deed` lands as his hands come down (frame 2), `then` once he's up."""
     return play_pose(steps=[pose_step(id, seconds, sound=sound, effects=deed, at_frame=DEED_FRAME if deed else None)],
                      then=then)
-def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=(), at_frame=None, also=(), instead_of=()):
-    """One of his own sprite sets played on him where he stands (play_pose sprite_set): a pose or a death."""
+def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=(), at_frame=None, also=(), instead_of=(),
+         with_line=False):
+    """One of his own sprite sets played on him where he stands (play_pose sprite_set): a pose or a death. `with_line`:
+    held only to cover the line beside it (seconds from clip_seconds), so a skip of that line ends it (ends_with_line)."""
     st = {'sprite_set': sprite_set, 'seconds': seconds}
     if sound:
         st['sound'] = sound
@@ -229,6 +231,8 @@ def POSE(sprite_set, seconds, then=(), facing=None, sound=None, effects=(), at_f
         e['facing'] = facing
     if then:
         e['then'] = list(then)
+    if with_line:
+        e['ends_with_line'] = True
     return e
 
 # ── where he stands (960x720 units), each near the thing, mid-room, facing it ───────────────────────────────────
@@ -242,7 +246,8 @@ DOZE_AT = tuple(sheet('sprites/keeper_doze.png', root=R, at=True)[1].values())  
 RISE = (354, 612)               # where he stands up from the chair, on the floor's edge in front of its seat
 STOVE_FLANK = (292, 668)        # right of the stove, its top and the drying matchbox in view
 STAIR_FOOT = (800, 682)         # in front of the stair's bottom tread
-HATCH_FRONT = (470, 692)        # the lamp room: stepped off the hatch, clear of it, in front of the pedestal
+HATCH_FRONT = (604, 690)        # the lamp room: stepped off the hatch and round to the pedestal's right, so the
+                                # clockwork and the lamp's base show (round 20: at x 470 he stood on the pedestal's axis)
 LAMP_SPOT = (634, 592)          # right of the lens's open door, facing the burner
 GALLERY_SPOT = (862, 640)       # by the gallery door
 SHELF_SPOT = (78, 676)          # under the log's shelf
@@ -455,10 +460,14 @@ CAT_REACT = {
 }
 def CAT_SEEN(react, hero=None, hero_seconds=None):
     """Commodore's `react` played in his place; `hero` a pose object Amos holds meanwhile (kneeling at the box or the
-    dish), else Amos stays drawn where he stands."""
+    dish), else Amos stays drawn where he stands. `hero_seconds` from clip_seconds: held for the line beside it, so a
+    skip of that line ends it (ends_with_line, round 20)."""
     secs = len(CAT_REACT[react]) / 4
     if hero:
-        return play_pose(steps=[(hero, hero_seconds or secs)], also=[react], instead_of=['cat'])
+        e = play_pose(steps=[(hero, hero_seconds or secs)], also=[react], instead_of=['cat'])
+        if hero_seconds:
+            e['ends_with_line'] = True
+        return e
     return play_pose(steps=[(react, secs)], instead_of=['cat'], hide_player=False)
 
 # ── the deaths (owner, Dec 17 2026: King's Quest V danger, every one fair): each is said or seen first, the first
@@ -594,7 +603,7 @@ down = [
         I('hand', SAY("Empty. He'll want something in it before he takes an interest."), [cat_on_box]),
         I('hand', SAY("Leave him be. A cat over his dinner bites.")),
         # kneeling at the dish with the kipper for the whole line (round 19: he said it standing, hands empty)
-        U('kipper', [*SFX('cat_grumble'), CAT_SEEN('cat_sniff', 'kneel_dish', clip_seconds(COLD_KIPPER)),
+        U('kipper', [*SFX('cat_grumble'), CAT_SEEN('cat_sniff', 'kneel_dish_hold', clip_seconds(COLD_KIPPER)),
                      SAY(COLD_KIPPER)]),
         U('warm_kipper', [REM('warm_kipper'), SF('cat_fed'), SCORE('cat', 2),
                      KNEEL('kneel_dish', 1.4, [SHOW('kipper_in_dish')], [STEP_ASIDE])]),
@@ -686,7 +695,7 @@ down = [
         I('hand', SAY("Padlocked. Haskell's padlock, Haskell's key, Haskell's lighthouse, apparently."), [tap_locked]),
         I('hand', SAY("Kerosene all over the floor won't light anything. It wants the can under it.")),
         U('oil_key', [SS('oil_tap', 'open'), REM('oil_key'),
-                      KNEEL('kneel_tap', 1.2, [*SFX('padlock'), HIDE('padlock_prop'), SHOW('padlock_open_prop')],
+                      KNEEL('kneel_tap', 2.0, [*SFX('padlock'), HIDE('padlock_prop'), SHOW('padlock_open_prop')],
                                               [SAY("The key turns. The padlock drops open. Haskell would be appalled.")])],
           [tap_locked]),
         U('oil_can', SAY("Padlocked. The can stays as empty as the lamp."), [tap_locked]),
@@ -720,7 +729,9 @@ down = [
     prop('cat_leap', 'Commodore jumping down', *CAT_AT, S('cat_leap', pass_through=True), visible=False),
     *[prop(r, 'Commodore', *CAT_AT, S('cat_react', pass_through=True, sequence=seq), visible=False)
       for r, seq in CAT_REACT.items()],
-    kneel('kneel_dish', DISH_SPOT, 'keeper_kneel_dish_l'), kneel('kneel_tap', TAP_SPOT, 'keeper_kneel_tap_r'),
+    kneel('kneel_dish', DISH_SPOT, 'keeper_kneel_dish_l'),
+    kneel('kneel_dish_hold', DISH_SPOT, 'keeper_kneel_dish_hold_l'),   # the cold kipper held over the dish (round 20)
+    kneel('kneel_tap', TAP_SPOT, 'keeper_kneel_tap_r'),
     kneel('kneel_fill', TAP_SPOT, 'keeper_kneel_fill_r'), kneel('kneel_box', BOX_SPOT, 'keeper_kneel_box_r'),
     # his chair at the table's end (round 14), and the opening's two poses on it (WAKE): one sheet lined up on the
     # chair, so all three stand at its sidecar's anchor
@@ -836,7 +847,7 @@ up = [
         I('look', SAY("The hatch, and the stair going down to the stove's warm. The light comes up it orange.")),
         I('move', DOWN_STAIRS()),
         I('hand', SAY("The rail's warm from the stove below. Everything up here is cold but that.")),
-    ], walk_to=(*HATCH_FRONT, 'up')),
+    ], walk_to=(452, 696, 'left')),   # on the boards at the hatch's rail (it was the arrival spot, round 20)
     # the clockwork under the lens (build_clockwork.py): on the floor layer, so he is never behind the pedestal
     obj('clockwork', 'Clockwork', 'The clockwork that turns the lens.', 448, 432, 80, 76, [
         I('look', SAY(WIND_LINE), [F('clock_wound')]),
@@ -924,9 +935,9 @@ mid = [
         I('look', SAY("Instructions to Light-Keepers. Regulation 14 says where the oil key is kept, and the Board "
                       "never cut the pages, so nobody's read it. One fold near the front has been pasted shut.")),
         # the book in his hands while he says it (his `book` set: shut, then open; round 19: he thumbed nothing)
-        I('hand', [POSE('book', clip_seconds(THUMB_BOOK), facing='right'), SAY(THUMB_BOOK)]),
+        I('hand', [POSE('book', clip_seconds(THUMB_BOOK), facing='right', with_line=True), SAY(THUMB_BOOK)]),
         U('wick_scissors', [SF('key_found'), SCORE('key', 4),
-                            POSE('book', clip_seconds(KEY_FOUND), facing='right', at_frame=1,
+                            POSE('book', clip_seconds(KEY_FOUND), facing='right', at_frame=1, with_line=True,
                                  effects=[ADD('oil_key')]), SAY(KEY_FOUND, 'key_found')],
           [NF('key_found')]),
         U('wick_scissors', SAY("I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut "
@@ -1169,6 +1180,10 @@ moth.update(description='A moth at the spare chimneys.', interactions=[
 life['lens_fixed'] = {**life['lens_lit'], 'id': 'lens_fixed', 'name': 'The lens, lit and still',
                       'sprite': {**life['lens_lit']['sprite'], 'sequence': [0]},
                       'visible_when': [F('flame_lit'), NF('lamp_lit')]}
+# a fixed light is steady (round 20, the Director: its halo read as a soft box round the lens): one tight ring, no
+# pulse, so the still lens reads as stepped light on the grid and unlike the turning one's swell
+life['lens_fixed']['sprite']['glow'] = {'color': [255, 214, 140], 'radius': 5, 'period': 4.0, 'brightness': 1.0,
+                                        'low': 1.0}
 IDLE_LIFE['lens_fixed'] = IDLE_LIFE['lens_lit']
 objects += life.values()
 VIEW_OF = ({o['id']: 'room' for o in down} | {o['id']: 'lamp_room' for o in up} | {o['id']: 'watch_room' for o in mid}
@@ -1524,6 +1539,10 @@ def shared_hints(down=False):
       nudge="Something's still down that weight tube."),
     H("Tie the watch room's twine to the lantern hook by the lamp.",
       [F('tube_open'), NF('crank_found'), NHAS('hook_line')], nudge="My arm won't reach. A hook on a string would."),
+    # the tube opened before the clock was seen (round 20, the Player: nothing pointed up the stair to what it drives)
+    H("The weight tube drops from the clockwork under the lens. Look at the clockwork in the lamp room.",
+      [F('tube_open'), NF('clock_seen'), NF('crank_found')],
+      nudge="That tube runs up to the lamp room. Whatever it drives is up there."),
     H("Lower the hook and line into the weight tube in the watch room.", [HAS('hook_line')],
       nudge="A hook and line, and a crank at the foot of a tube."),
     H("Fit the winding crank on the clockwork under the lens, and wind it.", [HAS('winding_crank')],
@@ -1587,7 +1606,7 @@ adventure = {
         "tags": ["theme: lighthouse", "theme: 1890s Maine", "style: pixel art", "feature: four rooms",
                  "feature: fully voiced", "feature: fair deaths"],
         "version": "2.1",
-        "lint": {"locale": "en-US", "pickups": True, "early_hint": True,
+        "lint": {"locale": "en-US", "pickups": True, "early_hint": True, "pose_outlasts_line": True,
                  # tools/check-edge-copies.py: the keeper's room and the watch room are the same spiral stair's
                  # two landings, drawn as one stair on purpose
                  "edge_copies": {"room|watch_room": "one spiral stair seen from its two landings, by design"},

@@ -56,6 +56,7 @@ PIX = {
     'r': (70, 38, 27), 'R': (114, 70, 43), 'o': (141, 92, 59),       # leather spines
     'g': (20, 49, 29), 'G': (42, 70, 48), 'E': (72, 100, 78),        # the green Instructions
     'l': (196, 186, 160), 'L': (150, 140, 116),                      # page edges, a pale cloth spine
+    'v': (19, 48, 20), 'V': (31, 62, 31), 'W': (80, 114, 53), 'Z': (112, 138, 77),   # the shelf's Instructions, as painted
 }
 def pix(rows):
     a = np.zeros((len(rows), max(len(r) for r in rows), 4), np.uint8)
@@ -137,18 +138,45 @@ def clock_frame(turn=None):
     if turn is None:
         return a
     hx, hy = sx + 5, sy                         # the crank's boss on the shaft's end
-    paste(a, pix(['kkk', 'kJk', 'kkk']), hx - 1, hy - 1)
-    arm = {0: [(0, d) for d in range(1, 9)], 2: [(0, -d) for d in range(1, 9)],
-           1: [(d // 2, d // 3) for d in range(1, 7)], 3: [(-(d // 2), -(d // 3)) for d in range(1, 5)]}[turn]
-    for dx, dy in arm:
-        paste(a, pix(['kjk']), hx + dx - 1, hy + dy)
-    ex, ey = hx + arm[-1][0], hy + arm[-1][1]
-    knob = {0: ['kkkk', 'kHhk', 'khHk', 'kHhk', 'kkkk'], 2: ['kkkk', 'kHhk', 'khHk', 'kHhk', 'kkkk'],
-            1: ['kkkkk', 'kHHhk', 'khHhk', 'kHhhk', 'kkkkk'], 3: ['kkk', 'khk', 'kkk']}[turn]   # the handle: nearer, it reads bigger
-    kn = pix(knob)
-    paste(a, kn, ex - kn.shape[1] // 2 + (1 if turn == 1 else 0), ey + (1 if turn == 0 else (-4 if turn == 2 else 0)))
+    # the crank (round 20, the Director: the 1-pixel arm read as a stub): a brass boss on the shaft, a flat iron arm two
+    # pixels thick lit on its upper edge, and a wooden handle standing out of its end with a brass ferrule; drawn as
+    # masks and outlined in one pass so the parts join without inner lines
+    col = {}
+    def disc(cx, cy, r, ch):
+        for y in range(int(cy - r) - 1, int(cy + r) + 2):
+            for x in range(int(cx - r) - 1, int(cx + r) + 2):
+                if (x - cx) ** 2 + (y - cy) ** 2 <= r * r:
+                    col[(x, y)] = ch
+    end = {0: (0, 9), 1: (6, 4), 2: (0, -9), 3: (-5, -3)}[turn]
+    n = max(abs(end[0]), abs(end[1]))
+    for t in range(n + 1):
+        x, y = hx + round(end[0] * t / n), hy + round(end[1] * t / n)
+        for dx, dy in ((0, 0), (1, 0) if abs(end[1]) >= abs(end[0]) else (0, 1)):
+            lit = (dx == 0) if abs(end[1]) >= abs(end[0]) else (dy == 0)
+            col[(x + dx, y + dy)] = 'J' if lit else 'j'
+    ex, ey = hx + end[0], hy + end[1]
+    # the handle: a grip toward us (turn 1 nearer, longer; turn 3 away, short), a ferrule where it meets the arm
+    grip = {0: [(1, 0), (2, 0), (3, 0), (4, 0)], 1: [(1, 1), (2, 1), (2, 2), (3, 2), (4, 3)],
+            2: [(1, 0), (2, 0), (3, 0), (4, 0)], 3: [(1, 0), (2, 0)]}[turn]
+    col[(ex, ey)] = 'B'; col[(ex + 1, ey)] = 'y'
+    for k_, (dx, dy) in enumerate(grip):
+        for w in (0, 1):
+            col[(ex + dx + (0 if turn != 1 else 0), ey + dy + w)] = 'H' if w == 0 else 'h'
+    disc(hx + 0.5, hy + 0.5, 1.6, 'B')
+    col[(hx, hy)] = 'Y'
+    H_, W_ = a.shape[:2]
+    for (x, y), ch in col.items():
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                q = (x + dx, y + dy)
+                if q not in col and 0 <= q[0] < W_ and 0 <= q[1] < H_:
+                    a[q[1], q[0]] = (*PIX['k'], 255)
+    for (x, y), ch in col.items():
+        if 0 <= x < W_ and 0 <= y < H_:
+            a[y, x] = (*PIX[ch], 255)
+    a[hy - 1, hx] = (*PIX['g!'], 255)            # the boss's glint
     return a
-CLOCK_OX, CLOCK_W = CASE_X - 6, 48             # the sheet's left edge and width: the bearing, the case, the crank
+CLOCK_OX, CLOCK_W = CASE_X - 6, 50             # the sheet's left edge and width: the bearing, the case, the crank
 clock_cells = [clock_frame()] + [clock_frame(t) for t in range(4)]
 CLOCK_AT = U(CLOCK_OX + CLOCK_W / 2, CASE_Y - 12 + 36)
 save(clock_cells, 'prop_clockwork', CLOCK_AT)
@@ -292,6 +320,9 @@ def book_frame(open_):
              'kGllllllkLllllllGk',
              'kgggggggkggggggggk',
              '.kkkkkkkkkkkkkkkk.'])
+    # the watch room shelf's own seasick green (round 20, the Director: the first was a grey-green of its own), read
+    # from the painting: dark cover, its lit face, the pale lime spine and the title
+    rows = [r.translate(str.maketrans({'G': 'V', 'E': 'W', 'g': 'v', 'y': 'Z'})) for r in rows]
     b = pix(rows)
     x0 = 49 if not open_ else 46
     paste(a, b, x0, 24 if not open_ else 25)
@@ -300,13 +331,47 @@ S.save_sheet([book_frame(False), book_frame(True)], 'sprites/keeper_book.png', s
              directions=['right'])
 
 # ── on the gallery in the gale (round 19, the Director: he stood outside as still as by the stove): his idle, a frame
-# a row, with the wind in it, in whole pixels: his coat's back skirt flapping out behind him and his beard blown back,
-# four frames (calm, a gust, its height, easing) a row ───────────────────────────────────────────────────────────────
+# a row, with the wind in it, in whole pixels: his coat's back skirt flapping out behind him (side on) or its hem
+# flaring (facing us or away; round 20), the knitted cap's loose end blown out behind (round 20) and his beard blown
+# back, four frames (calm, a gust, its height, easing) a row ───────────────────────────────────────────────────────────────
 IDLE_SHEET = np.asarray(Image.open('sprites/keeper_idle.png').convert('RGBA'))
 IW, IH = 64, 118
-def gusted(cell, hem, beard, row):
+def gusted(cell, hem, beard, row, tail=0):
     a = cell.copy()
     al = a[..., 3] > 0
+    blue = al & (a[..., 2].astype(int) > a[..., 0].astype(int) + 20) & (a[..., 2] > 60)   # the coat (not the boots)
+    blue[90:] = False
+    if row != 1 and hem:                              # facing us or away: the coat's hem lifts and drops on the wind's side
+        ys = np.nonzero(blue.sum(1) > 3)[0]
+        bot = int(ys.max())
+        xs = np.nonzero(blue[bot])[0]
+        x0, x1 = int(xs.min()), int(xs.max())
+        half = max(1, (x1 - x0) // 2)
+        for x in range(x0, x0 + half):
+            d = round(hem / 2 * (1 - (x - x0) / half) + (0.5 if (x // 3) % 2 else 0))
+            if d <= 0 or not blue[bot, x]:
+                continue
+            for k in range(1, d + 1):
+                a[bot + k, x] = cell[bot, x]
+            a[bot + d + 1, x] = cell[bot + 1, x] if cell[bot + 1, x, 3] else (*PIX['k'], 255)
+    if tail:                                          # the knitted cap's loose end, blown out behind him
+        y0 = int(np.nonzero(al.any(1))[0][0])
+        for k, y in enumerate(range(y0 + 4, y0 + 7)):
+            xs = np.nonzero(al[y])[0]
+            if not len(xs):
+                continue
+            xl, cap = int(xs[0]), a[y, int(xs[0]) + 1].copy()
+            n = tail - (1 if k == 2 else 0) + (1 if k == 1 else 0)
+            for d in range(1, n + 1):
+                if xl - d - 1 < 0:
+                    break
+                a[y, xl - d] = cap
+            if xl - n - 1 >= 0 and n > 0:
+                a[y, xl - n - 1] = a[y, xl]
+        for x in range(IW):                           # outline its top and bottom where it sticks out
+            for y in (y0 + 3, y0 + 7):
+                if a[y, x, 3] == 0 and a[y + (1 if y == y0 + 3 else -1), x, 3] and not cell[y + (1 if y == y0 + 3 else -1), x, 3]:
+                    a[y, x] = cell[np.nonzero(cell[..., 3].any(1))[0][0], np.nonzero(cell[np.nonzero(cell[..., 3].any(1))[0][0], :, 3])[0][0]]
     if row == 1 and hem:                              # side on: the coat's back edge (his left) trails in the wind
         for y in range(48, 79):
             xs = np.nonzero(al[y])[0]
@@ -330,11 +395,11 @@ def gusted(cell, hem, beard, row):
                 if x + 1 >= IW or src[y, x + 1][3] == 0:
                     a[y, x] = 0                           # the tip blown back off the silhouette's edge
     return a
-GUSTS = [(0, 0), (2, 1), (4, 1), (2, 0)]
+GUSTS = [(0, 0, 0), (2, 1, 2), (4, 1, 3), (2, 0, 1)]   # hem, beard, cap tail: calm, a gust, its height, easing
 gale_rows = []
 for r in range(3):
     cell = IDLE_SHEET[r * IH:(r + 1) * IH, 0:IW]
-    gale_rows.append([gusted(cell, h, b if r != 2 else 0, r) for h, b in GUSTS])
+    gale_rows.append([gusted(cell, h, b if r != 2 else 0, r, t) for h, b, t in GUSTS])
 S.save_sheet(gale_rows, 'sprites/keeper_in_gale.png', scale=2.0, frame_rate=3, directions=['down', 'right', 'up'])
 al = reach[..., 3] > 0
 hand_rows = slice(24, 41)

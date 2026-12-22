@@ -136,7 +136,7 @@ export function InventoryPanel({
             )}
             {!vertical && item.name}
             {/* a short name under every icon, so items can be told apart at a glance (two lines at most) */}
-            {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${labelPx}px` }}>{item.name}</span>}
+            {vertical && <span data-item-name style={{ ...styles.stripName, fontSize: `${Math.round(labelPx * 1.25)}px` }}>{item.name}</span>}
             {/* the full name (and what a click will do) slides out to the left on hover; the selected item's
                 "Using X" sits at the top centre of the picture instead (AdventurePlayer), clear of the room */}
             {vertical && hovered === item.id && (

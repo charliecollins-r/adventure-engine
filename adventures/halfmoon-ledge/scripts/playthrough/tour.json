@@ -252,8 +252,9 @@
     "wait": 4200,
     "expect": {
       "line": "cold herring",
-      "pose": "kneel_dish"
-    }
+      "pose": "kneel_dish_hold"
+    },
+    "note": "the cold kipper held over the dish in his hands for the whole line (kneel_dish_hold, round 20)"
   },
   {
     "name": "pose-kneel-dish",
