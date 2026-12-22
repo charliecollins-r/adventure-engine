@@ -388,8 +388,8 @@ export function GameView({
   const charConfig = engine.getAdventure().character;
   // Clicks pass through the character unless his placement names a real object.
   const charClickable = !!placement?.object_id && engine.getAdventure().objects.some((o) => o.id === placement.object_id);
-  // view.sprite_filter: the hero and every sprite lit like the room
-  const roomFilter = engine.getCurrentView().sprite_filter;
+  // view.sprite_filter (or the lighting variant's that holds now): the hero and every sprite lit like the room
+  const roomFilter = engine.getSpriteFilter();
   // setting/view sprite_grain: paper grain on the hero and the object sprites (spriteGrain.tsx)
   const grain = grainOf(engine.getAdventure().setting, engine.getCurrentView());
   const characterEl = charConfig && placement ? (
@@ -738,7 +738,7 @@ export function GameView({
       })}
 
       {/* setting.hover_names: the name of the thing under the mouse, beside the cursor (never a hidden thing: hoverName) */}
-      {hoverText && !exitHinted && !hideVerbLabel && !engine.getDialogue() && !engine.getActiveWidget() && !engine.isGameOver() && (
+      {hoverText && !exitHinted && !hideVerbLabel && !engine.isPosing() && !engine.getDialogue() && !engine.getActiveWidget() && !engine.isGameOver() && (
         <div ref={hoverLabelRef} data-hover-name={hoveredObject ?? undefined} aria-hidden style={{
           position: 'absolute', left: 0, top: 0, padding: '2px 9px', borderRadius: 4, background: 'rgba(13,13,10,0.82)',
           border: '1px solid rgba(240,210,122,0.45)', color: '#f4ead0', fontFamily: 'Georgia, serif', fontSize: '13px',

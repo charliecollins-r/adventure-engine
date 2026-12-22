@@ -834,8 +834,10 @@ export interface View {
   sprite_grain?: SpriteGrain;
   character?: CharacterPlacement;
   ambient_lighting?: AmbientLighting;
-  /** Lighting that replaces ambient_lighting while its conditions hold (the first match wins), e.g. red alarm strobes. */
-  lighting_variants?: { when: Condition[]; lighting: AmbientLighting }[];
+  /** Lighting that replaces ambient_lighting while its conditions hold (the first match wins), e.g. red alarm strobes.
+   *  A variant's own `sprite_filter` replaces the view's while it holds, so the hero and the sprites are lit like the
+   *  room as it now is (a lamp lit: warmer and brighter); without one the view's sprite_filter stays. */
+  lighting_variants?: { when: Condition[]; lighting: AmbientLighting; sprite_filter?: string }[];
   /** Parts of the painting drawn again in front of sprites and the hero (a rail a hook hangs behind). */
   foreground?: ForegroundMask[];
   /** Ambient particles drawn over the painting: shooting stars, twinkling stars, drifting dust or snow, sparks.

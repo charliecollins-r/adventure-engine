@@ -638,6 +638,9 @@ export class AdventureEngine {
 
   /** The hero sprite set a play_pose is playing on him (or holding under the end card), or null. */
   getHeroPoseSet(): string | null { return this._heroPose?.set ?? null; }
+  /** A play_pose is playing now (a step object in his place, or one of his own sets on him): the hover name keeps out
+   *  of the way while he does the deed (the independent panel's round 24: "Toilet Paper" sat over his reach). */
+  isPosing(): boolean { return this._posing.size > 0 || this._heroPose !== null; }
   /** The play_pose step objects shown right now (the harness's film rows name them: the hero's set reads "idle" while
    *  a pose object stands in for him). */
   getPosingObjects(): string[] { return [...this._posing]; }
@@ -2746,6 +2749,13 @@ export class AdventureEngine {
   getLighting(view: { ambient_lighting?: unknown; lighting_variants?: { when: Condition[]; lighting: unknown }[] } = this.getCurrentView()) {
     const v = (view.lighting_variants ?? []).find((x) => this.evaluateConditions(x.when));
     return (v ? v.lighting : view.ambient_lighting) as View['ambient_lighting'];
+  }
+
+  /** The view's sprite filter now: the first lighting_variants entry whose conditions hold, if it has a sprite_filter of
+   *  its own, else the view's sprite_filter (a lamp lit warms the hero and the sprites with the room). */
+  getSpriteFilter(view: { sprite_filter?: string; lighting_variants?: { when: Condition[]; sprite_filter?: string }[] } = this.getCurrentView()): string | undefined {
+    const v = (view.lighting_variants ?? []).find((x) => this.evaluateConditions(x.when));
+    return v?.sprite_filter ?? view.sprite_filter;
   }
 
   combineItems(itemA: string, itemB: string): InteractionResult {

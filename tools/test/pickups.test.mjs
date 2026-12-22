@@ -42,3 +42,19 @@ test('a hide_object or a flag counts; carried off or accepted does not warn', ()
   assert.deepEqual(pickups.check(game([ADD, { type: 'move_object', object: 'machete', path: [[1, 1]] }])), []);
   assert.deepEqual(pickups.check(game([ADD], { machete: 'taken in a close-up' })), []);
 });
+
+test('told pickup: his own "I take" over an item with nothing on him, opt-in (Blackmarsh round 24)', () => {
+  const told = (then, lint = { pickups: true, told_pickups: true }) => {
+    const g = game(then); g.metadata.lint = lint; g.character.name = 'Gus';
+    g.objects[0].visible_when = undefined; g.objects[0].sprite = undefined;   // nothing in the room goes
+    return pickups.check(g);
+  };
+  const add = { type: 'add_item', item: 'hair' };
+  const w = told([add, { type: 'message', text: 'I pocket the hair. Gross.' }]);
+  assert.equal(w.length, 1); assert.match(w[0], /told pickup.*room: machete hand \("I pocket"\)/);
+  assert.deepEqual(told([add, { type: 'message', text: 'I pocket the hair.' }], { pickups: true }), [], 'off unless told_pickups');
+  assert.deepEqual(told([add, { type: 'message', text: '"Take it," he says. I take it.', speaker: 'Tank' }]), [], 'another speaker hands it over');
+  assert.deepEqual(told([add, { type: 'message', text: 'Mine now.' }]), [], 'no taking word');
+  assert.deepEqual(told([{ type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 0.5 }, { sprite_set: 'kneel', seconds: 0.5, effects: [add] }] },
+    { type: 'message', text: 'I take the hair.' }]), [], 'shown on him');
+});

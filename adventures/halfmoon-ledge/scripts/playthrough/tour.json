@@ -1086,13 +1086,16 @@
         "verb": "hand"
       }
     ],
-    "wait": 3500,
+    "wait": 1200,
     "expect": {
       "visible": [
         "tube_open"
       ],
-      "line": "little door"
-    }
+      "line": "little door",
+      "sprite_set": "reach"
+    },
+    "clicks": true,
+    "note": "round 22: played through his own clicks, so he walks to the stand spot and the pose is shot where it plays"
   },
   {
     "name": "hook-and-line",
@@ -2826,11 +2829,13 @@
         "verb": "hand"
       }
     ],
-    "wait": 2500,
-    "capture": "on_expect",
+    "wait": 1200,
     "expect": {
-      "line": "drunk"
-    }
+      "line": "drunk",
+      "sprite_set": "reach"
+    },
+    "clicks": true,
+    "note": "round 22: played through his own clicks, so he walks to the stand spot and the pose is shot where it plays"
   },
   {
     "name": "death-over-the-rail",
@@ -3421,8 +3426,13 @@
         "item": "oil_can_full"
       }
     ],
-    "wait": 1000,
-    "dark": true
+    "wait": 1200,
+    "dark": true,
+    "clicks": true,
+    "expect": {
+      "sprite_set": "pour"
+    },
+    "note": "round 22: played through his own clicks, so he walks to the lamp's stand spot; the pour is held for its line"
   },
   {
     "name": "fixed-light",
@@ -4735,24 +4745,19 @@
     "wait": 2500,
     "expect": {
       "visible": [
+        "chair",
         "schooner_light_1"
+      ],
+      "heroes": 1,
+      "hidden": [
+        "doze_asleep",
+        "doze_woken"
       ]
-    }
+    },
+    "note": "round 22: Amos awake and drawn (heroes 1; in the keeper's room the chair back, not the doze)"
   },
   {
     "name": "schooner-2",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "schooner_1",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_2",
-        "value": "true"
-      }
-    ],
     "steps": [
       {
         "do": "interact",
@@ -4763,9 +4768,17 @@
     "wait": 2500,
     "expect": {
       "visible": [
+        "chair",
         "schooner_light_2"
+      ],
+      "heroes": 1,
+      "hidden": [
+        "doze_asleep",
+        "doze_woken"
       ]
-    }
+    },
+    "note": "round 22: the schooner's stage reached by the game clock (its own events fire), and Amos awake and drawn",
+    "advance": 335
   },
   {
     "name": "schooner-3",
@@ -4796,9 +4809,16 @@
     "wait": 2500,
     "expect": {
       "visible": [
+        "chair",
         "schooner_light_3"
+      ],
+      "heroes": 1,
+      "hidden": [
+        "doze_asleep",
+        "doze_woken"
       ]
-    }
+    },
+    "note": "round 22: Amos awake and drawn (heroes 1; in the keeper's room the chair back, not the doze)"
   },
   {
     "name": "watch-window-schooner-3",
@@ -4839,8 +4859,10 @@
     "expect": {
       "visible": [
         "w_schooner_light_3"
-      ]
-    }
+      ],
+      "heroes": 1
+    },
+    "note": "round 22: Amos awake and drawn (heroes 1; in the keeper's room the chair back, not the doze)"
   },
   {
     "name": "gallery-schooner-2",
@@ -5037,33 +5059,13 @@
     "expect": {
       "visible": [
         "g_schooner_light_2"
-      ]
-    }
+      ],
+      "heroes": 1
+    },
+    "note": "round 22: Amos awake and drawn (heroes 1; in the keeper's room the chair back, not the doze)"
   },
   {
     "name": "schooner-4",
-    "effects": [
-      {
-        "type": "set_flag",
-        "flag": "schooner_1",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_2",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_3",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_4",
-        "value": "true"
-      }
-    ],
     "steps": [
       {
         "do": "interact",
@@ -5074,10 +5076,19 @@
     "wait": 2500,
     "expect": {
       "visible": [
-        "schooner_light_3"
+        "chair",
+        "schooner_light_4"
       ],
-      "line": "She's in the broken water now"
-    }
+      "line": "She's in the broken water now",
+      "heroes": 1,
+      "hidden": [
+        "doze_asleep",
+        "doze_woken",
+        "schooner_light_3"
+      ]
+    },
+    "note": "round 22: the schooner's stage reached by the game clock (its own events fire), and Amos awake and drawn",
+    "advance": 725
   },
   {
     "name": "gallery-schooner-4",
@@ -5245,26 +5256,6 @@
       },
       {
         "type": "set_flag",
-        "flag": "schooner_1",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_2",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_3",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
-        "flag": "schooner_4",
-        "value": "true"
-      },
-      {
-        "type": "set_flag",
         "flag": "been_out",
         "value": "true"
       },
@@ -5283,10 +5274,16 @@
     "wait": 2500,
     "expect": {
       "visible": [
-        "g_schooner_light_3"
+        "g_schooner_light_4"
       ],
-      "line": "She's in the broken water, and her bell"
-    }
+      "line": "She's in the broken water, and her bell",
+      "heroes": 1,
+      "hidden": [
+        "g_schooner_light_3"
+      ]
+    },
+    "note": "round 22: the schooner's stage reached by the game clock (its own events fire), and Amos awake and drawn",
+    "advance": 725
   },
   {
     "name": "win-white-water",

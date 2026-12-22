@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "metadata": {
-    "credits": "Sound: the night coughs and the yard's chain-link fence are ElevenLabs Sound Effects, made for this game. Music and the other effects are synthesized stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate, Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, and the narrator (the opening, the death cards and the win's last word) by David (Eleven v4, ElevenLabs paid plan).",
+    "credits": "Sound: the effects, Gus's footsteps, the night coughs, the yard's fence and the cell block's and chow hall's room sound are ElevenLabs Sound Effects, made for this game. The music and a few chimes are synthesized stand-ins. Voices: Gus by ElevenLabs' Jerry B., Preacher by ElevenLabs' Brother Wayne Hudson, Dunleavy by Rory - New England Male, Kroll by Admiral Action - Military Man, Shoes by Nate, Ruiz by Virgo - Calm, Tank by Coby, the CO by Jim Coppertree, and the narrator (the opening, the death cards and the win's last word) by David (Eleven v4, ElevenLabs paid plan).",
     "id": "blackmarsh",
     "title": "Blackmarsh Supermax",
     "generated_by": "scripts/build_adventure.py",
@@ -70,7 +70,9 @@
         "gus_bunk_elbow": "propped on an elbow in the bunk: shorter by design",
         "gus_saw": "kneeling at the grille with the blade: shorter by design",
         "gus_kneel_talk": "kneeling at the bowl: shorter by design",
-        "gus_kneel_bail": "kneeling at the bowl: shorter by design"
+        "gus_kneel_bail": "kneeling at the bowl: shorter by design",
+        "gus_kneel_reach": "kneeling at the bowl, reaching behind it (the mirror's stash): shorter by design",
+        "gus_lift": "kneeling at the grille, lifting it out: shorter by design"
       },
       "accept": {
         "sprite-not-lit-like-its-room": {
@@ -97,6 +99,8 @@
       },
       "locale": "en-US",
       "pickups": true,
+      "told_pickups": true,
+      "told_deed": true,
       "covered_hotspot": {
         "chase_hole": "pitch dark: the whole room answers as chase_dark until the penlight is on; the hole is clicked in the lit chase"
       },
@@ -122,6 +126,9 @@
       "stand_spot": {
         "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
         "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him",
+        "sink": "at the sink, his fist on the tap (take_up_fist); the cut grille hole is in the wall behind him",
+        "toilet_paper_roll": "under the shelf, his fist on the roll (take_up_fist); the cut grille hole is in the wall behind him",
+        "chess_set": "under the shelf; the cut grille hole is in the wall behind him",
         "shower_head": "under the shower: the drip falls from the head to the wall's foot behind him, as a shower's should"
       }
     }
@@ -10430,6 +10437,30 @@
           "up"
         ],
         "loop": false
+      },
+      "crouch_down": {
+        "file": "sprites/gus_crouch_down.png",
+        "frame_width": 75,
+        "frame_height": 122,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "right"
+        ],
+        "loop": false
+      },
+      "saw_up": {
+        "file": "sprites/gus_saw_up.png",
+        "frame_width": 80,
+        "frame_height": 136,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 4,
+        "directions": [
+          "up"
+        ],
+        "loop": false
       }
     },
     "lip_sync": "always",
@@ -10518,13 +10549,13 @@
         "gus_kneel_bail",
         "gus_kneel_talk",
         "gus_saw",
+        "gus_lift",
+        "gus_kneel_reach",
         "gus_lie_back",
         "gus_lie_side",
         "gus_sit_edge",
         "gus_bunk_elbow",
         "gus_bunk_swing",
-        "gus_bunk_push",
-        "gus_bunk_rise",
         "door_waiting",
         "tray_slot",
         "shoes_body",
@@ -10534,6 +10565,8 @@
         "shoes_face",
         "dunleavy_waiting",
         "cup_glint",
+        "gus_bunk_push",
+        "gus_bunk_rise",
         "gus_bunk_lift",
         "wall_shelf",
         "cell_door",
@@ -11481,7 +11514,7 @@
           "type": "move_object",
           "object": "cell_roach",
           "path": [
-            [420, 600.0]
+            [640, 690.0]
           ],
           "seconds": 0,
           "facing": "right"
@@ -11658,6 +11691,8 @@
         "gus_kneel_bail",
         "gus_kneel_talk",
         "gus_saw",
+        "gus_lift",
+        "gus_kneel_reach",
         "gus_lie_back",
         "gus_lie_side",
         "gus_sit_edge",
@@ -13017,36 +13052,47 @@
                               "voice": "audio/voice/ch_tank_own.mp3"
                             },
                             {
-                              "type": "set_flag",
-                              "flag": "tank_standing",
-                              "value": "true"
-                            },
-                            {
-                              "type": "play_pose",
-                              "steps": [
-                                {
-                                  "sprite_set": "idle",
-                                  "seconds": 1.2,
-                                  "sound": "tray_clank"
-                                },
-                                {
-                                  "sprite_set": "collapse",
-                                  "seconds": 1.6,
-                                  "effects": [
-                                    {
-                                      "type": "visual_cue",
-                                      "cue": "shake"
-                                    }
-                                  ]
-                                }
+                              "type": "traverse",
+                              "path": [
+                                [380, 556]
                               ],
+                              "from_here": true,
+                              "facing": "left",
                               "then": [
                                 {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Food Fight",
-                                  "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                                  "voice": "audio/voice/death_food_fight.mp3"
+                                  "type": "set_flag",
+                                  "flag": "tank_standing",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "idle",
+                                      "seconds": 1.2,
+                                      "sound": "tray_clank"
+                                    },
+                                    {
+                                      "sprite_set": "collapse",
+                                      "seconds": 1.6,
+                                      "effects": [
+                                        {
+                                          "type": "visual_cue",
+                                          "cue": "shake"
+                                        }
+                                      ]
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "lose",
+                                      "title": "Food Fight",
+                                      "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                                      "voice": "audio/voice/death_food_fight.mp3"
+                                    }
+                                  ],
+                                  "facing": "left"
                                 }
                               ]
                             }
@@ -13300,6 +13346,7 @@
         "chase_hole",
         "chase_pipes",
         "valve_wheel",
+        "valve_chain",
         "left_gate",
         "gate_open",
         "right_passage",
@@ -20104,12 +20151,33 @@
                       "steps": [
                         {
                           "sprite_set": "idle",
-                          "seconds": 1.2,
+                          "seconds": 1.4,
                           "sound": "kroll_round",
                           "effects": [
                             {
                               "type": "show_object",
                               "object": "kroll_face"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "torch_spot",
+                              "path": [
+                                [840, 360]
+                              ],
+                              "seconds": 0
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "torch_spot"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "torch_spot",
+                              "path": [
+                                [720, 560],
+                                [650, 610]
+                              ],
+                              "seconds": 1.0
                             }
                           ]
                         },
@@ -20167,13 +20235,30 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 0.6,
+                  "sound": "door_bang"
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 0.6,
+                  "sound": "door_bang"
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 0.6,
+                  "sound": "door_bang"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I bang on the door. Somewhere down the tier, Kroll laughs. I stop banging.",
               "voice": "audio/voice/c_cell_door_13.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "door_bang"
             }
           ]
         },
@@ -26406,30 +26491,54 @@
                       "voice": "audio/voice/tray_hand.mp3"
                     },
                     {
-                      "type": "add_item",
-                      "item": "styrofoam_cup"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "spork"
-                    },
-                    {
-                      "type": "add_item",
-                      "item": "butter_foil"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "tray_kept",
-                      "value": "true"
-                    },
-                    {
-                      "type": "set_state",
-                      "object": "tray",
-                      "state": "eaten"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray"
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [694, 587]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "facing": "right",
+                          "steps": [
+                            {
+                              "sprite_set": "take",
+                              "seconds": 1.1,
+                              "effects": [
+                                {
+                                  "type": "add_item",
+                                  "item": "styrofoam_cup"
+                                },
+                                {
+                                  "type": "add_item",
+                                  "item": "spork"
+                                },
+                                {
+                                  "type": "add_item",
+                                  "item": "butter_foil"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "tray_kept",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "set_state",
+                                  "object": "tray",
+                                  "state": "eaten"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "tray"
+                                }
+                              ],
+                              "at_frame": 1
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -26466,13 +26575,37 @@
                       "sound": "slot_clank"
                     },
                     {
-                      "type": "set_state",
-                      "object": "tray",
-                      "state": "eaten"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "tray"
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [694, 587]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "facing": "right",
+                          "steps": [
+                            {
+                              "sprite_set": "take",
+                              "seconds": 1.1,
+                              "effects": [
+                                {
+                                  "type": "set_state",
+                                  "object": "tray",
+                                  "state": "eaten"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "tray"
+                                }
+                              ],
+                              "at_frame": 1
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 },
@@ -33648,22 +33781,50 @@
               "voice": "audio/voice/c_bunk_25.mp3"
             },
             {
-              "type": "remove_item",
-              "item": "dummy_head"
-            },
-            {
-              "type": "set_state",
-              "object": "bunk",
-              "state": "dummy"
-            },
-            {
-              "type": "show_object",
-              "object": "dummy_in_bunk"
-            },
-            {
-              "type": "add_score",
-              "id": "dummy",
-              "points": 3
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [378, 627]
+              ],
+              "sprite_set": "walk",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "take",
+                      "seconds": 1.1
+                    },
+                    {
+                      "sprite_set": "take",
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "remove_item",
+                          "item": "dummy_head"
+                        },
+                        {
+                          "type": "set_state",
+                          "object": "bunk",
+                          "state": "dummy"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "dummy_in_bunk"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "dummy",
+                          "points": 3
+                        }
+                      ],
+                      "at_frame": 1
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -40100,13 +40261,42 @@
               "voice": "audio/voice/c_bunk_sheet_2.mp3"
             },
             {
-              "type": "add_item",
-              "item": "sheet_strip"
-            },
-            {
-              "type": "set_flag",
-              "flag": "strip_taken",
-              "value": "true"
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [378, 627]
+              ],
+              "sprite_set": "walk",
+              "facing": "left",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "take",
+                      "seconds": 1.1
+                    },
+                    {
+                      "sprite_set": "take",
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "sheet_strip"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "strip_taken",
+                          "value": "true"
+                        }
+                      ],
+                      "at_frame": 1,
+                      "sound": "paper_tear"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -41284,7 +41474,7 @@
       ],
       "walk_to": {
         "x": 439,
-        "y": 640,
+        "y": 579,
         "facing": "up"
       },
       "look_range": 170,
@@ -43284,7 +43474,7 @@
       ],
       "walk_to": {
         "x": 520,
-        "y": 644,
+        "y": 583,
         "facing": "up"
       },
       "look_range": 150
@@ -43404,7 +43594,7 @@
       ],
       "walk_to": {
         "x": 579,
-        "y": 673,
+        "y": 612,
         "facing": "up"
       },
       "look_range": 160
@@ -43716,13 +43906,25 @@
               "voice": "audio/voice/c_vent_grille_9.mp3"
             },
             {
-              "type": "set_state",
-              "object": "vent_grille",
-              "state": "open"
-            },
-            {
-              "type": "show_object",
-              "object": "grille_hole"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "gus_lift",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "set_state",
+                      "object": "vent_grille",
+                      "state": "open"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "grille_hole"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
             }
           ]
         },
@@ -45115,13 +45317,25 @@
               "voice": "audio/voice/c_toilet_2.mp3"
             },
             {
-              "type": "remove_item",
-              "item": "steel_mirror"
-            },
-            {
-              "type": "set_flag",
-              "flag": "mirror_stashed",
-              "value": "true"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "gus_kneel_reach",
+                  "seconds": 1.5,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "steel_mirror"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "mirror_stashed",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
             }
           ]
         },
@@ -45141,13 +45355,25 @@
               "voice": "audio/voice/c_toilet_3.mp3"
             },
             {
-              "type": "add_item",
-              "item": "steel_mirror"
-            },
-            {
-              "type": "set_flag",
-              "flag": "mirror_stashed",
-              "value": "false"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "gus_kneel_reach",
+                  "seconds": 1.5,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "steel_mirror"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "mirror_stashed",
+                      "value": "false"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
             }
           ]
         },
@@ -47448,12 +47674,29 @@
               "voice": "audio/voice/c_sink_7.mp3"
             },
             {
-              "type": "remove_item",
-              "item": "toilet_paper"
-            },
-            {
-              "type": "add_item",
-              "item": "wet_paper"
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "toilet_paper"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "wet_paper"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
             }
           ]
         },
@@ -47469,7 +47712,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 579,
+        "y": 612,
+        "facing": "up"
+      }
     },
     {
       "id": "cell_mirror",
@@ -47797,18 +48045,33 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 0.6,
+                  "sound": "pipe_knock"
+                },
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 0.6,
+                  "sound": "pipe_knock",
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "knocked",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I knock twice. Two knocks come back. Preacher's still there. So am I.",
               "voice": "audio/voice/c_left_wall_1.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "pipe_knock"
-            },
-            {
-              "type": "set_flag",
-              "flag": "knocked",
-              "value": "true"
             }
           ]
         },
@@ -47817,16 +48080,26 @@
           "when": [],
           "then": [
             {
-              "type": "play_sound",
-              "sound": "pipe_knock"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.4,
-              "effects": [
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
                 {
-                  "type": "play_sound",
+                  "sprite_set": "take_up",
+                  "seconds": 0.6,
                   "sound": "pipe_knock"
+                },
+                {
+                  "sprite_set": "take_up",
+                  "seconds": 0.6,
+                  "sound": "pipe_knock",
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "knocked",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 1
                 }
               ]
             },
@@ -47841,11 +48114,6 @@
                   "voice": "audio/voice/wall_knock.mp3"
                 }
               ]
-            },
-            {
-              "type": "set_flag",
-              "flag": "knocked",
-              "value": "true"
             }
           ]
         },
@@ -47883,6 +48151,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 390,
+        "y": 580,
+        "facing": "up"
+      },
       "fallbacks": {
         "use_item": [
           "I tap the wall with it. Preacher taps back. Neither of us knows what it means."
@@ -51893,13 +52166,26 @@
               "voice": "audio/voice/r_shower_drain_2.mp3"
             },
             {
-              "type": "add_item",
-              "item": "hair_clump"
-            },
-            {
-              "type": "set_flag",
-              "flag": "hair_taken",
-              "value": "true"
+              "type": "play_pose",
+              "facing": "right",
+              "steps": [
+                {
+                  "sprite_set": "crouch_down",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "hair_clump"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "hair_taken",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
             }
           ]
         },
@@ -51926,6 +52212,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 464,
+        "y": 714,
+        "facing": "right"
+      },
       "look_range": 130
     },
     {
@@ -52026,7 +52317,7 @@
       ],
       "walk_to": {
         "x": 553,
-        "y": 679,
+        "y": 618,
         "facing": "up"
       },
       "sprite": {
@@ -52177,7 +52468,7 @@
       ],
       "walk_to": {
         "x": 553,
-        "y": 679,
+        "y": 618,
         "facing": "up"
       },
       "look_range": 140
@@ -52339,26 +52630,44 @@
                 {
                   "effects": [
                     {
-                      "type": "add_item",
-                      "item": "steel_mirror"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shower_mirror"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "mirror_gone"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "mirror_taken",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "mirror",
-                      "points": 2
+                      "type": "play_pose",
+                      "facing": "up",
+                      "steps": [
+                        {
+                          "sprite_set": "take_up",
+                          "seconds": 1.1
+                        },
+                        {
+                          "sprite_set": "take_up",
+                          "seconds": 1.1,
+                          "effects": [
+                            {
+                              "type": "add_item",
+                              "item": "steel_mirror"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shower_mirror"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "mirror_gone"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "mirror_taken",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "mirror",
+                              "points": 2
+                            }
+                          ],
+                          "at_frame": 1,
+                          "sound": "mirror_rattle"
+                        }
+                      ]
                     },
                     {
                       "type": "message",
@@ -52394,26 +52703,44 @@
                 {
                   "effects": [
                     {
-                      "type": "add_item",
-                      "item": "steel_mirror"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shower_mirror"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "mirror_gone"
-                    },
-                    {
-                      "type": "set_flag",
-                      "flag": "mirror_taken",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "mirror",
-                      "points": 2
+                      "type": "play_pose",
+                      "facing": "up",
+                      "steps": [
+                        {
+                          "sprite_set": "take_up",
+                          "seconds": 1.1
+                        },
+                        {
+                          "sprite_set": "take_up",
+                          "seconds": 1.1,
+                          "effects": [
+                            {
+                              "type": "add_item",
+                              "item": "steel_mirror"
+                            },
+                            {
+                              "type": "hide_object",
+                              "object": "shower_mirror"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "mirror_gone"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "mirror_taken",
+                              "value": "true"
+                            },
+                            {
+                              "type": "add_score",
+                              "id": "mirror",
+                              "points": 2
+                            }
+                          ],
+                          "at_frame": 1,
+                          "sound": "mirror_rattle"
+                        }
+                      ]
                     },
                     {
                       "type": "message",
@@ -52439,6 +52766,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 688,
+        "y": 665,
+        "facing": "up"
+      },
       "look_range": 150
     },
     {
@@ -53315,6 +53647,16 @@
                                             {
                                               "effects": [
                                                 {
+                                                  "type": "message",
+                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "voice": "audio/voice/t3_170.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "at_voice": 1.75,
+                                              "effects": [
+                                                {
                                                   "type": "set_flag",
                                                   "flag": "king_up",
                                                   "value": "true"
@@ -53322,11 +53664,6 @@
                                                 {
                                                   "type": "play_animation",
                                                   "object": "gus_king"
-                                                },
-                                                {
-                                                  "type": "message",
-                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
-                                                  "voice": "audio/voice/t3_170.mp3"
                                                 }
                                               ]
                                             },
@@ -53454,6 +53791,16 @@
                                             {
                                               "effects": [
                                                 {
+                                                  "type": "message",
+                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "voice": "audio/voice/t3_170.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "at_voice": 1.75,
+                                              "effects": [
+                                                {
                                                   "type": "set_flag",
                                                   "flag": "king_up",
                                                   "value": "true"
@@ -53461,11 +53808,6 @@
                                                 {
                                                   "type": "play_animation",
                                                   "object": "gus_king"
-                                                },
-                                                {
-                                                  "type": "message",
-                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
-                                                  "voice": "audio/voice/t3_170.mp3"
                                                 }
                                               ]
                                             },
@@ -53936,6 +54278,16 @@
                                             {
                                               "effects": [
                                                 {
+                                                  "type": "message",
+                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "voice": "audio/voice/t3_170.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "at_voice": 1.75,
+                                              "effects": [
+                                                {
                                                   "type": "set_flag",
                                                   "flag": "king_up",
                                                   "value": "true"
@@ -53943,11 +54295,6 @@
                                                 {
                                                   "type": "play_animation",
                                                   "object": "gus_king"
-                                                },
-                                                {
-                                                  "type": "message",
-                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
-                                                  "voice": "audio/voice/t3_170.mp3"
                                                 }
                                               ]
                                             },
@@ -54075,6 +54422,16 @@
                                             {
                                               "effects": [
                                                 {
+                                                  "type": "message",
+                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "voice": "audio/voice/t3_170.mp3"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "at_voice": 1.75,
+                                              "effects": [
+                                                {
                                                   "type": "set_flag",
                                                   "flag": "king_up",
                                                   "value": "true"
@@ -54082,11 +54439,6 @@
                                                 {
                                                   "type": "play_animation",
                                                   "object": "gus_king"
-                                                },
-                                                {
-                                                  "type": "message",
-                                                  "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
-                                                  "voice": "audio/voice/t3_170.mp3"
                                                 }
                                               ]
                                             },
@@ -54519,15 +54871,24 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
                 {
+                  "sprite_set": "saw_up",
+                  "seconds": 1.0,
+                  "sound": "saw_rasp"
+                },
+                {
+                  "sprite_set": "saw_up",
+                  "seconds": 1.0,
+                  "sound": "saw_rasp"
+                },
+                {
+                  "sprite_set": "saw_up",
+                  "seconds": 1.0,
+                  "sound": "saw_rasp",
                   "effects": [
-                    {
-                      "type": "message",
-                      "text": "Ten minutes, and the shackle parts with a clank. The lock swings open on its hasp, and the gate groans open.",
-                      "voice": "audio/voice/r_left_gate_3.mp3"
-                    },
                     {
                       "type": "set_state",
                       "object": "left_gate",
@@ -54546,38 +54907,55 @@
                       "id": "padlock",
                       "points": 1
                     }
-                  ]
-                },
+                  ],
+                  "at_frame": 3
+                }
+              ],
+              "then": [
                 {
-                  "wait": 0.4,
-                  "after_voice": true,
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "message",
-                      "text": "Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.",
-                      "voice": "audio/voice/b5_gate_breath.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.6,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "play_cutscene",
-                      "cutscene": "kroll_torch_gate",
-                      "then": [
+                      "effects": [
                         {
                           "type": "message",
-                          "text": "\"Sleep tight yourself, Sergeant.\"",
-                          "voice": "audio/voice/t3_176.mp3"
+                          "text": "Ten minutes, and the shackle parts with a clank. The lock swings open on its hasp, and the gate groans open.",
+                          "voice": "audio/voice/r_left_gate_3.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.4,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Somewhere above me, under the roar, an old man's arm is giving out. I can't hear it. I know it anyway.",
+                          "voice": "audio/voice/b5_gate_breath.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 0.6,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "play_cutscene",
+                          "cutscene": "kroll_torch_gate",
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "\"Sleep tight yourself, Sergeant.\"",
+                              "voice": "audio/voice/t3_176.mp3"
+                            }
+                          ]
                         }
                       ]
                     }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -54598,18 +54976,28 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "facing": "up",
+              "steps": [
+                {
+                  "sprite_set": "saw_up",
+                  "seconds": 1.0,
+                  "sound": "saw_rasp",
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "padlock_warned",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.",
               "voice": "audio/voice/t3_177.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "saw_rasp"
-            },
-            {
-              "type": "set_flag",
-              "flag": "padlock_warned",
-              "value": "true"
             }
           ]
         },
@@ -54628,12 +55016,12 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "idle",
+                  "sprite_set": "saw_up",
                   "seconds": 1.0,
                   "sound": "saw_rasp"
                 },
                 {
-                  "sprite_set": "idle",
+                  "sprite_set": "saw_up",
                   "seconds": 1.1,
                   "sound": "saw_rasp"
                 },
@@ -54676,7 +55064,8 @@
                   "reason": "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it.",
                   "voice": "audio/voice/death_echo_chamber.mp3"
                 }
-              ]
+              ],
+              "facing": "up"
             }
           ]
         },
@@ -54700,9 +55089,9 @@
         }
       ],
       "walk_to": {
-        "x": 500,
-        "y": 648,
-        "facing": "left"
+        "x": 363,
+        "y": 695,
+        "facing": "up"
       }
     },
     {
@@ -54763,18 +55152,36 @@
           ],
           "then": [
             {
+              "type": "play_pose",
+              "facing": "left",
+              "steps": [
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1
+                },
+                {
+                  "sprite_set": "take",
+                  "seconds": 1.1,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "chase_cover",
+                      "value": "true"
+                    }
+                  ],
+                  "at_frame": 1,
+                  "sound": "valve_roar"
+                }
+              ]
+            },
+            {
               "type": "message",
               "text": "I put my whole back into the wheel. A quarter turn, then a long wet roar fills the tunnel. Under it, nobody hears a thing. Thanks for the lesson, Abel.",
               "voice": "audio/voice/t3_158.mp3"
-            },
-            {
-              "type": "play_sound",
-              "sound": "valve_roar"
-            },
-            {
-              "type": "set_flag",
-              "flag": "chase_cover",
-              "value": "true"
             }
           ]
         },
@@ -54835,11 +55242,42 @@
         }
       ],
       "walk_to": {
-        "x": 235,
-        "y": 670,
+        "x": 195,
+        "y": 649,
         "facing": "left"
       },
       "look_range": 160
+    },
+    {
+      "id": "valve_chain",
+      "name": "Valve Chain",
+      "description": "A chain hanging from the valve wheel.",
+      "position": {
+        "x": 117,
+        "y": 500
+      },
+      "size": {
+        "width": 10,
+        "height": 275
+      },
+      "visual": {
+        "color": "rgba(100,150,255,0.30)",
+        "label": "Valve Chain"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/valve_chain.png",
+        "frame_width": 5,
+        "frame_height": 103,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "hover": false
     },
     {
       "id": "right_valve",
@@ -55358,42 +55796,55 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "play_pose",
-                                      "steps": [
-                                        {
-                                          "sprite_set": "idle",
-                                          "seconds": 1.2,
-                                          "sound": "siren_distant",
-                                          "effects": [
-                                            {
-                                              "type": "visual_cue",
-                                              "cue": "red_pulse"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "sprite_set": "caught",
-                                          "seconds": 1.6,
-                                          "sound": "cuffs",
-                                          "effects": [
-                                            {
-                                              "type": "move_object",
-                                              "object": "chow_guard",
-                                              "path": [
-                                                [712, 520]
-                                              ],
-                                              "seconds": 1.2
-                                            }
-                                          ]
-                                        }
+                                      "type": "traverse",
+                                      "path": [
+                                        [690, 560],
+                                        [806, 528]
                                       ],
+                                      "from_here": true,
+                                      "facing": "right",
                                       "then": [
                                         {
-                                          "type": "game_over",
-                                          "result": "lose",
-                                          "title": "Beep Beep",
-                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                          "type": "play_pose",
+                                          "steps": [
+                                            {
+                                              "sprite_set": "idle",
+                                              "seconds": 1.2,
+                                              "sound": "siren_distant",
+                                              "effects": [
+                                                {
+                                                  "type": "visual_cue",
+                                                  "cue": "red_pulse"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "sprite_set": "caught",
+                                              "seconds": 1.6,
+                                              "sound": "cuffs",
+                                              "effects": [
+                                                {
+                                                  "type": "move_object",
+                                                  "object": "chow_guard",
+                                                  "path": [
+                                                    [856, 520]
+                                                  ],
+                                                  "seconds": 0.8,
+                                                  "facing": "left"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "game_over",
+                                              "result": "lose",
+                                              "title": "Beep Beep",
+                                              "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                              "voice": "audio/voice/death_beep_beep.mp3"
+                                            }
+                                          ],
+                                          "facing": "right"
                                         }
                                       ]
                                     }
@@ -55701,42 +56152,55 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "play_pose",
-                                      "steps": [
-                                        {
-                                          "sprite_set": "idle",
-                                          "seconds": 1.2,
-                                          "sound": "siren_distant",
-                                          "effects": [
-                                            {
-                                              "type": "visual_cue",
-                                              "cue": "red_pulse"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "sprite_set": "caught",
-                                          "seconds": 1.6,
-                                          "sound": "cuffs",
-                                          "effects": [
-                                            {
-                                              "type": "move_object",
-                                              "object": "chow_guard",
-                                              "path": [
-                                                [712, 520]
-                                              ],
-                                              "seconds": 1.2
-                                            }
-                                          ]
-                                        }
+                                      "type": "traverse",
+                                      "path": [
+                                        [690, 560],
+                                        [806, 528]
                                       ],
+                                      "from_here": true,
+                                      "facing": "right",
                                       "then": [
                                         {
-                                          "type": "game_over",
-                                          "result": "lose",
-                                          "title": "Beep Beep",
-                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                          "type": "play_pose",
+                                          "steps": [
+                                            {
+                                              "sprite_set": "idle",
+                                              "seconds": 1.2,
+                                              "sound": "siren_distant",
+                                              "effects": [
+                                                {
+                                                  "type": "visual_cue",
+                                                  "cue": "red_pulse"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "sprite_set": "caught",
+                                              "seconds": 1.6,
+                                              "sound": "cuffs",
+                                              "effects": [
+                                                {
+                                                  "type": "move_object",
+                                                  "object": "chow_guard",
+                                                  "path": [
+                                                    [856, 520]
+                                                  ],
+                                                  "seconds": 0.8,
+                                                  "facing": "left"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "game_over",
+                                              "result": "lose",
+                                              "title": "Beep Beep",
+                                              "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                              "voice": "audio/voice/death_beep_beep.mp3"
+                                            }
+                                          ],
+                                          "facing": "right"
                                         }
                                       ]
                                     }
@@ -56044,42 +56508,55 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "play_pose",
-                                      "steps": [
-                                        {
-                                          "sprite_set": "idle",
-                                          "seconds": 1.2,
-                                          "sound": "siren_distant",
-                                          "effects": [
-                                            {
-                                              "type": "visual_cue",
-                                              "cue": "red_pulse"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "sprite_set": "caught",
-                                          "seconds": 1.6,
-                                          "sound": "cuffs",
-                                          "effects": [
-                                            {
-                                              "type": "move_object",
-                                              "object": "chow_guard",
-                                              "path": [
-                                                [712, 520]
-                                              ],
-                                              "seconds": 1.2
-                                            }
-                                          ]
-                                        }
+                                      "type": "traverse",
+                                      "path": [
+                                        [690, 560],
+                                        [806, 528]
                                       ],
+                                      "from_here": true,
+                                      "facing": "right",
                                       "then": [
                                         {
-                                          "type": "game_over",
-                                          "result": "lose",
-                                          "title": "Beep Beep",
-                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                          "type": "play_pose",
+                                          "steps": [
+                                            {
+                                              "sprite_set": "idle",
+                                              "seconds": 1.2,
+                                              "sound": "siren_distant",
+                                              "effects": [
+                                                {
+                                                  "type": "visual_cue",
+                                                  "cue": "red_pulse"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "sprite_set": "caught",
+                                              "seconds": 1.6,
+                                              "sound": "cuffs",
+                                              "effects": [
+                                                {
+                                                  "type": "move_object",
+                                                  "object": "chow_guard",
+                                                  "path": [
+                                                    [856, 520]
+                                                  ],
+                                                  "seconds": 0.8,
+                                                  "facing": "left"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "game_over",
+                                              "result": "lose",
+                                              "title": "Beep Beep",
+                                              "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                              "voice": "audio/voice/death_beep_beep.mp3"
+                                            }
+                                          ],
+                                          "facing": "right"
                                         }
                                       ]
                                     }
@@ -57325,36 +57802,47 @@
                       "voice": "audio/voice/ch_tank_own.mp3"
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "tank_standing",
-                      "value": "true"
-                    },
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "idle",
-                          "seconds": 1.2,
-                          "sound": "tray_clank"
-                        },
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 1.6,
-                          "effects": [
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake"
-                            }
-                          ]
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [380, 556]
                       ],
+                      "from_here": true,
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Food Fight",
-                          "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                          "voice": "audio/voice/death_food_fight.mp3"
+                          "type": "set_flag",
+                          "flag": "tank_standing",
+                          "value": "true"
+                        },
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "idle",
+                              "seconds": 1.2,
+                              "sound": "tray_clank"
+                            },
+                            {
+                              "sprite_set": "collapse",
+                              "seconds": 1.6,
+                              "effects": [
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Food Fight",
+                              "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                              "voice": "audio/voice/death_food_fight.mp3"
+                            }
+                          ],
+                          "facing": "left"
                         }
                       ]
                     }
@@ -57753,36 +58241,47 @@
                       "voice": "audio/voice/ch_tank_own.mp3"
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "tank_standing",
-                      "value": "true"
-                    },
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "idle",
-                          "seconds": 1.2,
-                          "sound": "tray_clank"
-                        },
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 1.6,
-                          "effects": [
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake"
-                            }
-                          ]
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [380, 556]
                       ],
+                      "from_here": true,
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Food Fight",
-                          "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                          "voice": "audio/voice/death_food_fight.mp3"
+                          "type": "set_flag",
+                          "flag": "tank_standing",
+                          "value": "true"
+                        },
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "idle",
+                              "seconds": 1.2,
+                              "sound": "tray_clank"
+                            },
+                            {
+                              "sprite_set": "collapse",
+                              "seconds": 1.6,
+                              "effects": [
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Food Fight",
+                              "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                              "voice": "audio/voice/death_food_fight.mp3"
+                            }
+                          ],
+                          "facing": "left"
                         }
                       ]
                     }
@@ -59622,36 +60121,47 @@
                       "voice": "audio/voice/ch_tank_own.mp3"
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "tank_standing",
-                      "value": "true"
-                    },
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "idle",
-                          "seconds": 1.2,
-                          "sound": "tray_clank"
-                        },
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 1.6,
-                          "effects": [
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake"
-                            }
-                          ]
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [380, 556]
                       ],
+                      "from_here": true,
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Food Fight",
-                          "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                          "voice": "audio/voice/death_food_fight.mp3"
+                          "type": "set_flag",
+                          "flag": "tank_standing",
+                          "value": "true"
+                        },
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "idle",
+                              "seconds": 1.2,
+                              "sound": "tray_clank"
+                            },
+                            {
+                              "sprite_set": "collapse",
+                              "seconds": 1.6,
+                              "effects": [
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Food Fight",
+                              "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                              "voice": "audio/voice/death_food_fight.mp3"
+                            }
+                          ],
+                          "facing": "left"
                         }
                       ]
                     }
@@ -60005,36 +60515,47 @@
                       "voice": "audio/voice/ch_tank_own.mp3"
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "tank_standing",
-                      "value": "true"
-                    },
-                    {
-                      "type": "play_pose",
-                      "steps": [
-                        {
-                          "sprite_set": "idle",
-                          "seconds": 1.2,
-                          "sound": "tray_clank"
-                        },
-                        {
-                          "sprite_set": "collapse",
-                          "seconds": 1.6,
-                          "effects": [
-                            {
-                              "type": "visual_cue",
-                              "cue": "shake"
-                            }
-                          ]
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [380, 556]
                       ],
+                      "from_here": true,
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "game_over",
-                          "result": "lose",
-                          "title": "Food Fight",
-                          "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
-                          "voice": "audio/voice/death_food_fight.mp3"
+                          "type": "set_flag",
+                          "flag": "tank_standing",
+                          "value": "true"
+                        },
+                        {
+                          "type": "play_pose",
+                          "steps": [
+                            {
+                              "sprite_set": "idle",
+                              "seconds": 1.2,
+                              "sound": "tray_clank"
+                            },
+                            {
+                              "sprite_set": "collapse",
+                              "seconds": 1.6,
+                              "effects": [
+                                {
+                                  "type": "visual_cue",
+                                  "cue": "shake"
+                                }
+                              ]
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "game_over",
+                              "result": "lose",
+                              "title": "Food Fight",
+                              "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                              "voice": "audio/voice/death_food_fight.mp3"
+                            }
+                          ],
+                          "facing": "left"
                         }
                       ]
                     }
@@ -61765,6 +62286,68 @@
         "frame_rate": 4,
         "scale": 2.0,
         "pass_through": true
+      }
+    },
+    {
+      "id": "gus_lift",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 482,
+        "y": 600
+      },
+      "size": {
+        "width": 140,
+        "height": 240
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_lift.png",
+        "frame_width": 70,
+        "frame_height": 90,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": true,
+        "loop": false
+      }
+    },
+    {
+      "id": "gus_kneel_reach",
+      "name": "Gus",
+      "description": "Me.",
+      "position": {
+        "x": 590,
+        "y": 612
+      },
+      "size": {
+        "width": 130,
+        "height": 253
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_kneel_reach.png",
+        "frame_width": 65,
+        "frame_height": 95,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": true,
+        "loop": false
       }
     },
     {
@@ -66069,42 +66652,55 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "play_pose",
-                                      "steps": [
-                                        {
-                                          "sprite_set": "idle",
-                                          "seconds": 1.2,
-                                          "sound": "siren_distant",
-                                          "effects": [
-                                            {
-                                              "type": "visual_cue",
-                                              "cue": "red_pulse"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "sprite_set": "caught",
-                                          "seconds": 1.6,
-                                          "sound": "cuffs",
-                                          "effects": [
-                                            {
-                                              "type": "move_object",
-                                              "object": "chow_guard",
-                                              "path": [
-                                                [712, 520]
-                                              ],
-                                              "seconds": 1.2
-                                            }
-                                          ]
-                                        }
+                                      "type": "traverse",
+                                      "path": [
+                                        [690, 560],
+                                        [806, 528]
                                       ],
+                                      "from_here": true,
+                                      "facing": "right",
                                       "then": [
                                         {
-                                          "type": "game_over",
-                                          "result": "lose",
-                                          "title": "Beep Beep",
-                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                          "type": "play_pose",
+                                          "steps": [
+                                            {
+                                              "sprite_set": "idle",
+                                              "seconds": 1.2,
+                                              "sound": "siren_distant",
+                                              "effects": [
+                                                {
+                                                  "type": "visual_cue",
+                                                  "cue": "red_pulse"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "sprite_set": "caught",
+                                              "seconds": 1.6,
+                                              "sound": "cuffs",
+                                              "effects": [
+                                                {
+                                                  "type": "move_object",
+                                                  "object": "chow_guard",
+                                                  "path": [
+                                                    [856, 520]
+                                                  ],
+                                                  "seconds": 0.8,
+                                                  "facing": "left"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "game_over",
+                                              "result": "lose",
+                                              "title": "Beep Beep",
+                                              "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                              "voice": "audio/voice/death_beep_beep.mp3"
+                                            }
+                                          ],
+                                          "facing": "right"
                                         }
                                       ]
                                     }
@@ -66412,42 +67008,55 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "play_pose",
-                                      "steps": [
-                                        {
-                                          "sprite_set": "idle",
-                                          "seconds": 1.2,
-                                          "sound": "siren_distant",
-                                          "effects": [
-                                            {
-                                              "type": "visual_cue",
-                                              "cue": "red_pulse"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "sprite_set": "caught",
-                                          "seconds": 1.6,
-                                          "sound": "cuffs",
-                                          "effects": [
-                                            {
-                                              "type": "move_object",
-                                              "object": "chow_guard",
-                                              "path": [
-                                                [712, 520]
-                                              ],
-                                              "seconds": 1.2
-                                            }
-                                          ]
-                                        }
+                                      "type": "traverse",
+                                      "path": [
+                                        [690, 560],
+                                        [806, 528]
                                       ],
+                                      "from_here": true,
+                                      "facing": "right",
                                       "then": [
                                         {
-                                          "type": "game_over",
-                                          "result": "lose",
-                                          "title": "Beep Beep",
-                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                          "type": "play_pose",
+                                          "steps": [
+                                            {
+                                              "sprite_set": "idle",
+                                              "seconds": 1.2,
+                                              "sound": "siren_distant",
+                                              "effects": [
+                                                {
+                                                  "type": "visual_cue",
+                                                  "cue": "red_pulse"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "sprite_set": "caught",
+                                              "seconds": 1.6,
+                                              "sound": "cuffs",
+                                              "effects": [
+                                                {
+                                                  "type": "move_object",
+                                                  "object": "chow_guard",
+                                                  "path": [
+                                                    [856, 520]
+                                                  ],
+                                                  "seconds": 0.8,
+                                                  "facing": "left"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "game_over",
+                                              "result": "lose",
+                                              "title": "Beep Beep",
+                                              "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                              "voice": "audio/voice/death_beep_beep.mp3"
+                                            }
+                                          ],
+                                          "facing": "right"
                                         }
                                       ]
                                     }
@@ -66755,42 +67364,55 @@
                                   ],
                                   "else": [
                                     {
-                                      "type": "play_pose",
-                                      "steps": [
-                                        {
-                                          "sprite_set": "idle",
-                                          "seconds": 1.2,
-                                          "sound": "siren_distant",
-                                          "effects": [
-                                            {
-                                              "type": "visual_cue",
-                                              "cue": "red_pulse"
-                                            }
-                                          ]
-                                        },
-                                        {
-                                          "sprite_set": "caught",
-                                          "seconds": 1.6,
-                                          "sound": "cuffs",
-                                          "effects": [
-                                            {
-                                              "type": "move_object",
-                                              "object": "chow_guard",
-                                              "path": [
-                                                [712, 520]
-                                              ],
-                                              "seconds": 1.2
-                                            }
-                                          ]
-                                        }
+                                      "type": "traverse",
+                                      "path": [
+                                        [690, 560],
+                                        [806, 528]
                                       ],
+                                      "from_here": true,
+                                      "facing": "right",
                                       "then": [
                                         {
-                                          "type": "game_over",
-                                          "result": "lose",
-                                          "title": "Beep Beep",
-                                          "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
-                                          "voice": "audio/voice/death_beep_beep.mp3"
+                                          "type": "play_pose",
+                                          "steps": [
+                                            {
+                                              "sprite_set": "idle",
+                                              "seconds": 1.2,
+                                              "sound": "siren_distant",
+                                              "effects": [
+                                                {
+                                                  "type": "visual_cue",
+                                                  "cue": "red_pulse"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "sprite_set": "caught",
+                                              "seconds": 1.6,
+                                              "sound": "cuffs",
+                                              "effects": [
+                                                {
+                                                  "type": "move_object",
+                                                  "object": "chow_guard",
+                                                  "path": [
+                                                    [856, 520]
+                                                  ],
+                                                  "seconds": 0.8,
+                                                  "facing": "left"
+                                                }
+                                              ]
+                                            }
+                                          ],
+                                          "then": [
+                                            {
+                                              "type": "game_over",
+                                              "result": "lose",
+                                              "title": "Beep Beep",
+                                              "reason": "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it.",
+                                              "voice": "audio/voice/death_beep_beep.mp3"
+                                            }
+                                          ],
+                                          "facing": "right"
                                         }
                                       ]
                                     }
@@ -69444,12 +70066,12 @@
       "name": "Cockroach",
       "description": "A cockroach on the floor.",
       "position": {
-        "x": 420,
-        "y": 600.0
+        "x": 640,
+        "y": 690.0
       },
       "size": {
-        "width": 24,
-        "height": 16
+        "width": 36,
+        "height": 24
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -69519,8 +70141,8 @@
       "walk_to": false,
       "sprite": {
         "file": "sprites/cell_roach.png",
-        "frame_width": 8,
-        "frame_height": 4,
+        "frame_width": 16,
+        "frame_height": 8,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -69680,7 +70302,7 @@
         "y": 616
       },
       "size": {
-        "width": 30,
+        "width": 48,
         "height": 30
       },
       "visual": {
@@ -69751,8 +70373,8 @@
       "walk_to": false,
       "sprite": {
         "file": "sprites/chase_rat.png",
-        "frame_width": 14,
-        "frame_height": 6,
+        "frame_width": 21,
+        "frame_height": 9,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,

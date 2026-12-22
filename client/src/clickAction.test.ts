@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clickActionKey, emptyClickWalks, isNextLineClick } from './clickAction';
+import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from './clickAction';
 
 describe('clickActionKey: what counts as the same click (Skipping talk)', () => {
   it('the same thing, verb and item is the same click', () => {
@@ -14,18 +14,28 @@ describe('clickActionKey: what counts as the same click (Skipping talk)', () => 
     const space = clickActionKey({ objectId: 'sw_space', verb: 'look' });
     const self = clickActionKey({ objectId: 'sw_space', verb: 'look', onSelf: true });
     expect(self).not.toBe(space);
-    expect(isNextLineClick(self, space, true)).toBe(false);
+    expect(isNextLineClick(self, space, true, true)).toBe(false);
     // and Look at himself twice while his line is said is "next line"
-    expect(isNextLineClick(self, self, true)).toBe(true);
+    expect(isNextLineClick(self, self, true, true)).toBe(true);
   });
 });
 
 describe('isNextLineClick', () => {
   it('only while the last action is still talking', () => {
     const a = clickActionKey({ objectId: 'cat', verb: 'talk' });
-    expect(isNextLineClick(a, a, true)).toBe(true);
-    expect(isNextLineClick(a, a, false)).toBe(false);
-    expect(isNextLineClick('', '', true)).toBe(false);
+    expect(isNextLineClick(a, a, true, true)).toBe(true);
+    expect(isNextLineClick(a, a, false, true)).toBe(false);
+    expect(isNextLineClick('', '', true, true)).toBe(false);
+  });
+  it('never when no line is showing, though the action still has work to do (a reaction, a chain\'s beats)', () => {
+    const a = clickActionKey({ objectId: 'preacher_yard', verb: 'talk' });
+    expect(isNextLineClick(a, a, true, false)).toBe(false);
+  });
+  it('after a dialogue choice, Talk on the same person again is a new conversation (Blackmarsh round 24)', () => {
+    // Talk to Preacher, pick "Tell me about the camera", then Talk again while his answer is still said
+    const talk = clickActionKey({ objectId: 'preacher_yard', verb: 'talk' });
+    expect(isNextLineClick(talk, CHOICE_ACTION, true, true)).toBe(false);
+    expect(clickActionKey({ objectId: CHOICE_ACTION, verb: '' })).not.toBe(CHOICE_ACTION);
   });
 });
 

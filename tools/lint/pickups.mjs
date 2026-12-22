@@ -7,6 +7,11 @@
 //   - "gone before the grab": the sprite goes as a pose's FIRST step shows (its `effects` with no at_frame, or an
 //     at_frame on a still sheet, which lands at once), so it is gone before the hand gets there. Put it on a later
 //     step (a second step of the same still set), or at_frame on an animated one.
+//   - "told pickup": no sprite goes, but an item comes with nothing played on the hero while his own line says he
+//     takes it ("I take", "I peel", "I tear", "I keep", "I pocket"): the words tell a deed the screen never shows
+//     (Blackmarsh round 24: the hair from the drain, the sheet strip, the breakfast tray). A dialogue answer, a person
+//     handing him a thing (a line by another speaker) and an item made by combining are not pickups. Opt-in on its own
+//     (metadata.lint.told_pickups: true) beside the pickups lint, so older games can take it up one at a time.
 // A sprite hidden beside the pose (at the click) is the deed-before-pose lint's; a pose object of the hero's own (a
 // step's object, `also`, `instead_of`) is never the thing taken. Opt-in (older games have bare pickups, recorded):
 // metadata.lint.pickups `true`, or {"<object id>": "why"} accepting one each. Only rooms with a floor (a hero there).
@@ -14,6 +19,8 @@ import { list } from './util.mjs';
 
 const POSE = new Set(['play_pose', 'traverse', 'start_hiding']);
 const truthy = (v) => String(v ?? 'true').toLowerCase();
+// his own words for taking a thing with his hands (first person, so a narrator's or another speaker's line never counts)
+export const TAKE_WORDS = /\bI(?:'ll| will)?\s+(?:take|peel|tear|rip|keep|pocket|palm|pick(?:\s+\w+)?\s+up|pull|grab|fish|scoop)\b/i;
 
 export function check(s, ctx = {}) {
   const opt = s.metadata?.lint?.pickups;
@@ -23,7 +30,7 @@ export function check(s, ctx = {}) {
   const objs = new Map((s.objects || []).map((o) => [o.id, o]));
   const sets = s.character?.sprite_sets || {};
   const fpsOf = (st) => (st.sprite_set ? sets[st.sprite_set]?.frame_rate : objs.get(st.object)?.sprite?.frame_rate) || 0;
-  const noReach = []; const early = [];
+  const noReach = []; const early = []; const told = [];
 
   for (const v of s.views || []) {
     if (!v.id.startsWith(prefix) || !v.walk_area) continue;
@@ -73,6 +80,10 @@ export function check(s, ctx = {}) {
             if (by) { gone.set(id, by[1]); break; }
           }
         }
+        if (s.metadata?.lint?.told_pickups && !gone.size && !poses.length && !carried.size) {
+          const said = effs.find(([e]) => e.type === 'message' && (!e.speaker || e.speaker === s.character?.name) && e.style !== 'telepathic' && TAKE_WORDS.test(e.text || ''));
+          if (said) told.push(`${v.id}: ${oid} ${it.verb}${it.item ? ' ' + it.item : ''} ("${(said[0].text.match(TAKE_WORDS) || [''])[0]}")`);
+        }
         for (const [id, when] of gone) {
           const t = objs.get(id);
           if (!t?.sprite || poseObjs.has(id) || carried.has(id)) continue;
@@ -86,5 +97,6 @@ export function check(s, ctx = {}) {
   const out = [];
   if (noReach.length) out.push(`pickup with no reach: ${noReach.length} thing(s) leave the room as an item with nothing on the hero taking them: ${list(noReach, 6)}. Play a reach or a kneel on him (play_pose with a sprite_set step) from a spot where its hand point lands on the thing, the item on the step where the hand closes, or accept one in metadata.lint.pickups with why`);
   if (early.length) out.push(`pickup gone before the grab: ${early.length} thing(s) vanish as the pose's first step shows (no at_frame, or at_frame on a still sheet): ${list(early, 6)}. Put the deed on a second step of the same pose (the hand on it) or at_frame on an animated sheet`);
+  if (told.length) out.push(`told pickup: ${told.length} item(s) come with a line that says he takes them, and nothing plays on him: ${list(told, 6)}. Show the deed (a play_pose with a sprite_set step, the add_item on the step where his hand closes), or accept one in metadata.lint.pickups with why`);
   return out;
 }

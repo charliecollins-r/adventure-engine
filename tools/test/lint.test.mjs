@@ -2156,3 +2156,30 @@ test('end cards: the --showcase checklist prints every variant as a by-eye row',
   assert.ok(rows.some((r) => r.item === 'End card, read whole: Done (no conditional part)' && r.detail === 'You win.'));
   assert.ok(rows.some((r) => r.item === 'End cards with no epilogue, read whole (1)' && r.detail === 'Splash: You fell in.'));
 });
+
+test('stage sprites together: two stages of one thing that can show at once', async () => {
+  const { find, check } = await import('../lint/stage-sprites.mjs');
+  const F = (flag) => ({ type: 'flag_is', flag }), NF = (flag) => ({ type: 'flag_not', flag });
+  const spr = { frame_width: 15, frame_height: 12, scale: 2 };
+  const s = {
+    views: [{ id: 'room', objects: ['ship_1', 'ship_2', 'ship_away', 'lamp'] }],
+    objects: [
+      { id: 'ship_1', position: { x: 100, y: 100 }, sprite: spr, visible_when: [F('s1'), NF('lit')] },
+      { id: 'ship_2', position: { x: 102, y: 104 }, sprite: spr, visible_when: [F('s2'), NF('lit')] },
+      { id: 'ship_away', position: { x: 100, y: 100 }, sprite: spr, initially_visible: false },
+      { id: 'lamp', position: { x: 500, y: 300 }, interactions: [{ verb: 'hand', when: [], then: [
+        { type: 'show_object', object: 'ship_away' }, { type: 'set_flag', flag: 'lit', value: 'true' }] }] },
+    ],
+    events: [{ id: 'a', trigger: { type: 'time_after', seconds: 10 }, one_shot: true, effects: [{ type: 'set_flag', flag: 's1', value: 'true' }] },
+             { id: 'b', trigger: { type: 'time_after', seconds: 20 }, one_shot: true, effects: [{ type: 'set_flag', flag: 's2', value: 'true' }] }],
+  };
+  // stage 1 has no flag_not for stage 2, and the payoff shows its ship before it sets `lit`
+  assert.deepEqual(find(s).map((f) => `${f.a}+${f.b}`).sort(), ['ship_1+ship_2', 'ship_1+ship_away', 'ship_2+ship_away']);
+  assert.match(check(s)[0], /^stage sprites together: in room/);
+  s.objects[0].visible_when.push(NF('s2'));
+  s.objects[3].interactions[0].then.reverse();      // lit first, then the turned ship
+  assert.deepEqual(find(s), []);
+  s.objects[0].visible_when.pop();
+  s.metadata = { lint: { stage_sprites: { 'ship_1+ship_2': 'a wake trailing her' } } };
+  assert.deepEqual(check(s), []);
+});
