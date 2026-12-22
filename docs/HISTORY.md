@@ -15,6 +15,135 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 - **Sound:** 21 code-made effects and beds replaced by ElevenLabs sound generation (843 credits; `scripts/recorded_sfx.json`, `fetch_recorded_sfx.py`, `make_recorded_sfx.py`, `advkit.soundgen` `loop`), mastered to the loudness table; the rest still made in code (audio/CREDITS.md).
 - **Proof:** none run (presentation and staging only; the floor's change moves where she can stand, not what she can reach). `route-check` replays the route.
 
+## Dec 22 2026: The Moon Fell in the Millpond, the Rising Song without timing
+
+- **Why:** the owner on the song's rhythm widget: "It should be more of like a memorization or like a clued sequence instead of like a physical skill based timing thing. I hate that." It is now a rule (CLAUDE.md → User Preferences, agent guide Ground Rule 29 and the First-Try Checklist): no timing or dexterity puzzles.
+- **The song:** a `keypad` of two picture keys, a long hum and a short one (`ui/hum_long.png`, `ui/hum_short.png`, drawn in code by `scripts/build_song_keys.py`, no Gemini), nine notes, never locking; a wrong note clears it with a kind word from the Moon. The frog (long, short, short), the owl in the bee garden (short, short, long, a new Talk) and the bees once told the news (long, long, short, was the frogs' tune) each hum a phrase, repeat it on every Talk and pin it in the journal; the Moon says the order ("the frogs begin it, the owl takes it up, and the bees hum it home") and the keypad's prompt prints it. The frogs no longer carry it for her; they join in once she sings it. The 2-point bonus is for the song right first time (`song_wrong`); the epilogue says which.
+- **Hints:** two new rungs for the song (who to ask, then the nine notes); the honey hint moved under the toll's so the shortest win's hint trail reads clean (0 warnings).
+- **Proof:** exhaustive, 0 soft-locked (`make.py prove`; with `--fair-keypads` the song is entered only after `knows_song`, `metadata.lint.clues`: 19,377 states). `hum_short.mp3` re-mastered as a short one-shot (it now plays on its key and was 19 dB hot).
+- **Build page:** the "Answer in time" tile is a diagram of The Harvest's knocked greeting (its Millpond film deleted); `tools/playthrough/tour.cjs` takes `keypad` steps in engine stops; `play.cjs` without `--film` no longer drops the adventure id from its arguments.
+- **Checked:** `make.py check --strict` and the showcase bar (0 errors), route-check and `play.cjs --mouse` win with 22 of 22, the tour (the song stops pass; the honey-cure pose, untouched, was missed once on a loaded machine).
+
+## Dec 22 2026: The Light at Halfmoon Ledge, round 21's fixes
+
+Round 21's list and three owner asks, no Gemini, no self-score; re-proved (8,257 states, 0 soft-locked); route-check, play.cjs and the full tour green.
+
+- **The fishing shown** (the Director): two new sets drawn in code from his own reach (`build_clockwork.py`): `fish`, his hands over the tube's door with the twine running down into it, paying out and drawing up for the whole line, and `crank`, the crank hanging from his fist, which carries the item, the flag, the point and the chain's rattle; the pose ends with the line (`ends_with_line`). The winding frames hold the crank's handle in his fists.
+- **The schooner in the lamp room's glass** read as a buoy: at every stage the beam now finds the ship herself, gilt masts over her hull, going about (`up_ship_away_2`, gilt), and the beam on the water is the sea's own pixels lifted toward the gold, so its waves show (`build_idle_life.py` `beam`).
+- **The lamp room**: the arrival at the hatch's right edge (372, 700), beside the hatch he climbs and clear of the clockwork; dark before the lamp burns (a dark wash light under every sprite, the "Black as a boot" the line says); the lantern hook caught in the lit lamp's light (`prop_lantern_hook_lit`, `hook_lit`); the match struck at the lens door's edge (`LAMP_SPOT` (574, 575)); the fixed light its own sheet (`lens_fixed()`: a duller amber, part of the glass, its prisms' edges showing).
+- **The padlock drops open on its word**: the kneel held for the line, the shackle's fall at the mark in the take (`audio/voice/marks.json`, `at_voice`).
+- **Owner asks**: the matchbox set flat on the stove top's right end, wholly on the iron (at (108, 174) it hung off the top's front corner; his hand lands on its right half, the floor stopping at the stove's flank); the drying matches told by where he is (in the keeper's room he sees them stop steaming; anywhere else "Those matches ought to be dry by now. I'd best go down and look.", one take, 36 credits; dry either way, so the hint and the box agree); recorded sound effects (`scripts/recorded_sfx.json`, `make_recorded_sfx.py`: fifteen sounds, one generation each, 866 credits; the keeper's room's bed stays in code, its take not being a steady bed).
+- **Tools**: the opt-in `pose short of line` lint (`tools/lint/pose-short-of-line.mjs`, on for Halfmoon, the stove's set-down and the can's lift accepted), `audio_facts.py` listing the sounds played from pose steps; tour stops for the dried matches in the room and upstairs.
+- **Left**: the Items tab and the death card's buttons are small at 1080p (shared player code: `hudPx` in `AdventurePlayer.tsx`, `Math.max(12, 6.5 * stageScale)`, about 13 px there; not changed here).
+
+## Dec 22 2026: The Light at Halfmoon Ledge, panel round 21: 9.39, green
+
+An independent five-reviewer panel at e216194, from real-play frames, play.cjs and the full tour: critic 9.50, player 9.45, designer 9.40, director 9.25, builder 9.35, all five ready. It confirmed round 20's fixes in real play (a skip ends the held poses; the kipper and the green book read; the crank, the gale and the tube hint work). Its finds: the fishing is told (he lifts his hands for a second, then stands idle through the line) and the winding shows no crank in his hands; the schooner in the lamp room's glass reads as a buoy; the hatch arrival lands right of the pedestal; the lantern hook is black in the lit room; the unlit room is not "Black as a boot"; the match is struck far from the burner; the fixed lens is a flat wash; the padlock opens before its words; small UI at 1080p; and the owner's go on recorded sound effects. `reviews/halfmoon-ledge/round-21.json`.
+## Dec 22 2026: Wren's card shows the Warm House
+
+The owner found Wren's cover unattractive: the cold, sad Cinder curled in the den, his face and whiskers hard to read.
+Three framings were compared, all drawn as played by `advkit.cover.room_as_played` with no new pictures: the Warm
+House's fire-pepper corner wide (zoom 1) and close (zoom 1.25), and the den with the warm, smiling Cinder by a lit fire.
+The warm den reads best of all, but in the den view it is the solved room (the fire lit is the win), so the card is the
+Warm House, framed close on the pepper plant in its clay pot under the dried herbs and the lantern, beside Oda's potting
+bench (`scripts/build_cover.py`: `warmhouse`, centre 1450, middle 560, zoom 1.25, five screen pixels to a game pixel so
+the pixel art stays even). It is the owner's own pick, though it is the game's third room. The hover loop was filmed
+again (`tools/cover-video.mjs`).
+
+## Dec 22 2026: Tilly, the walk-out drawn whole and faded (the owner)
+
+The owner: at the very end, when she goes through the door, she must not get cropped; just have her fade out, always on top of the background, and the same for Biscuit running off. Filmed at 10 fps from the "Ending: the last step" test start: the rim's lower arc (`door_rim_front`, shown in front of her by `traverse.front` once her feet passed y 462) cut Tilly off at the shins, then `hide_at_end` popped her out; Biscuit trotted under the same rim as a faded ghost (her trot's last frames 0.85 transparent, then gone) and blinked out in three frames.
+- Engine (presentation only): `traverse.fade_out` (seconds): the player fades the hero over the route's last seconds, drawn whole on top of the room, and holds him unseen until `hide_at_end` lands (`engine/walkStep.ts` `fadeOutOpacity`, `CharacterPlacement.opacity` set by the player only, `CharacterSprite`; tests in `walkStep.test.ts` and `AdventureEngine.engineart.test.ts`).
+- Tilly: `WALK_OUT`'s traverse has `fade_out` 0.9 and no `front`; `door_rim_front` and `build_door_rim.py` are retired. Biscuit's trot (`build_walkout_poses.py`) slows to 0.6 of its speed from the doorway's foot and fades from y 526 to nothing at 436 over about 0.7 s (ten frames in `biscuit_trot_c`, was eight); the trot is 4.0 s (was 3.75), the win card still 0.3 s after it. No proof needed (no state changed).
+
+## Dec 22 2026: Menu, "Still being built" made unmistakable
+
+The owner: the under-construction marking on the Millpond's and As Big as It Looks' cards should be "much more pronounced in the menus". Round 8's small amber pill at the cover's top is now a gold sign band across the cover's top-right corner (dark wood edges, stitched lines, `.ae-uc-ribbon`/`.ae-uc-band` in `AdventureCard.tsx`), sized in the card's em so it reads the same three-across, on a phone and in the lobby, and the painting under it is dimmed (lifted a little on hover). Same words, nothing more said (owner, Dec 21 2026); a Workshop or highlight badge moves to the left column on such a card. The About panel's pill stays. `menu.cjs` checks one labelled ribbon per such card with its words uncut.
+## Dec 22 2026: The Millpond's Tamsin in Follow the Water's style, at a child's height
+
+The owner: "redo the main character ... more aligned with how Follow the Water's main character looks", then "you can
+make her child size". Done one picture at a time, each judged at 300% before the next (five Gemini calls, all first try,
+$0.34; the game's pictures now $2.69):
+
+- **One model sheet first** (`sprites/raw/nell_style/tamsin_model.png`, Nell's `nell_model.png` attached for style):
+  about five heads tall instead of three, Nell's dot eyes, one-block outline and flat stepped shading, warm colours.
+  The owner saw it beside Nell before anything else was drawn.
+- **Then the walk, the back view, the poses and the win picture's girl**, each with the model sheet or the walk sheet
+  attached. Every prompt named the model sheet's flaws (sleeves to the wrist, the bow in her curls with no headband);
+  the sleeves came back right, the headband came back on every sheet, so `build_sprites.py` `unband()` paints it out
+  with the nearest hair colour and leaves only the bow. Three of the four frames walking toward us turned
+  three-quarters, so both the toward and away rows are walked in code from her standing frames (As Big as It Looks'
+  `walk_legs.straight_walk`, its `walk_legs.py` copied in).
+- **HERO_H 120 to 80** (Nell is 87): the hand offsets, the stride (47 units, 12 of 12 steps on a plant frame), the
+  nightcap (a third of her height across), the shadow (`SHADOW_W` 44) and the opening's walker follow from the sheets.
+  Her reach is higher for her size, but two targets were out of a child's reach from the floor: the heron's beak and
+  Mister Hob's nose targets are 16-18 units lower, and the sieve's nail lowers itself to her hand (`TAKE` reach 72).
+  The mill's `sprite_filter` went from 0.82 to 0.72 brightness for her lighter linen (the sprite-light lint).
+- **Checked**: the validator `--strict` (0 warnings), every floor with `--ghosts --walks`, the route (54 steps, a win),
+  the proof (unchanged, 3.3 s), `play.cjs --mouse` (a win), footsteps, the tour; `test-starts.json` replayed. The card's
+  cover and hover loop show the pond without her (`hero: false`), so they are unchanged.
+
+
+## Dec 22 2026: The Wreck of the Marguerite, round 10's fixes and recorded sound
+
+What round 10's independent panel and the owner found, fixed in the generators (no Gemini spend):
+
+- **Interiors agree with each other.** The rust drips in the music salon, the hold's back bays and the stokehold are
+  filled in whole game pixels from the wall round them (`build_rooms.py` `DRIPS`, `dedrip()`, `advkit.edits.patch_fill`);
+  the purser's office sunbeam is dimmed to a porthole glow in code (`grade()`); the boiler room's air-pocket line no
+  longer runs across the near bulkhead; the hold is darker at its edges, with a cold white pool round the car while her
+  lamp is on (`lighting_variants` on `lamp_on`, the hold's `sprite_filter` 0.58), so "my lamp makes a white room in the
+  dark" is what the screen shows. The piano's Look says "Silt in the strings." (re-recorded, batch v8, 36 credits).
+  Close-ups cut from these rooms were rebuilt on the current paintings.
+- **Afloat she comes to rest mid-room.** In eight rooms (`build_floors.py` `FLOAT_CAP`) she rises to a rest height as the
+  boots come off (a `rising` walk-area variant, `<room>_float_rest.png`, `TO_FLOOR` then the whole column again), and an
+  afloat arrival comes in at that height, kept inside the room's column and off the grouper (`lift_arrivals` in the
+  generator). `make.py check` proves the rising band against its own mask.
+- **The open safe never hides her** (the owner: afloat over its top half she went behind it): `safe_open` sorted by its
+  base (y 579) drew over her whenever she floated higher; it is on the floor layer now (she can't stand behind it booted:
+  the floor starts at y 606). No other tall sorted furniture sprite sits in an afloat room.
+- **The hose bends, never kinks**: a tether's line through `via`/`rest` points is a smooth curve (Catmull-Rom as cubic
+  Béziers, `client/src/engine/tetherPath.ts`, tested), shared by every game.
+- **Gilt Edge is seen**: the hanging gilt rail is cut from the stair hall's own painting (`build_rail_fall.py`:
+  `rail_fall`, and `rail_gap` with the rail filled from the ceiling) and falls on her with the silt and the shake before
+  the card.
+- **The funnel's bell lands with the hammer**: a posed deed's sound now plays on the step where the deed lands, not as
+  she raises it; touching the funnel ("It rings faintly") plays the bell softly.
+- **A line that says a sound happens plays it**: the new opt-in `silent-sound` lint (`metadata.lint.sound_words`, `tools/lint/silent-sound.mjs`, tested) is on in the Marguerite with one accept (the hold's entry line names the helmet pump's own loop). Run over the other games for interest it finds 1-2 each (Follow the Water's spring splash, Halfmoon's rattling oil can, Blackmarsh's sink and Kroll's banging, As Big's whistle), left to their owners.
+- **S-T-O-P has no beat to keep** (the owner, Dec 22 2026: no timing or dexterity puzzles; Morse only if it can't
+  frustrate anyone): the stern's rhythm widget is a keypad of a dot, a dash and a letter break, the Morse card beside
+  the keys as its `reference`, the answer read off the card (`.../-/---/.--.`, from `scripts/morse.py`, which the route
+  uses too); a wrong message clears with a line in the widget, and after three Teo offers to count it with her. Its
+  prompt no longer spells the answer. The climax that follows (Sully's W-H-O, her MARCHAND) is unchanged. The
+  slow-hands hint re-recorded as "Card up, one letter at a time. If I lose my place, Teo will count it with me." (34
+  credits; the two rhythm retry lines and the old hint removed). Proved from the sealed-cylinder shortcut to the win
+  (`--fair-keypads`, capped). The hold while Pomme goes up the basket line is 4.2 s shorter (its idle waits cut).
+- **Recorded sound effects** (the owner's go; with the two voice takes 988 of a 1,000-credit cap): 29 ElevenLabs sound generations, one each, 918 credits
+  (`scripts/recorded_sfx.json`, `fetch_recorded_sfx.py`, `make_recorded_sfx.py`, run last by `make_audio.py`): the
+  funnel bell, the hammer taps (the hull Morse laid out from them), the tenants' blub and skitter, the boot steps, the
+  boots off and on, the swim, the grouper, the rail's clang, the clamp, the net cut, the hatch, the safe, the breath and
+  gasp, the helmet's hiss, the basket, the hull and reef beds, the leak, the opening's crash and splash, the piano, the
+  lock, the paper and the dial. The safe's dial click was a full-scale click in code (+1.6 LUFS looped, peak -0.3 dB,
+  "really loud and jarring", the owner); it is a muffled brass click at -25 LUFS (heard -31), the safe's clunk -21
+  (heard -27). Still made by code: the chimes, the crackle, the cut hose's hiss, the opening's night sea, the launch's
+  bed and the dusk pulse.
+
+## Dec 22 2026: The Wreck of the Marguerite, panel round 10: 9.06 (an independent panel), red
+
+An independent five-reviewer panel at a3032e2 (the polish lead folded into the director), on real play (`play.cjs --mouse --film`) and the full tour: critic 9.10, player 9.15, designer 9.10 and builder 9.15 ready, director 8.80 not ready. Found: the interiors disagree (rust drips under the cornice in the music salon, the hold's back bays and the stokehold; a sunbeam in the purser's office; "Coral in the strings" in a salon with no coral; the hold's lamp line with nothing changing), Ida afloat at knee height through tables and the wheel stand, the boiler room's air-pocket line across the walls, the hose's right angles, the funnel's ring and the Gilt Edge fall told in words, a 23 s idle hold while Pomme goes up the line, small deeds off her hands (the net, the hatch bolts, the stern taps, captions on her boots at the bow), and the STOP widget spelling its own answer. The builder's engine ideas (`item_equipped`, `phases[].starts_when`) are listed, not built. `reviews/wreck-of-the-marguerite/round-10.json`.
+
+## Dec 22 2026: The Light at Halfmoon Ledge, round 20's fixes
+
+The independent panel's round 20 found what a skip left behind and props the words told but the hands didn't hold. Fixed, with no Gemini and 80 ElevenLabs credits:
+
+- **Engine:** `play_pose.ends_with_line`: a pose held for the voiced line beside it ends when that line is skipped (Esc, Space, a click) or a new action begins; its step deeds and `then` still run in order, and in co-op the host's skip decides (a gate, like a hurried sequence pause). `AdventureEngine.poselineskip.test.ts`. The opt-in lint `pose outlasts line` (`tools/lint/pose-outlasts-line.mjs`) finds a pose held for, or well past, its line without it; Follow the Water, the Marguerite and Tilly have some, so it is opt-in.
+- **Halfmoon:** the book, the scissors on the book and every cat beat end with their line; the cold kipper is held over the dish on both kneel frames (`keeper_kneel_dish_hold_l`, `build_sprites.py`); the held Instructions are the shelf's seasick greens; the crank reads as a crank (brass boss, iron arm, wooden handle with a ferrule); the lamp room's arrival moved to the pedestal's right (604, 690), the hatch's own spot to its rail; the gale lifts the coat hem and the cap's end; the fixed light's glow is one tight steady ring (radius 5, no pulse); the tap kneel holds 2 s so its hands-on-the-padlock frame reads; a hint and nudge on the opened weight tube point up to the clockwork (amos_344, amos_345).
+- **Player:** the item strip's names are a quarter larger (`InventoryPanel`, `labelPx × 1.25`).
+- Re-proved: 8,257 states, exhaustive, 0 soft-locked.
+
+## Dec 22 2026: The Light at Halfmoon Ledge, panel round 20: 9.28, green
+
+- **Panel (independent, five reviewers, at 847a5b6, real play with play.cjs and the full tour):** critic 9.35, player 9.20, designer 9.40, director 9.15 (polish folded in), builder 9.30; average 9.28, all five ready, green on the 9 bar (round 19: 9.15). Found: a skipped line leaves him holding a padded pose (the book about 11 s, the kipper kneel about 4 s), the kipper and the book's colour and the fitted crank told rather than drawn, the lamp room's arrival and climax spots on the pedestal's centre, a small gale idle, the fixed light's soft halo, tiny item-tray captions, no tube hint pointing to the clock, the tap kneel's hands off the padlock. `reviews/halfmoon-ledge/round-20.json`.
 ## Dec 22 2026: Follow the Water, panel round 18: 9.27 (an independent panel), red
 
 An independent five-reviewer panel at 8bc2bbc, on real play (`play.cjs --mouse --film`) and the full tour: critic 9.40 and player 9.35 ready, designer 9.25, director 9.05, builder 9.30. Round 17's faults are gone; what is left is the cave's flame clue (the passage and the crack look alike), the lane chop hitting air, told deeds (the liana tie, the driftwood kneels), Tito's hover name, blocking at the bananas and the finale, dithered steam and smoke tops, the cave painting's bottom band and stream direction, the water milestone never reached on the direct route, no nudge at Energy 1, the croc's unseen turn, the capuchin's unseen flash, a death card titled like the game, and `play.cjs` film rows that say "idle" under a pose. For the owner: longer music loops (new ElevenLabs Music takes). Results in `reviews/follow-the-water/round-18.json`.
@@ -173,6 +302,7 @@ Round 22's first fixes, toward the owner's 9.5 (the reaction audit: 25 of Blackm
 - **Catch-alls react** (engine): a fallback line may carry `react` `{object?, frames, fps?}`, played as a `play_animation` with `frames` as the line is said (`AdventureEngine.interactNow`, `FallbackLine` in types.ts, a test in `AdventureEngine.features.test.ts`, ADVENTURE_SCHEMA → Objects → fallbacks). Every person's catch-all in Blackmarsh carries his reaction (Tank chewing, Ruiz glancing up, the CO's wand ...).
 - **Drawn frames** (`scripts/build_reactions.py`, no new pictures): Ruiz with three rows of headroom, his head lifted one and two pixels and a writing frame (his idle loop is no longer a still); Tank's head dipped one and two pixels for the nod. Both sheets as `_r` (the bases kept in `sprites/source/`), `build_mouths.py` drawing their mouths on the new drawings.
 - **Gus caught** (`scripts/build_caught.py`, one Gemini sheet, `scripts/prompts/gus_caught.txt`, $0.067, first try, 14 pictures $0.91 in all): hands up, cuffed and turned, knees buckling, flat on his back, read on the sheet's own grid at his 120-pixel height; the last `CAUGHT()` step of each death plays `caught` (Extended Stay, Ring of Steel, Echo Chamber, Beep Beep, Bed Check, Lights Camera Lockdown, Shakedown, now staged) or `collapse`/`flat` (Lights Out, Steam Bath, Food Fight, now staged).
+- **The proof back to size** (the re-run after the pickups): every segment came out about three times larger than its last proof (5 → 0: 382 k states on Dec 16, 1.53 M now; 1 → 5 capped at 8 M; the start's segment killed for memory), so a bisect on that segment with the current tool found two causes. First, Ruiz's "long greeting once" (2f8c9eb) had a `ruiz_greeted` flag of its own that the search can't fold, because both answers open a dialogue. The short greeting is now keyed on what the game already tracks: the debt asked about (`knows_debt`), or a later meal (`chow_left` 1 or 0). Second, round 22's reactions put a `play_animation` (Shoes's nod) into the first-line sites of `shoes_heard` and `shoes_bye`, and the search counted any `play_animation` as something that matters. The fold now passes over a reaction on an object that is certainly shown already: the one clicked, or one the interaction's `when` asks to be visible (`tools/softlock-search.mjs`; two `softlock-search-reductions` tests: one that folds, and one whose reaction shows a hidden guard and so must not). 5 → 0 is back to 395,092 states, the old build's exact count. Checked on 0 → win: the previous tool (the shoes flags unfolded) and the new one give the same answers (0 soft-locked, the same 20-step shortest win, the same six deaths; 273,149 states against 144,029); `--check-por` re-ran 1,036,273 moves and every one landed where its sibling said; `--no-fold` agreed up to its 2 M cap. The full re-prove was stopped on the owner's new rule (a game's long proof runs once, when it reaches 9.5) after the start's segment passed: 10,421,568 states, exhaustive, 0 soft-locked; the other five and that one read stale since the engine changes merged after.
 - **Panel round 23** (five reviewers, a partial re-review: the critic, player and director re-reviewed, the designer and builder carried): red, 8.88 (critic 8.9, player 8.9, designer 8.8, director 8.9, builder 8.9), `reviews/blackmarsh/round-23.json`. Next: the proof re-run on the pickup logic (every segment's fingerprint changed), then the owner's voices and a recorded theme.
 - **The verb chip stays under the ☰ button** (round 22's HUD overlap, `play.cjs` shot 104): the chip is drawn in the picture, so it was hidden while a `camera_zoom` pushed in, but it came back the moment the push started easing out and showed blown up over ☰ as Blackmarsh's lights out zoomed back. It now stays hidden until the ease-out ends (`fxCam.out` in `AdventurePlayer.tsx`), and its change-of-verb pulse grows down from its top edge (`GameView.tsx`). The tour's steam-bath card is marked dark (the tunnel is the point; it measured 3.0%).
 - **Every pickup taken on screen** (the pickup audit: fourteen things in the cell, the showers and the chow hall left the room with nothing on Gus taking them): one Gemini sheet, first try ($0.067, `scripts/prompts/gus_take.txt`; Blackmarsh's pictures $1.044 in all) read at his standing height into two take sets (`build_take.py`: a hand up from behind, a hand out side-on, each open then closed); the generator stands him where the open hand lands on the thing (`take_spot` from `advkit.anchors` `hand_point`/`grab_offset`/`reach_spot`) and the item comes as the hand closes (`TAKE`, `at_frame` 1): the pawn, the roll and the toothpaste, the soap from its dish, the blanket's thread (laid off the folded blanket's end), the dummy (from beside the bunk, `in_place` with a walk to it), the spoon (cut to its own pixels, `build_state_sprites.py`, and laid further along the table, where the floor ends); the reach set's hand without the slot's latch; `metadata.lint.pickups` on, 0 warnings.

@@ -1452,11 +1452,6 @@
           },
           {
             "type": "set_flag",
-            "flag": "ruiz_greeted",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
             "flag": "sched",
             "value": "showers"
           },
@@ -1798,11 +1793,6 @@
           {
             "type": "set_flag",
             "flag": "reply_read",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "ruiz_greeted",
             "value": "true"
           },
           {
@@ -58179,9 +58169,24 @@
           "verb": "talk",
           "when": [
             {
-              "type": "flag_is",
-              "flag": "ruiz_greeted",
-              "value": "true"
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "flag_is",
+                  "flag": "knows_debt",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_left",
+                  "value": "1"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_left",
+                  "value": "0"
+                }
+              ]
             }
           ],
           "then": [
@@ -58640,26 +58645,6 @@
           "verb": "talk",
           "when": [],
           "then": [
-            {
-              "type": "play_animation",
-              "object": "ruiz",
-              "frames": [
-                1,
-                2,
-                2,
-                2,
-                2,
-                2,
-                1,
-                0
-              ],
-              "fps": 4
-            },
-            {
-              "type": "set_flag",
-              "flag": "ruiz_greeted",
-              "value": "true"
-            },
             {
               "type": "play_animation",
               "object": "ruiz",
@@ -60421,9 +60406,24 @@
           "verb": "talk",
           "when": [
             {
-              "type": "flag_is",
-              "flag": "ruiz_greeted",
-              "value": "true"
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "flag_is",
+                  "flag": "knows_debt",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_left",
+                  "value": "1"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "chow_left",
+                  "value": "0"
+                }
+              ]
             }
           ],
           "then": [
@@ -60882,26 +60882,6 @@
           "verb": "talk",
           "when": [],
           "then": [
-            {
-              "type": "play_animation",
-              "object": "ruiz",
-              "frames": [
-                1,
-                2,
-                2,
-                2,
-                2,
-                2,
-                1,
-                0
-              ],
-              "fps": 4
-            },
-            {
-              "type": "set_flag",
-              "flag": "ruiz_greeted",
-              "value": "true"
-            },
             {
               "type": "play_animation",
               "object": "ruiz",

@@ -59,3 +59,10 @@ export function walkFrame(walkTime: number, frameRate: number, columns: number, 
   const nextPlant = (Math.floor(lastFrame / every) + 1) * every;
   return { frameNo, changed: true, step: nextPlant <= frameNo };
 }
+
+/** A traverse's `fade_out`: how opaque the hero is drawn with `left` units of the route still to go, at `speed` units
+ *  a second, fading over the last `fadeOut` seconds (1 until then, 0 at the end; a straight ramp). */
+export function fadeOutOpacity(left: number, speed: number, fadeOut: number): number {
+  if (!(fadeOut > 0) || !(speed > 0)) return 1;
+  return Math.max(0, Math.min(1, left / speed / fadeOut));
+}

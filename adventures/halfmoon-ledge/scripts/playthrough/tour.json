@@ -252,8 +252,9 @@
     "wait": 4200,
     "expect": {
       "line": "cold herring",
-      "pose": "kneel_dish"
-    }
+      "pose": "kneel_dish_hold"
+    },
+    "note": "the cold kipper held over the dish in his hands for the whole line (kneel_dish_hold, round 20)"
   },
   {
     "name": "pose-kneel-dish",
@@ -458,6 +459,49 @@
         "matches_wet_prop"
       ]
     }
+  },
+  {
+    "name": "matches-dried",
+    "wait": 24000,
+    "expect": {
+      "visible": [
+        "matches_prop"
+      ],
+      "line": "stopped steaming"
+    },
+    "note": "the matchbox dry where it was set, flat on the stove top's right end, and his line seen in the room (round 21)",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "wet_matches"
+      }
+    ],
+    "capture": "on_expect"
+  },
+  {
+    "name": "matches-dry-upstairs",
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "stove",
+        "verb": "use_item",
+        "item": "wet_matches"
+      },
+      {
+        "do": "interact",
+        "obj": "stair",
+        "verb": "move"
+      }
+    ],
+    "wait": 24000,
+    "capture": "on_expect",
+    "expect": {
+      "line": "ought to be dry",
+      "view": "watch_room"
+    },
+    "note": "the matches dry while he is upstairs: he wonders and goes to look, rather than seeing them through two floors (round 21, the owner)"
   },
   {
     "name": "stair-dip-to-black",
@@ -1154,10 +1198,13 @@
         "item": "hook_line"
       }
     ],
-    "wait": 4000,
+    "wait": 2500,
     "expect": {
-      "line": "up she comes"
-    }
+      "line": "up she comes",
+      "sprite_set": "fish"
+    },
+    "note": "the hook lowered down the tube on its twine for the whole line (his fish set), round 21",
+    "clicks": true
   },
   {
     "name": "moth-shooed",

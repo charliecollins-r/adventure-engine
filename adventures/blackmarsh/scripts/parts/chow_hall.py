@@ -143,9 +143,11 @@ add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155,
     I("look", M("Ruiz: pressed jumpsuit, reading glasses, a little notebook, and nobody within three seats of him unless invited. He runs the book. Half the guards owe him money.")),
     I("hand", M("I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.")),
     I("talk", DLG("\"Our business is done, D-14. Enjoy your evening.\"", ruiz_choices()[3:]), [F("marker_given")]),
-    # the long greeting once; after that a short one (owner, Dec 21 2026: the long line every time was too much)
-    I("talk", DLG("\"Mulvaney. Something I can do for you?\"", ruiz_choices()), [F("ruiz_greeted")]),
-    I("talk", [SF("ruiz_greeted"), DLG("\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"", ruiz_choices())]),
+    # the long greeting until they've done business; after that a short one (owner, Dec 21 2026: the long line every
+    # time was too much). Keyed on what the game already tracks (the debt asked about, or a later meal), not a flag of
+    # its own: a "greeted" flag tripled every proof segment, since the search keeps it as one more bit of state
+    I("talk", DLG("\"Mulvaney. Something I can do for you?\"", ruiz_choices()), [ANY(F("knows_debt"), F("chow_left", "1"), F("chow_left", "0"))]),
+    I("talk", [DLG("\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"", ruiz_choices())]),
     I("use_item", ruiz_radio_confirm(), [NF("marker_given")], item="fixed_radio"),
     I("use_item", M("\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"", speaker="Ruiz"), item="stamp_book"),
 ], color=PERSON, sprite=sp("chow_ruiz_r", 64, 65, 4, 1.5, **mouth("chow_ruiz_r", "Ruiz")), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)

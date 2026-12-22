@@ -83,6 +83,24 @@ describe('traverse.along', () => {
   });
 });
 
+describe('traverse.fade_out', () => {
+  it('hands the player the fade (presentation only) and still hides him at the end with hide_at_end', () => {
+    vi.useFakeTimers();
+    const e = new AdventureEngine(adventure());
+    e.runEffects([{ type: 'traverse', path: [[90, 600], [90, 560]], seconds: 1, fade_out: 0.5, hide_at_end: true }]);
+    const t = e.takeTraverse()!;
+    expect(t.fade_out).toBe(0.5);
+    expect(e.isHiding()).toBe(false);
+    vi.advanceTimersByTime(1100);
+    expect(e.isHiding()).toBe(true);
+  });
+  it('leaves it off a route that has none', () => {
+    const e = new AdventureEngine(adventure());
+    e.runEffects([{ type: 'traverse', path: [[90, 600], [90, 560]], seconds: 1 }]);
+    expect(e.takeTraverse()!.fade_out).toBeUndefined();
+  });
+});
+
 describe('sprite.glow and view.foreground follow their conditions', () => {
   it('glows only while `when` holds', () => {
     const e = new AdventureEngine(adventure());

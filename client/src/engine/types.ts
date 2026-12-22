@@ -1059,7 +1059,8 @@ export interface Effect {
   /** move_object: 960x720 units a second, instead of `seconds` (default: character.walk_speed, else 150). */
   speed?: number;
   /** move_object: seconds the object fades out over at the end of its run (default: its sprite's `fade_out` when
-   *  `hide_at_end` is set, else none). */
+   *  `hide_at_end` is set, else none). traverse: seconds the hero fades out over at the end of the route, drawn on top
+   *  of the room the whole way (out through a doorway, with `hide_at_end`); presentation only. */
   fade_out?: number;
 
   /** show_dialogue: a conversation, not a one-off question. After an answer's words are said the menu comes back (in the
@@ -1160,6 +1161,12 @@ export interface Effect {
   /** play_pose, start_hiding with `steps`: this pose's own replay speed (setting.pose_replay_speed); 1 = always at
    *  full length (a climax worth watching every time). */
   replay_speed?: number;
+  /** play_pose: the pose is held only to cover the line said beside it (its `seconds` padded from that line's clip),
+   *  so it ends early when the player skips a line of the same action (a click, Esc, Space or Enter) or starts a new
+   *  one: the current step is put away, every step's deeds not yet run and `then` run in order, as at its end. In co-op
+   *  the host's skip decides, like a hurried sequence pause. Presentation only (the soft-lock search runs poses at
+   *  once). Default false. */
+  ends_with_line?: boolean;
   /** play_pose: false = the hero stays drawn (a sequence of sheets played by another character). Default true. */
   hide_player?: boolean;
   /** play_pose: objects the pose stands in for (the sleeping cat while her peek plays): hidden as it starts and shown
@@ -1983,6 +1990,8 @@ export interface CharacterPlacement {
   scale?: number;
   /** A safety tether from a fixed point in this view to him; it follows him as he walks or drifts (a spacewalk). */
   tether?: Tether;
+  /** Player only: how opaque he is drawn (a traverse's `fade_out`), 0-1; default 1. Never set by the engine. */
+  opacity?: number;
 }
 
 export interface Hint {

@@ -317,8 +317,12 @@ async function desktop(browser) {
   check(known.every((id, k) => k === 0 || manifest.indexOf(id) > manifest.indexOf(known[k - 1])), 'the adventures are in the manifest order', JSON.stringify(order));
   const ucText = await page.$$eval('[data-card-construction]', (els) => els.map((e) => e.textContent.trim()));
   check(ucText.every((t) => t === 'Still being built'), 'a card still being built says only "Still being built", no detail (owner, Dec 21 2026)', JSON.stringify(ucText));
-  const badgesOnCover = await page.$$eval('[data-under-construction] [data-card-cover]', (els) => els.map((c) => c.querySelectorAll('[data-card-construction]').length));
-  check(badgesOnCover.every((n) => n === 1), 'an under-construction cover carries one small badge, no tape (round 8)', JSON.stringify(badgesOnCover));
+  const ribbons = await page.$$eval('[data-under-construction] [data-card-cover]', (els) => els.map((c) => {
+    const r = c.querySelectorAll('[data-card-construction]'), band = r[0]?.querySelector('.ae-uc-band');
+    return { n: r.length, label: r[0]?.getAttribute('aria-label'), wide: band ? band.scrollWidth <= band.clientWidth + 1 : false };
+  }));
+  check(ribbons.length > 0 && ribbons.every((x) => x.n === 1 && x.label === 'Still being built' && x.wide),
+    'an under-construction cover carries one corner ribbon, labelled, its words uncut (owner, Dec 22 2026: much more pronounced)', JSON.stringify(ribbons));
   check(!/New here/.test(await page.$eval('[data-menu-page="community"]', (e) => e.textContent).catch(() => '')), '"New here?" is said on the door only, not again over the grid (round 8)');
   // the About panel hides the card under it (round 2: the card ghosted through)
   await page.click('[data-adventure-card] [data-made-toggle]');

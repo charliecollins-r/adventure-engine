@@ -139,7 +139,9 @@
  *    And a hazard, "warn, then kill" (the first careless try warns and sets the flag, the second plays the death and
  *    the lose card): the warning is a stutter, so a state wins with it heard iff it wins without it, and the death stays
  *    an edge, reachable and reported (the comment at "warn, then kill" below; --no-fold-warn leaves these to the
- *    older rules). Reads in hints and lighting_variants don't count (they change only what is shown). Flags no relevant condition
+ *    older rules). A one-shot reaction beside the line (play_animation: a nod, a glare) doesn't count either when its
+ *    object is certainly shown already (the one clicked, or one the interaction's `when` asks to be visible): the engine
+ *    only shows the object and plays its frames. Reads in hints and lighting_variants don't count (they change only what is shown). Flags no relevant condition
  *    reads at all (written, never read: flavour) never enter the state in the first place (the cone of influence).
  *  - Inlined dialogues and keypads: a conversation the player can always walk away from (DISMISS, CLOSE) is not kept
  *    as a state; the move that opens it runs on into each choice. A soft-locked conversation leaves a soft-locked
@@ -592,6 +594,7 @@ if (!args.includes('--no-fold')) {
   };
   scanPose(adventure);
   const heroPoseInCone = [...poseObjs].some((o) => coneVisSet.has(o));
+  let shownNow = new Set();   // objects certainly shown while a site's effects run (set around each interaction below)
   const NEUTRAL = new Set(['message', 'random_message', 'play_sound', 'camera_zoom', 'visual_cue', 'set_animation', 'add_score']);
   const neutral = (e) => {
     if (!e || typeof e !== 'object') return true;
@@ -602,6 +605,11 @@ if (!args.includes('--no-fold')) {
       case 'add_item': case 'remove_item': return !coneItems.has(e.item);
       case 'transform_item': return !coneItems.has(e.item) && !coneItems.has(e.into);
       case 'show_object': case 'hide_object': return !coneVisSet.has(e.object);
+      // a one-shot reaction (a nod, a glare): the engine shows the object and plays its frames, nothing else, so it
+      // changes nothing
+      // when its object is certainly shown already (the one clicked, or one the interaction's `when` asks to be visible):
+      // the cone never counts play_animation as showing anything, so on any other object it must count here
+      case 'play_animation': return !e.object || (shownNow.has(e.object) && !(heroPoseInCone && poseObjs.has(e.object)));
       case 'sequence': return (e.beats || []).every((b) => (b.effects || []).every(neutral));
       case 'delay_then': return (e.effects || []).every(neutral);
       case 'conditional_effect': return (e.then || []).every(neutral) && (e.else || []).every(neutral);
@@ -658,11 +666,14 @@ if (!args.includes('--no-fold')) {
     for (const c of ce.when || []) if (c?.type === 'flag_not' && onlySets(ce.then, c.flag, c.value ?? 'true') && (root === 'interaction' || ends(ce.else))) addSite(c.flag, c);
     chain(ce.then, root); chain(ce.else, root);
   };
+  const shownFor = (o, it) => new Set([o.id, ...(it.when || []).filter((c) => c?.type === 'object_visible').map((c) => c.object)]);
   for (const o of adventure.objects) for (const it of o.interactions || []) {
+    shownNow = shownFor(o, it);
     // an interaction whose then only sets the flag: the first-match list falls through to the next one once it is set
     for (const c of it.when || []) if (c?.type === 'flag_not' && onlySets(it.then, c.flag, c.value ?? 'true')) addSite(c.flag, c);
     chain(it.then, 'interaction');
   }
+  shownNow = new Set();
   const choices = (x) => {
     if (Array.isArray(x)) { x.forEach(choices); return; }
     if (!x || typeof x !== 'object') return;
@@ -755,7 +766,8 @@ if (!args.includes('--no-fold')) {
       }
       addSite(c.flag, c);
     };
-    for (const o of adventure.objects) for (const it of o.interactions || []) site(it.then, o);
+    for (const o of adventure.objects) for (const it of o.interactions || []) { shownNow = shownFor(o, it); site(it.then, o); }
+    shownNow = new Set();
     for (const a of adventure.setting?.actions || []) site(a.effects, null);
     const choiceSites = (x) => {
       if (Array.isArray(x)) { x.forEach(choiceSites); return; }

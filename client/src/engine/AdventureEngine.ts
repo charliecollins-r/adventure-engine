@@ -224,6 +224,8 @@ export class AdventureEngine {
   private chainWork = new Map<number, number>();
   /** Sequence beats waiting out a pause (`wait`), which skipping a line of their chain brings on at once. */
   private hurries: { chain: number; run: () => void }[] = [];
+  /** ends_with_line poses under way: a new action (cutTalk) ends them too, as a skip does (they are also in hurries). */
+  private poseCuts: { chain: number; run: () => void }[] = [];
   /** The voiced line a sequence beat said (or queued), wherever it sat: a conditional_effect branch counts too. */
   private beatSaid: { voice: string; text: string } | null = null;
   /** The unvoiced lines a sequence beat said (or queued): an `after_voice` beat after it waits their reading time. */
@@ -272,7 +274,7 @@ export class AdventureEngine {
   private _cameraZoom: { focus: [number, number]; zoom: number; seconds: number } | null = null;
   /** A traverse effect waiting for the UI to animate it. */
   private _lineRider: string | null = null;
-  private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string; route_facing?: Facing } | null = null;
+  private _traverse: { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string; route_facing?: Facing; fade_out?: number } | null = null;
   /** A walk-in through a door waiting for the UI to animate it (character.walk_in). */
   private _walkIn: { path: StandPoint[]; end: StandPoint } | null = null;
   /** play_animation counters per object: a change restarts that object's sprite from its first frame. */
@@ -1226,6 +1228,7 @@ export class AdventureEngine {
     // a new action decides the same way on every machine: these carry on now everywhere (`now`, not the host's word)
     for (const w of due) (w.now ?? w.run)();
     for (const w of this.readingWaiters.filter((r) => r.chain === c)) (w.now ?? w.run)();
+    for (const w of this.poseCuts.filter((r) => r.chain === c)) w.run();
   }
 
   /** Run effects that a timer (not the player's click) fired: their lines wait for the line being said (deliverLine).
@@ -2340,7 +2343,7 @@ export class AdventureEngine {
    *  A step with `sprite_set` plays one of his own sets on him where he stands (getCharacterPlacement draws him in it):
    *  it ends as the pose does, or when he walks, acts, hides or changes room. If the game has ended by then, or ends
    *  in `then`, he stays on the set's last frame under the end card. */
-  private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[]; insteadOf?: string[]; speed?: number }): string[] {
+  private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[]; insteadOf?: string[]; speed?: number; endsWithLine?: boolean }): string[] {
     const key = `pose:${this._currentViewId}:${run.steps.map((st) => st.object ?? `set ${st.sprite_set}`).join('>')}`;
     const fast = this.replaySpeed(key, run.speed);
     const full = run.steps.reduce((n, st) => n + st.seconds, 0);
@@ -2398,9 +2401,16 @@ export class AdventureEngine {
       const at = st.at_frame && fps > 0 ? Math.min(st.at_frame / fps, st.seconds) : 0;
       if (at > 0) this.later(at / fast, () => cue(i, true)); else cue(i, timed);
     };
-    const finish = (last: PoseStep) => {
-      // watched to the end (not cut short by a walk or a room change): next time it may play faster
-      if (still(last)) this.seenPoses.add(key);
+    let ended = false;
+    let cutEntry: { chain: number; run: () => void } | null = null;
+    let cutGate: { drop: () => void } | null = null;
+    const finish = (last: PoseStep, skipped = false) => {
+      if (ended) return;
+      ended = true;
+      if (cutEntry) { const e = cutEntry; this.hurries = this.hurries.filter((h) => h !== e); this.poseCuts = this.poseCuts.filter((h) => h !== e); }
+      if (!skipped) cutGate?.drop();
+      // watched to the end (not cut short by a walk, a room change or a skipped line): next time it may play faster
+      if (still(last) && !skipped) this.seenPoses.add(key);
       for (let i = 0; i < run.steps.length; i++) cue(i, true);
       let held: string | null = null;
       const ranOut = still(last);   // played to its end, not cut short by a walk, a room change or another pose
@@ -2428,10 +2438,13 @@ export class AdventureEngine {
         return msgs;
       }));
     };
+    let shown = 0;   // the step being shown (ends_with_line cuts the pose short there)
     const step = (i: number) => {
       const cur = run.steps[i];
       this.later(cur.seconds / fast, () => {
+        if (ended) return;
         if (i + 1 < run.steps.length && still(cur)) {
+          shown = i + 1;
           putAway(cur);
           show(run.steps[i + 1]);
           cueStep(i + 1, true);
@@ -2440,6 +2453,15 @@ export class AdventureEngine {
         else finish(cur);
       });
     };
+    // ends_with_line: a skip of a line of this action (or a new action) ends the pose now; the host's word decides
+    const chain = this.talkChain;
+    if (run.endsWithLine && chain && !this.immediateDelays) {
+      const g = this.gate('wait', () => finish(run.steps[shown], true));
+      cutGate = g;
+      cutEntry = { chain, run: () => g.trigger() };
+      this.hurries.push(cutEntry);
+      this.poseCuts.push(cutEntry);
+    }
     show(run.steps[0]);
     cueStep(0, false);
     step(0);
@@ -2695,7 +2717,7 @@ export class AdventureEngine {
     this._walkIn = { path, end };
   }
 
-  takeTraverse(): { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string; route_facing?: Facing } | null {
+  takeTraverse(): { path: StandPoint[]; seconds?: number; sprite_set?: string; end: StandPoint; along?: string; route_facing?: Facing; fade_out?: number } | null {
     const t = this._traverse; this._traverse = null; return t;
   }
 
@@ -3372,7 +3394,7 @@ export class AdventureEngine {
             // frames, and its `then` comes at once (a walk to the spot he is already on never runs on in place)
             const still = path.length < 2 || pathLength(path) < TRAVERSE_MIN_LENGTH;
             if (still) path = [path[path.length - 1]];
-            this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end, ...(alongLine ? { along: e.along } : {}), ...(e.route_facing ? { route_facing: e.route_facing } : {}) };
+            this._traverse = { path, seconds: e.seconds, sprite_set: e.sprite_set, end, ...(alongLine ? { along: e.along } : {}), ...(e.route_facing ? { route_facing: e.route_facing } : {}), ...(e.fade_out && e.fade_out > 0 ? { fade_out: e.fade_out } : {}) };
             this.syncZones();
             // the route's own timing (it is drawn at a steady speed): `front` shows an occluder once his feet first
             // pass from_y, `hide_at_end` and `then` come when it ends
@@ -3595,7 +3617,7 @@ export class AdventureEngine {
             if (this._characterPos) this._characterPos = { ...this._characterPos, facing: e.facing };
             else this._characterOverride = { ...this._characterOverride, facing: e.facing };
           }
-          if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [], insteadOf: e.instead_of ?? [], speed: e.replay_speed }));
+          if (steps.length) messages.push(...this.playPose({ steps, also: e.also ?? [], hero: e.hide_player !== false, then: e.then ?? [], insteadOf: e.instead_of ?? [], speed: e.replay_speed, endsWithLine: e.ends_with_line === true }));
           break;
         }
 
@@ -3907,6 +3929,7 @@ export class AdventureEngine {
     for (const q of this.lineQueue) q.g?.skip();
     this.lineQueue = [];
     this.hurries = [];
+    this.poseCuts = [];
     if (this.lineTimer) { clearTimeout(this.lineTimer); this.lineTimer = null; }
     this.voicePlaying = null; this.talkUntil = 0; this.talkVoice = null;
   }

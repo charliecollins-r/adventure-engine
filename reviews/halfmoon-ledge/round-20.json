@@ -1,0 +1,221 @@
+{
+ "adventure": "halfmoon-ledge",
+ "title": "The Light at Halfmoon Ledge",
+ "date": "2026-12-22",
+ "commit": "847a5b6",
+ "round": 20,
+ "panel": 5,
+ "status": "green",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) at 847a5b6, playing the game with play.cjs and the full tour (material: /dev/shm/hm_panel3).",
+ "average": 9.28,
+ "why": "Green at 9.28 (round 19: 9.15): all five ready and every score 9 or more; the 9.5 goal waits on the staging below and the owner's listen and spend.",
+ "next": [
+  "Agent: a held play_pose ends when its line is skipped (engine field, tests, a lint)",
+  "Agent: the kipper in his hands, the book's green, the fitted crank; lamp-room spots off the pedestal",
+  "Agent: the gale idle's hem and cap tail, the fixed light stepped, a tube hint, the tap kneel's hands"
+ ],
+ "owner_asks": [
+  "Owner ask: four minutes of listening, small speakers and headphones. Play the game from its card twice for two minutes, once on laptop or phone speakers and once on headphones, and tell the agent: (1) is the keeper's tune (concertina, fiddle) heard on small speakers; (2) does the gale on the gallery read as urgent; (3) does lighting the lamp sound like a turn or the same song; (4) does any of Amos's lines, the seven new ones to Commodore and the moth included (Hand the cat with each of the S-hook, twine, hook and line, crank and empty can; Hand the moth in the watch room), sound off in accent, mood or pace.",
+  "Owner go on spend: a longer theme and a finale of its own. On the owner's go, two ElevenLabs Music takes. Piece 1, the keeper's song, long form: a slow sea-song in D minor, in three, about 80 bpm, for a small band. A concertina carries a clear, singable tune in the middle register from the first bar; plucked upright bass keeps time quietly underneath; a fiddle answers the tune in the second half; a cello drone, low in the mix. Warm and a little wry, an old lighthouse keeper alone by his stove on a storm night; not spooky, no percussion, no vocals. The melody must be the loudest thing, the bass well under it. 90-120 seconds, ending where it starts so it loops. Piece 2, the lamp lit: the same tune moved to D major, starting from one held concertina chord, then the fiddle taking the melody up over a soft swell of strings as a ship turns away from the rocks. Relief, not triumph. About 30 seconds, ending on a long ringing D major chord with a natural decay. No vocals. The agent cuts them with recorded_loop() and re-runs the checks.",
+  "Room to grow: the fog-bell house at the tower's foot (proposal). Mostly a vista (the tower from below, the ledge white in the dark); the bell's clockwork has run down (wind it for a bonus point and the schooner's bell answers, a payoff with no gate), and the sea washing the steps is a warned death. One Gemini picture (about $0.07) drawn with the keeper's room attached, about 8 lines (about 250 credits); the gale piece suits it; re-prove after."
+ ],
+ "ceiling": "9.5 needs the director and player up: a skip that ends the pose, held props, then the owner's listen and a longer theme.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.35,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel at 847a5b6. The round-19 staging and word fixes land; what is left is held props (the kipper, the book's colour, the crank) and the owner's spend.",
+   "improvements": [
+    {
+     "title": "Props told, not held",
+     "summary": "The dish kneel has no kipper in his hands; the held book is not the shelf's seasick green; the fitted crank on the clockwork reads as a stub.",
+     "where": "scripts/build_clockwork.py, build_reactions.py",
+     "fix": "Draw the kipper in his hands for the kneel, recolour the book, draw the fitted crank as a crank; all in code.",
+     "detail": "Director and Critic.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "A skipped line leaves him holding the pose",
+     "summary": "In real play Esc or a click skips the line, but the book pose (17.7 s) keeps him holding the book silently about 11 s more (a floor click gave the stairwell's Look while he held it), and the kipper kneel stays down about 4.3 s after the skip.",
+     "where": "client engine play_pose; scripts/build_adventure.py clip_seconds()",
+     "fix": "Engine: a held play_pose whose time only covers its line ends when that line is skipped (a schema field), its then and deeds still in order, co-op the same; a lint for a pose far longer than its line's voice.",
+     "detail": "Director and Player.",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Owner go on spend: a longer theme and a finale of its own",
+     "summary": "The theme is still a 31.5 s loop of one 36 s take (about forty passes in a twenty-minute play), and the lit-lamp music is the same loop turned: relief is carried by the same minor tune.",
+     "where": "audio/music/source/keeper_song.mp3; scripts/make_audio.py",
+     "fix": "On the owner's go, two ElevenLabs Music takes. Piece 1, the keeper's song, long form: a slow sea-song in D minor, in three, about 80 bpm, for a small band. A concertina carries a clear, singable tune in the middle register from the first bar; plucked upright bass keeps time quietly underneath; a fiddle answers the tune in the second half; a cello drone, low in the mix. Warm and a little wry, an old lighthouse keeper alone by his stove on a storm night; not spooky, no percussion, no vocals. The melody must be the loudest thing, the bass well under it. 90-120 seconds, ending where it starts so it loops. Piece 2, the lamp lit: the same tune moved to D major, starting from one held concertina chord, then the fiddle taking the melody up over a soft swell of strings as a ship turns away from the rocks. Relief, not triumph. About 30 seconds, ending on a long ringing D major chord with a natural decay. No vocals. The agent cuts them with recorded_loop() and re-runs the checks.",
+     "detail": "Carried from round 18; the lift in code got the theme onto the small-speaker bar, but it can't lengthen the loop or write a finale.",
+     "gain": 0.1,
+     "effort": "M",
+     "needs_owner": true
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel at 847a5b6. A skipped line leaves him holding the book about 11 s and kneeling about 4 s; the tube gives no pointer to the clock; the item tray's captions are tiny at 1920x1080.",
+   "improvements": [
+    {
+     "title": "A skipped line leaves him holding the pose",
+     "summary": "In real play Esc or a click skips the line, but the book pose (17.7 s) keeps him holding the book silently about 11 s more (a floor click gave the stairwell's Look while he held it), and the kipper kneel stays down about 4.3 s after the skip.",
+     "where": "client engine play_pose; scripts/build_adventure.py clip_seconds()",
+     "fix": "Engine: a held play_pose whose time only covers its line ends when that line is skipped (a schema field), its then and deeds still in order, co-op the same; a lint for a pose far longer than its line's voice.",
+     "detail": "Director and Player.",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Small things: tray captions, a tube hint, the tap kneel",
+     "summary": "The item tray's captions are tiny at 1920x1080; the weight tube has no hint pointing to the clock; at the oil tap his hands are on his knees a body-width from the padlock.",
+     "where": "client InventoryPanel; build_adventure.py hints and the tap kneel's at_frame",
+     "fix": "Caption size if a one-liner; a hint on the tube; the kneel placed from the hand point.",
+     "detail": "Player and Polish.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.4,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel at 847a5b6. The clockwork chain and Commodore's arc now read; the fixed-light state could show the schooner holding course.",
+   "improvements": [
+    {
+     "title": "The fixed light is a soft halo box",
+     "summary": "While the light stands fixed (lit before it is wound) its glow is a soft box, unlike the lit lens's stepped rings; the schooner's pane doesn't show her holding course.",
+     "where": "lamp_room lighting for the fixed state",
+     "fix": "Stepped glow like the lit lens; if cheap, the schooner holding course in the pane.",
+     "detail": "Director and Designer.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Room to grow: the fog-bell house at the tower's foot (proposal)",
+     "summary": "The world now has a second chain across the watch room and the lamp room, so every screen has a job; it still has no breather, a screen that is mostly a view.",
+     "where": "A fifth view off the keeper's room door",
+     "fix": "Mostly a vista (the tower from below, the ledge white in the dark); the bell's clockwork has run down (wind it for a bonus point and the schooner's bell answers, a payoff with no gate), and the sea washing the steps is a warned death. One Gemini picture (about $0.07) drawn with the keeper's room attached, about 8 lines (about 250 credits); the gale piece suits it; re-prove after.",
+     "detail": "Carried from rounds 10-18; waits for the owner's go on spend.",
+     "gain": 0.1,
+     "effort": "L",
+     "needs_owner": true
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.15,
+   "potential": 9.45,
+   "ready": true,
+   "verdict": "Independent panel at 847a5b6 (polish folded in). Padded poses outlast a skipped line; the lamp room's spots cover the clockwork and lamp base; props and the fixed light's halo; the gale idle could do more; the tap kneel's hands are off the padlock.",
+   "improvements": [
+    {
+     "title": "A skipped line leaves him holding the pose",
+     "summary": "In real play Esc or a click skips the line, but the book pose (17.7 s) keeps him holding the book silently about 11 s more (a floor click gave the stairwell's Look while he held it), and the kipper kneel stays down about 4.3 s after the skip.",
+     "where": "client engine play_pose; scripts/build_adventure.py clip_seconds()",
+     "fix": "Engine: a held play_pose whose time only covers its line ends when that line is skipped (a schema field), its then and deeds still in order, co-op the same; a lint for a pose far longer than its line's voice.",
+     "detail": "Director and Player.",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The lamp room's spots stand him on the pedestal's centre",
+     "summary": "On arrival and at the climax he covers the clockwork and the lamp's base.",
+     "where": "lamp_room character spots; the climax staging",
+     "fix": "Move both spots off the pedestal's axis so the clockwork and the lamp's base show.",
+     "detail": "Director.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Props told, not held",
+     "summary": "The dish kneel has no kipper in his hands; the held book is not the shelf's seasick green; the fitted crank on the clockwork reads as a stub.",
+     "where": "scripts/build_clockwork.py, build_reactions.py",
+     "fix": "Draw the kipper in his hands for the kneel, recolour the book, draw the fitted crank as a crank; all in code.",
+     "detail": "Director and Critic.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The gale idle is small",
+     "summary": "in_gale blows the coat skirt and beard; no hem flap or cap tail.",
+     "where": "scripts/build_clockwork.py gusted()",
+     "fix": "A coat-hem flap and a cap-tail frame, in code.",
+     "detail": "Director.",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The fixed light is a soft halo box",
+     "summary": "While the light stands fixed (lit before it is wound) its glow is a soft box, unlike the lit lens's stepped rings; the schooner's pane doesn't show her holding course.",
+     "where": "lamp_room lighting for the fixed state",
+     "fix": "Stepped glow like the lit lens; if cheap, the schooner holding course in the pane.",
+     "detail": "Director and Designer.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Small things: tray captions, a tube hint, the tap kneel",
+     "summary": "The item tray's captions are tiny at 1920x1080; the weight tube has no hint pointing to the clock; at the oil tap his hands are on his knees a body-width from the padlock.",
+     "where": "client InventoryPanel; build_adventure.py hints and the tap kneel's at_frame",
+     "fix": "Caption size if a one-liner; a hint on the tube; the kneel placed from the hand point.",
+     "detail": "Player and Polish.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel at 847a5b6. Documented parts and a new lint; a pose padded to its clip but not ended by a skip wants an engine field and a lint.",
+   "improvements": [
+    {
+     "title": "A skipped line leaves him holding the pose",
+     "summary": "In real play Esc or a click skips the line, but the book pose (17.7 s) keeps him holding the book silently about 11 s more (a floor click gave the stairwell's Look while he held it), and the kipper kneel stays down about 4.3 s after the skip.",
+     "where": "client engine play_pose; scripts/build_adventure.py clip_seconds()",
+     "fix": "Engine: a held play_pose whose time only covers its line ends when that line is skipped (a schema field), its then and deeds still in order, co-op the same; a lint for a pose far longer than its line's voice.",
+     "detail": "Director and Player.",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Owner ask: four minutes of listening, small speakers and headphones",
+     "summary": "No reviewer can hear. The keeper's song now measures 8.0 dB under the whole through a 200 Hz high-pass (it was 16.3), so its tune should come through on small speakers; only a person can say whether it does, and whether Amos's new seven takes match his others.",
+     "where": "audio/music/keeper_song.mp3, lamp_lit.mp3, gale.mp3; audio/voice/amos_332-338.mp3",
+     "fix": "Play the game from its card twice for two minutes, once on laptop or phone speakers and once on headphones, and tell the agent: (1) is the keeper's tune (concertina, fiddle) heard on small speakers; (2) does the gale on the gallery read as urgent; (3) does lighting the lamp sound like a turn or the same song; (4) does any of Amos's lines, the seven new ones to Commodore and the moth included (Hand the cat with each of the S-hook, twine, hook and line, crank and empty can; Hand the moth in the watch room), sound off in accent, mood or pace.",
+     "detail": "Measured, so you needn't check it: levels on the table, clean loop seams, one copy of the theme playing from the opening into the room.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": true
+    }
+   ]
+  }
+ ]
+}

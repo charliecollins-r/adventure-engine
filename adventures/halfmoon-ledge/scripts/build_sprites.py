@@ -612,6 +612,7 @@ can_held = small('oil_can', cells_high=22)          # a little smaller than the 
 wick_held = small('lamp_wick', cells_wide=8)
 for name, kneel_cell, items, anchor, mirror in (
         ('keeper_kneel_dish_l', low, (kipper_held, None), 'centre', True),      # the kipper, then set in the dish
+        ('keeper_kneel_dish_hold_l', low, (kipper_held, kipper_held), 'centre', True),   # the cold kipper held over the dish (round 20)
         ('keeper_kneel_tap_r', low, (None, None), 'centre', False),             # the key to the padlock
         ('keeper_kneel_fill_r', low, (can_held, can_held), 'top', False),       # the can held under the tap
         ('keeper_kneel_box_r', high, (None, wick_held), 'centre', False),       # a wick out of the box

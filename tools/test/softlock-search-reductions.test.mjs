@@ -252,3 +252,40 @@ test('an item that only conditions ask about (nothing uses it) retires too', () 
   assert.ok(retiredOf(a.out).includes('king'), a.out);
   assert.ok(a.states < b.states, `${a.states} < ${b.states}`);
 });
+
+// A yard: Shoes says his first line once, with a reaction (play_animation, a nod); the gate lets you out while the
+// guard is away. Shoes's own visibility is in the state (the slot closes on him), so the reaction folds only because it
+// plays on the thing clicked (his second answer, the pass, is what puts the line's flag in the state): showing what is already shown changes nothing. A reaction that shows the hidden guard
+// does change what can happen (the gate is deadly with him there), so that first line stays in the state.
+const yard = ({ reactOn = 'shoes' } = {}) => {
+  const o = obj('guard', []); o.initially_visible = false;
+  return adventure({
+    views: [{ id: 'yard', objects: ['shoes', 'slot', 'guard', 'gate'] }],
+    items: ['pass'],
+    objects: [
+      obj('shoes', [
+        { verb: 'talk', when: [flagNot('heard')], then: [{ type: 'play_animation', object: reactOn, frames: [1, 2, 1], fps: 4 }, msg('"I owe you, D-14."'), setFlag('heard')] },
+        { verb: 'talk', when: [], then: [msg('"Here. Go on, then."'), addItem('pass')] },
+      ]),
+      obj('slot', [{ verb: 'hand', when: [], then: [hide('shoes')] }]),
+      o,
+      obj('gate', [
+        { verb: 'move', when: [{ type: 'object_visible', object: 'guard' }], then: [die('The guard was right there.')] },
+        { verb: 'move', when: [{ type: 'object_visible', object: 'shoes' }, has('pass')], then: [win] },
+        { verb: 'move', when: [], then: [msg('Not without a word from Shoes.')] },
+      ]),
+    ],
+  });
+};
+
+test('a first line with a reaction on the thing clicked folds: the same answers', () => {
+  const { a, b } = compare(yard(), '--goal', 'win');
+  assert.ok(a.folded.includes('heard'), a.out);
+  assert.ok(a.canWin); assert.equal(a.locked > 0, b.locked > 0);
+  assert.ok(a.states < b.states, `${a.states} < ${b.states}`);
+});
+
+test('a first line whose reaction shows a hidden thing that matters is not folded', () => {
+  const { a } = compare(yard({ reactOn: 'guard' }), '--goal', 'win');
+  assert.ok(!a.folded.includes('heard'), a.out);
+});
