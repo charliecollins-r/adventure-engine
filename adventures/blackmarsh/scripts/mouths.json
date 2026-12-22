@@ -397,6 +397,75 @@
       ]
     ]
   },
+  "chow_guard": {
+    "file": "sprites/chow_guard_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 15,
+    "anchor": [
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        31,
+        19
+      ],
+      [
+        31,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ],
+      [
+        41,
+        19
+      ]
+    ]
+  },
   "chow_shoes": {
     "file": "sprites/chow_shoes_mouth.png",
     "frame_width": 3,
