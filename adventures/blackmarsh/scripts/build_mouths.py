@@ -39,7 +39,7 @@ MOUTHS = {
     'preacher': (41, 108, [(20, 18), None, (23, 19), (21, 18)]),               # the cough
     'chow_tank_r': (60, 58, [(30, 19), None, (31, 19), None, (30, 20), (30, 21)]),   # build_reactions.py: + the nod's two dips                   # the cornbread; the shout
     'chow_tank_stand': (67, 79, [(33, 21)]),   # two rows of crown on top (build_props.py crown, round 21)
-    'chow_ruiz_r': (64, 61, [(39, 30), (39, 29), (39, 28), (39, 30)]),          # build_reactions.py: 3 rows of headroom, looking up 1 and 2, writing                                        # the mouth above the chin, head bent over the paper
+    'chow_ruiz_r': (64, 65, [(39, 34), (39, 32), (29, 27), (39, 34)]),          # build_reactions.py: 7 rows of headroom; head lifted 2, then looking up at Gus (under his moustache), writing
 }
 
 

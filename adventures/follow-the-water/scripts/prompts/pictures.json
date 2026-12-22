@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.45",
- "total_usd_est": 5.151,
+ "total_usd_est": 5.354,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -834,6 +834,39 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "aguada_hill redrawn whole with its own edges (owner, Dec 22 2026: the rooms had copied the crash's frame; \"regenerate the entire background\", no strip merged on): the room as built attached as the example of its layout; first try. Its edges: a gumbo-limbo and a fallen stela (left); a ruined corner of the terrace wall with a young tree (right). The old raw is backgrounds/raw/source/aguada_hill.png"
+  },
+  {
+   "out": "backgrounds/raw/falls.png",
+   "prompt": "scripts/prompts/falls_redraw2.txt",
+   "refs": [
+    "backgrounds/raw/source/falls_v2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the falls redrawn whole a second time (owner, Dec 22 2026: \"Why is there like a dead, desolate tree thing on the left side of the falls? ... The right side of the falls [is good]\"): the first redraw's raw (backgrounds/raw/source/falls_v2.png) attached as the example, the right rock wall, ferns and trickle kept; the left a living leaning tree in full leaf, moss and ferns over the spray; first try"
+  },
+  {
+   "out": "backgrounds/raw/creek.png",
+   "prompt": "scripts/prompts/creek_redraw2.txt",
+   "refs": [
+    "backgrounds/raw/source/creek_v2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the creek redrawn whole a second time (owner, Dec 22 2026: the left side \"looks like it's like cut into ... superimposed\"): the first redraw's raw (backgrounds/raw/source/creek_v2.png) attached as the example, the right clay bank kept; on the left the creek runs on out of frame over the same stones past a low limestone ledge, the sandy near bank carrying on; no boulder wall; first try"
+  },
+  {
+   "out": "backgrounds/raw/fig.png",
+   "prompt": "scripts/prompts/fig_redraw2.txt",
+   "refs": [
+    "backgrounds/raw/source/fig_v2.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the fig redrawn whole a second time (owner, Dec 22 2026: \"I need it to like look open though to the left. There's like a bunch of pillars\"): the first redraw's raw (backgrounds/raw/source/fig_v2.png) attached as the example, the pacaya palms, bromeliads and log kept; a wide trodden path leaves at the left edge through a sunlit gap, the coiling vine tree beside it; first try"
   }
  ],
  "rejected": [
