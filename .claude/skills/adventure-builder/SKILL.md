@@ -2282,6 +2282,7 @@ node tools/check-docs.mjs                                       # when you chang
 - **Quick proofs can run.** A proof that takes minutes (Halfmoon, Tilly, As Big, the Millpond) may run whenever the logic changed.
 - **Long proofs wait for 9.5.** A proof of an hour or more (Blackmarsh, Follow the Water, the Marguerite) runs only when the game reaches a 9.5 panel average, or before a release or a Workshop publish, detached (`nohup … &`); that round's fixes then cover anything it finds.
 - **Between those, `route-check.mjs <id>` is the guard.** It replays the winning route in seconds and runs after every change. A panel round never waits for a long proof and is not marked unfinished for lacking one.
+- **New functionality in a long game gets a partial proof (owner, Dec 22 2026: "we're just polishing and verifying animations … anytime we introduce full-on functionality, we can do a partial proof")**: polish (art, staging, animation, words, voices, positions) needs none. A new puzzle, item chain or gate gets a proof of just its part: the one `--milestones` segment that holds it (`--order a,b`), or a `--goal flag:<its flag>=true` search from the nearest shortcut (`--from-dev-skip --dev-skip N`), capped with `--max` and `--time-budget`; the whole-game proof still waits for 9.5.
 - **A change to the soft-lock tool itself is different:** it is still checked with its own cross-checks (`--no-fold`, `--check-por`) and its tests.
 - **One heavy proof at a time.** Check `free -g` and `pgrep -f softlock-search` before you start one.
 
