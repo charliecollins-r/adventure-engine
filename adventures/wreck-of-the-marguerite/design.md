@@ -115,7 +115,26 @@ rubble. Hull, ports, porthole, davit, tear, funnel, propellers, rudder and both 
 the floors, a few stand spots and the funnel's two boxes were refitted. Five calls, $0.34 (the bow re-prompted: its
 first try stood a barrel across the way on). `tools/check-edge-copies.py` runs in `make.py check`; the boiler room
 and stokehold (one room seen twice) and three pairs that share only plain open water or sand are accepted in
-`metadata.lint.edge_copies`. The interiors still share the bow's corner corals (open: a whole-room pass each).
+`metadata.lint.edge_copies`.
+
+**Every interior has its own corners (owner, Dec 22 2026, the same ask).** Ten interiors drawn with the bow attached
+had kept its orange branching coral at the lower left and its purple coral and kelp at the lower right. Each was drawn
+again whole, one Gemini call, with the room as built attached as its layout and those corners painted flat grey, so it
+fills them with what belongs in that room: the **stair hall** a gilt chair and a toppled blue-and-white jardiniere, the
+fallen chandelier and an empty frame; the **dining saloon** a plate rack spilling plates and a rolled tablecloth, a
+tipped wine cooler with bottles and a decanter; the **galley** a toppled copper stockpot and enamel mugs, tins, a
+cleaver and a rolling pin; the **music salon** a music stand with loose sheets and a violin case, a cello and a
+stool; the **purser's office** a drawer of tickets, a basket and an inkstand, a mail sack and a brass desk lamp;
+**cabin 14** a hatbox and buttoned boots, a steamer trunk; the **bridge** the ship's bell and a red and green lantern,
+rolled charts and a sextant in its box; the **hold** mail sacks spilling letters, a cargo net and crates; the
+**engine room** a toolbox, a coil of line and an oil can, fallen pipes and a valve wheel; the **boiler room** a fire
+rake and an ash bucket, a cracked gauge and a pipe. Everything the game uses stands where it stood (the porthole and
+the collapsed stair, the safe, the store and its padlock, the hatch, the ledge and its ladder), so only the floors
+(cut short of the new corner things, top to foot), the hose's floor points in the deep rooms and the purser's way
+back were refitted. The open safe and the open store and hatch are masked edits of the new rooms. Twelve calls,
+$0.81 ($5.54 of the $5.60 cap). Open: the stokehold, drawn from the old boiler room, keeps its two edits and an orange
+coral at its lower left (a whole-room pass when the cap allows), and small coral sprigs on the walls recur from room
+to room.
 
 **She sank upright, and every room agrees (owner, Dec 21 2026).** She sits upright on the sand, so nothing inside lies
 on its side, and the sea fills every room to the ceiling: the only dry place is the boiler room's trapped air. The

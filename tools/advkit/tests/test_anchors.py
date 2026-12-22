@@ -27,3 +27,24 @@ class HeadPoints(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_hand_point_low_and_high():
+    import numpy as np
+    from advkit import anchors as A
+    a = np.zeros((20, 10, 4), np.uint8)
+    a[10:20, 2:4, 3] = 255          # the body
+    a[17, 4:9, 3] = 255             # an arm reaching right, low
+    x, y = A.hand_point(a, toward="right", low=True)
+    assert (x, y) == (8 + 0.5 - 1.5, 17.5)
+    a[2, 3, 3] = 255                # a hand raised
+    assert A.hand_point(a, low=False) == (3.5, 2.5 + 1.5)
+
+
+def test_grab_offset_and_reach_spot():
+    from advkit import anchors as A
+    # a 64x61 kneel at scale 2 on the 480x270 grid: the hand 29.5 px right of centre, 9.5 px up
+    dx, dy = A.grab_offset((61.5, 51.5), 64, 61)
+    assert round(dx, 3) == 59.0 and round(dy, 3) == round(-9.5 * 720 / 270, 3)
+    assert A.reach_spot((403, 571), (dx, dy), "left") == (462, 596)
+    assert A.reach_spot((403, 571), (dx, dy), "right") == (344, 596)

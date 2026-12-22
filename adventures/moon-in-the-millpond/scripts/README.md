@@ -17,7 +17,7 @@ or averaged (`advkit.pixgrid`).
 | --- | --- |
 | `python3 scripts/make.py art` | runs the `ART` scripts in `make.py`, in order: the rooms, the sprites and icons, the things that move, the floor masks |
 | `python3 scripts/make.py audio` | installs the recorded takes (`voice_takes.json`, `tools/advkit/voice.py`), then the sounds and music from `make_audio.py` |
-| `python3 scripts/make.py adventure` | rebuilds `adventure.json` from `build_adventure.py`, then the cover |
+| `python3 scripts/make.py adventure` | rebuilds `adventure.json` from `build_adventure.py`, then the cover (every thing she takes, the honey, loaf, grater, ladle and sieve, is `TAKE()`: her reach or crouch from the spot that puts the hand point in `sprites/tamsin.json` on it, the item on the pose's second half) |
 | `python3 scripts/make.py check` | the validator (0 errors expected) and the runbook's coverage |
 | `python3 scripts/make.py check --strict` | also: this README names every script, and `adventure.json` rebuilt in a temp dir matches the committed one |
 | `python3 scripts/make.py showcase` | the validator's showcase bar and the Showcase Recipe checklist |

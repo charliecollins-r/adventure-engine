@@ -16,7 +16,7 @@ there, and each holds a small wonder), and a chain of small trades:
   the nightcap  only a dreamer can sing the Moon up. Mister Hob sleeps holding his nightcap on; the heron's feather
                 under his nose makes him sneeze it off. Tamsin puts it on at the mirror (a wearable, drawn on her head
                 as she walks).
-  the hiccups   the honey on the shelf has set like stone; it runs again by the hearth's embers (the jar changes in
+  the hiccups   the honey on the table has set like stone; it runs again by the hearth's embers (the jar changes in
                 her pocket). On the ladle from the bank it goes to the Moon, and the hiccups stop.
   the song      with all three, the Moon hums the Rising Song and Tamsin answers it, long and short notes in time
                 (the rhythm widget). The frog in the reeds knows the tune: after you've heard him the next note is
@@ -202,6 +202,42 @@ def poses_at(kind, side, at):
         if not any(p['id'] == oid for p in POSE_OBJECTS):
             POSE_OBJECTS.append(prop(oid, 'Tamsin', *at, S(f'tamsin_{kind}{cap}_{side[0]}', pass_through=True),
                                      visible=False))
+
+
+# things she takes (owner, Dec 22 2026: a pickup is seen taken, never a thing that just vanishes): her reach or crouch
+# from the spot that puts her measured hands on it (spot()), on the floor (nudged down onto it if the spot is a few units
+# off), the pose held a beat, then the item and the hide on its second half, as her hands close on it; the capped twin
+# while she wears the nightcap. TAKE_PROPS collects the pose objects for each room (added with the room's objects).
+TAKE_PROPS = {}
+
+
+def TAKE(room, floor, tag, kind, side, target, deeds, seconds=1.1, reach=24):
+    """The effects for taking a thing at `target` (its middle, 960x720): returns (effects, walk_to, where her hands
+    are). `reach`: how far down to look for floor under the spot (the thing then hangs where her hands are)."""
+    x, y = spot(target, kind, side)
+    poly = [tuple(q) for q in floor['floor']]
+    def inside(px, py):
+        c = False
+        for i in range(len(poly)):
+            (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+            if (y1 > py) != (y2 > py) and px < (x2 - x1) * (py - y1) / (y2 - y1) + x1:
+                c = not c
+        return c
+    for dy in range(0, reach, 2):
+        if inside(x, y + dy):
+            y += dy
+            break
+    else:
+        raise SystemExit(f'{tag}: no floor under the {kind} spot {(x, y)}')
+    plain, capped = f'take_{tag}', f'take_{tag}_cap'
+    TAKE_PROPS.setdefault(room, []).extend(
+        [prop(plain, 'Tamsin', x, y, S(f'tamsin_{kind}_{side[0]}', pass_through=True), visible=False),
+         prop(capped, 'Tamsin', x, y, S(f'tamsin_{kind}_cap_{side[0]}', pass_through=True), visible=False)])
+    hold = round(seconds * 0.45, 2)
+    pose = lambda oid: {'type': 'play_pose', 'steps': [{'object': oid, 'seconds': hold},
+                                                      {'object': oid, 'seconds': round(seconds - hold, 2),
+                                                       'effects': list(deeds)}]}
+    return [IF([F('cap_on')], [pose(capped)], [pose(plain)])], (x, y, side), (target[0], target[1] + dy)
 
 
 # ── the pond ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -738,6 +774,11 @@ SNEEZE = [SF('cap_taken'), SCORE('nightcap', 3), HIDE('miller'), SHOW('miller_sn
                                                    SAY("Off flies the nightcap, and I catch it. He snores on, bald as "
                                                        "an egg.")])])])]
 
+# the table's three things, each taken with her reach from the table's near side, her hand on it (UY: units per pixel)
+HONEY_AT = (752, 404)
+TAKE_HONEY = TAKE('mill', MILL_FLOOR, 'honey', 'reach', 'right', (752, 404 - 6 * UY), [ADD('honey_hard'), HIDE('honey')])
+TAKE_LOAF = TAKE('mill', MILL_FLOOR, 'loaf', 'reach', 'right', (705, 404 - 5.5 * UY), [ADD('stale_loaf'), HIDE('loaf')])
+TAKE_GRATER = TAKE('mill', MILL_FLOOR, 'grater', 'reach', 'right', (664, 404 - 6 * UY), [ADD('grater'), HIDE('grater')])
 mill_objects = [
     obj('hearth', 'Hearth', 'The hearth.', 0, 225, 202, 375, [
         I('look', SAY("The hearth. Mister Hob banks the embers before he sleeps. They'll glow till morning.")),
@@ -804,11 +845,11 @@ mill_objects = [
         I('look', SAY("Jars of pickles, jars of pickled pickles, and a bottle Mister Hob calls his cough medicine.")),
         I('hand', SAY("Nothing up there for the Moon. Unless she likes pickles.")),
     ], walk_to=(700, 600, 'up')),
-    obj('honey', 'Honey Jar', 'A honey jar on the shelf.', 766, 192, 24, 34, [
-        I('look', SAY("A jar of honey at the end of the shelf.")),
-        I('hand', [ADD('honey_hard'), HIDE('honey'), SAY("The honey jar. It's set solid in the cold, hard as a "
-                                                           "candle.")]),
-    ], sprite=S('prop_honey'), walk_to=(760, 600, 'up'), look_range=160),
+    # the honey on the table's far end (it stood on the high shelf, out of her reach, and left it with no one reaching)
+    obj('honey', 'Honey Jar', 'A honey jar on the table.', *HONEY_AT, 24, 34, [
+        I('look', SAY("A jar of honey at the end of the table, where Mister Hob left it after his cocoa.")),
+        I('hand', [*TAKE_HONEY[0], SAY("The honey jar. It's set solid in the cold, hard as a candle.")]),
+    ], sprite=S('prop_honey'), walk_to=TAKE_HONEY[1], look_range=160),
     obj('mirror', 'Mirror', 'A round mirror.', 645, 230, 95, 122, [
         I('look', SAY("Me, in a nightcap. I look exactly like someone who's asleep. Which is the idea."), [cap_on]),
         I('look', [SAY("Curls like a thundercloud, a red bow holding them down, and Gran's plum shawl knotted twice so it stays put. Good evening, me."),
@@ -826,12 +867,12 @@ mill_objects = [
     ], walk_to=(712, 600, 'up')),
     obj('loaf', 'Stale Loaf', 'A stale loaf on the table.', 705, 404, 40, 24, [
         I('look', SAY("Tuesday's loaf. Or last Tuesday's. Hard enough to drive nails.")),
-        I('hand', [ADD('stale_loaf'), HIDE('loaf'), SAY("The stale loaf. I knock on it. It knocks back.")]),
-    ], sprite=S('prop_loaf'), walk_to=(712, 600, 'up'), look_range=160),
+        I('hand', [*TAKE_LOAF[0], SAY("The stale loaf. I knock on it. It knocks back.")]),
+    ], sprite=S('prop_loaf'), walk_to=TAKE_LOAF[1], look_range=160),
     obj('grater', 'Nutmeg Grater', 'A little tin grater on the table, by the loaf.', 664, 404, 30, 24, [
         I('look', SAY("Mister Hob's nutmeg grater, left out on the table by the loaf. Nutmeg on his cocoa, every night.")),
-        I('hand', [ADD('grater'), HIDE('grater'), SAY("The nutmeg grater. Small, sharp and smelling of Christmas.")]),
-    ], sprite=S('prop_grater'), walk_to=(690, 600, 'up'), look_range=160),
+        I('hand', [*TAKE_GRATER[0], SAY("The nutmeg grater. Small, sharp and smelling of Christmas.")]),
+    ], sprite=S('prop_grater'), walk_to=TAKE_GRATER[1], look_range=160),
     obj('mill_exit', 'Door', 'The door out to the pond.', 809, 169, 133, 337, [
         I('look', SAY("The door out to the pond, and the Moon.")),
         *same_as(I('move', [VIEW('pond', at=(800, 668))]), 'hand'),
@@ -858,6 +899,8 @@ _capped_local(None)
 # backgrounds/garden.webp: the apple tree with its low branch (the owl), three straw skeps on a bench, the gate to the
 # lane and the sleeping village, the Moon's glow coming up over the hedge from the pond on the right.
 OWL_AT = (300, 197)                                     # on the apple tree's low branch (feet)
+# the ladle in the grass: she crouches to it, her hands on it
+TAKE_LADLE = TAKE('garden', GARDEN_FLOOR, 'ladle', 'crouch', 'left', (456, 530 - 5.5 * UY), [ADD('ladle'), HIDE('ladle_spot')])
 garden_objects = [
     obj('skeps', 'Bee Skeps', "Mister Hob's beehives: three straw skeps on a bench.", 292, 330, 226, 112, [
         I('look', SAY("Mister Hob's bees, three straw skeps of them, asleep on their bench. Every jar of honey on his "
@@ -876,9 +919,9 @@ garden_objects = [
     ], walk_to=(590, 600, 'left'), talk_range=60),          # she leans close to whisper: Talk walks her up to the bench
     obj('ladle_spot', 'Ladle', 'A wooden ladle in the grass under the bee bench.', 456, 530, 50, 26, [
         I('look', SAY("Mister Hob's honey ladle, fallen off its hook on the bee bench into the grass.")),
-        I('hand', [ADD('ladle'), HIDE('ladle_spot'), SAY("The honey ladle. It holds a good spoonful, and it's still a "
-                                                         "bit sticky from summer.")]),
-    ], sprite=S('prop_ladle'), walk_to=(500, 560, 'left'), look_range=160),
+        I('hand', [*TAKE_LADLE[0], SAY("The honey ladle. It holds a good spoonful, and it's still a "
+                                       "bit sticky from summer.")]),
+    ], sprite=S('prop_ladle'), walk_to=TAKE_LADLE[1], look_range=160),
     obj('apple_tree', 'Apple Tree', 'An old gnarled apple tree.', 0, 0, 250, 500, [
         I('look', SAY("Mister Hob's apple tree, older than the mill. The apples are small, red and sour enough to make "
                       "you whistle.")),
@@ -933,12 +976,17 @@ BRIDGE_DEATH = DIE("Put Through the Mill",
                    "You tried the footbridge again. It was exactly as slippery as before. The race took you down to the "
                    "sluice faster than a cart, and the sluice doesn't open for apprentices. Mister Hob found your clogs "
                    "in the morning. You were in the millpond, keeping the Moon company.")
+# the sieve off its nail: her reach up the wall, her hand on its rim
+# (the floor stops 34 units short of the old nail's reach, so the nail is lower on the wall, where her hand gets to)
+TAKE_SIEVE = TAKE('race', RACE_FLOOR, 'sieve', 'reach', 'left', (SIEVE_NAIL[0], SIEVE_NAIL[1] - 7 * UY), [ADD('sieve'), HIDE('sieve')],
+                  reach=48)
+SIEVE_NAIL = (SIEVE_NAIL[0], round(TAKE_SIEVE[2][1] + 7 * UY))
 race_objects = [
     obj('sieve', 'Flour Sieve', 'A flour sieve hung on a nail by the back door.', *SIEVE_NAIL, 44, 40, [
         I('look', SAY("Mister Hob's flour sieve, hung by its rim on the nail to dry. He washes it in the race, and the "
                       "flour runs out of it like milk.")),
-        I('hand', [ADD('sieve'), HIDE('sieve'), SAY("The flour sieve. The mesh is fine as cobweb, and still damp.")]),
-    ], sprite=S('prop_sieve'), walk_to=(300, 650, 'left'), look_range=160),
+        I('hand', [*TAKE_SIEVE[0], SAY("The flour sieve. The mesh is fine as cobweb, and still damp.")]),
+    ], sprite=S('prop_sieve'), walk_to=TAKE_SIEVE[1], look_range=160),
     obj('back_door', 'Back Door', "The mill's back door.", 112, 352, 92, 228, [
         I('look', SAY("The mill's back door. Mister Hob bolts it every night. He says the front door is for people and "
                       "the back door is for draughts.")),
@@ -1008,6 +1056,8 @@ pond_objects += SPLASHES
 # what she holds in her poses: drawn over her only while the pose plays
 pond_objects += [h for h in HELD if h['id'].endswith('_pond')]
 mill_objects += [h for h in HELD if h['id'].endswith('_mill')]
+for _room, _list in (('mill', mill_objects), ('garden', garden_objects), ('race', race_objects)):
+    _list += TAKE_PROPS.get(_room, [])
 
 # What the player will try with each item on each thing (first match wins: these go after the interactions above,
 # so they never shadow one; a pair already answered above is skipped).
@@ -1226,7 +1276,7 @@ adventure = {
         "tags": ["theme: fairy tale", "style: pixel art", "feature: rhythm puzzle", "feature: wearable items",
                  "feature: items that change", "feature: four rooms", "feature: fair deaths", "wry"],
         "version": "1.0",
-        "lint": {"locale": "en-GB",
+        "lint": {"locale": "en-GB", "pickups": True,
                  "voice_pending": {"hero": "only the payoffs are voiced (the opening and the win); the rest are subtitles by choice, to keep the voices under 500 credits",
                                    "Moon": "one payoff line is voiced (the honey); the rest are subtitles",
                                    "Sir Gideon": "one payoff line is voiced (the receipt); the rest are subtitles",
@@ -1235,7 +1285,9 @@ adventure = {
                  "pose_fit": {"pose_crouch_left": "she crouches at the water's edge: shorter, cropped to her figure",
                               "pose_crouch_cap_left": "she crouches at the water's edge: shorter, cropped to her figure",
                               "hearth_crouch": "she crouches at the embers: shorter, cropped to her figure",
-                              "hearth_crouch_cap": "she crouches at the embers: shorter, cropped to her figure"},
+                              "hearth_crouch_cap": "she crouches at the embers: shorter, cropped to her figure",
+                              "take_ladle": "she crouches to the ladle in the grass: shorter, cropped to her figure",
+                              "take_ladle_cap": "she crouches to the ladle in the grass: shorter, cropped to her figure"},
                  "widget_verb": {"moon": "the Moon says 'hum with me' first; the song opens after her line"}},
         "generated_by": "scripts/build_adventure.py",
         "audience": "all",

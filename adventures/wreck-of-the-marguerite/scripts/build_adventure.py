@@ -1821,9 +1821,9 @@ HOSE_FROM = {
 # sill down to the front of the floor, in front of the crates, the desk and the cage, along the boards to under her and
 # up her back; in the boiler room, up the ladder with her while she is on the ledge (a `via` point with `when`).
 HOSE_VIA = {
-    'hold': [(190, 655)],
-    'engine': [(190, 650)],
-    'boiler': [(230, 660), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 330], 'when': [F('on_ledge')]}],
+    'hold': [(290, 610)],       # past the mail sacks at the ladder's foot (Dec 22 2026, the room redrawn)
+    'engine': [(245, 662)],     # past the oil can
+    'boiler': [(255, 668), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 330], 'when': [F('on_ledge')]}],
     'stokehold': [(140, 660)],
 }
 # Round 6: a hose drawn from a doorway's middle cut across the desk, the cage door and the catwalk railing. Where it
@@ -2030,7 +2030,8 @@ views = [
          [motes([[100, 40], [360, 40], [560, 600], [300, 600]], 14, (190, 250, 240), 0.35),
           bubbles({'x': 400, 'y': 140, 'width': 170, 'height': 400}, 5),
           BURST('rail_down', {'x': 480, 'y': 260, 'width': 320, 'height': 420}, silt=True)],
-         inside_dusk(BEAM(0.22, 0.18, 0.3, 0.14), at=(0.35, 0.48)), hose_from=HOSE_FROM["staircase"]),
+         {**inside_dusk(BEAM(0.22, 0.18, 0.3, 0.14), at=(0.35, 0.48)), 'sprite_filter': 'brightness(0.8) saturate(0.9)'},
+         hose_from=HOSE_FROM["staircase"]),
     view('ballroom', 'The Ballroom', ballroom_objs, (300, 640, 'right'),
          [twinkle({'x': 650, 'y': 40, 'width': 290, 'height': 270}, 14), twinkle({'x': 40, 'y': 220, 'width': 220,
                                                                                  'height': 200}, 6),
@@ -2833,6 +2834,9 @@ adventure = {
                                             "drifts off along the hull on screen (move_object)",
                                'moray': "the whoosh is the moray's snap, not her deed: her glove only comes near"},
                  'pose_fit': {'motor_car_kneel': 'a kneel, cropped to the figure',
+                              'watch_kneel': 'a kneel, cropped to the figure',
+                              'cap_badge_obj_kneel': 'a kneel, cropped to the figure',
+                              'brass_button_obj_kneel': 'a kneel, cropped to the figure',
                               'boiler_hatch_kneel': 'a kneel, cropped to the figure'},
                  },
         'generated_by': 'scripts/build_adventure.py',
@@ -3039,7 +3043,44 @@ POSED = [   # (object, pose, item that triggers it; None = a bare Hand)
     ('store', 'reach', 'store_key'),
     ('motor_car', 'kneel', None),
     ('grating', 'pry', 'crowbar'),
+    # things she picks up off the floor (Dec 22 2026, owner: a pickup is seen taken): a kneel, her hand on it
+    ('watch', 'kneel', None),
+    ('cap_badge_obj', 'kneel', None),
+    ('brass_button_obj', 'kneel', None),
 ]
+# where the kneel's reaching hand is, from her feet facing right (advkit.anchors on sprites/ida_kneel.png): the
+# kneel for a pickup is placed so this lands on the thing, on whichever side of it the floor is
+KNEEL_HAND = None
+PICKUP_KNEELS = {'watch', 'cap_badge_obj', 'brass_button_obj'}
+
+
+def _inside(poly, x, y):
+    c = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[i - 1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+def kneel_to(adventure, oid, room):
+    """Put a pickup's walk_to where the kneel's hand lands on it (the side with floor; facing it)."""
+    global KNEEL_HAND
+    if KNEEL_HAND is None:
+        from advkit import anchors
+        KNEEL_HAND = anchors.grab_offset(anchors.hand_point(os.path.join(SCN, 'sprites', 'ida_kneel.png')), 58, 71)
+    o = next(x for x in adventure['objects'] if x['id'] == oid)
+    v = next(x for x in adventure['views'] if x['id'] == room)
+    polys = [v['walk_area']['floor']] + [w['walk_area']['floor'] for w in v.get('walk_area_variants', [])]
+    dx, dy = KNEEL_HAND
+    tx, ty = o['position']['x'], o['position']['y'] - 4
+    for facing, sx in (('right', tx - dx), ('left', tx + dx)):
+        for lift in range(0, 24, 2):     # a few units back up the floor if its edge is under the thing
+            sy = round(ty - dy - lift)
+            if all(_inside(pl, sx, sy) for pl in polys):
+                o['walk_to'] = {'x': round(sx), 'y': sy, 'facing': facing}
+                return
+    raise SystemExit(f'{oid}: no floor for a kneel at its side')
 WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
 DEEDS = {'add_item', 'remove_item', 'set_state', 'set_flag', 'add_score', 'meter_add', 'show_object', 'hide_object',
          'advance_phase', 'add_noise'}
@@ -3048,6 +3089,8 @@ DEEDS = {'add_item', 'remove_item', 'set_state', 'set_flag', 'add_score', 'meter
 def pose_props(adventure):
     views_of = {oid: v for v in adventure['views'] for oid in v['objects']}
     for oid, kind, item_id in POSED:
+        if oid in PICKUP_KNEELS:
+            kneel_to(adventure, oid, views_of[oid]['id'])
         o = next(x for x in adventure['objects'] if x['id'] == oid)
         pid = f'{oid}_{kind}'
         flip = o['walk_to'].get('facing') == 'left'
@@ -3075,8 +3118,10 @@ def pose_props(adventure):
             words = [e for e in then if e.get('type') in WORDS]
             sounds = [e['sound'] for e in then if e.get('type') == 'play_sound']
             deeds = [e for e in then if e.get('type') not in WORDS and e.get('type') != 'play_sound']
-            it_['then'] = [play_pose(steps=[pose_step(pid, 1.4, sound=sounds[0] if sounds else None,
-                                                      effects=deeds)]), *words]
+            # every pose sheet is one still frame, so an at_frame lands at once: the pose holds a beat, then the deed
+            # on a second step of the same sheet, as her hands get there (it used to run as the pose appeared)
+            it_['then'] = [play_pose(steps=[pose_step(pid, 0.6, sound=sounds[0] if sounds else None),
+                                            pose_step(pid, 0.8, effects=deeds)]), *words]
 
 
 if __name__ == '__main__':

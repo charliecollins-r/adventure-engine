@@ -224,6 +224,17 @@ round_door = obj(
 # round 16 (the skeptic): the magnet reaches Items as it leaves the shelf in her hand, not as she starts to reach
 # Round 18 (the AI Agent): the deed rides on the pose (a step's effects at_frame), never on a delay timed beside it, so
 # a pose cut short still hands her the magnet
+# where she stands to unhook the yo-yo: the floor's front edge under Pepper's nose (y 548, depth 0.786: the tug sheet
+# at her height there), her reaching hand (5.5 px in from the frame's left, flipped to face right) under the yo-yo
+UNHOOK_SCALE = 0.224
+UNHOOK_AT = (round(561.6 - (170 - 5.5) * UNHOOK_SCALE, 1), 549)
+
+
+def TRAVERSE(path, **kw):
+    """traverse: walk her along `path` ([(x, y), ...] feet); from_here=True walks her there from where she stands."""
+    return {"type": "traverse", "path": [list(p) for p in path], **kw}
+
+
 def pose_deed(pose, at_frame, effects):
     """play_pose of one step whose `effects` run `at_frame` frames into the step's sprite."""
     e = play_pose(steps=[pose])
@@ -267,9 +278,13 @@ rocking_horse = obj(
         I("look", SAY("Pepper, the rocking horse! My yo-yo is hanging off her nose strap. It has a super long string.",
                        "rocking_horse_1n"), [ST("rocking_horse", "has_yoyo")]),
         I("look", SAY("Pepper, the rocking horse. She's the fastest horse that never goes anywhere.")),
-        I("hand", [SAY("I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.", "rocking_horse_2n"), ADD("yoyo"),
-                    SS("rocking_horse", "no_yoyo"), ANIM("rocking_horse"), HIDE("yoyo_on_horse"), SCORE("yoyo", 2)],
-           [ST("rocking_horse", "has_yoyo")]),
+        # Dec 22 2026 (owner: a pickup is seen taken): she reaches up to the yo-yo (tilly_unhook) and lifts it off;
+        # it leaves the strap as her hands come up (at_frame 1), not as the line starts
+        I("hand", [SAY("I unhook my yo-yo from Pepper's nose strap. Sorry, Pepper.", "rocking_horse_2n"),
+                   TRAVERSE([UNHOOK_AT], from_here=True, facing="right", then=[
+                       pose_deed(("tilly_unhook", 1.3), 1, [ADD("yoyo"), SS("rocking_horse", "no_yoyo"),
+                                                            ANIM("rocking_horse"), HIDE("yoyo_on_horse"), SCORE("yoyo", 2)])])],
+           [ST("rocking_horse", "has_yoyo")], in_place=True),   # her own walk to the yo-yo (the ride keeps the horse's spot)
         # once the yo-yo is off, Hand is a ride: the painted Pepper is swapped for the rocking tilly_ride sprite
         I("hand", [SAY("Giddy-up, Pepper! Creak, creak, creak... We're galloping all the way to the moon!", "ride_1",
                         lock=True),
@@ -526,6 +541,10 @@ attic_art = [
          spr=art("tilly_sit", 366, 592, 11, 2, scale=0.215, talk_overlay=MOUTHS["tilly_sit"])),
     prop("tilly_tug", "Tilly tugging at the chest", 256, 559, visible=False,
          spr=art("tilly_tug", 340, 561, 18, 3, scale=0.231)),
+    # the yo-yo off Pepper's nose: the tug sheet's reach (frame 0) and its lift (frame 3), turned to face the horse, her
+    # hands (measured on the frames: x 4, y 125 and 74) on the yo-yo's disc at (561, 428), her feet on the floor's edge
+    prop("tilly_unhook", "Tilly unhooking the yo-yo", *UNHOOK_AT, visible=False,
+         spr=art("tilly_tug", 340, 561, 18, 2, scale=UNHOOK_SCALE, flip=True, sequence=[0, 3], loop=False)),
     prop("tilly_fish", "Tilly fishing in the crack", 423, 627, visible=False,   # the magnet over the dark gap
          spr=art("tilly_fish", 295, 499, 21, 3, scale=0.29)),
     prop("tilly_raisin", "Tilly fishing the raisin out of the crack", 413.9, 576.7, visible=False,
@@ -750,7 +769,7 @@ attic = {
     "background_key": "attic",
     "objects": ["round_door", "toy_shelf", "rocking_horse", "floor_crack", "toy_chest", "biscuit_cat", "round_window",
                 "armchair", "window_rain", "yoyo_on_horse", "door_open", "top_spin", "magnet_on_shelf", "key_glint", "chest_open",
-                "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_fish",
+                "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_unhook", "tilly_fish",
                 "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
                 "door_rim_front", "lantern", "wall_lamp", "biscuit_peek", "tilly_pet", "tilly_reach_shelf"],
     # A ladder: each state's first ask is a nudge, the next one the answer (nudge=). The crack comes first: until
@@ -914,7 +933,7 @@ metadata = {
     # poses checked by eye in the game (tools/preview-hotspots.mjs --pose): the validator's size/anchor check accepts them
     # the colour lock's clue: the soft-lock search's hint trail (and the validator's route voice check) enters the
     # code only once the drawing has been seen, the way a player must
-    "lint": {"locale": "en-US",  # one spelling: American, as the script is written ("colors")
+    "lint": {"locale": "en-US", "pickups": True,  # one spelling: American, as the script is written ("colors")
              "clues": {"color_lock": "drawing_seen=true"},
              # what the clue pictures must show (validate --showcase crops each beside its facts for the panel to read);
              # the round door is still an arch in the drawing: RUNBOOK step 1 (the owner)

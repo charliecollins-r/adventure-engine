@@ -29,6 +29,7 @@
     "lint": {
       "locale": "en-US",
       "told_deed": true,
+      "pickups": true,
       "reactions_strict": true,
       "no_portrait": [
         "boatman"
@@ -785,7 +786,7 @@
             "columns": 12,
             "frame_rate": 6,
             "scale": 2.0,
-            "at": [352, 632]
+            "at": [370, 584]
           },
           {
             "file": "sprites/lane_brush.png",
@@ -5383,8 +5384,8 @@
       "name": "Machete",
       "description": "My machete in its scabbard, lying across the tin.",
       "position": {
-        "x": 352,
-        "y": 632
+        "x": 370,
+        "y": 584
       },
       "size": {
         "width": 100,
@@ -5416,8 +5417,12 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "hand_out",
-                  "seconds": 1.2,
+                  "sprite_set": "kneel",
+                  "seconds": 0.54
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.66,
                   "effects": [
                     {
                       "type": "add_item",
@@ -5458,8 +5463,8 @@
         }
       ],
       "walk_to": {
-        "x": 466,
-        "y": 588,
+        "x": 462,
+        "y": 596,
         "facing": "left"
       },
       "sprite": {
@@ -5470,7 +5475,8 @@
         "rows": 1,
         "frame_rate": 6,
         "scale": 2.0,
-        "pass_through": false
+        "pass_through": false,
+        "flip": true
       },
       "look_range": false,
       "visible_when": [
@@ -7998,7 +8004,11 @@
                 },
                 {
                   "sprite_set": "kneel",
-                  "seconds": 1.0,
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.55,
                   "effects": [
                     {
                       "type": "add_item",
@@ -9056,17 +9066,33 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "mirror"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.5
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.6,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "mirror"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "mirror_ground"
+                    }
+                  ]
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "set_flag",
               "flag": "mirror_taken",
               "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "mirror_ground"
             },
             {
               "type": "add_score",
@@ -9082,8 +9108,8 @@
         }
       ],
       "walk_to": {
-        "x": 390,
-        "y": 595,
+        "x": 388,
+        "y": 608,
         "facing": "left"
       },
       "sprite": {
@@ -14967,7 +14993,11 @@
               "steps": [
                 {
                   "sprite_set": "kneel",
-                  "seconds": 1.4,
+                  "seconds": 0.63
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.77,
                   "effects": [
                     {
                       "type": "remove_item",
@@ -18659,7 +18689,11 @@
               "steps": [
                 {
                   "sprite_set": "kneel",
-                  "seconds": 1.4,
+                  "seconds": 0.63
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.77,
                   "effects": [
                     {
                       "type": "remove_item",
@@ -20077,8 +20111,8 @@
       "name": "Mail sack",
       "description": "A canvas mail sack lying in the lane.",
       "position": {
-        "x": 240,
-        "y": 672
+        "x": 322,
+        "y": 648
       },
       "size": {
         "width": 60,
@@ -20107,8 +20141,24 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "mail_sack"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.54
+                },
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.66,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "mail_sack"
+                    }
+                  ]
+                }
+              ],
+              "facing": "left"
             },
             {
               "type": "add_score",
@@ -20135,8 +20185,8 @@
         }
       ],
       "walk_to": {
-        "x": 322,
-        "y": 588,
+        "x": 380,
+        "y": 656,
         "facing": "left"
       },
       "sprite": {

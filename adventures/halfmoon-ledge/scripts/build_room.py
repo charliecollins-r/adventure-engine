@@ -6,8 +6,9 @@
                                      reference (scripts/prompts/room_480.txt; Blackmarsh's 480x270 cell attached)
     backgrounds/raw/lamp_room.png    the lantern room at the top of the tower (scripts/prompts/lamp_room.txt, the anchor
                                      attached, so it lands on the same 2.865-pixel grid)
-    backgrounds/raw/watch_room.png   the watch room, the landing halfway up the tower (scripts/prompts/watch_room.txt,
-                                     the anchor attached)
+    backgrounds/raw/watch_room.png   the watch room, the landing halfway up the tower: the first one (watch_room.txt,
+                                     the anchor attached) redrawn whole with its bookcase rebuilt
+                                     (scripts/prompts/watch_room_bookcase.txt, the built room and the anchor attached)
     backgrounds/raw/gallery.png      the gallery, the iron walkway round the lantern outside (scripts/prompts/gallery.txt,
                                      the anchor and the ending's raw attached)
     backgrounds/raw/ending_480.png   the win card: the tower lit, its beam on the schooner (scripts/prompts/ending_480.txt)
@@ -110,20 +111,81 @@ save(lamp, 'lamp')
 print('wrote backgrounds/lamp_room.webp')
 
 # ── the watch room: a low bookcase under the window ──────────────────────────────────────────────────────────────
-# The owner, Dec 21 2026: a plank shelf drawn in code floated flat on the curved wall at knee height ("doesn't make
-# any sense"). One masked edit (scripts/prompts/watch_bookcase_edit.txt, backgrounds/edits/watch_bookcase_mask.png)
-# drew a waist-high oak bookcase standing on the boards under the window, lit like the room, with the Board's green
-# Instructions at the right end of its upper shelf. Gemini drew it wider than the mask, out across the weight tube, so
-# it is merged in whole game pixels from three runs of its columns, end to end: the left side and the first books,
-# the flat stack on the lower shelf, and the right end with the green book and the right side board. The case ends at
-# x 213, clear of the tube (x 218-238, build_clockwork.py); the desk's back leg (x 108-116) stays in front of it.
+# The owner, Dec 21 2026: a plank shelf drawn in code floated flat on the curved wall ("doesn't make any sense"); a
+# masked edit then drew a bookcase, spliced from three runs of its columns, whose foot stepped and floated (the owner,
+# Dec 22 2026: "the bottom of it, it just doesn't look good"). The whole room was redrawn in one call with the built
+# room attached (scripts/prompts/watch_room_bookcase.txt): everything else kept, read as drawn. Gemini's case stands
+# in the room's own perspective (its left end near, its top seen from above, its shelves and foot rising toward the
+# eye level on the right) and in its painterly texture; a case redrawn here straight on read as an icon pasted on the
+# painting (the harsh review at 300%), so Gemini's stays, and only its flaws are mended in place, in whole game pixels
+# taken from the case itself (fix_case): the pale blue top (it read as the window running into it) recoloured to the
+# case's own oak by brightness rank, so its brushwork becomes grain; the plinth's right end, proud of the side post,
+# pulled back flush with it (the floor beyond carried over it); a contact row under the flat stack of books; and a
+# dithered contact shadow along the whole foot with a short wedge off its right end (the light from the window, upper
+# left). The shelves keep their rise: it is the case's perspective, not a slip.
 watch = read('watch_room')
-edit = P.load(os.path.join(SCN, 'backgrounds/edits/watch_bookcase_edit.png'))
-assert P.same_grid(edit, P.load(ANCHOR))[0], 'the bookcase edit is off the anchor grid'
-edit = P.fit(P.sample(edit, *P.grid_of(edit)), GAME).astype(np.uint8)
-CASE_RUNS, CASE_X, CASE_ROWS = ((117, 166), (177, 198), (212, 238)), 117, (150, 209)
-case = np.concatenate([edit[:, a:b] for a, b in CASE_RUNS], 1)
-watch[CASE_ROWS[0]:CASE_ROWS[1], CASE_X:CASE_X + case.shape[1]] = case[CASE_ROWS[0]:CASE_ROWS[1]]
+watch = np.concatenate([watch[:1], watch[:-1]])        # drawn one cell higher than the first watch room: moved back
+
+def fix_case(img):
+    a = img.astype(float)
+    L = a.sum(2)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    # 1. the top: every cool pixel below the top's back edge, mapped by brightness rank onto oak read from the
+    #    painting (the lectern's lit top beside it and the case's own side), so the top is lit like the lectern's
+    #    and its brushwork becomes grain; the grey shade under its front lip matched by brightness to the side's oak
+    def wood(y0, y1, x0, x1):
+        w = a[y0:y1, x0:x1].reshape(-1, 3)
+        return w[(w.sum(1) > 60) & (w.sum(1) < 420) & (w[:, 0] > w[:, 2] + 15)]
+    side = wood(165, 200, 115, 130)
+    oak = np.concatenate([wood(136, 151, 62, 109), side])
+    oak, side = oak[np.argsort(oak.sum(1))], side[np.argsort(side.sum(1))]
+    top, grey = np.zeros(L.shape, bool), np.zeros(L.shape, bool)
+    for x in range(114, 214):
+        back = next((y for y in range(153, 146, -1) if L[y, x] < 110 and b[y, x] > r[y, x]), None)
+        if back is None:
+            continue
+        for y in range(back + 1, 160):
+            if g[y, x] - r[y, x] >= 6 and b[y, x] - r[y, x] >= 18:
+                top[y, x] = True
+            elif 60 < L[y, x] < 340 and b[y, x] >= r[y, x] - 2 and abs(g[y, x] - b[y, x]) < 12 and not 196 <= x <= 209:
+                grey[y, x] = True
+        if b[back, x] > r[back, x] + 10:                      # the back edge: the room's near-black, warm
+            a[back, x] = (b[back, x] * 0.5, b[back, x] * 0.28, b[back, x] * 0.18)
+    ys, xs = np.nonzero(top)
+    rank = np.argsort(np.argsort(L[ys, xs])) / max(len(ys) - 1, 1)
+    a[ys, xs] = oak[np.round((0.45 + 0.54 * rank) * (len(oak) - 1)).astype(int)]
+    ys, xs = np.nonzero(grey)
+    a[ys, xs] = side[np.clip(np.searchsorted(side.sum(1), L[ys, xs]), 0, len(side) - 1)]
+    for y in range(149, 160):                                  # navy outline pixels round the top: near-black, warm
+        for x in range(114, 214):
+            if L[y, x] < 90 and b[y, x] > r[y, x] + 12 and not top[y, x]:
+                a[y, x] = (b[y, x] * 0.5, b[y, x] * 0.28, b[y, x] * 0.18)
+    # 2. the plinth's right end, two pixels proud of the side post: the floor beyond carried over it, the post's
+    #    outline run down to the plinth's foot
+    for y in range(198, 209):
+        a[y, 214:217] = a[y, 217:220]
+        a[y, 213] = a[y, 212] if L[y, 212] < 60 else (12, 4, 2)
+    # 3. a contact row under the flat stack of books on the lower shelf
+    for x in range(167, 190):
+        y = max((yy for yy in range(199, 206) if L[yy, x] < 60), default=None)
+        if y is not None and y + 1 <= 206:
+            a[y + 1, x] *= 0.55
+    # 4. the contact shadow: under the foot, two rows dithered, and a wedge off the right end
+    pts = [(115, 213), (130, 219), (150, 216), (170, 212), (190, 210), (213, 206)]
+    est = np.interp(np.arange(115, 214), [p[0] for p in pts], [p[1] for p in pts])
+    for x in range(115, 214):
+        e = int(round(est[x - 115]))
+        foot = max((yy for yy in range(e - 3, e + 3) if L[yy, x] < 75), default=e)
+        a[foot + 1, x] *= 0.6
+        a[foot + 2, x] *= 0.72 if (x + foot) % 2 else 0.86
+        if (x + foot) % 2 == 0:
+            a[foot + 3, x] *= 0.9
+    for i, x in enumerate(range(214, 220)):
+        for y in range(200 + i, 209):
+            a[y, x] *= 0.62 if i < 2 or (x + y) % 2 else 0.82
+    return np.clip(a.round(), 0, 255).astype(np.uint8)
+
+watch = fix_case(watch)
 save(watch, 'watch_room')
 
 # ── the gallery: as drawn ─────────────────────────────────────────────────────────────────────────────────────────

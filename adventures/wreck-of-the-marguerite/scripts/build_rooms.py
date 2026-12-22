@@ -2,18 +2,21 @@
 """The Wreck of the Marguerite: the nineteen rooms, the opening's sea and the win card, from Gemini's raw pictures to the
 game's 480x270 grid.
 
-    backgrounds/edit_raw/staircase_porthole.png   the stair hall repainted inside a magenta mask
-                                 (backgrounds/edit_masks/, scripts/prompts/edit_staircase_porthole.txt): the glass dome
-                                 gone, one open porthole in the back wall onto the lit sea she came in from (the owner,
-                                 Dec 19 2026). Only the masked cells, the porthole's whole rim and the cells its light
-                                 changed are taken from it, cell for cell on the room's own grid; the rest is the room's.
+    backgrounds/edit_raw/<edit>.png   the stokehold, the ballroom and the reef under the launch repainted inside magenta
+                                 masks (backgrounds/edit_masks/, scripts/prompts/edit_<edit>.txt); only the masked cells
+                                 (and the cells an edit changed inside a given box) are taken, cell for cell on the
+                                 room's own grid. Every other room is one whole picture: the reef screens and ten
+                                 interiors were drawn afresh on Dec 22 2026 with the room as it stood attached as the
+                                 layout (backgrounds/edit_raw/refs/<room>_regen_layout.png, its copied corners grey), so
+                                 no room shares another's corners and no edit is merged onto them.
     backgrounds/edit_raw/stokehold_own.png   the stokehold repainted inside a magenta mask
                                  (backgrounds/edit_masks/stokehold_own.png, scripts/prompts/edit_stokehold_own.txt,
                                  round 8): a bulkhead doorway for the porthole, a coal chute for the grating
     backgrounds/raw/<room>.png   each room as Gemini drew it (the stokehold, Dec 20 2026, with boiler.png attached instead) (scripts/prompts/<room>.txt). bow.png was drawn first, from
                                  text alone with Blackmarsh's cell (ref_grid_480_blackmarsh.png, a true 480x270 grid)
-                                 attached for its pixel size only; every other picture was drawn with bow.png attached
-                                 (the win card with launch.png). Gemini 3.1 Flash returns 1376x768: a 2.865-pixel grid.
+                                 attached for its pixel size only; every other picture was first drawn with bow.png
+                                 attached (the win card with launch.png), and the redrawn rooms with their own layout
+                                 (above; the first pictures are in raw/v1/). Gemini 3.1 Flash returns 1376x768: a 2.865-pixel grid.
 
 Each is read on its own pixel grid, one value per cell (advkit.pixgrid; never averaged, never resampled), fitted to
 480x270 and drawn back 4x with hard pixels: backgrounds/<room>.webp, and backgrounds/source/<room>_low.png (the game
@@ -43,25 +46,13 @@ SINK = 2
 # rooms changed by a masked edit, merged in game pixels: (edit picture, mask, extra ellipses in game pixels to take
 # whole, x0, y0, x1, y1). The edit re-renders every pixel (the stair hall's shaft came back as a beam), so only the
 # repainted area is kept.
-EDITS = {'staircase': [('backgrounds/edit_raw/staircase_porthole.png', 'backgrounds/edit_masks/staircase_porthole.png',
-                        [(130, 87, 206, 175)], (0, 0, 380, 240)),
-                       # the grand stair (the owner, Dec 21 2026: a carpeted gallery up by the ceiling with no stairs to
-                       # it read as stairs stuck on the ceiling): the lower flight rises from the middle of the hall to
-                       # a landing at the right, and the upper flight above the landing has come down in the sinking,
-                       # a broken end, loose treads and the gilt rail hanging by a bracket, so the shaft is the way up.
-                       # Gemini drew the lower flight in the middle rather than in the masked strip at the right; it
-                       # reads plainly, so every cell the edit changed in the middle box is taken too
-                       ('backgrounds/edit_raw/staircase_stair.png', 'backgrounds/edit_masks/staircase_stair.png',
-                        [], (190, 92, 292, 232))],
-         # the boiler room (owner, Dec 19 2026: "I can barely figure out how to get up there"): an iron rung ladder
-         # between the boilers, up through the silver surface to a flat catwalk ledge in the trapped air; the ledge
-         # runs on past the mask's right edge and the ladder's foot below it, so every cell the edit changed inside
-         # the last box is taken too
-         'boiler': [('backgrounds/edit_raw/boiler_ledge.png', 'backgrounds/edit_masks/boiler_ledge.png',
-                     [], (176, 84, 462, 228)),
-                    # the upright pass (Dec 21 2026): a wreck 21 years down has no electric light, so the wall lamp
-                    # is dead, dark glass, and the warm cone it threw across the boiler is gone
-                    ('backgrounds/edit_raw/boiler_lamp.png', 'backgrounds/edit_masks/boiler_lamp.png', [])],
+EDITS = {
+         # the stair hall (its porthole and its collapsed grand stair), the boiler room (its ladder and catwalk ledge,
+         # its dead lamp), the engine room's dead lamp, the music salon's ceiling and the bridge's dry planks were masked
+         # edits merged here; since Dec 22 2026 those five rooms, with the dining saloon, the galley, the purser's office,
+         # cabin 14 and the hold, are whole new pictures (backgrounds/raw/<room>.png) drawn with the room as it stood
+         # attached as the layout and its copied corner corals left grey, so each corner holds that room's own things
+         # and no edit is merged onto them (the old pictures and edits are kept: raw/v1/, edit_raw/)
          # the stokehold (round 8: it kept the boiler room's porthole and grating, and read as that room re-dressed):
          # the porthole is a square bulkhead doorway back to the boiler room, its door swung open against the wall,
          # and the grating a coal chute down from the deck above to the bunkers. The open door and the chute's top
@@ -69,15 +60,10 @@ EDITS = {'staircase': [('backgrounds/edit_raw/staircase_porthole.png', 'backgrou
          'stokehold': [('backgrounds/edit_raw/stokehold_own.png', 'backgrounds/edit_masks/stokehold_own.png',
                         [], [(10, 60, 116, 230), (215, 8, 300, 130)]),
                        ('backgrounds/edit_raw/stokehold_lamp.png', 'backgrounds/edit_masks/stokehold_lamp.png', [])],
-         'engine': ('backgrounds/edit_raw/engine_lamp.png', 'backgrounds/edit_masks/engine_lamp.png', []),
          # the interiors are wholly under the sea (only the boiler room's air pocket is dry): the ballroom's ceiling
-         # was a sunlit water surface and the back of its floor a pool, the music salon had ripples along its top and
-         # the bridge a puddle; now a coffered ceiling and the marble floor, a panelled ceiling, and deck planks
+         # was a sunlit water surface and the back of its floor a pool; now a coffered ceiling and the marble floor
          'ballroom': ('backgrounds/edit_raw/ballroom_dry.png', 'backgrounds/edit_masks/ballroom_dry.png', [],
                       [(88, 0, 480, 50), (100, 178, 480, 226)]),
-         'music': ('backgrounds/edit_raw/music_dry.png', 'backgrounds/edit_masks/music_dry.png', []),
-         'bridge': ('backgrounds/edit_raw/bridge_dry.png', 'backgrounds/edit_masks/bridge_dry.png', [],
-                    (56, 172, 440, 218)),       # and the puddle's last glints round the coral the mask left out
          # the outside is ONE ship (owner, Dec 20 2026: "what ship is being shown behind there?"). The reef under the
          # launch, two edits: from the first only the whole liner lying small and hazy in the far water at the right,
          # bow toward us, where the way "along the reef" leads (its last field: take nothing outside that box); from
@@ -101,9 +87,8 @@ EDITS = {'staircase': [('backgrounds/edit_raw/staircase_porthole.png', 'backgrou
          # are whole new pictures (backgrounds/raw/<room>.png) drawn with the room as it stood attached as the layout,
          # so no edit is merged onto them (the old pictures and edits are kept: raw/v1/, edit_raw/)
          }
-# the stair hall (owner, Dec 19 2026: two portholes where neither made sense): one open porthole set in the back wall, the
-# dome gone. Its light falls across the panelling and the carpet outside the mask, so inside the last box (game pixels)
-# every cell the edit changed by more than CHANGED is taken too; cells it only re-rendered stay the room's.
+# an edit's light or reach can run past its mask, so inside a box given after the ellipses (game pixels) every cell the
+# edit changed by more than CHANGED is taken too; cells it only re-rendered stay the room's.
 CHANGED = 60
 
 

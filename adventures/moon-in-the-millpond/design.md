@@ -43,7 +43,7 @@ each edge leads).
 | --- | --- |
 | The heron's toll: one fish | the stale loaf + the nutmeg grater = breadcrumbs; crumbs in the shallows bring the minnows up; the bucket filled at the shallows; the flour sieve (drying by the mill's back door, at the race) through the shallows (crumbs in, a bucket of water to put it in) = a minnow in the bucket; the minnow to Sir Gideon, who writes his receipt: a feather |
 | A dreamer to sing | the heron's feather under Mister Hob's nose: he sneezes his nightcap off; the nightcap on at the mirror (a wearable, drawn on her head as she walks) |
-| No hiccups | the honey set hard on the shelf, warmed by the embers (the jar changes in her pocket); poured into the honey ladle from the bee garden; the spoonful to the Moon |
+| No hiccups | the honey set hard on Mister Hob's table, warmed by the embers (the jar changes in her pocket); poured into the honey ladle from the bee garden; the spoonful to the Moon |
 | The Rising Song | with all three, the Moon hums the Rising Song and Tamsin answers it, long and short notes in time (the rhythm widget). The frog on the lily pad hums its first phrase; once heard, the widget shows the next note. Lose the tune or step away and nothing is lost: try again, or ask the frogs to carry it |
 
 Then the Moon rises out of the pond on screen: the sunk Moon swaps for the whole one, she moves up into the sky, the

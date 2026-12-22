@@ -111,17 +111,17 @@ cut('promenade', net, 'net_hung', NET_SHIFT, base=NET_BASE)
 cut('promenade', net, 'net_drift', NET_SHIFT, base=NET_BASE)
 # the wireless room: the Morse card gone from the wall
 patch('wireless', 'wireless_card', 'card_gone', (35, 60, 110, 140))
-# the engine room: the store open (the whole cage: its door swung out to the left, the shelves; the spanner hangs on
-# the hook as its own prop), and the hatch open (the whole ring, its leaf swung back against the wall beside the cage).
-# Each window takes the whole redrawn thing (Dec 19 2026: the old windows stopped at row 172 and cut the cage and the
-# hatch in half); the store's ends at the hatch leaf, so an open store beside a shut hatch has no stray leaf.
-m, a, b = patch('engine', 'engine_open', 'store_open', (220, 98, 362, 236), close=4)
-patch('engine', 'engine_open', 'hatch_open', (362, 92, 474, 226), close=4)
-# the purser's office: the safe open. Only the safe's own outline (round 7: the window took the edit's redrawn coral
-# above and right of the safe and stopped at row 184, so at 200% the coral changed along straight lines and the open
-# door's foot was cut off): the box and its swung door, down past the door's foot, in game pixels
-SAFE_OUTLINE = [(290, 82), (370, 87), (440, 97), (436, 170), (430, 205), (400, 217), (360, 201), (290, 201)]
-
+# the engine room: the store open (its left door swung out to the left, the shelves inside; the spanner hangs on the
+# hook as its own prop), and the hatch open (the whole ring, its leaf swung toward us over the cage's right end). Each
+# window takes the whole redrawn thing; the store's ends where the hatch leaf starts (the cage's narrow right-hand
+# door stays shut in the edit, as in the room), so an open store beside a shut hatch has no stray leaf, and the hatch
+# opens only after the store (its spanner), so the leaf is always drawn over an open store.
+m, a, b = patch('engine', 'engine_open', 'store_open', (236, 98, 350, 216), close=4)
+patch('engine', 'engine_open', 'hatch_open', (348, 86, 480, 212), close=4)
+# the purser's office: the safe open. Only the safe's own outline (round 7: a window took the edit's redrawn coral and
+# cut the open door's foot off): the box and its door swung open to the right, down past the feet, in game pixels;
+# the mail sack beside it stays the room's (redrawn Dec 22 2026 from an edit of the new painting)
+SAFE_OUTLINE = [(268, 64), (350, 64), (372, 72), (430, 86), (430, 206), (412, 215), (360, 217), (268, 211)]
 
 def in_outline(points):
     def keep(m, b, a):
@@ -131,7 +131,7 @@ def in_outline(points):
     return keep
 
 
-patch('purser', 'purser_safe', 'safe_open', (290, 55, 462, 220), keep=in_outline(SAFE_OUTLINE))
+patch('purser', 'purser_safe', 'safe_open', (264, 55, 440, 222), keep=in_outline(SAFE_OUTLINE))
 # the spanner on its hook inside the store: the icon read small
 icon = np.asarray(Image.open('items/spanner.png').convert('RGBA'))
 k = max(icon.shape[:2]) / 18                       # a big spanner: as long as the two gauges beside the hook are wide
