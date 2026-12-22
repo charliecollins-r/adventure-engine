@@ -114,6 +114,23 @@ def grade(low, room):
     return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
 
 
+# round 18 (the panel: "the bottom 12 px at x 300-720 is a band of vertical smears"): the cave's raw picture runs out a
+# few rows short, so its last game rows repeat. Those rows of the pale floor are filled from the floor above them, a
+# whole pixel at a time (advkit.edits.patch_fill: no colour the picture doesn't have), between the fern and the rock
+BOTTOM_FILL = {'cave': (266, 182, 372)}
+
+
+def fill_bottom(low, room):
+    if room not in BOTTOM_FILL:
+        return low
+    y0, x0, x1 = BOTTOM_FILL[room]
+    t = np.zeros(low.shape[:2], bool)
+    t[y0:, x0:x1] = True
+    src = np.zeros_like(t)
+    src[y0 - 30:y0, x0:x1] = True
+    return E.patch_fill(low, t, src, half=2, row_window=30)
+
+
 GAME = (480, 270)
 ROOMS = ['crash', 'creek', 'falls', 'fig', 'canopy', 'trail', 'ridge', 'cave', 'river', 'win', 'valley',
          'pool', 'ruin', 'aguada', 'chicle', 'swath',          # the five side views (Dec 18 2026)
@@ -121,11 +138,11 @@ ROOMS = ['crash', 'creek', 'falls', 'fig', 'canopy', 'trail', 'ridge', 'cave', '
          'mountains',                                            # the opening's second: over the Maya Mountains (Dec 19 2026)
          'aguada_hill']                                          # the terrace across the reservoir (the optional crossing)
 if __name__ == '__main__':
-    for room in ROOMS:
+    for room in (sys.argv[1:] or ROOMS):   # a room's name: that room alone
         raw = raw_picture(room)
         grid = P.grid_of(raw)
         low = P.fit(P.sample(raw, *grid), GAME)
-        low = grade(low, room)
+        low = fill_bottom(grade(low, room), room)
         P.save(low, os.path.join(SCN, f'backgrounds/source/{room}_low.png'))
         P.save(P.upscale(low, 4), os.path.join(SCN, f'backgrounds/{room}.webp'))
         print(f'{room}: {grid[0]:.3f}-pixel grid -> backgrounds/{room}.webp')

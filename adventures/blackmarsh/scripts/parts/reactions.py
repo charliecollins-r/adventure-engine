@@ -176,7 +176,9 @@ def react_pass(adventure, voices):
     for name, dirs, extra in (("scratch", ["down"], {"loop": False}), ("reach", ["right"], {}),
                               ("caught", ["down"], {"loop": False}), ("collapse", ["down"], {"loop": False}),
                               ("flat", ["down"], {}), ("take", ["right"], {"loop": False}),
-                              ("take_up", ["up"], {"loop": False})):
+                              ("take_up", ["up"], {"loop": False}),
+                              # the hair out of the drain and the padlock sawn standing (build_deeds.py)
+                              ("crouch_down", ["right"], {"loop": False}), ("saw_up", ["up"], {"loop": False})):
         meta = json.load(open(os.path.join(HERE, "..", "sprites", f"gus_{name}.json"), encoding="utf-8"))
         sets[name] = {k: meta[k] for k in ("file", "frame_width", "frame_height", "columns", "rows", "frame_rate")}
         sets[name].update(directions=dirs, **extra)

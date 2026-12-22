@@ -6,8 +6,8 @@ import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
 import { depthScaleAt, facingFromDelta, findPath, isOnFloor, pathLength, pointAlong, resolveFacing, type Pt } from '../engine/walkable';
 import { AdventureEngine, type EngineSnapshot } from '../engine/AdventureEngine';
 import { resolveAsset } from '../engine/assetResolver';
-import { GameView } from './GameView';
-import { clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
+import { BackBar, GameView } from './GameView';
+import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
 import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
@@ -47,6 +47,7 @@ import { latestSave, listSaves, recordFinish, recordSecrets, saveFits, savesOn, 
 import { EndScreen } from './EndScreen';
 import { CoopSession, SUGGEST_MS, type Suggestion } from '../coop/session';
 import type { Transport } from '../coop/transport';
+import { keySkip } from '../coop/keySkip';
 import type { Cmd, Control, Mode, OpenState, PadState, Player, Stamp, Verb } from '../coop/protocol';
 import { OPENING, SUGGESTABLE } from '../coop/protocol';
 import { PLAYER_COLOURS } from '../coop/protocol';
@@ -1383,17 +1384,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [engine, stopVoice]);
   // Esc, Space or Enter skips the line being said (before a close-up's own keys, which close it once all is said)
   const overlayKeysRef = useRef(false);
+  /** Co-op: a key's skip goes to the host (set where the co-op `send` is made); null alone. */
+  const coopSkipRef = useRef<(() => void) | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' && e.key !== ' ' && e.key !== 'Enter') return;
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || overlayKeysRef.current || engine.isGameOver()) return;
       const t = e.target as HTMLElement;
       if (/INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
-      if (skipTalk()) { e.preventDefault(); e.stopImmediatePropagation(); }
+      // in co-op the key is a skip request to the host (coop/keySkip.ts), as a click on the floor is
+      if (keySkip(talkingNow(), coopSkipRef.current, () => skipTalk())) { e.preventDefault(); e.stopImmediatePropagation(); }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [engine, skipTalk]);
+  }, [engine, skipTalk, talkingNow]);
   // test harnesses that call the engine directly (tools/playthrough/tour.cjs) start its sounds and voices as a click would
   (window as unknown as Record<string, unknown>).__playPending = playPendingSounds;
 
@@ -2052,7 +2056,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const own = verb !== 'move' && pt && engine.getCurrentView().fallbacks?.self && onCharacter(pt) ? engine.fallbackEntry(verb, 'self') : null;
     const action = clickActionKey({ objectId, verb, itemId, onSelf: !!own });
     const a = voiceRef.current;
-    const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended));
+    const next = isNextLineClick(action, lastAction.current, engine.isChainBusy() || (engine.isSayingLastAction() && !!a && !a.paused && !a.ended), engine.isTalking());
     return { own, action, next };
   };
 
@@ -2498,6 +2502,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const asked = engine.getDialogue()?.voice;
       if (asked && voiceRef.current?.dataset.voiceFile === asked) stopVoice();
       engine.selectDialogueChoice(index);
+      // the answer's lines are the choice's, not the click that opened the talk: the same Talk again while they are
+      // said is a new conversation, never "next line" (the independent panel's round 24: a second Talk on Preacher,
+      // Shoes or the pipe did nothing, with a real mouse, until his answer had ended)
+      lastAction.current = CHOICE_ACTION;
       playPendingSounds();
       takeMoves();   // a choice that changes the room walks him in from its door, as a click does
       bump();
@@ -3314,6 +3322,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   actionUIRef.current = onActionUI;
   const onBackUI = coopOn ? () => send({ k: 'back' }) : handleNavigateBack;
   const onDismissUI = coopOn ? () => send({ k: 'skip' }) : handleDismiss;
+  coopSkipRef.current = coopOn ? () => send({ k: 'skip' }) : null;
   const onCloseupDismissUI = coopOn ? () => send({ k: 'closeup' }) : handleCloseupDismiss;
   const onPointerWorld = coopOn ? (p: { x: number; y: number }, obj?: string, key?: number) => coopRef.current?.cursor(p.x, p.y, activeVerb, selectedItem ?? undefined, obj, key, cursorSet.id) : undefined;
   // tools/playthrough/coop.cjs drives a co-op game through these, as a player's clicks would go (to the session)
@@ -3819,7 +3828,6 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           onEmptyClick={onEmptyClickUI}
           onObjectDoubleClick={coopOn ? undefined : handleObjectDoubleClick}
           onCycleVerb={handleCycleVerb}
-          onNavigateBack={onBackUI}
           onFrameSound={(s) => playSound(adventure.setting.sounds?.[s] ?? s)}
           onClickPoint={(p) => { clickPointRef.current = p; }}
           onPointerWorld={onPointerWorld}
@@ -3840,6 +3848,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         </div>
         </div>
         </div>
+        {/* the back bar sits outside the camera moves above, fixed like the HUD (GameView's BackBar) */}
+        {engine.getBackLabel() && <BackBar label={engine.getBackLabel()!} onBack={onBackUI} />}
         {screenCue?.fade && !engine.isGameOver() && (() => {
           // visual_cue "fade_to_black": down to black, hold, back up (the room may change underneath while it's black)
           const f = screenCue.fade, total = f.down + f.hold + f.up;

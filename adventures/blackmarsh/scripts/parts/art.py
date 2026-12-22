@@ -12,6 +12,8 @@ for oid, x, y, w, h, cols, fps, scale, extra in [
         ("gus_kneel_bail", 590, 612, 65, 95, 2, 2, 2.0, {}),
         ("gus_kneel_talk", 590, 612, 65, 95, 1, 0, 2.0, {}),
         ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
+        ("gus_lift", 482, 600, 70, 90, 2, 2, 2.0, {"loop": False}),          # the grille out of its hole (build_deeds.py)
+        ("gus_kneel_reach", 590, 612, 65, 95, 3, 2, 2.0, {"loop": False}),   # the mirror behind the bowl (build_deeds.py)
         ("gus_lie_back", 197, 570.7, 113, 70, 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_lie_bunk.py)
         ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),
         ("gus_sit_edge", 319, 661.3, 67, 122, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)

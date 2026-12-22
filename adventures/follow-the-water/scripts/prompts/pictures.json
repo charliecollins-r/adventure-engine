@@ -1,6 +1,6 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 6.45",
- "total_usd_est": 5.421,
+ "total_usd_est": 5.488,
  "pictures": [
   {
    "out": "(superseded) backgrounds/raw/crash.png at 320x180",
@@ -878,6 +878,18 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the creek drawn whole a third time (a reviewer, Dec 22 2026: the second pass's left bank was a wall of rectangular blocks in even courses, man-made and as pasted-on as before, and the red ginger at the bamboo's foot had gone): the second pass attached as the example; the left bank is mossy boulders half sunk in a muddy fern bank with the water breaking round them, the frog's on the flattest, and the red ginger is back; first try"
+  },
+  {
+   "out": "sprites/raw/fallen_tops.png",
+   "prompt": "scripts/prompts/fallen_tops.txt",
+   "refs": [
+    "backgrounds/raw/crash.png",
+    "sprites/raw/nell_model.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the crash room's fallen tops across the lane's head (round 18, the owner: the code-drawn tangle looked too messy; 'something proper that sticks out just subtly from the other shrubbery'): two snapped tops crossed over a third, pale splintered ends, fresh torn leaves, wait-a-bit vine; read at 92 game pixels wide and graded to the lane's shade (build_sprites.py); first try"
   }
  ],
  "rejected": [

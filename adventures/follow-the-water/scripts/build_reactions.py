@@ -159,43 +159,103 @@ for name, cells, fps in [
         ('nell_clap', [hand_out, side, hand_out, side], 6)]:
     save([c for c in pad_to(cells)], name, fps, directions=['right'])
 
-# ── the torch held up at the cave's opening, its flame leaning into the dark (round 17: "the flame leans into the dark,
-# hard" over a flame standing straight up). The flame's rows sheared toward the cave, the tip most, in whole pixels,
-# two frames that differ at the tip (a flicker); the canvas widened by the same on both sides so her feet stay put
-def torch_lean(cell, lean, tip_extra=0):
-    """The torch pose with the flame (the warm pixels above her fist) sheared `lean` pixels right at its tip."""
+# ── the torch held up at the cave's opening, its flame streaming into the dark (round 17: "the flame leans into the
+# dark, hard" over a flame standing straight up; round 18: the lean still read like the crack's upright flame). The
+# flame is bent over toward the cave, its root upright and its tip laid almost flat (about 70 degrees), and a tail of
+# torn tongues and sparks streams off the tip, moving on each frame; the canvas widened on both sides by the same so
+# her feet stay put. At the crack she holds the plain torch, its flame straight up.
+TAIL = 22                                             # how far the tail streams past the bent flame, in pixels
+
+
+def torch_lean(cell, phase, tilt=70.0):
+    """The torch pose with its flame bent `tilt` degrees toward the right at the tip and a streaming tail (frame `phase`)."""
     H, W = cell.shape[:2]
-    pad = lean + 2                                    # room for the tip and its flicker
+    pad = TAIL + 14
     out = np.zeros((H, W + 2 * pad, 4), np.uint8)
     out[:, pad:pad + W] = cell
     rgb = cell[..., :3].astype(int)
-    warm = (cell[..., 3] > 0) & (rgb[..., 0] > 170) & (rgb[..., 0] - rgb[..., 2] > 70)
-    warm[:, :int(W * 0.78)] = False                   # the flame only, at the cell's right edge
-    ys = np.nonzero(warm.any(1))[0]
-    top, base = int(ys[0]), int(ys[-1])
-    # the flame with its dark rim and sparks: every pixel of the right fifth from the warm rows' top to their base
-    warm = cell[..., 3] > 0
-    warm[:, :int(W * 0.78)] = False
-    warm[base + 1:] = False
-    top = int(np.nonzero(warm.any(1))[0][0])
-    flame = np.zeros_like(cell)
-    flame[top:base + 1] = np.where(warm[top:base + 1, :, None], cell[top:base + 1], 0)
-    for y in range(top, base + 1):                    # lift the flame off, then lay each row back shifted
-        out[y, pad:pad + W][warm[y]] = 0
-    for y in range(top, base + 1):
-        k = (base - y) / max(1, base - top)            # 0 at the flame's root, 1 at its tip
-        dx = int(round(k * k * lean)) + (tip_extra if k > 0.8 else 0)
-        row = flame[y]
-        xs = np.nonzero(row[:, 3])[0]
-        for x in xs:
-            out[y, pad + x + dx] = row[x]
+    hot = (cell[..., 3] > 0) & (rgb[..., 0] > 170) & (rgb[..., 0] - rgb[..., 2] > 70)
+    hot[:, :int(W * 0.78)] = False                    # the flame only, at the cell's right edge
+    base = int(np.nonzero(hot.any(1))[0][-1])
+    flame = cell[..., 3] > 0                          # the flame with its dark rim: the right fifth above the warm base
+    flame[:, :int(W * 0.78)] = False
+    flame[base + 1:] = False
+    ys, xs = np.nonzero(flame)
+    top = int(ys.min())
+    rx, ry = float(np.nonzero(hot[base])[0].mean()), float(base)   # the root, on the stick
+    R = ry - top + 1
+    out[:, pad:pad + W][flame] = 0                    # lift the upright flame off
+    th = np.radians(tilt)
+    # every output pixel near the root reads back to the upright flame: polar about the root, the angle eased by the
+    # distance (the root stays upright, the tip bends most), nearest cell, whole pixels
+    for oy in range(max(0, int(ry - R - 2)), int(ry) + 1):
+        for ox in range(int(rx - 4), int(rx + R + 4)):
+            u, v = ox - rx, ry - oy                   # right and up from the root
+            r = (u * u + v * v) ** 0.5
+            if r > R + 1:
+                continue
+            bend = th * min(1.0, r / R) ** 1.3
+            phi = np.arctan2(u, v) - bend             # the angle from straight up, unbent
+            sx, sy = int(round(rx + r * np.sin(phi))), int(round(ry - r * np.cos(phi)))
+            if 0 <= sx < W and 0 <= sy < H and flame[sy, sx]:
+                out[oy, pad + ox] = cell[sy, sx]
+    # the tail: tongues and sparks torn off the tip, streaming on along the bent flame's line and rising a little,
+    # each moving 4 pixels a frame so the stream runs into the dark
+    pal = [tuple(cell[y, x]) for y, x in zip(ys, xs)]
+    pal.sort(key=lambda c: -(int(c[0]) + int(c[1])))
+    yellow, orange, red = pal[0], pal[len(pal) // 3], pal[(2 * len(pal)) // 3]
+    tipx, tipy = rx + R * np.sin(th), ry - R * np.cos(th)
+    for i, (along, size, col) in enumerate([(3, 3, orange), (8, 2, orange), (13, 2, red), (18, 1, red), (22, 1, red)]):
+        d = (along + 4 * phase) % (TAIL + 2)
+        size = max(1, size - (1 if d > along + 6 else 0))
+        cx = int(round(tipx + d))
+        cy = int(round(tipy - d * 0.18 + (1 if (i + phase) % 2 else 0)))
+        for dy in range(size):
+            for dx in range(size + (1 if size > 1 else 0)):  # each tongue a little longer than tall: streaming
+                y, x = cy - dy, pad + cx + dx
+                if 0 <= y < H and 0 <= x < out.shape[1]:
+                    out[y, x] = yellow if (size >= 3 and dy == 1 and dx == 1) else col
     return out
 
 
-save([torch_lean(torch, 8), torch_lean(torch, 8, 1)], 'nell_torch_lean_r', 6)
+save([torch_lean(torch, k) for k in range(3)], 'nell_torch_lean_r', 8)
 # the reaction sheets are one-shot; the held torch flickers for as long as it is held (an object sprite: no directions)
 _d = json.load(open('sprites/nell_torch_lean_r.json')); _d.pop('loop', None); _d.pop('directions', None)
 json.dump(_d, open('sprites/nell_torch_lean_r.json', 'w'), indent=2)
+
+# ── kneeling at the signal fire with the thing in her hand (round 18: "the fire is already full on frame 0"): the
+# torch held out at the heap (cut from her torch pose above the fist: the flame and the stick's top), and an armful of
+# green cane leaves, before the frame that sets the fire or the smoke going; the kneel canvas widened on both sides
+# by the same so her knees stay put
+def kneel_with(cell, thing):
+    pad = 6 if thing == 'torch' else 16
+    H, W = cell.shape[:2]
+    out = np.zeros((H, W + 2 * pad, 4), np.uint8)
+    out[:, pad:pad + W] = cell
+    hx, hy = pad + 61, 47                             # her front fist, on the kneel's reaching hand
+    if thing == 'torch':
+        piece = torch[:25, 62:]                       # the flame and the stick above her fist on the torch pose
+        ys, xs = np.nonzero(piece[..., 3])
+        for y, x in zip(ys, xs):
+            out[hy - 24 + y, hx - 3 + x] = piece[y, x]
+    else:                                             # green cane leaves: long blades fanned out of her fist
+        greens = [(34, 56, 22), (48, 74, 28), (66, 92, 36), (24, 40, 16)]
+        for k, (ang, ln) in enumerate([(-15, 15), (-35, 17), (-55, 14), (-75, 11), (-25, 12), (-2, 13), (10, 9)]):
+            a = np.radians(ang)
+            for i in range(ln):
+                x = int(round(hx + 1 + i * np.cos(a)))
+                y = int(round(hy + i * np.sin(a)))
+                c = greens[(k + i // 4) % 4]
+                for dy in (0, 1) if i < ln - 3 else (0,):
+                    if 0 <= y + dy < H and 0 <= x < out.shape[1]:
+                        out[y + dy, x] = (*c, 255)
+    return out
+
+
+for thing in ('torch', 'leaves'):
+    save([kneel_with(kneel, thing)], f'nell_kneel_{thing}_r', 0)
+    _d = json.load(open(f'sprites/nell_kneel_{thing}_r.json')); _d.pop('loop', None); _d.pop('directions', None)
+    json.dump(_d, open(f'sprites/nell_kneel_{thing}_r.json', 'w'), indent=2)
 
 # ── the creatures ─────────────────────────────────────────────────────────────────────────────────────────────────
 # Each: (sheet written, frames, fps). `look` mostly a glance at her, `talk` a bigger answer (a hop, a turn held), and a
@@ -344,6 +404,30 @@ REACT['react_anole_talk'] = ([lift(f[i], n, 1) for i, n in ((0, 0), (2, 1), (2, 
 # the crocodile (22 x 6: eyes above the water): it sinks a row and rises again; the fer-de-lance's tongue (snake 11)
 f = frames('croc')
 REACT['react_croc_look'] = ([f[0], shift(f[0], 1), shift(f[0], 2), shift(f[0], 1), f[0]], 3)   # sinks, rises
+
+
+# round 18 (the panel: "the two knobs turn my way" with nothing shown): it swings toward the bank, a V of ripples
+# opening behind its head as it comes round, wider frame by frame, then settling; the croc on the canvas's foot
+# (its spot unchanged), the canvas widened on both sides by the same and raised for the wake
+def croc_turn(cell, arm, pad=8, up=6):
+    h, w = cell.shape[:2]
+    out = np.zeros((h + up, w + 2 * pad, 4), np.uint8)
+    ripple, foam = (150, 184, 156), (196, 222, 204)
+    ax, ay = pad + 15, up                            # the V's point: between the eyes, at the water line
+    for i in range(1, arm + 1):
+        for sx in (-1, 1):
+            x, y = ax + sx * (i * 2), ay - i
+            for dx in (0, sx):
+                if 0 <= y < out.shape[0] and 0 <= x + dx < out.shape[1]:
+                    out[y, x + dx] = (*(foam if i == arm else ripple), 255)
+    body = np.zeros_like(out)
+    body[up:, pad:pad + w] = cell
+    on = body[..., 3] > 0
+    out[on] = body[on]
+    return out
+
+
+REACT['react_croc_turn'] = ([croc_turn(f[0], a) for a in (0, 1, 2, 3, 4, 4, 3, 2)], 4)
 f = frames('snake')
 REACT['react_snake'] = ([f[i] for i in (9, 10, 9, 10, 0)], 6)
 
@@ -386,11 +470,13 @@ def mouth(*a, **kw):
     json.dump(spec, open(kw['out'][:-4] + '.json', 'w'), indent=2)
 
 
-mouth('sprites/react_tito_nod.png', 57, 61, 7, [(23, 17), (23, 17), (23, 18), (23, 17), (23, 18),
-                                                              (23, 17), (28, 17)],
-                    width=3, shapes=3, out='sprites/react_tito_nod_mouth.png')
-mouth('sprites/react_tito_look.png', 57, 61, 5, [(23, 17)] * 4 + [(28, 17)],
-                    width=3, shapes=3, out='sprites/react_tito_look_mouth.png')
+# round 18 (the owner: "tiny, a couple pixels too low"): Tito's mouth opens from the moustache's lower row (16, was
+# 17, the row under it, so it read as on his chin), four pixels wide (was three); as build_sprites.py's tito_mouth
+mouth('sprites/react_tito_nod.png', 57, 61, 7, [(23, 16), (23, 16), (23, 17), (23, 16), (23, 17),
+                                                              (23, 16), (28, 16)],
+                    width=4, shapes=3, out='sprites/react_tito_nod_mouth.png')
+mouth('sprites/react_tito_look.png', 57, 61, 5, [(23, 16)] * 4 + [(28, 16)],
+                    width=4, shapes=3, out='sprites/react_tito_look_mouth.png')
 mouth('sprites/react_boatman.png', 100, 46, 6, [(55, 20 - n) for n in (0, 1, 1, 0, 1, 0)],
                     width=2, shapes=2, out='sprites/react_boatman_mouth.png')
 print(f'{len(REACT)} creature reactions; Nell: reach, hand_out, kneel, eat, flinch, clap (eye at {ex},{ey})')

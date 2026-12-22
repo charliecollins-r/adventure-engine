@@ -1,0 +1,9 @@
+{
+  "file": "sprites/gus_lift.png",
+  "frame_width": 70,
+  "frame_height": 90,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 2,
+  "scale": 2.0
+}
