@@ -1486,11 +1486,11 @@
         "cond": "widget_solved rising_song",
         "verb": null,
         "obj": null,
-        "yes": "I sang every note of the Rising Song myself. The frogs say I was flat on the last one.",
+        "yes": "I sang the Rising Song right through the first time. The frogs say I was flat on the last one.",
         "no": null
       },
       "snippet": {
-        "text": "{\n  \"when\": [{ \"type\": \"widget_solved\", \"widget\": \"rising_song\" }],\n  \"text\": \"I sang every note of the Rising Song myself. The frogs say I wa…\"\n}",
+        "text": "{\n  \"when\": [{ \"type\": \"widget_solved\", \"widget\": \"rising_song\" }, … 1 more],\n  \"text\": \"I sang the Rising Song right through the first time. The frogs…\"\n}",
         "note": false,
         "from": "The Moon Fell in the Millpond"
       }
@@ -3512,24 +3512,29 @@
       "key": "rhythm",
       "family": "more",
       "group": "Puzzles",
-      "kind": "clip",
+      "kind": "demo",
       "keys": [
         "rhythm"
       ],
       "title": "Answer in time",
-      "what": "A rhythm widget plays a phrase of long and short beats; the player answers it in time with the mouse or Space.",
-      "adventure": "moon-in-the-millpond",
-      "showcase": "The Moon Fell in the Millpond",
-      "room": "The Millpond",
+      "what": "A rhythm widget plays a phrase of long and short beats; the player answers it in time with the mouse or Space. Use it only where it can't fail a player: our games solve puzzles by noticing and remembering, never by reflexes.",
+      "adventure": "the-harvest",
+      "showcase": "The Harvest",
+      "room": "the whole game",
       "doc": "rhythm-widget",
       "snippet": {
-        "text": "{\n  \"id\": \"rising_song\",\n  \"widget_type\": \"rhythm\",\n  \"presentation\": \"overlay\",\n  \"config\": {\n    \"title\": \"The Rising Song\",\n    \"prompt\": \"The Moon hums a phrase. Hum it back: hold for a long note, tap…\",\n    \"phrases\": [\"LSS\", \"SLSL\", \"LLSS\"],\n    \"beat_ms\": 650,\n    \"long_ms\": 300,\n    \"max_errors\": 9,\n    \"slow_after\": 1,\n    \"slow_factor\": 1.4,\n    \"hint_when\": [{ \"type\": \"flag_is\", \"flag\": \"heard_tune\", \"value\": \"true\" }],\n    \"lines\": {\n      \"start\": \"Listen\",\n      \"call\": \"The Moon hums...\",\n  …",
+        "text": "{\n  \"id\": \"gut_greeting\",\n  \"widget_type\": \"rhythm\",\n  \"presentation\": \"overlay\",\n  \"config\": {\n    \"title\": \"She Who Breathes For Us\",\n    \"prompt\": \"She knocks a phrase back through her shell. Answer it: hold for…\",\n    \"phrases\": [\"LSL\", \"LSLL\", \"LSSLS\"],\n    \"beat_ms\": 650,\n    \"long_ms\": 300,\n    \"max_errors\": 3,\n    \"slow_after\": 2,\n    \"slow_factor\": 1.5,\n    \"hint_when\": [],\n    \"long_sound\": \"breath_long\",\n    \"short_sound\": \"breath_short\",\n    \"lines\": {\n  …",
         "note": false,
-        "from": "The Moon Fell in the Millpond"
+        "from": "The Harvest"
       },
-      "webm": "/menu/clips/rhythm.webm",
-      "mp4": "/menu/clips/rhythm.mp4",
-      "poster": "/menu/clips/rhythm.webp"
+      "demo": "fx",
+      "data": {
+        "verb": "hand",
+        "obj": "The Queen's shell",
+        "type": "open_widget",
+        "args": "widget: gut_greeting (rhythm, phrases LSL LSLL LSSLS)",
+        "line": "She knocks a phrase back through her shell. Answer it: hold for a long knock, tap for a short one (mouse or Space), in time."
+      }
     },
     {
       "key": "combinations",

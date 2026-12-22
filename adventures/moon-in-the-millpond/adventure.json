@@ -14,7 +14,7 @@
     "tags": [
       "theme: fairy tale",
       "style: pixel art",
-      "feature: rhythm puzzle",
+      "feature: clued song",
       "feature: wearable items",
       "feature: items that change",
       "feature: four rooms",
@@ -41,14 +41,17 @@
         "take_ladle": "she crouches to the ladle in the grass: shorter, cropped to her figure",
         "take_ladle_cap": "she crouches to the ladle in the grass: shorter, cropped to her figure"
       },
+      "clues": {
+        "rising_song": "knows_song=true"
+      },
       "widget_verb": {
-        "moon": "the Moon says 'hum with me' first; the song opens after her line"
+        "moon": "the Moon says 'sing it the way the night does' first; the song opens after her line"
       }
     },
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
     "made_by": "an AI agent, plus some human love",
-    "made_note": "An AI agent made the story, the puzzles, the words and the code. It drew every picture by writing prompts for Google Gemini (41 calls in all, about $2.35, with the redraw on a finer grid, Tamsin's two new looks and two more screens), cast and recorded five payoff lines through ElevenLabs (292 credits, the casting included) and made the music and sounds in code. Its first two-room version took 50 minutes, timed: a foundation, proved winnable. Then a person played it and steered it: Tamsin redressed until she belonged in her mill, real danger for grown-up players, sleep-talk that no longer gave the puzzles away, and a bee garden and a mill race added for more to look at.",
+    "made_note": "An AI agent made the story, the puzzles, the words and the code. It drew every picture by writing prompts for Google Gemini (41 calls in all, about $2.35, with the redraw on a finer grid, Tamsin's two new looks and two more screens), cast and recorded five payoff lines through ElevenLabs (292 credits, the casting included) and made the music and sounds in code. Its first two-room version took 50 minutes, timed: a foundation, proved winnable. Then a person played it and steered it: Tamsin redressed until she belonged in her mill, real danger for grown-up players, sleep-talk that no longer gave the puzzles away, and a bee garden and a mill race added for more to look at, and the song turned from a timing test into one the night teaches.",
     "made_prompt": "A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a novel premise, using engine features no other game has shown yet, in 1990 pixel art.",
     "rooms": 4,
     "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (41 calls, about $2.35); the voices of Tamsin, the Moon and Sir Gideon by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles), and David, the platform narrator, reading the opening, the death cards and the win's last word; music and sound made by code (tools/chiptune.py, tools/sfx.py).",
@@ -983,6 +986,21 @@
           "nudge": "I should talk to the Moon and ask how to get her up."
         },
         {
+          "text": "Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "hiccups_cured",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "Something sweet, slowly, on a spoon, the Moon said."
+        },
+        {
           "text": "I'll give the Moon her spoonful of honey.",
           "when": [
             {
@@ -1113,22 +1131,7 @@
           "nudge": "I've the nightcap. I should put it on."
         },
         {
-          "text": "Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "hiccups_cured",
-              "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "honey_ladle"
-            }
-          ],
-          "nudge": "Something sweet, slowly, on a spoon, the Moon said."
-        },
-        {
-          "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.",
+          "text": "The frogs begin the Rising Song, the owl takes it up, the bees hum it home. I'll ask each of them for their bit: the frog on the lily pad, the owl in the apple tree, and the bees, once I've told them the news.",
           "when": [
             {
               "type": "flag_is",
@@ -1144,9 +1147,40 @@
               "type": "flag_is",
               "flag": "hiccups_cured",
               "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "knows_song",
+              "value": "true"
             }
           ],
-          "nudge": "Toll paid, hiccups gone, nightcap on. Time to sing."
+          "nudge": "Toll paid, hiccups gone, nightcap on. Now I need the Rising Song. Who sings it every night at moonrise?"
+        },
+        {
+          "text": "Frogs: long, short, short. Owl: short, short, long. Bees: long, long, short. I'll talk to the Moon and sing it to her, all nine.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "cap_on",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "hiccups_cured",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "knows_song",
+              "value": "true"
+            }
+          ],
+          "nudge": "I've heard all three bits. Time to sing."
         }
       ]
     },
@@ -1307,6 +1341,21 @@
           "nudge": "I should talk to the Moon and ask how to get her up."
         },
         {
+          "text": "Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "hiccups_cured",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "Something sweet, slowly, on a spoon, the Moon said."
+        },
+        {
           "text": "I'll give the Moon her spoonful of honey.",
           "when": [
             {
@@ -1437,22 +1486,7 @@
           "nudge": "I've the nightcap. I should put it on."
         },
         {
-          "text": "Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "hiccups_cured",
-              "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "honey_ladle"
-            }
-          ],
-          "nudge": "Something sweet, slowly, on a spoon, the Moon said."
-        },
-        {
-          "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.",
+          "text": "The frogs begin the Rising Song, the owl takes it up, the bees hum it home. I'll ask each of them for their bit: the frog on the lily pad, the owl in the apple tree, and the bees, once I've told them the news.",
           "when": [
             {
               "type": "flag_is",
@@ -1468,9 +1502,40 @@
               "type": "flag_is",
               "flag": "hiccups_cured",
               "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "knows_song",
+              "value": "true"
             }
           ],
-          "nudge": "Toll paid, hiccups gone, nightcap on. Time to sing."
+          "nudge": "Toll paid, hiccups gone, nightcap on. Now I need the Rising Song. Who sings it every night at moonrise?"
+        },
+        {
+          "text": "Frogs: long, short, short. Owl: short, short, long. Bees: long, long, short. I'll talk to the Moon and sing it to her, all nine.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "cap_on",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "hiccups_cured",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "knows_song",
+              "value": "true"
+            }
+          ],
+          "nudge": "I've heard all three bits. Time to sing."
         }
       ]
     },
@@ -1605,6 +1670,21 @@
           "nudge": "I should talk to the Moon and ask how to get her up."
         },
         {
+          "text": "Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "hiccups_cured",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "Something sweet, slowly, on a spoon, the Moon said."
+        },
+        {
           "text": "I'll give the Moon her spoonful of honey.",
           "when": [
             {
@@ -1735,22 +1815,7 @@
           "nudge": "I've the nightcap. I should put it on."
         },
         {
-          "text": "Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "hiccups_cured",
-              "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "honey_ladle"
-            }
-          ],
-          "nudge": "Something sweet, slowly, on a spoon, the Moon said."
-        },
-        {
-          "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.",
+          "text": "The frogs begin the Rising Song, the owl takes it up, the bees hum it home. I'll ask each of them for their bit: the frog on the lily pad, the owl in the apple tree, and the bees, once I've told them the news.",
           "when": [
             {
               "type": "flag_is",
@@ -1766,9 +1831,40 @@
               "type": "flag_is",
               "flag": "hiccups_cured",
               "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "knows_song",
+              "value": "true"
             }
           ],
-          "nudge": "Toll paid, hiccups gone, nightcap on. Time to sing."
+          "nudge": "Toll paid, hiccups gone, nightcap on. Now I need the Rising Song. Who sings it every night at moonrise?"
+        },
+        {
+          "text": "Frogs: long, short, short. Owl: short, short, long. Bees: long, long, short. I'll talk to the Moon and sing it to her, all nine.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "cap_on",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "hiccups_cured",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "knows_song",
+              "value": "true"
+            }
+          ],
+          "nudge": "I've heard all three bits. Time to sing."
         }
       ]
     },
@@ -1917,6 +2013,21 @@
           "nudge": "I should talk to the Moon and ask how to get her up."
         },
         {
+          "text": "Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "hiccups_cured",
+              "value": "true"
+            },
+            {
+              "type": "not_has_item",
+              "item": "honey_ladle"
+            }
+          ],
+          "nudge": "Something sweet, slowly, on a spoon, the Moon said."
+        },
+        {
           "text": "I'll give the Moon her spoonful of honey.",
           "when": [
             {
@@ -2047,22 +2158,7 @@
           "nudge": "I've the nightcap. I should put it on."
         },
         {
-          "text": "Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.",
-          "when": [
-            {
-              "type": "flag_not",
-              "flag": "hiccups_cured",
-              "value": "true"
-            },
-            {
-              "type": "not_has_item",
-              "item": "honey_ladle"
-            }
-          ],
-          "nudge": "Something sweet, slowly, on a spoon, the Moon said."
-        },
-        {
-          "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.",
+          "text": "The frogs begin the Rising Song, the owl takes it up, the bees hum it home. I'll ask each of them for their bit: the frog on the lily pad, the owl in the apple tree, and the bees, once I've told them the news.",
           "when": [
             {
               "type": "flag_is",
@@ -2078,9 +2174,40 @@
               "type": "flag_is",
               "flag": "hiccups_cured",
               "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "knows_song",
+              "value": "true"
             }
           ],
-          "nudge": "Toll paid, hiccups gone, nightcap on. Time to sing."
+          "nudge": "Toll paid, hiccups gone, nightcap on. Now I need the Rising Song. Who sings it every night at moonrise?"
+        },
+        {
+          "text": "Frogs: long, short, short. Owl: short, short, long. Bees: long, long, short. I'll talk to the Moon and sing it to her, all nine.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "toll_paid",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "cap_on",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "hiccups_cured",
+              "value": "true"
+            },
+            {
+              "type": "flag_is",
+              "flag": "knows_song",
+              "value": "true"
+            }
+          ],
+          "nudge": "I've heard all three bits. Time to sing."
         }
       ]
     }
@@ -2545,7 +2672,7 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "The frogs, dear. They hum it every night when I come up. Ask the one on the lily pad.",
+                      "text": "The night sings it, dear, every night when I come up. The frogs begin it, the owl takes it up, and the bees hum it home. Ask them for their bits.",
                       "speaker": "Moon"
                     },
                     {
@@ -2625,24 +2752,19 @@
                   "label": "Let's sing you up.",
                   "then": [
                     {
-                      "type": "set_flag",
-                      "flag": "song_tried",
-                      "value": "true"
-                    },
-                    {
                       "type": "sequence",
                       "beats": [
                         {
                           "effects": [
                             {
                               "type": "message",
-                              "text": "A nightcap! A proper dreamer. Hum with me, dear: listen first, then answer.",
+                              "text": "A nightcap! A proper dreamer. Sing it the way the night does, dear: the frogs' bit, then the owl's, then the bees'.",
                               "speaker": "Moon"
                             }
                           ]
                         },
                         {
-                          "wait": 6.9,
+                          "wait": 9.7,
                           "effects": [
                             {
                               "type": "open_widget",
@@ -2668,183 +2790,6 @@
                     {
                       "type": "flag_is",
                       "flag": "hiccups_cured",
-                      "value": "true"
-                    }
-                  ]
-                },
-                {
-                  "label": "Let the frogs sing it for me.",
-                  "then": [
-                    {
-                      "type": "set_flag",
-                      "flag": "song_frogs",
-                      "value": "true"
-                    },
-                    {
-                      "type": "message",
-                      "text": "I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breeeek, brek, brek. The Moon hums along, and I hum with her."
-                    },
-                    {
-                      "type": "sequence",
-                      "beats": [
-                        {
-                          "effects": [
-                            {
-                              "type": "set_flag",
-                              "flag": "moon_rising",
-                              "value": "true"
-                            },
-                            {
-                              "type": "add_score",
-                              "id": "moon_up",
-                              "points": 4
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "moon"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "moon_rise"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/rise.mp3"
-                            },
-                            {
-                              "type": "visual_cue",
-                              "cue": "flash",
-                              "seconds": 0.8,
-                              "color": [
-                                220,
-                                230,
-                                255
-                              ]
-                            },
-                            {
-                              "type": "move_object",
-                              "object": "moon_rise",
-                              "path": [
-                                [275, 541],
-                                [290, 400],
-                                [320, 300],
-                                [330, 236]
-                              ],
-                              "seconds": 4.5
-                            },
-                            {
-                              "type": "set_character",
-                              "x": 374,
-                              "y": 673,
-                              "facing": "down"
-                            },
-                            {
-                              "type": "play_pose",
-                              "object": "pose_sing",
-                              "seconds": 4.6
-                            },
-                            {
-                              "type": "camera_zoom",
-                              "focus": [330, 200],
-                              "zoom": 1.25,
-                              "seconds": 4.0
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 4.8,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "Goodnight, little dreamer. Leave the window open. I'll look in.",
-                              "speaker": "Moon"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 6.6,
-                          "effects": [
-                            {
-                              "type": "set_flag",
-                              "flag": "moon_up",
-                              "value": "true"
-                            },
-                            {
-                              "type": "message",
-                              "text": "She's up. Over the mill, where she belongs."
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 5.8,
-                          "effects": [
-                            {
-                              "type": "game_over",
-                              "result": "win",
-                              "title": "The Moon Fell in the Millpond",
-                              "reason": "Up she went, smiling all the way, and the stars came back to keep her company. Mister Hob slept through the whole thing. In the morning he wanted to know who had been at his honey.",
-                              "image": "backgrounds/ending.webp",
-                              "celebrate": false,
-                              "epilogue": [
-                                {
-                                  "when": [
-                                    {
-                                      "type": "widget_solved",
-                                      "widget": "rising_song"
-                                    }
-                                  ],
-                                  "text": "I sang every note of the Rising Song myself. The frogs say I was flat on the last one."
-                                },
-                                {
-                                  "when": [
-                                    {
-                                      "type": "flag_not",
-                                      "flag": "song_solo",
-                                      "value": "true"
-                                    }
-                                  ],
-                                  "text": "The frogs carried the Rising Song for me. They'll never let me forget it."
-                                },
-                                {
-                                  "text": "There was honey on my chin. I never was any good at secrets."
-                                },
-                                {
-                                  "text": "Sir Gideon framed his half of the receipt."
-                                },
-                                {
-                                  "text": "And that is how Tamsin Reed sang the Moon back over Hob's watermill. Goodnight, little dreamer.",
-                                  "voice": "audio/voice/win_narr.mp3",
-                                  "narrator": true
-                                }
-                              ],
-                              "voice": "audio/voice/win.mp3",
-                              "sound": "audio/win.mp3"
-                            }
-                          ]
-                        }
-                      ],
-                      "in_view": false
-                    }
-                  ],
-                  "when": [
-                    {
-                      "type": "flag_is",
-                      "flag": "toll_paid",
-                      "value": "true"
-                    },
-                    {
-                      "type": "flag_is",
-                      "flag": "cap_on",
-                      "value": "true"
-                    },
-                    {
-                      "type": "flag_is",
-                      "flag": "hiccups_cured",
-                      "value": "true"
-                    },
-                    {
-                      "type": "flag_is",
-                      "flag": "song_tried",
                       "value": "true"
                     }
                   ]
@@ -4109,6 +4054,28 @@
               "value": "true"
             },
             {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "heard_owl",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "heard_bees",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "knows_song",
+                  "value": "true"
+                }
+              ]
+            },
+            {
               "type": "play_sound",
               "sound": "audio/frog_tune.mp3"
             },
@@ -4119,7 +4086,8 @@
             },
             {
               "type": "message",
-              "text": "He's humming a tune: long, short, short. It's the tune the frogs sing every night at moonrise."
+              "text": "Long, short, short. The frogs' bit of the Rising Song: they start it every night at moonrise.",
+              "journal": true
             },
             {
               "type": "add_score",
@@ -4134,11 +4102,6 @@
           "when": [],
           "then": [
             {
-              "type": "set_flag",
-              "flag": "heard_tune",
-              "value": "true"
-            },
-            {
               "type": "play_sound",
               "sound": "audio/frog_tune.mp3"
             },
@@ -4146,6 +4109,10 @@
               "type": "message",
               "text": "Breeeek. Brek. Brek.",
               "speaker": "Frog"
+            },
+            {
+              "type": "message",
+              "text": "Long, short, short. The frogs' bit."
             }
           ]
         },
@@ -7633,8 +7600,30 @@
             },
             {
               "type": "set_flag",
-              "flag": "heard_tune",
+              "flag": "heard_bees",
               "value": "true"
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "heard_tune",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "heard_owl",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "knows_song",
+                  "value": "true"
+                }
+              ]
             },
             {
               "type": "play_sound",
@@ -7646,7 +7635,8 @@
             },
             {
               "type": "message",
-              "text": "All three skeps hum back at me, sleepy and low: long, short, short. The frogs' tune."
+              "text": "All three skeps hum back at me, sleepy and low: long, long, short. The bees' bit of the Rising Song, the end of it, that brings her home.",
+              "journal": true
             },
             {
               "type": "add_score",
@@ -7666,7 +7656,7 @@
             },
             {
               "type": "message",
-              "text": "The bees hum it again: long, short, short. They've heard, and they're not leaving."
+              "text": "The bees hum it again: long, long, short. They've heard, and they're not leaving."
             }
           ]
         },
@@ -7913,6 +7903,58 @@
         },
         {
           "verb": "talk",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "heard_owl",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "set_flag",
+              "flag": "heard_owl",
+              "value": "true"
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "heard_tune",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "heard_bees",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "knows_song",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "type": "play_sound",
+              "sound": "audio/hoot.mp3"
+            },
+            {
+              "type": "message",
+              "text": "'Hoo,' I say. 'Hoo. Hoo. Hoooooo,' says the owl, which is more than I said."
+            },
+            {
+              "type": "message",
+              "text": "Short, short, long. The owl's bit of the Rising Song: he takes it up after the frogs.",
+              "journal": true
+            }
+          ]
+        },
+        {
+          "verb": "talk",
           "when": [],
           "then": [
             {
@@ -7921,7 +7963,7 @@
             },
             {
               "type": "message",
-              "text": "'Hoo,' I say. 'Hoo-hoo-oo,' says the owl, which is more than I said."
+              "text": "'Hoo. Hoo. Hoooooo.' Short, short, long. The owl's bit, again."
             }
           ]
         },
@@ -9326,57 +9368,72 @@
   "puzzle_widgets": [
     {
       "id": "rising_song",
-      "widget_type": "rhythm",
+      "widget_type": "keypad",
       "presentation": "overlay",
       "config": {
         "title": "The Rising Song",
-        "prompt": "The Moon hums a phrase. Hum it back: hold for a long note, tap for a short one.",
-        "phrases": [
-          "LSS",
-          "SLSL",
-          "LLSS"
-        ],
-        "beat_ms": 650,
-        "long_ms": 300,
-        "max_errors": 9,
-        "slow_after": 1,
-        "slow_factor": 1.4,
-        "hint_when": [
+        "look": "wood",
+        "columns": 2,
+        "prompt": "Nine hums, long and short. The frogs begin it, the owl takes it up, and the bees hum it home.",
+        "keys": [
           {
-            "type": "flag_is",
-            "flag": "heard_tune",
-            "value": "true"
+            "value": "long",
+            "label": "Long hum",
+            "image": "ui/hum_long.png",
+            "sound": "audio/hum_long.mp3"
+          },
+          {
+            "value": "short",
+            "label": "Short hum",
+            "image": "ui/hum_short.png",
+            "sound": "audio/hum_short.mp3"
           }
         ],
-        "lines": {
-          "start": "Listen",
-          "call": "The Moon hums...",
-          "your_turn": "Your turn. Hum it back.",
-          "good": "Lovely, dear.",
-          "wanted_long": "Hold that one longer, like a yawn.",
-          "wanted_short": "Shorter, dear. Like a hiccup.",
-          "off_beat": "A touch late.",
-          "solved": "That's the Rising Song.",
-          "failed": "I've lost the tune."
-        },
-        "long_sound": "audio/hum_long.mp3",
-        "short_sound": "audio/hum_short.mp3"
+        "code_length": 9,
+        "solution": [
+          "long",
+          "short",
+          "short",
+          "short",
+          "short",
+          "long",
+          "long",
+          "long",
+          "short"
+        ],
+        "fail_text": [
+          "'Not quite, dear. From the top: the frogs first.'",
+          "'Nearly. Frogs, then the owl, then the bees. Again, from the beginning.'",
+          "'Take your time, dear. I'm not going anywhere.'"
+        ]
       },
       "on_solve": [
         {
           "type": "set_flag",
-          "flag": "song_solo",
+          "flag": "song_sung",
           "value": "true"
         },
         {
-          "type": "add_score",
-          "id": "b_song",
-          "points": 2,
-          "bonus": true
+          "type": "conditional_effect",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "song_wrong",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "add_score",
+              "id": "b_song",
+              "points": 2,
+              "bonus": true
+            }
+          ]
         },
         {
           "type": "message",
-          "text": "Every note, long and short, and the Moon's voice under mine like a cello."
+          "text": "Long, short, short; short, short, long; long, long, short. And out of the reeds a hundred frogs take it up with me, and the Moon hums under us all like a cello."
         },
         {
           "type": "sequence",
@@ -9485,19 +9542,24 @@
                         {
                           "type": "widget_solved",
                           "widget": "rising_song"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "song_wrong",
+                          "value": "true"
                         }
                       ],
-                      "text": "I sang every note of the Rising Song myself. The frogs say I was flat on the last one."
+                      "text": "I sang the Rising Song right through the first time. The frogs say I was flat on the last one."
                     },
                     {
                       "when": [
                         {
-                          "type": "flag_not",
-                          "flag": "song_solo",
+                          "type": "flag_is",
+                          "flag": "song_wrong",
                           "value": "true"
                         }
                       ],
-                      "text": "The frogs carried the Rising Song for me. They'll never let me forget it."
+                      "text": "It took me a few goes to get the Rising Song right. The frogs were very patient about it."
                     },
                     {
                       "text": "There was honey on my chin. I never was any good at secrets."
@@ -9522,9 +9584,9 @@
       ],
       "on_fail": [
         {
-          "type": "message",
-          "text": "Never mind, dear. Try again whenever you like, or let the frogs carry it. They know it by heart.",
-          "speaker": "Moon"
+          "type": "set_flag",
+          "flag": "song_wrong",
+          "value": "true"
         }
       ]
     }

@@ -2019,6 +2019,8 @@ A game's **main action** (a diver's weighted boots, a lantern she lights and dou
 
 `widget_type: "rhythm"` is call and response: she breathes a phrase of long and short beats, you answer it, holding the mouse button (or Space) for long and tapping for short, in time.
 
+> **Use it sparingly (owner, Dec 22 2026: no timing or dexterity puzzles).** Our adventures are solved by noticing, remembering and reasoning, never by reflexes: use a rhythm widget only where it can't fail a player. A tune or signal the story needs is better as a clued sequence on a `keypad` with picture keys that never locks (The Moon Fell in the Millpond's Rising Song: two keys, a long hum and a short one, nine notes taught a phrase at a time by the frog, the owl and the bees).
+
 ```json
 { "id": "queen_audience", "widget_type": "rhythm", "presentation": "overlay",
   "config": { "title": "She Who Breathes For Us", "phrases": ["LSL", "SLSS", "LSSLS"],

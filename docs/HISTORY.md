@@ -8,6 +8,15 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The Moon Fell in the Millpond, the Rising Song without timing
+
+- **Why:** the owner on the song's rhythm widget: "It should be more of like a memorization or like a clued sequence instead of like a physical skill based timing thing. I hate that." It is now a rule (CLAUDE.md → User Preferences, agent guide Ground Rule 29 and the First-Try Checklist): no timing or dexterity puzzles.
+- **The song:** a `keypad` of two picture keys, a long hum and a short one (`ui/hum_long.png`, `ui/hum_short.png`, drawn in code by `scripts/build_song_keys.py`, no Gemini), nine notes, never locking; a wrong note clears it with a kind word from the Moon. The frog (long, short, short), the owl in the bee garden (short, short, long, a new Talk) and the bees once told the news (long, long, short, was the frogs' tune) each hum a phrase, repeat it on every Talk and pin it in the journal; the Moon says the order ("the frogs begin it, the owl takes it up, and the bees hum it home") and the keypad's prompt prints it. The frogs no longer carry it for her; they join in once she sings it. The 2-point bonus is for the song right first time (`song_wrong`); the epilogue says which.
+- **Hints:** two new rungs for the song (who to ask, then the nine notes); the honey hint moved under the toll's so the shortest win's hint trail reads clean (0 warnings).
+- **Proof:** exhaustive, 0 soft-locked (`make.py prove`; with `--fair-keypads` the song is entered only after `knows_song`, `metadata.lint.clues`: 19,377 states). `hum_short.mp3` re-mastered as a short one-shot (it now plays on its key and was 19 dB hot).
+- **Build page:** the "Answer in time" tile is a diagram of The Harvest's knocked greeting (its Millpond film deleted); `tools/playthrough/tour.cjs` takes `keypad` steps in engine stops; `play.cjs` without `--film` no longer drops the adventure id from its arguments.
+- **Checked:** `make.py check --strict` and the showcase bar (0 errors), route-check and `play.cjs --mouse` win with 22 of 22, the tour (the song stops pass; the honey-cure pose, untouched, was missed once on a loaded machine).
+
 ## Dec 22 2026: The Light at Halfmoon Ledge, round 20's fixes
 
 The independent panel's round 20 found what a skip left behind and props the words told but the hands didn't hold. Fixed, with no Gemini and 80 ElevenLabs credits:
