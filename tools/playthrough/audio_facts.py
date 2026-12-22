@@ -49,6 +49,11 @@ def collect(scn):
                 if clip: voices.setdefault(clip, (w + ' [random]', text))
                 elif text: unvoiced.append((w + ' [random]', text))
         elif t == 'play_sound': note(x.get('sound'), f'play_sound in {w}')
+        elif t in ('play_pose', 'traverse', 'start_hiding') and isinstance(x.get('sound'), str):
+            note(x['sound'], f'{t} sound in {w}')
+        elif t is None and isinstance(x.get('sound'), str) and 'seconds' in x and ('sprite_set' in x or 'object' in x):
+            # a play_pose step's sound, as that step shows (the chain as the crank comes up the tube)
+            note(x['sound'], f"pose step ({x.get('sprite_set') or x.get('object')}) in {w}")
         elif t == 'game_over':
             if x.get('sound'): note(x['sound'], f'game over sound ({w})')
             if x.get('voice'): voices.setdefault(x['voice'], (w + ' [end screen]', x.get('reason', '')))
