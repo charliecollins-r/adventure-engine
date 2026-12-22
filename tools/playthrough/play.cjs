@@ -4,7 +4,7 @@
 // heroes on screen (the character and one of his poses, or two poses) is a route error.
 // The review panel reads the result (log.md + shots/), so a persona judges what a player sees.
 //
-//   node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse]
+//   node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse] [--film 041,043]
 //
 // Each step goes through the player's own click handlers (window.__playerClick and friends in AdventurePlayer), as a
 // click would: he walks to his stand spot, into look and talk range, along a traverse, before the thing answers.
@@ -102,7 +102,7 @@ function routeStart(adventure, step) {
   return { error: 'a start step names "password", "dev_skip" or "opening": "skip"' };
 }
 
-const USAGE = 'usage: node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse]';
+const USAGE = 'usage: node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse] [--film 041,043]';
 
 /** --mouse: where a real click on this object lands. Samples its hotspot elements' boxes (a 9x9 grid, nearest the
  *  middle first) and returns the first point whose top element (elementFromPoint: what a click would hit) is one of
@@ -138,7 +138,12 @@ function reachPoint(obj) {
 async function main(argv) {
   const direct = argv.includes('--engine');   // act through the engine, not the player's click path
   const mouse = !direct && argv.includes('--mouse');   // click with the real mouse where a player would
-  const { pos, opts, base } = parseArgs(argv.filter((a) => a !== '--engine' && a !== '--mouse'), USAGE, { settle: 3000 });
+  // --film 041,043: those steps are filmed (a frame every 0.4 s from the click until the game is at rest, with the
+  // hero's set, facing and the line on screen in film.md), so a deed told in a line can be checked as it plays
+  const fi = argv.indexOf('--film');
+  const film = new Set(fi >= 0 ? String(argv[fi + 1] || '').split(',').map((n) => n.trim().padStart(3, '0')) : []);
+  const filmLog = [];
+  const { pos, opts, base } = parseArgs(argv.filter((a, i) => a !== '--engine' && a !== '--mouse' && i !== fi && i !== fi + 1), USAGE, { settle: 3000 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'play');
   const routeFile = pos[2] || defaultFile(id, 'route.json');
@@ -355,6 +360,20 @@ async function main(argv) {
       if (pick && pick.error) console.error(`step ${sid}: ${pick.error}`);
       step = { ...step, index: pick ? (pick.error ? -1 : pick.index) : undefined, pickError: pick && pick.error };
     }
+    // --film: frames from the click until the step is at rest
+    let filming = null, filmDone = false;
+    if (film.has(sid)) {
+      filming = (async () => {
+        for (let k = 0; k < 60 && !filmDone; k++) {
+          const f = `${sid}-film-${String(k).padStart(2, '0')}.png`;
+          await page.screenshot({ path: path.join(out, 'shots', f) }).catch(() => {});
+          const at = await page.evaluate(() => { const e = window.__engine; const p = e.getCharacterPlacement() || {};
+            return { set: p.sprite_set || '-', facing: p.facing || '-', frame: p.frame, x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: (e.getMessages()[0] || '').slice(0, 60) }; }).catch(() => ({}));
+          filmLog.push(`${f}: ${at.set}${at.frame !== undefined ? `#${at.frame}` : ''} facing ${at.facing} at (${at.x}, ${at.y}) | ${at.line}`);
+          await page.waitForTimeout(400);
+        }
+      })();
+    }
     // --mouse: an interact step is a real click where a player would click (see reachPoint); a covered hotspot fails
     let mouseResult = null;
     const mouseNotes = [];   // logged under the step's heading
@@ -434,6 +453,7 @@ async function main(argv) {
     // no lock_input line holds the picture and no timed line waits its turn. Every line said meanwhile is collected
     // for the log. (Capped, so a stuck lock or a looping delay is a slow step, not a hung run.)
     await rest(page, log, step.maxWait ?? 45000, listen);
+    if (filming) { filmDone = true; await filming; }
     const st = await state();
     st.heard = heard;
     const what = step.do === 'interact' ? `${step.verb}${step.item ? ` ${step.item} on` : ''} ${step.obj}`
@@ -474,6 +494,7 @@ async function main(argv) {
   if (offscreen.length) log.push(`Steps on an object not on screen (a player couldn't click it; acted through the engine): ${offscreen.join(', ')}.`);
   if (reloads) log.push(`The page reloaded ${reloads} time(s) during the run (a dev-server hot reload after a file changed?): the game restarted, so the steps after it are not a real playthrough. Run it again.`);
   fs.writeFileSync(path.join(out, 'log.md'), log.join('\n') + '\n');
+  if (filmLog.length) fs.writeFileSync(path.join(out, 'film.md'), filmLog.join('\n') + '\n');
   console.log(`${id}: steps ${n}, route errors ${failures}, page errors ${errors.length}, end ${end.over ? end.over.result : end.view}`
     + (offscreen.length ? `, ${offscreen.length} step(s) on an object not on screen (${offscreen.join(', ')}): see the log` : '')
     + (reloads ? `, PAGE RELOADED ${reloads}x mid-run (hot reload?): run it again` : ''));

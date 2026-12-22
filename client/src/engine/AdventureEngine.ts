@@ -156,6 +156,8 @@ export class AdventureEngine {
   /** play_pose with `sprite_set`: the hero's own set played on him where he stands (a collapse); `frame` once the game
    *  ended under it (the death card shows him on its last frame). Null: his own look. */
   private _heroPose: { set: string; frame?: number; speed?: number } | null = null;
+  /** His own line said over a pose, waiting to turn him once the pose ends (turnToTalk, afterPoseTurn). */
+  private _turnAfterPose: Effect | null = null;
   /** Poses the player has watched to the end (a key per pose and room). In memory only: never in a snapshot, a save
    *  or the state fingerprint, so replaying one faster changes nothing but how long it shows. */
   private seenPoses = new Set<string>();
@@ -1142,6 +1144,7 @@ export class AdventureEngine {
   /** A player action starts a new chain: its lines, and those its sequences and chained delays say later. */
   private asAction<T>(fn: () => T): T {
     this._dialogueReturn = null;   // a new action: a conversation waiting to come back stays closed
+    this._turnAfterPose = null;    // and a turn held for the last action's line is the last action's
     const c = ++this.chainSeq;
     this.playerChain = c;
     return this.inChain(c, fn);
@@ -1329,16 +1332,39 @@ export class AdventureEngine {
     const now = this._characterPos.facing ?? placed?.facing ?? 'down';
     const set = placed?.frame === undefined ? placed?.sprite_set : undefined;
     const mute = how === 'camera' && now !== 'up' && now !== 'down' && !this.mouthMoves(set, now) && this.mouthMoves(set, 'down');
-    if (now !== 'up' && !mute) return;
-    // mid-action he is not turned to tell it: a pose object in his place, or one of his own sets playing on him
-    // (a slip on the stair, a hand to his mouth) keeps its facing while the line describing it is said over it
-    if (this._isHiding || this._posing.size || (this._heroPose && this._heroPose.frame === undefined)) return;
     if (e.style === 'radio' || e.style === 'telepathic') return;
     const hero = this.adventure.character?.name?.trim().toLowerCase();
     const who = e.speaker ?? (e.portrait === undefined ? undefined : typeof e.portrait === 'string' ? '' : e.portrait.name ?? '');
     if (who !== undefined && (!hero || who.trim().toLowerCase() !== hero)) return;
+    // mid-action he is not turned to tell it: a pose object in his place, or one of his own sets playing on him
+    // (a slip on the stair, a hand to his mouth) keeps its facing while the line describing it is said over it.
+    // "camera": once that pose has played to its end he turns to us for the rest of it (afterPoseTurn), never left
+    // telling it side-on or from behind once the deed is done (Follow the Water round 17: the fire heap, the boil)
+    // only a pose of his own holds the turn: someone else's reaction (a play_pose with hide_player false, the snake
+    // lifting its head, the old man's nod) plays while he turns to tell us about it (Follow the Water round 17)
+    if (this._isHiding || this.posingAsHero() || (this._heroPose && this._heroPose.frame === undefined)) {
+      if (how === 'camera') this._turnAfterPose = e;
+      return;
+    }
+    // placed now: the decision is made for the side he faces once the pose is over (below)
+    if (now !== 'up' && !mute) return;
     const facing = how === 'camera' ? 'down' : this._characterPos.x < 480 ? 'right' : 'left';
     this._characterPos = { ...this._characterPos, facing };
+  }
+
+  /** Is a pose of his own showing (a pose object in his place: hide_player not false)? */
+  private posingAsHero(): boolean {
+    for (const o of this._posing) if (this.heroPoses.has(o)) return true;
+    return false;
+  }
+
+  /** A line of his was said while a pose played (turnToTalk held its turn): once the pose has played to its end, he
+   *  turns now as he would have, unless the game is over (he stays down under the card) or another pose has begun. */
+  private afterPoseTurn(): void {
+    const e = this._turnAfterPose;
+    this._turnAfterPose = null;
+    if (!e || this._gameOver || this._isHiding || this.posingAsHero() || this._heroPose) return;
+    this.turnToTalk(e);
   }
 
   /** Can the hero's sprite set move his mouth facing this way (a talk_overlay, a talk set or mouth points drawn for
@@ -2372,6 +2398,7 @@ export class AdventureEngine {
       if (still(last)) this.seenPoses.add(key);
       for (let i = 0; i < run.steps.length; i++) cue(i, true);
       let held: string | null = null;
+      const ranOut = still(last);   // played to its end, not cut short by a walk, a room change or another pose
       if (last.sprite_set) {
         if (still(last)) {
           // the game ended while he fell: he stays down under the card
@@ -2383,6 +2410,7 @@ export class AdventureEngine {
         this._posing.delete(last.object);
         if (run.hero && this._hidePose === last.object) this.endHiding();
       }
+      if (ranOut) this.afterPoseTurn(); else this._turnAfterPose = null;
       for (const o of run.also) this.objectVisibility[o] = false;
       for (const o of stoodIn) this.objectVisibility[o] = true;
       const room = this._currentViewId;

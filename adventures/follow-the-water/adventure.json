@@ -905,6 +905,11 @@
             "type": "flag_is",
             "flag": "ate_cacao",
             "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ate_tortillas",
+            "value": "true"
           }
         ]
       },
@@ -1095,6 +1100,7 @@
         "fire_pit",
         "pit_tinder",
         "crash_fire",
+        "boil_pot",
         "tin",
         "machete_tin",
         "big_tree",
@@ -1368,6 +1374,7 @@
           }
         ]
       },
+      "subtitle_position": "top",
       "lighting_variants": [
         {
           "when": [
@@ -2054,6 +2061,7 @@
         "far_trail",
         "trail_to_crash",
         "trail_to_chicle",
+        "tortillas",
         "trail_sulphur",
         "nell",
         "tito_sprite__react_tito_look",
@@ -2082,28 +2090,14 @@
       },
       "walk_area": {
         "floor": [
-          [436, 460],
-          [356, 466],
-          [321, 473],
-          [383, 474],
-          [400, 485],
-          [402, 548],
-          [387, 562],
-          [300, 564],
-          [281, 558],
-          [273, 548],
-          [273, 489],
-          [276, 484],
-          [238, 503],
-          [230, 546],
-          [239, 563],
-          [271, 565],
-          [285, 577],
-          [332, 577],
-          [344, 579],
-          [355, 585],
-          [400, 575],
-          [421, 531]
+          [356, 457],
+          [356, 475],
+          [397, 476],
+          [414, 487],
+          [416, 541],
+          [421, 531],
+          [430, 480],
+          [437, 458]
         ]
       },
       "particles": [
@@ -2329,6 +2323,7 @@
       "objects": [
         "stump",
         "berries",
+        "stump_east",
         "dead_pines",
         "valley",
         "ridge_to_cave",
@@ -2338,6 +2333,8 @@
         "nell",
         "stump_chop_up",
         "stump_chop_down",
+        "stump_east_chop_up",
+        "stump_east_chop_down",
         "ridge_howler__react_howler_roar",
         "ridge_howler2__react_howler_roar"
       ],
@@ -2511,7 +2508,7 @@
         "cave_bat",
         "nell",
         "crack_torch",
-        "passage_torch",
+        "passage_torch_lean",
         "cave_bat_loop__react_bat_stir",
         "cave_bat_loop__react_bat_squeak",
         "cave_frog__react_frog_look",
@@ -5204,7 +5201,11 @@
                 {
                   "object": "fire_pit_kneel",
                   "seconds": 1.6,
-                  "sound": "audio/boil.mp3",
+                  "sound": "audio/boil.mp3"
+                },
+                {
+                  "object": "fire_pit_kneel",
+                  "seconds": 2.0,
                   "effects": [
                     {
                       "type": "remove_item",
@@ -5221,6 +5222,9 @@
                     }
                   ]
                 }
+              ],
+              "also": [
+                "boil_pot"
               ]
             },
             {
@@ -5461,6 +5465,35 @@
           "brightness": 1.35,
           "low": 0.45
         }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "boil_pot",
+      "name": "Bamboo",
+      "description": "Bamboo.",
+      "position": {
+        "x": 666,
+        "y": 474
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/boil_pot.png",
+        "frame_width": 7,
+        "frame_height": 17,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": false
@@ -11558,8 +11591,8 @@
         }
       ],
       "walk_to": {
-        "x": 402,
-        "y": 474,
+        "x": 380,
+        "y": 466,
         "facing": "up"
       },
       "look_range": false
@@ -11643,8 +11676,8 @@
         }
       ],
       "walk_to": {
-        "x": 410,
-        "y": 520,
+        "x": 404,
+        "y": 474,
         "facing": "left"
       }
     },
@@ -13217,8 +13250,8 @@
         }
       ],
       "walk_to": {
-        "x": 264,
-        "y": 552,
+        "x": 420,
+        "y": 530,
         "facing": "down"
       }
     },
@@ -13282,10 +13315,111 @@
         }
       ],
       "walk_to": {
-        "x": 244,
-        "y": 552,
+        "x": 362,
+        "y": 466,
         "facing": "left"
       }
+    },
+    {
+      "id": "tortillas",
+      "name": "Tortillas",
+      "description": "Tortillas wrapped in a cloth on the shelter table.",
+      "position": {
+        "x": 355,
+        "y": 384
+      },
+      "size": {
+        "width": 46,
+        "height": 26
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Tortillas"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A stack of tortillas wrapped in a cloth on the shelter table, still warm. Somebody up here expects company.",
+              "voice": "audio/voice/nell_b567a8a2.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "meter_above",
+              "meter": "energy",
+              "threshold": 4
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. I'm not hungry yet, and it'll still be here.",
+              "voice": "audio/voice/nell_2ffba33d.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "hand_out",
+                  "seconds": 0.7
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
+              "speaker": "tito",
+              "voice": "audio/voice/tito_c8ba196a.mp3"
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_tortillas",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 372,
+        "y": 460,
+        "facing": "up"
+      },
+      "sprite": {
+        "file": "sprites/food_tortillas.png",
+        "frame_width": 14,
+        "frame_height": 7,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
     },
     {
       "id": "trail_sulphur",
@@ -13668,6 +13802,156 @@
         "facing": "right"
       },
       "look_range": false
+    },
+    {
+      "id": "stump_east",
+      "name": "Burnt stump",
+      "description": "Another charred pine, amber at its heart.",
+      "position": {
+        "x": 868,
+        "y": 470
+      },
+      "size": {
+        "width": 92,
+        "height": 136
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Burnt stump"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A lightning-burned pine stump. The heartwood is soaked amber with resin: ocote, fatwood. Every market from here to Guatemala City sells it for kindling.",
+              "voice": "audio/voice/nell_baa02683.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sticky, and it smells like turpentine. The machete will split it.",
+              "voice": "audio/voice/nell_6451a6fe.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "has_item",
+                  "item": "ocote"
+                },
+                {
+                  "type": "has_item",
+                  "item": "torch"
+                }
+              ]
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "I have a good stick of it already.",
+              "voice": "audio/voice/nell_8ee3a284.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [
+            {
+              "type": "meter_below",
+              "meter": "energy",
+              "threshold": 2
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "My arms are lead. Something to eat first.",
+              "voice": "audio/voice/nell_f08e7ae1.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "stump_east_chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "object": "stump_east_chop_down",
+                  "seconds": 0.35,
+                  "sound": "audio/chop.mp3"
+                },
+                {
+                  "object": "stump_east_chop_up",
+                  "seconds": 0.3
+                },
+                {
+                  "object": "stump_east_chop_down",
+                  "seconds": 0.45,
+                  "sound": "audio/chop.mp3",
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "ocote"
+                    },
+                    {
+                      "type": "meter_add",
+                      "meter": "energy",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "message",
+              "text": "Ten minutes of hacking and a split stick of heartwood comes away, heavy and sticky. That will burn.",
+              "voice": "audio/voice/nell_677c5ecd.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "lighter",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sparks bounce off it. Fatwood needs a flame to start, then it won't stop.",
+              "voice": "audio/voice/nell_0922f2bc.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 768,
+        "y": 616,
+        "facing": "right"
+      }
     },
     {
       "id": "dead_pines",
@@ -14518,7 +14802,7 @@
                   "type": "play_pose",
                   "steps": [
                     {
-                      "object": "passage_torch",
+                      "object": "passage_torch_lean",
                       "seconds": 2.4
                     }
                   ]
@@ -14553,7 +14837,7 @@
                   "type": "play_pose",
                   "steps": [
                     {
-                      "object": "passage_torch",
+                      "object": "passage_torch_lean",
                       "seconds": 2.4
                     }
                   ]
@@ -14925,7 +15209,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "passage_torch",
+                  "object": "passage_torch_lean",
                   "seconds": 2.4
                 }
               ]
@@ -17117,7 +17401,7 @@
                       "type": "move_object",
                       "object": "launch",
                       "path": [
-                        [505, 435]
+                        [430, 410]
                       ],
                       "seconds": 5.0,
                       "facing": "right",
@@ -17706,7 +17990,7 @@
       "description": "A river launch.",
       "position": {
         "x": 220,
-        "y": 435
+        "y": 410
       },
       "size": {
         "width": 200,
@@ -17748,8 +18032,8 @@
       "name": "Launch",
       "description": "The mission launch, idling in the river.",
       "position": {
-        "x": 505,
-        "y": 435
+        "x": 430,
+        "y": 410
       },
       "size": {
         "width": 200,
@@ -17953,7 +18237,7 @@
                       "type": "move_object",
                       "object": "launch_wave",
                       "path": [
-                        [400, 452],
+                        [370, 440],
                         [300, 462]
                       ],
                       "seconds": 3.0
@@ -18152,8 +18436,8 @@
       "name": "Launch",
       "description": "Launch.",
       "position": {
-        "x": 505,
-        "y": 435
+        "x": 430,
+        "y": 410
       },
       "size": {
         "width": 10,
@@ -21481,9 +21765,10 @@
               "type": "set_view",
               "view": "trail",
               "at": {
-                "x": 244,
-                "y": 552
-              }
+                "x": 364,
+                "y": 466
+              },
+              "walk_in": false
             }
           ]
         },
@@ -21495,9 +21780,10 @@
               "type": "set_view",
               "view": "trail",
               "at": {
-                "x": 244,
-                "y": 552
-              }
+                "x": 364,
+                "y": 466
+              },
+              "walk_in": false
             }
           ]
         }
@@ -21885,7 +22171,8 @@
               "type": "traverse",
               "path": [
                 [480, 500],
-                [488, 474]
+                [488, 474],
+                [494, 450]
               ],
               "seconds": 1.1,
               "sprite_set": "walk",
@@ -21952,7 +22239,8 @@
                           ],
                           "seconds": 1.8,
                           "sprite_set": "walk",
-                          "facing": "up"
+                          "route_facing": "up",
+                          "facing": "down"
                         }
                       ]
                     }
@@ -21991,7 +22279,8 @@
                       "type": "traverse",
                       "path": [
                         [480, 500],
-                        [488, 474]
+                        [488, 474],
+                        [494, 450]
                       ],
                       "seconds": 0.9,
                       "sprite_set": "walk",
@@ -22094,7 +22383,8 @@
               "type": "traverse",
               "path": [
                 [480, 500],
-                [488, 474]
+                [488, 474],
+                [494, 450]
               ],
               "seconds": 1.1,
               "sprite_set": "walk",
@@ -22161,7 +22451,8 @@
                           ],
                           "seconds": 1.8,
                           "sprite_set": "walk",
-                          "facing": "up"
+                          "route_facing": "up",
+                          "facing": "down"
                         }
                       ]
                     }
@@ -22200,7 +22491,8 @@
                       "type": "traverse",
                       "path": [
                         [480, 500],
-                        [488, 474]
+                        [488, 474],
+                        [494, 450]
                       ],
                       "seconds": 0.9,
                       "sprite_set": "walk",
@@ -22508,8 +22800,8 @@
       "name": "Stone block",
       "description": "Stone block.",
       "position": {
-        "x": 488,
-        "y": 474
+        "x": 494,
+        "y": 450
       },
       "size": {
         "width": 10,
@@ -25535,6 +25827,64 @@
       "initially_visible": false
     },
     {
+      "id": "stump_east_chop_up",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 768,
+        "y": 616
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_chop_up_r.png",
+        "frame_width": 73,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "stump_east_chop_down",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 768,
+        "y": 616
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_chop_down_r.png",
+        "frame_width": 106,
+        "frame_height": 84,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "cane_chop_up",
       "name": "Nell",
       "description": "Nell.",
@@ -25738,7 +26088,7 @@
       "initially_visible": false
     },
     {
-      "id": "passage_torch",
+      "id": "passage_torch_lean",
       "name": "Nell",
       "description": "Nell.",
       "position": {
@@ -25754,12 +26104,12 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_torch_r.png",
-        "frame_width": 74,
+        "file": "sprites/nell_torch_lean_r.png",
+        "frame_width": 94,
         "frame_height": 87,
-        "columns": 1,
+        "columns": 2,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 6,
         "scale": 2.0,
         "pass_through": true
       },
@@ -26925,8 +27275,8 @@
       "name": "Launch",
       "description": "Launch.",
       "position": {
-        "x": 505,
-        "y": 435
+        "x": 430,
+        "y": 410
       },
       "size": {
         "width": 10,
