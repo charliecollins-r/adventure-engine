@@ -1286,7 +1286,7 @@ dining_objs = [
 # the rail), then comes down the hold's ladder from the hatch at its head to its foot; going up, the same backwards,
 # rising out of the galley's hatch and stepping off onto the boards.
 GALLEY_RAIL = (590, 600)                     # the hatch ladder's head in galley.webp, her feet on its top rung
-HOLD_TOP, HOLD_FOOT = (100, 170), (180, 500)  # the hold's ladder: her feet just under the hatch, then at its foot
+HOLD_TOP, HOLD_FOOT = (100, 170), (178, 590)  # the hold's ladder: her feet just under the hatch, then at its foot
 HOLD_STEP = (300, 606)                        # off the ladder's foot, past the mail sacks, onto the plates
 GALLEY_STAND = (505, 615)                     # the hatch's stand spot on the boards (its walk_to, on the floor)
 HATCH_DOWN = [TRAVERSE([GALLEY_STAND, GALLEY_RAIL], 0.9, 'walk', facing='right',
@@ -1455,10 +1455,10 @@ bridge_objs = [
         I('look', SAY("The wheel, hard over to port. Too late, by about a mile.")),
         I('hand', SAY("Hard over and stuck. It won't turn back.")),
     ], walk_to=(320, 620, 'up'), look_range=False),
-    obj('bridge_windows', 'Windows', 'The bridge windows.', 150, 60, 520, 120, [
+    obj('bridge_windows', 'Windows', 'The bridge windows.', 190, 70, 560, 115, [
         I('look', SAY("The bridge windows, looking out at blue. That night they looked out at nothing.")),
     ], look_range=False),
-    exit_obj('bridge_to_wireless', 'Wireless room', 'Back to the wireless room.', (0, 40, 70, 440),
+    exit_obj('bridge_to_wireless', 'Wireless room', 'Back to the wireless room.', (25, 50, 110, 430),
              (150, 620, 'left'), [VIEW('wireless', at=(878, 690))], "Back to the wireless room."),
 ]
 
@@ -1495,7 +1495,7 @@ hold_objs = [
     ], look_range=False),
     prop('scorpionfish', 'Scorpionfish', 322, 466, S('scorpionfish_react' if REACT.get('scorpionfish_react')
                                                      else 'scorpionfish', pass_through=True)),
-    exit_obj('hold_ladder', 'Ladder', 'The ladder up to the galley.', (65, 50, 140, 430), (HOLD_STEP[0], HOLD_STEP[1], 'left'),
+    exit_obj('hold_ladder', 'Ladder', 'The ladder up to the galley.', (65, 45, 145, 545), (HOLD_STEP[0], HOLD_STEP[1], 'left'),
              [TRAVERSE([HOLD_STEP, HOLD_FOOT], 0.8, facing='left', then=[
               TRAVERSE([HOLD_FOOT, HOLD_TOP, (HOLD_TOP[0] - 20, -30)], 2.6, 'rope', facing='right', hide_at_end=True,
                        then=[VIEW('galley', at=GALLEY_STAND, walk_in=False),

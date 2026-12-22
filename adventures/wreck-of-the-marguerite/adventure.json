@@ -21641,7 +21641,7 @@
                       "type": "traverse",
                       "path": [
                         [100, 170],
-                        [180, 500]
+                        [178, 590]
                       ],
                       "seconds": 2.6,
                       "sprite_set": "rope",
@@ -21650,7 +21650,7 @@
                         {
                           "type": "traverse",
                           "path": [
-                            [180, 500],
+                            [178, 590],
                             [300, 606]
                           ],
                           "seconds": 0.8,
@@ -21701,7 +21701,7 @@
                       "type": "traverse",
                       "path": [
                         [100, 170],
-                        [180, 500]
+                        [178, 590]
                       ],
                       "seconds": 2.6,
                       "sprite_set": "rope",
@@ -21710,7 +21710,7 @@
                         {
                           "type": "traverse",
                           "path": [
-                            [180, 500],
+                            [178, 590],
                             [300, 606]
                           ],
                           "seconds": 0.8,
@@ -23346,12 +23346,12 @@
       "name": "Windows",
       "description": "The bridge windows.",
       "position": {
-        "x": 150,
-        "y": 60
+        "x": 190,
+        "y": 70
       },
       "size": {
-        "width": 520,
-        "height": 120
+        "width": 560,
+        "height": 115
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -23379,12 +23379,12 @@
       "name": "Wireless room",
       "description": "Back to the wireless room.",
       "position": {
-        "x": 0,
-        "y": 40
+        "x": 25,
+        "y": 50
       },
       "size": {
-        "width": 70,
-        "height": 440
+        "width": 110,
+        "height": 430
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -23811,11 +23811,11 @@
       "description": "The ladder up to the galley.",
       "position": {
         "x": 65,
-        "y": 50
+        "y": 45
       },
       "size": {
-        "width": 140,
-        "height": 430
+        "width": 145,
+        "height": 545
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -23843,7 +23843,7 @@
               "type": "traverse",
               "path": [
                 [300, 606],
-                [180, 500]
+                [178, 590]
               ],
               "seconds": 0.8,
               "facing": "left",
@@ -23851,7 +23851,7 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [180, 500],
+                    [178, 590],
                     [100, 170],
                     [80, -30]
                   ],
@@ -23904,7 +23904,7 @@
               "type": "traverse",
               "path": [
                 [300, 606],
-                [180, 500]
+                [178, 590]
               ],
               "seconds": 0.8,
               "facing": "left",
@@ -23912,7 +23912,7 @@
                 {
                   "type": "traverse",
                   "path": [
-                    [180, 500],
+                    [178, 590],
                     [100, 170],
                     [80, -30]
                   ],
