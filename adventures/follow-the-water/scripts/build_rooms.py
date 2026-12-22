@@ -21,6 +21,8 @@ and what clearly changed beside it are taken, every other pixel is the original'
 Twelve rooms (REDRAWN) were drawn again whole on Dec 22 2026, each with its old built picture attached as the example of
 its layout: the frames they had copied from the crash (and the masked corner and left-edge repaints laid over them)
 are gone, and no strip is merged onto any of them.
+The falls, the creek and the fig were drawn whole once more the same day with that first redraw attached
+(prompts/<room>_redraw2.txt; the owner: the falls' dead tree, the creek's cut-in left, the fig's blocked way west).
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))

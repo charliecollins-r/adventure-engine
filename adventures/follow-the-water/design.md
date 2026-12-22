@@ -384,11 +384,11 @@ until the next voice batch (the credits reset on Dec 30 2026), all of them Nell'
   climbing up and left and, down the right, a pale trunk with vines, an orange heliconia and a big glossy leaf. The
   crash keeps them (it is the room they came from) and so does the ridge; the twelve others were redrawn whole (no
   strip merged on), each with its own two edges:
-  - creek: a limestone bluff with a trickle, the creek running out at the lower left (downstream to the falls); a
+  - creek: the creek running on out of the left over its stones past a low limestone ledge (downstream to the falls); a
     red-brown clay bank cut by the creek, roots in its face, the path back to the crash under it;
-  - falls: a stunted, wind-bent tree on a rock pillar over the drop; a wet black rock wall with ferns, the stone path
+  - falls: a living tree leaning out over the drop, moss and ferns on its rock; a wet black rock wall with ferns, the stone path
     upstream low on the right;
-  - fig: two tree ferns and hanging roots, a dark gap low on the left (back to the crash); two pacaya palms, bromeliads
+  - fig: a wide trodden path out of the left through a sunlit gap (back to the crash), the coiling vine beside it; two pacaya palms, bromeliads
     and a mossy log, the faint trail to the ruin;
   - trail: cohune palms with a footpath between them (to the chicle grove); a gumbo-limbo's copper-red trunk and mossy
     rocks by the gully;
