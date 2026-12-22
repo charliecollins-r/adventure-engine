@@ -115,6 +115,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 ├── tools/                        ← Node and Python tools (index: tools/README.md)
 │   ├── validate-adventure.mjs     ← Referential/schema lint (run before every commit that touches an adventure)
 │   ├── softlock-search.mjs       ← Exhaustive soft-lock search over the real engine; --milestones, --hint-trail, --cache (--cache-status), --profile, --emit-skip (+ tools/test/)
+│   ├── softlock-fingerprint.mjs  ← The proof cache's logic fingerprint: only what the search reads (words, art, positions and look-only things left out) (+ tools/test/)
 │   ├── all-progress.py           ← The all-adventures progress board's data (one row per adventure: map, panel, voice, steps, issues)
 │   ├── pack-adventure.mjs         ← Adventure folder → packages/<id>.zip (validator-gated, PNG/audio compaction)
 │   ├── publish-workshop.mjs      ← Publish to the Steam Workshop behind gates: validator --strict, the soft-lock proof (milestones with the proof cache), pack, the desktop app's own folder check; uploads only the staged package + proof.json (private first, workshop.json keeps the item id); --dry-run (+ tools/test/)
@@ -590,6 +591,11 @@ Know-how gathered while building. Each line was learnt the hard way (details in 
 
 **Proving and testing**
 - Run the validator before every commit that touches an adventure, and the soft-lock search after any puzzle change (rule 13).
+- **When to run the proof (owner, Dec 22 2026: the proofs took hours, slowed the shared machine and mostly followed changes that can't affect solvability).** The proof runs only when `make.py check` / `softlock-search.mjs --milestones --cache <file> --cache-status` says a segment is **stale**, which means the puzzle logic changed. The fingerprint (`tools/softlock-fingerprint.mjs`) reads only what the search reads: conditions, state effects, items, combinations, exits, events, dialogue choices and the shortcuts. Art, words, voices, positions, hotspot boxes, `walk_to`, staging, look-only things and presentation-only interactions never make one stale (positions count only in a view with floor zones). An engine or `softlock-search.mjs` change that alters what runs makes every segment stale; a comment doesn't.
+  - Run `route-check.mjs <id>` after every change: it takes seconds and is the fast regression check.
+  - Run the proof **once per round, at the end, detached** (`nohup … &`). It never blocks fixes or the panel.
+  - Never start a proof while another heavy proof runs. Check `free -g` and `pgrep -f softlock-search` first.
+  - A panel may score a round while its proof is still running; the round is marked done only once the proof lands (0 soft-locked, recorded in the cache).
 - What the soft-lock search assumes:
   - Patrols and pursuers are off.
   - Cycles sit on their first phase.
@@ -721,7 +727,7 @@ node --max-old-space-size=6000 tools/softlock-search.mjs adventures/<id>/adventu
 
 # Prove in milestones, one command: every setting.dev_skip segment (shortcut → the next one's state → --goal), one table, exit 1 on a soft-lock
 node --max-old-space-size=6000 tools/softlock-search.mjs adventures/blackmarsh/adventure.json --milestones --order start,4,2,1,5,0 --max 8000000 --jobs 2
-#   --cache <file>: skip a segment whose logic fingerprint matches a past exhaustive pass ("cached (proved <date>)"; make.py prove passes it); each segment is saved as soon as it passes, so a killed run keeps the finished ones
+#   --cache <file>: skip a segment whose logic fingerprint (tools/softlock-fingerprint.mjs) matches a past exhaustive pass ("cached (proved <date>)"; make.py prove passes it); each segment is saved as soon as it passes, so a killed run keeps the finished ones
 #   --cache-status: with --cache, no search: each segment proven (date) or STALE (what changed), one status line (Blackmarsh's make.py check prints it)
 #   --time-budget <s>: stop each segment cleanly (partial report, stats in --summary-json; exit 3 if one ran out of time; no resume)
 #   --profile / --compare <old summary.json>: the variables with the most values, and which grew (name it before raising --max)

@@ -74,18 +74,22 @@
  *   --cache <file>     With --milestones: skip a segment whose logic fingerprint, start and goal match a past
  *                      exhaustive, soft-lock-free pass recorded in <file> ("cached (proved <date>)"), and record every
  *                      segment that passes now, each as soon as it finishes (an atomic rewrite of <file>), so a run
- *                      killed part way keeps the segments it finished. The fingerprint is the adventure with what can't
- *                      change a move left out (the words, voices, names and sounds kept only as "the same as /
- *                      different from" each other; sprite pictures, positions, floors, lighting, music, metadata but
- *                      metadata.lint.clues), plus every engine source file the search bundles, this tool's own source,
+ *                      killed part way keeps the segments it finished. The fingerprint is the adventure reduced to
+ *                      what the search reads (tools/softlock-fingerprint.mjs: conditions, state effects, items,
+ *                      combinations, exits, events, dialogue choices; not words, voices, names, sounds, positions,
+ *                      hotspot boxes, walk_to, floors (kept in a game with floor zones), sprites, art, hints, look-only
+ *                      objects or interactions whose effects are all presentation), plus every engine source file the
+ *                      search bundles (minified), this tool's own source (minified: a comment re-proves nothing),
  *                      the segment's two setting.dev_skip entries and the options that change what is proved (--views,
  *                      --exclude, --ignore-meters, --fair-keypads, --clue; with --fair-keypads the words count too: the
- *                      clue guess reads them). A miss says which part changed. Not used with --hint-trail (the trail
- *                      needs the run).
+ *                      clue guess reads them). A miss says which part changed. An entry recorded under the previous
+ *                      fingerprint by the previous tool (LEGACY_TOOLS) still counts. Not used with --hint-trail (the
+ *                      trail needs the run).
  *   --cache-status     With --milestones --cache: fingerprint each segment only (no search) and print "proven (date)" or
  *                      "STALE (what changed)" per segment and a one-line "proof status: N of M segments proven" (exit 0;
- *                      --summary-json gets { status: [...] }). Note that this tool's own source is in the fingerprint:
- *                      editing softlock-search.mjs makes every segment stale.
+ *                      --summary-json gets { status: [...] }). This is the gate for running a proof at all: art, words,
+ *                      voices, positions and staging keep every segment proven; only a stale segment needs a run.
+ *                      Editing what this tool or the engine runs makes every segment stale.
  *   --time-budget <s>  Stop a search cleanly <s> seconds after the tool starts (per segment with --milestones): the
  *                      report is a lower bound like a capped run's ("OUT OF TIME"), and --summary-json gets the stats
  *                      (states, expanded, frontier, layers, states per second). --milestones exits 3 when a segment ran
@@ -181,6 +185,7 @@ import { createRequire } from 'module';
 import { tmpdir } from 'os';
 import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { logicFingerprint as fpLogic, effectsForm as fpEffects, LEGACY_TOOLS, legacyLogicFingerprint, legacyEffectsForm } from './softlock-fingerprint.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -344,42 +349,12 @@ function factHolds(f, e) {
 const isStartSkip = (i) => !(DEV_SKIPS[i]?.effects || []).length;
 
 // ---- the logic fingerprint (--cache) -----------------------------------------------------------------------------
-// What the search can see of an adventure: conditions, effects, views, objects, items, events, widgets, meters, cycles.
-// Left out, because no move can depend on them (the search never walks, draws or plays a sound): where things are
-// drawn and walked (positions, sizes, floors, sprites' pictures), lighting, particles, music, cards, the opening
-// cinematic (`setting.intro_scenes`: it plays before the game begins and changes no state). Words, voices,
-// names and sound ids are kept only as "the same as / different from" each other (the engine compares a line's text
-// and voice, e.g. a sequence waits for a voice by id, so two lines becoming one text must still count): rewording a
-// line keeps the fingerprint, making two lines say the same thing changes it. Anything not named here counts.
-const FP_DROP = new Set(['position', 'size', 'walk_to', 'walk_area', 'walk_area_variants', 'depth_scale', 'shadow', 'ambient_lights',
-  'lighting_variants', 'particles', 'cctv', 'screen_feed', 'foreground', 'camera_drift', 'enter_camera', 'cover', 'cover_video', 'credits',
-  'footsteps', 'music', 'ambient_audio', 'talk_overlay', 'mouth', 'sounds', 'intro_scenes', 'intro_title']);
-const FP_CLASS = new Set(['text', 'voice', 'nudge', 'nudge_voice', 'response', 'name', 'description', 'speaker', 'portrait', 'image',
-  'background', 'background_key', 'sound', 'title', 'reason', 'tagline', 'prompt', 'label', 'back_label', 'status_note']);
-/** x with what can't change a move left out (see above); `words`: keep every word as it is. */
-function logicForm(x, words = false) {
-  const classes = new Map();
-  const cls = (k, v) => { const m = classes.get(k) || classes.set(k, new Map()).get(k); if (!m.has(v)) m.set(v, m.size); return '#' + m.get(v); };
-  const walk = (y) => {
-    if (Array.isArray(y)) return y.map(walk);
-    if (!y || typeof y !== 'object') return y;
-    const o = {};
-    for (const k of Object.keys(y).sort()) {
-      const v = y[k];
-      if (!words && FP_DROP.has(k)) continue;
-      if (!words && k === 'sprite' && v && typeof v === 'object') { o[k] = { sync_cycle: v.sync_cycle ?? null }; continue; }   // (the engine asks only this)
-      o[k] = !words && FP_CLASS.has(k) && typeof v === 'string' ? cls(k, v) : walk(v);
-    }
-    return o;
-  };
-  return walk(x);
-}
-/** The adventure's logic fingerprint: setting.dev_skip left out (a segment adds its own two shortcuts), and all of
- *  metadata but metadata.lint.clues (the clue flags, the only metadata the search reads): the validator's other lint
- *  settings (pose_fit, stand_spot, ...) re-prove nothing. */
-function logicFingerprint(words = false) {
-  return sha(JSON.stringify(logicForm({ ...adventure, metadata: { lint: { clues: adventure.metadata?.lint?.clues ?? null } }, setting: { ...adventure.setting, dev_skip: null, passwords: null } }, words)));
-}
+// tools/softlock-fingerprint.mjs: the adventure reduced to what the search can read (conditions, state effects, items,
+// combinations, exits, events, choices): no words, voices, positions, art, sounds, look-only things or presentation-only
+// interactions. Its header says what is kept and why.
+const logicFingerprint = (words = false) => fpLogic(adventure, words);
+/** This tool as it runs: minified (comments and whitespace gone), so a comment or a help line re-proves nothing. */
+const toolHash = (file) => sha(esbuild.transformSync(readFileSync(file, 'utf8').replace(/^#!.*\n/, ''), { minify: true, format: 'esm', loader: 'js', legalComments: 'none' }).code);
 
 if (milestonesMode) {
   await runMilestones();
@@ -2250,13 +2225,20 @@ async function runMilestones() {
   const cache = cacheFile ? readCache(cacheFile) : null;
   if (cache) {
     const words = args.includes('--fair-keypads');
-    const common = { logic: logicFingerprint(words), engine: engineHash(), tool: sha(readFileSync(self, 'utf8')),
+    const common = { logic: logicFingerprint(words), engine: engineHash(), tool: toolHash(self),
       options: sha(JSON.stringify({ views: arg('--views', ''), exclude: arg('--exclude', ''), ignoreMeters: args.includes('--ignore-meters'), fair: words, clue: arg('--clue', ''), ...(allDeaths ? { allDeaths: true } : {}), ...(arg('--then') !== undefined ? { then: arg('--then') } : {}) })) };
-    const skipForm = (i) => sha(JSON.stringify(logicForm(DEV_SKIPS[i].effects || [], words)));
+    const skipForm = (i) => fpEffects(adventure, DEV_SKIPS[i].effects, words);
     for (const s of segs) {
       s.parts = { ...common, start: s.from === 'start' ? 'start' : skipForm(s.from), goal: s.to === null ? s.goal : `skip:${skipForm(s.to)}` };
       s.key = sha(JSON.stringify(s.parts));
-      const hit = cache.segments[s.key];
+      let hit = cache.segments[s.key];
+      // a proof recorded under the previous fingerprint (softlock-fingerprint.mjs LEGACY_TOOLS) still counts
+      if (!hit && !hintTrail) {
+        const lskip = (i) => legacyEffectsForm(DEV_SKIPS[i].effects, words);
+        const lparts = { ...s.parts, logic: legacyLogicFingerprint(adventure, words), start: s.from === 'start' ? 'start' : lskip(s.from),
+          goal: s.to === null ? s.goal : `skip:${lskip(s.to)}` };
+        for (const tool of LEGACY_TOOLS) { hit = cache.segments[sha(JSON.stringify({ ...lparts, tool }))]; if (hit) break; }
+      }
       if (hit && !hintTrail) { s.cached = hit; continue; }
       if (hintTrail) continue;
       // a miss: say what changed since this segment's last pass
