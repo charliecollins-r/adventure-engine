@@ -418,6 +418,8 @@ The panel takes your foundation as far as it can go before a person spends any t
 
 **The panel.** Run each persona as its own sub-agent, in parallel, with fresh eyes. Hand each one the playthrough material (below), never your own opinion of the game.
 
+**Five reviewers since Dec 22 2026 (owner: "consolidate it down to that 5-person panel")**: Critic, Player, Designer, Director and Builder. The Polish Lead is folded into the Director, who now also runs its checklist (every frame at 100% and 200%: feet on the floor, contact shadows, scale, draw order, light, palette). Where this file says six reviewers, read five; a round's average is over the five. The four targets (Blackmarsh, the Marguerite, Follow the Water, Halfmoon Ledge) go to a 9.5 average one game at a time, lowest score first: fix, check, prove, panel, repeat.
+
 | Reviewer | Folds in | What they judge |
 | --- | --- | --- |
 | **The Critic** | Critic, AI Skeptic, Streamer | Is it actually good (story, characters, writing, humour, pacing, the ending; no grade inflation), and would a player who distrusts AI-made games, or a streamer's chat that just read "made by an AI agent", find reasons to dismiss it: art, writing and voice tells, padding, sloppiness, no point of view, every clip-able flaw, and what feels hand-made. |
