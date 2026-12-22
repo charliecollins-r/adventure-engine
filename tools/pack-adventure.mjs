@@ -144,15 +144,18 @@ const DOS_TIME = 0, DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 // ---- 3a. shrink the packed copies of PNGs (lossless unless --lossy; cached by content) ----------------------
 const sortedPre = [...files];
 const packed = new Map();   // rel -> Buffer to pack instead of the file on disk
-// the testing shortcuts (setting.dev_skip) stay in the repo but never ship: the packed adventure.json goes without them
-if (devSkips) {
+// the testing shortcuts (setting.dev_skip) stay in the repo but never ship: the packed adventure.json goes without them.
+// It ships without indentation too (Dec 22 2026): the repo's copy stays readable, and a big adventure's package is
+// about 17 KB smaller zipped (Follow the Water's 82 KB of JSON to 65 KB), the same data byte for byte once parsed
+{
   const shipped = JSON.parse(readFileSync(jsonPath, 'utf8'));
   // passwords (setting.passwords) do ship: one built on a shortcut (from_dev_skip) gets the shortcut's effects copied in
-  const skips = [].concat(shipped.setting.dev_skip ?? []);
-  if (Array.isArray(shipped.setting.passwords)) shipped.setting.passwords = shipped.setting.passwords.map(({ from_dev_skip, ...p }) =>
+  const setting = shipped.setting ?? {};
+  const skips = [].concat(setting.dev_skip ?? []);
+  if (Array.isArray(setting.passwords)) setting.passwords = setting.passwords.map(({ from_dev_skip, ...p }) =>
     (from_dev_skip == null ? p : { ...p, effects: [...(skips[from_dev_skip]?.effects ?? []), ...(p.effects ?? [])] }));
-  delete shipped.setting.dev_skip;
-  packed.set('adventure.json', Buffer.from(JSON.stringify(shipped, null, 2) + '\n', 'utf8'));
+  delete setting.dev_skip;
+  packed.set('adventure.json', Buffer.from(JSON.stringify(shipped) + '\n', 'utf8'));
 }
 if (!flag('--no-optimize')) {
   const lossyRe = opt('--lossy-match') ? new RegExp(opt('--lossy-match')) : null;

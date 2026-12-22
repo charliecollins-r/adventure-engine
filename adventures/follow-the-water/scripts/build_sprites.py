@@ -606,8 +606,8 @@ HANDS = {'nell_idle': hand_points(idle, ['down', 'right', 'up']), 'nell_walk': h
 
 # round 19 (the panel: side-on the flame sat over her torso, the stick across her hips to the far hand, because the
 # grip followed whichever fist swung): while she carries the torch she is drawn from her own carry sets
-# (`nell_idle_torch`, `nell_walk_torch`; the torch's wearable `sprite_sets`). Their front and back rows are her idle
-# and walk rows as they are; side-on, her upper body is the side idle frame's with the near forearm brought up level
+# (`nell_idle_torch`, `nell_walk_torch`; the torch's wearable `sprite_sets`). They hold the side row only (facing us or
+# away she is drawn from her idle and walk); side-on, her upper body is the side idle frame's with the near forearm brought up level
 # and forward, the fist ahead of her belt (the torch stands out of it, held up ahead), over each walk frame's own legs,
 # moved with the frame's bob and lean. The near forearm is cleared off her hip first: each cleared pixel is the
 # trousers or shirt mirrored about the arm's front edge, the back outline drawn again. Whole game pixels.
@@ -673,10 +673,12 @@ for c in idle[1]:
     carry_idle.append((up_, [round(fist_[0], 1), round(fist_[1], 1)]))
 up_, fist_ = carry_upper(idle[1][0])
 carry_walk = [carry_frame(c, up_, fist_, idle[1][0]) for c in walk[0]]
-save([idle[0], [p for p, _ in carry_idle], idle[2]], 'nell_idle_torch', frame_rate=2, directions=['down', 'right', 'up'])
-save([[p for p, _ in carry_walk], walk[1], walk[2]], 'nell_walk_torch', frame_rate=0, directions=['right', 'down', 'up'])
-HANDS['nell_idle_torch'] = [HANDS['nell_idle'][0], [pt for _, pt in carry_idle], HANDS['nell_idle'][2]]
-HANDS['nell_walk_torch'] = [[pt for _, pt in carry_walk], HANDS['nell_walk'][1], HANDS['nell_walk'][2]]
+# only the side row: facing us or away the engine draws her plain idle and walk (a carry set covers just the
+# `directions` it has), so the package carries no copy of those rows
+save([[p for p, _ in carry_idle]], 'nell_idle_torch', frame_rate=2, directions=['right'])
+save([[p for p, _ in carry_walk]], 'nell_walk_torch', frame_rate=0, directions=['right'])
+HANDS['nell_idle_torch'] = [[pt for _, pt in carry_idle]]
+HANDS['nell_walk_torch'] = [[pt for _, pt in carry_walk]]
 
 # ── Don Tito ────────────────────────────────────────────────────────────────────────────────────────────────────
 tt_rgb, tt_mask = key_gradient('sprites/raw/tito.png')

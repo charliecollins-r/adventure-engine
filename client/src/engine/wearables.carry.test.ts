@@ -18,4 +18,11 @@ describe('carrySet (wearable sprite_sets)', () => {
     expect(carrySet('talk', [torch], sets)).toBe('talk');
     expect(carrySet('kneel', [torch], sets)).toBe('kneel');
   });
+  it('draws only the facings the carry set has (left mirrored from right)', () => {
+    const side = { ...sets, walk_torch: { ...set('wt.png'), directions: ['right'] as SpriteSet['directions'] } };
+    expect(carrySet('walk', [torch], side, 'right')).toBe('walk_torch');
+    expect(carrySet('walk', [torch], side, 'left')).toBe('walk_torch');
+    expect(carrySet('walk', [torch], side, 'down')).toBe('walk');
+    expect(carrySet('walk', [torch], side, 'up')).toBe('walk');
+  });
 });

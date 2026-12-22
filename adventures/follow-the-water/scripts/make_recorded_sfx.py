@@ -100,7 +100,10 @@ def make(s):
             n = seconds(a)
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', a, '-af',
                             f'afade=t=in:d=0.005,afade=t=out:st={max(0, n - fade):.3f}:d={fade}', b], check=True)
-            got = audio.master(b, dst, s['lufs'], channels=2)
+            # `mono`: one channel at 64 kbps, for a short one-shot with nothing in its stereo (round 19's horn and
+            # tumble: the package stays inside its budget)
+            got = (audio.master(b, dst, s['lufs'], channels=1, bitrate='64k') if s.get('mono')
+                   else audio.master(b, dst, s['lufs'], channels=2))
     print(f"wrote {s['out']} {seconds(dst):.2f} s {got:.1f} LUFS (recorded: {s['name']})")
 
 

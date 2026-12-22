@@ -3,12 +3,10 @@
   "frame_width": 45,
   "frame_height": 89,
   "columns": 4,
-  "rows": 3,
+  "rows": 1,
   "frame_rate": 0,
   "scale": 2.0,
   "directions": [
-    "right",
-    "down",
-    "up"
+    "right"
   ]
 }

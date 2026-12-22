@@ -107,7 +107,8 @@
         ]
       ],
       "fade": 0.2,
-      "why": "round 19 (the Director: the stair's fall was over too soon): no new take; a second run of its own knocks spliced on after the first (`pieces`), about 2 s"
+      "why": "round 19 (the Director: the stair's fall was over too soon): no new take; a second run of its own knocks spliced on after the first (`pieces`), about 2 s",
+      "mono": true
     },
     {
       "name": "egret_croak",
@@ -149,7 +150,8 @@
           0.0
         ]
       ],
-      "fade": 0.25
+      "fade": 0.25,
+      "mono": true
     },
     {
       "name": "bat_squeak",

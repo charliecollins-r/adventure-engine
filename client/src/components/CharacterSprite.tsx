@@ -92,7 +92,7 @@ export function CharacterSprite({
   const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
 
   // wearable.sprite_sets: a worn thing that has her drawn from a carry set (engine/wearables.ts carrySet)
-  const baseSet = config.sprite_sets[carrySet(placement.sprite_set, equippedOverlays?.map((e) => e.overlay), config.sprite_sets)];
+  const baseSet = config.sprite_sets[carrySet(placement.sprite_set, equippedOverlays?.map((e) => e.overlay), config.sprite_sets, placement.facing ?? 'down')];
   // Size and perspective: the sheet that draws him at this size (engine/sizes.ts). Mouths, talking frames and worn
   // things belong to the set's own sheet, so they show only while he is drawn at its own size.
   const pixelArt = useContext(PixelGrid) !== null;
