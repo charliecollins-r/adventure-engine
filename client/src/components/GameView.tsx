@@ -618,6 +618,8 @@ export function GameView({
           pointerEvents: onCycleVerb ? 'auto' : 'none',
           cursor: onCycleVerb ? 'pointer' : undefined,
           animation: 'ae-verb-chip 0.9s ease-out',
+          // the pulse grows down from its top edge: grown from its middle it rose into the ☰ button just above it
+          transformOrigin: '50% 0',
         }}
         title={onCycleVerb ? 'Click, right-click, the mouse wheel or keys 1-4 change what you do' : undefined}
         onClick={onCycleVerb ? (e) => { e.stopPropagation(); onCycleVerb(); } : undefined}

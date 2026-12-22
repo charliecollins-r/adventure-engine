@@ -287,7 +287,7 @@ BUNK_IN_PLACE = [I("hand", DLG(MIRROR_PROMPT, bunk_night_choices(lying=True)), [
 PAWN_SPOT = take_spot("take_up", (481, 291), "up")                 # the pawn on the shelf's board
 ROLL_SPOT = take_spot("take_up", (562, 115 * 720 / 270 - 12), "up")  # the roll on the shelf (SHELF_TOP, below)
 PASTE_SPOT = take_spot("take_up", (621, 324), "up")                # the tube on the sink's rim
-THREAD_AT = (283, 548)                                             # the loose thread, off the folded blanket's end
+THREAD_AT = (279, 544)                                             # the loose thread, off the folded blanket's end
 THREAD_SPOT = take_spot("take", (THREAD_AT[0], THREAD_AT[1] - 16), "left")
 DUMMY_SPOT = take_spot("take", (300, 470), "left")                 # the dummy's shoulder under the blanket
 

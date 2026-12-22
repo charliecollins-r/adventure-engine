@@ -10222,7 +10222,7 @@
             "columns": 1,
             "scale": 2.0,
             "frame_rate": 0,
-            "at": [283, 548],
+            "at": [279, 544],
             "fade": 0,
             "frames": [
               0
@@ -40058,8 +40058,8 @@
         }
       ],
       "walk_to": {
-        "x": 361,
-        "y": 689,
+        "x": 357,
+        "y": 685,
         "facing": "left"
       },
       "look_range": 160
@@ -47941,8 +47941,8 @@
       "name": "",
       "description": "",
       "position": {
-        "x": 283,
-        "y": 548
+        "x": 279,
+        "y": 544
       },
       "size": {
         "width": 14,

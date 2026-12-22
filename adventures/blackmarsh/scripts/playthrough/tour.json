@@ -1518,7 +1518,8 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "dark": true
  },
  {
   "name": "chase-valve-open",
