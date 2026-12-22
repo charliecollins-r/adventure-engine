@@ -8,6 +8,22 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The menu in Lantern Glass, and the dither wipe
+
+- **Why:** the owner chose the Lantern Glass pitch for the menu revamp ("Go ahead and go with lantern glass"), with the Pixel Atelier pitch's dither wipe as a game starts and ends.
+- **The splash:** two layers of the same painting, cut by `tools/make-menu-layers.py` from the painting and the clean plate already kept in `client/public/menu/source/pitches/` (no new Gemini picture): `menu/splash_plate.webp` (the telescope and books painted out, the original's pixels everywhere else, so every `GalleryLife` anchor holds) behind `menu/splash_front.webp` (the telescope and books with a soft edge). They drift with the mouse (a slow figure of eight when it rests) and never on touch, phones or reduced motion. `GalleryLife`'s new `bloom` puts a breathing halo on every lantern and candle and sends warm motes up through the room. The title is gold with a slow light sweep between hairlines and corner marks, and "Click anywhere to begin" breathes. The reveal's order and timing are as before.
+- **The menu:**
+  - The doors are glass panels with an inset gold hairline, a tilt toward the cursor (`tiltHandlers()` in `menuStyle.ts`), a glare and a sheen, over a backdrop blurred once (`splash_blur.webp`, `community_blur.webp`) instead of a live blur.
+  - Frosted pills.
+  - The cards stand on a lit shelf and lift and tilt on hover or focus; the carousel's view reaches past the row so a lift or the gold ring is never clipped.
+  - Seats glow in each player's colour and the dock is one glass bar.
+  - A portrait phone keeps the dock pinned at the foot under about 1.5 cards. A landscape phone puts the pick's name on its own line in the dock: it was one word a line.
+  - On touch, the first tap on a cover previews its loop.
+  - The Build page and the guide reader take the same Fraunces and gold.
+- **The cheap path:** `lowFx()` (`?lowfx`, `ae.lowfx`, no backdrop-filter, two cores or fewer, a software renderer; `?fullfx` forces the full look) swaps live blur for a near-opaque fill and holds the painting, the title sweep and the bloom still. A hidden tab pauses the menu's animations.
+- **The dither wipe** (`DitherWipe.tsx`): Bayer 8x8 on a 480x270 grid, 0.3 s to cover and 0.3 s to clear. It plays only when a game played alone starts from the menu and when it goes back. A lobby (co-op) start never goes through it, so `CoopWaiting` and every timing are untouched; leaving a co-op game plays only the clearing half. Reduced motion makes it a cut, and `?play=` on a first visit starts at once.
+- **Checks:** `menu.cjs` now checks both layers (each sharp and framed the same), the parallax (with `?fullfx`), no parallax or sweep under reduced motion, and a game opened and closed through the wipe (a cut under reduced motion). `DitherWipe.test.ts` covers the dither.
+
 ## Dec 22 2026: The Moon Fell in the Millpond, the Rising Song without timing
 
 - **Why:** the owner on the song's rhythm widget: "It should be more of like a memorization or like a clued sequence instead of like a physical skill based timing thing. I hate that." It is now a rule (CLAUDE.md → User Preferences, agent guide Ground Rule 29 and the First-Try Checklist): no timing or dexterity puzzles.
