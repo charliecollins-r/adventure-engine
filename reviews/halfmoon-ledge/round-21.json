@@ -1,0 +1,211 @@
+{
+ "adventure": "halfmoon-ledge",
+ "title": "The Light at Halfmoon Ledge",
+ "date": "2026-12-22",
+ "commit": "e216194",
+ "round": 21,
+ "panel": 5,
+ "status": "green",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) at e216194, from real play frames, play.cjs and the full tour (material: /dev/shm/hm_panel4).",
+ "average": 9.39,
+ "why": "Green at 9.39 (round 20: 9.28): all five ready, the critic at 9.5; the 9.5 average waits on the fishing staged, the lamp room's light and the director's list.",
+ "next": [
+  "Agent: stage the fishing and the winding with the crank in hand",
+  "Agent: the schooner in the glass, the hatch arrival, the lamp room's light (hook, dark, strike, fixed lens)",
+  "Agent: recorded sound effects for the code-made ones (owner go, 1,000 credits)"
+ ],
+ "owner_asks": [
+  "Owner ask: four minutes of listening, small speakers and headphones. Play the game from its card twice for two minutes, once on laptop or phone speakers and once on headphones, and tell the agent: (1) is the keeper's tune (concertina, fiddle) heard on small speakers; (2) does the gale on the gallery read as urgent; (3) does lighting the lamp sound like a turn or the same song; (4) does any of Amos's lines, the seven new ones to Commodore and the moth included (Hand the cat with each of the S-hook, twine, hook and line, crank and empty can; Hand the moth in the watch room), sound off in accent, mood or pace.",
+  "Owner go on spend: a longer theme and a finale of its own. On the owner's go, two ElevenLabs Music takes. Piece 1, the keeper's song, long form: a slow sea-song in D minor, in three, about 80 bpm, for a small band. A concertina carries a clear, singable tune in the middle register from the first bar; plucked upright bass keeps time quietly underneath; a fiddle answers the tune in the second half; a cello drone, low in the mix. Warm and a little wry, an old lighthouse keeper alone by his stove on a storm night; not spooky, no percussion, no vocals. The melody must be the loudest thing, the bass well under it. 90-120 seconds, ending where it starts so it loops. Piece 2, the lamp lit: the same tune moved to D major, starting from one held concertina chord, then the fiddle taking the melody up over a soft swell of strings as a ship turns away from the rocks. Relief, not triumph. About 30 seconds, ending on a long ringing D major chord with a natural decay. No vocals. The agent cuts them with recorded_loop() and re-runs the checks.",
+  "Room to grow: the fog-bell house at the tower's foot (proposal). Mostly a vista (the tower from below, the ledge white in the dark); the bell's clockwork has run down (wind it for a bonus point and the schooner's bell answers, a payoff with no gate), and the sea washing the steps is a warned death. One Gemini picture (about $0.07) drawn with the keeper's room attached, about 8 lines (about 250 credits); the gale piece suits it; re-prove after."
+ ],
+ "ceiling": "9.5 needs the director up: the fishing shown and the lamp room's light, then the owner's listen and a longer theme.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.5,
+   "potential": 9.6,
+   "ready": true,
+   "verdict": "Independent panel at e216194. Round 20's fixes confirmed in real play: the skip ends the poses, the kipper and green book read. Left: the fishing told rather than shown.",
+   "improvements": [
+    {
+     "title": "The fishing is told, not shown",
+     "summary": "In real play he lifts his hands about 1 s, then stands idle facing us about 5 s through 'Down the tube... up she comes... The winding crank.'; winding shows no crank in his hands.",
+     "where": "scripts/build_adventure.py (the hook and line at the tube door), build_clockwork.py",
+     "fix": "A lowering pose with the twine into the tube door held for the line (ends_with_line), ending with the crank in his hand; the crank in his hands while winding.",
+     "detail": "Director, Critic and Player.",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Professional sound for the sounds made in code",
+     "summary": "The gulls, sea and gale, cat, clock and crank, match, oil, stove, hatch and room beds are synthesised (tools/sfx.py).",
+     "where": "scripts/make_audio.py; audio/",
+     "fix": "On the owner's go (1,000 credits this round): ElevenLabs sound generation for the most-heard, most-fake first, one take each, mastered to TARGETS.",
+     "detail": "Owner go given Dec 22 2026.",
+     "gain": 0.04,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Owner go on spend: a longer theme and a finale of its own",
+     "summary": "The theme is still a 31.5 s loop of one 36 s take (about forty passes in a twenty-minute play), and the lit-lamp music is the same loop turned: relief is carried by the same minor tune.",
+     "where": "audio/music/source/keeper_song.mp3; scripts/make_audio.py",
+     "fix": "On the owner's go, two ElevenLabs Music takes. Piece 1, the keeper's song, long form: a slow sea-song in D minor, in three, about 80 bpm, for a small band. A concertina carries a clear, singable tune in the middle register from the first bar; plucked upright bass keeps time quietly underneath; a fiddle answers the tune in the second half; a cello drone, low in the mix. Warm and a little wry, an old lighthouse keeper alone by his stove on a storm night; not spooky, no percussion, no vocals. The melody must be the loudest thing, the bass well under it. 90-120 seconds, ending where it starts so it loops. Piece 2, the lamp lit: the same tune moved to D major, starting from one held concertina chord, then the fiddle taking the melody up over a soft swell of strings as a ship turns away from the rocks. Relief, not triumph. About 30 seconds, ending on a long ringing D major chord with a natural decay. No vocals. The agent cuts them with recorded_loop() and re-runs the checks.",
+     "detail": "Carried from round 18; the lift in code got the theme onto the small-speaker bar, but it can't lengthen the loop or write a finale.",
+     "gain": 0.1,
+     "effort": "M",
+     "needs_owner": true
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.45,
+   "potential": 9.6,
+   "ready": true,
+   "verdict": "Independent panel at e216194. The tube hint works; the hatch arrival jumps across the room; the Items tab and death-card buttons are small at 1080p.",
+   "improvements": [
+    {
+     "title": "He climbs the hatch at front left and appears right of the pedestal",
+     "summary": "Round 20's arrival spot is about 450 px from the hatch.",
+     "where": "HATCH_FRONT",
+     "fix": "Arrive at the hatch's right edge, left of the pedestal and clear of the clockwork, or walk him in from the hatch.",
+     "detail": "Director and Player.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Small things: the padlock's timing, small UI, tools",
+     "summary": "The padlock opens before 'drops open'; the Items tab and death-card buttons are tiny at 1080p; audio_facts.py doesn't list sounds from pose steps; no lint for a pose much shorter than the line that tells it.",
+     "where": "build_adventure.py, client player, tools/playthrough/audio_facts.py, tools/lint",
+     "fix": "Deed on its word (at_voice/at_frame); the UI if a one-liner; the tools.",
+     "detail": "Player and Builder.",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.4,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel at e216194. The clockwork chain reads; the fishing payoff should be seen.",
+   "improvements": [
+    {
+     "title": "The fishing is told, not shown",
+     "summary": "In real play he lifts his hands about 1 s, then stands idle facing us about 5 s through 'Down the tube... up she comes... The winding crank.'; winding shows no crank in his hands.",
+     "where": "scripts/build_adventure.py (the hook and line at the tube door), build_clockwork.py",
+     "fix": "A lowering pose with the twine into the tube door held for the line (ends_with_line), ending with the crank in his hand; the crank in his hands while winding.",
+     "detail": "Director, Critic and Player.",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Room to grow: the fog-bell house at the tower's foot (proposal)",
+     "summary": "The world now has a second chain across the watch room and the lamp room, so every screen has a job; it still has no breather, a screen that is mostly a view.",
+     "where": "A fifth view off the keeper's room door",
+     "fix": "Mostly a vista (the tower from below, the ledge white in the dark); the bell's clockwork has run down (wind it for a bonus point and the schooner's bell answers, a payoff with no gate), and the sea washing the steps is a warned death. One Gemini picture (about $0.07) drawn with the keeper's room attached, about 8 lines (about 250 credits); the gale piece suits it; re-prove after.",
+     "detail": "Carried from rounds 10-18; waits for the owner's go on spend.",
+     "gain": 0.1,
+     "effort": "L",
+     "needs_owner": true
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.25,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel at e216194 (polish folded in). The fishing and winding are told; the schooner in the glass reads as a buoy; the hatch arrival; the hook unlit, the dark room not dark, the strike far from the burner, the fixed lens flat.",
+   "improvements": [
+    {
+     "title": "The fishing is told, not shown",
+     "summary": "In real play he lifts his hands about 1 s, then stands idle facing us about 5 s through 'Down the tube... up she comes... The winding crank.'; winding shows no crank in his hands.",
+     "where": "scripts/build_adventure.py (the hook and line at the tube door), build_clockwork.py",
+     "fix": "A lowering pose with the twine into the tube door held for the line (ends_with_line), ending with the crank in his hand; the crank in his hands while winding.",
+     "detail": "Director, Critic and Player.",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The schooner in the lamp room's glass reads as a buoy",
+     "summary": "At the climax she is an olive cone in the glazing.",
+     "where": "sprites/idle/up_schooner_*, up_ship_away_*",
+     "fix": "Draw her hull line, two masts and her lantern in code on whole game pixels, or catch her in the beam's gold.",
+     "detail": "Director.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "He climbs the hatch at front left and appears right of the pedestal",
+     "summary": "Round 20's arrival spot is about 450 px from the hatch.",
+     "where": "HATCH_FRONT",
+     "fix": "Arrive at the hatch's right edge, left of the pedestal and clear of the clockwork, or walk him in from the hatch.",
+     "detail": "Director and Player.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The lamp room's lighting: the hook, the dark, the strike, the fixed lens",
+     "summary": "The lantern hook is a black squiggle in the lit room; the unlit room is not 'Black as a boot'; the match is struck about 300 px from the burner; the fixed light's lens is a flat khaki wash.",
+     "where": "lamp_room lighting, sprite_filter, LAMP_SPOT, lens_fixed",
+     "fix": "Light the hook in the lit states; darken the unlit room; strike at the open lens door's edge; give the fixed lens contrast while keeping it wrong.",
+     "detail": "Director and Polish.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Small things: the padlock's timing, small UI, tools",
+     "summary": "The padlock opens before 'drops open'; the Items tab and death-card buttons are tiny at 1080p; audio_facts.py doesn't list sounds from pose steps; no lint for a pose much shorter than the line that tells it.",
+     "where": "build_adventure.py, client player, tools/playthrough/audio_facts.py, tools/lint",
+     "fix": "Deed on its word (at_voice/at_frame); the UI if a one-liner; the tools.",
+     "detail": "Player and Builder.",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.35,
+   "potential": 9.5,
+   "ready": true,
+   "verdict": "Independent panel at e216194. ends_with_line works as documented; a lint for a pose far shorter than its told deed and audio_facts reading pose-step sounds would help.",
+   "improvements": [
+    {
+     "title": "Small things: the padlock's timing, small UI, tools",
+     "summary": "The padlock opens before 'drops open'; the Items tab and death-card buttons are tiny at 1080p; audio_facts.py doesn't list sounds from pose steps; no lint for a pose much shorter than the line that tells it.",
+     "where": "build_adventure.py, client player, tools/playthrough/audio_facts.py, tools/lint",
+     "fix": "Deed on its word (at_voice/at_frame); the UI if a one-liner; the tools.",
+     "detail": "Player and Builder.",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Owner ask: four minutes of listening, small speakers and headphones",
+     "summary": "No reviewer can hear. The keeper's song now measures 8.0 dB under the whole through a 200 Hz high-pass (it was 16.3), so its tune should come through on small speakers; only a person can say whether it does, and whether Amos's new seven takes match his others.",
+     "where": "audio/music/keeper_song.mp3, lamp_lit.mp3, gale.mp3; audio/voice/amos_332-338.mp3",
+     "fix": "Play the game from its card twice for two minutes, once on laptop or phone speakers and once on headphones, and tell the agent: (1) is the keeper's tune (concertina, fiddle) heard on small speakers; (2) does the gale on the gallery read as urgent; (3) does lighting the lamp sound like a turn or the same song; (4) does any of Amos's lines, the seven new ones to Commodore and the moth included (Hand the cat with each of the S-hook, twine, hook and line, crank and empty can; Hand the moth in the watch room), sound off in accent, mood or pace.",
+     "detail": "Measured, so you needn't check it: levels on the table, clean loop seams, one copy of the theme playing from the opening into the room.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": true
+    }
+   ]
+  }
+ ]
+}

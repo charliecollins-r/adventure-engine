@@ -123,10 +123,12 @@ def OPEN_LOCK_AFTER(line):
 
 # ── 2. the attic ─────────────────────────────────────────────────────────────────────────────────────────────────
 # Walking out through the open door: she turns her back to us and walks into the doorway (her walk_away set, from
-# behind), shrinking with depth, then she is out of sight. The rim's lower arc (door_rim_front, build_door_rim.py) is
-# drawn in front of her from the moment her feet cross it. Biscuit wakes with a "mrrp", stands, hops off her pouf and
-# trots after her (biscuit_trot_a/b/c, build_walkout_poses.py), fading past the rim; then the cocoa ending.
-# All of it is two documented effects: traverse (front: the rim as her feet pass it; hide_at_end; then) and play_pose.
+# behind), shrinking with depth, then she is out of sight. Owner, Dec 22 2026: nothing crops her or Biscuit, ever:
+# both are drawn whole, on top of the painting and the door's rim, and fade out smoothly as they reach the doorway
+# (the rim's lower arc used to be drawn in front of her feet, door_rim_front, and cut her off at the shins before she
+# popped out). Biscuit wakes with a "mrrp", stands, hops off her pouf and trots after her (biscuit_trot_a/b/c,
+# build_walkout_poses.py: her fade drawn into the trot's last frames); then the cocoa ending.
+# All of it is two documented effects: traverse (fade_out, hide_at_end, then) and play_pose.
 TROT_SEGS = [f"biscuit_trot_{c}" for c in "abc"]
 # Biscuit's mid-game moment: she opens her eyes, looks, and closes them again, with her "mrrp" (biscuit_peek: the
 # loaf's own frames, 12 steps at 4 fps, build_sprites.py; round 12). Shown in her loaf's place, then the loaf again.
@@ -170,9 +172,9 @@ WIN_CARD = WIN("Hooray, Tilly!", WIN_TEXT,
                          # own line after hers
                          NARR(*WIN_NARRATOR, narrator=True)])
 WALK_OUT = [
-    # her feet pass the rim's bottom (y 462) onto the old stairs: the rim is drawn in front of her from then on
+    # up over the rim onto the old stairs, drawn whole the whole way, fading from the threshold (the last 0.9 s)
     TRAVERSE([(400, 532), (398, 500), (394, 474), (392, 446)], 1.8, "walk_away",
-             front={"object": "door_rim_front", "from_y": 462}, hide_at_end=True,
+             fade_out=0.9, hide_at_end=True,
              then=[SOUND("audio/sfx/stair_creak.mp3"), SCORE("home", 2)]),
     SF("walking_out"), SOUND("audio/sfx/mrrp.mp3"),
     HIDE("biscuit_loaf"),                              # the trot's first frame is her loaf, in the same place
@@ -502,8 +504,6 @@ attic_art = [
     # hinged on the ring's LEFT edge, away from its knob (it used to open on its own knob side over the lock panel)
     prop("door_open", "The round door, open", 355.8, 478.1, visible=False,
          spr=art("door_swing", 308, 225, 2, 5, fade_in=0.1, loop=False, grain=False), layer="floor"),   # under Tilly in the doorway
-    prop("door_rim_front", "The round door's brass rim, in front of Tilly as she steps through", 355.8, 478.1,
-         visible=False, spr=art("door_rim_front", 308, 225, grain=False), layer="front"),
     # the top on the shelf spinning (build_top_spin.py prints this anchor); a piece of the painting, so no grain
     prop("top_spin", "The spinning top, spinning", 182.1, 245.6, visible=False,
          spr=art("top_spin", 66, 62, 12, 8, loop=False, grain=False)),
@@ -771,7 +771,7 @@ attic = {
                 "armchair", "window_rain", "yoyo_on_horse", "door_open", "top_spin", "magnet_on_shelf", "key_glint", "chest_open",
                 "chest_lift", "pepper_gone", "tilly_ride", "biscuit_loaf", "tilly_sit", "tilly_tug", "tilly_unhook", "tilly_fish",
                 "tilly_climb", "tilly_climb_down", "tilly_raisin", "biscuit_trot_a", "biscuit_trot_b", "biscuit_trot_c",
-                "door_rim_front", "lantern", "wall_lamp", "biscuit_peek", "tilly_pet", "tilly_reach_shelf"],
+                "lantern", "wall_lamp", "biscuit_peek", "tilly_pet", "tilly_reach_shelf"],
     # A ladder: each state's first ask is a nudge, the next one the answer (nudge=). The crack comes first: until
     # she has looked at it (crack_seen) the ? points there, not at the magnet and the yo-yo.
     # Every first press points at something concrete, and almost every answer is spoken: a child who can't read

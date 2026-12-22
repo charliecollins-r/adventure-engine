@@ -539,6 +539,24 @@
       426.7
     ]
   },
+  "lens_fixed": {
+    "name": "The lens, lit and still",
+    "view": "lamp_room",
+    "sprite": {
+      "file": "sprites/idle/lens_fixed.png",
+      "frame_width": 100,
+      "frame_height": 134,
+      "columns": 1,
+      "rows": 1,
+      "frame_rate": 0,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      500.0,
+      426.7
+    ]
+  },
   "lamp_fire": {
     "name": "The lamp flame",
     "view": "lamp_room",

@@ -2062,6 +2062,12 @@
       "clip": "amos_345",
       "text": "That tube runs up to the lamp room. Whatever it drives is up there.",
       "tag": "[thoughtful]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_346.mp3",
+      "clip": "amos_346",
+      "text": "Those matches ought to be dry by now. I'd best go down and look.",
+      "tag": "[dry, to himself]"
     }
   ]
 }
