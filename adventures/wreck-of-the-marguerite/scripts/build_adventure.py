@@ -826,7 +826,7 @@ promenade_objs = [
     PATCH('net_cleared', 'Porthole', 'net_cleared', visible=True, layer='floor'),
     PATCH('net_hung', 'Ghost net', 'net_hung', visible=True, visible_when=[ST('ghost_net', 'default')]),
     PATCH('net_drift', 'Ghost net', 'net_drift'),
-    obj('davit', 'Lifeboat davit', 'A bent lifeboat davit.', 625, 175, 175, 380, [
+    obj('davit', 'Lifeboat davit', 'A bent lifeboat davit.', 625, 175, 75, 380, [
         I('look', SAY("A davit, bent over by the sinking. Its lifeboat got away. Odile and her mother were in "
                       "one of the boats that did.")),
         I('hand', [SAY("I tuck myself in behind the davit's foot, in the dark of the hull, and hold my breath."),
@@ -850,7 +850,22 @@ promenade_objs = [
 # he comes out of the funnel's dark (fading up inside its mouth, a stir of bubbles round him), swims toward us and
 # away round the hull to the right, off the frame: never popping in or out
 GROUPER_MOUTH = (708, 470)
-RING = [SF('funnel_rung'), SCORE('funnel', 2), PHASE_TO('noon'), *SFX('funnel_bell'),
+# Round 11 (the director): the ring is struck on screen, side-on, the hammer up and down onto the funnel's flank
+# (her own strike sets, the stern's), and the blow lands with the bell, a shake and rust shaken off the steel
+# (`bell_rust`, read only by the room's particles, cleared again)
+def FUNNEL_STRIKE(at_hit, words=()):
+    hit = [CUE('shake', seconds=0.7), SF('bell_rust'), DELAY(1.6, [SF('bell_rust', 'false')]), *at_hit]
+    return [SET_CHAR(facing='right'),
+            {'type': 'play_pose', 'steps': [{'sprite_set': 'strike_mid', 'seconds': 0.2},
+                                            {'sprite_set': 'strike_up', 'seconds': 0.55},
+                                            {'sprite_set': 'strike_hit', 'seconds': 0.8, 'sound': 'audio/funnel_bell.mp3',
+                                             'effects': hit},
+                                            {'sprite_set': 'strike_mid', 'seconds': 0.35}]},
+            *words]
+
+
+RING_DEEDS = [SF('funnel_rung'), SCORE('funnel', 2), PHASE_TO('noon')]
+RING_WORDS = [
         SEQ(BEAT(SAY("I swing the hammer into the funnel's side. It rings like a church bell, long and low, and "
                      "the whole reef goes still.")),
             BEAT(SHOW('grouper_out'), SF('grouper_stirs'),
@@ -860,19 +875,21 @@ RING = [SF('funnel_rung'), SCORE('funnel', 2), PHASE_TO('noon'), *SFX('funnel_be
                  SAY("And out of the funnel's mouth, slow as a barge, comes Bartholomew. He looks at me. He looks "
                      "at the funnel. He drifts off round the hull to find whoever rang."), after_voice=True, wait=0.6),
             in_view=False)]
+RING = FUNNEL_STRIKE(RING_DEEDS, RING_WORDS)
 funnel_objs = [
     obj('funnel_obj', 'Funnel', 'The fallen funnel, lying on the sand.', 200, 260, 390, 300, [
         I('look', SAY("Her forward funnel, broken off at the deck and lying on the sand. "
                       "The reef has moved into it.")),
         I('hand', [*SFX('funnel_touch'), SAY("It rings faintly when I touch it. Thin steel, and fifty feet of echo.")]),
         U('hammer', SAY(NEED_BOOTS), [AFLOAT]),
-        U('hammer', [*SFX('funnel_bell'),
-                     SAY("BONNNG. Again it hums through the sand into my boots. Small fish scatter. Something big inside the ship "
-                         "must have heard that.")], [F('funnel_rung')]),
+        U('hammer', FUNNEL_STRIKE([], [SAY("BONNNG. Again it hums through the sand into my boots. Small fish scatter. "
+                                           "Something big inside the ship must have heard that.")]), [F('funnel_rung')]),
         U('hammer', RING, [F('met_grouper')]),
-        U('hammer', [*SFX('funnel_bell'), SAY("BONNNG. Fifty feet of steel, and every foot of it hums. The fish scatter, "
-                                               "then come back to see what made it.")]),
-    ], walk_to=(400, 520, 'up'), look_range=False),
+        # before she has met him (the owner, Dec 22 2026: the early ring pointed nowhere): it still rings, and now it
+        # says something big lives inside, so the player goes looking; the gate stays met_grouper
+        U('hammer', FUNNEL_STRIKE([], [SAY("BONNNG. Fifty feet of steel, and every foot of it hums. Somewhere deep "
+                                           "inside the ship, something big turns over in the dark.")])),
+    ], walk_to=(400, 520, 'right'), look_range=False),
     obj('funnel_mouth', 'Funnel mouth', 'The open end of the funnel.', 590, 255, 210, 320, [
         I('hand', [SAY("I crawl into the funnel's mouth and lie still in the dark."), {'type': 'start_hiding'}],
           [NEAR('sully')]),
@@ -996,6 +1013,14 @@ CHARGE_GRAB = HAZARD('charge_warned',
                      "with a charge: argue with the man beside it, in a language iron carries.",
                      staging=lambda card: DIE_POSE('blast', card, lead=[CUE('flash'), CUE('shake', seconds=1.2),
                                                                         *SFX('intro_crash')]))
+# the knife on the wire (round 11, the critic): its own card, the blade sawing, not the glove grabbing
+CHARGE_CUT = HAZARD('charge_warned',
+                     [*SULLY_SHOVE, SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
+                          "and jabs a finger at the charge, then at me. Touch that, and we all go.")],
+                     'A Second Sinking',
+                     "You saw at the firing wire. The Corbetts feel the tug, take it for Sully's signal, and fire.",
+                     staging=lambda card: DIE_POSE('blast', card, lead=[CUE('flash'), CUE('shake', seconds=1.2),
+                                                                        *SFX('intro_crash')]))
 stern_objs = [
     obj('stern_hull', 'Stern plating', 'The hull plating by the screws.', 300, 60, 330, 380, [
         I('look', SAY("Her counter, plated in iron under the weed. The Corbetts' charge is lashed to it, "
@@ -1033,7 +1058,7 @@ stern_objs = [
         I('look', SAY("A crate of gelignite lashed under her screws, its firing wire running up the Corbetts' "
                       "line to their launch. Sully's hand is on it.")),
         I('hand', CHARGE_GRAB),
-        U('knife', CHARGE_GRAB),
+        U('knife', CHARGE_CUT),
         U('hammer', SAY("Not on the gelignite! On the hull plates beside it, where he'll hear.")),
     ], sprite=S('prop_charge', edge_ok=['left']), visible=False, walk_to=(560, 600, 'right'), look_range=False),
     # Sully at the charge answers too (Dec 21 2026): a Talk or an item turns his faceplate her way, a Hand shoves her
@@ -1200,7 +1225,7 @@ ballroom_objs = [
                                             "Something that rings, outside.")]),
         U('spoon', [SF('met_grouper'), SAY("He eyes the spoon, but he's wedged tight in the doorway. "
                                            "He'd have to come out first.")]),
-    ], sprite=S('grouper_react' if REACT.get('grouper_react') else 'grouper'), walk_to=(470, 620, 'right'),
+    ], sprite=S('grouper_react' if REACT.get('grouper_react') else 'grouper'), walk_to=(530, 620, 'right'),   # her glove on his flank (round 11: from his tail)
         look_range=False),
     obj('grouper_roost', 'Bartholomew', 'Bartholomew, settled in the great chandelier.', 0, 0, 1, 1, [
         I('look', SAY("Bartholomew, back from his walk, roosting in the great chandelier with his hoard round "
@@ -1446,7 +1471,7 @@ wireless_objs = [
     exit_obj('down_shaft', 'Shaft down', 'The shaft, down to the stair hall.', (70, 600, 270, 105),
              (380, 640, 'left'), DOWN_SHAFT, "The shaft I came up, down to the stair hall."),
     exit_obj('to_bridge', 'Bridge', 'The doorway forward to the bridge.', (815, 80, 120, 520), (878, 690, 'right'),
-             [VIEW('bridge', at=(200, 620))], "Forward, the bridge."),
+             [VIEW('bridge', at=(330, 640))], "Forward, the bridge."),   # round 11: on open boards, clear of the wheel
 ]
 
 # ── the bridge: the telegraph, the log, the Master's door ───────────────────────────────────────────────────────
@@ -1510,7 +1535,7 @@ hold_objs = [
                                                                             CUE('red_pulse')]))),
         U('crowbar', SAY("Prise open a crate of swollen peaches, under a scorpionfish? Not for all the peaches in "
                          "Saint Ilse.")),
-    ], look_range=False),
+    ], walk_to=(430, 600, 'left'), look_range=False),   # round 11: at their side, so her helmet never hides the lid
     prop('scorpionfish', 'Scorpionfish', 322, 466, S('scorpionfish_react' if REACT.get('scorpionfish_react')
                                                      else 'scorpionfish', pass_through=True)),
     exit_obj('hold_ladder', 'Ladder', 'The ladder up to the galley.', (65, 45, 145, 545), (HOLD_STEP[0], HOLD_STEP[1], 'left'),
@@ -1681,7 +1706,7 @@ boiler_objs = [
 # in the spilled coal (a bonus keepsake): carried up, it gives him one more line in the finale and the card a part.
 # Never on the way to the win; inside the deep, so a visit costs air.
 stokehold_objs = [
-    obj('bunkers', 'Coal bunkers', 'Iron coal-bunker doors.', 350, 285, 185, 215, [
+    obj('bunkers', 'Coal bunkers', 'Iron coal-bunker doors.', 350, 285, 185, 135, [
         I('look', SAY("Coal bunkers. The stokers fed the fires from these, four hours on and eight off. One door's "
                       "sprung, and the coal has slid out across the plates.")),
         I('hand', SAY("Rusted shut, all but the sprung one. Coal doesn't rot. It'll be here when the iron's gone.")),
@@ -1970,9 +1995,13 @@ H_HOME = H("I should go up the shot line at the reef with the cylinder.", [F('ch
            nudge="Odile is waiting up top.")
 H_AIR = H("My air's low. I should go back up the shot line, or breathe the trapped air in the boiler room.",
           [AIR_BELOW(3)], nudge="I'm short of breath.")
+# before the funnel's ring means anything (the owner, Dec 22 2026): the ladder sends her to the ballroom's grouper
+BALLROOM_FIRST = "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall."
+H_BALLROOM_FIRST = H(BALLROOM_FIRST, [NF('met_grouper')], nudge="The ballroom doors, forward.")
 H_INSIDE_GENERAL = [
     H("The deck plan in the stair hall shows where everything is. 'Where the fire lives' is the boiler room.",
       nudge="The ship is big. A plan would help."),
+    H_BALLROOM_FIRST,
     H("Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside "
       "that rings.", [F('met_grouper'), NF('funnel_rung')], nudge="That fish wants a reason to move."),
     H("Pomme is on the top bunk in cabin 14, beyond the ballroom. I'll have to float up to her.",
@@ -2026,6 +2055,8 @@ HINTS = {
     ],
     'funnel': [
         H("I could make the funnel ring, if I wanted something to come and look.", nudge="Hollow steel, fifty feet of it."),
+        # before the ring means anything (the owner, Dec 22 2026): the ladder points at the ballroom's grouper first
+        H(BALLROOM_FIRST, [NF('met_grouper')], nudge="The ballroom doors, forward."),
         H("I should ring the funnel with my hammer: a big noise will draw Bartholomew out.", [F('met_grouper'),
                                                                                     NF('funnel_rung')],
           nudge="Groupers come to a knock."),
@@ -2039,6 +2070,7 @@ HINTS = {
 }
 for r in INSIDE:
     HINTS[r] = H_INSIDE_GENERAL
+HINTS['ballroom'] = [h for h in H_INSIDE_GENERAL if h is not H_BALLROOM_FIRST]   # he's right there
 HINTS['wireless'] = H_INSIDE_GENERAL[:1] + [H("The Morse card on the wall would tell me how to tap letters.",
                                               [NF('card_taken')], nudge="The operator's card.")] + H_INSIDE_GENERAL[1:]
 HINTS['engine'] = H_INSIDE_GENERAL
@@ -2101,7 +2133,11 @@ views = [
           # Bartholomew stirring out of the funnel's mouth: a slow boil of bubbles round him for a few seconds
           {'kind': 'drift', 'region': {'x': 630, 'y': 300, 'width': 260, 'height': 260}, 'count': 28, 'angle': -84,
            'spread': 26, 'speed': 45, 'sway': 10, 'period': [1.5, 3], 'size': [1, 3], 'opacity': 0.75,
-           'color': [225, 245, 255], 'when': [F('grouper_stirs')]}], OUT_LIGHT, hose_from=HOSE_FROM["funnel"]),
+           'color': [225, 245, 255], 'when': [F('grouper_stirs')]},
+          # the hammer's blow: rust and silt shaken off the funnel's flank
+          {'kind': 'drift', 'region': {'x': 230, 'y': 300, 'width': 340, 'height': 200}, 'count': 40, 'angle': 95,
+           'spread': 30, 'speed': 40, 'sway': 6, 'period': [1, 2], 'size': [1, 2], 'opacity': 0.8,
+           'color': [196, 120, 70], 'when': [F('bell_rust')]}], OUT_LIGHT, hose_from=HOSE_FROM["funnel"]),
     view('stern', 'The Stern', stern_objs, (290, 640, 'right'),
          [bubbles({'x': 560, 'y': 80, 'width': 300, 'height': 380}, 6),
           motes([[100, 0], [400, 0], [380, 420], [140, 420]], 10),
@@ -2109,7 +2145,10 @@ views = [
     view('staircase', 'The Stair Hall', staircase_objs, (480, 650, 'down'),
          [motes([[100, 40], [360, 40], [560, 600], [300, 600]], 14, (190, 250, 240), 0.35),
           bubbles({'x': 400, 'y': 140, 'width': 170, 'height': 400}, 5),
-          BURST('rail_down', {'x': 480, 'y': 260, 'width': 320, 'height': 420}, silt=True)],
+          BURST('rail_down', {'x': 480, 'y': 260, 'width': 320, 'height': 420}, silt=True),
+          # round 11 (the critic: 'half the ceiling'): plaster and silt pour down out of the gallery's ceiling too
+          {**BURST('rail_down', {'x': 520, 'y': 0, 'width': 380, 'height': 300}, silt=True), 'count': 90,
+           'size': [2, 4], 'color': [214, 200, 168]}],
          {**inside_dusk(BEAM(0.22, 0.18, 0.3, 0.14), at=(0.35, 0.48)), 'sprite_filter': 'brightness(0.68) saturate(0.9)'},
          hose_from=HOSE_FROM["staircase"]),
     view('ballroom', 'The Ballroom', ballroom_objs, (300, 640, 'right'),
@@ -2150,7 +2189,8 @@ views = [
          {**lights(light(0.15, 0.1, 0.3, [110, 160, 180], 0.2, 0.1, 0.07),
                    variants=[{'when': [F('lamp_on')],
                               'lighting': {'flicker': False,
-                                           'lights': [light(0.46, 0.7, 0.42, [235, 245, 255], 0.12, 0.06, 0.16),
+                                           # round 11 (the director): the pool reads as her lamp's, white and close
+                                           'lights': [light(0.46, 0.7, 0.36, [240, 248, 255], 0.12, 0.06, 0.26),
                                                       light(0.15, 0.1, 0.3, [110, 160, 180], 0.2, 0.1, 0.07)]}}]),
           'sprite_filter': 'brightness(0.58) saturate(0.85)'},     # the darker hold (round 10)
          hose_from=HOSE_FROM["hold"]),
@@ -2162,9 +2202,15 @@ views = [
          hose_from=HOSE_FROM["engine"]),
     view('boiler', 'The Boiler Room', boiler_objs, (300, 640, 'right'),
          [twinkle({'x': 200, 'y': 340, 'width': 760, 'height': 30}, 16, (240, 255, 255), 150),
-          bubbles({'x': 230, 'y': 380, 'width': 600, 'height': 300}, 8)],
+          bubbles({'x': 230, 'y': 380, 'width': 600, 'height': 300}, 8),
+          # round 11 (the director): above the silver line the air is dry, so water drips off the overhead into it
+          {'kind': 'drift', 'region': {'x': 220, 'y': 40, 'width': 640, 'height': 300}, 'count': 7, 'angle': 90,
+           'spread': 2, 'speed': 90, 'sway': 0, 'period': [2, 5], 'size': [1, 2], 'opacity': 0.7,
+           'color': [200, 230, 240]}],
+         # the trapped air above the silver line warm and dim, the lamp-lit dry pocket the sea couldn't reach
          {**lights(light(0.35, 0.05, 0.3, [110, 160, 180], 0.2, 0.1, 0.07),
-                   light(0.55, 0.48, 0.5, [200, 240, 255], 0.2, 0.08, 0.08)), 'sprite_filter': 'brightness(0.65) saturate(0.85)',
+                   light(0.55, 0.48, 0.5, [200, 240, 255], 0.2, 0.08, 0.08),
+                   light(0.55, 0.2, 0.55, [255, 176, 96], 0.15, 0.05, 0.12)), 'sprite_filter': 'brightness(0.65) saturate(0.85)',
           # up the ladder, the catwalk ledge in the trapped air is the only floor (a narrow strip: a small inset)
           'walk_area_variants': [{'when': [F('on_ledge')], 'walk_area': area('boiler_ledge', inset=(22, 10))}]},
          hose_from=HOSE_FROM["boiler"], float_area=False),
@@ -2884,9 +2930,6 @@ adventure = {
                  # afloat (PURSER_IN); the lint can't see a door walk inside a conditional
                  'traverse_floor': ['music_to_purser'],
                  'accept': {
-                     'unused-files': {'count': 4, 'why': "build_reactions.py's inputs (moray, scorpionfish, "
-                                      "sully_charge, odile_doll): the game shows their reaction sheets, and "
-                                      "build_win.py and build_closeups.py read odile_doll too"},
                      'sprite-not-lit-like-its-room': {'count': 2, 'why': "Ida's copper helmet is warm in cool water on "
                                                       "purpose (a hue filter turns the copper teal; the interiors "
                                                       "dim and desaturate her instead); "
@@ -2926,7 +2969,12 @@ adventure = {
                       "voice from casting pages, one character at a time, and the three pieces of music, made for "
                       "this game with ElevenLabs Music."),
         'rooms': 19,
-        'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
+        # round 11 (the critic): the credits say what people did, not only the agent (User Preferences: AI lays
+        # the foundation; people make it lovable)
+        'credits': ("An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every "
+                    "picture. People then spent many rounds playing it, judging the art and the staging, sending "
+                    "back what felt off (she sank upright, the outside reads as one ship, her mouth moves, every "
+                    "character answers on screen), and choosing the voices and the music. Pictures by Google "
                     "Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in "
                     "A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its "
                     "directions chosen by a person and cut into loops by the agent. Sound effects and the room beds "
@@ -3061,6 +3109,25 @@ def _snap(poly, x, y, margin=10):
 
 
 FLOAT_SPOTS = {'morse_chart', 'hall_porthole', 'porthole', 'ghost_net', 'bunk', 'shaft', 'grouper_roost'}
+# Round 11 (the director): a thing she reaches from both floors gets a spot on each (`walk_to_variants`): afloat, up
+# beside it with her glove on it (the prone sheet: her glove is the leading end, about 50 units ahead of her feet's
+# point and 110 above it); in boots, beside it on the floor and facing it, never in front of it. Object: (afloat, booted)
+TWO_SPOTS = {
+    # the crock: afloat low on the doorway side, glove at its lid (above-right would lie over the octopus on the
+    # range); booted, at its right, facing it (she stood on its front and hid it)
+    'crock': ((370, 600, 'right'), (505, 600, 'left')),
+    # the octopus on the range: afloat above the crock, glove at her; booted, on the boards below the range
+    'tenant_octopus': ((495, 500, 'right'), (520, 640, 'up')),
+}
+FLOAT_SPOTS |= set(TWO_SPOTS)
+
+
+def two_spots(adventure):
+    for o in adventure['objects']:
+        if o['id'] in TWO_SPOTS:
+            (ax, ay, af), (bx, by, bf) = TWO_SPOTS[o['id']]
+            o['walk_to'] = {'x': ax, 'y': ay, 'facing': af}
+            o['walk_to_variants'] = [{'when': [BOOTED], 'walk_to': {'x': bx, 'y': by, 'facing': bf}}]
 LEDGE_SPOTS = {'air_pocket', 'grating', TIN, 'ledge_down'}     # used from the boiler room's ledge, up the ladder
 
 
@@ -3095,6 +3162,9 @@ def snap_to_floors(adventure):
         if o.get('walk_to') and o['id'] in where:
             fix(where[o['id']], o['walk_to'], o['id'], use_float=o['id'] in FLOAT_SPOTS,
                 use_ledge=o['id'] in LEDGE_SPOTS)
+        for wv in o.get('walk_to_variants', []):    # the booted spot: on the boots' floor
+            if o['id'] in where and wv['when'] == [BOOTED]:
+                fix(where[o['id']], wv['walk_to'], o['id'] + ' (booted)')
 
     def walk_(n, label):
         if isinstance(n, dict):
@@ -3114,8 +3184,7 @@ def snap_to_floors(adventure):
 
 
 # ── poses: the deed on her own body (a kneel, a pry, the hammer, the spanner) ──────────────────────────────────
-POSED = [   # (object, pose, item that triggers it; None = a bare Hand)
-    ('funnel_obj', 'hammer', 'hammer'),
+POSED = [   # (object, pose, item that triggers it; None = a bare Hand); the funnel's ring is FUNNEL_STRIKE (round 11)
     ('stern_hull', 'hammer', 'hammer'),
     ('boiler_hatch', 'spanner', 'spanner'),
     ('boiler_hatch', 'kneel', 'lard'),
@@ -3207,6 +3276,7 @@ def pose_props(adventure):
 
 
 if __name__ == '__main__':
+    two_spots(adventure)
     snap_to_floors(adventure)
     pose_props(adventure)
     check_score(adventure)
@@ -3261,6 +3331,10 @@ if __name__ == '__main__':
             return n
         n = {k: lift_arrivals(v) for k, v in n.items()}
         at = n.get('at')
+        # the bridge (round 11): at its rest height, or anywhere near the door, she lay across the wheel's spokes;
+        # afloat she comes in low over the open boards, right of the wheel's stand and under the telegraph's foot
+        if n.get('type') == 'set_view' and n.get('view') == 'bridge' and isinstance(at, dict):
+            return IF([AFLOAT], [{**n, 'at': {**at, 'x': 600, 'y': 685, 'facing': 'right'}}], [n])
         if n.get('type') == 'set_view' and n.get('view') in FLOAT_CAP and isinstance(at, dict) \
                 and at.get('y', 0) > FLOAT_CAP[n['view']]:
             y = FLOAT_CAP[n['view']] - 6     # inside the rest band (its foot is a unit or two above the cap)

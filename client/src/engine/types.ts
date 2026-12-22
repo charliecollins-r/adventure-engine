@@ -1538,6 +1538,9 @@ export interface AdventureObject {
   fallbacks?: FallbackPools;
   /** Where the character stands to Hand/Use/Move this object in a walking view; false = interact from where he is. */
   walk_to?: StandPoint | false;
+  /** Other stand spots by state, `[{ when, walk_to }]`: the first whose `when` holds replaces `walk_to` (a diver
+   *  floating up to a shelf and the same diver in lead boots at its foot). See ADVENTURE_SCHEMA → Objects. */
+  walk_to_variants?: { when: Condition[]; walk_to: StandPoint }[];
   /** Walking views: how close (game units, from his feet to this object's stand point) the hero must be to Look at
    *  it; farther away, a Look walks him into range first. false = lookable from anywhere (a window, the sky). Wins
    *  over view.look_range and setting.look_range. See ADVENTURE_SCHEMA → Look range. */

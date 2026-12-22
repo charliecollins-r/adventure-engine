@@ -10,7 +10,7 @@ painting's own sea, drawn in front of the launch in the game too). Each sprite g
 
     python3 scripts/build_win.py      # backgrounds/win_card.webp (1920x1080), read by build_adventure.py
 
-Reads: backgrounds/source/sunset_low.png, sprites/odile_doll.png, ida_bare.png, teo.png, sully_boat_cap.png,
+Reads: backgrounds/source/sunset_low.png, sprites/source/odile_doll.png, ida_bare.png, teo.png, sully_boat_cap.png,
 edison_cylinder.png.
 """
 import json, os, sys
@@ -38,8 +38,9 @@ def sunset_filter(rgb):
 
 
 def frame(name, col=0, flip=False):
-    im = np.asarray(Image.open(os.path.join(SCN, 'sprites', f'{name}.png')).convert('RGBA'))
-    meta = json.load(open(os.path.join(SCN, 'sprites', f'{name}.json')))
+    folder = os.path.join(SCN, 'sprites', 'source' if name == 'odile_doll' else '')   # a build input (round 11)
+    im = np.asarray(Image.open(os.path.join(folder, f'{name}.png')).convert('RGBA'))
+    meta = json.load(open(os.path.join(folder, f'{name}.json')))
     fw = meta['frame_width']
     cell = im[:meta['frame_height'], col * fw:(col + 1) * fw]
     return cell[:, ::-1] if flip else cell

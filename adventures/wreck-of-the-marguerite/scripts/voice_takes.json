@@ -1,5 +1,5 @@
 {
- "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text. Dec 20 2026, batch v5 (the lines written since: the stokehold, the far liner, the keepsakes and their win parts, the hawksbill, the tenants and the reef's sea life, the Morse retry lines and three combination lines): 96 takes, 4,034 credits (82 for 3,493, then the last fourteen tenant lines for 541), the same voices and tags; the two win parts in David. Dec 21 2026, batch v6 (the upright pass: her side for the promenade deck, the collapsed grand stair, the boilers no longer 'on their sides'): 8 takes, 363 credits, the same voices and tags; the takes they replace removed. Dec 21 2026, batch v7 (Sully made clickable at the stern: Ida's Look, Talk, Hand, hammer and catch-all lines on him): 5 takes, about 240 credits, the same voice. Dec 22 2026, batch v8 (round 10's panel: coral can't grow in a sealed salon): the piano's Look re-recorded as 'Silt in the strings.', 1 take, 36 credits, the same voice; and (the owner's no-timing rule) the stern's slow-hands hint, 'Card up, one letter at a time.', 1 take, 34 credits, the two rhythm retry lines and the old hint removed.",
+ "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Ida 'Emese' (85xci5bgwOrimRmBcbA1, no tag), Teo 'Géza' (372NsdHr6qutUh2JE8DJ, tag [warm, weathered]), Odile 'Nathalie' (6COmvtjXbPPyANlFAo0z), Anton 'Cyril' (kiw9hkUW1gcPQwsQSs4e), Sully 'Steve' (1TE7ou3jyxHsyRehUuMB). Every line voiced: the launch first (78 lines, 2,606 credits), then the rest (352 lines, 13,181 credits); the death cards and the win close in the narrator 'David' (ppLqTilh7rH7fbUVlXsf, tag [measured storyteller, unhurried, a little wry]), as every opening. Clip names are the speaker plus a hash of the text. Dec 20 2026, batch v5 (the lines written since: the stokehold, the far liner, the keepsakes and their win parts, the hawksbill, the tenants and the reef's sea life, the Morse retry lines and three combination lines): 96 takes, 4,034 credits (82 for 3,493, then the last fourteen tenant lines for 541), the same voices and tags; the two win parts in David. Dec 21 2026, batch v6 (the upright pass: her side for the promenade deck, the collapsed grand stair, the boilers no longer 'on their sides'): 8 takes, 363 credits, the same voices and tags; the takes they replace removed. Dec 21 2026, batch v7 (Sully made clickable at the stern: Ida's Look, Talk, Hand, hammer and catch-all lines on him): 5 takes, about 240 credits, the same voice. Dec 22 2026, batch v8 (round 10's panel: coral can't grow in a sealed salon): the piano's Look re-recorded as 'Silt in the strings.', 1 take, 36 credits, the same voice; and (the owner's no-timing rule) the stern's slow-hands hint, 'Card up, one letter at a time.', 1 take, 34 credits, the two rhythm retry lines and the old hint removed. Dec 22 2026, batch v9 (round 11 and the owner's ask): the funnel's early ring re-recorded to hint at Bartholomew ('Somewhere deep inside the ship, something big turns over in the dark.', 55 credits) and its hint ('I'd look in the ballroom', 37), the same voice; the knife's own death card at the firing wire in David with his tag (62); 154 credits; the old early-ring take removed.",
  "target_lufs": -16,
  "takes": [
   {
@@ -1058,11 +1058,6 @@
    "take": "audio/voice/source/v1/ida_93b7e2de.mp3",
    "clip": "ida_93b7e2de",
    "text": "Whatever's in there, it isn't what Odile needs. I'll leave him be."
-  },
-  {
-   "take": "audio/voice/source/v1/ida_9422dcce.mp3",
-   "clip": "ida_9422dcce",
-   "text": "BONNNG. Fifty feet of steel, and every foot of it hums. The fish scatter, then come back to see what made it."
   },
   {
    "take": "audio/voice/source/v1/ida_94bed831.mp3",
@@ -2953,6 +2948,21 @@
    "take": "audio/voice/source/v8/ida_1916de3f.mp3",
    "clip": "ida_1916de3f",
    "text": "Card up, one letter at a time. If I lose my place, Teo will count it with me."
+  },
+  {
+   "take": "audio/voice/source/v9/ida_b276daf6.mp3",
+   "clip": "ida_b276daf6",
+   "text": "BONNNG. Fifty feet of steel, and every foot of it hums. Somewhere deep inside the ship, something big turns over in the dark."
+  },
+  {
+   "take": "audio/voice/source/v9/ida_b423ba3e.mp3",
+   "clip": "ida_b423ba3e",
+   "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall."
+  },
+  {
+   "take": "audio/voice/source/v9/narrator_12d527e0.mp3",
+   "clip": "narrator_12d527e0",
+   "text": "You saw at the firing wire. The Corbetts feel the tug, take it for Sully's signal, and fire."
   }
  ]
 }

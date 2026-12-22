@@ -146,12 +146,18 @@ def unpurple(cell, whole=True):
     return c
 
 
+SOURCE_ONLY = {'odile_doll', 'sully_charge'}
+
+
 def save(cells, name, **kw):
     if name.startswith(('ida_', 'teo', 'odile', 'sully')):
         clean = lambda c: [clean(x) for x in c] if isinstance(c, (list, tuple)) else \
             unpurple(c, whole=name.startswith('ida_'))
         cells = clean(cells)
-    return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
+    # build inputs only (build_reactions.py, build_win.py, build_closeups.py read them; the game shows the sheets made
+    # from them) live in sprites/source/, where the pack and the unused-files check leave them (round 11)
+    folder = 'sprites/source' if name in SOURCE_ONLY else 'sprites'
+    return S.save_sheet(cells, f'{folder}/{name}.png', scale=SCALE, **kw)
 
 
 def helmet(cell):
@@ -951,7 +957,7 @@ save([boats_s[1]], 'sully_boat_cap', frame_rate=0)
 # pictures. Teo's second column bobs down 2 px; odile_doll is odile one pixel left; Sully's face is about 5 px.
 S.drawn_mouth_overlay('sprites/teo.png', 40, 77, 2, [(11, 20), (11, 22)], width=3, shapes=3, out='sprites/teo_mouth.png')
 S.drawn_mouth_overlay('sprites/odile.png', 34, 59, 1, [(15, 18)], width=3, shapes=3, out='sprites/odile_mouth.png')
-S.drawn_mouth_overlay('sprites/odile_doll.png', 34, 59, 1, [(14, 18)], width=3, shapes=3,
+S.drawn_mouth_overlay('sprites/source/odile_doll.png', 34, 59, 1, [(14, 18)], width=3, shapes=3,
                       out='sprites/odile_doll_mouth.png')
 S.drawn_mouth_overlay('sprites/odile_listen.png', 30, 59, 1, [(14, 18)], width=3, shapes=3,
                       out='sprites/odile_listen_mouth.png')

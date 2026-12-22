@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: the Marguerite, panel round 11 (five reviewers): 9.19, and its fixes
+
+Round 11 (19cca7e): Critic 9.25, Player 9.20, Designer 9.30 and Builder 9.30 ready, Director 8.90 not ready; recorded in `reviews/wreck-of-the-marguerite/round-11.json`. Its fixes, by the Director's list first:
+
+- **The funnel's ring struck on screen** (`FUNNEL_STRIKE` in the generator): her side-on strike sets (the stern's `strike_mid`/`strike_up`/`strike_hit`), the bell on the blow's step with a shake and a burst of rust particles off the flank (`bell_rust`, read only by the room's particles). Every ring uses it: the early ring, the real ring and the second.
+- **The owner's ask: the early ring.** Before she has met Bartholomew the funnel answers ("Somewhere deep inside the ship, something big turns over in the dark."), and `met_grouper` still gates the real ring. A new hint, last-match, sends her to the ballroom first, inside and at the funnel, while `met_grouper` is unset. Two Ida takes (55 and 37 credits); the old early-ring take removed.
+- **The knife on the firing wire** is its own card, "A Second Sinking" with a knife's words, read by David (62 credits; batch v9, 154 credits in all through the API key).
+- **Stand spots**: a new engine key, `object.walk_to_variants` (`[{when, walk_to}]`, the first that holds wins in `getApproach`; validator: each spot on a floor; schema doc; a vitest), gives the galley's crock and the octopus one spot booted and one afloat (`TWO_SPOTS`); the grouper is touched at his flank, the hold's crate from its right; the bridge's afloat arrival lands low right of the telegraph, clear of the wheel.
+- **The talk box chooses its side once per line** (`stickySide` in `client/src/subtitleBand.ts`, with a test): a pose ending mid-line no longer flips it from the top to the bottom.
+- **Gilt Edge** shows "half the ceiling": a second silt burst out of the gallery's ceiling. **The boiler room**: a warm dim light in the dry air above the silver line and drips off the overhead; **the hold**: the lamp's pool brighter and tighter.
+- **Credits** rewritten: the agent laid the foundation; people played it round after round, judged the art and staging, sent back what felt off and chose the voices and music.
+- **Builder**: `moray`, `scorpionfish`, `sully_charge` and `odile_doll` (build inputs only) written to and read from `sprites/source/` (outputs byte-identical), their `unused-files` accept dropped; `davit` and `bunkers` refitted off `hull_tear` and `coal_heap` (no partly covered hotspots left).
+- **Left open**: Boots off greyed outside with Teo's warning, the porthole shortcut, Bartholomew passing the stern, Odile's keepsake lines, the dining saloon and music salon graded, the grouper death picture (no Gemini spent), the stand-spot lint extension.
+
 ## Dec 22 2026: Blackmarsh, panel round 24 (independent): 8.72, and round 25's fixes
 
 - **Panel (independent, five reviewers, at e216194):** critic 8.70, player 8.80, designer 8.80, director 8.50, builder 8.80; average 8.72, red, none ready. The baseline for the push to 9.5 (round 23's 8.88 was partly self-reviewed). Found: with a real mouse a second Talk on Preacher stalled the route at step 36; deeds told over an idle Gus (the climax's valve and padlock, the soak, the mirror's stash, the dummy, the grille, the shower mirror, the tray, the hair, the strip); deaths with their people off stage; a speck of a cockroach; the king raised before it was found; synthesized effects.

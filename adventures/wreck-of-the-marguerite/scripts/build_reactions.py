@@ -5,7 +5,7 @@ shows"). Each sheet is the character's own idle frames with its reactions after 
 already made, in whole game pixels (nothing resampled); the idle loop (`sequence`) never plays a reaction, and the
 generator plays one with play_animation `frames` (listed in sprites/reactions.json), so nothing is shown or hidden.
 
-Reads (written earlier in `make.py art`): sprites/sully_charge.png, sully_turn.png, sully_point.png (build_sprites.py),
+Reads (written earlier in `make.py art`): sprites/source/sully_charge.png (with moray, scorpionfish, odile_doll: build inputs only), sully_turn.png, sully_point.png (build_sprites.py),
 grouper.png, grouper_gape.png (build_sprites.py), moray.png, moray_lunge.png, scorpionfish.png (build_sea_life.py),
 teo.png, odile.png, odile_doll.png (build_sprites.py).
 
@@ -53,12 +53,19 @@ SCALE = 2.0
 REACTIONS = {}
 
 
+SOURCE = {'moray', 'scorpionfish', 'sully_charge', 'odile_doll'}   # build inputs kept in sprites/source/ (round 11)
+
+
+def where(name, ext):
+    return f"sprites/{'source/' if name in SOURCE else ''}{name}.{ext}"
+
+
 def load(name):
-    return np.asarray(Image.open(f'sprites/{name}.png').convert('RGBA')).copy()
+    return np.asarray(Image.open(where(name, 'png')).convert('RGBA')).copy()
 
 
 def frames_of(name):
-    meta = json.load(open(f'sprites/{name}.json'))
+    meta = json.load(open(where(name, 'json')))
     sheet = load(name)
     fw = meta['frame_width']
     return [sheet[:, i * fw:(i + 1) * fw].copy() for i in range(meta.get('columns', 1))], meta
@@ -80,7 +87,7 @@ def save(name, frames, sequence, fps, reactions, anchor_from=None):
     meta = json.load(open(side))
     meta['sequence'] = sequence
     if anchor_from:
-        src = json.load(open(f'sprites/{anchor_from}.json'))
+        src = json.load(open(where(anchor_from, 'json')))
         if src.get('anchor'):
             meta['anchor'] = src['anchor']
     json.dump(meta, open(side, 'w'), indent=2)

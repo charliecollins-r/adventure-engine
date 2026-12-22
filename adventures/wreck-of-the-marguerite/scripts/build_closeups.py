@@ -229,7 +229,7 @@ d = ImageDraw.Draw(im)
 d.rectangle((134, 14, 350, 262), fill=(10, 12, 16))
 d.rectangle((130, 10, 346, 258), fill=(238, 232, 214), outline=OUTLINE)       # the card mount
 cab = Image.open('backgrounds/source/cabin14_low.png').convert('RGB').crop((8, 18, 98, 178))
-girl = Image.open('sprites/odile_doll.png').convert('RGBA')
+girl = Image.open('sprites/source/odile_doll.png').convert('RGBA')
 cab = cab.resize((180, 200), Image.NEAREST).convert('RGBA')
 cab.alpha_composite(girl, (64, 196 - girl.height))
 g = np.asarray(cab.convert('L')).astype(float) / 255

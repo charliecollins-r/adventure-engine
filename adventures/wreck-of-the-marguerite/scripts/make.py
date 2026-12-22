@@ -65,7 +65,7 @@ def py(script, *args):
 # (backgrounds/source/<room>_low.png, read by everything after), the gulls drawn in code, the sprites and icons, the
 # reef's second cast set swimming, the rooms' changed states cut from the edits (they read the rooms' game pixels and
 # items/spanner.png, hammer.png, knife.png), the close-ups
-# (they read the rooms and sprites/odile_doll.png), the floor masks; last the picture log, from every raw folder.
+# (they read the rooms and sprites/source/odile_doll.png), the floor masks; last the picture log, from every raw folder.
 ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_talk.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
        'build_reactions.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
@@ -304,9 +304,10 @@ TOUR = [
          expect={'visible': ['net_cleared']}),     # net_drift is a move_object run: hidden at its end in the state
     # the funnel and the stern
     dict(name='funnel', at=('after', 'promenade_to_funnel', 'move'), wait=1500),
+    # round 11: the ring struck side-on with her own strike sets, shot on the blow (the shake and the rust)
     dict(name='pose-funnel-hammer', at=('after', 'promenade_to_funnel', 'move'),
-         steps=[I('funnel_obj', 'use_item', 'hammer')], wait=4000, capture='on_expect',
-         expect={'pose': 'funnel_obj_hammer', 'heroes': 1}),
+         steps=[I('funnel_obj', 'use_item', 'hammer')], wait=1000, film={'every': 0.25, 'max': 6},
+         expect={'line': 'swing the hammer', 'heroes': 1}),
     dict(name='funnel-grouper-out', at=('after', 'promenade_to_funnel', 'move'),
          steps=[I('funnel_obj', 'use_item', 'hammer')], wait=2500),   # Bartholomew swims out (a move_object run)
     dict(name='stern-afternoon', at=('after', 'motor_car', 'hand'), go='stern', wait=1500),
@@ -564,7 +565,7 @@ def pack():
     if os.path.exists(os.path.join(SCN, 'pack.json')):
         run(['node', 'tools/pack-adventure.mjs', SCN])
     else:
-        run(['node', 'tools/pack-adventure.mjs', SCN, '--compact-audio', '--budget', '30.2'])   # measured 29.2 MB + 1 (Dec 20 2026: the voices, the recorded score, then batch v5's first 82 takes, about 3.1 MB; 29.7 with all 96; it was 9 before any)
+        run(['node', 'tools/pack-adventure.mjs', SCN, '--compact-audio', '--budget', '30.6'])   # 30.4 MB measured on Dec 22 2026 (round 11: three takes, the redrawn rooms), + 0.2; first measured 29.2 MB + 1 (Dec 20 2026: the voices, the recorded score, then batch v5's first 82 takes, about 3.1 MB; 29.7 with all 96; it was 9 before any)
 
 
 ORDER = ['art', 'audio', 'adventure', 'cover', 'check', 'prove', 'tourjson', 'play', 'tour', 'pack']

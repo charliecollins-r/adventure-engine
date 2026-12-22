@@ -20,8 +20,8 @@ Writes (each with its sidecar, advkit.sprites.save_sheet):
     sprites/jelly.png        a moon jellyfish rising and sinking a few pixels
     sprites/lobster.png      still, in its corner (the purser's tenant reads it too: build_tenants.py)
     sprites/source/octopus.png  the reef sheet's octopus (unused since round 8: build_tenants.py draws the galley's in code)
-    sprites/scorpionfish.png the hold's crate-top scorpionfish (still)
-    sprites/moray.png        the moray in its hole at the stern's rudder heel, breathing in and out (2 frames)
+    sprites/source/scorpionfish.png the hold's crate-top scorpionfish (still)
+    sprites/source/moray.png the moray in its hole at the stern's rudder heel, breathing in and out (2 frames)
     sprites/moray_lunge.png  the same moray at full stretch, jaws open (the warning and the death)
 """
 import os, sys
@@ -139,7 +139,8 @@ for dy in [0, 0, 1, 2, 3, 4, 5, 5, 6, 6, 5, 5, 4, 3, 2, 1]:
     jf.append(put(canvas(jelly.shape[1], jelly.shape[0] + 7), jelly, 0, 6 - dy))
 S.save_sheet(jf, 'sprites/jelly.png', frame_rate=3, scale=SCALE)
 for name, f in (('lobster', S.mirror(lobster)), ('scorpionfish', scorp)):
-    S.save_sheet([f], f'sprites/{name}.png', frame_rate=0, scale=SCALE)
+    # the scorpionfish is build_reactions.py's input only (the game shows scorpionfish_react): sprites/source/
+    S.save_sheet([f], f"sprites/{'source/' if name == 'scorpionfish' else ''}{name}.png", frame_rate=0, scale=SCALE)
     print(f'{name}: {f.shape[1]}x{f.shape[0]} game px')
 # the octopus is the galley's tenant now (build_tenants.py draws its ink cloud round this)
 os.makedirs('sprites/source', exist_ok=True)
@@ -188,7 +189,7 @@ def moray_frame(n, extra=0):
     return c
 
 
-S.save_sheet([moray_frame(13), moray_frame(13), moray_frame(22), moray_frame(22)], 'sprites/moray.png',
+S.save_sheet([moray_frame(13), moray_frame(13), moray_frame(22), moray_frame(22)], 'sprites/source/moray.png',
              frame_rate=1.2, scale=SCALE)
 S.save_sheet([moray_frame(eel.shape[1] + LUNGE, LUNGE)], 'sprites/moray_lunge.png', frame_rate=0, scale=SCALE)
 print(f'moray: {W}x{H} game px, the eel {eel.shape[1]}x{EH}')
