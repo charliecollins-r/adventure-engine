@@ -38,8 +38,8 @@
         "label": "rooms, and a night run"
       },
       {
-        "n": "71",
-        "label": "pictures made in Gemini (11 by an agent)"
+        "n": "72",
+        "label": "pictures made in Gemini (12 by an agent)"
       },
       {
         "n": "9",
@@ -60,6 +60,7 @@
     ],
     "made_note": "A person gave AI agents one prompt, and the agents built the foundation from it: the design, the words, the build and the tests. The rest took many rounds with a person, who made the pictures in Gemini from the agents' prompts and picked the keepers (later an agent redrew five rooms and one sheet the same way, from the person's notes), cast the nine voices in ElevenLabs, and played it through again and again, sending back notes until it felt right.",
     "lint": {
+      "reactions_strict": true,
       "no_portrait": [
         "Gus",
         "CO"
@@ -112,7 +113,10 @@
       "reactions": {
         "treeline": "the butter foil 'winks at the sun' in Gus's own hand: the item glinting, not the pines reacting",
         "yard_camera": "the same foil line; the camera's own whir plays camera_servo",
-        "shower_fan": "the fan hums all the time: its blades turn on screen and its hum is in the showers' room bed"
+        "shower_fan": "the fan hums all the time: its blades turn on screen and its hum is in the showers' room bed",
+        "shower_mirror": "the mirror is painted on the wall by its last screw: its wobble is heard (mirror_rattle), not drawn",
+        "tank_stand": "Tank stands only in the 1.2 s before the Food Fight card; the radio line is his seated answer, copied",
+        "tank_stand_legs": "the same standing Tank's legs"
       },
       "stand_spot": {
         "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
@@ -9984,7 +9988,7 @@
           {
             "text": "Blackmarsh Supermax. Four in the morning.",
             "voice": "audio/voice/intro_narr_01.mp3",
-            "pause": 0.4
+            "pause": 0.2
           },
           {
             "text": "An asylum in 1911, a prison since, with miles of marsh on every side.",
@@ -9993,7 +9997,7 @@
           }
         ],
         "hold": 9.2,
-        "tail": 0.2,
+        "tail": 0.1,
         "transition": "cut"
       },
       {
@@ -10058,13 +10062,13 @@
           {
             "text": "On the bus, Gus Mulvaney: forty, an elevator mechanic, twelve years for a robbery.",
             "voice": "audio/voice/intro_narr_03.mp3",
-            "pause": 0.15
+            "pause": 0.1
           }
         ],
         "fade_in": 0.05,
-        "tail": 0.2,
+        "tail": 0.1,
         "transition": "dissolve",
-        "transition_seconds": 1.4
+        "transition_seconds": 1.0
       },
       {
         "background": "backgrounds/cell_day.webp",
@@ -10273,7 +10277,7 @@
           {
             "text": "His kid brother Danny pulled it. Gus was the one with no record to lose.",
             "voice": "audio/voice/intro_narr_04.mp3",
-            "pause": 0.15
+            "pause": 0.05
           },
           {
             "text": "Danny writes every month to say sorry. Gus never writes back.",
@@ -10282,7 +10286,7 @@
           }
         ],
         "fade_in": 0.3,
-        "tail": 0.3,
+        "tail": 0.15,
         "transition": "cut"
       }
     ]
@@ -10353,6 +10357,64 @@
             "down"
           ]
         }
+      },
+      "scratch": {
+        "file": "sprites/gus_scratch.png",
+        "frame_width": 80,
+        "frame_height": 124,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "down"
+        ],
+        "loop": false
+      },
+      "reach": {
+        "file": "sprites/gus_reach.png",
+        "frame_width": 75,
+        "frame_height": 122,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "right"
+        ]
+      },
+      "caught": {
+        "file": "sprites/gus_caught.png",
+        "frame_width": 80,
+        "frame_height": 124,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "down"
+        ],
+        "loop": false
+      },
+      "collapse": {
+        "file": "sprites/gus_collapse.png",
+        "frame_width": 113,
+        "frame_height": 124,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 2,
+        "directions": [
+          "down"
+        ],
+        "loop": false
+      },
+      "flat": {
+        "file": "sprites/gus_flat.png",
+        "frame_width": 113,
+        "frame_height": 124,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "directions": [
+          "down"
+        ]
       }
     },
     "lip_sync": "always",
@@ -10450,7 +10512,6 @@
         "gus_bunk_rise",
         "door_waiting",
         "tray_slot",
-        "tray",
         "shoes_body",
         "kroll_body",
         "dunleavy_body",
@@ -10479,6 +10540,7 @@
         "cell_mirror",
         "ceiling_light",
         "left_wall",
+        "tray",
         "request_form_art",
         "toilet_paper_roll_art",
         "toothpaste_tube_art",
@@ -12945,13 +13007,25 @@
                               "value": "true"
                             },
                             {
-                              "type": "play_sound",
-                              "sound": "tray_clank"
-                            },
-                            {
-                              "type": "delay_then",
-                              "seconds": 1.2,
-                              "effects": [
+                              "type": "play_pose",
+                              "steps": [
+                                {
+                                  "sprite_set": "idle",
+                                  "seconds": 1.2,
+                                  "sound": "tray_clank"
+                                },
+                                {
+                                  "sprite_set": "collapse",
+                                  "seconds": 1.6,
+                                  "effects": [
+                                    {
+                                      "type": "visual_cue",
+                                      "cue": "shake"
+                                    }
+                                  ]
+                                }
+                              ],
+                              "then": [
                                 {
                                   "type": "game_over",
                                   "result": "lose",
@@ -20036,8 +20110,8 @@
                           ]
                         },
                         {
-                          "sprite_set": "idle",
-                          "seconds": 1.4,
+                          "sprite_set": "caught",
+                          "seconds": 1.6,
                           "sound": "cuffs"
                         }
                       ],
@@ -22996,6 +23070,17 @@
           ],
           "then": [
             {
+              "type": "play_animation",
+              "object": "shoes_face",
+              "frames": [
+                2,
+                3,
+                3,
+                2
+              ],
+              "fps": 3
+            },
+            {
               "type": "sequence",
               "beats": [
                 {
@@ -23076,6 +23161,17 @@
           ],
           "then": [
             {
+              "type": "play_animation",
+              "object": "shoes_face",
+              "frames": [
+                2,
+                3,
+                3,
+                2
+              ],
+              "fps": 3
+            },
+            {
               "type": "message",
               "text": "\"Extra butter today, D-14. Don't ask. For the road. Whatever road.\"",
               "voice": "audio/voice/c_shoes_face_3.mp3",
@@ -23112,6 +23208,17 @@
             }
           ],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "shoes_face",
+              "frames": [
+                2,
+                3,
+                3,
+                2
+              ],
+              "fps": 3
+            },
             {
               "type": "message",
               "text": "\"You look like a man with weekend plans, D-14. For the road. Whatever road.\"",
@@ -23150,6 +23257,17 @@
             }
           ],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "shoes_face",
+              "frames": [
+                2,
+                3,
+                3,
+                2
+              ],
+              "fps": 3
+            },
             {
               "type": "show_dialogue",
               "prompt": "\"Morning, D-14! Oatmeal, coffee-flavored water, and the finest butter in the county. No music, though. My radio died. What you need?\"",
@@ -23813,6 +23931,18 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "shoes_face",
+              "frames": [
+                2,
+                3,
+                2,
+                3,
+                2
+              ],
+              "fps": 5
+            },
+            {
               "type": "message",
               "text": "\"Still dead, man. Them contacts are green as a frog.\"",
               "voice": "audio/voice/c_shoes_face_9.mp3",
@@ -23829,6 +23959,18 @@
           "item": "cleaned_radio",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "shoes_face",
+              "frames": [
+                2,
+                3,
+                2,
+                3,
+                2
+              ],
+              "fps": 5
+            },
             {
               "type": "sequence",
               "beats": [
@@ -23866,6 +24008,27 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "right"
+            },
+            {
+              "type": "play_animation",
+              "object": "shoes_face",
+              "frames": [
+                2,
+                3,
+                3,
+                2
+              ],
+              "fps": 3
+            },
             {
               "type": "message",
               "text": "I wave. He waves back with a ladle.",
@@ -23977,7 +24140,19 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Shoes squints at it. \"Can't eat it, can't play it. Keep it, D-14.\""
+          {
+            "text": "Shoes squints at it. \"Can't eat it, can't play it. Keep it, D-14.\"",
+            "react": {
+              "object": "shoes_face",
+              "frames": [
+                2,
+                3,
+                3,
+                2
+              ],
+              "fps": 3
+            }
+          }
         ]
       }
     },
@@ -27439,11 +27614,32 @@
                               "voice": "audio/voice/c_bunk_14.mp3"
                             },
                             {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Shakedown",
-                              "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                              "voice": "audio/voice/death_shakedown.mp3"
+                              "type": "delay_then",
+                              "seconds": 0.3,
+                              "effects": [
+                                {
+                                  "type": "stop_hiding"
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "caught",
+                                      "seconds": 1.6,
+                                      "sound": "cuffs"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "lose",
+                                      "title": "Shakedown",
+                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                      "voice": "audio/voice/death_shakedown.mp3"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ],
                           "else": [
@@ -28110,11 +28306,32 @@
                               "voice": "audio/voice/c_bunk_14.mp3"
                             },
                             {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Shakedown",
-                              "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                              "voice": "audio/voice/death_shakedown.mp3"
+                              "type": "delay_then",
+                              "seconds": 0.3,
+                              "effects": [
+                                {
+                                  "type": "stop_hiding"
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "caught",
+                                      "seconds": 1.6,
+                                      "sound": "cuffs"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "lose",
+                                      "title": "Shakedown",
+                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                      "voice": "audio/voice/death_shakedown.mp3"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ],
                           "else": [
@@ -31278,11 +31495,32 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Shakedown",
-                                  "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/death_shakedown.mp3"
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
+                                    {
+                                      "type": "stop_hiding"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ],
                               "else": [
@@ -32113,11 +32351,32 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Shakedown",
-                                  "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/death_shakedown.mp3"
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
+                                    {
+                                      "type": "stop_hiding"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ],
                               "else": [
@@ -32846,11 +33105,32 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Shakedown",
-                                  "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/death_shakedown.mp3"
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
+                                    {
+                                      "type": "stop_hiding"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ],
                               "else": [
@@ -33729,11 +34009,32 @@
                               "voice": "audio/voice/c_bunk_14.mp3"
                             },
                             {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Shakedown",
-                              "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                              "voice": "audio/voice/death_shakedown.mp3"
+                              "type": "delay_then",
+                              "seconds": 0.3,
+                              "effects": [
+                                {
+                                  "type": "stop_hiding"
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "caught",
+                                      "seconds": 1.6,
+                                      "sound": "cuffs"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "lose",
+                                      "title": "Shakedown",
+                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                      "voice": "audio/voice/death_shakedown.mp3"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ],
                           "else": [
@@ -34400,11 +34701,32 @@
                               "voice": "audio/voice/c_bunk_14.mp3"
                             },
                             {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Shakedown",
-                              "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                              "voice": "audio/voice/death_shakedown.mp3"
+                              "type": "delay_then",
+                              "seconds": 0.3,
+                              "effects": [
+                                {
+                                  "type": "stop_hiding"
+                                },
+                                {
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "caught",
+                                      "seconds": 1.6,
+                                      "sound": "cuffs"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "lose",
+                                      "title": "Shakedown",
+                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                      "voice": "audio/voice/death_shakedown.mp3"
+                                    }
+                                  ]
+                                }
+                              ]
                             }
                           ],
                           "else": [
@@ -37540,11 +37862,32 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Shakedown",
-                                  "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/death_shakedown.mp3"
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
+                                    {
+                                      "type": "stop_hiding"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ],
                               "else": [
@@ -38375,11 +38718,32 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Shakedown",
-                                  "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/death_shakedown.mp3"
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
+                                    {
+                                      "type": "stop_hiding"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ],
                               "else": [
@@ -39108,11 +39472,32 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Shakedown",
-                                  "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/death_shakedown.mp3"
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
+                                    {
+                                      "type": "stop_hiding"
+                                    },
+                                    {
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 }
                               ],
                               "else": [
@@ -44079,8 +44464,8 @@
                   ]
                 },
                 {
-                  "sprite_set": "idle",
-                  "seconds": 1.2,
+                  "sprite_set": "caught",
+                  "seconds": 1.6,
                   "sound": "door_clunk"
                 }
               ],
@@ -47090,7 +47475,7 @@
                   ]
                 },
                 {
-                  "sprite_set": "idle",
+                  "sprite_set": "collapse",
                   "seconds": 1.1,
                   "effects": [
                     {
@@ -47100,7 +47485,7 @@
                   ]
                 },
                 {
-                  "sprite_set": "idle",
+                  "sprite_set": "flat",
                   "seconds": 1.4,
                   "effects": [
                     {
@@ -47172,7 +47557,7 @@
                   ]
                 },
                 {
-                  "sprite_set": "idle",
+                  "sprite_set": "collapse",
                   "seconds": 1.1,
                   "effects": [
                     {
@@ -47182,7 +47567,7 @@
                   ]
                 },
                 {
-                  "sprite_set": "idle",
+                  "sprite_set": "flat",
                   "seconds": 1.4,
                   "effects": [
                     {
@@ -48682,7 +49067,7 @@
                   ]
                 },
                 {
-                  "sprite_set": "idle",
+                  "sprite_set": "caught",
                   "seconds": 1.6,
                   "sound": "siren_distant",
                   "effects": [
@@ -49387,6 +49772,28 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.6
+                }
+              ],
+              "facing": "right"
+            },
+            {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 3
+            },
+            {
               "type": "message",
               "text": "I put my hand to the fence. He puts his to the other side. Neither of us says anything about it.",
               "voice": "audio/voice/y3_052.mp3"
@@ -49429,6 +49836,18 @@
               "type": "set_flag",
               "flag": "yard_met",
               "value": "true"
+            },
+            {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 3
             },
             {
               "type": "show_dialogue",
@@ -49754,6 +50173,17 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "fps": 3
+            },
+            {
               "type": "message",
               "text": "\"Not at me, son. At the trees. And not while that thing's looking.\"",
               "speaker": "Preacher",
@@ -49772,6 +50202,18 @@
             }
           ],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 3
+            },
             {
               "type": "message",
               "text": "\"That's my own hand. You've got the Good Book. Count.\"",
@@ -49792,6 +50234,18 @@
           ],
           "then": [
             {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 3
+            },
+            {
               "type": "message",
               "text": "\"Where does any book start, Mulvaney? Count from there.\"",
               "speaker": "Preacher",
@@ -49810,6 +50264,18 @@
             }
           ],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 3
+            },
             {
               "type": "message",
               "text": "\"Not yet. Hold it up when you're out.\"",
@@ -49830,6 +50296,18 @@
           ],
           "then": [
             {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 3
+            },
+            {
               "type": "message",
               "text": "\"Pretty. That's Shoes's, ain't it?\"",
               "speaker": "Preacher",
@@ -49843,6 +50321,17 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "fps": 3
+            },
+            {
               "type": "message",
               "text": "\"Not in front of that camera. Down your leg, and keep it there.\"",
               "speaker": "Preacher"
@@ -49854,6 +50343,17 @@
           "item": "penlight",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "fps": 3
+            },
             {
               "type": "message",
               "text": "\"Not in front of that camera. Down your leg, and keep it there.\"",
@@ -49867,6 +50367,17 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "fps": 3
+            },
+            {
               "type": "message",
               "text": "\"Not in front of that camera. Down your leg, and keep it there.\"",
               "speaker": "Preacher"
@@ -49879,6 +50390,18 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 3
+            },
+            {
               "type": "message",
               "text": "\"Birdie drew that from the county records. Left. Always left.\"",
               "speaker": "Preacher"
@@ -49890,6 +50413,18 @@
           "item": "stamp_book",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "preacher_yard",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 3
+            },
             {
               "type": "message",
               "text": "\"Those are for a scared man. I'm past scared.\"",
@@ -49933,7 +50468,19 @@
             [20, 18],
             [20, 18]
           ]
-        }
+        },
+        "sequence": [
+          0,
+          1,
+          2,
+          4,
+          5,
+          6,
+          9,
+          10,
+          11,
+          12
+        ]
       },
       "shadow": {
         "width": 46,
@@ -49944,7 +50491,20 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "\"I've had thirty-one years to want things. That ain't one of them.\""
+          {
+            "text": "\"I've had thirty-one years to want things. That ain't one of them.\"",
+            "react": {
+              "object": "preacher_yard",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 3
+            }
+          }
         ]
       }
     },
@@ -53901,8 +54461,8 @@
                   ]
                 },
                 {
-                  "sprite_set": "idle",
-                  "seconds": 1.2,
+                  "sprite_set": "caught",
+                  "seconds": 1.6,
                   "effects": [
                     {
                       "type": "visual_cue",
@@ -54352,7 +54912,7 @@
                   ]
                 },
                 {
-                  "sprite_set": "idle",
+                  "sprite_set": "collapse",
                   "seconds": 1.4,
                   "effects": [
                     {
@@ -54615,7 +55175,7 @@
                                           ]
                                         },
                                         {
-                                          "sprite_set": "idle",
+                                          "sprite_set": "caught",
                                           "seconds": 1.6,
                                           "sound": "cuffs",
                                           "effects": [
@@ -54958,7 +55518,7 @@
                                           ]
                                         },
                                         {
-                                          "sprite_set": "idle",
+                                          "sprite_set": "caught",
                                           "seconds": 1.6,
                                           "sound": "cuffs",
                                           "effects": [
@@ -55301,7 +55861,7 @@
                                           ]
                                         },
                                         {
-                                          "sprite_set": "idle",
+                                          "sprite_set": "caught",
                                           "seconds": 1.6,
                                           "sound": "cuffs",
                                           "effects": [
@@ -55567,6 +56127,18 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "chow_guard",
+              "frames": [
+                4,
+                5,
+                4,
+                5,
+                4
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "Show the man with the wand the exact thing his wand is for? I keep my jumpsuit zipped and my face boring."
             }
@@ -55578,6 +56150,18 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "chow_guard",
+              "frames": [
+                4,
+                5,
+                4,
+                5,
+                4
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "I keep the spoon flat against my wrist and walk the long way round the CO. Not today."
             }
@@ -55588,6 +56172,17 @@
           "item": "stamp_book",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "chow_guard",
+              "frames": [
+                9,
+                10,
+                10,
+                9
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one."
@@ -55636,6 +56231,18 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                3,
+                4,
+                3,
+                4,
+                3
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "I take a tray. Chili mac. It's mostly mac. The chili is a rumor.",
               "voice": "audio/voice/h3_123.mp3"
@@ -55650,6 +56257,17 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                11,
+                12,
+                12,
+                11
+              ],
+              "fps": 4
+            },
             {
               "type": "random_message",
               "messages": [
@@ -55671,6 +56289,22 @@
           "item": "fixed_radio",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                11,
+                12,
+                12,
+                11,
+                3,
+                4,
+                3,
+                4,
+                3
+              ],
+              "fps": 4
+            },
             {
               "type": "sequence",
               "beats": [
@@ -55734,6 +56368,30 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 4
+            },
+            {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "Shoes sees the shape under my jumpsuit and gets very interested in his steam tray. \"Didn't see that, D-14. Don't make me see it twice.\""
             }
@@ -55744,6 +56402,18 @@
           "item": "steel_spoon",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "\"Put that back where it lives,\" Shoes says out of the side of his mouth, still scooping. \"They wand you, then they wand me.\""
@@ -55756,6 +56426,18 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "Shoes winces at his dead radio. \"Don't show me the body, D-14. Bring it back breathing.\""
             }
@@ -55766,6 +56448,18 @@
           "item": "cleaned_radio",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "Shoes turns the dial. Nothing. \"Nice and shiny, and still dead. One of them battery tabs is gone, man.\""
@@ -56069,6 +56763,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                7,
+                8,
+                9,
+                9,
+                9,
+                8,
+                7
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "I say grace. Tank stares. I add a line about Tank.",
               "voice": "audio/voice/h3_138.mp3"
@@ -56143,6 +56851,30 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                7,
+                8,
+                9,
+                9,
+                9,
+                8,
+                7
+              ],
+              "fps": 4
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "scratch",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "down"
+            },
+            {
               "type": "message",
               "text": "I am not touching Tank. Nobody touches Tank.",
               "voice": "audio/voice/h3_141.mp3"
@@ -56158,6 +56890,20 @@
           "item": "fixed_radio",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                7,
+                8,
+                9,
+                9,
+                9,
+                8,
+                7
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "Tank looks at it, looks at me, goes back to his cornbread.",
@@ -56175,6 +56921,17 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                10,
+                11,
+                11,
+                10
+              ],
+              "fps": 3
+            },
+            {
               "type": "message",
               "text": "I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating."
             }
@@ -56185,6 +56942,20 @@
           "item": "spork",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                7,
+                8,
+                9,
+                9,
+                9,
+                8,
+                7
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear."
@@ -56197,6 +56968,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                7,
+                8,
+                9,
+                9,
+                9,
+                8,
+                7
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "Tank already has a spoon. By the size of him he's had several of everybody's."
             }
@@ -56207,6 +56992,20 @@
           "item": "stamp_book",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                7,
+                8,
+                9,
+                9,
+                9,
+                8,
+                7
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."
@@ -56240,6 +57039,18 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "tank",
+                              "frames": [
+                                13,
+                                14,
+                                14,
+                                13,
+                                0
+                              ],
+                              "fps": 3
+                            },
                             {
                               "type": "message",
                               "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
@@ -56309,13 +57120,25 @@
                       "value": "true"
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "tray_clank"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 1.2,
-                      "effects": [
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "idle",
+                          "seconds": 1.2,
+                          "sound": "tray_clank"
+                        },
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.6,
+                          "effects": [
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "game_over",
                           "result": "lose",
@@ -56347,6 +57170,19 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "tank",
+                              "frames": [
+                                10,
+                                11,
+                                12,
+                                11,
+                                12,
+                                10
+                              ],
+                              "fps": 5
+                            },
+                            {
                               "type": "message",
                               "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
                               "voice": "audio/voice/h3_145.mp3"
@@ -56371,6 +57207,20 @@
                         }
                       ],
                       "then": [
+                        {
+                          "type": "play_animation",
+                          "object": "tank",
+                          "frames": [
+                            7,
+                            8,
+                            9,
+                            9,
+                            9,
+                            8,
+                            7
+                          ],
+                          "fps": 4
+                        },
                         {
                           "type": "message",
                           "text": "\"Manners first.\"",
@@ -56404,20 +57254,20 @@
         "facing": "left"
       },
       "sprite": {
-        "file": "sprites/chow_tank.png",
+        "file": "sprites/chow_tank_r.png",
         "frame_width": 60,
         "frame_height": 58,
-        "columns": 13,
+        "columns": 15,
         "rows": 1,
         "frame_rate": 1.5,
         "scale": 2.0,
         "speaker": "Tank",
         "talk_overlay": {
-          "file": "sprites/chow_tank_mouth.png",
+          "file": "sprites/chow_tank_r_mouth.png",
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 13,
+          "columns": 15,
           "anchor": [
             [29, 19],
             [29, 19],
@@ -56431,12 +57281,31 @@
             [29, 19],
             [29, 19],
             [29, 19],
-            [29, 19]
+            [29, 19],
+            [29, 20],
+            [29, 21]
           ]
         },
         "edge_ok": [
           "left",
           "right"
+        ],
+        "sequence": [
+          0,
+          1,
+          0,
+          1,
+          2,
+          3,
+          4,
+          3,
+          2,
+          0,
+          1,
+          5,
+          6,
+          5,
+          6
         ]
       },
       "visible_when": [
@@ -56449,7 +57318,20 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Tank chews, swallows, and lets it go by without comment."
+          {
+            "text": "Tank chews, swallows, and lets it go by without comment.",
+            "react": {
+              "object": "tank",
+              "frames": [
+                2,
+                3,
+                4,
+                3,
+                2
+              ],
+              "fps": 3
+            }
+          }
         ]
       }
     },
@@ -56586,6 +57468,18 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "tank",
+                              "frames": [
+                                13,
+                                14,
+                                14,
+                                13,
+                                0
+                              ],
+                              "fps": 3
+                            },
+                            {
                               "type": "message",
                               "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
                               "voice": "audio/voice/h3_143.mp3"
@@ -56654,13 +57548,25 @@
                       "value": "true"
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "tray_clank"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 1.2,
-                      "effects": [
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "idle",
+                          "seconds": 1.2,
+                          "sound": "tray_clank"
+                        },
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.6,
+                          "effects": [
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "game_over",
                           "result": "lose",
@@ -56692,6 +57598,19 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "tank",
+                              "frames": [
+                                10,
+                                11,
+                                12,
+                                11,
+                                12,
+                                10
+                              ],
+                              "fps": 5
+                            },
+                            {
                               "type": "message",
                               "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
                               "voice": "audio/voice/h3_145.mp3"
@@ -56716,6 +57635,20 @@
                         }
                       ],
                       "then": [
+                        {
+                          "type": "play_animation",
+                          "object": "tank",
+                          "frames": [
+                            7,
+                            8,
+                            9,
+                            9,
+                            9,
+                            8,
+                            7
+                          ],
+                          "fps": 4
+                        },
                         {
                           "type": "message",
                           "text": "\"Manners first.\"",
@@ -56821,6 +57754,27 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "scratch",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "down"
+            },
+            {
               "type": "message",
               "text": "I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.",
               "voice": "audio/voice/h3_146.mp3"
@@ -56837,6 +57791,56 @@
             }
           ],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
             {
               "type": "show_dialogue",
               "prompt": "\"Our business is done, D-14. Enjoy your evening.\"",
@@ -56860,6 +57864,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
@@ -56893,6 +57917,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Mm.\"",
                               "speaker": "Ruiz",
@@ -56921,6 +57965,56 @@
             }
           ],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
             {
               "type": "show_dialogue",
               "prompt": "\"Mulvaney. Something I can do for you?\"",
@@ -56954,6 +58048,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
@@ -56994,6 +58108,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
                               "speaker": "Ruiz",
@@ -57005,6 +58139,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
@@ -57064,6 +58218,21 @@
                                       "value": "true"
                                     },
                                     {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
                                       "voice": "audio/voice/r_ruiz_2.mp3"
@@ -57074,6 +58243,26 @@
                                   "wait": 0.5,
                                   "after_voice": true,
                                   "effects": [
+                                    {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
                                     {
                                       "type": "message",
                                       "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
@@ -57137,6 +58326,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
                               "speaker": "Ruiz",
@@ -57169,6 +58378,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Mm.\"",
                               "speaker": "Ruiz",
@@ -57192,9 +58421,74 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
               "type": "set_flag",
               "flag": "ruiz_greeted",
               "value": "true"
+            },
+            {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
             },
             {
               "type": "show_dialogue",
@@ -57230,6 +58524,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
                               "speaker": "Ruiz",
@@ -57269,6 +58583,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
                               "speaker": "Ruiz",
@@ -57280,6 +58614,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
@@ -57339,6 +58693,21 @@
                                       "value": "true"
                                     },
                                     {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
                                       "voice": "audio/voice/r_ruiz_2.mp3"
@@ -57349,6 +58718,26 @@
                                   "wait": 0.5,
                                   "after_voice": true,
                                   "effects": [
+                                    {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
                                     {
                                       "type": "message",
                                       "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
@@ -57412,6 +58801,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
                               "speaker": "Ruiz",
@@ -57444,6 +58853,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Mm.\"",
                               "speaker": "Ruiz",
@@ -57474,6 +58903,21 @@
           ],
           "then": [
             {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
               "type": "show_dialogue",
               "prompt": "Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?",
               "choices": [
@@ -57499,6 +58943,21 @@
                               "value": "true"
                             },
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
                               "voice": "audio/voice/r_ruiz_2.mp3"
@@ -57509,6 +58968,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
@@ -57547,6 +59026,26 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"",
               "speaker": "Ruiz",
@@ -57561,34 +59060,61 @@
         "facing": "right"
       },
       "sprite": {
-        "file": "sprites/chow_ruiz.png",
+        "file": "sprites/chow_ruiz_r.png",
         "frame_width": 64,
-        "frame_height": 58,
-        "columns": 1,
+        "frame_height": 61,
+        "columns": 4,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 1.5,
         "scale": 2.0,
         "speaker": "Ruiz",
         "talk_overlay": {
-          "file": "sprites/chow_ruiz_mouth.png",
+          "file": "sprites/chow_ruiz_r_mouth.png",
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 1,
+          "columns": 4,
           "anchor": [
-            [38, 27]
+            [38, 30],
+            [38, 29],
+            [38, 28],
+            [38, 30]
           ]
         },
         "edge_ok": [
           "left",
           "right"
+        ],
+        "sequence": [
+          0,
+          0,
+          0,
+          3,
+          0,
+          3,
+          0,
+          0,
+          0,
+          3
         ]
       },
       "look_range": 220,
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Ruiz glances at what I'm holding and goes back to his notebook. \"That is not music, D-14.\""
+          {
+            "text": "Ruiz glances at what I'm holding and goes back to his notebook. \"That is not music, D-14.\"",
+            "react": {
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            }
+          }
         ]
       }
     },
@@ -57627,6 +59153,30 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                7,
+                8,
+                9,
+                9,
+                9,
+                8,
+                7
+              ],
+              "fps": 4
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "scratch",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "down"
+            },
+            {
               "type": "message",
               "text": "I am not touching Tank. Nobody touches Tank.",
               "voice": "audio/voice/h3_141.mp3"
@@ -57642,6 +59192,20 @@
           "item": "fixed_radio",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                7,
+                8,
+                9,
+                9,
+                9,
+                8,
+                7
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "Tank looks at it, looks at me, goes back to his cornbread.",
@@ -57659,6 +59223,17 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                10,
+                11,
+                11,
+                10
+              ],
+              "fps": 3
+            },
+            {
               "type": "message",
               "text": "I tilt the pie tin so Tank can see himself in it. He checks a front tooth and goes back to eating."
             }
@@ -57669,6 +59244,20 @@
           "item": "spork",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                7,
+                8,
+                9,
+                9,
+                9,
+                8,
+                7
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "Tank eats cornbread with his hands. A spork at this table is an insult he decides not to hear."
@@ -57681,6 +59270,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                7,
+                8,
+                9,
+                9,
+                9,
+                8,
+                7
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "Tank already has a spoon. By the size of him he's had several of everybody's."
             }
@@ -57691,6 +59294,20 @@
           "item": "stamp_book",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "tank",
+              "frames": [
+                7,
+                8,
+                9,
+                9,
+                9,
+                8,
+                7
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "Tank weighs the stamp book in a hand the size of the tray and gives it back. At this table, cornbread spends better."
@@ -57724,6 +59341,18 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "tank",
+                              "frames": [
+                                13,
+                                14,
+                                14,
+                                13,
+                                0
+                              ],
+                              "fps": 3
+                            },
                             {
                               "type": "message",
                               "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
@@ -57793,13 +59422,25 @@
                       "value": "true"
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "tray_clank"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 1.2,
-                      "effects": [
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "idle",
+                          "seconds": 1.2,
+                          "sound": "tray_clank"
+                        },
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.6,
+                          "effects": [
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "game_over",
                           "result": "lose",
@@ -57831,6 +59472,19 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "tank",
+                              "frames": [
+                                10,
+                                11,
+                                12,
+                                11,
+                                12,
+                                10
+                              ],
+                              "fps": 5
+                            },
+                            {
                               "type": "message",
                               "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
                               "voice": "audio/voice/h3_145.mp3"
@@ -57855,6 +59509,20 @@
                         }
                       ],
                       "then": [
+                        {
+                          "type": "play_animation",
+                          "object": "tank",
+                          "frames": [
+                            7,
+                            8,
+                            9,
+                            9,
+                            9,
+                            8,
+                            7
+                          ],
+                          "fps": 4
+                        },
                         {
                           "type": "message",
                           "text": "\"Manners first.\"",
@@ -57907,7 +59575,20 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Tank chews, swallows, and lets it go by without comment."
+          {
+            "text": "Tank chews, swallows, and lets it go by without comment.",
+            "react": {
+              "object": "tank",
+              "frames": [
+                2,
+                3,
+                4,
+                3,
+                2
+              ],
+              "fps": 3
+            }
+          }
         ]
       }
     },
@@ -58044,6 +59725,18 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "tank",
+                              "frames": [
+                                13,
+                                14,
+                                14,
+                                13,
+                                0
+                              ],
+                              "fps": 3
+                            },
+                            {
                               "type": "message",
                               "text": "I slide it over. Tank nods once. In here that's a friendship. I'll take it.",
                               "voice": "audio/voice/h3_143.mp3"
@@ -58112,13 +59805,25 @@
                       "value": "true"
                     },
                     {
-                      "type": "play_sound",
-                      "sound": "tray_clank"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 1.2,
-                      "effects": [
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "idle",
+                          "seconds": 1.2,
+                          "sound": "tray_clank"
+                        },
+                        {
+                          "sprite_set": "collapse",
+                          "seconds": 1.6,
+                          "effects": [
+                            {
+                              "type": "visual_cue",
+                              "cue": "shake"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
                         {
                           "type": "game_over",
                           "result": "lose",
@@ -58150,6 +59855,19 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "tank",
+                              "frames": [
+                                10,
+                                11,
+                                12,
+                                11,
+                                12,
+                                10
+                              ],
+                              "fps": 5
+                            },
+                            {
                               "type": "message",
                               "text": "Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.",
                               "voice": "audio/voice/h3_145.mp3"
@@ -58174,6 +59892,20 @@
                         }
                       ],
                       "then": [
+                        {
+                          "type": "play_animation",
+                          "object": "tank",
+                          "frames": [
+                            7,
+                            8,
+                            9,
+                            9,
+                            9,
+                            8,
+                            7
+                          ],
+                          "fps": 4
+                        },
                         {
                           "type": "message",
                           "text": "\"Manners first.\"",
@@ -58264,6 +59996,27 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "scratch",
+                  "seconds": 1.2
+                }
+              ],
+              "facing": "down"
+            },
+            {
               "type": "message",
               "text": "I keep my hands to myself. Ruiz has a three-seat moat, and I can't swim.",
               "voice": "audio/voice/h3_146.mp3"
@@ -58280,6 +60033,56 @@
             }
           ],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
             {
               "type": "show_dialogue",
               "prompt": "\"Our business is done, D-14. Enjoy your evening.\"",
@@ -58303,6 +60106,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
@@ -58336,6 +60159,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Mm.\"",
                               "speaker": "Ruiz",
@@ -58364,6 +60207,56 @@
             }
           ],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
             {
               "type": "show_dialogue",
               "prompt": "\"Mulvaney. Something I can do for you?\"",
@@ -58397,6 +60290,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
@@ -58437,6 +60350,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
                               "speaker": "Ruiz",
@@ -58448,6 +60381,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
@@ -58507,6 +60460,21 @@
                                       "value": "true"
                                     },
                                     {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
                                       "voice": "audio/voice/r_ruiz_2.mp3"
@@ -58517,6 +60485,26 @@
                                   "wait": 0.5,
                                   "after_voice": true,
                                   "effects": [
+                                    {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
                                     {
                                       "type": "message",
                                       "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
@@ -58580,6 +60568,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
                               "speaker": "Ruiz",
@@ -58612,6 +60620,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Mm.\"",
                               "speaker": "Ruiz",
@@ -58635,9 +60663,74 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
               "type": "set_flag",
               "flag": "ruiz_greeted",
               "value": "true"
+            },
+            {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
             },
             {
               "type": "show_dialogue",
@@ -58673,6 +60766,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Dunleavy. Three hundred, by Friday. A tired man, Dunleavy. Tired men pay late.\"",
                               "speaker": "Ruiz",
@@ -58712,6 +60825,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Clear it? Ha. My cell is quiet as a coffin, Mulvaney. Bring me music and I'll tear the page out.\"",
                               "speaker": "Ruiz",
@@ -58723,6 +60856,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"What Dunleavy does then is between him and his conscience. And you.\"",
@@ -58782,6 +60935,21 @@
                                       "value": "true"
                                     },
                                     {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
+                                    {
                                       "type": "message",
                                       "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
                                       "voice": "audio/voice/r_ruiz_2.mp3"
@@ -58792,6 +60960,26 @@
                                   "wait": 0.5,
                                   "after_voice": true,
                                   "effects": [
+                                    {
+                                      "type": "play_animation",
+                                      "object": "ruiz",
+                                      "frames": [
+                                        1,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        2,
+                                        1,
+                                        0
+                                      ],
+                                      "fps": 4
+                                    },
                                     {
                                       "type": "message",
                                       "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
@@ -58855,6 +61043,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Birds? Every month, birds. Some carry phones. Some carry worse. A wise man watches the camera, and waves at the trees when it isn't watching.\"",
                               "speaker": "Ruiz",
@@ -58887,6 +61095,26 @@
                           "after_voice": true,
                           "effects": [
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "\"Mm.\"",
                               "speaker": "Ruiz",
@@ -58917,6 +61145,21 @@
           ],
           "then": [
             {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
               "type": "show_dialogue",
               "prompt": "Shoes's radio. He's been waiting on it since Tuesday, and he was going to pay me in stamps. Give it to Ruiz anyway?",
               "choices": [
@@ -58942,6 +61185,21 @@
                               "value": "true"
                             },
                             {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
+                            {
                               "type": "message",
                               "text": "I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar.",
                               "voice": "audio/voice/r_ruiz_2.mp3"
@@ -58952,6 +61210,26 @@
                           "wait": 0.5,
                           "after_voice": true,
                           "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "ruiz",
+                              "frames": [
+                                1,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                1,
+                                0
+                              ],
+                              "fps": 4
+                            },
                             {
                               "type": "message",
                               "text": "\"Dunleavy's marker. Paid in full. Tell him who paid it.\"",
@@ -58990,6 +61268,26 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"",
               "speaker": "Ruiz",
@@ -59023,7 +61321,19 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Ruiz glances at what I'm holding and goes back to his notebook. \"That is not music, D-14.\""
+          {
+            "text": "Ruiz glances at what I'm holding and goes back to his notebook. \"That is not music, D-14.\"",
+            "react": {
+              "object": "ruiz",
+              "frames": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "fps": 4
+            }
+          }
         ]
       }
     },
@@ -61428,7 +63738,19 @@
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\""
+          {
+            "text": "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\"",
+            "react": {
+              "object": "dunleavy_waiting",
+              "frames": [
+                2,
+                3,
+                3,
+                2
+              ],
+              "fps": 3
+            }
+          }
         ],
         "hand": [
           "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
@@ -63151,6 +65473,18 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                3,
+                4,
+                3,
+                4,
+                3
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "I take a tray. Chili mac. It's mostly mac. The chili is a rumor.",
               "voice": "audio/voice/h3_123.mp3"
@@ -63165,6 +65499,17 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                11,
+                12,
+                12,
+                11
+              ],
+              "fps": 4
+            },
             {
               "type": "random_message",
               "messages": [
@@ -63186,6 +65531,22 @@
           "item": "fixed_radio",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                11,
+                12,
+                12,
+                11,
+                3,
+                4,
+                3,
+                4,
+                3
+              ],
+              "fps": 4
+            },
             {
               "type": "sequence",
               "beats": [
@@ -63249,6 +65610,30 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 4
+            },
+            {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "Shoes sees the shape under my jumpsuit and gets very interested in his steam tray. \"Didn't see that, D-14. Don't make me see it twice.\""
             }
@@ -63259,6 +65644,18 @@
           "item": "steel_spoon",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "\"Put that back where it lives,\" Shoes says out of the side of his mouth, still scooping. \"They wand you, then they wand me.\""
@@ -63271,6 +65668,18 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "Shoes winces at his dead radio. \"Don't show me the body, D-14. Bring it back breathing.\""
             }
@@ -63281,6 +65690,18 @@
           "item": "cleaned_radio",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "chow_shoes",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "Shoes turns the dial. Nothing. \"Nice and shiny, and still dead. One of them battery tabs is gone, man.\""
@@ -63318,12 +65739,34 @@
             [28, 20],
             [28, 20]
           ]
-        }
+        },
+        "sequence": [
+          0,
+          1,
+          2,
+          5,
+          6,
+          9,
+          10
+        ]
       },
       "talk_range": 60,
       "fallbacks": {
         "use_item": [
-          "Shoes squints at it. \"Can't eat it, can't play it. Keep it, D-14.\""
+          {
+            "text": "Shoes squints at it. \"Can't eat it, can't play it. Keep it, D-14.\"",
+            "react": {
+              "object": "chow_shoes",
+              "frames": [
+                7,
+                8,
+                8,
+                8,
+                7
+              ],
+              "fps": 4
+            }
+          }
         ]
       }
     },
@@ -63440,7 +65883,7 @@
                                           ]
                                         },
                                         {
-                                          "sprite_set": "idle",
+                                          "sprite_set": "caught",
                                           "seconds": 1.6,
                                           "sound": "cuffs",
                                           "effects": [
@@ -63783,7 +66226,7 @@
                                           ]
                                         },
                                         {
-                                          "sprite_set": "idle",
+                                          "sprite_set": "caught",
                                           "seconds": 1.6,
                                           "sound": "cuffs",
                                           "effects": [
@@ -64126,7 +66569,7 @@
                                           ]
                                         },
                                         {
-                                          "sprite_set": "idle",
+                                          "sprite_set": "caught",
                                           "seconds": 1.6,
                                           "sound": "cuffs",
                                           "effects": [
@@ -64392,6 +66835,18 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "chow_guard",
+              "frames": [
+                4,
+                5,
+                4,
+                5,
+                4
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "Show the man with the wand the exact thing his wand is for? I keep my jumpsuit zipped and my face boring."
             }
@@ -64403,6 +66858,18 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "chow_guard",
+              "frames": [
+                4,
+                5,
+                4,
+                5,
+                4
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "I keep the spoon flat against my wrist and walk the long way round the CO. Not today."
             }
@@ -64413,6 +66880,17 @@
           "item": "stamp_book",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "chow_guard",
+              "frames": [
+                9,
+                10,
+                10,
+                9
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "Stamps, in front of the whole hall, to a CO who owes nobody? It's Dunleavy who has the debt, not this one."
@@ -64427,7 +66905,45 @@
         "columns": 15,
         "rows": 1,
         "frame_rate": 1.5,
-        "scale": 2.0
+        "scale": 2.0,
+        "speaker": "CO",
+        "talk_overlay": {
+          "file": "sprites/chow_guard_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 15,
+          "anchor": [
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [31, 19],
+            [31, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19]
+          ]
+        },
+        "sequence": [
+          0,
+          1,
+          2,
+          3,
+          6,
+          7,
+          8,
+          11,
+          12,
+          13,
+          14
+        ]
       },
       "shadow": {
         "width": 44,
@@ -64443,7 +66959,20 @@
       },
       "fallbacks": {
         "use_item": [
-          "The CO taps his wand on his palm. \"Whatever that is, it goes back to your cell with you.\""
+          {
+            "text": "The CO taps his wand on his palm. \"Whatever that is, it goes back to your cell with you.\"",
+            "react": {
+              "object": "chow_guard",
+              "frames": [
+                4,
+                5,
+                4,
+                5,
+                4
+              ],
+              "fps": 4
+            }
+          }
         ]
       }
     },
@@ -64554,6 +67083,19 @@
           ],
           "then": [
             {
+              "type": "play_animation",
+              "object": "shower_dunleavy",
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "fps": 5
+            },
+            {
               "type": "message",
               "text": "Dunleavy, staring at his phone like it owes him money. Which, the way I hear it, it might.",
               "voice": "audio/voice/s3_110.mp3"
@@ -64571,6 +67113,19 @@
           ],
           "then": [
             {
+              "type": "play_animation",
+              "object": "shower_dunleavy",
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "fps": 5
+            },
+            {
               "type": "message",
               "text": "Dunleavy, looking rested. Paid men sleep.",
               "voice": "audio/voice/s3_111.mp3"
@@ -64587,6 +67142,19 @@
             }
           ],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "shower_dunleavy",
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "fps": 5
+            },
             {
               "type": "sequence",
               "beats": [
@@ -64733,6 +67301,19 @@
           "verb": "look",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "shower_dunleavy",
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "fps": 5
+            },
             {
               "type": "message",
               "text": "Dunleavy, staring at his phone like it owes him money. Kroll, staring at me like I do.",
@@ -65481,6 +68062,22 @@
         "edge_ok": [
           "left",
           "right"
+        ],
+        "sequence": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          16,
+          17,
+          18,
+          19
         ]
       },
       "talk_range": 60,
@@ -65491,7 +68088,21 @@
       },
       "fallbacks": {
         "use_item": [
-          "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\""
+          {
+            "text": "Dunleavy glances at my hand and back at his phone. \"That's not money, Mulvaney.\"",
+            "react": {
+              "object": "shower_dunleavy",
+              "frames": [
+                10,
+                11,
+                12,
+                13,
+                14,
+                15
+              ],
+              "fps": 5
+            }
+          }
         ],
         "hand": [
           "Dunleavy steps back. \"Hands to yourself. I've got enough problems.\""
@@ -65528,6 +68139,20 @@
           ],
           "then": [
             {
+              "type": "play_animation",
+              "object": "shower_kroll",
+              "frames": [
+                5,
+                6,
+                7,
+                7,
+                7,
+                6,
+                5
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "Kroll, tapping his baton on his palm, staring at me like I owe him money.",
               "voice": "audio/voice/s3_112.mp3"
@@ -65539,6 +68164,17 @@
           "item": "stamp_book",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "shower_kroll",
+              "frames": [
+                12,
+                13,
+                13,
+                12
+              ],
+              "fps": 3
+            },
             {
               "type": "message",
               "text": "Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying.",
@@ -65552,6 +68188,17 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "shower_kroll",
+              "frames": [
+                12,
+                13,
+                13,
+                12
+              ],
+              "fps": 3
+            },
+            {
               "type": "message",
               "text": "Pay Kroll? He'd take it, then take me, and then go looking for whoever I'm paying.",
               "voice": "audio/voice/r11_19.mp3"
@@ -65563,6 +68210,20 @@
           "item": "spork",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "shower_kroll",
+              "frames": [
+                5,
+                6,
+                7,
+                7,
+                7,
+                6,
+                5
+              ],
+              "fps": 4
+            },
             {
               "type": "message",
               "text": "Wave a spork at Sergeant Kroll? I'd like to keep my teeth.",
@@ -65580,6 +68241,20 @@
             }
           ],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "shower_kroll",
+              "frames": [
+                5,
+                6,
+                7,
+                7,
+                7,
+                6,
+                5
+              ],
+              "fps": 4
+            },
             {
               "type": "sequence",
               "beats": [
@@ -65657,6 +68332,17 @@
           ],
           "then": [
             {
+              "type": "play_animation",
+              "object": "shower_kroll",
+              "frames": [
+                12,
+                13,
+                13,
+                12
+              ],
+              "fps": 3
+            },
+            {
               "type": "sequence",
               "beats": [
                 {
@@ -65733,6 +68419,20 @@
           ],
           "then": [
             {
+              "type": "play_animation",
+              "object": "shower_kroll",
+              "frames": [
+                5,
+                6,
+                7,
+                7,
+                7,
+                6,
+                5
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "\"You look rested, Dunleavy. Pay somebody off?\"",
               "speaker": "Kroll",
@@ -65745,6 +68445,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "shower_kroll",
+              "frames": [
+                5,
+                6,
+                7,
+                7,
+                7,
+                6,
+                5
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "Dunleavy, staring at his phone like it owes him money. Kroll, staring at me like I do.",
               "voice": "audio/voice/s3_079.mp3"
@@ -65755,6 +68469,17 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "shower_kroll",
+              "frames": [
+                12,
+                13,
+                13,
+                12
+              ],
+              "fps": 3
+            },
             {
               "type": "show_dialogue",
               "prompt": "\"Done, Mulvaney? Or are you growing gills?\"",
@@ -65968,6 +68693,17 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "shower_kroll",
+              "frames": [
+                12,
+                13,
+                13,
+                12
+              ],
+              "fps": 3
+            },
             {
               "type": "show_dialogue",
               "prompt": "\"Done, Mulvaney? Or are you growing gills?\"",
@@ -66457,6 +69193,23 @@
           "top",
           "left",
           "right"
+        ],
+        "sequence": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          8,
+          9,
+          10,
+          11,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
         ]
       },
       "talk_range": 60,
@@ -66467,7 +69220,19 @@
       },
       "fallbacks": {
         "use_item": [
-          "Kroll looks at what's in my hand. \"Put that away before I make it evidence, Mulvaney.\""
+          {
+            "text": "Kroll looks at what's in my hand. \"Put that away before I make it evidence, Mulvaney.\"",
+            "react": {
+              "object": "shower_kroll",
+              "frames": [
+                12,
+                13,
+                13,
+                12
+              ],
+              "fps": 3
+            }
+          }
         ],
         "hand": [
           "I keep my hands where Kroll can see them. It's the only thing he likes about me."
@@ -66530,6 +69295,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "cell_roach",
+              "frames": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0
+              ],
+              "fps": 8
+            },
             {
               "type": "message",
               "text": "\"Evening.\" It waves an antenna at me. Friendlier than Kroll."
@@ -66637,6 +69415,19 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "yard_crow",
+              "frames": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0
+              ],
+              "fps": 6
+            },
+            {
               "type": "message",
               "text": "\"Caw.\" Not a word back. Even the birds in here know to keep their mouths shut."
             }
@@ -66736,6 +69527,19 @@
           "verb": "talk",
           "when": [],
           "then": [
+            {
+              "type": "play_animation",
+              "object": "chase_rat",
+              "frames": [
+                1,
+                0,
+                1,
+                0,
+                1,
+                0
+              ],
+              "fps": 8
+            },
             {
               "type": "message",
               "text": "\"Which way's out?\" No answer, but its nose stays pointed at the left-hand gate."
@@ -67982,7 +70786,7 @@
                   ]
                 },
                 {
-                  "sprite_set": "idle",
+                  "sprite_set": "caught",
                   "seconds": 1.6,
                   "sound": "siren_distant",
                   "effects": [

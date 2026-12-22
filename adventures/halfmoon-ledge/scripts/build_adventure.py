@@ -254,9 +254,9 @@ RAIL_SPOT = (630, 650)          # the gallery: at the near rail, the ledge ahead
 CW = json.load(open(os.path.join(SCN, 'sprites', 'clockwork.json'), encoding='utf-8'))
 def reach_spot(target, facing):
     return (round(target[0] + (CW['reach_dx'] if facing == 'left' else -CW['reach_dx'])), round(target[1] + CW['reach_dy']))
-CLOCK_SPOT = reach_spot((536, 462), 'left')     # the lamp room: right of the pedestal, his hands on the crank's handle
+CLOCK_SPOT = reach_spot((CW['clock_shaft'][0] + 4, round(CW['clock_shaft'][1])), 'left')   # the lamp room: right of the pedestal, his hands on the crank's handle
 HOOK_SPOT = reach_spot((690, 350), 'right')     # the lamp room: under the window post right of the lens
-TUBE_SPOT = reach_spot((456, 336), 'right')     # the watch room: at the tube's little door
+TUBE_SPOT = reach_spot(CW['tube_door'], 'right') # the watch room: at the tube's little door, clear of the bookcase
 TWINE_SPOT = reach_spot((604, 364), 'right')    # the watch room: at the nail over the chimney crate
 WSHELF_SPOT = (392, 600)                        # the watch room: before the bookcase's right end, under the green book
 def _box(b, pad=4):                              # a game-pixel box [x0, y0, x1, y1] as a hotspot (x, y, w, h) in units
@@ -388,8 +388,19 @@ WIND = [REM('winding_crank'), SF('clock_seen'),
              also=['clock_turning'], instead_of=['clock_bare'],
              then=[SF('clock_wound'), SCORE('wound', 1), IF([F('flame_lit')], PAYOFF, [SAY(WIND_LINE)])])]
 def REACH(facing, deed, then=(), seconds=1.0, sound=None):
-    """His hands forward on the thing (his `reach` frame, where he stands); `deed` lands as they get there."""
-    return POSE('reach', seconds, facing=facing, sound=sound, effects=deed, at_frame=0, then=then)
+    """His hands forward on the thing (his `reach` frame, where he stands); `deed` lands as they get there: the reach is
+    one still frame, so it is held a beat first and the deed is on a second step of the same set (an at_frame on a
+    still sheet lands at once, and the thing was gone as his arm came up; Dec 22 2026, the pickups lint)."""
+    hold = round(seconds * 0.45, 2)
+    st = [{'sprite_set': 'reach', 'seconds': hold}, {'sprite_set': 'reach', 'seconds': round(seconds - hold, 2)}]
+    if sound:
+        st[0]['sound'] = sound
+    if deed:
+        st[1]['effects'] = list(deed)
+    e = {'type': 'play_pose', 'steps': st, 'facing': facing}
+    if then:
+        e['then'] = list(then)
+    return e
 
 # the cat comes down: Amos steps back from the dish, then Commodore leaps from the box to it (move_object) and lands
 # with a thump on the voiced line
@@ -507,10 +518,15 @@ CRANK_LOOK = "The winding crank, cold from the tube and smelling of chain oil."
 WSHELF_LOOK = "The watch shelf by the fog desk: the light list, an almanac, and the Board's green Instructions."
 
 # taking the dry matches off the stove (the matchbox's Hand, or the stove's once they are dry)
-TAKE_MATCHES = [ADD('dry_matches'), SF('matches_taken'), HIDE('matches_prop'), HIDE('matches_spot'), SCORE('matches', 3),
-                SAY("Dry matches. One strike's all I'll need, and I've got a dozen.")]
-MATCHBOX_AT = U2(68, 177)        # on the stove top, by the front lid
+TAKE_MATCHES = [REACH('left', [ADD('dry_matches'), SF('matches_taken'), HIDE('matches_prop'), HIDE('matches_spot')],
+                      [SCORE('matches', 3), SAY("Dry matches. One strike's all I'll need, and I've got a dozen.")])]
+# Dec 22 2026 (a pickup is seen taken): he reaches for each from a spot on the floor that puts his reaching hands
+# on it (reach_spot, clockwork.json's measured hand); the stove's floor stops at its flank, so the matchbox stands at
+# the top's right end, where his hand gets to, not by the front lid
+MATCHBOX_AT = U2(108, 174)       # on the stove top, at its right end (its top where his hand lands)
+MATCHES_SPOT = reach_spot((MATCHBOX_AT[0], MATCHBOX_AT[1] - 15), 'left')
 SCISSORS_AT = U2(203.5, 159)     # lying flat on the tabletop, left of the reading lamp (the table's top: y 148-160)
+SCISSORS_SPOT = reach_spot((SCISSORS_AT[0] + 11, SCISSORS_AT[1] - 4), 'right')
 
 # ── the keeper's room ────────────────────────────────────────────────────────────────────────────────────────────
 down = [
@@ -533,10 +549,11 @@ down = [
         I('hand', SAY("Not yet. They're still steaming."), [F('matches_drying'), NF('matches_dry')]),
         I('hand', TAKE_MATCHES, [F('matches_dry'), NHAS('dry_matches'), NF('matches_taken')]),
         I('hand', SAY("Hot. I knew it was hot. I touched it anyway.")),
-        U('wet_matches', [REM('wet_matches'), SHOW('matches_wet_prop'), SHOW('matches_spot'), SF('matches_drying'),
-                          SAY("I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike."),
-                          DELAY(14, [SF('matches_dry'), HIDE('matches_wet_prop'), SHOW('matches_prop'), *SFX('hiss'),
-                                     SAY("The matchbox on the stove has stopped steaming.")])]),
+        U('wet_matches', [REACH('left', [REM('wet_matches'), SHOW('matches_wet_prop'), SHOW('matches_spot')],
+                                [DELAY(14, [SF('matches_dry'), HIDE('matches_wet_prop'), SHOW('matches_prop'), *SFX('hiss'),
+                                            SAY("The matchbox on the stove has stopped steaming.")])]),
+                          SF('matches_drying'),
+                          SAY("I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike.")]),
         U('warm_kipper', SAY("It's warm. Any warmer and it's his breakfast too.")),
         # warmed, it is another thing in his pocket (owner, Dec 20 2026): the item itself changes, in the same slot,
         # so the Items strip shows what he did; `kipper_warm` stays for the hints
@@ -547,7 +564,7 @@ down = [
         *STOVE_OIL,
         U('lamp_wick', SAY("A wick on a hot stove is a short wick.")),
         U('dry_matches', SAY("They're dry. Back on the stove they'd only light themselves.")),
-    ], walk_to=(*STOVE_FLANK, 'left')),
+    ], walk_to=(*MATCHES_SPOT, 'left')),
     obj('dish', "Cat's Dish", "Commodore's tin dish.", *U2(140, 200), 54, 40, [
         I('look', SAY("Commodore's dish. Licked clean, then licked again on principle."), [cat_on_box]),
         I('look', SAY("Commodore, eating my supper with his eyes shut.")),
@@ -604,9 +621,9 @@ down = [
     ], walk_to=(560, 640, 'up')),
     obj('scissors', 'Wick Scissors', 'My wick scissors, on the table.', *SCISSORS_AT, 22, 10, [
         I('look', SAY("My wick scissors, where I put them down at supper. Sharp enough to part a hair, or a page.")),
-        I('hand', [ADD('wick_scissors'), SF('scissors_taken'), HIDE('scissors'),
-                   SAY("The wick scissors. The lamp up top will want them, and so might a book.")]),
-    ], sprite=S('prop_scissors'), walk_to=(426, 640, 'up'), look_range=150),
+        I('hand', REACH('right', [ADD('wick_scissors'), SF('scissors_taken'), HIDE('scissors')],
+                        [SAY("The wick scissors. The lamp up top will want them, and so might a book.")])),
+    ], sprite=S('prop_scissors'), walk_to=(*SCISSORS_SPOT, 'right'), look_range=150),
     obj('wick_box', 'Wick Box', 'The box of spare wicks.', *U2(295, 170), 88, 116, [
         I('look', SAY("The wick box. New wicks in there, a hundred of them. And on top, Commodore."), [cat_on_box]),
         I('look', SAY("The wick box, free of cats for the first time since September.")),
@@ -695,12 +712,12 @@ down = [
                       "where the matches got their soaking.")),
         I('hand', SAY("Nothing on it. Everything that hangs there ends up wet.")),
     ], walk_to=(*STOVE_FLANK, 'left'), look_range=150),
-    obj('matches_spot', 'Matchbox', 'The matchbox drying on the stove.', *U2(58, 166), 40, 34, [
+    obj('matches_spot', 'Matchbox', 'The matchbox drying on the stove.', MATCHBOX_AT[0] - 20, MATCHBOX_AT[1] - 30, 40, 34, [
         I('look', SAY("Still steaming. Wet matches only crumble when you strike them."), [NF('matches_dry')]),
         I('look', SAY("Dry. The box is warm, the heads are hard.")),
         I('hand', SAY("Not yet. They're still damp, and a damp match just smears."), [NF('matches_dry')]),
         I('hand', TAKE_MATCHES),
-    ], visible=False, walk_to=(*STOVE_FLANK, 'left')),
+    ], visible=False, walk_to=(*MATCHES_SPOT, 'left')),
 ]
 
 # ── the lamp room ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -796,7 +813,7 @@ up = [
         I('hand', SAY("The rail's warm from the stove below. Everything up here is cold but that.")),
     ], walk_to=(*HATCH_FRONT, 'up')),
     # the clockwork under the lens (build_clockwork.py): on the floor layer, so he is never behind the pedestal
-    obj('clockwork', 'Clockwork', 'The clockwork that turns the lens.', 472, 440, 76, 74, [
+    obj('clockwork', 'Clockwork', 'The clockwork that turns the lens.', 448, 432, 80, 76, [
         I('look', SAY(WIND_LINE), [F('clock_wound')]),
         I('look', [SF('clock_seen'), SAY(CLOCK_LOOK), SAY(MARK_LINE)]),
         I('hand', SAY(WIND_LINE), [F('clock_wound')]),
@@ -831,7 +848,7 @@ mid = [
         I('look', SAY("Her lantern's nearer than it was at the foot of the stair."), [F('schooner_1')]),
         I('look', SAY("The watch window. A schooner's lantern out past the ledge, and every wave between us white.")),
         I('hand', SAY("It doesn't open. It was built for watching, and tonight that's all it's good for.")),
-    ], walk_to=(320, 600, 'up'), look_range=False),
+    ], walk_to=(320, 612, 'up'), look_range=False),
     obj('desk', 'Watch Desk', "The fog watch's standing desk.", *U2(25, 125), 188, 330, [
         I('look', SAY("The watch desk. When fog comes in I stand here and wind the horn and write the hours. Tonight "
                       "there's no fog, only weather, and the horn's no use to a ship that can't see a light.")),
@@ -1532,7 +1549,7 @@ adventure = {
         "tags": ["theme: lighthouse", "theme: 1890s Maine", "style: pixel art", "feature: four rooms",
                  "feature: fully voiced", "feature: fair deaths"],
         "version": "2.1",
-        "lint": {"locale": "en-US",
+        "lint": {"locale": "en-US", "pickups": True,
                  # tools/check-edge-copies.py: the keeper's room and the watch room are the same spiral stair's
                  # two landings, drawn as one stair on purpose
                  "edge_copies": {"room|watch_room": "one spiral stair seen from its two landings, by design"},

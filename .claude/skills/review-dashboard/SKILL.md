@@ -8,6 +8,8 @@ description: Run the six-reviewer review panel on every game component (the nine
 The owner wants to see, at a glance, how close each adventure is to their completion bar, and what to work on
 next. This skill runs the review panel on each adventure, saves the results as data, and refreshes one dashboard.
 
+**Five reviewers since Dec 22 2026 (owner: "consolidate it down to that 5-person panel")**: Critic, Player, Designer, Director and Builder. The Polish Lead is folded into the Director, who now also runs its checklist (every frame at 100% and 200%: feet on the floor, contact shadows, scale, draw order, light, palette). Where this file says six reviewers, read five; a round's average is over the five. The four targets (Blackmarsh, the Marguerite, Follow the Water, Halfmoon Ledge) go to a 9.5 average one game at a time, lowest score first: fix, check, prove, panel, repeat.
+
 **The completion bar (green):** every one of the six reviewers says "ready for a human" **and every reviewer scores 9
 or more** out of 10 (owner, Dec 10 2026: "9+ before I show anyone beyond my wife"; the showcases will be judged
 harshly by anti-AI players, so the bar is high and the AI Skeptic is on the panel). Yellow: playable, but every persona
@@ -326,6 +328,8 @@ After a round's fixes land, write each fix a future game could repeat into the a
 the section it belongs in) and log the round at the top of `docs/HISTORY.md`, so the next adventure starts from it.
 
 ## 5. Refresh the dashboard (it is live: update it as you go, not only at the end)
+
+> **Retired (owner, Dec 22 2026).** The dashboards in this step are no longer updated: skip this step. Save the review JSON (step 4) and report the scores to the coordinating session, which keeps the owner's one status page current (CLAUDE.md → Links).
 
 The dashboard is the Data artifact **Adventure Progress**, https://claude.ai/artifact/FcnzYmZbEUNZL5xKTbiyAR. Its page
 reads four collections of saved rows, written with the `ArtifactData` tool (`url` above), so the owner sees work as it

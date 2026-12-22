@@ -185,6 +185,12 @@ describe('voiced fallback entries ({text, voice})', () => {
     expect(e.getMessages()).toEqual(['The box says nothing.']);
     expect(e.getPendingSounds()).toEqual([]);
   });
+  it('plays an entry\'s react frames on the object as the line is said', () => {
+    const e = make({ hand: [{ text: 'It shrugs.', react: { frames: [1, 2, 1], fps: 4 } }] });
+    e.interact('box', 'hand');
+    expect(e.getMessages()).toEqual(['It shrugs.']);
+    expect(e.getAnimationOnce('box')).toEqual({ frames: [1, 2, 1], fps: 4 });
+  });
   it('gives the empty and self pools their voices through fallbackEntry and showMessage', () => {
     const e = make({ empty: { hand: [{ text: 'Nothing there.', voice: 'v/n.mp3' }] } });
     const got = e.fallbackEntry('hand', 'empty');

@@ -2840,5 +2840,229 @@
     "shower_moth"
    ]
   }
+ },
+ {
+  "name": "react-tank-hand",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "tank",
+    "verb": "hand"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 3000,
+  "expect": {
+   "frames": {
+    "tank": [
+     8,
+     9
+    ]
+   }
+  }
+ },
+ {
+  "name": "react-tank-catch-all",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "add_item",
+    "item": "toilet_paper"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "tank",
+    "verb": "use_item",
+    "item": "toilet_paper"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 3000,
+  "expect": {
+   "frames": {
+    "tank": [
+     3,
+     4
+    ]
+   }
+  }
+ },
+ {
+  "name": "react-ruiz-talk",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "ruiz",
+    "verb": "talk"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 3000,
+  "expect": {
+   "frames": {
+    "ruiz": [
+     2
+    ]
+   }
+  }
+ },
+ {
+  "name": "react-shoes-ladle",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "chow_hall"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "chow_shoes",
+    "verb": "hand"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 3000,
+  "expect": {
+   "frames": {
+    "chow_shoes": [
+     4
+    ]
+   }
+  }
+ },
+ {
+  "name": "react-preacher-hand",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "preacher_yard",
+    "verb": "hand"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 3000,
+  "expect": {
+   "frames": {
+    "preacher_yard": [
+     7,
+     8
+    ]
+   }
+  }
+ },
+ {
+  "name": "react-crow-talk",
+  "effects": [
+   {
+    "type": "stop_hiding"
+   },
+   {
+    "type": "hide_object",
+    "object": "tray"
+   },
+   {
+    "type": "hide_object",
+    "object": "shoes_face"
+   },
+   {
+    "type": "set_view",
+    "view": "yard"
+   }
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "yard_crow",
+    "verb": "talk"
+   }
+  ],
+  "capture": "on_expect",
+  "wait": 3000,
+  "expect": {
+   "frames": {
+    "yard_crow": [
+     1
+    ]
+   }
+  }
  }
 ]

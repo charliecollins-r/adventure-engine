@@ -150,6 +150,11 @@ Real 1990 VGA pixel art: every room is 480x270 game pixels, read on the Gemini p
 averaged), drawn 4x at 1920x1080. Gus and every sprite are read on their sheets' own grids and drawn at `scale: 2.0`. The owner made the pictures in Gemini from a 39-step runbook;
 the scripts key, align, pixelate and place them (`scripts/README.md`).
 
+Reactions (Dec 22 2026): every person answers on screen as well as in words, on his own frames (`parts/reactions.py`:
+a glare, a laugh, a look up over the glasses, a ladle raised, a hand to a beard, a phone checked), his catch-all lines
+included, and Ruiz looks up from his ledger for every line of his (`SPOKEN`); the deaths end on Gus caught (hands up,
+cuffed) or down (`build_caught.py`).
+
 Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `scripts/parts/setting.py`, 100-220 units, no
 default), so a Look on the Bible's verse, the shelf's things, the door's glass and slot, the soap or the valve's stencil
 from across the room walks Gus up to it first. Only the two windows zoom (the slit window and the door's wired glass:

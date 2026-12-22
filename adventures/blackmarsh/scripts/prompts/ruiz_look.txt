@@ -1,0 +1,5 @@
+Pixel art sprite sheet of the man on the left of the attached picture (Ruiz: about sixty, grey hair combed back, wire-rimmed reading glasses, a grey moustache, orange prison shirt over a white undershirt, a yellow pencil, a small white notepad), drawn on exactly the same chunky pixel grid, outline weight, palette and size as the left figure, each frame cropped the same way at the bottom. The right of the attached picture is his portrait, for his face only.
+Two frames in one single row, evenly spaced, each in its own equal cell, on a flat pure #0000FF blue background:
+Frame 1: exactly the left figure's body, shoulders, arms, hands, pencil and notepad, unchanged, but his head lifted and turned to face the viewer, looking straight at us over the top of his glasses, mouth closed, a dry, patient look, as in the portrait.
+Frame 2: the same as frame 1, his mouth open, mid-word.
+Same pose and size in both frames, nothing cropped at the top or the sides. No table, no portrait frame, no wall, no cast shadow, no other people, no blue anywhere in the figure, no text, no numbers or labels.

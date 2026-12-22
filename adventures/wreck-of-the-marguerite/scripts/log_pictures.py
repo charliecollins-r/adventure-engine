@@ -17,11 +17,16 @@ USE = {
     "promenade": "Amidships, her hull side and the netted porthole (Dec 22 2026: drawn afresh, the room as it stood attached as the layout and its own edges: a fallen lifebuoy, a red sea fan and a giant clam; v1/ is the first, with its three edits)",
     "funnel": "the fallen funnel (Dec 22 2026: drawn afresh, its own edges: spilled coal and a funnel stay, barrel sponges; v1/ is the first)",
     "stern": "the stern, the screws and the charge (Dec 22 2026: drawn afresh, its own edges: volcanic rock and an elephant-ear sponge, the moray's hollow and coral rubble; v1/ is the first)",
-    "staircase": "the grand staircase", "ballroom": "the ballroom", "dining": "the dining saloon",
-    "galley": "the galley", "music": "the music salon and the dictating machine",
-    "purser": "the purser's office and the safe", "cabin14": "cabin 14", "wireless": "the wireless room",
-    "bridge": "the bridge", "hold": "the cargo hold and the motor car", "engine": "the engine room",
-    "boiler": "the boiler room and the air pocket", "intro_sea": "the opening: the sea over the wreck",
+    "staircase": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first)",
+    "ballroom": "the ballroom", "dining": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first)",
+    "galley": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first)",
+    "music": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first)",
+    "purser": "the purser's office and the safe (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a ticket drawer, a basket and an inkstand, a mail sack and a desk lamp; v1/ is the first)",
+    "cabin14": "cabin 14 (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a hatbox and buttoned boots, a steamer trunk; v1/ is the first)", "wireless": "the wireless room",
+    "bridge": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first)",
+    "hold": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first)",
+    "engine": "the engine room (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a toolbox and an oil can, pipes and a valve wheel; v1/ is the first)",
+    "boiler": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first)", "intro_sea": "the opening: the sea over the wreck",
     "win": "the ending: the launch at sunset",
     "ida_model": "Ida's model sheet in the diving dress", "ida_side_walk": "Ida's side walk",
     "ida_front_back": "Ida's walk toward and away", "ida_poses": "Ida's poses (kneel, pry, hammer, reach, rope, spanner, float, swim)",
@@ -30,8 +35,8 @@ USE = {
     "photo_closeup": "the photograph close-up",
     "promenade_net": "edit: the porthole with the ghost net cut away (net_cleared, net_drift)",
     "wireless_card": "edit: the wireless room wall without its Morse card (card_gone)",
-    "engine_open": "edit: the engineer's store and the boiler-room hatch open (store_open, hatch_open)",
-    "purser_safe": "edit: the purser's safe open (safe_open)",
+    "engine_open": "edit: the engineer's store and the boiler-room hatch open (store_open, hatch_open; Dec 22 2026: made again on the redrawn room, v1/ the first)",
+    "purser_safe": "edit: the purser's safe open (safe_open; Dec 22 2026: made again on the redrawn room, v1/ the first)",
     "staircase_porthole": "edit: the stair hall's dome repainted as one open porthole in its back wall onto the lit sea she came in from (merged in game pixels by build_rooms.py; tries: a horizon, re-prompted; two portholes, redone as one at the owner's word)",
     "boiler_ledge": "edit: the boiler room's one way up: an iron ladder between the boilers through the silver to a catwalk ledge with a handrail in the trapped air (merged in game pixels by build_rooms.py)",
     "ida_float": "Ida afloat, side-on (Dec 20 2026: floating is always the prone swim): the tip forward from upright to the glide (two frames, the lift and the settle), and prone the hands to the hose coupling (the leak clamp), fouled in the net and yanked ahead (her deaths afloat), read by build_sprites.py",
@@ -52,8 +57,8 @@ for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/
         stem = Path(e["out"]).stem
         sub = next((d for d in ("v1", "tries") if f"/{d}/" in e["out"]), "")   # an older or rejected picture's own prompt
         p = SCN / "scripts/prompts" / sub / f"{stem}.txt"
-        if not p.exists() and (SCN / "scripts/prompts" / f"edit_{stem}.txt").exists():
-            p = SCN / "scripts/prompts" / f"edit_{stem}.txt"
+        if not p.exists() and (SCN / "scripts/prompts" / sub / f"edit_{stem}.txt").exists():
+            p = SCN / "scripts/prompts" / sub / f"edit_{stem}.txt"
         pics.append({
             "at": e.get("at"), "out": e['out'] if e['out'].startswith(folder + '/') else f"{folder}/{e['out']}",   # newer logs say the folder
             "prompt": str(p.relative_to(SCN)) if p.exists() else e["prompt"][:400],

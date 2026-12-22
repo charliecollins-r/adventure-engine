@@ -53,7 +53,7 @@ add(obj("treeline", "Treeline", "Pines and marsh beyond the wall.", 202, 183, 58
     I("use_item", CAUGHT(DIE("Lights, Camera, Lockdown", "You flashed a signal mirror straight down the lens of a security camera. Somewhere a monitor lit up like the Fourth of July. The yard closed, and so did the plan. Watch the camera: it looks at you, then it looks away."),
                          STEP_(1.2, CUE("flash"), obj="gus_mirror"),
                          STEP_(1.4, zoom_on((606, 175), 1.6, 0.8), sound="camera_servo"),
-                         STEP_(1.6, CUE("red_pulse"), sound="siren_distant")), [WATCHING], item="steel_mirror"),
+                         STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="caught")), [WATCHING], item="steel_mirror"),
     # the signal: the drone flies in from the trees, drops the sock on the roof and leaves
     I("use_item", one_hero_pose("gus_mirror", 3) + [
         M("The camera's facing the wall. I catch the sun in the mirror and flick it at the pines. Once. Twice. Three times. Nothing. Then, from the trees: a tiny flash, back."),

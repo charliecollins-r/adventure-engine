@@ -35,7 +35,7 @@ import json, re
 from advkit.adventure import *
 from advkit.adventure import NAV_COLOR
 from advkit import adventure as kit
-from advkit import voice as voicekit, floors, walk
+from advkit import voice as voicekit, floors, walk, anchors
 from lines import (OPENING, SMOKE_LINE, LAUNCH_LINE, FLASH_LINE, BOATMAN_LINE, WIN_LINE, WIN_NARRATOR, STANDIN_DIR, VOICE_PLAN)
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'adventure.json')
@@ -417,7 +417,31 @@ CRASH_START = (470, 560)
 SIT_AT = (400, 565)
 CENTRE_AT = (480, 588)
 FIRE_SPOT = (575, 495)          # kneeling left of the ring, her hands on its stones
-MACHETE_AT = (352, 632, 100, 34)  # bottom-centre on the tin's rims, and the hotspot's size
+# a thing picked up off the ground (owner, Dec 22 2026: "the way she picks up the machete looks like shit": she stood
+# a stride off and held her arm out at the plane, and the blade vanished as the pose began). She kneels where her
+# hand lands on it: the hand point measured on her kneel sheet (advkit.anchors), the spot worked back from the thing
+# (or the thing laid under her hand where the floor stops short), and it leaves the ground as her hand closes
+KNEEL_HAND = anchors.grab_offset(anchors.hand_point(os.path.join(SCN, 'sprites', 'nell_kneel.png')), 64, 61)
+
+
+def KNEEL_SPOT(grab, facing='left'):
+    """Where she kneels, facing `facing`, so her hand is on `grab` (960x720)."""
+    return (*anchors.reach_spot(grab, KNEEL_HAND, facing), facing)
+
+
+def GRAB(spot):
+    """Where her hand is when she kneels at `spot` (x, y, facing)."""
+    x, y, facing = spot
+    dx, dy = KNEEL_HAND
+    return (x - dx if facing == 'left' else x + dx, y + dy)
+
+
+# the machete on the tin's back rim, its grip off the corner toward her: she kneels on the last of the floor right of
+# the tin (the floor stops at the tin's lip) and her hand closes on the grip. The sheet is drawn grip-left and laid
+# flipped; the grip's middle is 34 units right of the sheet's bottom-centre and 7 up (build_sprites.py MACHETE). It
+# lies 8 units under her fingertips, so the blade rests on the rim and her fingers close over the grip's top
+MACHETE_SPOT = (462, 596, 'left')
+MACHETE_AT = (round(GRAB(MACHETE_SPOT)[0] - 34), round(GRAB(MACHETE_SPOT)[1] + 7 + 8), 100, 34)
 crash_objs = [
     obj('cub', 'The Cub', 'My Piper Super Cub, nose down in the ferns.', 85, 130, 385, 370, [
         I('look', SAY("N-1153, Flores to the coast with the mail. One wing's folded up like a newspaper and the prop's "
@@ -483,7 +507,7 @@ crash_objs = [
         I('hand', [ADD('machete'), SF('machete_taken'), SCORE('machete', 1),
                    SAY("I pick up the machete, scabbard and all, and buckle it on. Now I can work.")]),
         I('talk', SAY("You and me, then.")),
-    ], walk_to=(450, 600, 'left'), sprite=S('machete_tin', pass_through=False), look_range=False,
+    ], walk_to=MACHETE_SPOT, sprite=S('machete_tin', pass_through=False, flip=True), look_range=False,
         visible_when=[NHAS('machete')]),
     obj('big_tree', 'Big tree', 'A giant tree with plank buttress roots.', 560, 0, 240, 430, [
         I('look', SAY("A giant with buttress roots taller than I am. The ground under them is the only dry ground "
@@ -696,7 +720,7 @@ fig_objs = [
         I('hand', [ADD('mirror'), SF('mirror_taken'), HIDE('mirror_ground'), SCORE('mirror', 3),
                    SAY("My signal mirror. Polished steel with a sighting hole in the middle. On a sunny day it can be "
                        "seen ten miles off.")]),
-    ], walk_to=(390, 595, 'left'), visible=False, look_range=False, sprite=S('prop_mirror')),
+    ], walk_to=KNEEL_SPOT((330, 581)), visible=False, look_range=False, sprite=S('prop_mirror')),
     exit_obj('fig_to_crash', 'Back to the crash', 'The path back to the Cub.', (0, 470, 80, 230),
              (290, 564, 'left'), [VIEW('crash', at=(672, 564))]),
     exit_obj('fig_to_ruin', 'Path east', 'A path going on east past the fig.', (880, 400, 80, 220),
@@ -845,7 +869,7 @@ TITO_TALK = DLG("¿Qué tal, señora? Sit, sit.", [
 ], speaker='tito', return_=True)   # a conversation: the questions come back after each answer (owner, Dec 19 2026)
 # Dec 22 2026 (the owner: "they call me here because I am old. What ... does that even mean?"): plain words, the same
 # meaning, "Don" a title of respect for an old man; re-recorded in his cast voice
-TITO_INTRO = "Tito. Everyone here says Don Tito. The 'Don' is for the grey hair."
+TITO_INTRO = "Tito. Everyone here says Don Tito. The 'Don' is for the gray hair."
 trail_objs = [
     obj('tito', 'Old man', 'An old man in a straw hat, sitting on the edge of his shelter.', 183, 340, 115, 125, [
         I('look', SAY("An old man in a straw hat, barefoot, with a coil of rope over his shoulder. A chiclero: they "
@@ -1261,6 +1285,10 @@ pool_objs = [
 ]
 
 # ── the swath: the lane the Cub tore through the trees coming in (beauty) ─────────────────────────────────────────────
+# the sack on the bare dirt left of the floor's lower tongue, where she kneels to it (it used to lie in the ferns at
+# the frame's foot, 85 units below the floor, and left the ground with no one bending for it)
+MAIL_SACK_SPOT = (380, 656, 'left')
+MAIL_SACK_AT = (round(GRAB(MAIL_SACK_SPOT)[0]), round(GRAB(MAIL_SACK_SPOT)[1] + 19), 60, 30)  # bottom-centre: 19 under
 swath_objs = [
     obj('wing_fabric', 'Yellow fabric', 'A long strip of yellow fabric caught in a broken tree.', 205, 110, 200, 120, [
         I('look', LESSON("Doped yellow fabric off my left wing, streaming like a flag. Pruitt said stay with the "
@@ -1295,16 +1323,16 @@ swath_objs = [
     exit_obj('swath_to_crash', 'Back to the crash', 'The lane back up to the Cub.', (420, 385, 140, 75),
              (490, 548, 'up'), [VIEW('crash', at=(600, 676))]),
     # the swath's find (owner, Dec 19 2026: "give the swath something meaningful"): a mail sack thrown out of the Cub
-    # at the first trees, lying in the ferns at the lane's near edge (build_sprites.py). Picked up, the win
+    # at the first trees, lying at the lane's near edge (build_sprites.py). Picked up, the win
     # card's "All of it." is true; left, the mail went out one sack short.
-    obj('mail_sack', 'Mail sack', 'A canvas mail sack lying in the lane.', 240, 672, 60, 30, [
+    obj('mail_sack', 'Mail sack', 'A canvas mail sack lying in the lane.', *MAIL_SACK_AT, [
         I('look', SAY("A canvas mail sack, padlocked, half its stencil torn off. It went out the door when the Cub hit "
                       "the first trees. Somebody's letters.")),
         I('hand', [ADD('mail_sack'), SCORE('mail_sack', 1),
                    SAY("One of my sacks, damp and whole, the padlock still on. I was paid to fly these to the coast. "
                        "Now I'm walking them there.")]),
         I('talk', SAY("Don't worry. You're still going.")),
-    ], walk_to=(322, 588, 'left'), sprite=S('mail_sack', pass_through=False), look_range=False,
+    ], walk_to=MAIL_SACK_SPOT, sprite=S('mail_sack', pass_through=False), look_range=False,
         visible_when=[NHAS('mail_sack')]),
 ]
 
@@ -2568,7 +2596,7 @@ adventure = {
                  'feature: open world', 'feature: rope crossing', 'feature: dialogue', 'feature: particles',
                  'feature: camera drift', 'feature: fair deaths'],
         'version': '1.0',
-        'lint': {'locale': 'en-US', 'told_deed': True, 'reactions_strict': True, 'no_portrait': ['boatman'], 'reveals': {'Tito': 'met_tito'},
+        'lint': {'locale': 'en-US', 'told_deed': True, 'pickups': True, 'reactions_strict': True, 'no_portrait': ['boatman'], 'reveals': {'Tito': 'met_tito'},
                  # what the side views' Looks say each painting shows, cropped beside the words by --showcase for the
                  # by-eye pass (round 7: the pole ladder was called a notched pole, the bank had slide marks it lacks)
                  'picture_facts': {
@@ -2953,7 +2981,11 @@ REACT_MOUTH = {n: json.load(open(os.path.join(SCN, 'sprites', f'{n}_mouth.json')
 
 # Nell's own deeds that were told standing (first-person action lines): (object, verb[, item]) -> her steps
 NELL_DEEDS = {
-    ('machete_tin', 'hand'): [('hand_out', 1.2)],
+    # things picked up off the ground: down on one knee, her hand on it, and it leaves the ground as her hand closes
+    # (a still sheet's deed lands on its second half: react_pass); never a standing arm held out at it
+    ('machete_tin', 'hand'): [('kneel', 1.2)],
+    ('mirror_ground', 'hand'): [('kneel', 1.1)],
+    ('mail_sack', 'hand'): [('kneel', 1.2)],
     ('waterfall', 'hand'): [('slip', 0.6), ('kneel', 0.8)],     # the boot slides toward the drop, she drops low and back
     ('termite_nest', 'use_item', 'machete'): [('chop_up', 0.3), ('chop_down', 0.35), ('chop_up', 0.3), ('chop_down', 0.45), ('kneel', 1.0)],
     ('snapped_trees', 'use_item', 'machete'): [('chop_up', 0.3), ('chop_down', 0.35), ('chop_up', 0.3), ('chop_down', 0.45)],
@@ -3073,6 +3105,13 @@ def react_pass(adventure):
             moved = [e for e in then if e.get('type') in ('add_item', 'remove_item', 'hide_object', 'show_object',
                                                           'move_object')]
             if moved:
+                # a step's effects land as it shows, and her sheets are still frames (no at_frame): hold the last
+                # pose a beat first, so the thing goes as her hand closes on it, not as she starts down
+                # (a stroke's deed stays on the stroke: the blade coming down is the moment)
+                if not st[-1]['sprite_set'].startswith('chop') and (len(st) == 1 or st[-1]['sprite_set'] != st[-2]['sprite_set']):
+                    hold = round(st[-1]['seconds'] * 0.45, 2)
+                    st[-1:] = [{**st[-1], 'seconds': hold}, {'sprite_set': st[-1]['sprite_set'],
+                                                             'seconds': round(st[-1]['seconds'] - hold, 2)}]
                 st[-1]['effects'] = moved
             # the chop's sound is on the strokes now, not once beside them
             dup = [e for e in then if e.get('type') == 'play_sound' and any(x.get('sound') == e.get('sound') for x in st)]

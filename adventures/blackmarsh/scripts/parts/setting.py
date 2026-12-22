@@ -72,7 +72,7 @@ EDGE_OK = {
                                                    # (Kroll's crown is under the gate's crossbar, drawn in front of him)
     "gus_sit_edge": ["right"],                     # the bunk's re-toned edge beside him, not Gus
     "shower_fan": ["left", "right"], "shelf_form": ["top", "left"], "shelf_toilet_paper": ["top", "left", "right"],  # small props with no outline
-    "chow_ruiz": ["left", "right"], "chow_tank": ["left", "right"], "chow_tank_stand": ["left", "right"],   # busts behind the table
+    "chow_ruiz_r": ["left", "right"], "chow_tank_r": ["left", "right"], "chow_tank_stand": ["left", "right"],   # busts behind the table
     "chow_tank_legs": ["top", "left", "right"], "chow_tank_stand_legs": ["top", "left", "right"], "chow_ruiz_legs": ["top", "left", "right"],   # shins under the table top
     "marsh_drone": ["top"],                        # its rotor blades are its top row
 }
@@ -304,6 +304,6 @@ adventure = {
             # shown (round 21): his torch comes in under the window and sweeps across the empty bunk, the siren
             [CAUGHT(DIE("Bed Check", "Sergeant Kroll's flashlight found you on your feet at two in the morning, and he wanted to know why. So did the warden. You can hear the count coming, footsteps and keys: be in your bunk, or leave someone there who looks like you."),
                     STEP_(2.4, *torch_walks(TORCH_IN, 2.2), sound="kroll_round"),
-                    STEP_(1.6, CUE("red_pulse"), sound="siren_distant"))])],
+                    STEP_(1.6, CUE("red_pulse"), sound="siren_distant", set_="caught"))])],
     }],
 }
