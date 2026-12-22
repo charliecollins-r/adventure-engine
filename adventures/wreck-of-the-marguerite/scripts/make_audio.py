@@ -350,3 +350,8 @@ dusk_song = {
 s3 = chiptune.write(dusk_song, os.path.join(A, 'music_dusk.mp3'))
 print(f"wrote audio/: {len(FX)} effects, chimes, boot steps, opening, 3 beds, music_dusk ({s3:.1f} s), and the "
       f"recorded score in audio/music/: salvage_folk ({s1:.1f} s), ghost_waltz ({s2:.1f} s), deep_water ({s4:.1f} s)")
+
+# the recorded effects (Dec 22 2026, scripts/recorded_sfx.json): every sound with an ElevenLabs take replaces the
+# stand-in written above at the same path; the rest stay code-made
+import make_recorded_sfx
+make_recorded_sfx.main()

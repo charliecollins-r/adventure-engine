@@ -107,6 +107,13 @@ FLOATS = {
              [[0, 510, 280, 210], [585, 595, 375, 125], [790, 470, 170, 250]]),   # the sacks, the net, the crates
     'engine': ([(170, 330), (780, 330), (810, 560), (780, 706), (200, 706), (170, 600)], [[150, 560, 75, 160], [765, 560, 195, 160]]),
 }   # (the boiler room has no float: she climbs its ladder up out of the water)
+# Afloat she comes to rest mid-room, never at knee height through the tables, the piano and the wheel stand (round
+# 10, the director): an arrival afloat comes in at this height (her feet's y; build_adventure.py FLOAT_CAP), and as
+# the boots come off she rises to it (<room>_float_rest.png, the water column above it, in force while she rises).
+# She can still swim down to anything on the floor she reaches for. The deep rooms, the stair hall and her side
+# outside are left as they were: their reaches are low (the spanner, the hold's car) or their floor is clear.
+FLOAT_CAP = {'dining': 400, 'music': 430, 'bridge': 420, 'galley': 420, 'purser': 430, 'cabin14': 430,
+             'ballroom': 470, 'wireless': 430}
 
 
 def mask_of(poly, exclude):
@@ -134,7 +141,10 @@ if __name__ == '__main__':
     os.makedirs(os.path.join(SCN, 'backgrounds', 'floor_masks'), exist_ok=True)
     for room, spec in FLOORS.items():
         build(room, room, spec)
-    for room, spec in FLOATS.items():
-        build(f'{room}_float', room, spec, also=FLOORS[room])
+    for room, (poly, excl) in FLOATS.items():
+        build(f'{room}_float', room, (poly, excl), also=FLOORS[room])
+        if room in FLOAT_CAP:
+            cap = FLOAT_CAP[room] + INSET[1]
+            build(f'{room}_float_rest', room, ([(x, min(y, cap)) for x, y in poly], excl))
     for name, (room, poly, inset) in LEDGES.items():
         build(name, room, (poly, []), inset=inset)
