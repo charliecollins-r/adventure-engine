@@ -2647,7 +2647,7 @@
         "line": null
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[400, 532], [398, 500], [394, 474], … 1 more],\n      \"seconds\": 1.8,\n      \"sprite_set\": \"walk_away\",\n      \"front\": { \"object\": \"door_rim_front\", \"from_y\": 462 },\n      \"hide_at_end\": true,\n      \"then\": [\n        { \"type\": \"play_sound\", \"sound\": \"audio/sfx/stair_creak.mp3\" },\n        … 1 more\n      ]\n    },\n    … 4 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"hand\",\n  \"then\": [\n    {\n      \"type\": \"traverse\",\n      \"path\": [[400, 532], [398, 500], [394, 474], … 1 more],\n      \"seconds\": 1.8,\n      \"sprite_set\": \"walk_away\",\n      \"fade_out\": 0.9,\n      \"hide_at_end\": true,\n      \"then\": [\n        { \"type\": \"play_sound\", \"sound\": \"audio/sfx/stair_creak.mp3\" },\n        … 1 more\n      ]\n    },\n    … 4 more\n  ]\n}",
         "note": false,
         "from": "Tilly and the Attic Door · Grandpa's Attic"
       }

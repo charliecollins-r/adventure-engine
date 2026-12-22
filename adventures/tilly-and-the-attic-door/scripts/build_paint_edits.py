@@ -73,7 +73,7 @@ sprite(pp, bg2, PEPPER, 'sprites/pepper_gone.png', thresh=14)    # covers the pa
 # LEFT edge over the plain wall, and the panel of buttons stays in sight. The half-open frame between shut and open is
 # made from the room's own closed disc, squeezed toward the hinge (seen at about 60 degrees) and shaded, laid over
 # the open doorway: sprites/door_swing.png is [half open, open], played once when the code goes in.
-OPEN_CX, OPEN_CY, OPEN_RX, OPEN_RY = 106, 103, 86, 77     # the doorway in the unmirrored door_open.png (build_door_rim.py)
+OPEN_CX, OPEN_CY, OPEN_RX, OPEN_RY = 106, 103, 86, 77     # the doorway in the unmirrored door_open.png (build_door_rim.py, retired Dec 22 2026)
 x0, y0 = door_box[0], door_box[1]
 Hh, Ww = door_rgba.shape[:2]
 mir = door_rgba[:, ::-1].copy()
