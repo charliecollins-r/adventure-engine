@@ -13,7 +13,7 @@ STANDIN_DIR = 'audio/voice/standin'
 # stakes (a ship steering for a dark light) and the clock (that ship); what the lamp needs is found upstairs.
 OPENING = [
     ("intro_1", "Mm. Dozed off over my letter to the Board."),
-    ("intro_2", "And the light's out up top. Wick burned to a stub, the can run dry."),
+    ("intro_2", "And the light's out up top. Not a gleam on the water."),
     ("intro_3", "There's a schooner out past the ledge, steering for a light that isn't there."),
 ]
 # (intro_4, "New wick, full can, dry match. Then ninety-one steps.", was cut on Dec 17 2026 when the lamp room was

@@ -6,8 +6,9 @@ Every way the player touches the cat gets an answer on screen, not only in words
 say, the screen shows"; Follow the Water's capuchin is the model). build_adventure.py plays each reaction as a hidden
 prop shown in the cat's place for the length of a pose (play_pose `also`/`instead_of`), so none of it is game state.
 
-Reads:  sprites/cat_loaf.png (build_sprites.py: 0 eyes half open, 1 shut, 2 an ear back)
-Writes: sprites/cat_react.png and its sidecar, one row of frames on the loaf's own cells:
+Reads:  sprites/raw/cat_eat.png (his eating frames), sprites/cat_loaf.png (build_sprites.py: 0 eyes half open, 1 shut, 2 an ear back)
+Writes: sprites/cat_after.png (his supper once: eating, a lick, curled up; played once) and
+        sprites/cat_react.png and its sidecar, one row of frames on the loaf's own cells:
           0 shut   1 an ear back   2 one eye open   3 one eye open, nose twitching (a sniff)
           4 ears flat   5 ears flat, one eye open (a growl)   6 a pixel flatter and wider (he becomes heavier)
 """
@@ -76,3 +77,28 @@ assert not shut[:, 40:, 3].any(), 'the loaf reaches the cell edge: squash would 
 frames = [shut, ear, eye_open(shut), sniff(eye_open(shut)), ears_flat(shut), eye_open(ears_flat(shut)), squash(shut)]
 S.save_sheet(frames, 'sprites/cat_react.png', scale=2.0, frame_rate=4)
 print(f'sprites/cat_react.png: {len(frames)} frames of {FW}x{shut.shape[0]}')
+
+# ── his supper, once (round 19, the Designer: he ate forever while the win card has him back on the wick box): the
+# eating frames for six seconds, then he licks his chops twice over, then curls up by his dish with his eyes shut and
+# stays so (one sheet, played once: `loop: false` holds the last frame). The eating cells and the loaf's on one cell
+# size, the loaf set at the eating cat's right (by the dish, not in it), feet on the same row.
+TONGUE = (226, 118, 128, 255)
+eat = np.asarray(Image.open('sprites/raw/cat_eat.png').convert('RGBA'))
+EW, EH = 55, eat.shape[0]
+def cell(src, x0):
+    c = np.zeros((EH, EW, 4), np.uint8)
+    h, w = src.shape[:2]
+    c[EH - h:, x0:x0 + w] = src
+    return c
+def lick(c):
+    """His tongue out over the front of his muzzle, a pixel pink at the lips."""
+    c = c.copy()
+    c[11, 0], c[11, 1], c[12, 0], c[12, 1] = TONGUE, TONGUE, TONGUE, (176, 80, 92, 255)
+    return c
+loaf_open = sheet[:, 0:FW].copy()
+after = [eat[:, 0:EW], eat[:, EW:2 * EW], cell(lick(loaf_open), EW - FW), cell(loaf_open, EW - FW),
+         cell(shut, EW - FW)]
+after = [a if a.shape[:2] == (EH, EW) else cell(a, 0) for a in after]
+S.save_sheet(after, 'sprites/cat_after.png', scale=2.0, frame_rate=3, loop=False,
+             sequence=[0, 0, 1] * 6 + [3, 2, 3, 2, 3, 3, 4])
+print('sprites/cat_after.png: eat, lick, curl up, once')

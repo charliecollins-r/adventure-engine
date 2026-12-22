@@ -31,7 +31,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/keeper_doze.png   3 columns on one cell, lined up on the chair: asleep at the table, sitting up, the chair
                               alone; its sidecar's anchor is where it stands (his hands on the tabletop), the painted
                               dish cut out of every frame so it stays in front of the chair's back leg
-    sprites/cat_loaf.png, cat_eat.png, cat_leap.png
+    sprites/cat_loaf.png, cat_leap.png, raw/cat_eat.png (the eating frames build_reactions.py plays once)
     items/warm_kipper.png     the kipper's icon a shade browner under three wisps of steam, drawn in code
     sprites/prop_*.png        the scissors lying on the keeper's table, a kipper for the dish, the oil can on its side, the padlock shut and open (from the
                               icons' art), the matchbox drying (pixel by pixel), the empty plate (the room's own plate
@@ -451,7 +451,7 @@ leap, nose, chew = [long_cat(p) for p in cat[3:]]
 lc, _, _ = S.cells([loaf_open, loaf_shut, loaf_ear], anchor='feet', pad=0)
 ec, _, _ = S.cells([nose, chew], anchor='feet', pad=0)
 save(lc, 'cat_loaf', frame_rate=2, sequence=[0, 0, 0, 1, 1, 1, 1, 2, 1, 1, 1, 0])   # eyes open, then shut, an ear flicks
-save(ec, 'cat_eat', frame_rate=3, sequence=[0, 0, 1, 0, 0, 1])
+save(ec, 'raw/cat_eat', frame_rate=3, sequence=[0, 0, 1, 0, 0, 1])   # read by build_reactions.py (cat_after)
 save([leap], 'cat_leap', frame_rate=0)
 
 # ── icons and the small things in the rooms ─────────────────────────────────────────────────────────────────────

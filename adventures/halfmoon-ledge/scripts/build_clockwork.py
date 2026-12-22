@@ -17,6 +17,9 @@ Writes (each sheet with its sidecar, advkit.sprites.save_sheet; `anchor` is wher
                                 green Instructions live upstairs now; drawn over the painting, pass-through)
   sprites/keeper_reach.png      his hands-forward frame with the match taken out (hands at work at chin height)
   sprites/keeper_wind.png       two frames of it, the hands two pixels apart: turning a crank
+  sprites/keeper_book.png       his reach frame with the green Instructions in his hands: shut, then open on its pages
+  sprites/keeper_in_gale.png    his idle with the gale in it (the gallery's own set): four frames a row, the coat's back
+                                skirt flapping out and his beard blown back, in whole pixels
   sprites/clockwork.json        the stand spots and hand offsets build_adventure.py reads, and the boxes of the watch
                                 room's painted bookcase and its green book (build_room.py paints them)
   items/iron_hook.png, twine.png, hook_line.png, winding_crank.png   the icons
@@ -75,40 +78,65 @@ def save(cells, name, at, **kw):
 
 # ── the clockwork, lamp room: on the pedestal's collar just under the lens (where the real thing sits), its square
 # winding shaft out to the right where his hands come from the floor's right side ──────────────────────────────────
-CASE = ['kkkkkkkkkkkkkkkkkkkkkkkk',
-        'kyYYYYYYYYYYYYYYYYYYYyBk',
-        'kBbbbbbbbbbbbbbbbbbbbbbk',
-        'kIjJjIIIIIkkkkkIIIIjJjIk',
-        'kIjJjIIIIkwwwwwkIIIjJjIk',
-        'kIjjjIIIkwwwwwwwkIIjjjIk',
-        'kIiiiIIIkwwwkwwwkIIiiiIk',
-        'kIiiiIIIkwwwkwwwkIIiiiIk',
-        'kIjjjIIIkwwkwwwwkIIjjjIk',
-        'kIjJjIIIIkwwwwwkIIIjJjIk',
-        'kIjJjIIIIIkkkkkIIIIjJjIk',
-        'kIiiiIIIIIIIIIIIIIIiiiIk',
-        'kBbbbbbbbbbbbbbbbbbbbbbk',
-        'kyYYYYYYYYYYYYYYYYYYYyBk',
-        'kkkkkkkkkkkkkkkkkkkkkkkk']
-CASE_X, CASE_Y = 228, 164                       # game pixels: its top-left, centred on the pedestal's axis (x 240: the
+PIX['g!'] = (255, 250, 228)                          # a glint: the brightest pixel on the brass and the dial's glass
+def case_cells():
+    """The clockwork's case, 26x18 game pixels (Dec 22 2026, round 19: the first was 24x15 with a 7-pixel dial and
+    read as a sticker at 100%): iron between brass bands, a brass escapement wheel on its left, and a big white dial
+    in a brass ring with two hands and a glint on its glass, centred on the pedestal's axis."""
+    W, H = 26, 18
+    a = np.zeros((H, W, 4), np.uint8)
+    def put(x, y, ch):
+        if 0 <= x < W and 0 <= y < H:
+            a[y, x] = (*PIX[ch], 255)
+    for y in range(H):
+        for x in range(W):
+            edge = x in (0, W - 1) or y in (0, H - 1)
+            ch = 'k' if edge else 'Y' if y == 1 else 'B' if y in (2, H - 2) else 'b' if y == H - 3 else 'I'
+            if not edge and x in (1, W - 2):
+                ch = 'B' if y in (1, 2, H - 3, H - 2) else 'j'
+            put(x, y, ch)
+    # the escapement wheel, brass, half showing on the left panel
+    for y in range(4, 14):
+        for x in range(2, 9):
+            r = ((x - 4.5) ** 2 + (y - 8.5) ** 2) ** 0.5
+            if r < 1.2: put(x, y, 'k')
+            elif r < 2.6: put(x, y, 'b')
+            elif r < 3.3: put(x, y, 'B')
+            elif r < 4.0 and (round((x + y) * 1.3) % 2 == 0): put(x, y, 'y')
+    # the dial: outline, brass ring, white face
+    cx, cy = 15.5, 8.5
+    for y in range(H):
+        for x in range(10, W - 1):
+            r = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if r < 4.6: put(x, y, 'w')
+            elif r < 5.6: put(x, y, 'B' if y > cy else 'y')
+            elif r < 6.4 and 0 < y < H - 1: put(x, y, 'k')
+    for x, y in [(15, 8), (16, 8), (15, 7), (15, 6), (15, 5), (16, 9), (17, 10), (18, 10)]:   # the hands: twelve and twenty past four
+        put(x, y, 'k')
+    put(14, 2, 'g!'); put(13, 3, 'g!'); put(13, 5, 'Y')                              # the glint on the ring and the glass
+    for x, y in [(16, 13), (14, 13)]:
+        put(x, y, 'c')                                                                 # a tick mark at the six's sides
+    return a
+CASE_X, CASE_Y = 227, 162                       # game pixels: its top-left, centred on the pedestal's axis (x 240: the
                                                 # bell under the lens's ring, the collar and the column all centre there)
                                                 # and on the bell's face, inside its outline (owner, Dec 22 2026: it sat
                                                 # 10 pixels right of the axis, half off the bell)
-SHAFT = (CASE_X + 24, CASE_Y + 6)               # the shaft's root on the case's right side
+SHAFT = (CASE_X + 26, CASE_Y + 7)               # the shaft's root on the case's right side
 def clock_frame(turn=None):
     """turn None: the bare shaft; 0-3: the crank on it, its handle down, toward us, up, away."""
     W, H = CLOCK_W, 36
     a = np.zeros((H, W, 4), np.uint8)
     ox, oy = CLOCK_OX, CASE_Y - 12               # the sheet's top-left in game pixels
-    paste(a, pix(CASE), CASE_X - ox, CASE_Y - oy)
+    paste(a, case_cells(), CASE_X - ox, CASE_Y - oy)
     sx, sy = SHAFT[0] - ox, SHAFT[1] - oy
-    paste(a, pix(['kkkk', 'yYBk', 'Bbbk', 'kkkk']), sx, sy - 1)          # the square shaft, brass
+    paste(a, pix(['kkkkk', 'kyYBk', 'kYBbk', 'kBbbk', 'kkkkk']), sx, sy - 2)   # the square shaft, brass, a glint on top
+    a[sy - 1, sx + 2] = (*PIX['g!'], 255)
     # its bearing on the left side, the shaft's own brass cap, so the case reads balanced on the pedestal's axis
     # (the owner, Dec 22 2026: the shaft alone on the right made it look right-heavy)
     paste(a, pix(['kkkk', 'kBYy', 'kbbB', 'kkkk']), CASE_X - 4 - ox, sy - 1)
     if turn is None:
         return a
-    hx, hy = sx + 4, sy + 1                     # the crank's boss on the shaft's end
+    hx, hy = sx + 5, sy                         # the crank's boss on the shaft's end
     paste(a, pix(['kkk', 'kJk', 'kkk']), hx - 1, hy - 1)
     arm = {0: [(0, d) for d in range(1, 9)], 2: [(0, -d) for d in range(1, 9)],
            1: [(d // 2, d // 3) for d in range(1, 7)], 3: [(-(d // 2), -(d // 3)) for d in range(1, 5)]}[turn]
@@ -242,6 +270,72 @@ band = strike[24:43, 44:].copy()                # forearms and hands, up two pix
 wind[22:41, 44:][band[..., 3] > 0] = band[band[..., 3] > 0]
 S.save_sheet([reach], 'sprites/keeper_reach.png', scale=2.0, frame_rate=0, directions=['right'])
 S.save_sheet([reach, wind], 'sprites/keeper_wind.png', scale=2.0, frame_rate=5, directions=['right'])
+
+# ── the green book in his hands (round 19, the Critic: "I take it down and thumb it" was said with empty hands): his
+# reach frame with the Instructions held up in front of his hands, shut, then open on its pages as he thumbs it ─────
+def book_frame(open_):
+    a = reach.copy()
+    rows = (['kkkkkkkkkkkkkk',
+             'klLlLlLlLlLlLk',
+             'kGEGGGGGGGGGgk',
+             'kGEGGGGGGGGGgk',
+             'kGEGGyyyyyGGgk',
+             'kGEGGGGGGGGGgk',
+             'kGEGGGGGGGGGgk',
+             'kggggggggggggk',
+             'kkkkkkkkkkkkkk'] if not open_ else
+            ['..kkkkkkkkkkkkkkk.',
+             '.kllllllkLllllllk.',
+             'kGlLlLllkllLlLllGk',
+             'kGllllllkLllllllGk',
+             'kGlLlLllkllLlLllGk',
+             'kGllllllkLllllllGk',
+             'kgggggggkggggggggk',
+             '.kkkkkkkkkkkkkkkk.'])
+    b = pix(rows)
+    x0 = 49 if not open_ else 46
+    paste(a, b, x0, 24 if not open_ else 25)
+    return a
+S.save_sheet([book_frame(False), book_frame(True)], 'sprites/keeper_book.png', scale=2.0, frame_rate=1.5,
+             directions=['right'])
+
+# ── on the gallery in the gale (round 19, the Director: he stood outside as still as by the stove): his idle, a frame
+# a row, with the wind in it, in whole pixels: his coat's back skirt flapping out behind him and his beard blown back,
+# four frames (calm, a gust, its height, easing) a row ───────────────────────────────────────────────────────────────
+IDLE_SHEET = np.asarray(Image.open('sprites/keeper_idle.png').convert('RGBA'))
+IW, IH = 64, 118
+def gusted(cell, hem, beard, row):
+    a = cell.copy()
+    al = a[..., 3] > 0
+    if row == 1 and hem:                              # side on: the coat's back edge (his left) trails in the wind
+        for y in range(48, 79):
+            xs = np.nonzero(al[y])[0]
+            if not len(xs):
+                continue
+            n = round(hem * ((y - 47) / 31) ** 1.5)
+            xl = int(xs[0])
+            if n and xl - n >= 0:
+                a[y, xl - n + 1:xl + 1] = a[y, xl + 1]   # the coat's own blue out to the new edge
+                a[y, xl - n] = a[y, xl]                  # and its outline
+    if beard:                                         # the beard's light hairs blown one pixel toward his back
+        def light(px):
+            r, g, b = int(px[0]), int(px[1]), int(px[2])
+            return px[3] > 0 and min(r, g, b) > 140 and max(r, g, b) - min(r, g, b) < 50
+        src = a.copy()
+        for y in range(14, 32):
+            xs = [x for x in range(1, IW) if light(src[y, x])]
+            for x in xs:
+                a[y, x - 1] = src[y, x]
+            for x in xs:
+                if x + 1 >= IW or src[y, x + 1][3] == 0:
+                    a[y, x] = 0                           # the tip blown back off the silhouette's edge
+    return a
+GUSTS = [(0, 0), (2, 1), (4, 1), (2, 0)]
+gale_rows = []
+for r in range(3):
+    cell = IDLE_SHEET[r * IH:(r + 1) * IH, 0:IW]
+    gale_rows.append([gusted(cell, h, b if r != 2 else 0, r) for h, b in GUSTS])
+S.save_sheet(gale_rows, 'sprites/keeper_in_gale.png', scale=2.0, frame_rate=3, directions=['down', 'right', 'up'])
 al = reach[..., 3] > 0
 hand_rows = slice(24, 41)
 xs_h = np.nonzero(al[hand_rows].any(0))[0]
@@ -251,7 +345,7 @@ FW, FH = reach.shape[1], reach.shape[0]
 meta = {
     'reach_dx': round((hand_x + 0.5 - FW / 2) * 2),         # units right of his feet (facing right) his hands are
     'reach_dy': round((FH - hand_y) * 8 / 3),               # units above his feet
-    'clock_shaft': U(SHAFT[0] + 4, SHAFT[1] + 1), 'tube_door': U(TUBE_X, DOOR_Y + 6), 'hook': U(HOOK_X + 4, HOOK_Y - 6),
+    'clock_shaft': U(SHAFT[0] + 5, SHAFT[1]), 'tube_door': U(TUBE_X, DOOR_Y + 6), 'hook': U(HOOK_X + 4, HOOK_Y - 6),
     'twine': U(TWINE_X, TWINE_Y - 6), 'book_box': BOOK_BOX, 'shelf_box': CASE_BOX,
 }
 json.dump(meta, open('sprites/clockwork.json', 'w'), indent=2)
