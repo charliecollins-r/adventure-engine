@@ -47,6 +47,7 @@ import { latestSave, listSaves, recordFinish, recordSecrets, saveFits, savesOn, 
 import { EndScreen } from './EndScreen';
 import { CoopSession, SUGGEST_MS, type Suggestion } from '../coop/session';
 import type { Transport } from '../coop/transport';
+import { keySkip } from '../coop/keySkip';
 import type { Cmd, Control, Mode, OpenState, PadState, Player, Stamp, Verb } from '../coop/protocol';
 import { OPENING, SUGGESTABLE } from '../coop/protocol';
 import { PLAYER_COLOURS } from '../coop/protocol';
@@ -1383,17 +1384,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [engine, stopVoice]);
   // Esc, Space or Enter skips the line being said (before a close-up's own keys, which close it once all is said)
   const overlayKeysRef = useRef(false);
+  /** Co-op: a key's skip goes to the host (set where the co-op `send` is made); null alone. */
+  const coopSkipRef = useRef<(() => void) | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' && e.key !== ' ' && e.key !== 'Enter') return;
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || overlayKeysRef.current || engine.isGameOver()) return;
       const t = e.target as HTMLElement;
       if (/INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
-      if (skipTalk()) { e.preventDefault(); e.stopImmediatePropagation(); }
+      // in co-op the key is a skip request to the host (coop/keySkip.ts), as a click on the floor is
+      if (keySkip(talkingNow(), coopSkipRef.current, () => skipTalk())) { e.preventDefault(); e.stopImmediatePropagation(); }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [engine, skipTalk]);
+  }, [engine, skipTalk, talkingNow]);
   // test harnesses that call the engine directly (tools/playthrough/tour.cjs) start its sounds and voices as a click would
   (window as unknown as Record<string, unknown>).__playPending = playPendingSounds;
 
@@ -3292,6 +3296,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   actionUIRef.current = onActionUI;
   const onBackUI = coopOn ? () => send({ k: 'back' }) : handleNavigateBack;
   const onDismissUI = coopOn ? () => send({ k: 'skip' }) : handleDismiss;
+  coopSkipRef.current = coopOn ? () => send({ k: 'skip' }) : null;
   const onCloseupDismissUI = coopOn ? () => send({ k: 'closeup' }) : handleCloseupDismiss;
   const onPointerWorld = coopOn ? (p: { x: number; y: number }, obj?: string, key?: number) => coopRef.current?.cursor(p.x, p.y, activeVerb, selectedItem ?? undefined, obj, key, cursorSet.id) : undefined;
   // tools/playthrough/coop.cjs drives a co-op game through these, as a player's clicks would go (to the session)
