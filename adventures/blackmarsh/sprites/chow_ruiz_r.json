@@ -1,0 +1,9 @@
+{
+  "file": "sprites/chow_ruiz_r.png",
+  "frame_width": 64,
+  "frame_height": 61,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 1.5,
+  "scale": 2.0
+}

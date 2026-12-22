@@ -236,6 +236,13 @@ for _o in objects:
         _o["fallbacks"] = kit.fallback_pools(copy.deepcopy(PEOPLE_FALLBACKS[_o["id"]]), where=_o["id"])
 assert {o["id"] for o in objects} >= set(PEOPLE_FALLBACKS), set(PEOPLE_FALLBACKS) - {o["id"] for o in objects}
 
+# Every person answers on screen (parts/reactions.py, the owner's "what the words say, the screen shows"): their own
+# frames played on the click, Ruiz's look up and Tank's nod drawn by build_reactions.py, Gus's own beats; after the
+# talks are sequences, so a reaction put in front of a line lands in that line's beat
+from .reactions import react_pass as _react_pass  # noqa: E402
+REACTION_COUNTS = _react_pass(adventure, VOICES)
+adventure["metadata"].setdefault("lint", {})["reactions_strict"] = True
+
 # the hero speaks without a frame by design (the player is looking at him)
 adventure["metadata"].setdefault("lint", {}).setdefault("no_portrait", ["Gus"])
 adventure["metadata"]["lint"]["no_portrait"] += ["CO"]   # a voice past the detector, never framed
@@ -273,6 +280,9 @@ adventure["metadata"]["lint"]["reactions"] = {
     "treeline": "the butter foil 'winks at the sun' in Gus's own hand: the item glinting, not the pines reacting",
     "yard_camera": "the same foil line; the camera's own whir plays camera_servo",
     "shower_fan": "the fan hums all the time: its blades turn on screen and its hum is in the showers' room bed",
+    "shower_mirror": "the mirror is painted on the wall by its last screw: its wobble is heard (mirror_rattle), not drawn",
+    "tank_stand": "Tank stands only in the 1.2 s before the Food Fight card; the radio line is his seated answer, copied",
+    "tank_stand_legs": "the same standing Tank's legs",
 }
 adventure["metadata"]["lint"]["stand_spot"] = {
     "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",

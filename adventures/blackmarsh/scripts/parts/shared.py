@@ -8,6 +8,25 @@ from ._kit import *  # noqa: F401,F403  (everything the parts before this one de
 # 1. SHARED MOMENTS
 # ═════════════════════════════════════════════════════════════════════════
 # ── the day loop: morning (yard or showers), evening (chow, once step-down is approved), night ──
+def CAUGHT(die, *steps, facing=None):
+    """play_pose: `steps` (STEP_), then the card `die`; he is held on his last frame under it."""
+    d = {"type": "play_pose", "steps": list(steps), "then": [die]}
+    if facing:
+        d["facing"] = facing
+    return d
+
+def STEP_(seconds, *effects, sound=None, obj=None, set_="idle"):
+    """One beat of CAUGHT: one of his sets where he stands (idle; `caught`: hands up, then cuffed; `collapse`: knees
+    buckling, then flat; `flat`: held down; build_caught.py), or the pose object `obj` in his place, for `seconds`,
+    with `sound` and `effects` as it shows."""
+    st = {"object": obj} if obj else {"sprite_set": set_}
+    st["seconds"] = seconds
+    if sound:
+        st["sound"] = sound
+    if effects:
+        st["effects"] = list(effects)
+    return st
+
 SHAKEDOWN_DEATH = DIE("Shakedown", "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.")
 def _morning_lines(shakedown):
     """The morning's lines, one flat talk. `shakedown`: the morning after the mirror goes missing from the showers,
@@ -93,7 +112,8 @@ WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedul
     VIEW("cell"),
     # caught with the mirror on him: the shakedown comes first, one line, and the death card follows straight on
     IF([F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")],
-       [M("Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."), SHAKEDOWN_DEATH],
+       [M("Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."),
+        CAUGHT(SHAKEDOWN_DEATH, STEP_(1.6, sound="cuffs", set_="caught"))],
        _MORNING_LINES),
 )
 # When the morning is over the tray has gone back and the slip's news is old, whatever he did: the flags that only
@@ -337,24 +357,6 @@ def kroll_torch():
 # short by a click still runs every step's effects and `then`, so the death can't be skipped, only hurried; the
 # soft-lock search runs it all at once, so the proof sees the same death. The validator's `death staging` lint
 # (--showcase) checks every card has something shown or played before it.
-def CAUGHT(die, *steps, facing=None):
-    """play_pose: `steps` (STEP_), then the card `die`; he is held on his last frame under it."""
-    d = {"type": "play_pose", "steps": list(steps), "then": [die]}
-    if facing:
-        d["facing"] = facing
-    return d
-
-def STEP_(seconds, *effects, sound=None, obj=None):
-    """One beat of CAUGHT: his idle set where he stands (or the pose object `obj` in his place) for `seconds`, with
-    `sound` and `effects` as it shows."""
-    st = {"object": obj} if obj else {"sprite_set": "idle"}
-    st["seconds"] = seconds
-    if sound:
-        st["sound"] = sound
-    if effects:
-        st["effects"] = list(effects)
-    return st
-
 def torch_walks(path, seconds):
     """Kroll's torch pool (torch_spot, the night count's own) set down at the start of `path` and walked along the rest
     (it may still be wherever the last round left it)."""

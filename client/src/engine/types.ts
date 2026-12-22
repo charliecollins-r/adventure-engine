@@ -1688,8 +1688,10 @@ export interface Combination {
 }
 
 /** A fallback line: plain words, or `{text, voice}` with a recorded take (a voiced entry should not use `{object}` or
- *  `{item}`: the take says fixed words). */
-export type FallbackLine = string | { text: string; voice?: string };
+ *  `{item}`: the take says fixed words). `react`: frames of a sprite played once as the line is said (presentation
+ *  only, as `play_animation` with `frames`): a person who "glances at what I'm holding" does, on his own sheet. */
+export interface FallbackReact { object?: string; frames: number[]; fps?: number }
+export type FallbackLine = string | { text: string; voice?: string; react?: FallbackReact };
 export type FallbackPools = Partial<Record<'look' | 'move' | 'hand' | 'talk' | 'use_item', FallbackLine[]>>;
 export interface Fallbacks extends FallbackPools {
   empty?: FallbackPools;
