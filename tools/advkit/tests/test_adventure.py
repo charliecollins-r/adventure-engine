@@ -467,3 +467,9 @@ def test_creature_enter_needs_stateless_and_state_mode_needs_on_enter():
         creature("a_frog", "Frog", "F.", (1, 2), "L", "H", "T", rest, on_enter={}, enter=([(0, 0)], 1, "left"))
     with pytest.raises(ValueError):
         creature("a_frog", "Frog", "F.", (1, 2), "L", "H", "T", rest)
+
+
+def test_move_obj_size_grows_a_run():
+    d = MOVE_OBJ("launch", [(430, 410)], 2.0, facing="right", size=(0.25, 1))
+    assert d["size"] == [0.25, 1.0]
+    assert "size" not in MOVE_OBJ("cat", [(1, 2)], 1.0)

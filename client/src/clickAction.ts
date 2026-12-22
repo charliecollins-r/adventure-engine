@@ -16,6 +16,10 @@ export interface ClickedThing {
 
 export const SELF_ACTION = '@self';
 
+/** The last action once a dialogue choice is picked: its answer belongs to the choice, so a click on the person
+ *  again (Talk, to ask the next thing) is never the same click. No click's key can equal it. */
+export const CHOICE_ACTION = '@choice';
+
 export function clickActionKey(c: ClickedThing): string {
   return `${c.onSelf ? SELF_ACTION : c.objectId}|${c.verb}|${c.itemId ?? ''}`;
 }
@@ -38,7 +42,11 @@ export function emptyClickWalks(c: {
   return c.onFloor && !c.talking && !c.onSelf;
 }
 
-/** The same click again while the last action's lines are still being said: skip to its next line, don't run it again. */
-export function isNextLineClick(action: string, lastAction: string, stillSaying: boolean): boolean {
-  return stillSaying && action !== '' && action === lastAction;
+/** The same click again while the last action's lines are still being said: skip to its next line, don't run it again.
+ *  `lineShowing`: a line is on screen (or its voice playing) right now. Work the action still has to do with nothing
+ *  said (a reaction playing out, a chain's beats waiting) is not a line to skip: the click is a new action. A real
+ *  mouse once lost a second Talk with Preacher this way (Blackmarsh's yard: the click only "skipped" a line no one
+ *  could see). */
+export function isNextLineClick(action: string, lastAction: string, stillSaying: boolean, lineShowing: boolean): boolean {
+  return stillSaying && lineShowing && action !== '' && action === lastAction;
 }

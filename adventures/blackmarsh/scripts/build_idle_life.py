@@ -202,16 +202,27 @@ def glow():
 # ── one small creature a room (the panel's round 21: "the rooms are empty of life"), drawn on the game grid, each
 # facing right (the generator flips a runner with move_object facing). Stateless in the game: advkit's creature().
 def roach():
-    ink = {'b': (58, 36, 22), 'B': (104, 66, 36), 'h': (36, 24, 14), 'l': (26, 20, 14)}
-    f0 = ["......l.",
-          "..bbbb.l",
-          ".bBBBbh.",
-          "..l.l.l."]
-    f1 = [".....l.l",
-          "..bbbbl.",
-          ".bBBBbh.",
-          ".l.l.l.."]
-    save([pixels(f0, ink), pixels(f1, ink)], 'cell_roach', 196, 259)
+    # drawn twice the size it was (16 x 8 game pixels, the independent panel's round 24: at 8 x 4 it read as a speck),
+    # a glossy chestnut shell with a lit ridge, legs and long antennae, on the window's pale strip of floor
+    ink = {'b': (70, 38, 18), 'B': (128, 72, 34), 'H': (186, 122, 64), 'h': (40, 22, 12), 'l': (30, 20, 12),
+           'a': (52, 34, 20)}
+    f0 = ["..........aa....",
+          "....bbbbb...a..a",
+          "..bbBBBBBbh..aa.",
+          ".bBHHHHBBbhh....",
+          ".bBBBBBBbbhh....",
+          "..bbbbbbbbh.....",
+          ".l..l..l..l.....",
+          "l..l..l..l......"]
+    f1 = ["...........a.a..",
+          "....bbbbb..a...a",
+          "..bbBBBBBbha....",
+          ".bBHHHHBBbhh....",
+          ".bBBBBBBbbhh....",
+          "..bbbbbbbbh.....",
+          "..l..l..l..l....",
+          ".l..l..l..l....."]
+    save([pixels(f0, ink), pixels(f1, ink)], 'cell_roach', 192, 255)
 
 
 def crow():
@@ -232,21 +243,29 @@ def crow():
 
 
 def rat():
-    ink = {'g': (74, 68, 66), 'G': (110, 102, 96), 'e': (156, 112, 112), 'n': (204, 142, 142), 'k': (16, 14, 14),
-           't': (132, 102, 98), 'l': (54, 48, 46)}
-    f0 = ["..........e...",
-          ".....gggggee..",
-          "...ggGGGGggkg.",
-          "t.gGGGGGGggggn",
-          ".tggggggggg...",
-          "...l..l..l.l.."]
-    f1 = ["..........e..n",
-          ".....gggggeegn",
-          "...ggGGGGggkg.",
-          "t.gGGGGGGgggg.",
-          ".tggggggggg...",
-          "...l..l..l.l.."]
-    save([pixels(f0, ink), pixels(f1, ink)], 'chase_rat', 233, 225)
+    # half again the size it was (21 x 9 game pixels, round 24: at 14 x 6 it read as a speck in the tunnel's dark),
+    # its back lit by the boiler's glow from the right
+    ink = {'g': (74, 68, 66), 'G': (118, 108, 100), 'L': (160, 140, 120), 'e': (156, 112, 112), 'n': (214, 150, 150),
+           'k': (12, 10, 10), 't': (140, 106, 100), 'l': (54, 48, 46)}
+    f0 = ["................ee...",
+          "..........ggggg.ee...",
+          ".......gggGGGLLggg...",
+          ".....ggGGGGGGGLLgkg..",
+          "t...gGGGGGGGGGGgggggn",
+          ".t..gggGGGGGGGggggg..",
+          "..tt.gggggggggggg....",
+          "......l..l....l..l...",
+          ".....l..l....l..l...."]
+    f1 = ["................ee..n",
+          "..........ggggg.ee.n.",
+          ".......gggGGGLLgggg..",
+          ".....ggGGGGGGGLLgkg..",
+          "t...gGGGGGGGGGGggggg.",
+          ".t..gggGGGGGGGggggg..",
+          "..tt.gggggggggggg....",
+          ".......l..l..l..l....",
+          "......l..l..l..l....."]
+    save([pixels(f0, ink), pixels(f1, ink)], 'chase_rat', 230, 222)
 
 
 def shower_moth():

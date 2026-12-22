@@ -2042,6 +2042,29 @@ test('wearable-anchor: a worn point on the face, off the figure or of a stale sh
   assert.deepEqual(run(), []);
 });
 
+test('wearable-anchor: a thing held in the hand drawn up the arm, over the figure, warns; out from the fist passes', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/wearable-anchor.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'wearable-held-'));
+  mkdirSync(join(dir, 'sprites'));
+  const c = createCanvas(20, 40); const g = c.getContext('2d');
+  g.fillStyle = '#c08040'; g.fillRect(6, 4, 8, 34); g.fillRect(3, 22, 3, 4);  // one frame facing us: a body 8 wide, a fist
+  writeFileSync(join(dir, 'sprites', 'hero.png'), c.toBuffer('image/png'));
+  const t = createCanvas(2, 16); const tg = t.getContext('2d'); tg.fillStyle = '#402010'; tg.fillRect(0, 0, 2, 16);
+  writeFileSync(join(dir, 'sprites', 'torch.png'), t.toBuffer('image/png'));    // a stick, its grip at its foot
+  const set = { file: 'sprites/hero.png', frame_width: 20, frame_height: 40, columns: 1, rows: 1, directions: ['down'],
+    anchors: { hand: [[[7, 24]]] } };
+  const s = { character: { sprite_sets: { idle: set } },
+    items: [{ id: 'torch', wearable: { slot: 'hand', anchor: 'hand', sprite_file: 'sprites/torch.png', frame_width: 2,
+      frame_height: 16, pivot: [1, 15] } }] };
+  const file = join(dir, 'adventure.json');
+  const run = () => { writeFileSync(file, JSON.stringify(s)); return check(s, { file }); };
+  assert.match(run().join('\n'), /hand point of sprite set idle \(worn by torch\) puts the held picture over the figure .* 0:0/);
+  set.anchors.hand = [[[4, 24]]];                                               // the stick out beside the body
+  assert.deepEqual(run(), []);
+});
+
 test('design opening (opt-in): design.md says the opening the game plays', async () => {
   const { check, compare, stated, openingSection } = await import('../lint/design-opening.mjs');
   const sc = clone(BASE);

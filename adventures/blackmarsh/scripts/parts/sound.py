@@ -37,11 +37,11 @@ def _critter(id, name, desc, at, look, hand, talk, sheet, frames, cols, seq, fle
     V[room]["objects"].append(id)
     return o
 REST = [0] * 14 + [1, 1, 0, 0, 1]   # mostly still, a twitch now and then
-_critter("cell_roach", "Cockroach", "A cockroach on the floor.", (420, 600.0),   # on the open floor under the grille, above the talk box
+_critter("cell_roach", "Cockroach", "A cockroach on the floor.", (640, 690.0),   # on the pale floor by the door, clear of every stand spot
          "A cockroach the size of my thumb, out for its evening walk. It has the run of the place. Lucky it.",
          "I reach for it, and it's under the door like it has a pass. The only thing in here that comes and goes.",
          "\"Evening.\" It waves an antenna at me. Friendlier than Kroll.",
-         "cell_roach", (8, 4), 2, REST, ([(560, 690), (830, 668), (990, 670)], 1.6, "right"), "cell", size=(24, 16))
+         "cell_roach", (16, 8), 2, REST, ([(560, 690), (830, 668), (990, 670)], 1.6, "right"), "cell", size=(36, 24))
 the("cell_roach")["visible_when"] = [EVENING]   # it comes out at dusk
 _critter("yard_crow", "Crow", "A crow on the razor wire.", (701, 346.7),
          "A crow on the razor wire, picking its feet up one at a time. It sits on that wire like it pays rent.",
@@ -52,7 +52,7 @@ _critter("chase_rat", "Rat", "A rat on the tunnel floor.", (480, 616),
          "A rat, sleek and wet, sniffing the draft from the left. Rats always know where the water is.",
          "It's off before my hand moves: left along the wall, toward the cold draft. Toward the river.",
          "\"Which way's out?\" No answer, but its nose stays pointed at the left-hand gate.",
-         "chase_rat", (14, 6), 2, REST, ([(300, 650), (120, 684), (-60, 692)], 1.3, "left"), "chase")
+         "chase_rat", (21, 9), 2, REST, ([(300, 650), (120, 684), (-60, 692)], 1.3, "left"), "chase", size=(48, 30))
 _critter("shower_moth", "Moth", "A moth at the fan.", (104, 149.3),
          "A moth batting at the fan, round and round. That makes two of us in here going nowhere.",
          "I flap a hand at it. It drifts off over the stall and up into the steam.",
@@ -255,6 +255,8 @@ adventure["metadata"]["lint"]["pose_fit"] = {
     "gus_saw": "kneeling at the grille with the blade: shorter by design",
     "gus_kneel_talk": "kneeling at the bowl: shorter by design",
     "gus_kneel_bail": "kneeling at the bowl: shorter by design",
+    "gus_kneel_reach": "kneeling at the bowl, reaching behind it (the mirror's stash): shorter by design",
+    "gus_lift": "kneeling at the grille, lifting it out: shorter by design",
 }
 # Validator warnings known and accepted, by class and count, each with its reason (tools/lint/accept.mjs): `make.py
 # check --strict` fails on any other class, on a count that rose, and on an entry no warning matches any more
@@ -270,6 +272,10 @@ adventure["metadata"]["lint"]["fine_sprites"] = {f"sprites/{f}.png": 2 for f in 
 adventure["metadata"]["lint"]["locale"] = "en-US"
 # every pickup taken on screen, his hand on the thing as it goes (shared.py TAKE; tools/lint/pickups.mjs)
 adventure["metadata"]["lint"]["pickups"] = True
+# and every item his own words say he takes is taken on him (round 24: the tray, the hair, the strip were only told)
+adventure["metadata"]["lint"]["told_pickups"] = True
+# a first-person hand deed said over its sound with nothing shown on him (tools/lint/told-deed.mjs; round 24)
+adventure["metadata"]["lint"]["told_deed"] = True
 adventure["metadata"]["lint"]["covered_hotspot"] = {"chase_hole": "pitch dark: the whole room answers as chase_dark until the penlight is on; the hole is clicked in the lit chase"}
 # phrases quoted on purpose: the two verses and the kite's words, read again where the player counts them
 # and four sentences said word for word in two voiced lines each: their words can't change without losing the take, so
@@ -289,6 +295,9 @@ adventure["metadata"]["lint"]["reactions"] = {
 adventure["metadata"]["lint"]["stand_spot"] = {
     "toilet": "in front of the bowl; the cut grille hole is in the wall behind him",
     "toothpaste_tube": "at the sink beside the bowl; the cut grille hole is in the wall behind him",
+    "sink": "at the sink, his fist on the tap (take_up_fist); the cut grille hole is in the wall behind him",
+    "toilet_paper_roll": "under the shelf, his fist on the roll (take_up_fist); the cut grille hole is in the wall behind him",
+    "chess_set": "under the shelf; the cut grille hole is in the wall behind him",
     "shower_head": "under the shower: the drip falls from the head to the wall's foot behind him, as a shower's should",
 }
 # the card's voiced lines, counted from the adventure itself (advkit.voice's lines, as `voice.py --report` reads them):
