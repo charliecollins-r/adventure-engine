@@ -57,18 +57,18 @@ FLOORS = {
     # holding the room's own things: the floors stop short of what now lies or stands in each corner, cut top to foot
     'staircase': ([(180, 612), (785, 612), (805, 706), (165, 706)],
                   [[120, 590, 115, 130], [680, 555, 280, 165]]),   # the tipped jardiniere; the chandelier's arms, the frame
-    'ballroom': ([(250, 570), (920, 570), (940, 706), (240, 706)], []),    # in front of the chairs and mirrors
+    'ballroom': ([(250, 570), (920, 570), (940, 706), (240, 706)], [[805, 560, 155, 100]]),   # in front of the mirrors; the toppled palm stand
     'cabin14': ([(150, 535), (700, 535), (705, 600), (740, 706), (170, 706), (140, 600)],   # clear of the washstand
                 [[120, 580, 115, 140]]),                   # the hatbox and the buttoned boots
     'dining': ([(250, 615), (720, 615), (740, 640), (720, 706), (250, 706)],    # in front of the cloche and candlestick
                [[0, 480, 250, 240], [715, 545, 245, 175]]),   # the plate rack and tablecloth; the wine bottles
-    'galley': ([(330, 572), (610, 572), (610, 600), (670, 640), (670, 706), (330, 706)],   # below the stones
-               [[372, 572, 60, 148]]),                      # the hole in the boards, top to foot
+    'galley': ([(330, 572), (610, 572), (610, 600), (670, 640), (670, 706), (330, 706)],   # below the crock and range
+               [[540, 560, 100, 95]]),                      # the provisions hatch, open in the boards
     'music': ([(445, 530), (515, 530), (515, 556), (645, 556), (645, 706), (265, 706), (265, 655), (445, 618)],   # by the palm, below the table's feet
               []),                                        # (the stool on its side and the cello right of x 645)
     'purser': ([(440, 590), (860, 590), (880, 706), (160, 706), (160, 672), (440, 672)],   # in front of desk, safe
                [[100, 640, 115, 80], [185, 600, 75, 80], [770, 580, 190, 140]]),   # the tickets, the inkstand; the lamp
-    'wireless': ([(370, 600), (880, 600), (915, 706), (370, 706)], []),     # in front of the desk, off the shaft
+    'wireless': ([(370, 600), (880, 600), (915, 706), (370, 706)], [[715, 555, 140, 115]]),   # in front of the desk, off the shaft; the stool
     'bridge': ([(245, 515), (690, 515), (690, 706), (110, 706), (110, 630), (245, 630)],
                [[0, 480, 140, 240], [125, 520, 120, 110], [685, 540, 275, 180]]),   # bell, lantern; charts, sextant
     'hold': ([(220, 580), (785, 565), (800, 600), (800, 706), (200, 706), (200, 600)],
@@ -97,7 +97,7 @@ FLOATS = {
     'dining': ([(180, 300), (770, 300), (800, 560), (760, 706), (200, 706), (180, 600)],
                [[0, 480, 250, 240], [715, 545, 245, 175]]),
     'galley': ([(160, 300), (900, 300), (920, 560), (880, 706), (170, 706), (150, 560)],
-               [[600, 480, 300, 240], [150, 540, 180, 180], [770, 500, 190, 220]]),   # the hatch; pot, plates, mug; tins
+               [[540, 500, 220, 145], [150, 520, 230, 200], [780, 520, 180, 200], [700, 640, 260, 80]]),   # the hatch and its lid; pot, plates, mugs; the crate; the rolling pin
     'music': ([(470, 330), (900, 330), (920, 706), (262, 706), (250, 600), (400, 562)], [[645, 500, 315, 220]]),
     'purser': ([(150, 330), (860, 330), (880, 706), (160, 706)],
                [[100, 660, 115, 60], [770, 580, 190, 140]]),   # the tickets, the lamp

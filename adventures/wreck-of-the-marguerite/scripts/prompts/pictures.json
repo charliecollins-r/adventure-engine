@@ -1,7 +1,7 @@
 {
- "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 7.05",
- "total_usd_est": 7.012,
- "count": 108,
+ "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 7.90",
+ "total_usd_est": 7.883,
+ "count": 121,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -17,7 +17,7 @@
   },
   {
    "at": "2026-12-16T21:06:08Z",
-   "out": "backgrounds/raw/ballroom.png",
+   "out": "backgrounds/raw/v5/ballroom.png",
    "prompt": "scripts/prompts/ballroom.txt",
    "refs": [
     "backgrounds/raw/refs/bow.png"
@@ -25,7 +25,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the ballroom"
+   "use": "the ballroom; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-16T21:06:09Z",
@@ -37,7 +37,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-16T21:06:10Z",
@@ -89,7 +89,7 @@
   },
   {
    "at": "2026-12-16T21:07:53Z",
-   "out": "backgrounds/raw/wireless.png",
+   "out": "backgrounds/raw/v5/wireless.png",
    "prompt": "scripts/prompts/wireless.txt",
    "refs": [
     "backgrounds/raw/refs/bow.png"
@@ -97,7 +97,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the wireless room"
+   "use": "the wireless room; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-16T21:07:54Z",
@@ -109,7 +109,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-16T21:07:56Z",
@@ -133,7 +133,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-16T21:07:57Z",
@@ -145,7 +145,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-16T21:07:57Z",
@@ -157,7 +157,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "cabin 14 (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a hatbox and buttoned boots, a steamer trunk; v1/ is the first)"
+   "use": "cabin 14 (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a hatbox and buttoned boots, a steamer trunk; v1/ is the first); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-16T21:08:38Z",
@@ -169,7 +169,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp; drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp; drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-16T21:08:40Z",
@@ -205,7 +205,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-16T21:08:41Z",
@@ -229,7 +229,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-16T21:10:28Z",
@@ -355,7 +355,7 @@
   },
   {
    "at": "2026-12-16T21:33:29Z",
-   "out": "backgrounds/edit_raw/wireless_card.png",
+   "out": "backgrounds/edit_raw/v1/wireless_card.png",
    "prompt": "scripts/prompts/edit_wireless_card.txt",
    "refs": [
     "backgrounds/edit_raw/refs/refs/wireless-1d149fe27b.png",
@@ -364,7 +364,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "edit: the wireless room wall without its Morse card (card_gone)"
+   "use": "edit: the wireless room wall without its Morse card (card_gone); made again on Dec 22 2026 on the wireless room's fifth drawing (v1/ the first)"
   },
   {
    "at": "2026-12-16T21:33:37Z",
@@ -972,7 +972,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T02:50:36Z",
@@ -984,7 +984,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T02:50:37Z",
@@ -1008,7 +1008,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T02:50:38Z",
@@ -1020,7 +1020,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp; drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp; drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T02:50:38Z",
@@ -1032,7 +1032,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T02:50:39Z",
@@ -1044,7 +1044,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T02:50:39Z",
@@ -1056,19 +1056,19 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T02:50:39Z",
-   "out": "backgrounds/raw/cabin14.png",
-   "prompt": "scripts/prompts/cabin14.txt",
+   "out": "backgrounds/raw/v5/cabin14.png",
+   "prompt": "scripts/prompts/v5/cabin14.txt",
    "refs": [
     "backgrounds/edit_raw/refs/cabin14_regen_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "cabin 14 (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a hatbox and buttoned boots, a steamer trunk; v1/ is the first)"
+   "use": "cabin 14 (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a hatbox and buttoned boots, a steamer trunk; v1/ is the first); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T02:50:39Z",
@@ -1130,7 +1130,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T04:56:54Z",
@@ -1142,7 +1142,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T04:56:56Z",
@@ -1154,7 +1154,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T04:56:56Z",
@@ -1166,7 +1166,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T04:56:56Z",
@@ -1190,7 +1190,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T04:56:56Z",
@@ -1202,7 +1202,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T04:57:45Z",
@@ -1214,7 +1214,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp; drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp; drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T05:18:47Z",
@@ -1244,27 +1244,27 @@
   },
   {
    "at": "2026-12-22T06:45:04Z",
-   "out": "backgrounds/raw/music.png",
-   "prompt": "scripts/prompts/music.txt",
+   "out": "backgrounds/raw/v5/music.png",
+   "prompt": "scripts/prompts/v5/music.txt",
    "refs": [
     "backgrounds/edit_raw/refs/music_regen3_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T06:45:05Z",
-   "out": "backgrounds/raw/galley.png",
-   "prompt": "scripts/prompts/galley.txt",
+   "out": "backgrounds/raw/v5/galley.png",
+   "prompt": "scripts/prompts/v5/galley.txt",
    "refs": [
     "backgrounds/edit_raw/refs/galley_regen3_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T06:45:05Z",
@@ -1276,7 +1276,7 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T06:45:06Z",
@@ -1300,31 +1300,31 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T06:45:07Z",
-   "out": "backgrounds/raw/bridge.png",
-   "prompt": "scripts/prompts/bridge.txt",
+   "out": "backgrounds/raw/v5/bridge.png",
+   "prompt": "scripts/prompts/v5/bridge.txt",
    "refs": [
     "backgrounds/edit_raw/refs/bridge_regen3_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T06:45:07Z",
-   "out": "backgrounds/raw/boiler.png",
-   "prompt": "scripts/prompts/boiler.txt",
+   "out": "backgrounds/raw/v5/boiler.png",
+   "prompt": "scripts/prompts/v5/boiler.txt",
    "refs": [
     "backgrounds/edit_raw/refs/boiler_regen3_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp; drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second)"
+   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp; drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T06:46:06Z",
@@ -1336,43 +1336,200 @@
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T07:15:01Z",
-   "out": "backgrounds/raw/hold.png",
-   "prompt": "scripts/prompts/hold.txt",
+   "out": "backgrounds/raw/v5/hold.png",
+   "prompt": "scripts/prompts/v5/hold.txt",
    "refs": [
     "backgrounds/edit_raw/refs/hold_regen4_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T07:15:02Z",
-   "out": "backgrounds/raw/dining.png",
-   "prompt": "scripts/prompts/dining.txt",
+   "out": "backgrounds/raw/v5/dining.png",
+   "prompt": "scripts/prompts/v5/dining.txt",
    "refs": [
     "backgrounds/edit_raw/refs/dining_regen4_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   },
   {
    "at": "2026-12-22T07:15:04Z",
-   "out": "backgrounds/raw/staircase.png",
-   "prompt": "scripts/prompts/staircase.txt",
+   "out": "backgrounds/raw/v5/staircase.png",
+   "prompt": "scripts/prompts/v5/staircase.txt",
    "refs": [
     "backgrounds/edit_raw/refs/staircase_regen4_layout.png"
    ],
    "model": "gemini-3.1-flash-image",
    "aspect": "16:9",
    "usd_est": 0.067,
-   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third)"
+   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
+  },
+  {
+   "at": "2026-12-22T07:45:11Z",
+   "out": "backgrounds/raw/music.png",
+   "prompt": "scripts/prompts/music.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/music_regen5_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the music salon and the dictating machine (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a music stand and a violin case, a cello and a stool; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
+  },
+  {
+   "at": "2026-12-22T07:45:12Z",
+   "out": "backgrounds/raw/staircase.png",
+   "prompt": "scripts/prompts/staircase.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/staircase_regen5_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the grand staircase (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a gilt chair and a toppled jardiniere, the fallen chandelier and a frame; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
+  },
+  {
+   "at": "2026-12-22T07:45:12Z",
+   "out": "backgrounds/raw/wireless.png",
+   "prompt": "scripts/prompts/wireless.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/wireless_regen5_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the wireless room; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
+  },
+  {
+   "at": "2026-12-22T07:45:13Z",
+   "out": "backgrounds/raw/galley.png",
+   "prompt": "scripts/prompts/galley.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/galley_regen5_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the galley (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a stockpot and mugs, tins and a cleaver; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
+  },
+  {
+   "at": "2026-12-22T07:45:13Z",
+   "out": "backgrounds/raw/ballroom.png",
+   "prompt": "scripts/prompts/ballroom.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/ballroom_regen5_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the ballroom; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
+  },
+  {
+   "at": "2026-12-22T07:45:13Z",
+   "out": "backgrounds/raw/tries/cabin14_try5.png",
+   "prompt": "scripts/prompts/tries/cabin14_try5.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/cabin14_regen5_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "a try at cabin 14's fifth drawing, not used: a cone of light still fell from the deck light (re-prompted)"
+  },
+  {
+   "at": "2026-12-22T07:45:13Z",
+   "out": "backgrounds/raw/tries/dining_try5.png",
+   "prompt": "scripts/prompts/tries/dining_try5.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/dining_regen5_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "a try at the dining saloon's fifth drawing, not used: two chairs still leaned at an angle against the tables (re-prompted)"
+  },
+  {
+   "at": "2026-12-22T07:45:14Z",
+   "out": "backgrounds/raw/boiler.png",
+   "prompt": "scripts/prompts/boiler.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/boiler_regen5_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the boiler room and the air pocket (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a fire rake and an ash bucket, a gauge and a pipe; v1/ is the first). Drawn again the same day: the catwalk on brackets and posts, the lamp dead, no coral; v2/ is the first redraw, tries/boiler_try1 a try with no supports drawn and a lit lamp; drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
+  },
+  {
+   "at": "2026-12-22T07:45:14Z",
+   "out": "backgrounds/raw/bridge.png",
+   "prompt": "scripts/prompts/bridge.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/bridge_regen5_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the bridge (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: the bell and a lantern, charts and a sextant box; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
+  },
+  {
+   "at": "2026-12-22T07:45:14Z",
+   "out": "backgrounds/raw/hold.png",
+   "prompt": "scripts/prompts/hold.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/hold_regen5_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the cargo hold and the motor car (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: mail sacks, a cargo net and crates; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
+  },
+  {
+   "at": "2026-12-22T07:46:53Z",
+   "out": "backgrounds/raw/dining.png",
+   "prompt": "scripts/prompts/dining.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/dining_regen5b_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the dining saloon (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a plate rack and a tablecloth, a wine cooler and bottles; v1/ is the first). Drawn again the same day with its coral motifs greyed in the layout (no coral, sponge or kelp up high, no reef-rock shelf, no coral mound on the floor, no ripples indoors); v2/ is the first redraw); drawn a third time whole on Dec 22 2026 with its own room greyed where the review found reef indoors (v3/ the second); and a fourth time the same day (the third review: the stair hall's beam and blind flight, rust drips and weed on the hold's car, the dining saloon's cloths and ceiling too white; v4/ the third); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
+  },
+  {
+   "at": "2026-12-22T07:46:53Z",
+   "out": "backgrounds/edit_raw/wireless_card.png",
+   "prompt": "scripts/prompts/edit_wireless_card.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/wireless_regen5_room.png",
+    "backgrounds/edit_raw/refs/wireless_card_regen5_mask.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "edit: the wireless room wall without its Morse card (card_gone); made again on Dec 22 2026 on the wireless room's fifth drawing (v1/ the first)"
+  },
+  {
+   "at": "2026-12-22T07:46:55Z",
+   "out": "backgrounds/raw/cabin14.png",
+   "prompt": "scripts/prompts/cabin14.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/cabin14_regen5b_layout.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "cabin 14 (Dec 22 2026: drawn afresh whole with the room as it stood attached as the layout, its copied corner corals left grey for its own things: a hatbox and buttoned boots, a steamer trunk; v1/ is the first); drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before)"
   }
  ]
 }

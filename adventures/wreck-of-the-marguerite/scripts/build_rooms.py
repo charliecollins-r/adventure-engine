@@ -54,10 +54,8 @@ EDITS = {
          # and no edit is merged onto them (the old pictures and edits are kept: raw/v1/, edit_raw/)
          # the stokehold's two edits (round 8's bulkhead doorway and coal chute, its dead lamp) are retired too: since
          # Dec 22 2026 it is a whole picture drawn with its edited room as the layout (edit_raw/v1/ keeps the edits)
-         # the interiors are wholly under the sea (only the boiler room's air pocket is dry): the ballroom's ceiling
-         # was a sunlit water surface and the back of its floor a pool; now a coffered ceiling and the marble floor
-         'ballroom': ('backgrounds/edit_raw/ballroom_dry.png', 'backgrounds/edit_masks/ballroom_dry.png', [],
-                      [(88, 0, 480, 50), (100, 178, 480, 226)]),
+         # the ballroom's dry edit (its ceiling was a sunlit water surface, the back of its floor a pool) is retired:
+         # since Dec 22 2026 the ballroom too is a whole picture drawn with the room as it stood as the layout
          # the outside is ONE ship (owner, Dec 20 2026: "what ship is being shown behind there?"). The reef under the
          # launch, two edits: from the first only the whole liner lying small and hazy in the far water at the right,
          # bow toward us, where the way "along the reef" leads (its last field: take nothing outside that box); from

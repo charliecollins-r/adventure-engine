@@ -1242,7 +1242,7 @@ cabin14_objs = [
         I('hand', SAY("Nothing else up here but the blanket.")),
     ], walk_to=(*POMME_SPOT, 'right'), look_range=False),   # afloat, her reach on Pomme
     prop('pomme_doll', 'Pomme', 440, 210, S('prop_pomme', pass_through=True)),
-    obj('anton_photo', 'Photograph', 'A framed photograph on the wall.', 264, 210, 72, 116, [
+    obj('anton_photo', 'Photograph', 'A framed photograph on the wall.', 262, 172, 78, 124, [
         I('look', SAY("A man in an engineer's uniform with a moustache like a broom. On the mount, in ink: "
                       "'A. Marchand, Chief Engineer, Marguerite, 1899.' Odile's father.")),
         I('hand', SAY("I'll leave him where his family hung him.")),
@@ -1267,15 +1267,15 @@ dining_objs = [
                        "with this.")], [NF('spoon_taken')]),
         I('hand', SAY("I've taken the shiny one. The rest are black.")),
     ], walk_to=(420, 600, 'up')),
-    obj('tables', 'Tables', 'Long tables, chairs fallen against them.', 120, 280, 650, 160, [
+    obj('tables', 'Tables', 'Long tables, their chairs pushed in or fallen.', 160, 300, 625, 215, [
         I('look', SAY("Tables bolted to the floor, laid for a supper nobody finished. The chairs fell against "
                       "them when she struck.")),
     ], look_range=False),
-    obj('dining_portholes', 'Portholes', 'Three portholes, green with light.', 270, 120, 400, 110, [
+    obj('dining_portholes', 'Portholes', 'Three portholes, green with light.', 265, 180, 430, 120, [
         I('look', SAY("Portholes, green as bottle glass. The sea looks in on dinner.")),
     ], look_range=False),
     exit_obj('dining_to_galley', 'Galley door', 'A heavy door, open on the galley.', (780, 110, 165, 400),
-             (750, 560, 'right'), [VIEW('galley', at=(230, 480))], "The galley door, hanging open."),
+             (750, 560, 'right'), [VIEW('galley', at=(280, 500))], "The galley door, hanging open."),
     exit_obj('dining_to_staircase', 'Stair hall', 'Back to the stair hall.', (10, 70, 95, 410),
              (210, 520, 'left'), [VIEW('staircase', at=(780, 650))], "Back to the stair hall."),
 ]
@@ -1285,17 +1285,17 @@ dining_objs = [
 # deep_checkpoint): she steps to the hatch's ladder and climbs down into it hand under hand (the rope set, its hands on
 # the rail), then comes down the hold's ladder from the hatch at its head to its foot; going up, the same backwards,
 # rising out of the galley's hatch and stepping off onto the boards.
-GALLEY_RAIL = (785, 600)                     # the hatch ladder's head in galley.webp, her feet on its top rung
+GALLEY_RAIL = (590, 600)                     # the hatch ladder's head in galley.webp, her feet on its top rung
 HOLD_TOP, HOLD_FOOT = (100, 170), (180, 500)  # the hold's ladder: her feet just under the hatch, then at its foot
 HOLD_STEP = (300, 606)                        # off the ladder's foot, past the mail sacks, onto the plates
-GALLEY_STAND = (596, 664)                     # the hatch's stand spot on the boards (its walk_to, on the floor)
+GALLEY_STAND = (505, 615)                     # the hatch's stand spot on the boards (its walk_to, on the floor)
 HATCH_DOWN = [TRAVERSE([GALLEY_STAND, GALLEY_RAIL], 0.9, 'walk', facing='right',
                        then=[TRAVERSE([GALLEY_RAIL, (GALLEY_RAIL[0], 830)], 1.6, 'rope', hide_at_end=True,
                                       then=[VIEW('hold', at=HOLD_STEP, walk_in=False),
                                             TRAVERSE([HOLD_TOP, HOLD_FOOT], 2.6, 'rope', facing='right',
                                                      then=[TRAVERSE([HOLD_FOOT, HOLD_STEP], 0.8, facing='right')])])])]
 galley_objs = [
-    obj('crock', 'Crock', 'A big stoneware crock.', 268, 322, 92, 180, [
+    obj('crock', 'Crock', 'A big stoneware crock.', 375, 395, 90, 145, [
         I('look', SAY("A stoneware crock, its lid still on. Inside, lard, kept cold and "
                       "white by the sea. Grease is grease.")),
         I('hand', [ADD('lard'), SF('lard_taken'), *SFX('item_pickup'),
@@ -1303,20 +1303,20 @@ galley_objs = [
                        "crock: there's plenty left.")], [NHAS('lard'), NF('hatch_greased')]),
         I('hand', SAY("I have lard enough for now.")),
     ], walk_to=(420, 470, 'left')),
-    obj('biscuit_tins', 'Biscuit tins', 'Biscuit tins on a shelf.', 650, 225, 135, 155, [
+    obj('biscuit_tins', 'Biscuit tins', 'Biscuit tins on a shelf.', 660, 190, 150, 300, [
         I('look', SAY("Biscuit tins, the square kind with a lid that seals. Ships carried them by the thousand. "
                       "The sea gets into everything, but not always into those.")),
         I('hand', SAY("Full of a grey paste that used to be biscuits.")),
     ], look_range=False),
-    obj('pans', 'Copper pans', 'Copper pans hanging in rows.', 285, 70, 365, 220, [
+    obj('pans', 'Copper pans', 'Copper pans hanging in rows.', 375, 105, 290, 245, [
         I('look', SAY("Copper pans in rows, still hanging on their hooks, as bright as the day the cook "
                       "polished them.")),
     ], look_range=False),
-    obj('range', 'Range', 'The galley range.', 420, 253, 240, 213, [
+    obj('range', 'Range', 'The galley range.', 475, 365, 185, 185, [
         I('look', SAY("The range. Its fire went out with a scream of steam, I expect. Cold now for twenty-one "
                       "years.")),
     ], look_range=False),
-    obj('hatch', 'Provisions hatch', 'A hatch in the floor with a ladder down.', 630, 455, 205, 160, [
+    obj('hatch', 'Provisions hatch', 'A hatch in the floor with a ladder down.', 545, 500, 215, 145, [
         I('look', [SF('need_lamp'), SAY("The provisions hatch, open, a ladder going down into the hold. Black as "
                                          "a coal hole. I'll want the lamp.")], [NHAS('lamp')]),
         I('look', SAY("The provisions hatch. My lamp shows the ladder going down into the hold.")),
@@ -1330,8 +1330,8 @@ galley_objs = [
                                         "down the basket at the bow.")], [NHAS('lamp')]),
         I('move', HATCH_DOWN), I('hand', HATCH_DOWN),
     ], walk_to=(GALLEY_STAND[0], GALLEY_STAND[1], 'right'), color=NAV_COLOR, look_range=False),
-    exit_obj('galley_to_dining', 'Dining saloon', 'Back to the dining saloon.', (140, 70, 125, 390),
-             (215, 470, 'left'), [VIEW('dining', at=(730, 560))], "Back to the dining saloon."),
+    exit_obj('galley_to_dining', 'Dining saloon', 'Back to the dining saloon.', (220, 120, 110, 390),
+             (345, 585, 'left'), [VIEW('dining', at=(730, 560))], "Back to the dining saloon."),
 ]
 
 # Into the purser's office from its left-hand arch: his desk fills the floor by the door, so she comes in through the
@@ -1419,7 +1419,7 @@ wireless_objs = [
     obj('spike', 'Message spike', 'A spike of message forms.', 660, 280, 66, 210, [
         I('look', [CLOSE('closeup_spike'), SF('read_spike')]),
         I('hand', SAY("They'd crumble. I'll read them where they are.")),
-    ], walk_to=(820, 520, 'up')),
+    ], walk_to=(695, 612, 'up')),
     obj('marconi', 'Marconi set', 'The Marconi wireless set.', 250, 247, 350, 190, [
         I('look', SAY("A Marconi spark set. Its last message went out at eleven forty-one: CQD, Marguerite, "
                       "struck reef. Nobody came in time.")),
@@ -1427,7 +1427,7 @@ wireless_objs = [
     ], walk_to=(560, 520, 'up'), look_range=False),
     exit_obj('down_shaft', 'Shaft down', 'The shaft, down to the stair hall.', (70, 600, 270, 105),
              (380, 640, 'left'), DOWN_SHAFT, "The shaft I came up, down to the stair hall."),
-    exit_obj('to_bridge', 'Bridge', 'The doorway forward to the bridge.', (815, 80, 120, 520), (840, 560, 'right'),
+    exit_obj('to_bridge', 'Bridge', 'The doorway forward to the bridge.', (815, 80, 120, 520), (878, 690, 'right'),
              [VIEW('bridge', at=(200, 620))], "Forward, the bridge."),
 ]
 
@@ -1459,7 +1459,7 @@ bridge_objs = [
         I('look', SAY("The bridge windows, looking out at blue. That night they looked out at nothing.")),
     ], look_range=False),
     exit_obj('bridge_to_wireless', 'Wireless room', 'Back to the wireless room.', (0, 40, 70, 440),
-             (150, 620, 'left'), [VIEW('wireless', at=(800, 600))], "Back to the wireless room."),
+             (150, 620, 'left'), [VIEW('wireless', at=(878, 690))], "Back to the wireless room."),
 ]
 
 # ── the hold: the motor car's tool roll ─────────────────────────────────────────────────────────────────────────
@@ -1867,7 +1867,7 @@ HOSE_FROM = {
     'ballroom': (40, 690),      # from the stair hall, behind the camera on the left
     'cabin14': (85, 470),       # the cabin door's sill, from the ballroom
     'dining': (55, 482),        # the doorway's foot, from the stair hall: under the tables, never across them
-    'galley': (200, 462),       # the arch's foot, from the dining saloon
+    'galley': (280, 500),       # the arch's foot, from the dining saloon
     'music': (70, 402),         # the doorway's foot, from the stair hall
     'purser': (25, 600),        # the arch's foot, from the music salon: along the boards in front of the desk
     'wireless': (215, 655),     # up out of the shaft's hole in the floor
@@ -2095,12 +2095,14 @@ views = [
     view('ballroom', 'The Ballroom', ballroom_objs, (300, 640, 'right'),
          [twinkle({'x': 650, 'y': 40, 'width': 290, 'height': 270}, 14), twinkle({'x': 40, 'y': 220, 'width': 220,
                                                                                  'height': 200}, 6),
-          motes([[200, 0], [500, 0], [700, 500], [420, 500]], 12, (255, 240, 200), 0.3),
+          motes([[200, 0], [700, 0], [700, 500], [200, 500]], 12, (200, 235, 240), 0.3),
           BURST('grouper_bit', {'x': 380, 'y': 200, 'width': 340, 'height': 440})],
-         inside_dusk(light(0.35, 0.35, 0.3, [255, 230, 170], 0.15, 0.1, 0.1), at=(0.15, 0.4), r=0.4), hose_from=HOSE_FROM["ballroom"]),
+         {**inside_dusk(light(0.35, 0.35, 0.3, [170, 220, 230], 0.15, 0.1, 0.1), at=(0.15, 0.4), r=0.4),
+          'sprite_filter': 'brightness(0.85) saturate(0.6)'}, hose_from=HOSE_FROM["ballroom"]),
     view('cabin14', 'Cabin 14', cabin14_objs, (240, 620, 'right'),
-         [motes([[150, 20], [300, 20], [420, 460], [220, 460]], 10, (160, 255, 220), 0.35)],
-         inside_dusk(light(0.16, 0.05, 0.18, [120, 255, 210], 0.25, 0.15, 0.16), at=(0.16, 0.08), r=0.2), hose_from=HOSE_FROM["cabin14"]),
+         [motes([[160, 40], [720, 40], [720, 460], [160, 460]], 10, (160, 255, 220), 0.35)],
+         {**inside_dusk(light(0.31, 0.04, 0.18, [120, 255, 210], 0.25, 0.15, 0.16), at=(0.31, 0.06), r=0.2),
+          'sprite_filter': 'brightness(0.68) saturate(0.85)'}, hose_from=HOSE_FROM["cabin14"]),
     view('dining', 'The Dining Saloon', dining_objs, (300, 620, 'right'),
          [motes([[300, 0], [700, 0], [700, 500], [300, 500]], 10)], inside_dusk(BEAM(0.4, 0.2, 0.3), at=(0.5, 0.3), r=0.45),
          hose_from=HOSE_FROM["dining"]),
@@ -2114,8 +2116,9 @@ views = [
          [motes([[220, 40], [420, 40], [620, 500], [380, 500]], 10, (230, 255, 200), 0.35)],
          inside_dusk(light(0.28, 0.12, 0.22, [230, 255, 190], 0.2, 0.12, 0.14), at=(0.2, 0.15), r=0.22), hose_from=HOSE_FROM["purser"]),
     view('wireless', 'The Wireless Room', wireless_objs, (380, 640, 'right'),
-         [motes([[330, 0], [520, 0], [560, 420], [300, 420]], 10, (255, 240, 200), 0.35)],
-         inside_dusk(light(0.42, 0.05, 0.2, [255, 235, 190], 0.2, 0.12, 0.14), at=(0.6, 0.25), r=0.35), hose_from=HOSE_FROM["wireless"]),
+         [motes([[120, 60], [800, 60], [800, 420], [120, 420]], 10, (200, 235, 240), 0.35)],
+         {**inside_dusk(light(0.42, 0.3, 0.2, [170, 230, 235], 0.2, 0.12, 0.14), at=(0.42, 0.3), r=0.35),
+          'sprite_filter': 'brightness(0.68) saturate(0.85)'}, hose_from=HOSE_FROM["wireless"]),
     view('bridge', 'The Bridge', bridge_objs, (300, 620, 'right'),
          [motes([[200, 60], [700, 60], [700, 500], [200, 500]], 12)], {**inside_dusk(BEAM(0.45, 0.15, 0.3, 0.12), at=(0.45, 0.22), r=0.45), 'sprite_filter': 'brightness(0.8) saturate(0.9)'},
          hose_from=HOSE_FROM["bridge"]),
@@ -2875,8 +2878,9 @@ adventure = {
                      'unused-files': {'count': 4, 'why': "build_reactions.py's inputs (moray, scorpionfish, "
                                       "sully_charge, odile_doll): the game shows their reaction sheets, and "
                                       "build_win.py and build_closeups.py read odile_doll too"},
-                     'sprite-not-lit-like-its-room': {'count': 4, 'why': "Ida's copper helmet and the grouper are warm "
-                                                      "in cool water on purpose; a hue filter turns the copper teal; "
+                     'sprite-not-lit-like-its-room': {'count': 2, 'why': "Ida's copper helmet is warm in cool water on "
+                                                      "purpose (a hue filter turns the copper teal; the interiors "
+                                                      "dim and desaturate her instead); "
                                                       "the moray's lunge bursts out of the stern's black hollow "
                                                       "(Dec 22 2026) into the light, so it is brighter than the hole"},
                      'exits-answer-different-verbs': {'count': 1, 'why': "the hall porthole's Hand is a door: it "
