@@ -162,7 +162,7 @@
       "out": "sprites/raw/gus_caught_raw.png",
       "prompt": "scripts/prompts/gus_caught.txt",
       "refs": [
-        "sprites/raw/gus_caught_ref.png"
+        "sprites/raw/ref_gus_caught.png"
       ],
       "model": "gemini-3.1-flash-image",
       "aspect": "16:9",
