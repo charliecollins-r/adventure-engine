@@ -1,6 +1,6 @@
 {
   "about": "Every picture the agent made for Blackmarsh through the Gemini API (tools/advkit/imagegen.py), in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. The owner's own pictures (backgrounds/raw/, backgrounds/edits/, sprites/raw/ before Dec 19 2026; a redrawn one kept beside it as <name>_original) are not listed. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.5",
-  "total_usd_est": 0.91,
+  "total_usd_est": 0.977,
   "pictures": [
     {
       "out": "sprites/raw/chow_tank_v3_raw.png",
@@ -168,6 +168,17 @@
       "aspect": "16:9",
       "usd_est": 0.067,
       "use": "Gus caught and collapsing, his own frames for the deaths (build_caught.py: gus_caught, gus_collapse), first try"
+    },
+    {
+      "out": "sprites/raw/ruiz_look_raw.png",
+      "prompt": "scripts/prompts/ruiz_look.txt",
+      "refs": [
+        "sprites/raw/ref_ruiz_look.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Ruiz looking up at Gus over his glasses (build_reactions.py: chow_ruiz_r frame 2, the head and collar only), first try"
     }
   ]
 }

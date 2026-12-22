@@ -2,20 +2,18 @@
   "chow_ruiz": {
     "file": "sprites/chow_ruiz_r.png",
     "frame_width": 64,
-    "frame_height": 61,
+    "frame_height": 65,
     "columns": 4,
-    "pad": 3,
+    "pad": 7,
     "base_columns": 1,
     "added": [
       {
         "from": 0,
         "dx": 0,
-        "dy": -1
+        "dy": -2
       },
       {
-        "from": 0,
-        "dx": 0,
-        "dy": -2
+        "from": "sprites/raw/ruiz_look_raw.png"
       },
       {
         "from": 0,
