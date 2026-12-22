@@ -93,6 +93,7 @@ What round 10's independent panel and the owner found, fixed in the generators (
   the card.
 - **The funnel's bell lands with the hammer**: a posed deed's sound now plays on the step where the deed lands, not as
   she raises it; touching the funnel ("It rings faintly") plays the bell softly.
+- **A line that says a sound happens plays it**: the new opt-in `silent-sound` lint (`metadata.lint.sound_words`, `tools/lint/silent-sound.mjs`, tested) is on in the Marguerite with one accept (the hold's entry line names the helmet pump's own loop). Run over the other games for interest it finds 1-2 each (Follow the Water's spring splash, Halfmoon's rattling oil can, Blackmarsh's sink and Kroll's banging, As Big's whistle), left to their owners.
 - **S-T-O-P has no beat to keep** (the owner, Dec 22 2026: no timing or dexterity puzzles; Morse only if it can't
   frustrate anyone): the stern's rhythm widget is a keypad of a dot, a dash and a letter break, the Morse card beside
   the keys as its `reference`, the answer read off the card (`.../-/---/.--.`, from `scripts/morse.py`, which the route

@@ -71,6 +71,9 @@
         }
       },
       "design_opening": true,
+      "sound_words": {
+        "deep_first": "the pump's thump in her helmet is the hold's own loop, playing as she comes in"
+      },
       "told_deed": {
         "ghost_net": "afloat at the net she has no cutting frames; the cut net sags and drifts off along the hull on screen (move_object)",
         "moray": "the whoosh is the moray's snap, not her deed: her glove only comes near"
