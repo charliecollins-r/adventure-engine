@@ -128,8 +128,8 @@ save(clock_cells, 'prop_clockwork', CLOCK_AT)
 # ── the weight tube, watch room: down the wall between the window and the barometer, out of the ceiling and into
 # the floor, iron like the spiral stair's column, with a little door at the height of his hands ─────────────────
 TUBE_X, TUBE_TOP, TUBE_FOOT = 228, 36, 195      # its centre, where it leaves the ceiling boards, where it meets floor
-DOOR_Y = 141                                    # the door's top row: his hands' height where he stands, a step clear
-                                                # of the bookcase's kick board (the door was at 120 with the first case)
+DOOR_Y = 130                                    # the door's top row: his hands' height where he stands, a step clear
+                                                # of the bookcase's plinth (the door was at 120 with the first case)
 def tube_frame(open_):
     H = TUBE_FOOT - TUBE_TOP
     a = np.zeros((H, 20, 4), np.uint8)
@@ -214,8 +214,8 @@ tw = pix(TWINE)
 save([tw], 'prop_twine', U(TWINE_X, TWINE_Y))
 
 # ── the watch room's bookcase: painted (build_room.py merges a masked edit), so only its boxes are kept here ─────
-CASE_BOX = [114, 149, 217, 223]                 # the low oak bookcase under the window: its top board to its plinth's foot
-BOOK_BOX = [203, 158, 212, 183]                 # the green Instructions at the right end of its upper shelf
+CASE_BOX = [117, 150, 216, 220]                 # the low oak bookcase under the window: its top board to its plinth's foot
+BOOK_BOX = [196, 158, 208, 177]                 # the green Instructions at the right end of its upper shelf
 
 # ── the keeper's room shelf's green book, recoloured to the brown of the spines beside it ──────────────────────
 bx0, by0, bx1, by1 = 300, 40, 340, 95

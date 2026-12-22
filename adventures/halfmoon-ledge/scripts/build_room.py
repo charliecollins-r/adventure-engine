@@ -114,163 +114,78 @@ print('wrote backgrounds/lamp_room.webp')
 # The owner, Dec 21 2026: a plank shelf drawn in code floated flat on the curved wall ("doesn't make any sense"); a
 # masked edit then drew a bookcase, spliced from three runs of its columns, whose foot stepped and floated (the owner,
 # Dec 22 2026: "the bottom of it, it just doesn't look good"). The whole room was redrawn in one call with the built
-# room attached (scripts/prompts/watch_room_bookcase.txt): everything else kept, read as drawn. Gemini's case was
-# whole but drawn askew, and a harsh review at 300% still found it wrong: a pale blue top that read as the window
-# running into it, plinth corners proud of one side and short of the other, shelves rising a pixel, a hairline
-# shadow, a stack of books floating. A re-prompt couldn't be made (the picture budget's credits ran out), so the case
-# is drawn here on the game grid, into the painting itself, in the room's own colours (its oak and spines read from
-# Gemini's case, the outline the room's near-black): straight on, an oak top with a lit lip and a back edge on the
-# wall, two sides to the floor, one level shelf, one kick board flush with both sides on one straight foot, the books
-# standing on their boards with a flat stack in a gap and the green Instructions at the upper shelf's right end, and
-# a two-row dithered contact shadow with a short wedge off its right end (the light from the upper left). It covers
-# all of Gemini's case; the standing desk's top stays in front of its left end.
+# room attached (scripts/prompts/watch_room_bookcase.txt): everything else kept, read as drawn. Gemini's case stands
+# in the room's own perspective (its left end near, its top seen from above, its shelves and foot rising toward the
+# eye level on the right) and in its painterly texture; a case redrawn here straight on read as an icon pasted on the
+# painting (the harsh review at 300%), so Gemini's stays, and only its flaws are mended in place, in whole game pixels
+# taken from the case itself (fix_case): the pale blue top (it read as the window running into it) recoloured to the
+# case's own oak by brightness rank, so its brushwork becomes grain; the plinth's right end, proud of the side post,
+# pulled back flush with it (the floor beyond carried over it); a contact row under the flat stack of books; and a
+# dithered contact shadow along the whole foot with a short wedge off its right end (the light from the window, upper
+# left). The shelves keep their rise: it is the case's perspective, not a slip.
 watch = read('watch_room')
 watch = np.concatenate([watch[:1], watch[:-1]])        # drawn one cell higher than the first watch room: moved back
-K = (10, 2, 2)                                                  # outline: the room's near-black
-OAK = {'d2': (42, 26, 18), 'd': (54, 38, 28), 'm': (80, 54, 36), 'M': (96, 64, 42), 'l': (118, 82, 54),
-       'h': (140, 100, 66)}
-BACK, BACK_D = (34, 24, 22), (20, 12, 10)                       # the case's inside, and under each board
-BOOKS = {'brown': ((51, 34, 27), (72, 50, 36), (38, 24, 18)), 'red': ((88, 34, 32), (118, 50, 44), (60, 22, 22)),
-         'tan': ((104, 80, 54), (136, 108, 72), (78, 58, 40)), 'navy': ((38, 42, 64), (58, 64, 92), (26, 28, 44)),
-         'green': ((46, 90, 44), (110, 138, 77), (26, 58, 28))}
-GILT = (150, 120, 70)
-CX0, CX1 = 114, 216                                             # its outer side outlines
-TOP, FOOT = 149, 222                                            # the top board's back edge, the kick board's foot
-SHELF, KICK = 183, 213                                          # the shelf board's top row, the kick board's top row
-DESK_X = 119                                                    # left of this, down to row 166, the desk stays in front
 
-def bookcase(img):
-    a = img.copy()
-    def put(x, y, c):
-        if y <= 166 and x <= DESK_X:                            # the standing desk's top stays in front of the case
-            return
-        a[y, x] = c
-    def hline(y, x0, x1, c):
-        for x in range(x0, x1 + 1):
-            put(x, y, c)
-    # the top board: its back edge on the wall, the surface seen from a little above, a lit lip, its underside
-    hline(TOP, CX0 - 1, CX1 + 1, K)
-    for y, c in ((150, 'd'), (151, 'd'), (152, 'm'), (153, 'h'), (154, 'M')):
-        hline(y, CX0 - 1, CX1 + 1, OAK[c])
-        put(CX0 - 1, y, K); put(CX1 + 1, y, K)
-    rng = np.random.default_rng(1891)                           # the grain, the same every build
-    def grain(y0, y1, x0, x1, n, c, run=(2, 5)):
-        for _ in range(n):
-            y, x = int(rng.integers(y0, y1 + 1)), int(rng.integers(x0, x1))
-            for xx in range(x, min(x1, x + int(rng.integers(*run)))):
-                put(xx, y, c)
-    grain(150, 152, CX0 + 1, CX1, 14, OAK['d2'])                # along the top
-    grain(152, 152, CX0 + 1, CX1, 6, OAK['d'])
-    for x in range(CX0 + 8, CX1 - 4, 17):                       # the faintest cool light from the window, its back edge
-        put(x, 150, (74, 62, 64))
-    hline(155, CX0 - 1, CX1 + 1, K)
-    # the sides, top board to floor
-    for y in range(156, FOOT):
-        for x, c in ((CX0, K), (CX0 + 1, OAK['l']), (CX0 + 2, OAK['m']), (CX0 + 3, OAK['m']), (CX0 + 4, OAK['d']),
-                     (CX0 + 5, K), (CX1 - 4, K), (CX1 - 3, OAK['M']), (CX1 - 2, OAK['m']), (CX1 - 1, OAK['d']),
-                     (CX1, K)):
-            put(x, y, c)
-    for _ in range(9):                                          # their grain, down the boards
-        for xx in (CX0 + 2, CX1 - 2):
-            y = int(rng.integers(157, FOOT - 12))
-            for yy in range(y, y + int(rng.integers(2, 6))):
-                put(xx, yy, OAK['d'])
-    IX0, IX1 = CX0 + 6, CX1 - 5                                 # the inside
-    def compartment(y0, y1):
-        for y in range(y0, y1 + 1):
-            hline(y, IX0, IX1, BACK_D if y < y0 + 3 else BACK)
-        for xx in (IX0 + 30, IX0 + 61):                         # the back's plank seams
-            for y in range(y0 + 3, y1 + 1):
-                put(xx, y, BACK_D)
-    compartment(156, SHELF - 1)
-    compartment(SHELF + 5, KICK - 1)
-    # the shelf board, level end to end
-    for i, c in enumerate((K, OAK['h'], OAK['m'], OAK['d'], K)):
-        hline(SHELF + i, IX0, IX1, c)
-    # the kick board: one board from side to side, flush with both, on one straight foot
-    rows = [K, OAK['l']] + [OAK['m']] * 5 + [OAK['d'], OAK['d2'], K]
-    for i, c in enumerate(rows):
-        hline(KICK + i, CX0, CX1, c)
-    grain(KICK + 2, KICK + 6, CX0 + 1, CX1, 16, OAK['d'], (2, 7))     # its grain
-    put(CX0, KICK + 1, K); put(CX1, KICK + 1, K)
+def fix_case(img):
+    a = img.astype(float)
+    L = a.sum(2)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    # 1. the top: every cool pixel below the top's back edge, mapped by brightness rank onto oak read from the
+    #    painting (the lectern's lit top beside it and the case's own side), so the top is lit like the lectern's
+    #    and its brushwork becomes grain; the grey shade under its front lip matched by brightness to the side's oak
+    def wood(y0, y1, x0, x1):
+        w = a[y0:y1, x0:x1].reshape(-1, 3)
+        return w[(w.sum(1) > 60) & (w.sum(1) < 420) & (w[:, 0] > w[:, 2] + 15)]
+    side = wood(165, 200, 115, 130)
+    oak = np.concatenate([wood(136, 151, 62, 109), side])
+    oak, side = oak[np.argsort(oak.sum(1))], side[np.argsort(side.sum(1))]
+    top, grey = np.zeros(L.shape, bool), np.zeros(L.shape, bool)
+    for x in range(114, 214):
+        back = next((y for y in range(153, 146, -1) if L[y, x] < 110 and b[y, x] > r[y, x]), None)
+        if back is None:
+            continue
+        for y in range(back + 1, 160):
+            if g[y, x] - r[y, x] >= 6 and b[y, x] - r[y, x] >= 18:
+                top[y, x] = True
+            elif 60 < L[y, x] < 340 and b[y, x] >= r[y, x] - 2 and abs(g[y, x] - b[y, x]) < 12 and not 196 <= x <= 209:
+                grey[y, x] = True
+        if b[back, x] > r[back, x] + 10:                      # the back edge: the room's near-black, warm
+            a[back, x] = (b[back, x] * 0.5, b[back, x] * 0.28, b[back, x] * 0.18)
+    ys, xs = np.nonzero(top)
+    rank = np.argsort(np.argsort(L[ys, xs])) / max(len(ys) - 1, 1)
+    a[ys, xs] = oak[np.round((0.45 + 0.54 * rank) * (len(oak) - 1)).astype(int)]
+    ys, xs = np.nonzero(grey)
+    a[ys, xs] = side[np.clip(np.searchsorted(side.sum(1), L[ys, xs]), 0, len(side) - 1)]
+    for y in range(149, 160):                                  # navy outline pixels round the top: near-black, warm
+        for x in range(114, 214):
+            if L[y, x] < 90 and b[y, x] > r[y, x] + 12 and not top[y, x]:
+                a[y, x] = (b[y, x] * 0.5, b[y, x] * 0.28, b[y, x] * 0.18)
+    # 2. the plinth's right end, two pixels proud of the side post: the floor beyond carried over it, the post's
+    #    outline run down to the plinth's foot
+    for y in range(198, 209):
+        a[y, 214:217] = a[y, 217:220]
+        a[y, 213] = a[y, 212] if L[y, 212] < 60 else (12, 4, 2)
+    # 3. a contact row under the flat stack of books on the lower shelf
+    for x in range(167, 190):
+        y = max((yy for yy in range(199, 206) if L[yy, x] < 60), default=None)
+        if y is not None and y + 1 <= 206:
+            a[y + 1, x] *= 0.55
+    # 4. the contact shadow: under the foot, two rows dithered, and a wedge off the right end
+    pts = [(115, 213), (130, 219), (150, 216), (170, 212), (190, 210), (213, 206)]
+    est = np.interp(np.arange(115, 214), [p[0] for p in pts], [p[1] for p in pts])
+    for x in range(115, 214):
+        e = int(round(est[x - 115]))
+        foot = max((yy for yy in range(e - 3, e + 3) if L[yy, x] < 75), default=e)
+        a[foot + 1, x] *= 0.6
+        a[foot + 2, x] *= 0.72 if (x + foot) % 2 else 0.86
+        if (x + foot) % 2 == 0:
+            a[foot + 3, x] *= 0.9
+    for i, x in enumerate(range(214, 220)):
+        for y in range(200 + i, 209):
+            a[y, x] *= 0.62 if i < 2 or (x + y) % 2 else 0.82
+    return np.clip(a.round(), 0, 255).astype(np.uint8)
 
-    def book(x, w, h, base, colour, bands=True):
-        """A book standing on row `base`, x its left outline, w its width with both outlines."""
-        mid, lit, dark = BOOKS[colour]
-        top = base - h + 1
-        for y in range(top, base + 1):
-            put(x, y, K); put(x + w - 1, y, K)
-            for xx in range(x + 1, x + w - 1):
-                put(xx, y, lit if xx == x + 1 else dark if xx == x + w - 2 and w > 4 else mid)
-        hline(top, x, x + w - 1, K)
-        hline(top + 1, x + 1, x + w - 2, lit)
-        if bands and h > 12:
-            kind = int(rng.integers(0, 4))                      # no band, one, two, or a dark label
-            gilt = GILT if colour != 'green' else (150, 150, 90)
-            if kind in (1, 2):
-                hline(top + 3 + int(rng.integers(0, 2)), x + 1, x + w - 2, gilt)
-            if kind == 2:
-                hline(base - 3 - int(rng.integers(0, 2)), x + 1, x + w - 2, gilt)
-            if kind == 3 and w > 4:
-                for yy in range(top + 4, top + 7):
-                    hline(yy, x + 2, x + w - 3, dark)
-    # the upper shelf: a run of books, a gap where a few were taken, three more, and the green Instructions at its end
-    x = IX0
-    for w, h, c in ((5, 22, 'brown'), (4, 20, 'navy'), (6, 24, 'red'), (4, 21, 'brown'), (5, 23, 'tan'),
-                    (4, 19, 'brown'), (5, 22, 'red'), (4, 20, 'navy'), (5, 24, 'brown'), (4, 21, 'tan'),
-                    (5, 22, 'brown'), (4, 20, 'red')):
-        book(x, w, h, SHELF - 1, c); x += w - 1
-    gap_end = x + 12
-    # a small stack lying flat in the gap, on the shelf
-    for i, (w, c) in enumerate(((12, 'brown'), (11, 'red'), (10, 'tan'))):
-        y1 = SHELF - 1 - i * 3
-        for y in range(y1 - 3, y1 + 1):
-            hline(y, x + 1, x + w, K if y in (y1 - 3, y1) else BOOKS[c][0])
-        put(x + 1, y1 - 1, K); put(x + 1, y1 - 2, K); put(x + w, y1 - 1, K); put(x + w, y1 - 2, K)
-        hline(y1 - 2, x + 2, x + w - 1, BOOKS[c][1])
-    x = gap_end
-    run = [(4, 21, 'tan'), (5, 23, 'brown'), (4, 22, 'navy'), (5, 20, 'red'), (4, 23, 'brown'), (5, 21, 'tan'),
-           (4, 22, 'brown'), (5, 24, 'navy')]
-    while x < IX1 - 8 and run:
-        w, h, c = run.pop(0)
-        book(x, w, h, SHELF - 1, c); x += w - 1
-    green = (x, IX1 + 1 - x)
-    book(x, IX1 + 2 - x, 25, SHELF - 1, 'green')
-    # the lower shelf: books on the kick board's top, a flat stack on its right with a dark line under it
-    x = IX0
-    for w, h, c in ((5, 22, 'tan'), (4, 21, 'brown'), (5, 23, 'brown'), (4, 20, 'red'), (5, 22, 'navy'),
-                    (4, 21, 'brown'), (5, 23, 'tan'), (4, 19, 'brown')):
-        book(x, w, h, KICK - 1, c); x += w - 1
-    sx = x + 2
-    for i, (w, c) in enumerate(((22, 'brown'), (20, 'navy'), (21, 'red'), (18, 'tan'))):
-        y1 = KICK - 1 - i * 4
-        for y in range(y1 - 4, y1 + 1):
-            hline(y, sx + i % 2, sx + i % 2 + w, K if y in (y1 - 4, y1) else BOOKS[c][0])
-        for y in range(y1 - 3, y1):
-            put(sx + i % 2, y, K); put(sx + i % 2 + w, y, K)
-        hline(y1 - 3, sx + i % 2 + 1, sx + i % 2 + w - 1, BOOKS[c][1])
-        hline(y1 - 2, sx + i % 2 + w - 3, sx + i % 2 + w - 1, (196, 186, 160))   # the pages' edge at its end
-    x = sx + 24
-    run = [(5, 21, 'brown'), (4, 19, 'red'), (5, 22, 'tan'), (4, 20, 'brown'), (6, 23, 'navy'), (4, 18, 'brown'),
-           (5, 22, 'red'), (4, 21, 'tan'), (5, 20, 'brown')]
-    while run:
-        w, h, c = run.pop(0)
-        w = min(w, IX1 + 2 - x)
-        if w < 3:
-            break
-        book(x, w, h, KICK - 1, c); x += w - 1
-    # the contact shadow on the boards, light from the upper left: two dithered rows along its foot and a short
-    # wedge off its right end
-    f = a.astype(float)
-    for xx in range(CX0, CX1 + 1):
-        f[FOOT + 1, xx] *= 0.55
-        f[FOOT + 2, xx] *= 0.7 if (xx + FOOT) % 2 else 0.85
-    for i, xx in enumerate(range(CX1 + 1, CX1 + 5)):
-        for yy in range(KICK + 4 + i * 2, FOOT + 3):
-            f[yy, xx] *= 0.62 if (xx + yy) % 2 or i < 2 else 0.8
-    return f.round().astype(np.uint8), green
-
-watch, _ = bookcase(watch)
+watch = fix_case(watch)
 save(watch, 'watch_room')
 
 # ── the gallery: as drawn ─────────────────────────────────────────────────────────────────────────────────────────

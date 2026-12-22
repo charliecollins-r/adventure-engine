@@ -1170,13 +1170,12 @@
       "walk_area": {
         "floor": [
           [611, 587],
-          [492, 587],
-          [480, 585],
-          [468, 576],
-          [468, 600],
-          [460, 610],
-          [449, 615],
-          [278, 616],
+          [484, 586],
+          [467, 575],
+          [465, 566],
+          [455, 577],
+          [437, 583],
+          [278, 609],
           [278, 666],
           [611, 666]
         ]
@@ -9994,7 +9993,7 @@
       ],
       "walk_to": {
         "x": 320,
-        "y": 624,
+        "y": 612,
         "facing": "up"
       },
       "look_range": false
@@ -10598,12 +10597,12 @@
       "name": "Watch Shelf",
       "description": "A low bookcase under the watch window.",
       "position": {
-        "x": 228,
-        "y": 397
+        "x": 234,
+        "y": 400
       },
       "size": {
-        "width": 206,
-        "height": 197
+        "width": 198,
+        "height": 187
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -10637,7 +10636,7 @@
       ],
       "walk_to": {
         "x": 392,
-        "y": 624,
+        "y": 600,
         "facing": "up"
       },
       "look_range": 150
@@ -10647,12 +10646,12 @@
       "name": "Green Book",
       "description": "Instructions to Light-Keepers.",
       "position": {
-        "x": 402,
+        "x": 388,
         "y": 417
       },
       "size": {
-        "width": 26,
-        "height": 75
+        "width": 32,
+        "height": 59
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -10795,7 +10794,7 @@
       ],
       "walk_to": {
         "x": 392,
-        "y": 624,
+        "y": 600,
         "facing": "up"
       },
       "look_range": 150
@@ -11024,7 +11023,7 @@
       ],
       "walk_to": {
         "x": 396,
-        "y": 619,
+        "y": 590,
         "facing": "right"
       },
       "look_range": 150
