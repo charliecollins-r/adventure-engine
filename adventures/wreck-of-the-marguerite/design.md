@@ -12,7 +12,7 @@ the hold (Not a Rock: a Look shows a lump that blinks; the first reach only warn
 stair hall, the afternoon, every arrival in the hold, dusk; Undo and the autosave do the rest.
 **Art:** the house style (docs/ART_GUIDE.md → The House Style (Follow the Water)): 1993 VGA pixel art on a 480x270
 grid, `setting.pixel_art` 480x270, sprites at `scale: 2.0`, every picture made by the agent through the Gemini API
-(`tools/advkit/imagegen.py`, cap US$5.00 for the whole game, every call in `scripts/prompts/pictures.json`).
+(`tools/advkit/imagegen.py`, cap US$5.60 for the whole game (raised from US$5.00 on Dec 22 2026, the owner's go, for the reef screens drawn afresh), every call in `scripts/prompts/pictures.json`).
 **Spelling:** en-GB (a Hungarian-born diver trained on English salvage boats, 1922). **Length:** 45-60 minutes.
 **Voice:** cast on Dec 19 2026 (Ida "Emese", Teo "Géza", Odile "Nathalie", Anton "Cyril", Sully "Steve", the narrator
 "David" on the opening, the death cards and the win's close; ElevenLabs Eleven v4). 962 of 1,050 lines voiced
@@ -98,6 +98,24 @@ the promenade's top and both sides with no water anywhere above the sand (its hu
 the sand), the hull behind the funnel runs on to the left edge instead of ending in a rounded stern mid-ship, and the
 far liner from the reef is long, low and dark with a row of ports and only a stump where her funnel stood (it lies
 fallen two screens on; the second pass drew her pale and short with a funnel standing, a small steamer).
+
+**Every reef screen has its own edges (owner, Dec 22 2026: "make sure that the left and the right side are never
+copied like that ... it's going to scream AI created").** Every room drawn with the bow attached had copied its frame:
+the same orange branching coral, purple tube sponges and sea fan in the lower left, the same purple coral and kelp in
+the lower right, the same clump at the hull's foot and the same pebbles in the sand (up to 32% of an outer third
+identical between two screens). The bow, Amidships, the funnel and the stern are now whole new pictures, each drawn
+with the room as it stood attached as its layout (its copied corners and sand left grey) and its own edges, fitting
+where along her it lies: at the **bow** a shelf of reef rock with a green brain coral and yellow tube sponges, and
+low pale-blue staghorn and a half-buried cargo barrel at the right foot, the sand above them left open as the way on;
+**Amidships** a fallen plain white lifebuoy with a coil of rope and green sea grapes, and a dark-red sea fan on a
+boulder over a giant clam; at the **funnel** spilled coal and a broken funnel stay with yellow sea whips, and brown
+barrel sponges over pale green bubble coral; at the **stern** volcanic rock with sea lettuce and an orange
+elephant-ear sponge, and the moray's black hollow under a rock ledge by the rudder's foot with red sea grass and coral
+rubble. Hull, ports, porthole, davit, tear, funnel, propellers, rudder and both lines stand where they stood, so only
+the floors, a few stand spots and the funnel's two boxes were refitted. Five calls, $0.34 (the bow re-prompted: its
+first try stood a barrel across the way on). `tools/check-edge-copies.py` runs in `make.py check`; the boiler room
+and stokehold (one room seen twice) and three pairs that share only plain open water or sand are accepted in
+`metadata.lint.edge_copies`. The interiors still share the bow's corner corals (open: a whole-room pass each).
 
 **She sank upright, and every room agrees (owner, Dec 21 2026).** She sits upright on the sand, so nothing inside lies
 on its side, and the sea fills every room to the ceiling: the only dry place is the boiler room's trapped air. The

@@ -702,7 +702,7 @@ bow_objs = [
              (420, 670, 'left'), [VIEW('descent', at=(800, 640))], "Back along the reef to the shot line.",
              blocked=OUT_BOOTS),
     exit_obj('bow_to_promenade', 'Aft along the hull', 'Along her side, toward the open porthole.',
-             (806, 255, 154, 445), (850, 640, 'right'), [VIEW('promenade', at=(230, 620))],
+             (806, 255, 154, 445), (690, 596, 'right'), [VIEW('promenade', at=(300, 640))],
              "Aft along her side, to the open porthole.",
              blocked=[([F('leak')], "Not with my hose weeping air. Teo's basket line is right here: a tug, and he "
                                     "sends a clamp.")]),
@@ -789,9 +789,9 @@ promenade_objs = [
         I('hand', SAY("Too narrow to get through. Deep enough to hide in.")),
     ], walk_to=(740, 520, 'up'), hiding_spot=True, look_range=False),
     exit_obj('promenade_to_bow', 'Toward the bow', 'Back along the hull to the bow.', (0, 300, 150, 400),
-             (200, 640, 'left'), [VIEW('bow', at=(840, 650))], "Forward, to the bow.", blocked=OUT_BOOTS),
+             (290, 640, 'left'), [VIEW('bow', at=(690, 596))], "Forward, to the bow.", blocked=OUT_BOOTS),
     exit_obj('promenade_to_funnel', 'Aft, to the funnel', 'Along the hull to the fallen funnel.',
-             (810, 300, 150, 400), (790, 640, 'right'), [VIEW('funnel', at=(200, 640))],
+             (810, 300, 150, 400), (760, 630, 'right'), [VIEW('funnel', at=(260, 625))],
              "Aft, where the funnel lies on the sand.", blocked=OUT_BOOTS),
 ]
 
@@ -810,7 +810,7 @@ RING = [SF('funnel_rung'), SCORE('funnel', 2), PHASE_TO('noon'), *SFX('funnel_be
                      "at the funnel. He drifts off round the hull to find whoever rang."), after_voice=True, wait=0.6),
             in_view=False)]
 funnel_objs = [
-    obj('funnel_obj', 'Funnel', 'The fallen funnel, lying on the sand.', 130, 255, 485, 290, [
+    obj('funnel_obj', 'Funnel', 'The fallen funnel, lying on the sand.', 200, 260, 390, 300, [
         I('look', SAY("Her forward funnel, broken off at the deck and lying on the sand. "
                       "The reef has moved into it.")),
         I('hand', SAY("It rings faintly when I touch it. Thin steel, and fifty feet of echo.")),
@@ -822,7 +822,7 @@ funnel_objs = [
         U('hammer', [*SFX('funnel_bell'), SAY("BONNNG. Fifty feet of steel, and every foot of it hums. The fish scatter, "
                                                "then come back to see what made it.")]),
     ], walk_to=(400, 520, 'up'), look_range=False),
-    obj('funnel_mouth', 'Funnel mouth', 'The open end of the funnel.', 615, 255, 185, 315, [
+    obj('funnel_mouth', 'Funnel mouth', 'The open end of the funnel.', 590, 255, 210, 320, [
         I('hand', [SAY("I crawl into the funnel's mouth and lie still in the dark."), {'type': 'start_hiding'}],
           [NEAR('sully')]),
         I('look', SAY("Its open end, ringed with coral. A diver could hide in there.")),
@@ -833,9 +833,9 @@ funnel_objs = [
         I('look', SAY("A row of portholes along her side, every one a dark eye.")),
     ], look_range=False),
     exit_obj('funnel_to_promenade', 'Forward', 'Back along her side.', (0, 300, 128, 400),
-             (200, 640, 'left'), [VIEW('promenade', at=(780, 640))], "Forward, along her side."),
+             (250, 625, 'left'), [VIEW('promenade', at=(760, 630))], "Forward, along her side."),
     exit_obj('funnel_to_stern', 'Aft, to the stern', 'Along the hull to the stern.', (810, 300, 150, 400),
-             (800, 640, 'right'), [VIEW('stern', at=(220, 640))], "Aft, to her stern and her screws."),
+             (735, 620, 'right'), [VIEW('stern', at=(290, 640))], "Aft, to her stern and her screws."),
 ]
 
 # ── the stern: the screws, the Corbetts' line, and at dusk their charge ─────────────────────────────────────────
@@ -1000,7 +1000,7 @@ stern_objs = [
     prop('sully_tap', 'Sully Corbett', 640, 600, tap_sprite('WHO'), visible=False),
     prop('sully_point', 'Sully Corbett', 640, 600, S('sully_point', pass_through=True), visible=False),
     exit_obj('stern_to_funnel', 'Forward', 'Back along the hull to the funnel.', (0, 300, 150, 400),
-             (220, 640, 'left'), [VIEW('funnel', at=(790, 640))], "Forward, to the funnel."),
+             (290, 640, 'left'), [VIEW('funnel', at=(735, 620))], "Forward, to the funnel."),
 ]
 # The moray (owner, Dec 19 2026: "a little more danger here and there, similar to the crocodile thing"): a green
 # moray lives in a crevice in the reef beside her rudder (build_sea_life.py draws the hole and the eel), breathing in
@@ -2011,18 +2011,18 @@ views = [
     view('bow', 'The Bow', bow_objs, (450, 660, 'right'),
          [bubbles({'x': 100, 'y': 100, 'width': 700, 'height': 500}, 6),
           motes([[400, 0], [800, 0], [740, 500], [440, 500]], 10)], dusk_rays(0.6, 0.2), hose_from=HOSE_FROM["bow"]),
-    view('promenade', 'Amidships', promenade_objs, (230, 620, 'right'),
+    view('promenade', 'Amidships', promenade_objs, (300, 640, 'right'),
          [bubbles({'x': 160, 'y': 150, 'width': 640, 'height': 450}, 6),
           motes([[300, 60], [600, 60], [560, 480], [320, 480]], 8),
           BURST('net_fouled', {'x': 420, 'y': 20, 'width': 240, 'height': 220})], OUT_LIGHT, hose_from=HOSE_FROM["promenade"]),
-    view('funnel', 'The Funnel', funnel_objs, (200, 640, 'right'),
+    view('funnel', 'The Funnel', funnel_objs, (260, 625, 'right'),
          [bubbles({'x': 640, 'y': 280, 'width': 150, 'height': 240}, 6),
           motes([[200, 0], [500, 0], [460, 420], [220, 420]], 10),
           # Bartholomew stirring out of the funnel's mouth: a slow boil of bubbles round him for a few seconds
           {'kind': 'drift', 'region': {'x': 630, 'y': 300, 'width': 260, 'height': 260}, 'count': 28, 'angle': -84,
            'spread': 26, 'speed': 45, 'sway': 10, 'period': [1.5, 3], 'size': [1, 3], 'opacity': 0.75,
            'color': [225, 245, 255], 'when': [F('grouper_stirs')]}], OUT_LIGHT, hose_from=HOSE_FROM["funnel"]),
-    view('stern', 'The Stern', stern_objs, (220, 640, 'right'),
+    view('stern', 'The Stern', stern_objs, (290, 640, 'right'),
          [bubbles({'x': 560, 'y': 80, 'width': 300, 'height': 380}, 6),
           motes([[100, 0], [400, 0], [380, 420], [140, 420]], 10),
           BURST('moray_bit', {'x': 640, 'y': 380, 'width': 240, 'height': 300})], dusk_rays(0.35, 0.2), hose_from=HOSE_FROM["stern"]),
@@ -2790,6 +2790,13 @@ adventure = {
                  'feature: patrol', 'mystery', 'danger'],
         'version': '1.0',
         'lint': {'locale': 'en-GB',
+                 # tools/check-edge-copies.py: no two rooms share a copied edge (owner, Dec 21 2026). These pairs
+                 # are by design: one room seen twice, or flat open water and sand with no shared art
+                 'edge_copies': {'boiler|stokehold': "one room seen twice: the stokehold was drawn from the boiler "
+                                                     "room and lies behind it, the same plating and frames",
+                                 'descent|stern': "the open water's plain gradient at the top left, no shared art",
+                                 'bow|descent': "the open water's plain gradient at the top right, no shared art",
+                                 'bow|stern': "the plain rippled sand along the foot, no shared art"},
                  'stand_spot': {'tenant_lobster': "up on the pigeonholes, out of reach: a reach from the floor below "
                                                   "startles him back, it never takes him",
                                 'screws': "a hiding spot from Sully's patrol in the afternoon; at dusk Sully kneels "
@@ -2806,8 +2813,10 @@ adventure = {
                      'unused-files': {'count': 4, 'why': "build_reactions.py's inputs (moray, scorpionfish, "
                                       "sully_charge, odile_doll): the game shows their reaction sheets, and "
                                       "build_win.py and build_closeups.py read odile_doll too"},
-                     'sprite-not-lit-like-its-room': {'count': 3, 'why': "Ida's copper helmet and the grouper are warm "
-                                                      "in cool water on purpose; a hue filter turns the copper teal"},
+                     'sprite-not-lit-like-its-room': {'count': 4, 'why': "Ida's copper helmet and the grouper are warm "
+                                                      "in cool water on purpose; a hue filter turns the copper teal; "
+                                                      "the moray's lunge bursts out of the stern's black hollow "
+                                                      "(Dec 22 2026) into the light, so it is brighter than the hole"},
                      'exits-answer-different-verbs': {'count': 1, 'why': "the hall porthole's Hand is a door: it "
                                                       "only unclips or clips her boots on the way (round 7), which "
                                                       "the lint reads as a story change"},

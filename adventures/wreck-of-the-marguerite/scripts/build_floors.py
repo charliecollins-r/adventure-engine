@@ -43,13 +43,14 @@ FLOORS = {
                [[250, 560, 140, 140]]),                     # the coiled air hose
     'descent': ([(476, 600), (700, 592), (720, 552), (850, 545), (865, 640), (780, 690), (476, 690)],
                 []),                                        # right of the scraps of plating, from the line's foot
-    'bow': ([(430, 612), (560, 565), (720, 582), (860, 600), (880, 690), (600, 700), (400, 700), (345, 680)],
-            [[738, 520, 66, 60]]),                          # the basket line's sinker
-    'promenade': ([(170, 602), (800, 602), (825, 622), (785, 690), (205, 690), (165, 620)], []),   # below the wall
-    'funnel': ([(145, 565), (560, 575), (620, 615), (820, 612), (840, 640), (780, 690), (205, 690), (145, 620)],
-               []),                                         # below the funnel's side and its mouth
-    'stern': ([(150, 520), (380, 520), (400, 550), (720, 550), (830, 560), (850, 600), (780, 690), (205, 690),
-               (150, 600)],
+    # the four reef screens were drawn afresh on Dec 22 2026, each with its own corners: the floors stop short of
+    # what now stands at each edge (cut top to foot, rule 16)
+    'bow': ([(430, 612), (560, 565), (720, 580), (736, 600), (700, 604), (690, 700), (400, 700), (345, 680)],
+            [[738, 520, 66, 60], [690, 600, 270, 120]]),    # the basket line's sinker; the staghorn and the barrel
+    'promenade': ([(270, 602), (785, 602), (785, 690), (270, 690)], []),   # below the wall, between the rope coil and the clam
+    'funnel': ([(215, 575), (560, 575), (620, 612), (755, 605), (755, 690), (310, 690), (215, 640)],
+               [[200, 650, 110, 70]]),                      # below the funnel's side and its mouth; the coal
+    'stern': ([(265, 520), (380, 520), (400, 550), (720, 550), (800, 560), (805, 610), (780, 690), (270, 690)],
               [[322, 450, 86, 85],                          # the Corbetts' sinker
                [720, 440, 140, 170]]),                      # the rudder's heel
     'staircase': ([(180, 612), (785, 612), (805, 706), (165, 706)], []),
@@ -76,7 +77,7 @@ FLOORS = {
 LEDGES = {'boiler_ledge': ('boiler', [(372, 310), (906, 310), (906, 340), (372, 340)], (22, 10))}
 # where her feet may be while she floats: the floor and the water over it
 FLOATS = {
-    'promenade': ([(250, 250), (790, 250), (800, 560), (785, 690), (250, 690)], []),   # between her two iron walls
+    'promenade': ([(275, 250), (785, 250), (785, 690), (275, 690)], []),   # between the lifebuoy's coil and the clam
     'staircase': ([(150, 250), (800, 250), (805, 706), (165, 706)], []),
     'ballroom': ([(250, 330), (920, 330), (940, 706), (240, 706)], []),
     'cabin14': ([(150, 330), (720, 330), (760, 560), (740, 706), (170, 706), (140, 600)], []),
