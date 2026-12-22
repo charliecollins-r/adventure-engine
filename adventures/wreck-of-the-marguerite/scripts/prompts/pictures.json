@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 9.50",
- "total_usd_est": 8.754,
- "count": 134,
+ "total_usd_est": 8.888,
+ "count": 136,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -1699,6 +1699,32 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "the ballroom; drawn whole again on Dec 22 2026 with no drips, streaks or icicles under beams, cornices or portholes (v5/ the one before); drawn whole a sixth time on Dec 22 2026, walls described as evenly silted, the galley attached as the clean example (v6/ the one before)"
+  },
+  {
+   "at": "2026-12-22T13:44:37Z",
+   "out": "backgrounds/raw/tries/ballroom_try7.png",
+   "prompt": "scripts/prompts/tries/ballroom_try7.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/ballroom_regen7_layout.png",
+    "backgrounds/edit_raw/refs/galley_clean_example.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "a try at the ballroom on its own, not used: its layout (the room unfiltered, the lit back wall and the floor greyed) came back with the same pale wedge and a cream floor"
+  },
+  {
+   "at": "2026-12-22T13:45:12Z",
+   "out": "backgrounds/raw/tries/ballroom_try7b.png",
+   "prompt": "scripts/prompts/tries/ballroom_try7b.txt",
+   "refs": [
+    "backgrounds/edit_raw/refs/ballroom_regen7_layout.png",
+    "backgrounds/edit_raw/refs/galley_clean_example.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the ballroom's second try on its own: the whole back wall left of the doorway and the whole floor greyed, the wall described in soft shadow and the marble a deep grey-green"
   }
  ]
 }
