@@ -105,6 +105,7 @@ def get_up(then=()):
     """From lying to standing at BED_SPOT, facing us; `then` after STAND_HOLD (walking off). Only while he is still
     lying there: a click to walk gets him up sooner, and then this does nothing."""
     return [IF([{"type": "is_hiding"}], [bunk_moves(BED_UP, then=[dict(STOP_HIDING), *([DELAY(STAND_HOLD, list(then))] if then else [])])])]
+_SHAKEDOWN_CUFFS = CAUGHT(SHAKEDOWN_DEATH, STEP_(1.6, sound="cuffs", set_="caught"))
 WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedule; then the cell's own morning
     IF([ST("vent_grille", "open")], [SS("vent_grille", "cut"), HIDE("grille_hole")]),
     SS("tray", "full"), SHOW("tray"), SHOW("shoes_face"), SF("ate_chow", "false"),
@@ -113,7 +114,10 @@ WAKE = DAY.sleep(   # morning, the daily flags put back, the other day's schedul
     # caught with the mirror on him: the shakedown comes first, one line, and the death card follows straight on
     IF([F("mirror_taken"), NF("shakedown_done"), HAS("steel_mirror")],
        [M("Six a.m., and the door bangs open before breakfast: shakedown. Kroll goes through the bunk, then through me."),
-        CAUGHT(SHAKEDOWN_DEATH, STEP_(1.6, sound="cuffs", set_="caught"))],
+        # he is still lying in the bunk, where a pose on him isn't drawn, and fall_asleep lays him down again just
+        # after this (LIE): a beat later Kroll has him on his feet (a played get-up could be walked out of, and the
+        # card must come); the morning's get-up then finds him standing and does nothing
+        DELAY(0.3, [dict(STOP_HIDING), _SHAKEDOWN_CUFFS])],
        _MORNING_LINES),
 )
 # When the morning is over the tray has gone back and the slip's news is old, whatever he did: the flags that only
