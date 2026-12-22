@@ -254,7 +254,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Keeper's Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"add_item\", \"item\": \"oil_key\" },\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"key\", \"points\": 4 },\n    … 1 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    { \"type\": \"add_score\", \"id\": \"key\", \"points\": 4 },\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        {\n          \"sprite_set\": \"book\",\n          \"seconds\": 9.6,\n          \"effects\": […],\n          \"at_frame\": 1\n        }\n      ],\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Watch Room"
       },
@@ -1250,7 +1250,7 @@
         "no": "I've had what I wanted from page fourteen. Haskell slit the fold, slid his key in and pasted it shut again. Fifteen is about fire; that one's on the butt."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [{ \"type\": \"add_item\", \"item\": \"oil_key\" }, … 3 more]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [{ \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" }, … 3 more]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Watch Room"
       },
@@ -1987,7 +1987,7 @@
         "line": "Page fourteen. And sealed inside it, a brass key. Haskell hid the key in the very rule that says where it's kept."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [\n    … 1 before,\n    { \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" },\n    … 2 more\n  ]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"wick_scissors\",\n  \"when\": [{ \"type\": \"flag_not\", \"flag\": \"key_found\", \"value\": \"true\" }],\n  \"then\": [{ \"type\": \"set_flag\", \"flag\": \"key_found\", \"value\": \"true\" }, … 3 more]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Watch Room"
       },

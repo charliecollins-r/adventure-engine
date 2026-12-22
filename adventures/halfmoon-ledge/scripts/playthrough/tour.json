@@ -1185,6 +1185,39 @@
     }
   },
   {
+    "name": "book-in-hand",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "watch_room"
+      },
+      {
+        "type": "set_character",
+        "x": 392,
+        "y": 600,
+        "facing": "right"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "book",
+        "verb": "hand"
+      }
+    ],
+    "wait": 2500,
+    "expect": {
+      "line": "thumb it",
+      "sprite_set": "book"
+    },
+    "note": "the green book in his hands for the whole line (his book set), round 19"
+  },
+  {
     "name": "clockwork-look",
     "effects": [
       {
@@ -1200,6 +1233,12 @@
       {
         "type": "set_view",
         "view": "lamp_room"
+      },
+      {
+        "type": "set_character",
+        "x": 580,
+        "y": 678,
+        "facing": "left"
       }
     ],
     "steps": [
@@ -1217,7 +1256,8 @@
         "clock_bare"
       ]
     },
-    "dark": true
+    "dark": true,
+    "note": "he stands at the clockwork's spot, as a Look walks him there (look_range 40); a non-click stop would look from where the room set him down"
   },
   {
     "name": "winding",
@@ -1238,8 +1278,8 @@
       },
       {
         "type": "set_character",
-        "x": 576,
-        "y": 683,
+        "x": 580,
+        "y": 678,
         "facing": "left"
       },
       {
@@ -2341,6 +2381,35 @@
     "expect": {
       "line": "gallery"
     }
+  },
+  {
+    "name": "gallery-gale",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "been_mid",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_up",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "been_out",
+        "value": "true"
+      },
+      {
+        "type": "set_view",
+        "view": "gallery"
+      }
+    ],
+    "wait": 2000,
+    "expect": {
+      "sprite_set": "in_gale"
+    },
+    "note": "the gallery's own idle: the gale in his coat and beard, round 19"
   },
   {
     "name": "gallery-ledge",

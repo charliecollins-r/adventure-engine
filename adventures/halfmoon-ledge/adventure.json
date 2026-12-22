@@ -21,6 +21,7 @@
     "lint": {
       "locale": "en-US",
       "pickups": true,
+      "early_hint": true,
       "edge_copies": {
         "room|watch_room": "one spiral stair seen from its two landings, by design"
       },
@@ -29,10 +30,10 @@
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
     "made_by": "an AI agent, plus some human love",
-    "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, took about 45 minutes on December 16, 2026: a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
+    "made_note": "An AI agent wrote the story, the puzzles and the code, made every picture through the Gemini API, gave Amos and the narrator their voices through ElevenLabs, and made the sounds in code. The music was made for this game with ElevenLabs Music, from a direction a person chose: a keeper's sea-song, kept low. Its first version, one room on a 320x180 grid, was a foundation. The rest came from a person playing it and saying what felt off: it was redrawn on the finer 480x270 grid, the watch room, the lamp room and the gallery were added up the stair, the stair climbs cut to a step or two, and the schooner was set in the sea where she belongs.",
     "made_prompt": "A super, super small single-room adventure: an old lighthouse keeper on a stormy night on the 1890s Maine coast, in 1990 pixel art.",
     "rooms": 4,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (25 calls over two versions, about $1.65). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 342 lines, all of his but three answers to two items tried together, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with the platform's shared death sting.",
+    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent (28 calls, about $1.92). Voices by ElevenLabs through the agent: Amos (\"Grampa Werthers - Old & Cranky\") in 347 lines, every one of his, and David, the platform narrator, in ten (the opening's back story, every death card and the win's last word). Music made for this game with ElevenLabs Music (two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction chosen by a person; cut into loops by the agent. Sound effects made by code (tools/sfx.py), with the platform's shared death sting.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -767,6 +768,18 @@
           "nudge_voice": "audio/voice/amos_003.mp3"
         },
         {
+          "text": "Set the wet matches on the hot stove to dry.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "wet_matches"
+            }
+          ],
+          "nudge": "Wet matches want heat, and I know what's hot in here.",
+          "voice": "audio/voice/amos_024.mp3",
+          "nudge_voice": "audio/voice/amos_025.mp3"
+        },
+        {
           "text": "Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.",
           "when": [
             {
@@ -974,18 +987,6 @@
           "nudge": "The matchbox on the stove has stopped steaming.",
           "voice": "audio/voice/amos_022.mp3",
           "nudge_voice": "audio/voice/amos_023.mp3"
-        },
-        {
-          "text": "Set the wet matches on the hot stove to dry.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "wet_matches"
-            }
-          ],
-          "nudge": "Wet matches want heat, and I know what's hot in here.",
-          "voice": "audio/voice/amos_024.mp3",
-          "nudge_voice": "audio/voice/amos_025.mp3"
         },
         {
           "text": "The crank went down the weight tube. It has a little door in the watch room.",
@@ -1317,6 +1318,18 @@
           "nudge_voice": "audio/voice/amos_003.mp3"
         },
         {
+          "text": "Set the wet matches on the hot stove to dry.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "wet_matches"
+            }
+          ],
+          "nudge": "Wet matches want heat. The stove downstairs has plenty.",
+          "voice": "audio/voice/amos_024.mp3",
+          "nudge_voice": "audio/voice/amos_338.mp3"
+        },
+        {
           "text": "Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.",
           "when": [
             {
@@ -1524,18 +1537,6 @@
           "nudge": "The matchbox on the stove has stopped steaming.",
           "voice": "audio/voice/amos_022.mp3",
           "nudge_voice": "audio/voice/amos_023.mp3"
-        },
-        {
-          "text": "Set the wet matches on the hot stove to dry.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "wet_matches"
-            }
-          ],
-          "nudge": "Wet matches want heat. The stove downstairs has plenty.",
-          "voice": "audio/voice/amos_024.mp3",
-          "nudge_voice": "audio/voice/amos_338.mp3"
         },
         {
           "text": "The crank went down the weight tube. It has a little door in the watch room.",
@@ -2178,22 +2179,16 @@
           "nudge_voice": "audio/voice/amos_033.mp3"
         },
         {
-          "text": "The log on the shelf gives the order: trim, wick, fill, light.",
+          "text": "Set the wet matches on the hot stove to dry.",
           "when": [
             {
-              "type": "flag_is",
-              "flag": "lamp_seen",
-              "value": "true"
-            },
-            {
-              "type": "flag_not",
-              "flag": "log_read",
-              "value": "true"
+              "type": "has_item",
+              "item": "wet_matches"
             }
           ],
-          "nudge": "The log says what the Board wants done, every night.",
-          "voice": "audio/voice/amos_034.mp3",
-          "nudge_voice": "audio/voice/amos_035.mp3"
+          "nudge": "Wet matches want heat. The stove downstairs has plenty.",
+          "voice": "audio/voice/amos_024.mp3",
+          "nudge_voice": "audio/voice/amos_338.mp3"
         },
         {
           "text": "Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.",
@@ -2405,18 +2400,6 @@
           "nudge_voice": "audio/voice/amos_023.mp3"
         },
         {
-          "text": "Set the wet matches on the hot stove to dry.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "wet_matches"
-            }
-          ],
-          "nudge": "Wet matches want heat. The stove downstairs has plenty.",
-          "voice": "audio/voice/amos_024.mp3",
-          "nudge_voice": "audio/voice/amos_338.mp3"
-        },
-        {
           "text": "The crank went down the weight tube. It has a little door in the watch room.",
           "when": [
             {
@@ -2492,6 +2475,24 @@
           "nudge": "A crank, and a clock that wants winding.",
           "voice": "audio/voice/amos_327.mp3",
           "nudge_voice": "audio/voice/amos_331.mp3"
+        },
+        {
+          "text": "The log on the shelf gives the order: trim, wick, fill, light.",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "lamp_seen",
+              "value": "true"
+            },
+            {
+              "type": "flag_not",
+              "flag": "log_read",
+              "value": "true"
+            }
+          ],
+          "nudge": "The log says what the Board wants done, every night.",
+          "voice": "audio/voice/amos_034.mp3",
+          "nudge_voice": "audio/voice/amos_035.mp3"
         },
         {
           "text": "My wick scissors are on the table in the keeper's room. Bring them up and trim the burnt stub out.",
@@ -2618,7 +2619,7 @@
         "x": 410,
         "y": 640,
         "facing": "right",
-        "sprite_set": "idle"
+        "sprite_set": "in_gale"
       },
       "ambient_audio": "audio/ambient_gallery.mp3",
       "music": "audio/music/gale.mp3",
@@ -2790,6 +2791,18 @@
           "nudge_voice": "audio/voice/amos_047.mp3"
         },
         {
+          "text": "Set the wet matches on the hot stove to dry.",
+          "when": [
+            {
+              "type": "has_item",
+              "item": "wet_matches"
+            }
+          ],
+          "nudge": "Wet matches want heat. The stove downstairs has plenty.",
+          "voice": "audio/voice/amos_024.mp3",
+          "nudge_voice": "audio/voice/amos_338.mp3"
+        },
+        {
           "text": "Commodore eats from his dish, not from a hand. Put my kipper in his dish by the stove.",
           "when": [
             {
@@ -2999,18 +3012,6 @@
           "nudge_voice": "audio/voice/amos_023.mp3"
         },
         {
-          "text": "Set the wet matches on the hot stove to dry.",
-          "when": [
-            {
-              "type": "has_item",
-              "item": "wet_matches"
-            }
-          ],
-          "nudge": "Wet matches want heat. The stove downstairs has plenty.",
-          "voice": "audio/voice/amos_024.mp3",
-          "nudge_voice": "audio/voice/amos_338.mp3"
-        },
-        {
           "text": "The crank went down the weight tube. It has a little door in the watch room.",
           "when": [
             {
@@ -3102,9 +3103,59 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.",
-              "voice": "audio/voice/amos_048.mp3"
+              "type": "add_score",
+              "id": "b_matches",
+              "points": 1,
+              "bonus": true
+            },
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "aside_heard",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "aside_heard",
+                  "value": "true"
+                },
+                {
+                  "type": "sequence",
+                  "beats": [
+                    {
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.",
+                          "voice": "audio/voice/amos_048.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "wait": 8.6,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
+                          "voice": "audio/voice/amos_096.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "in_view": true
+                }
+              ],
+              "else": [
+                {
+                  "type": "message",
+                  "text": "Lucifers, soaked through. The roof leaks onto my coat hook. I wrote to the Board about that in March.",
+                  "voice": "audio/voice/amos_048.mp3"
+                }
+              ]
             }
           ]
         }
@@ -3509,7 +3560,8 @@
       ],
       "result": "dry_matches",
       "consumes": false,
-      "message": "Light a wick in my fist? It goes in the burner first."
+      "message": "Light a wick in my fist? It goes in the burner first.",
+      "voice": "audio/voice/amos_341.mp3"
     },
     {
       "items": [
@@ -3538,7 +3590,8 @@
       ],
       "result": "dry_matches",
       "consumes": false,
-      "message": "A match and a can of kerosene in the same two hands. That's how keepers end up a line in the Board's report."
+      "message": "A match and a can of kerosene in the same two hands. That's how keepers end up a line in the Board's report.",
+      "voice": "audio/voice/amos_342.mp3"
     },
     {
       "items": [
@@ -3547,7 +3600,8 @@
       ],
       "result": "wet_matches",
       "consumes": false,
-      "message": "Empty can, wet matches. A full set of nothing."
+      "message": "Empty can, wet matches. A full set of nothing.",
+      "voice": "audio/voice/amos_343.mp3"
     },
     {
       "items": [
@@ -4393,7 +4447,7 @@
               "steps": [
                 {
                   "object": "kneel_dish",
-                  "seconds": 7.25
+                  "seconds": 10.6
                 }
               ],
               "also": [
@@ -4594,59 +4648,9 @@
           "when": [],
           "then": [
             {
-              "type": "add_score",
-              "id": "b_table",
-              "points": 1,
-              "bonus": true
-            },
-            {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_not",
-                  "flag": "aside_heard",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_flag",
-                  "flag": "aside_heard",
-                  "value": "true"
-                },
-                {
-                  "type": "sequence",
-                  "beats": [
-                    {
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew.",
-                          "voice": "audio/voice/amos_095.mp3"
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 7.9,
-                      "effects": [
-                        {
-                          "type": "message",
-                          "text": "That's one of my asides. This tower has ten, if you poke at the right things.",
-                          "voice": "audio/voice/amos_096.mp3"
-                        }
-                      ]
-                    }
-                  ],
-                  "in_view": true
-                }
-              ],
-              "else": [
-                {
-                  "type": "message",
-                  "text": "Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew.",
-                  "voice": "audio/voice/amos_095.mp3"
-                }
-              ]
+              "type": "message",
+              "text": "Oak, from a wreck that came ashore in '74. It's held my elbows longer than she held a crew.",
+              "voice": "audio/voice/amos_095.mp3"
             }
           ]
         },
@@ -6679,6 +6683,20 @@
                   "type": "message",
                   "text": "A full can. Enough to burn till sunrise.",
                   "voice": "audio/voice/amos_177.mp3"
+                },
+                {
+                  "type": "traverse",
+                  "path": [
+                    [470, 676]
+                  ],
+                  "seconds": 1.0,
+                  "sprite_set": "walk",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "facing": "right"
+                    }
+                  ]
                 }
               ]
             }
@@ -7279,20 +7297,40 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/cat_eat.png",
+        "file": "sprites/cat_after.png",
         "frame_width": 55,
         "frame_height": 27,
-        "columns": 2,
+        "columns": 5,
         "rows": 1,
         "frame_rate": 3,
         "scale": 2.0,
+        "loop": false,
         "sequence": [
           0,
           0,
           1,
           0,
           0,
-          1
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          3,
+          2,
+          3,
+          2,
+          3,
+          3,
+          4
         ],
         "pass_through": true
       },
@@ -9466,8 +9504,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Cold brass. It's been cold for an hour, which is an hour too long.",
-              "voice": "audio/voice/amos_214.mp3"
+              "text": "A bare square shaft. My fingers slip right round it. It wants its crank.",
+              "voice": "audio/voice/amos_339.mp3"
             }
           ]
         },
@@ -9723,19 +9761,19 @@
         }
       ],
       "walk_to": {
-        "x": 576,
-        "y": 683,
+        "x": 580,
+        "y": 678,
         "facing": "left"
       },
-      "look_range": 150
+      "look_range": 40
     },
     {
       "id": "clock_bare",
       "name": "Clockwork, run down",
       "description": "Clockwork, run down.",
       "position": {
-        "x": 492,
-        "y": 501
+        "x": 490,
+        "y": 496
       },
       "size": {
         "width": 10,
@@ -9781,8 +9819,8 @@
       "name": "Clockwork, wound",
       "description": "Clockwork, wound.",
       "position": {
-        "x": 492,
-        "y": 501
+        "x": 490,
+        "y": 496
       },
       "size": {
         "width": 10,
@@ -9828,8 +9866,8 @@
       "name": "Clockwork, winding",
       "description": "Clockwork, winding.",
       "position": {
-        "x": 492,
-        "y": 501
+        "x": 490,
+        "y": 496
       },
       "size": {
         "width": 10,
@@ -10774,6 +10812,16 @@
           "when": [],
           "then": [
             {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "book",
+                  "seconds": 17.7
+                }
+              ],
+              "facing": "right"
+            },
+            {
               "type": "message",
               "text": "I take it down and thumb it. The Board sent it uncut, the leaves still folded shut. Nobody's read it, me included. But near the front one fold has been slit and pasted shut again, over something flat and hard. I'd want a blade to open it clean.",
               "voice": "audio/voice/amos_131.mp3"
@@ -10792,10 +10840,6 @@
           ],
           "then": [
             {
-              "type": "add_item",
-              "item": "oil_key"
-            },
-            {
               "type": "set_flag",
               "flag": "key_found",
               "value": "true"
@@ -10804,6 +10848,23 @@
               "type": "add_score",
               "id": "key",
               "points": 4
+            },
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "book",
+                  "seconds": 9.6,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "oil_key"
+                    }
+                  ],
+                  "at_frame": 1
+                }
+              ],
+              "facing": "right"
             },
             {
               "type": "message",
@@ -10956,8 +11017,8 @@
           "then": [
             {
               "type": "message",
-              "text": "That can stay where it is.",
-              "voice": "audio/voice/amos_295.mp3"
+              "text": "Nothing down there now but the weight, and it can stay down there and think about what it did.",
+              "voice": "audio/voice/amos_340.mp3"
             }
           ]
         },
@@ -13552,6 +13613,34 @@
         "directions": [
           "right"
         ]
+      },
+      "book": {
+        "file": "sprites/keeper_book.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1.5,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ]
+      },
+      "in_gale": {
+        "file": "sprites/keeper_in_gale.png",
+        "frame_width": 64,
+        "frame_height": 118,
+        "columns": 4,
+        "rows": 3,
+        "frame_rate": 3,
+        "scale": 2.0,
+        "directions": [
+          "down",
+          "right",
+          "up"
+        ],
+        "talk": "talk",
+        "walk": "walk"
       }
     },
     "frame_width": 64,
@@ -13846,9 +13935,9 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "And the light's out up top. Wick burned to a stub, the can run dry.",
+                  "text": "And the light's out up top. Not a gleam on the water.",
                   "position": "top",
-                  "voice": "audio/voice/intro_2.mp3",
+                  "voice": "audio/voice/intro_2b.mp3",
                   "lock_input": true
                 }
               ]

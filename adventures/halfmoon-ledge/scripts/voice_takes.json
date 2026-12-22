@@ -1,5 +1,5 @@
 {
-  "_note": "Amos Pell's takes (Dec 20 2026, recast): ElevenLabs library voice \"Grampa Werthers - Old & Cranky\" (MKlLqCItoCkvdhrxgtLv), the owner's pick from a casting page, replacing \"McGrodes - Gentle\" (it lisped). Eleven v4, one generation per line, never retried, each with the short performance tag in `tag` sent before the text (the tag is not part of the line). 342 takes, 12251 credits (the clockwork and the watch shelf: 29 takes, 987 credits, Dec 21 2026; Commodore's five answers to the new items and the moth's Hand: 6 takes, 167 credits, and the matches' nudge said away from the stove: 1 take, 27 credits, Dec 22 2026) (the response's Character-Cost, about 0.44 a character). The raw takes are kept untouched in audio/voice/source/werthers/; the six McGrodes takes of Dec 16 2026 (intro_1-4, key_found, cat_jumps, win) stay in audio/voice/source/ for the record and are no longer installed. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to the line with exactly this text (audio/voice/voices.json). The wrong-item catch-alls say recorded name-free lines (build_adventure.py ITEM_FALLBACK); `build_adventure.py --takes-wanted` lists the lines a later batch would add.",
+  "_note": "Amos Pell's takes (Dec 20 2026, recast): ElevenLabs library voice \"Grampa Werthers - Old & Cranky\" (MKlLqCItoCkvdhrxgtLv), the owner's pick from a casting page, replacing \"McGrodes - Gentle\" (it lisped). Eleven v4, one generation per line, never retried, each with the short performance tag in `tag` sent before the text (the tag is not part of the line). 347 takes, 12461 credits (the clockwork and the watch shelf: 29 takes, 987 credits, Dec 21 2026; Commodore's five answers to the new items and the moth's Hand: 6 takes, 167 credits, and the matches' nudge said away from the stove: 1 take, 27 credits, Dec 22 2026; round 19's fixes: the opening's second line re-said so it no longer names what the lamp lacks (intro_2, a new take), the clockwork's and the emptied tube's own Hands and the three two-item answers, 6 takes, 210 credits) (the response's Character-Cost, about 0.44 a character). The raw takes are kept untouched in audio/voice/source/werthers/; the six McGrodes takes of Dec 16 2026 (intro_1-4, key_found, cat_jumps, win) stay in audio/voice/source/ for the record and are no longer installed. Installed by tools/advkit/voice.py (make.py audio): trimmed, -16 LUFS, then build_adventure.py attaches each clip to the line with exactly this text (audio/voice/voices.json). The wrong-item catch-alls say recorded name-free lines (build_adventure.py ITEM_FALLBACK); `build_adventure.py --takes-wanted` lists the lines a later batch would add.",
   "target_lufs": -16,
   "takes": [
     {
@@ -27,9 +27,9 @@
       "tag": "[waking, groggy]"
     },
     {
-      "take": "audio/voice/source/werthers/intro_2.mp3",
-      "clip": "intro_2",
-      "text": "And the light's out up top. Wick burned to a stub, the can run dry.",
+      "take": "audio/voice/source/werthers/intro_2_v2.mp3",
+      "clip": "intro_2b",
+      "text": "And the light's out up top. Not a gleam on the water.",
       "tag": "[sighs, dry]"
     },
     {
@@ -2019,6 +2019,36 @@
       "take": "audio/voice/source/werthers/amos_338.mp3",
       "clip": "amos_338",
       "text": "Wet matches want heat. The stove downstairs has plenty.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_339.mp3",
+      "clip": "amos_339",
+      "text": "A bare square shaft. My fingers slip right round it. It wants its crank.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_340.mp3",
+      "clip": "amos_340",
+      "text": "Nothing down there now but the weight, and it can stay down there and think about what it did.",
+      "tag": "[dry, wry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_341.mp3",
+      "clip": "amos_341",
+      "text": "Light a wick in my fist? It goes in the burner first.",
+      "tag": "[dry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_342.mp3",
+      "clip": "amos_342",
+      "text": "A match and a can of kerosene in the same two hands. That's how keepers end up a line in the Board's report.",
+      "tag": "[dry, wry]"
+    },
+    {
+      "take": "audio/voice/source/werthers/amos_343.mp3",
+      "clip": "amos_343",
+      "text": "Empty can, wet matches. A full set of nothing.",
       "tag": "[dry]"
     }
   ]
