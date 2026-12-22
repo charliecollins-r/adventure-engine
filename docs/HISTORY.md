@@ -8,6 +8,11 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The Wreck of the Marguerite: the music salon left open, the bridge redrawn alone
+
+- The music salon: two single-room tries, each reviewed alone, both set aside ($0.13). The first fixed the piano, the palm and the stair hall's opening but drew two new rust runs. The second, with the first attached and the runs greyed, came back with an olive moulding and an olive tongue by the office door; a per-pixel tone grade left visible patches. The room keeps its fifth drawing; `raw/tries/music_try7b.png` is the start for a later masked fix (design.md → Open).
+- The bridge: one call ($0.067), its fifth drawing attached with the window panes, header, side walls, lower wall, hatch wells and coaming foot greyed and described. The result has five windows each different (two glazed, one cracked, two open with a shard), plain panelling, and closed planked hatch covers. The reviewer passed it on every listed fault but found the telegraph's lever missing; `build_rooms.py` puts the room's own lever back from `raw/v7/bridge.png` in whole game pixels, and a re-look checked it. Hotspots and the floor are unchanged (they fit). 139 pictures, $9.09.
+
 ## Dec 22 2026: The Wreck of the Marguerite: the ballroom redrawn alone
 
 The owner: "do one room at a time and evaluate before mass producing". From now on each room is one call, judged at 300% against the room it replaces, reviewed alone by a fresh reviewer, installed and pushed before the next (the agent guide's First-Try Checklist and ART_GUIDE → Redrawing a Room). The ballroom first: its own picture attached unfiltered with the faults greyed. The first try greyed only the wedge and the floor's middle and came back with the same pale wedge and cream floor (set aside, `raw/tries/ballroom_try7.png`): the visible lit edges around the grey led it back. The second greyed the whole back wall left of the doorway and the whole floor and described them positively (the wall in soft shadow, a deeper teal; the marble a deep grey-green): the review's verdict INSTALL (the cream floor fixed, the wedge down to a faint edge, nothing lost or new). Two calls, $0.13; 136 pictures, $8.89.
