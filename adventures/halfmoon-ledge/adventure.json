@@ -20,6 +20,7 @@
     "version": "2.1",
     "lint": {
       "locale": "en-US",
+      "pickups": true,
       "edge_copies": {
         "room|watch_room": "one spiral stair seen from its two landings, by design"
       },
@@ -3962,31 +3963,49 @@
           ],
           "then": [
             {
-              "type": "add_item",
-              "item": "dry_matches"
-            },
-            {
-              "type": "set_flag",
-              "flag": "matches_taken",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "matches_prop"
-            },
-            {
-              "type": "hide_object",
-              "object": "matches_spot"
-            },
-            {
-              "type": "add_score",
-              "id": "matches",
-              "points": 3
-            },
-            {
-              "type": "message",
-              "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
-              "voice": "audio/voice/amos_073.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "dry_matches"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "matches_taken",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "matches_prop"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "matches_spot"
+                    }
+                  ]
+                }
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "add_score",
+                  "id": "matches",
+                  "points": 3
+                },
+                {
+                  "type": "message",
+                  "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
+                  "voice": "audio/voice/amos_073.mp3"
+                }
+              ]
             }
           ]
         },
@@ -4007,16 +4026,62 @@
           "when": [],
           "then": [
             {
-              "type": "remove_item",
-              "item": "wet_matches"
-            },
-            {
-              "type": "show_object",
-              "object": "matches_wet_prop"
-            },
-            {
-              "type": "show_object",
-              "object": "matches_spot"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "wet_matches"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "matches_wet_prop"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "matches_spot"
+                    }
+                  ]
+                }
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "delay_then",
+                  "seconds": 14,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "matches_dry",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "matches_wet_prop"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "matches_prop"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/hiss.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "The matchbox on the stove has stopped steaming.",
+                      "voice": "audio/voice/amos_023.mp3"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "set_flag",
@@ -4027,34 +4092,6 @@
               "type": "message",
               "text": "I stand the matchbox on the stove top. A quarter of a minute on that iron and they'll strike.",
               "voice": "audio/voice/amos_075.mp3"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 14,
-              "effects": [
-                {
-                  "type": "set_flag",
-                  "flag": "matches_dry",
-                  "value": "true"
-                },
-                {
-                  "type": "hide_object",
-                  "object": "matches_wet_prop"
-                },
-                {
-                  "type": "show_object",
-                  "object": "matches_prop"
-                },
-                {
-                  "type": "play_sound",
-                  "sound": "audio/hiss.mp3"
-                },
-                {
-                  "type": "message",
-                  "text": "The matchbox on the stove has stopped steaming.",
-                  "voice": "audio/voice/amos_023.mp3"
-                }
-              ]
             }
           ]
         },
@@ -4262,8 +4299,8 @@
         }
       ],
       "walk_to": {
-        "x": 292,
-        "y": 668,
+        "x": 276,
+        "y": 676,
         "facing": "left"
       }
     },
@@ -5443,30 +5480,48 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "wick_scissors"
-            },
-            {
-              "type": "set_flag",
-              "flag": "scissors_taken",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "scissors"
-            },
-            {
-              "type": "message",
-              "text": "The wick scissors. The lamp up top will want them, and so might a book.",
-              "voice": "audio/voice/amos_137.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "wick_scissors"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "scissors_taken",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "scissors"
+                    }
+                  ]
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "The wick scissors. The lamp up top will want them, and so might a book.",
+                  "voice": "audio/voice/amos_137.mp3"
+                }
+              ]
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 426,
-        "y": 640,
-        "facing": "up"
+        "x": 358,
+        "y": 647,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/prop_scissors.png",
@@ -7091,8 +7146,8 @@
       "name": "Wet matches",
       "description": "Wet matches.",
       "position": {
-        "x": 136,
-        "y": 472
+        "x": 216,
+        "y": 464
       },
       "size": {
         "width": 10,
@@ -7120,8 +7175,8 @@
       "name": "Dry matches",
       "description": "Dry matches.",
       "position": {
-        "x": 136,
-        "y": 472
+        "x": 216,
+        "y": 464
       },
       "size": {
         "width": 10,
@@ -7823,8 +7878,8 @@
       "name": "Matchbox",
       "description": "The matchbox drying on the stove.",
       "position": {
-        "x": 116,
-        "y": 443
+        "x": 196,
+        "y": 434
       },
       "size": {
         "width": 40,
@@ -7887,38 +7942,56 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "dry_matches"
-            },
-            {
-              "type": "set_flag",
-              "flag": "matches_taken",
-              "value": "true"
-            },
-            {
-              "type": "hide_object",
-              "object": "matches_prop"
-            },
-            {
-              "type": "hide_object",
-              "object": "matches_spot"
-            },
-            {
-              "type": "add_score",
-              "id": "matches",
-              "points": 3
-            },
-            {
-              "type": "message",
-              "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
-              "voice": "audio/voice/amos_073.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "dry_matches"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "matches_taken",
+                      "value": "true"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "matches_prop"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "matches_spot"
+                    }
+                  ]
+                }
+              ],
+              "facing": "left",
+              "then": [
+                {
+                  "type": "add_score",
+                  "id": "matches",
+                  "points": 3
+                },
+                {
+                  "type": "message",
+                  "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
+                  "voice": "audio/voice/amos_073.mp3"
+                }
+              ]
             }
           ]
         }
       ],
       "walk_to": {
-        "x": 292,
-        "y": 668,
+        "x": 276,
+        "y": 676,
         "facing": "left"
       },
       "look_range": 150
@@ -9827,7 +9900,11 @@
               "steps": [
                 {
                   "sprite_set": "reach",
-                  "seconds": 1.0,
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.55,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -9842,8 +9919,7 @@
                       "flag": "hook_taken",
                       "value": "true"
                     }
-                  ],
-                  "at_frame": 0
+                  ]
                 }
               ],
               "facing": "right",
@@ -10906,7 +10982,11 @@
               "steps": [
                 {
                   "sprite_set": "reach",
-                  "seconds": 1.0,
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.55,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -10917,8 +10997,7 @@
                       "type": "play_sound",
                       "sound": "audio/tube_door.mp3"
                     }
-                  ],
-                  "at_frame": 0
+                  ]
                 }
               ],
               "facing": "right",
@@ -10952,7 +11031,11 @@
               "steps": [
                 {
                   "sprite_set": "reach",
-                  "seconds": 2.4,
+                  "seconds": 1.08
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 1.32,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -10963,8 +11046,7 @@
                       "type": "play_sound",
                       "sound": "audio/tube_door.mp3"
                     }
-                  ],
-                  "at_frame": 0
+                  ]
                 }
               ],
               "facing": "right",
@@ -11161,7 +11243,11 @@
               "steps": [
                 {
                   "sprite_set": "reach",
-                  "seconds": 1.0,
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.55,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -11176,8 +11262,7 @@
                       "flag": "twine_taken",
                       "value": "true"
                     }
-                  ],
-                  "at_frame": 0
+                  ]
                 }
               ],
               "facing": "right",
