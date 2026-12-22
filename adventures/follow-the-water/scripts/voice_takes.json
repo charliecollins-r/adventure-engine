@@ -2583,9 +2583,9 @@
    "text": "Back to the old man's camp."
   },
   {
-   "take": "audio/voice/source/tito_rest/tito_don_tito_they.mp3",
-   "clip": "tito_don_tito_they",
-   "text": "Tito. Don Tito, they call me here, because I am old."
+   "take": "audio/voice/source/tito_rest/tito_everyone_here_says.mp3",
+   "clip": "tito_everyone_here_says",
+   "text": "Tito. Everyone here says Don Tito. The 'Don' is for the grey hair."
   },
   {
    "take": "audio/voice/source/narrator_rest/death_pretty_as_beads_unmet.mp3",

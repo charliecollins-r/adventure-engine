@@ -368,11 +368,14 @@ def butterfly(room, kind, at, look, hand, talk, up=-1, hide=True):
     return creature(f'{room}_{k}', name, desc, k, at, look, hand, talk, flee=flutter(at, up), size=(24, 16), hide=hide)
 
 
-def frog(room, at, look, hand, talk, dx=-40, stay=False):
+def frog(room, at, look, hand, talk, dx=-40, stay=False, way=None):
     """stay=True: it doesn't hop off but peeps (the reservoir: a hidden frog would be proof state, and it won't go near
-    the water)."""
-    return creature(f'{room}_frog', FROG[1], FROG[2], 'frog', at, look, hand, talk,
-                    flee=None if stay else hop(at, dx), size=(20, 14), fx=SFX('frog_peep') if stay else ())
+    the water). way=[(x, y), ...]: its hops off, ending in the water or the leaves its Hand line names, where it fades
+    in a blink (Dec 22 2026, the owner: creatures "evaporate up on the wall"; a frog never vanishes on bare rock)."""
+    flee = None if stay else (way, 0.6, 'right' if way[-1][0] > at[0] else 'left') if way else hop(at, dx)
+    objs = creature(f'{room}_frog', FROG[1], FROG[2], 'frog', at, look, hand, talk,
+                    flee=flee, size=(20, 14), fx=SFX('frog_peep') if stay else ())
+    return [{**o, 'leave': {**o['leave'], 'fade_out': 0.15}} if way and o.get('leave') else o for o in objs]
 
 
 def pose_prop(id, name, at, set_name, side='r'):
@@ -498,7 +501,7 @@ crash_objs = [
     exit_obj('to_fig', 'Path to the fig', 'A path toward an enormous fig tree.', (840, 380, 120, 200),
              (674, 548, 'right'), [VIEW('fig', at=(286, 562))]),
     exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
-             (485, 493, 'up'), [VIEW('trail', at=(264, 554))]),
+             (485, 493, 'up'), [VIEW('trail', at=(416, 506))]),
     top_lines(exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
              (520, 688, 160, 32), (600, 676, 'down'), [VIEW('swath', at=(490, 548))],
              when_blocked=[([NF('lane_cut')], "The tops the Cub brought down are lying across the lane. I'd have to "
@@ -840,9 +843,11 @@ TITO_TALK = DLG("¿Qué tal, señora? Sit, sit.", [
              "only early.")]),
     ASK('"Thank you, Don Tito."', [TITO("Go with God, and with water.")], leave=True),
 ], speaker='tito', return_=True)   # a conversation: the questions come back after each answer (owner, Dec 19 2026)
-TITO_INTRO = "Tito. Don Tito, they call me here, because I am old."
+# Dec 22 2026 (the owner: "they call me here because I am old. What ... does that even mean?"): plain words, the same
+# meaning, "Don" a title of respect for an old man; re-recorded in his cast voice
+TITO_INTRO = "Tito. Everyone here says Don Tito. The 'Don' is for the grey hair."
 trail_objs = [
-    obj('tito', 'Old man', 'An old man in a straw hat, sitting on the edge of his shelter.', 145, 340, 115, 125, [
+    obj('tito', 'Old man', 'An old man in a straw hat, sitting on the edge of his shelter.', 183, 340, 115, 125, [
         I('look', SAY("An old man in a straw hat, barefoot, with a coil of rope over his shoulder. A chiclero: they "
                       "tap the sapodilla trees for chewing gum, months at a time out here.")),
         # he says his name before anything calls him by it (met_tito: the reveals lint's flag for "Tito")
@@ -859,16 +864,18 @@ trail_objs = [
         U('torch', TITO("Now you can see in the dark. Go well.")),
         U('lighter', TITO("No gas? Then you need comején. The termite house.")),
         U('tube_creek', TITO("Not on my smudge, señora. It smokes, it does not boil. Make your own fire.")),
-    ], walk_to=(255, 525, 'left'), talk_range=90,
+    ], walk_to=(296, 540, 'left'), talk_range=90,
         fallbacks={'use_item': ["He looks at the {item} politely and shakes his head."]}),
-    prop('tito_sprite', 'Old man', 200, 465, S('tito', pass_through=True, filter='brightness(0.7) saturate(0.9)',
+    # Dec 22 2026 (the owner: "Old man is like superimposed on top of a tree"): he sits on the platform's clear boards
+    # between the cohune trunk (x about 167-195) and his pot, not over the trunk; her spots step right to match
+    prop('tito_sprite', 'Old man', 240, 465, S('tito', pass_through=True, filter='brightness(0.7) saturate(0.9)',
                                                speaker='tito', talk_overlay=TITO_MOUTH)),
     obj('champa', 'Shelter', 'A palm-thatch shelter on stilts.', 80, 110, 320, 200, [
         I('look', LESSON("His shelter stands on poles, a yard off the ground: snakes, ants and floods go under "
                          "it. A hammock, a sleeping mat, an iron pot. Everything he needs, and none of it on the "
                          "ground.", 'lesson_shelter')),
         I('hand', SAY("It's his house. I'm not going to rummage in it.")),
-    ], look_range=False),
+    ], look_range=False, walk_to=(330, 470, 'up')),   # beside the fire, clear of Tito
     obj('smudge', 'Smudge fire', 'A smoldering smudge in front of the shelter.', 300, 475, 80, 60, [
         I('look', SAY("A smudge: termite nest smoldering on three logs, more smoke than fire. It keeps the "
                       "mosquitoes off. It wouldn't boil an egg.")),
@@ -1719,7 +1726,8 @@ LIFE = {
                     "A tree frog with red eyes and orange feet, stuck to the leaf like a stamp. Frogs mean water "
                     "close by. I'd noticed.",
                     "It sticks to my finger for a second, thinks better of it, and hops off into the leaves.",
-                    "It has the look of a frog that has heard it all before.")],
+                    "It has the look of a frog that has heard it all before.",
+                    way=[(192, 316), (178, 370)])],             # into the ferns below its boulder
     # the falls: the kingfisher's dive shows where the water goes (below), and a sulphur in the spray
     'falls': butterfly('falls', SULPHUR, (742, 590),
                        "A yellow butterfly drinking off the wet rock in the spray. Butterflies puddle where there's "
@@ -1735,10 +1743,10 @@ LIFE = {
                        "where people live.",
                        "It lifts off in a yellow flutter and goes round the shelter.",
                        "Tell him I'm coming back. It doesn't."),
-    'cave': frog('cave', (690, 440),
+    'cave': frog('cave', (700, 530),                    # on the rock at the wall's foot (it sat on the wall)
                  "A frog on the wet rock at the cave's mouth. Even it won't go further in without a light.",
                  "It hops back into the ferns, away from the dark. Sensible frog.",
-                 "After you. No? Thought not.", dx=40) + [
+                 "After you. No? Thought not.", way=[(738, 510), (790, 526)]) + [   # into the ferns
         # round 13: a second living thing in the room, a bat under the arch's lip. Round 14 (the Critic, Designer and
         # Polish Lead: "a brown dot"): it drops off the lip a moment after she comes in and every dozen seconds after,
         # flutters a figure-eight in the dark mouth and hangs itself up again, one loop on one pass-through sheet over
@@ -1757,7 +1765,7 @@ LIFE = {
                   "A tree frog on the mossy rock, bright as a sweet. Bright means poison, Pruitt said: look, don't "
                   "lick.",
                   "It plops into the river and goes off downstream, the lucky thing.",
-                  "If you see a boat, wave."),
+                  "If you see a boat, wave.", way=[(140, 424), (108, 458)]),   # into the river
     'pool': [*butterfly('pool', MORPHO, (128, 292),
                         "A blue morpho over the spring, flashing on and off as it flaps: blue, brown, blue. Like a "
                         "signal lamp with a loose wire.",
@@ -1766,7 +1774,7 @@ LIFE = {
              *frog('pool', (300, 548),
                    "A frog sitting where the cold water spills out of the pool. The best seat in the house.",
                    "It's off the stone and into the outflow with a plop.",
-                   "Don't get up. It doesn't.")],
+                   "Don't get up. It doesn't.", way=[(278, 528), (238, 532)])],  # into the outflow
     'aguada': [*butterfly('aguada', MORPHO, (806, 318),
                           "A blue morpho flicking along the reeds. It never lands near the water. Clever butterfly.",
                           "It goes off over the reeds, well clear of the pond.",
@@ -1837,16 +1845,23 @@ chicle_objs += creature('chicle_sulphur', SULPHUR[1], SULPHUR[2], 'sulphur', (59
 # the ruin (life): two coatis, tails up, walk in across the back of the plaza each time she comes, and root by the stair
 RUIN_COATIS = [('ruin_coati', (520, 482), 4.0, [0] * 16 + [1, 1, 1, 0, 1, 1, 1] + [0] * 12 + [2, 0, 2]),
                ('ruin_coati2', (602, 478), 4.6, [0] * 7 + [2, 0, 2] + [0] * 14 + [1, 1, 0, 1, 1] + [0] * 9)]
-ruin_objs += [o for cid, at, secs, seq in RUIN_COATIS for o in creature(
+# Dec 22 2026 (the owner: "they need to like run into that door and disappear. They just like evaporate up on the
+# wall"): each runs up the stair (the first on its treads, the second up the stepped side beside them) to the
+# doorway at its top (about x 532-568, sill y 187) and goes over the sill into the dark of the door, fading there
+COATI_WAYS = {'ruin_coati': [(500, 456), (506, 380), (520, 300), (534, 232), (545, 196), (549, 186), (550, 172)],
+              'ruin_coati2': [(588, 440), (578, 344), (566, 258), (557, 204), (553, 188), (552, 176)]}
+COATI_FACING = {'ruin_coati': 'right', 'ruin_coati2': 'left'}
+ruin_objs += [{**o, 'leave': {**o['leave'], 'fade_out': 0.3}} if o.get('leave') else o
+              for o in (o for cid, at, secs, seq in RUIN_COATIS for o in creature(
     cid, 'Coatis', 'Two coatis rooting at the foot of the stair, tails straight up.', 'coati', at,
     "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own "
     "the place. They probably do.",
     "They trot off up the stair with their tails up, offended.",
     "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.",
-    flee=([(at[0] - 20, 400), (at[0] - 30, 250), (at[0] - 10, 150)], 2.4, 'left'), fly='coati_walk', flip=True,
+    flee=(COATI_WAYS[cid], 3.0, COATI_FACING[cid]), fly='coati_walk', flip=True,
     size=(40, 40), sequence=seq,                          # round 13: rooting (the snout down a row) and a tail flick
     enter=([(1010, at[1] - 6)], secs, 'left'),            # every visit they walk in from the east, tails up (`enter`)
-    group=[c[0] for c in RUIN_COATIS])]                   # round 16: "They trot off": a Hand on either sends both
+    group=[c[0] for c in RUIN_COATIS]))]                   # round 16: "They trot off": a Hand on either sends both
 
 # the spring pool (a joke): a peccary pair at the far edge (the jobos' Look names "the pigs"), rooting (their idle frame:
 # the snout down). Round 13 moved them off the moss rock; round 14 (the Polish Lead: "on the waterline, without
@@ -2447,7 +2462,7 @@ views = [
                                                               color=(255, 255, 255), opacity=0.25)],
          {'back_label': 'Climb down', 'camera_drift': {'zoom': 1.04, 'seconds': 18, 'pan': [-10, 4]}},
          walking=False),
-    view('trail', 'Rough Camp', trail_objs, (264, 554, 'up'),
+    view('trail', 'Rough Camp', trail_objs, (416, 506, 'left'),
          [{'kind': 'drift', 'region': {'x': 310, 'y': 300, 'width': 70, 'height': 180}, 'count': 10, 'angle': -90,
            'spread': 10, 'speed': 10, 'sway': 5, 'period': [5, 8], 'size': [2, 4], 'opacity': 0.35,
            'color': [200, 210, 220]}],
