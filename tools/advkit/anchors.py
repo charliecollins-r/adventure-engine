@@ -77,7 +77,7 @@ def hand_point(sheet, frame_width=None, frame_height=None, frame=(0, 0), toward=
 def grab_offset(point, frame_width, frame_height, scale=2.0, unit=(2.0, 720 / 270)):
     """A frame point as an offset from the feet (the frame's bottom-centre) in 960x720 units, facing as drawn.
     `unit` is one game pixel in 960x720 units at scale 1 (a 480x270 pixel-art game: 2 across, 2.667 down; pass
-    (1, 1) for a painted game whose sprites are measured in screen units)."""
+    (2, 2) for a painted game, whose sheet pixels are 960x720 units at scale 1)."""
     x, y = point
     return ((x - frame_width / 2) * scale * unit[0] / 2.0, (y - frame_height) * scale * unit[1] / 2.0)
 
