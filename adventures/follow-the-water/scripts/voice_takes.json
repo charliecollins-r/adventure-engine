@@ -2028,11 +2028,6 @@
    "text": "It picked a poor place to quit."
   },
   {
-   "take": "audio/voice/source/v2/intro_narr_05b.mp3",
-   "clip": "intro_narr_05b",
-   "text": "The rest is up to you."
-  },
-  {
    "take": "audio/voice/source/v2/win_narr.mp3",
    "clip": "win_narr",
    "text": "And that is how Nell Ferris followed the water out of the Maya Mountains. Thank you for flying with her."

@@ -1560,6 +1560,7 @@ test('read-foley: a voiced narration line that only names the sound beside it', 
     { verb: 'look', then: [msg('I bang on the door.'), snd] },                       // first person: his own deed
     { verb: 'talk', then: [msg('The door bangs.')] },                               // no sound beside it
     { verb: 'move', then: [msg('The door bangs.', { voice: undefined }), snd] },     // not voiced
+    { verb: 'use_item', item: 'mirror', then: [msg('Here! Over here!'), snd] },      // a shout at someone, not foley
   ] }] };
   const w = check(s, {});
   assert.equal(w.length, 1);

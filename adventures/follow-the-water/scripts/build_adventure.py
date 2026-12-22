@@ -2107,7 +2107,7 @@ INTRO_LINES = [   # (clip, text): the batch file and the intro read the same wor
     ('intro_narr_03', "Two hundred miles of trees. One engine."),
     ('intro_narr_04', "It picked a poor place to quit."),
     # owner, Dec 19 2026: "She walked away from it. Mostly." cut (the wry laugh didn't sit there); Dec 20 2026: "The
-    # rest is up to you." (intro_narr_05b) cut too, so the crash room is the ticking engine and her first line
+    # rest is up to you." (intro_narr_05b, its take since deleted) cut too, so the crash room is the ticking engine and her first line
     # who Pruitt is and what he taught her (owner, Dec 19 2026: "I don't know who Pruitt is"; Dec 20 2026: "he says she
     # was taught 3 things, and then it goes into the next scene without saying anything"): the rule itself, said over
     # the mountains, so her first line, "Pruitt's rules, then", pays off what we heard
