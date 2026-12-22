@@ -1153,6 +1153,12 @@ export interface Effect {
   /** play_pose, start_hiding with `steps`: this pose's own replay speed (setting.pose_replay_speed); 1 = always at
    *  full length (a climax worth watching every time). */
   replay_speed?: number;
+  /** play_pose: the pose is held only to cover the line said beside it (its `seconds` padded from that line's clip),
+   *  so it ends early when the player skips a line of the same action (a click, Esc, Space or Enter) or starts a new
+   *  one: the current step is put away, every step's deeds not yet run and `then` run in order, as at its end. In co-op
+   *  the host's skip decides, like a hurried sequence pause. Presentation only (the soft-lock search runs poses at
+   *  once). Default false. */
+  ends_with_line?: boolean;
   /** play_pose: false = the hero stays drawn (a sequence of sheets played by another character). Default true. */
   hide_player?: boolean;
   /** play_pose: objects the pose stands in for (the sleeping cat while her peek plays): hidden as it starts and shown

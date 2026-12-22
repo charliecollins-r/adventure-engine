@@ -1897,6 +1897,27 @@ test('early hint: a hint that holds from the start, listed after conditional one
   assert.deepEqual(check(sc), []);                                 // allowed by view
 });
 
+test('pose outlasts line: a play_pose held for its voiced line without ends_with_line (opt-in)', async (t) => {
+  if (spawnSync('ffmpeg', ['-version']).status !== 0) { t.skip('no ffmpeg'); return; }
+  const { check } = await import('../lint/pose-outlasts-line.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'pose-line-'));
+  spawnSync('mkdir', ['-p', join(dir, 'audio')]);
+  spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=22050:cl=mono', '-t', '6', '-q:a', '9', join(dir, 'audio', 'l.mp3')]);
+  const file = join(dir, 'adventure.json');
+  const sc = clone(BASE);
+  const pose = { type: 'play_pose', sprite_set: 'book', seconds: 7 };
+  sc.objects[0].interactions = [{ verb: 'hand', when: [], then: [pose, { type: 'message', text: 'I thumb it.', voice: 'audio/l.mp3' }] }];
+  assert.deepEqual(check(sc, { file }), []);                       // off unless asked for
+  sc.metadata.lint = { pose_outlasts_line: true };
+  const ws = check(sc, { file });
+  assert.equal(ws.length, 1);
+  assert.ok(/door_a\.hand\[0\] 7\.0 s against a 6\.\d s line/.test(ws[0]), ws[0]);
+  pose.ends_with_line = true;
+  assert.deepEqual(check(sc, { file }), []);                       // a skip ends it: fine
+  delete pose.ends_with_line; pose.seconds = 1.5;
+  assert.deepEqual(check(sc, { file }), []);                       // only the motion: fine
+});
+
 test('stand spot (e): an arrival at the foot of something cut from the floor (opt-in), not at its back edge', async () => {
   const { atFootOfCut, check } = await import('../lint/stand-spot.mjs');
   // a floor with a fire ring cut out of it: a notch from y 400 down to 540 between x 300 and 400
