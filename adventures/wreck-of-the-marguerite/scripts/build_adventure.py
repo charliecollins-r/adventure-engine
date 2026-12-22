@@ -1821,9 +1821,9 @@ HOSE_FROM = {
 # sill down to the front of the floor, in front of the crates, the desk and the cage, along the boards to under her and
 # up her back; in the boiler room, up the ladder with her while she is on the ledge (a `via` point with `when`).
 HOSE_VIA = {
-    'hold': [(190, 655)],
-    'engine': [(190, 650)],
-    'boiler': [(230, 660), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 330], 'when': [F('on_ledge')]}],
+    'hold': [(290, 610)],       # past the mail sacks at the ladder's foot (Dec 22 2026, the room redrawn)
+    'engine': [(245, 662)],     # past the oil can
+    'boiler': [(255, 668), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 330], 'when': [F('on_ledge')]}],
     'stokehold': [(140, 660)],
 }
 # Round 6: a hose drawn from a doorway's middle cut across the desk, the cage door and the catwalk railing. Where it
@@ -2030,7 +2030,8 @@ views = [
          [motes([[100, 40], [360, 40], [560, 600], [300, 600]], 14, (190, 250, 240), 0.35),
           bubbles({'x': 400, 'y': 140, 'width': 170, 'height': 400}, 5),
           BURST('rail_down', {'x': 480, 'y': 260, 'width': 320, 'height': 420}, silt=True)],
-         inside_dusk(BEAM(0.22, 0.18, 0.3, 0.14), at=(0.35, 0.48)), hose_from=HOSE_FROM["staircase"]),
+         {**inside_dusk(BEAM(0.22, 0.18, 0.3, 0.14), at=(0.35, 0.48)), 'sprite_filter': 'brightness(0.8) saturate(0.9)'},
+         hose_from=HOSE_FROM["staircase"]),
     view('ballroom', 'The Ballroom', ballroom_objs, (300, 640, 'right'),
          [twinkle({'x': 650, 'y': 40, 'width': 290, 'height': 270}, 14), twinkle({'x': 40, 'y': 220, 'width': 220,
                                                                                  'height': 200}, 6),
