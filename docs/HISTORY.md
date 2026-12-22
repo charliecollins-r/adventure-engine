@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The Light at Halfmoon Ledge, panel round 20: 9.28, green
+
+- **Panel (independent, five reviewers, at 847a5b6, real play with play.cjs and the full tour):** critic 9.35, player 9.20, designer 9.40, director 9.15 (polish folded in), builder 9.30; average 9.28, all five ready, green on the 9 bar (round 19: 9.15). Found: a skipped line leaves him holding a padded pose (the book about 11 s, the kipper kneel about 4 s), the kipper and the book's colour and the fitted crank told rather than drawn, the lamp room's arrival and climax spots on the pedestal's centre, a small gale idle, the fixed light's soft halo, tiny item-tray captions, no tube hint pointing to the clock, the tap kneel's hands off the padlock. `reviews/halfmoon-ledge/round-20.json`.
+
 ## Dec 22 2026: The Light at Halfmoon Ledge, round 19's fixes (for the next independent panel)
 
 - **Staging, what the line says the picture shows:** the cold kipper's kneel at the dish and the green book in his hands are held for the whole of each line (a `play_pose` beside the line, its seconds the clip's length plus a second, `clip_seconds()`); the book is his own `book` set (his reach frame with the Instructions shut, then open, drawn in code by `build_clockwork.py`), shown on "I take it down and thumb it" and on page fourteen, the key given as the book opens (the pose step's `effects`, `at_frame` 1). A Look at the clockwork walks him to its spot beside it (`look_range` 40, was 150: he stopped left of the pedestal with his head over it), and the clockwork is redrawn larger in code (26x18 game pixels: an escapement wheel, a ringed white dial with hands and a glint, the shaft with a glint). After filling the can he steps back clear of the wick box and the notice (a `traverse` in the fill's `then`).
