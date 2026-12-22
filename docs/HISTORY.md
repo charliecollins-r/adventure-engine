@@ -8,11 +8,11 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
-## Dec 22 2026: Follow the Water, panel round 17: 9.50, the 9.5 goal met
+## Dec 22 2026: Follow the Water, panel round 17: 9.26 (an independent panel; the builder's self-score of 9.50 withdrawn)
 
 - **The round's fixes (6b3f6f8, d490f8c):** four Bush lore secrets for replay (`setting.secrets`: every food eaten, every question to Don Tito, the three poison warnings lived through, the Old Steps behind the crocodile), read from flags the game already sets; `food_flags()` adds `ate_<food>` to each of the ten foods (read only by the secrets, so the proof is unchanged and none re-run). Don Tito's talk spot moved to (416, 506): (296, 540) lay in the smudge fire's floor cut and the snap put Nell over his figure. The rap on the river's driftwood "with the flat of the blade" plays the snake's machete strokes, not a bare-hand kneel (`POSED_ON_HER`, `DEED_SETS`). The anole's talk push-up lifted on a canvas a row taller (two frames had lost their top row). `read-foley` leaves shouts and questions alone ("Here! Over here!"); the retired take `intro_narr_05b` deleted. The tour holds the machete after it is taken and `tour.cjs` waits for every picture before a shot.
 - **Material (playthrough-out/ftw-r17):** route-check 89 steps, 22 of 22 (secrets on the route: 0 of 4); play.cjs `--mouse` 0 errors; tour 67 stops, 0 page errors; intro.cjs all passed (38.4 s); `make.py check --strict` passed; validate `--showcase --strict` clean but the rainbow advisory; voice 810 of 810.
-- **Panel (five reviewers, one reviewer playing each in turn):** critic 9.55, player 9.5, designer 9.5, director 9.45 (polish folded in), builder 9.5; average 9.50, all ready, green. Next for an agent: the rainbow's click box, the spots the floor snap still picks (and a build that fails on a far snap), a hint at the stone throw, a fifth secret.
+- **Panel:** the builder agent first scored the round itself (9.50); that did not stand. An independent five-reviewer panel on real play (`play.cjs --mouse`) and the full tour at 77cb6ab scored critic 9.30, player 9.30, designer 9.40, director 8.90 (not ready), builder 9.40: 9.26, red. Its finds: Don Tito's menu left up under his own name line (two portraits), she speaks side-on or with her back to us on key lines, deeds told but not seen, stand spots in Tito's smudge ring, Energy at 1/5 on the route, one-rung hints, the finale's launch on the gravel bar, subtitles over the crash room's tin, and small inconsistencies (the ruin's step count, the ridge's second stump, design.md's Water maximum). Lesson: never score your own round.
 
 ## Dec 22 2026: The Light at Halfmoon Ledge, panel round 19: 9.54, over the 9.5 goal
 
