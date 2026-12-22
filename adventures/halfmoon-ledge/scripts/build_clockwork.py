@@ -97,12 +97,15 @@ CASE_X, CASE_Y = 228, 164                       # game pixels: its top-left, cen
 SHAFT = (CASE_X + 24, CASE_Y + 6)               # the shaft's root on the case's right side
 def clock_frame(turn=None):
     """turn None: the bare shaft; 0-3: the crank on it, its handle down, toward us, up, away."""
-    W, H = 44, 36
+    W, H = CLOCK_W, 36
     a = np.zeros((H, W, 4), np.uint8)
-    ox, oy = CASE_X - 2, CASE_Y - 12             # the sheet's top-left in game pixels
+    ox, oy = CLOCK_OX, CASE_Y - 12               # the sheet's top-left in game pixels
     paste(a, pix(CASE), CASE_X - ox, CASE_Y - oy)
     sx, sy = SHAFT[0] - ox, SHAFT[1] - oy
     paste(a, pix(['kkkk', 'yYBk', 'Bbbk', 'kkkk']), sx, sy - 1)          # the square shaft, brass
+    # its bearing on the left side, the shaft's own brass cap, so the case reads balanced on the pedestal's axis
+    # (the owner, Dec 22 2026: the shaft alone on the right made it look right-heavy)
+    paste(a, pix(['kkkk', 'kBYy', 'kbbB', 'kkkk']), CASE_X - 4 - ox, sy - 1)
     if turn is None:
         return a
     hx, hy = sx + 4, sy + 1                     # the crank's boss on the shaft's end
@@ -117,8 +120,9 @@ def clock_frame(turn=None):
     kn = pix(knob)
     paste(a, kn, ex - kn.shape[1] // 2 + (1 if turn == 1 else 0), ey + (1 if turn == 0 else (-4 if turn == 2 else 0)))
     return a
+CLOCK_OX, CLOCK_W = CASE_X - 6, 48             # the sheet's left edge and width: the bearing, the case, the crank
 clock_cells = [clock_frame()] + [clock_frame(t) for t in range(4)]
-CLOCK_AT = U(CASE_X - 2 + 22, CASE_Y - 12 + 36)
+CLOCK_AT = U(CLOCK_OX + CLOCK_W / 2, CASE_Y - 12 + 36)
 save(clock_cells, 'prop_clockwork', CLOCK_AT)
 
 # ── the weight tube, watch room: down the wall between the window and the barometer, out of the ceiling and into

@@ -24,6 +24,7 @@
     "version": "1.0",
     "lint": {
       "locale": "en-GB",
+      "pickups": true,
       "voice_pending": {
         "hero": "only the payoffs are voiced (the opening and the win); the rest are subtitles by choice, to keep the voices under 500 credits",
         "Moon": "one payoff line is voiced (the honey); the rest are subtitles",
@@ -36,7 +37,9 @@
         "pose_crouch_left": "she crouches at the water's edge: shorter, cropped to her figure",
         "pose_crouch_cap_left": "she crouches at the water's edge: shorter, cropped to her figure",
         "hearth_crouch": "she crouches at the embers: shorter, cropped to her figure",
-        "hearth_crouch_cap": "she crouches at the embers: shorter, cropped to her figure"
+        "hearth_crouch_cap": "she crouches at the embers: shorter, cropped to her figure",
+        "take_ladle": "she crouches to the ladle in the grass: shorter, cropped to her figure",
+        "take_ladle_cap": "she crouches to the ladle in the grass: shorter, cropped to her figure"
       },
       "widget_verb": {
         "moon": "the Moon says 'hum with me' first; the song opens after her line"
@@ -1177,6 +1180,12 @@
         "nightcap_hob_mill",
         "prop_honey_mill",
         "held_feather_mill",
+        "take_honey",
+        "take_honey_cap",
+        "take_loaf",
+        "take_loaf_cap",
+        "take_grater",
+        "take_grater_cap",
         "hearth_flames",
         "hearth_coals",
         "hob_blanket"
@@ -1480,6 +1489,8 @@
         "moonglow",
         "foxgloves",
         "garden_exit",
+        "take_ladle",
+        "take_ladle_cap",
         "garden_moth",
         "hedge_glow"
       ],
@@ -1779,6 +1790,8 @@
         "alders",
         "race_exit",
         "splash_race",
+        "take_sieve",
+        "take_sieve_cap",
         "weir_water",
         "race_foam"
       ],
@@ -6512,10 +6525,10 @@
     {
       "id": "honey",
       "name": "Honey Jar",
-      "description": "A honey jar on the shelf.",
+      "description": "A honey jar on the table.",
       "position": {
-        "x": 766,
-        "y": 192
+        "x": 752,
+        "y": 404
       },
       "size": {
         "width": 24,
@@ -6534,7 +6547,7 @@
           "then": [
             {
               "type": "message",
-              "text": "A jar of honey at the end of the shelf."
+              "text": "A jar of honey at the end of the table, where Mister Hob left it after his cocoa."
             }
           ]
         },
@@ -6543,12 +6556,64 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "honey_hard"
-            },
-            {
-              "type": "hide_object",
-              "object": "honey"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "take_honey_cap",
+                      "seconds": 0.5
+                    },
+                    {
+                      "object": "take_honey_cap",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "honey_hard"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "honey"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "take_honey",
+                      "seconds": 0.5
+                    },
+                    {
+                      "object": "take_honey",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "honey_hard"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "honey"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -6558,9 +6623,9 @@
         }
       ],
       "walk_to": {
-        "x": 760,
-        "y": 600,
-        "facing": "up"
+        "x": 678,
+        "y": 606,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/prop_honey.png",
@@ -6772,12 +6837,64 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "stale_loaf"
-            },
-            {
-              "type": "hide_object",
-              "object": "loaf"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "take_loaf_cap",
+                      "seconds": 0.5
+                    },
+                    {
+                      "object": "take_loaf_cap",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "stale_loaf"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "loaf"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "take_loaf",
+                      "seconds": 0.5
+                    },
+                    {
+                      "object": "take_loaf",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "stale_loaf"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "loaf"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -6787,9 +6904,9 @@
         }
       ],
       "walk_to": {
-        "x": 712,
-        "y": 600,
-        "facing": "up"
+        "x": 631,
+        "y": 607,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/prop_loaf.png",
@@ -6836,12 +6953,64 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "grater"
-            },
-            {
-              "type": "hide_object",
-              "object": "grater"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "take_grater_cap",
+                      "seconds": 0.5
+                    },
+                    {
+                      "object": "take_grater_cap",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "grater"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "grater"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "take_grater",
+                      "seconds": 0.5
+                    },
+                    {
+                      "object": "take_grater",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "grater"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "grater"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -6851,9 +7020,9 @@
         }
       ],
       "walk_to": {
-        "x": 690,
-        "y": 600,
-        "facing": "up"
+        "x": 590,
+        "y": 606,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/prop_grater.png",
@@ -7137,6 +7306,180 @@
       "layer": "front"
     },
     {
+      "id": "take_honey",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 678,
+        "y": 606
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_r.png",
+        "frame_width": 79,
+        "frame_height": 119,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "take_honey_cap",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 678,
+        "y": 606
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_cap_r.png",
+        "frame_width": 79,
+        "frame_height": 124,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "take_loaf",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 631,
+        "y": 607
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_r.png",
+        "frame_width": 79,
+        "frame_height": 119,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "take_loaf_cap",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 631,
+        "y": 607
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_cap_r.png",
+        "frame_width": 79,
+        "frame_height": 124,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "take_grater",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 590,
+        "y": 606
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_r.png",
+        "frame_width": 79,
+        "frame_height": 119,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "take_grater_cap",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 590,
+        "y": 606
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_cap_r.png",
+        "frame_width": 79,
+        "frame_height": 124,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "hearth_flames",
       "name": "Hearth fire",
       "description": "Hearth fire.",
@@ -7411,12 +7754,64 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "ladle"
-            },
-            {
-              "type": "hide_object",
-              "object": "ladle_spot"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "take_ladle_cap",
+                      "seconds": 0.5
+                    },
+                    {
+                      "object": "take_ladle_cap",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "ladle"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "ladle_spot"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "take_ladle",
+                      "seconds": 0.5
+                    },
+                    {
+                      "object": "take_ladle",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "ladle"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "ladle_spot"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -7426,8 +7821,8 @@
         }
       ],
       "walk_to": {
-        "x": 500,
-        "y": 560,
+        "x": 536,
+        "y": 611,
         "facing": "left"
       },
       "sprite": {
@@ -7869,6 +8264,64 @@
       }
     },
     {
+      "id": "take_ladle",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 536,
+        "y": 611
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_crouch_l.png",
+        "frame_width": 85,
+        "frame_height": 92,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "take_ladle_cap",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 536,
+        "y": 611
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_crouch_cap_l.png",
+        "frame_width": 85,
+        "frame_height": 97,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "garden_moth",
       "name": "Moth",
       "description": "Moth.",
@@ -7946,7 +8399,7 @@
       "description": "A flour sieve hung on a nail by the back door.",
       "position": {
         "x": 264,
-        "y": 398
+        "y": 434
       },
       "size": {
         "width": 44,
@@ -7974,12 +8427,64 @@
           "when": [],
           "then": [
             {
-              "type": "add_item",
-              "item": "sieve"
-            },
-            {
-              "type": "hide_object",
-              "object": "sieve"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "cap_on",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "take_sieve_cap",
+                      "seconds": 0.5
+                    },
+                    {
+                      "object": "take_sieve_cap",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "sieve"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "sieve"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "object": "take_sieve",
+                      "seconds": 0.5
+                    },
+                    {
+                      "object": "take_sieve",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "sieve"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "sieve"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -7989,8 +8494,8 @@
         }
       ],
       "walk_to": {
-        "x": 300,
-        "y": 650,
+        "x": 338,
+        "y": 633,
         "facing": "left"
       },
       "sprite": {
@@ -8682,6 +9187,64 @@
         "frame_rate": 9,
         "scale": 2.0,
         "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "take_sieve",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 338,
+        "y": 633
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_l.png",
+        "frame_width": 79,
+        "frame_height": 119,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "take_sieve_cap",
+      "name": "Tamsin",
+      "description": "Tamsin.",
+      "position": {
+        "x": 338,
+        "y": 633
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tamsin_reach_cap_l.png",
+        "frame_width": 79,
+        "frame_height": 124,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
         "pass_through": true
       },
       "initial_state": "default",

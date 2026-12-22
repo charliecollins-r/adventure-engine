@@ -1916,9 +1916,9 @@
         "trail_sulphur__react_sulphur_talk"
       ],
       "character": {
-        "x": 264,
-        "y": 554,
-        "facing": "up",
+        "x": 416,
+        "y": 506,
+        "facing": "left",
         "sprite_set": "idle",
         "object_id": "nell",
         "tether": {
@@ -5754,8 +5754,8 @@
               "type": "set_view",
               "view": "trail",
               "at": {
-                "x": 264,
-                "y": 554
+                "x": 416,
+                "y": 506
               }
             }
           ]
@@ -5768,8 +5768,8 @@
               "type": "set_view",
               "view": "trail",
               "at": {
-                "x": 264,
-                "y": 554
+                "x": 416,
+                "y": 506
               }
             }
           ]
@@ -7060,11 +7060,12 @@
       "look_range": false,
       "leave": {
         "path": [
-          [185.0, 318],
-          [165, 336]
+          [192, 316],
+          [178, 370]
         ],
-        "seconds": 0.5,
-        "facing": "left"
+        "seconds": 0.6,
+        "facing": "left",
+        "fade_out": 0.15
       }
     },
     {
@@ -9900,7 +9901,7 @@
       "name": "Old man",
       "description": "An old man in a straw hat, sitting on the edge of his shelter.",
       "position": {
-        "x": 145,
+        "x": 183,
         "y": 340
       },
       "size": {
@@ -9984,9 +9985,9 @@
                   "effects": [
                     {
                       "type": "message",
-                      "text": "Tito. Don Tito, they call me here, because I am old.",
+                      "text": "Tito. Everyone here says Don Tito. The 'Don' is for the gray hair.",
                       "speaker": "tito",
-                      "voice": "audio/voice/tito_don_tito_they.mp3"
+                      "voice": "audio/voice/tito_everyone_here_says.mp3"
                     }
                   ]
                 },
@@ -11261,8 +11262,8 @@
         }
       ],
       "walk_to": {
-        "x": 255,
-        "y": 525,
+        "x": 264,
+        "y": 552,
         "facing": "left"
       },
       "fallbacks": {
@@ -11277,7 +11278,7 @@
       "name": "Old man",
       "description": "Old man.",
       "position": {
-        "x": 200,
+        "x": 240,
         "y": 465
       },
       "size": {
@@ -11364,6 +11365,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 402,
+        "y": 474,
+        "facing": "up"
+      },
       "look_range": false
     },
     {
@@ -15134,8 +15140,8 @@
       "name": "Tree frog",
       "description": "A little red-eyed tree frog.",
       "position": {
-        "x": 690,
-        "y": 440
+        "x": 700,
+        "y": 530
       },
       "size": {
         "width": 20,
@@ -15235,11 +15241,12 @@
       "look_range": false,
       "leave": {
         "path": [
-          [710.0, 426],
-          [730, 444]
+          [738, 510],
+          [790, 526]
         ],
-        "seconds": 0.5,
-        "facing": "right"
+        "seconds": 0.6,
+        "facing": "right",
+        "fade_out": 0.15
       }
     },
     {
@@ -18600,11 +18607,12 @@
       "look_range": false,
       "leave": {
         "path": [
-          [142.0, 426],
-          [122, 444]
+          [140, 424],
+          [108, 458]
         ],
-        "seconds": 0.5,
-        "facing": "left"
+        "seconds": 0.6,
+        "facing": "left",
+        "fade_out": 0.15
       }
     },
     {
@@ -19720,11 +19728,12 @@
       "look_range": false,
       "leave": {
         "path": [
-          [280.0, 534],
-          [260, 552]
+          [278, 528],
+          [238, 532]
         ],
-        "seconds": 0.5,
-        "facing": "left"
+        "seconds": 0.6,
+        "facing": "left",
+        "fade_out": 0.15
       }
     },
     {
@@ -22896,12 +22905,16 @@
       "look_range": false,
       "leave": {
         "path": [
-          [500, 400],
-          [490, 250],
-          [510, 150]
+          [500, 456],
+          [506, 380],
+          [520, 300],
+          [534, 232],
+          [545, 196],
+          [549, 186],
+          [550, 172]
         ],
-        "seconds": 2.4,
-        "facing": "left",
+        "seconds": 3.0,
+        "facing": "right",
         "sprite": {
           "file": "sprites/coati_walk.png",
           "frame_width": 19,
@@ -22915,7 +22928,8 @@
         },
         "with": [
           "ruin_coati2"
-        ]
+        ],
+        "fade_out": 0.3
       },
       "enter": {
         "path": [
@@ -23083,11 +23097,14 @@
       "look_range": false,
       "leave": {
         "path": [
-          [582, 400],
-          [572, 250],
-          [592, 150]
+          [588, 440],
+          [578, 344],
+          [566, 258],
+          [557, 204],
+          [553, 188],
+          [552, 176]
         ],
-        "seconds": 2.4,
+        "seconds": 3.0,
         "facing": "left",
         "sprite": {
           "file": "sprites/coati_walk.png",
@@ -23102,7 +23119,8 @@
         },
         "with": [
           "ruin_coati"
-        ]
+        ],
+        "fade_out": 0.3
       },
       "enter": {
         "path": [
@@ -26582,7 +26600,7 @@
       "name": "Old man",
       "description": "Old man.",
       "position": {
-        "x": 200,
+        "x": 240,
         "y": 465
       },
       "size": {
@@ -26628,7 +26646,7 @@
       "name": "Old man",
       "description": "Old man.",
       "position": {
-        "x": 200,
+        "x": 240,
         "y": 465
       },
       "size": {
@@ -27022,8 +27040,8 @@
       "name": "Tree frog",
       "description": "Tree frog.",
       "position": {
-        "x": 690,
-        "y": 440
+        "x": 700,
+        "y": 530
       },
       "size": {
         "width": 10,
@@ -27052,8 +27070,8 @@
       "name": "Tree frog",
       "description": "Tree frog.",
       "position": {
-        "x": 690,
-        "y": 440
+        "x": 700,
+        "y": 530
       },
       "size": {
         "width": 10,

@@ -42,6 +42,8 @@ TANK_CHEW = [2, 3, 4, 3, 2]                 # cornbread to his mouth: "chews, sw
 TANK_NOD = [13, 14, 14, 13, 0]              # build_reactions.py: his head dipped one and two pixels
 RUIZ_LOOK = [1, 2, 2, 2, 2, 2, 1, 0]        # build_reactions.py: his head lifted over his glasses, held, back to the page
 RUIZ_GLANCE = [1, 2, 1, 0]
+RUIZ_TALK = [1] + [2] * 10 + [1, 0]          # looking up over his glasses for as long as a line of his takes
+RUIZ_WAIT = [1] + [2] * 40 + [1, 0]          # and while his question waits for Gus's answer (about 11 s)
 SHOES_LADLE = [3, 4, 3, 4, 3]
 SHOES_MOUTH = [7, 8, 8, 8, 7]               # a hand to his mouth: out of the side of it, wincing
 SHOES_GRIN = [11, 12, 12, 11]
@@ -112,6 +114,12 @@ SAID = {
     "Ruiz clicks it on and closes his eyes": [A("ruiz", RUIZ_LOOK)],
     "\"So that's the face that goes with the voice.\"": [A("preacher_yard", PREACHER_BEARD, 3)],
     "Shoes sees the shape under my jumpsuit": [A("chow_shoes", SHOES_MOUTH)],
+}
+
+# a speaker -> what plays as each of his lines is said (every message and dialogue prompt with that speaker, unless a
+# reaction of his already starts it): Ruiz looks up from his ledger to talk to Gus, instead of answering the page
+SPOKEN = {
+    "Ruiz": (A("ruiz", RUIZ_TALK), A("ruiz", RUIZ_WAIT)),   # (a line, a dialogue's prompt)
 }
 
 # a person's catch-all line that describes a reaction -> that reaction, played with it on every item he has no line for
@@ -189,6 +197,21 @@ def react_pass(adventure, voices):
                     found += 1
         assert found, f"reactions: no line says {key!r}"
         counts["lines"] += found
+    counts["spoken"] = 0
+    for who, (said, asked) in SPOKEN.items():
+        for lst in list(_lists(adventure["objects"])):
+            for i in range(len(lst) - 1, -1, -1):
+                e = lst[i]
+                if not (isinstance(e, dict) and e.get("speaker") == who and e.get("type") in ("message", "show_dialogue")):
+                    continue
+                prev = lst[i - 1] if i else None
+                fx = asked if e["type"] == "show_dialogue" else said
+                if isinstance(prev, dict) and prev.get("type") == "play_animation" and prev.get("object") == fx["object"]:
+                    prev.update(copy.deepcopy(fx))   # a reaction of his already starts it: held as long as the line
+                    continue
+                lst[i:i] = [copy.deepcopy(fx)]
+                counts["spoken"] += 1
+        assert counts["spoken"], f"reactions: no line of {who}'s"
     for group, fx in CATCH_ALL.items():
         for oid in group:
             pools = objs[oid].get("fallbacks") or {}
