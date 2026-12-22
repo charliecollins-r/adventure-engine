@@ -6,10 +6,11 @@ Most of what the people need is already drawn on their idle sheets (Tank's glare
 to his mouth, the CO's wand, Preacher's hand to his beard, Kroll's folded arms, Dunleavy's phone): the generator plays
 those frames once on the click (`play_animation` `frames`) and keeps them out of the idle loop (`sprite.sequence`), in
 `parts/reactions.py`. This script draws, in whole game pixels from the sheets that exist (no new pictures, nothing
-resampled), only what no sheet has:
+resampled), only what no sheet has (and Ruiz's look up, from one picture):
 
-- `sprites/chow_ruiz_r.png`: Ruiz (one frame, writing) with headroom, his head lifted one and two pixels (he looks up
-  over his glasses) and his pen hand moved a pixel (a writing loop, so he isn't a statue);
+- `sprites/chow_ruiz_r.png`: Ruiz (one frame, writing) with headroom, his head lifted two pixels, then raised to look at
+  Gus over his glasses (the one Gemini sheet here, `sprites/raw/ruiz_look_raw.png`, read on its own grid), and his pen
+  hand moved a pixel (a writing loop, so he isn't a statue);
 - `sprites/chow_tank_r.png`: Tank's sheet with his head dipped one and two pixels (a nod), after his own 13 frames;
 - `sprites/gus_scratch.png`: Gus's own chin scratch (the idle sheet's front frames 10-11) as a sprite set, for a beat of
   hesitation ("I am not touching Tank");
@@ -69,21 +70,51 @@ def move(cell, box, dx=0, dy=0, keep=True):
     return out
 
 
+RUIZ_LOOK_RAW = "sprites/raw/ruiz_look_raw.png"   # one Gemini sheet (scripts/prompts/ruiz_look.txt, Dec 22 2026)
+RUIZ_LOOK_AT = (219, 209, 6.0)   # where his frame's top-left cell sits on the raw sheet's first figure, and its cell size
+RUIZ_LOOK_ROWS = 31              # the rows taken from it: his head and collar (the body below is his own frame's)
+
+
+OUTLINE = (22, 18, 20)
+
+
+def ruiz_look(pad):
+    """His head raised to look at Gus over his glasses, read on the raw sheet's own grid (6 px a game pixel, its first
+    figure laid exactly over his frame: the body below matches his to a few levels), keyed off the blue; the rows from
+    `pad` above his head to the collar replace his own, the rest is his frame."""
+    raw = np.asarray(Image.open(RUIZ_LOOK_RAW).convert("RGB")).astype(int)
+    ox, oy, k = RUIZ_LOOK_AT
+    rows = np.arange(-pad, RUIZ_LOOK_ROWS)
+    ys = (oy + (rows + 0.5) * k).astype(int)
+    xs = (ox + (np.arange(64) + 0.5) * k).astype(int)
+    rgb = raw[ys][:, xs]
+    blue = (rgb[..., 2] > 150) & (rgb[..., 0] < 90) & (rgb[..., 1] < 90)
+    out = np.zeros((len(rows), 64, 4), np.uint8)
+    out[..., :3] = rgb
+    out[..., 3] = np.where(blue, 0, 255)
+    # the outline cells the blue bled into (dark, blue-tinted) take his outline's own near-black
+    tint = ~blue & (rgb[..., 2] > rgb[..., 0] + 40) & (rgb[..., 2] > rgb[..., 1] + 40)
+    out[tint, :3] = OUTLINE
+    return out
+
+
 def ruiz():
-    """Ruiz with 3 rows of headroom; frames 1-2 his head lifted 1 and 2 pixels (the head block, rows 0-19 of his
-    frame, the neck stretched under it); frame 3 the pen hand a pixel up and right."""
-    pad = 3
+    """Ruiz with 7 rows of headroom; frame 1 his head lifted 2 pixels (the head block, rows 0-19 of his frame, the neck
+    stretched under it), frame 2 his head raised to look at Gus over his glasses (ruiz_look); frame 3 the pen hand a
+    pixel up and right."""
+    pad = 7
     base = pad_top(cells("chow_ruiz", 64)[0], pad)
     head = (26, pad + 0, 58, pad + 20)
-    up1 = move(base, head, dy=-1)
     up2 = move(base, head, dy=-2)
+    look = base.copy()
+    look[:pad + RUIZ_LOOK_ROWS] = ruiz_look(pad)
     pen = (34, pad + 36, 54, pad + 56)
     write = move(base, pen, dx=1, dy=-1, keep=False)
     # the pen hand moved off its place: the cleared pixels fall back to the bust's own under it
     hole = (write[..., 3] == 0) & (base[..., 3] > 0)
     write[hole] = base[hole]
-    out = [base, up1, up2, write]
-    return out, {"pad": pad, "base_columns": 1, "added": [{"from": 0, "dx": 0, "dy": -1}, {"from": 0, "dx": 0, "dy": -2},
+    out = [base, up2, look, write]
+    return out, {"pad": pad, "base_columns": 1, "added": [{"from": 0, "dx": 0, "dy": -2}, {"from": RUIZ_LOOK_RAW},
                                                             {"from": 0, "dx": 0, "dy": 0}]}
 
 

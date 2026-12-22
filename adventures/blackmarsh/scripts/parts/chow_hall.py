@@ -147,7 +147,7 @@ add(obj("ruiz", "Ruiz", "A neat man at the corner table.", 890, 510.7, 128, 155,
     I("talk", [SF("ruiz_greeted"), DLG("\"D-14. The new man in Preacher's old hole. Sit, if you have business.\"", ruiz_choices())]),
     I("use_item", ruiz_radio_confirm(), [NF("marker_given")], item="fixed_radio"),
     I("use_item", M("\"Stamps I have, Mulvaney. What I don't have is music. My cell is quiet as a coffin.\"", speaker="Ruiz"), item="stamp_book"),
-], color=PERSON, sprite=sp("chow_ruiz_r", 64, 61, 4, 1.5, **mouth("chow_ruiz_r", "Ruiz")), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
+], color=PERSON, sprite=sp("chow_ruiz_r", 64, 65, 4, 1.5, **mouth("chow_ruiz_r", "Ruiz")), walk_to=AT_RUIZ))   # writing in his notebook, at Tank's size (build_props.py people_v2)
 # Their shins and sandals under the tables, so they read as sitting, not as busts on the table top (owner, Dec 5 2026);
 # shown with the man (visible_with), answering like him. Tank's are his own legs, cut from the same figure as his bust
 # (build_props.py tank(), owner, Dec 19 2026: "Tank's legs don't match his body"), sitting and standing; Ruiz's are

@@ -9,7 +9,7 @@
   "bar": "green = all five reviewers ready and every score 9 or more; the goal is a 9.5 average",
   "reviewers": "The first five-reviewer panel (owner, Dec 22 2026: critic, player, designer, director with the Polish Lead folded in, builder), a full panel, each running its folded personas' checklists as lenses, on one gathered folder: tour.cjs 77 stops (0 page errors, 0 step errors; six new reaction stops, every death and warning), play.cjs the 162-step route to the marsh with screenshots (one HUD overlap flagged), intro.cjs (every narrator line once and in order; 33.1 s filmed, cut to 31.5 s in the round), script_dump.py, voice.py --report (1,625 of 2,008 lines voiced), the validator's --showcase checklist (20 pass, 0 fail) and route-check (wins, 34 of 34).",
   "average": 8.82,
-  "why": "Red at 8.82 (round 21, six reviewers: 8.52). Round 21's agent fixes all landed and this round's work lifts every reviewer: every death staged on Gus's own caught and collapse frames (one Gemini sheet, $0.067), every person answering Hand, Talk and items on screen (an engine feature for a catch-all's reaction), the CO's mouth, the tray's click, the Shakedown card, the opening at 31.5 s. Held back by agent work: the stale proof (re-run under way). The owner's: a Gemini top-up for Ruiz's look up (its credits ran out this round), the silent route lines and catch-alls after the Dec 30 reset, and a recorded theme and dawn cue.",
+  "why": "Red at 8.82 (round 21, six reviewers: 8.52). Round 21's agent fixes all landed and this round's work lifts every reviewer: every death staged on Gus's own caught and collapse frames (one Gemini sheet, $0.067), every person answering Hand, Talk and items on screen (an engine feature for a catch-all's reaction), the CO's mouth, the tray's click, the Shakedown card, the opening at 31.5 s. Held back by agent work: the stale proof (re-run under way). Ruiz now looks up at Gus on his lines (one Gemini sheet, $0.067). The owner's: the silent route lines and catch-alls after the Dec 30 reset, and a recorded theme and dawn cue.",
   "ceiling": {
     "without_owner": 9.0,
     "with_owner": 9.4,
@@ -74,24 +74,15 @@
           "result": "Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md."
         },
         {
-          "title": "Owner ask: top up Gemini so Ruiz can look up when he talks (about $0.07)",
+          "title": "Ruiz looks up when he talks",
           "summary": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
           "where": "sprites/chow_ruiz_r.png (scripts/build_reactions.py); parts/reactions.py SPOKEN",
-          "fix": "The Gemini key's prepaid credits ran out on Dec 22 2026 (HTTP 402) before this sheet was made, so it is the owner's: top up the key and the agent makes it, or make it in Gemini with the picture and prompt below. Then build_reactions.py merges only the head into his sheet and SPOKEN plays it on every line of his.",
+          "fix": "Done in the round, once the Gemini key was topped up: one sheet, first try ($0.067, scripts/prompts/ruiz_look.txt), his head and collar read on its own grid into frame 2 of chow_ruiz_r (build_reactions.py ruiz_look), played on every line of his (SPOKEN).",
           "detail": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
           "gain": "0.1",
           "effort": "S",
-          "needs_owner": true,
-          "attach": [
-            {
-              "label": "Attach: Ruiz as drawn (left) and his portrait (right), on blue",
-              "path": "../../adventures/blackmarsh/sprites/raw/ref_ruiz_look.png",
-              "role": "attach"
-            }
-          ],
-          "prompt": "Pixel art sprite sheet of the man on the left of the attached picture (Ruiz: about sixty, grey hair combed back, wire-rimmed reading glasses, a grey moustache, orange prison shirt over a white undershirt, a yellow pencil, a small white notepad), drawn on exactly the same chunky pixel grid, outline weight, palette and size as the left figure, each frame cropped the same way at the bottom. The right of the attached picture is his portrait, for his face only.\nTwo frames in one single row, evenly spaced, each in its own equal cell, on a flat pure #0000FF blue background:\nFrame 1: exactly the left figure's body, shoulders, arms, hands, pencil and notepad, unchanged, but his head lifted and turned to face the viewer, looking straight at us over the top of his glasses, mouth closed, a dry, patient look, as in the portrait.\nFrame 2: the same as frame 1, his mouth open, mid-word.\nSame pose and size in both frames, nothing cropped at the top or the sides. No table, no portrait frame, no wall, no cast shadow, no other people, no blue anywhere in the figure, no text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini, Nano Banana, 16:9)",
-          "result": "Save it as adventures/blackmarsh/sprites/raw/ruiz_look_raw.png (or drop it in this chat); the agent keys it, reads it on the sheet's grid and merges the head."
+          "needs_owner": false,
+          "status": "done"
         }
       ]
     },
@@ -172,24 +163,15 @@
           "result": "Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md."
         },
         {
-          "title": "Owner ask: top up Gemini so Ruiz can look up when he talks (about $0.07)",
+          "title": "Ruiz looks up when he talks",
           "summary": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
           "where": "sprites/chow_ruiz_r.png (scripts/build_reactions.py); parts/reactions.py SPOKEN",
-          "fix": "The Gemini key's prepaid credits ran out on Dec 22 2026 (HTTP 402) before this sheet was made, so it is the owner's: top up the key and the agent makes it, or make it in Gemini with the picture and prompt below. Then build_reactions.py merges only the head into his sheet and SPOKEN plays it on every line of his.",
+          "fix": "Done in the round, once the Gemini key was topped up: one sheet, first try ($0.067, scripts/prompts/ruiz_look.txt), his head and collar read on its own grid into frame 2 of chow_ruiz_r (build_reactions.py ruiz_look), played on every line of his (SPOKEN).",
           "detail": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
           "gain": "0.1",
           "effort": "S",
-          "needs_owner": true,
-          "attach": [
-            {
-              "label": "Attach: Ruiz as drawn (left) and his portrait (right), on blue",
-              "path": "../../adventures/blackmarsh/sprites/raw/ref_ruiz_look.png",
-              "role": "attach"
-            }
-          ],
-          "prompt": "Pixel art sprite sheet of the man on the left of the attached picture (Ruiz: about sixty, grey hair combed back, wire-rimmed reading glasses, a grey moustache, orange prison shirt over a white undershirt, a yellow pencil, a small white notepad), drawn on exactly the same chunky pixel grid, outline weight, palette and size as the left figure, each frame cropped the same way at the bottom. The right of the attached picture is his portrait, for his face only.\nTwo frames in one single row, evenly spaced, each in its own equal cell, on a flat pure #0000FF blue background:\nFrame 1: exactly the left figure's body, shoulders, arms, hands, pencil and notepad, unchanged, but his head lifted and turned to face the viewer, looking straight at us over the top of his glasses, mouth closed, a dry, patient look, as in the portrait.\nFrame 2: the same as frame 1, his mouth open, mid-word.\nSame pose and size in both frames, nothing cropped at the top or the sides. No table, no portrait frame, no wall, no cast shadow, no other people, no blue anywhere in the figure, no text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini, Nano Banana, 16:9)",
-          "result": "Save it as adventures/blackmarsh/sprites/raw/ruiz_look_raw.png (or drop it in this chat); the agent keys it, reads it on the sheet's grid and merges the head."
+          "needs_owner": false,
+          "status": "done"
         }
       ]
     },
@@ -226,24 +208,15 @@
           "result": "Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md."
         },
         {
-          "title": "Owner ask: top up Gemini so Ruiz can look up when he talks (about $0.07)",
+          "title": "Ruiz looks up when he talks",
           "summary": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
           "where": "sprites/chow_ruiz_r.png (scripts/build_reactions.py); parts/reactions.py SPOKEN",
-          "fix": "The Gemini key's prepaid credits ran out on Dec 22 2026 (HTTP 402) before this sheet was made, so it is the owner's: top up the key and the agent makes it, or make it in Gemini with the picture and prompt below. Then build_reactions.py merges only the head into his sheet and SPOKEN plays it on every line of his.",
+          "fix": "Done in the round, once the Gemini key was topped up: one sheet, first try ($0.067, scripts/prompts/ruiz_look.txt), his head and collar read on its own grid into frame 2 of chow_ruiz_r (build_reactions.py ruiz_look), played on every line of his (SPOKEN).",
           "detail": "Ruiz's 'look up' is his head lifted two pixels with his eyes still on the ledger, so at a glance he answers Gus without looking at him; every other person turns, nods or stops chewing.",
           "gain": "0.1",
           "effort": "S",
-          "needs_owner": true,
-          "attach": [
-            {
-              "label": "Attach: Ruiz as drawn (left) and his portrait (right), on blue",
-              "path": "../../adventures/blackmarsh/sprites/raw/ref_ruiz_look.png",
-              "role": "attach"
-            }
-          ],
-          "prompt": "Pixel art sprite sheet of the man on the left of the attached picture (Ruiz: about sixty, grey hair combed back, wire-rimmed reading glasses, a grey moustache, orange prison shirt over a white undershirt, a yellow pencil, a small white notepad), drawn on exactly the same chunky pixel grid, outline weight, palette and size as the left figure, each frame cropped the same way at the bottom. The right of the attached picture is his portrait, for his face only.\nTwo frames in one single row, evenly spaced, each in its own equal cell, on a flat pure #0000FF blue background:\nFrame 1: exactly the left figure's body, shoulders, arms, hands, pencil and notepad, unchanged, but his head lifted and turned to face the viewer, looking straight at us over the top of his glasses, mouth closed, a dry, patient look, as in the portrait.\nFrame 2: the same as frame 1, his mouth open, mid-word.\nSame pose and size in both frames, nothing cropped at the top or the sides. No table, no portrait frame, no wall, no cast shadow, no other people, no blue anywhere in the figure, no text, no numbers or labels.",
-          "prompt_label": "Prompt (Gemini, Nano Banana, 16:9)",
-          "result": "Save it as adventures/blackmarsh/sprites/raw/ruiz_look_raw.png (or drop it in this chat); the agent keys it, reads it on the sheet's grid and merges the head."
+          "needs_owner": false,
+          "status": "done"
         },
         {
           "title": "The ☰ button sits on the verb chip",
@@ -314,13 +287,11 @@
   ],
   "next": [
     "Agent: re-run the soft-lock proof, all six segments (player, builder; about +0.1)",
-    "Owner: top up the Gemini key (credits ran out on Dec 22 2026) for the Ruiz sheet, about $0.07 (critic, designer, director; about +0.1)",
     "Shared: the ☰ button over the verb chip in the HUD (director)",
     "Owner: the route lines and catch-alls voiced after the Dec 30 reset; a recorded theme and dawn cue"
   ],
   "owner_asks": [
     "Owner ask (after the Dec 30 reset): voice the silent route lines, then the catch-alls: After the ElevenLabs reset (no credits until Dec 30), with the owner's go on the credits: record the 8 route lines first (about 1,100 characters, roughly 500 credits at 0.45 a character) in the cast voices (Gus: Jerry B.; Tank: Coby; Dunleavy: Rory - New England Male), then the 53 catch-alls in Gus's voice, then re-record the five locale lines in American words and the two death cards with the repeat reworded (David). One take per voice, cut at the word timings; install with scripts/install_voice.py (attached by exact text). Prompt: Eleven v4, one take per voice, lines in this order, each on its own line. Gus Mulvaney (voice Jerry B., UZvBfqEdvCFLqsBOo9Zr): late-30s Boston, tired, low, dry wit, never shouts, quiet in a cell. Lines: 1) \"And whatever Birdie brings, I'll need a night in that wall to use it. Kroll's light finds every bunk on the count, so somebody had better be asleep in mine. Hair, soap, a roll of paper: a head, if I'm clever.\" 2) \"The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.\" 3) \"Plenty of empty stools. Only one where nobody's watching the new guy: across from the biggest man I've ever seen eat.\" 4) \"A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key.\" Tank (voice Coby, xknhZSGZGq6U6jduHeE7): huge, slow, mouth half full of cornbread, friendly only because you have manners. Lines: 5) \"Since you got manners. Corner table, the neat one with the glasses? Ruiz. Runs the book: dogs, cards, the ball game, anybody's tab.\" 6) \"Half the COs on this block are in that little notebook. A guard on Ruiz's pages does what Ruiz says, or the warden reads the page.\" 7) \"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\" Officer Dunleavy (voice Rory - New England Male, XHRRg1odihmrQ3xbCGa4): tired, flat, through a steel door. Line: 8) \"That's not a question, first night. Hands through the slot.\" Then: Drop the takes into this chat (or audio/voice/source/); the agent cuts them at the word timings, installs them with scripts/install_voice.py and re-runs the voice report.",
-    "Owner ask: a recorded main theme and a dawn cue: Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced. Prompt: Main theme, about 60 s, seamless loop: a 1990 adventure game's prison theme, played on a small real band: muted upright bass walking slowly, brushed snare, a lonely harmonica or tenor sax carrying a four-bar blues melody that never resolves, a low piano chord on each bar. Tempo about 72 BPM, minor blues, tired but not hopeless; leave space for dialogue (no busy high parts). Dawn cue, about 45 s, plays once then fades: the same melody, now on solo saxophone over a slow swell of strings and a warm organ, rising to a major chord as the sun comes up over a marsh; birds welcome; ends on a long held note. Then: Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md.",
-    "Owner ask: top up Gemini so Ruiz can look up when he talks (about $0.07): the key's prepaid credits ran out on Dec 22 2026; the picture to attach is adventures/blackmarsh/sprites/raw/ref_ruiz_look.png and the prompt adventures/blackmarsh/scripts/prompts/ruiz_look.txt (both in the round-22 card)."
+    "Owner ask: a recorded main theme and a dawn cue: Two recordings: a main theme to loop in the cell by day (it also plays as the default) and a dawn cue for the marsh ending. The agent masters them (advkit.audio.master to -22 LUFS, loop point) and swaps them in file for file; the chiptune night, chase and chow cues stay until replaced. Prompt: Main theme, about 60 s, seamless loop: a 1990 adventure game's prison theme, played on a small real band: muted upright bass walking slowly, brushed snare, a lonely harmonica or tenor sax carrying a four-bar blues melody that never resolves, a low piano chord on each bar. Tempo about 72 BPM, minor blues, tired but not hopeless; leave space for dialogue (no busy high parts). Dawn cue, about 45 s, plays once then fades: the same melody, now on solo saxophone over a slow swell of strings and a warm organ, rising to a major chord as the sun comes up over a marsh; birds welcome; ends on a long held note. Then: Drop the two files into this chat; the agent masters them, installs them as audio/music_cell.mp3 and audio/music_dawn.mp3 and updates audio/CREDITS.md."
   ]
 }
