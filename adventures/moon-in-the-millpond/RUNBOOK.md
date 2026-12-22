@@ -8,7 +8,7 @@ Nothing is waiting on the owner: every picture in this game was made by the agen
 
 Only the opening, the receipt, the cure and the win are voiced (a budget under 500 credits); every other line is read on screen. Voicing Tamsin's would make the whole millpond speak.
 
-**140 lines, one take each. Prompt:**
+**196 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprentice in a storybook English village: bright, quick, wry and warm, a clear young British voice (the voice of the recorded lines, scripts/voice_takes.json). One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
@@ -16,133 +16,133 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
 1. [bright, wry] My pockets are on the right: click an item, then the thing to use it on.
 2. [bright, wry] The Moon told me: pay the heron's toll, cure her hiccups, and find a dreamer to sing her up.
 3. [bright, wry] I should talk to the Moon and ask how to get her up.
-4. [bright, wry] I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.
-5. [bright, wry] Sir Gideon wants a fish. There are minnows in the shallows.
-6. [bright, wry] I could grate Mister Hob's stale loaf with his nutmeg grater, and scatter the crumbs in the shallows.
-7. [bright, wry] Minnows like crumbs. Mister Hob has bread.
-8. [bright, wry] I'll scatter the breadcrumbs in the shallows under the heron's post.
-9. [bright, wry] I've crumbs. The minnows are in the shallows.
-10. [bright, wry] I'll fill my bucket at the shallows, then catch a minnow in the flour sieve from the mill.
-11. [bright, wry] The minnows are up. I need a net, and somewhere to put one.
-12. [bright, wry] I'll hand Sir Gideon the minnow in my bucket.
-13. [bright, wry] Sir Gideon's toll is swimming in my bucket.
-14. [bright, wry] That feather would make anyone sneeze. Mister Hob, for instance.
-15. [bright, wry] A dreamer wears a nightcap. Mister Hob won't let go of his.
-16. [bright, wry] I'll put the nightcap on at the mirror in the mill.
-17. [bright, wry] I've the nightcap. I should put it on.
-18. [bright, wry] Mister Hob warms his honey by the embers. Then it goes in the ladle from the grass by the path.
-19. [bright, wry] Something sweet, slowly, on a spoon, the Moon said.
-20. [bright, wry] I'll give the Moon her spoonful of honey.
-21. [bright, wry] The honey's on the spoon.
-22. [bright, wry] The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing.
-23. [bright, wry] Toll paid, hiccups gone, nightcap on. Time to sing.
-24. [bright, wry] Mister Hob's bucket. I came out to fill it for the kettle. That feels like a long time ago.
-25. [bright, wry] Pond water, cold and silver. Something for a fish to ride in.
-26. [bright, wry] One minnow, swimming in circles, furious. He's the heron's toll.
-27. [bright, wry] Hard as a doorstop. You couldn't cut it. You could grate it, maybe.
-28. [bright, wry] For nutmeg at Christmas, and for nothing else the rest of the year.
-29. [bright, wry] A whole loaf of crumbs in my handkerchief. Minnows would come a mile for these.
-30. [bright, wry] A round sieve, fine as cobweb. It would hold a lot more than flour.
-31. [bright, wry] A long grey feather, soft at the tip. Sir Gideon's receipt. It would tickle a nose something awful.
-32. [bright, wry] Red and white stripes and a pom-pom, still warm. Whoever wears it looks asleep.
-33. [bright, wry] Set hard as a candle in the cold. It needs warming.
-34. [bright, wry] Gold and running, and warm from the fire. Something sweet, slowly, on a spoon.
-35. [bright, wry] A wooden ladle, a bit chewed. It holds a good spoonful.
-36. [bright, wry] A big spoonful of warm honey, dripping. Hiccup medicine, for a Moon.
-37. [bright, wry] The Moon, sitting in our millpond up to her chins. Her hiccups have stopped. She's humming.
-38. [bright, wry] The Moon. The actual Moon, in our millpond, up to her chins and hiccuping. Every hiccup sends a ring of silver across the water.
-39. [bright, wry] I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breeeek, brek, brek. The Moon hums along, and I hum with her.
-40. [bright, wry] She's up. Over the mill, where she belongs.
-41. [bright, wry] I put a hand on her. She's cool and smooth, like the inside of a shell. She hiccups under my palm.
-42. [bright, wry] Push the Moon? She's bigger than the mill, and she's sitting down.
-43. [bright, wry] She's had quite enough pond for one night.
-44. [bright, wry] Sieve the Moon? She'd only come through in pieces.
-45. [bright, wry] Crumbs, on the hiccups? She'd only choke.
-46. [bright, wry] Tickling never cured a hiccup. Something sweet, she said.
-47. [bright, wry] Little silver minnows are flicking about in the crumbs. If I'm quick with something to catch them in...
-48. [bright, wry] The shallows under Sir Gideon's post. There are minnows down there, keeping to the dark, well out of his reach. Not that he'd stoop.
-49. [bright, wry] Cold as anything. The minnows dart away from my fingers.
-50. [bright, wry] One clog in and the cold bites straight up my leg. Mister Hob says this pond goes down to the bottom of the world in the middle. I'm not finding out tonight.
-51. [bright, wry] I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep my clogs for me.
-52. [bright, wry] A bucket of pond water, full of moonlight.
-53. [bright, wry] I scatter the crumbs on the water. Up come the minnows, flick, flick, flick.
-54. [bright, wry] I sweep the sieve through the water. Nothing. The minnows stay down in the dark.
-55. [bright, wry] I could scoop one up, but it would flop about and die before I got it anywhere. It needs water to ride in.
-56. [bright, wry] Got one! A minnow in the sieve, and into the bucket with him. He swims round and round, furious.
-57. [bright, wry] It's already full.
-58. [bright, wry] Let him go? Not before the heron's had his toll.
-59. [bright, wry] I could ladle the whole pond out, one spoonful at a time. The Moon would be home by spring.
-60. [bright, wry] Sir Gideon, the heron. He's stood on that post on one leg since before I was born, being in charge of it.
-61. [bright, wry] He swallows the minnow, plucks a grey feather from his own chest and hands it down to me.
-62. [bright, wry] He'd only look at it, and then at me, and then write something down.
-63. [bright, wry] He's not a ladle sort of bird.
-64. [bright, wry] He doesn't take honey. Only fish, and offence.
-65. [bright, wry] A fat green frog on the lily pad, singing to himself.
-66. [bright, wry] He's humming a tune: long, short, short. It's the tune the frogs sing every night at moonrise.
-67. [bright, wry] He croaks at my hand, very rudely. I leave him to his pad.
-68. [bright, wry] Frogs don't eat crumbs. He gives me a look that says so.
-69. [bright, wry] He's not having my minnow. That's the heron's toll.
-70. [bright, wry] He's not getting in a bucket. He has a lily pad.
-71. [bright, wry] He's got a whole pond. He doesn't need a bucket of it.
-72. [bright, wry] He hops out of the sieve and back onto his pad. Not him.
-73. [bright, wry] He doesn't sneeze. Frogs don't. Not even for magistrates.
-74. [bright, wry] It's far too big for him. He'd vanish.
-75. [bright, wry] Honey for a frog? That spoonful is the Moon's medicine.
-76. [bright, wry] Sir Gideon's notice: 'THE MILLPOND. By order of the Magistrate. All flotsam, jetsam and anything else that falls in is SALVAGE until the toll is paid. Toll: one fish.' And his footprint, for a seal.
-77. [bright, wry] He's nailed it up with a fishbone. Sir Gideon does everything properly.
-78. [bright, wry] The old willow, trailing its hair in the water. Mister Hob says it's been crying since his grandfather fell in.
-79. [bright, wry] The leaves are wet and cold. Everything's wet and cold. It's a pond.
-80. [bright, wry] Reeds and bulrushes, and a lot of frogs I can hear and can't see.
-81. [bright, wry] I part the reeds. A hundred frogs go quiet at once, then start again.
-82. [bright, wry] The old jetty. Mister Hob says it's safe as houses. Mister Hob has never been in a house that didn't fall down.
-83. [bright, wry] The planks groan before I'm even on them. I'll stay on the bank.
-84. [bright, wry] Damp, soft, and bouncy where it shouldn't be.
-85. [bright, wry] Mister Hob's ladle, in the grass where he dropped it tasting the pond last summer. Don't ask.
-86. [bright, wry] The old ladle. It still smells faintly of pond.
-87. [bright, wry] The mill wheel, stopped and hung with weed. Mister Hob stops it at night so it doesn't wake him. Nothing wakes him.
-88. [bright, wry] It won't budge for me. It's built to be turned by a river.
-89. [bright, wry] The wheel fills its own buckets, when it turns.
-90. [bright, wry] The mill door. Inside, Mister Hob is asleep in his chair by the fire.
-91. [bright, wry] Up there over the mill, it's dark where she should be. Even the stars look worried.
-92. [bright, wry] The Moon, back where she belongs, and the stars all round her.
-93. [bright, wry] The hearth. Mister Hob banks the embers before he sleeps. They'll glow till morning.
-94. [bright, wry] Warm. Lovely and warm, after the pond.
-95. [bright, wry] I set the jar by the embers. The honey slumps, then runs, gold as a sunset.
-96. [bright, wry] Any warmer and it'll boil.
-97. [bright, wry] Toast it? It's past toasting. It's past everything but grating.
-98. [bright, wry] Warm it? It's warm already. It's been on Mister Hob's head.
-99. [bright, wry] Mister Hob's nutmeg grater, on its hook by the fire.
-100. [bright, wry] The nutmeg grater. Small, sharp and smelling of Christmas.
-101. [bright, wry] No moon at the window. Just the dark, and my own face looking worried.
-102. [bright, wry] Moonlight at the window again.
-103. [bright, wry] Mister Hob, asleep in his chair, holding his nightcap on with both hands like a man holding his hat in a gale.
-104. [bright, wry] Mmf. Nobody takes Hob's cap. Not while he's got his hands on it... unless he sneezes...
-105. [bright, wry] Honey's set solid again... warm it by the fire, Tam... always by the fire...
-106. [bright, wry] Mind the heron... he'll want his fish... he always wants his fish...
-107. [bright, wry] I tug at the nightcap. He holds on tighter, and snores louder.
-108. [bright, wry] Wake him? Mister Hob, woken at midnight? I'd rather wade the pond.
-109. [bright, wry] Off flies the nightcap, and I catch it. He snores on, bald as an egg.
-110. [bright, wry] He'd only snore crumbs at me.
-111. [bright, wry] Spoon-feed him in his sleep? He'd sleep through that too.
-112. [bright, wry] Mister Hob, bald as an egg and whistling through his nose. He'll never miss the cap.
-113. [bright, wry] Mm... cold head... mm...
-114. [bright, wry] Who's had my cap... the heron, I'll be bound... thieving bird...
-115. [bright, wry] Sing up, Tam... can't hear you... sing up...
-116. [bright, wry] I pat his bald head. He snores on, smacking his lips.
-117. [bright, wry] I'll give it back in the morning. He won't wake for it now.
-118. [bright, wry] The millstones, still for the night. Two tons of stone, and they grind like a cat purring.
-119. [bright, wry] Cold, and dusted with flour. My job tomorrow is sweeping that up.
-120. [bright, wry] The stones are stopped. And that loaf would stop them anyway.
-121. [bright, wry] A flour sieve, on the sacks. The mesh is fine as cobweb.
-122. [bright, wry] The flour sieve. It sheds flour all down my cardigan.
-123. [bright, wry] Flour sacks, fat as sleeping pigs.
+4. [bright, wry] Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden.
+5. [bright, wry] Something sweet, slowly, on a spoon, the Moon said.
+6. [bright, wry] I'll give the Moon her spoonful of honey.
+7. [bright, wry] The honey's on the spoon.
+8. [bright, wry] I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in.
+9. [bright, wry] Sir Gideon wants a fish. There are minnows in the shallows.
+10. [bright, wry] I could grate Mister Hob's stale loaf with his nutmeg grater, and scatter the crumbs in the shallows.
+11. [bright, wry] Minnows like crumbs. Mister Hob has bread.
+12. [bright, wry] I'll grate the stale loaf with the nutmeg grater. The minnows will want a net too: Mister Hob's sieve, round by the race.
+13. [bright, wry] I've the loaf and the grater. Crumbs first, then a net.
+14. [bright, wry] I'll scatter the breadcrumbs in the shallows under the heron's post.
+15. [bright, wry] I've crumbs. The minnows are in the shallows.
+16. [bright, wry] I'll fill my bucket at the shallows, then catch a minnow in Mister Hob's flour sieve. He hangs it to dry by the mill's back door, round by the race.
+17. [bright, wry] The minnows are up. I need a net, and somewhere to put one.
+18. [bright, wry] I'll hand Sir Gideon the minnow in my bucket.
+19. [bright, wry] Sir Gideon's toll is swimming in my bucket.
+20. [bright, wry] That feather would make anyone sneeze. Mister Hob, for instance.
+21. [bright, wry] A dreamer wears a nightcap. Mister Hob won't let go of his.
+22. [bright, wry] I'll put the nightcap on at the mirror in the mill.
+23. [bright, wry] I've the nightcap. I should put it on.
+24. [bright, wry] The frogs begin the Rising Song, the owl takes it up, the bees hum it home. I'll ask each of them for their bit: the frog on the lily pad, the owl in the apple tree, and the bees, once I've told them the news.
+25. [bright, wry] Toll paid, hiccups gone, nightcap on. Now I need the Rising Song. Who sings it every night at moonrise?
+26. [bright, wry] Frogs: long, short, short. Owl: short, short, long. Bees: long, long, short. I'll talk to the Moon and sing it to her, all nine.
+27. [bright, wry] I've heard all three bits. Time to sing.
+28. [bright, wry] Mister Hob's bucket. I came out to fill it for the kettle. That feels like a long time ago.
+29. [bright, wry] Pond water, cold and silver. Something for a fish to ride in.
+30. [bright, wry] One minnow, swimming in circles, furious. He's the heron's toll.
+31. [bright, wry] Hard as a doorstop. You couldn't cut it with an axe.
+32. [bright, wry] For nutmeg at Christmas, and for nothing else the rest of the year.
+33. [bright, wry] A whole loaf of crumbs in my handkerchief. Minnows would come a mile for these.
+34. [bright, wry] A round sieve, fine as cobweb. Flour goes through it. Not much else does.
+35. [bright, wry] A long grey feather, soft as a breath at the tip. Sir Gideon's receipt. I'm to keep it, apparently.
+36. [bright, wry] Red and white stripes and a pom-pom, still warm. Whoever wears it looks asleep.
+37. [bright, wry] Set hard as a candle in the cold. It needs warming.
+38. [bright, wry] Gold and running, and warm from the fire. Something sweet, slowly, on a spoon.
+39. [bright, wry] A wooden ladle, a bit chewed. It holds a good spoonful.
+40. [bright, wry] A big spoonful of warm honey, dripping. Hiccup medicine, for a Moon.
+41. [bright, wry] The Moon, sitting in our millpond up to her chins. Her hiccups have stopped. She's humming.
+42. [bright, wry] The Moon. The actual Moon, in our millpond, up to her chins and hiccuping. Every hiccup sends a ring of silver across the water.
+43. [bright, wry] I put a hand on her. She's cool and smooth, like the inside of a shell. She hiccups under my palm.
+44. [bright, wry] Push the Moon? She's bigger than the mill, and she's sitting down.
+45. [bright, wry] She's had quite enough pond for one night.
+46. [bright, wry] Sieve the Moon? She'd only come through in pieces.
+47. [bright, wry] Crumbs, on the hiccups? She'd only choke.
+48. [bright, wry] Tickling never cured a hiccup. Something sweet, she said.
+49. [bright, wry] Little silver minnows are flicking about in the crumbs. If I'm quick with something to catch them in...
+50. [bright, wry] The shallows under Sir Gideon's post. There are minnows down there, keeping to the dark, well out of his reach. Not that he'd stoop.
+51. [bright, wry] Cold as anything. The minnows dart away from my fingers.
+52. [bright, wry] One clog in and the cold bites straight up my leg. Mister Hob says this pond goes down to the bottom of the world in the middle. I'm not finding out tonight.
+53. [bright, wry] A bucket of pond water, full of moonlight.
+54. [bright, wry] I scatter the crumbs on the water. Up come the minnows, flick, flick, flick.
+55. [bright, wry] I sweep the sieve through the water. Nothing. The minnows stay down in the dark.
+56. [bright, wry] I could scoop one up, but it would flop about and die before I got it anywhere. It needs water to ride in.
+57. [bright, wry] Got one! A minnow in the sieve, and into the bucket with him. He swims round and round, furious.
+58. [bright, wry] It's already full.
+59. [bright, wry] Let him go? Not before the heron's had his toll.
+60. [bright, wry] I could ladle the whole pond out, one spoonful at a time. The Moon would be home by spring.
+61. [bright, wry] Sir Gideon, the heron. He's stood on that post on one leg since before I was born, being in charge of it, with a beak like a hatpin. The ducks don't argue with him. The ducks are wise.
+62. [bright, wry] He swallows the minnow, plucks a grey feather from his own chest and hands it down to me.
+63. [bright, wry] He'd only look at it, and then at me, and then write something down.
+64. [bright, wry] He's not a ladle sort of bird.
+65. [bright, wry] He doesn't take honey. Only fish, and offence.
+66. [bright, wry] A fat green frog on the lily pad, singing to himself.
+67. [bright, wry] Long, short, short. The frogs' bit of the Rising Song: they start it every night at moonrise.
+68. [bright, wry] Long, short, short. The frogs' bit.
+69. [bright, wry] He croaks at my hand, very rudely. I leave him to his pad.
+70. [bright, wry] Frogs don't eat crumbs. He gives me a look that says so.
+71. [bright, wry] He's not having my minnow. That's the heron's toll.
+72. [bright, wry] He's not getting in a bucket. He has a lily pad.
+73. [bright, wry] He's got a whole pond. He doesn't need a bucket of it.
+74. [bright, wry] He hops out of the sieve and back onto his pad. Not him.
+75. [bright, wry] He doesn't sneeze. Frogs don't. Not even for magistrates.
+76. [bright, wry] It's far too big for him. He'd vanish.
+77. [bright, wry] Honey for a frog? That spoonful is the Moon's medicine.
+78. [bright, wry] Sir Gideon's notice: 'THE MILLPOND. By order of the Magistrate. All flotsam, jetsam and anything else that falls in is SALVAGE until the toll is paid. Toll: one fish.' And his footprint, for a seal.
+79. [bright, wry] He's nailed it up with a fishbone. Sir Gideon does everything properly.
+80. [bright, wry] The old willow, trailing its hair in the water. Mister Hob says it's been crying since his grandfather fell in.
+81. [bright, wry] The leaves are wet and cold. Everything's wet and cold. It's a pond.
+82. [bright, wry] Reeds and bulrushes, and a lot of frogs I can hear and can't see.
+83. [bright, wry] I part the reeds. A hundred frogs go quiet at once, then start again.
+84. [bright, wry] The old jetty. Mister Hob says it's safe as houses. Mister Hob has never been in a house that didn't fall down.
+85. [bright, wry] One clog on the first plank and the whole jetty groans like Mister Hob getting out of a chair. It's rotten soft right through. I step back.
+86. [bright, wry] Damp, soft, and bouncy where it shouldn't be. My thumb goes into the plank like it's cake.
+87. [bright, wry] The mill wheel, stopped and hung with weed. Mister Hob stops it at night with a wedge, and says never to climb it: it's balanced so fine a heron landing on it would set it going.
+88. [bright, wry] Slimy, cold, and it gives a little under my hand. It's built to be turned by a river.
+89. [bright, wry] I put a clog on the lowest paddle and the whole wheel shifts an inch under me, groaning. It's only stopped. It isn't tied.
+90. [bright, wry] The wheel fills its own buckets, when it turns.
+91. [bright, wry] The mill door. Inside, Mister Hob is asleep in his chair by the fire.
+92. [bright, wry] The path round the willow to Mister Hob's bee garden.
+93. [bright, wry] Round the side of the mill to the race that turns the wheel. I can hear it running.
+94. [bright, wry] Up there over the mill, it's dark where she should be. Even the stars look worried.
+95. [bright, wry] The Moon, back where she belongs, and the stars all round her.
+96. [bright, wry] The hearth. Mister Hob banks the embers before he sleeps. They'll glow till morning.
+97. [bright, wry] Warm. Lovely and warm, after the pond.
+98. [bright, wry] I set the jar by the embers. The honey slumps, then runs, gold as a sunset.
+99. [bright, wry] Any warmer and it'll boil.
+100. [bright, wry] Toast it? It's past toasting. It's past everything but grating.
+101. [bright, wry] Warm it? It's warm already. It's been on Mister Hob's head.
+102. [bright, wry] No moon at the window. Just the dark, and my own face looking worried.
+103. [bright, wry] Moonlight at the window again.
+104. [bright, wry] Mister Hob, asleep in his chair, holding his nightcap on with both hands like a man holding his hat in a gale. Woken before dawn he's a bear with a sore head, and the bear blames me.
+105. [bright, wry] Mmf. Hands off... a man's cap is his castle...
+106. [bright, wry] Honey's gone hard as a hob-nail again... every blessed winter...
+107. [bright, wry] Mind the heron... he'll want his fish... he always wants his fish...
+108. [bright, wry] I tug at the nightcap. He holds on tighter, grunts, and one eye very nearly opens. I let go.
+109. [bright, wry] I put a hand on his shoulder to shake him, and he growls in his sleep like the mill dog. Mister Hob, woken at midnight? I'd rather wade the pond.
+110. [bright, wry] Off flies the nightcap, and I catch it. He snores on, bald as an egg.
+111. [bright, wry] He'd only snore crumbs at me.
+112. [bright, wry] Spoon-feed him in his sleep? He'd sleep through that too.
+113. [bright, wry] Mister Hob, bald as an egg and whistling through his nose. He'll never miss the cap.
+114. [bright, wry] Mm... cold head... mm...
+115. [bright, wry] Who's had my cap... the heron, I'll be bound... thieving bird...
+116. [bright, wry] Sing up, Tam... can't hear you... sing up...
+117. [bright, wry] I pat his bald head. He snores on, smacking his lips.
+118. [bright, wry] Shake him? He's snoring like a happy man with a cold head. Let him.
+119. [bright, wry] I'll give it back in the morning. He won't wake for it now.
+120. [bright, wry] The millstones, still for the night. Two tons of stone, and they grind like a cat purring.
+121. [bright, wry] Cold, and dusted with flour. My job tomorrow is sweeping that up.
+122. [bright, wry] The stones are stopped. And that loaf would stop them anyway.
+123. [bright, wry] Flour sacks, fat as sleeping pigs. The sieve lives on top, when Mister Hob hasn't been washing it in the race.
 124. [bright, wry] Heavy. Mister Hob carries two at once and complains about his back for a week.
 125. [bright, wry] Jars of pickles, jars of pickled pickles, and a bottle Mister Hob calls his cough medicine.
 126. [bright, wry] Nothing up there for the Moon. Unless she likes pickles.
-127. [bright, wry] A jar of honey at the end of the shelf.
+127. [bright, wry] A jar of honey at the end of the table, where Mister Hob left it after his cocoa.
 128. [bright, wry] The honey jar. It's set solid in the cold, hard as a candle.
 129. [bright, wry] Me, in a nightcap. I look exactly like someone who's asleep. Which is the idea.
-130. [bright, wry] Curls like a thundercloud, a red bow holding them down, and a cardigan I'll grow into one day. Good evening, me.
+130. [bright, wry] Curls like a thundercloud, a red bow holding them down, and Gran's plum shawl knotted twice so it stays put. Good evening, me.
 131. [bright, wry] Cold glass. My breath fogs it, then it clears.
 132. [bright, wry] I pull Mister Hob's nightcap on. It's warm, it's enormous and it smells of him. I look fast asleep.
 133. [bright, wry] I take the nightcap off. My curls spring straight back up.
@@ -150,9 +150,65 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
 135. [bright, wry] Mister Hob's table, with Tuesday's crumbs still on it.
 136. [bright, wry] Tuesday's loaf. Or last Tuesday's. Hard enough to drive nails.
 137. [bright, wry] The stale loaf. I knock on it. It knocks back.
-138. [bright, wry] The door out to the pond, and the Moon.
-139. [bright, wry] Every note, long and short, and the Moon's voice under mine like a cello.
-140. [bright, wry] She can't stay down here. Without her the tide won't turn, and the nights will stay black as a coal-hole. I'll have to talk to her.
+138. [bright, wry] Mister Hob's nutmeg grater, left out on the table by the loaf. Nutmeg on his cocoa, every night.
+139. [bright, wry] The nutmeg grater. Small, sharp and smelling of Christmas.
+140. [bright, wry] The door out to the pond, and the Moon.
+141. [bright, wry] Mister Hob's bees, three straw skeps of them, asleep on their bench. Every jar of honey on his shelf came out of these.
+142. [bright, wry] In our village you tell the bees the news, or they pack up and leave. So I lean close and whisper: the Moon fell in the millpond.
+143. [bright, wry] All three skeps hum back at me, sleepy and low: long, long, short. The bees' bit of the Rising Song, the end of it, that brings her home.
+144. [bright, wry] The bees hum it again: long, long, short. They've heard, and they're not leaving.
+145. [bright, wry] Not at midnight. Bees woken at midnight are bees in a temper, and there are thousands of them.
+146. [bright, wry] Lift a skep? Mister Hob does that in daylight, in a veil and gloves, humming. I've none of those.
+147. [bright, wry] Give them back their honey? They'd only want to know why it's gone hard.
+148. [bright, wry] The bees don't need to dream. They need to sleep.
+149. [bright, wry] Mister Hob's honey ladle, fallen off its hook on the bee bench into the grass.
+150. [bright, wry] The honey ladle. It holds a good spoonful, and it's still a bit sticky from summer.
+151. [bright, wry] Mister Hob's apple tree, older than the mill. The apples are small, red and sour enough to make you whistle.
+152. [bright, wry] The apples are out of reach. Which, with apples that sour, is a kindness.
+153. [bright, wry] A little brown owl on the low branch, looking at me with both eyes. Owls don't like a moonless night any better than I do. Nothing to see by.
+154. [bright, wry] 'Hoo,' I say. 'Hoo. Hoo. Hoooooo,' says the owl, which is more than I said.
+155. [bright, wry] Short, short, long. The owl's bit of the Rising Song: he takes it up after the frogs.
+156. [bright, wry] 'Hoo. Hoo. Hoooooo.' Short, short, long. The owl's bit, again.
+157. [bright, wry] He's up out of reach. He hoots at my hand, once, the way Sir Gideon would if Sir Gideon hooted.
+158. [bright, wry] He looks at the heron's feather and then at me, as if I'd brought him the wrong bird.
+159. [bright, wry] The garden gate, and the lane up the hill to the village. Every window up there is dark. Nobody knows the Moon's in our pond but me.
+160. [bright, wry] Not at midnight. By the time I'd knocked anyone awake they'd say I dreamed it, and send me back to bed.
+161. [bright, wry] Up to the village in my nightgown? The Moon needs me here.
+162. [bright, wry] The village, fast asleep. The church spire is black against the sky, right where the Moon ought to be hanging over it.
+163. [bright, wry] Over the hedge, the Moon's light, coming up off the millpond like steam off a bath.
+164. [bright, wry] Moonlight over the hedge, from the sky again, the way it should come.
+165. [bright, wry] Foxgloves and lavender. Mister Hob says the foxgloves are for looking at and never, ever for tasting.
+166. [bright, wry] Look, don't taste. I keep my hands to myself.
+167. [bright, wry] The flagstones lead back round the hedge to the millpond, and the Moon.
+168. [bright, wry] Mister Hob's flour sieve, hung by its rim on the nail to dry. He washes it in the race, and the flour runs out of it like milk.
+169. [bright, wry] The flour sieve. The mesh is fine as cobweb, and still damp.
+170. [bright, wry] The mill's back door. Mister Hob bolts it every night. He says the front door is for people and the back door is for draughts.
+171. [bright, wry] Bolted on the inside. The front door's round by the pond.
+172. [bright, wry] The back of the mill, all grey stone and moss, with the thatch hanging over it like a fringe that needs cutting.
+173. [bright, wry] Cold stone, mossy at the corners. Mister Hob says the mill was here before the village was.
+174. [bright, wry] The sluice gate, shut for the night, with a chain round its wheel. Shut, the race goes over the weir instead, and the mill wheel stands still.
+175. [bright, wry] The chain's padlocked. Mister Hob doesn't trust anyone with the mill after dark, not even the mill.
+176. [bright, wry] If I could open it, the wheel would start turning with nobody minding the stones. I'll leave it to Mister Hob.
+177. [bright, wry] The mill race, the stream that turns the wheel. Tonight it runs black and loud, with nothing up there to make it shine.
+178. [bright, wry] Ice cold, and it pulls at my fingers like it wants the rest of me too.
+179. [bright, wry] In there? It goes faster than I can run. No.
+180. [bright, wry] I'd lose the bucket and my arm with it. The pond's water is calmer.
+181. [bright, wry] Not here. Anything I caught in this would be halfway to the sea before I lifted it.
+182. [bright, wry] A plank footbridge over the race, with no rail and a coat of green slime. Mister Hob says it's for the eels.
+183. [bright, wry] One clog on the plank and it skids out from under me like soap on a washboard. The race under it is going faster than Mister Hob's cart. I step back, very carefully.
+184. [bright, wry] Slimy and cold. My fingers come away green.
+185. [bright, wry] The weir, where the race spills over into the brook while the sluice is shut. White water, even with no moon to light it.
+186. [bright, wry] It's on the far side of the race. I'm staying on this one.
+187. [bright, wry] Glow-worms! A dozen little green lamps in the long grass across the race. Mister Hob says they only come out on the darkest nights, to light the way for whoever's lost.
+188. [bright, wry] The glow-worms, still lit. Somebody's lost tonight, and it's the Moon.
+189. [bright, wry] A hedgehog, snuffling for slugs at the edge of the ferns. He's the only one up besides me, and he's far busier.
+190. [bright, wry] I say good evening. He doesn't stop for me. Slugs first, then manners.
+191. [bright, wry] He huffs at me and tucks his nose in, a pincushion with opinions. All right, all right.
+192. [bright, wry] Alders on the far bank, black against the sky. In the daytime the kingfisher sits in them and laughs at Sir Gideon.
+193. [bright, wry] The path back round the mill to the millpond.
+194. [bright, wry] Long, short, short; short, short, long; long, long, short. And out of the reeds a hundred frogs take it up with me, and the Moon hums under us all like a cello.
+195. [bright, wry] She's up. Over the mill, where she belongs.
+196. [bright, wry] She can't stay down here. Without her the tide won't turn, and the nights will stay black as a coal-hole. I'll have to talk to her.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -175,6 +231,26 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "I should talk to the Moon and ask how to get her up."
  },
  {
+  "take": "audio/voice/source/hero_v2/mister_hob_warms_his.mp3",
+  "clip": "mister_hob_warms_his",
+  "text": "Mister Hob warms his honey by the embers. Then it goes in his honey ladle, out in the bee garden."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/something_sweet_slowly_on.mp3",
+  "clip": "something_sweet_slowly_on",
+  "text": "Something sweet, slowly, on a spoon, the Moon said."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_ll_give_the.mp3",
+  "clip": "i_ll_give_the",
+  "text": "I'll give the Moon her spoonful of honey."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_honey_s_on.mp3",
+  "clip": "the_honey_s_on",
+  "text": "The honey's on the spoon."
+ },
+ {
   "take": "audio/voice/source/hero_v2/i_need_one_fish.mp3",
   "clip": "i_need_one_fish",
   "text": "I need one fish for Sir Gideon. Minnows come up for crumbs, and a fish needs water to ride in."
@@ -195,6 +271,16 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "Minnows like crumbs. Mister Hob has bread."
  },
  {
+  "take": "audio/voice/source/hero_v2/i_ll_grate_the.mp3",
+  "clip": "i_ll_grate_the",
+  "text": "I'll grate the stale loaf with the nutmeg grater. The minnows will want a net too: Mister Hob's sieve, round by the race."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_ve_the_loaf.mp3",
+  "clip": "i_ve_the_loaf",
+  "text": "I've the loaf and the grater. Crumbs first, then a net."
+ },
+ {
   "take": "audio/voice/source/hero_v2/i_ll_scatter_the.mp3",
   "clip": "i_ll_scatter_the",
   "text": "I'll scatter the breadcrumbs in the shallows under the heron's post."
@@ -207,7 +293,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/i_ll_fill_my.mp3",
   "clip": "i_ll_fill_my",
-  "text": "I'll fill my bucket at the shallows, then catch a minnow in the flour sieve from the mill."
+  "text": "I'll fill my bucket at the shallows, then catch a minnow in Mister Hob's flour sieve. He hangs it to dry by the mill's back door, round by the race."
  },
  {
   "take": "audio/voice/source/hero_v2/the_minnows_are_up.mp3",
@@ -245,34 +331,24 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "I've the nightcap. I should put it on."
  },
  {
-  "take": "audio/voice/source/hero_v2/mister_hob_warms_his.mp3",
-  "clip": "mister_hob_warms_his",
-  "text": "Mister Hob warms his honey by the embers. Then it goes in the ladle from the grass by the path."
- },
- {
-  "take": "audio/voice/source/hero_v2/something_sweet_slowly_on.mp3",
-  "clip": "something_sweet_slowly_on",
-  "text": "Something sweet, slowly, on a spoon, the Moon said."
- },
- {
-  "take": "audio/voice/source/hero_v2/i_ll_give_the.mp3",
-  "clip": "i_ll_give_the",
-  "text": "I'll give the Moon her spoonful of honey."
- },
- {
-  "take": "audio/voice/source/hero_v2/the_honey_s_on.mp3",
-  "clip": "the_honey_s_on",
-  "text": "The honey's on the spoon."
- },
- {
-  "take": "audio/voice/source/hero_v2/the_frog_on_the.mp3",
-  "clip": "the_frog_on_the",
-  "text": "The frog on the lily pad knows the Rising Song. I'll listen to him, then talk to the Moon and sing."
+  "take": "audio/voice/source/hero_v2/the_frogs_begin_the.mp3",
+  "clip": "the_frogs_begin_the",
+  "text": "The frogs begin the Rising Song, the owl takes it up, the bees hum it home. I'll ask each of them for their bit: the frog on the lily pad, the owl in the apple tree, and the bees, once I've told them the news."
  },
  {
   "take": "audio/voice/source/hero_v2/toll_paid_hiccups_gone.mp3",
   "clip": "toll_paid_hiccups_gone",
-  "text": "Toll paid, hiccups gone, nightcap on. Time to sing."
+  "text": "Toll paid, hiccups gone, nightcap on. Now I need the Rising Song. Who sings it every night at moonrise?"
+ },
+ {
+  "take": "audio/voice/source/hero_v2/frogs_long_short_short.mp3",
+  "clip": "frogs_long_short_short",
+  "text": "Frogs: long, short, short. Owl: short, short, long. Bees: long, long, short. I'll talk to the Moon and sing it to her, all nine."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_ve_heard_all.mp3",
+  "clip": "i_ve_heard_all",
+  "text": "I've heard all three bits. Time to sing."
  },
  {
   "take": "audio/voice/source/hero_v2/mister_hob_s_bucket.mp3",
@@ -292,7 +368,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/hard_as_a_doorstop.mp3",
   "clip": "hard_as_a_doorstop",
-  "text": "Hard as a doorstop. You couldn't cut it. You could grate it, maybe."
+  "text": "Hard as a doorstop. You couldn't cut it with an axe."
  },
  {
   "take": "audio/voice/source/hero_v2/for_nutmeg_at_christmas.mp3",
@@ -307,12 +383,12 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/a_round_sieve_fine.mp3",
   "clip": "a_round_sieve_fine",
-  "text": "A round sieve, fine as cobweb. It would hold a lot more than flour."
+  "text": "A round sieve, fine as cobweb. Flour goes through it. Not much else does."
  },
  {
   "take": "audio/voice/source/hero_v2/a_long_grey_feather.mp3",
   "clip": "a_long_grey_feather",
-  "text": "A long grey feather, soft at the tip. Sir Gideon's receipt. It would tickle a nose something awful."
+  "text": "A long grey feather, soft as a breath at the tip. Sir Gideon's receipt. I'm to keep it, apparently."
  },
  {
   "take": "audio/voice/source/hero_v2/red_and_white_stripes.mp3",
@@ -348,16 +424,6 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "take": "audio/voice/source/hero_v2/the_moon_the_actual.mp3",
   "clip": "the_moon_the_actual",
   "text": "The Moon. The actual Moon, in our millpond, up to her chins and hiccuping. Every hiccup sends a ring of silver across the water."
- },
- {
-  "take": "audio/voice/source/hero_v2/i_nod_to_the.mp3",
-  "clip": "i_nod_to_the",
-  "text": "I nod to the reeds. And out of them a hundred frogs take up the Rising Song: breeeek, brek, brek. The Moon hums along, and I hum with her."
- },
- {
-  "take": "audio/voice/source/hero_v2/she_s_up_over.mp3",
-  "clip": "she_s_up_over",
-  "text": "She's up. Over the mill, where she belongs."
  },
  {
   "take": "audio/voice/source/hero_v2/i_put_a_hand.mp3",
@@ -410,11 +476,6 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "One clog in and the cold bites straight up my leg. Mister Hob says this pond goes down to the bottom of the world in the middle. I'm not finding out tonight."
  },
  {
-  "take": "audio/voice/source/hero_v2/i_waded_out_to.mp3",
-  "clip": "i_waded_out_to",
-  "text": "I waded out to give the Moon a push. Mister Hob was right about the middle. The Moon says she'll keep my clogs for me."
- },
- {
   "take": "audio/voice/source/hero_v2/a_bucket_of_pond.mp3",
   "clip": "a_bucket_of_pond",
   "text": "A bucket of pond water, full of moonlight."
@@ -457,7 +518,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/sir_gideon_the_heron.mp3",
   "clip": "sir_gideon_the_heron",
-  "text": "Sir Gideon, the heron. He's stood on that post on one leg since before I was born, being in charge of it."
+  "text": "Sir Gideon, the heron. He's stood on that post on one leg since before I was born, being in charge of it, with a beak like a hatpin. The ducks don't argue with him. The ducks are wise."
  },
  {
   "take": "audio/voice/source/hero_v2/he_swallows_the_minnow.mp3",
@@ -485,9 +546,14 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "A fat green frog on the lily pad, singing to himself."
  },
  {
-  "take": "audio/voice/source/hero_v2/he_s_humming_a.mp3",
-  "clip": "he_s_humming_a",
-  "text": "He's humming a tune: long, short, short. It's the tune the frogs sing every night at moonrise."
+  "take": "audio/voice/source/hero_v2/long_short_short_the.mp3",
+  "clip": "long_short_short_the",
+  "text": "Long, short, short. The frogs' bit of the Rising Song: they start it every night at moonrise."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/long_short_short_the_2.mp3",
+  "clip": "long_short_short_the_2",
+  "text": "Long, short, short. The frogs' bit."
  },
  {
   "take": "audio/voice/source/hero_v2/he_croaks_at_my.mp3",
@@ -570,34 +636,29 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "The old jetty. Mister Hob says it's safe as houses. Mister Hob has never been in a house that didn't fall down."
  },
  {
-  "take": "audio/voice/source/hero_v2/the_planks_groan_before.mp3",
-  "clip": "the_planks_groan_before",
-  "text": "The planks groan before I'm even on them. I'll stay on the bank."
+  "take": "audio/voice/source/hero_v2/one_clog_on_the.mp3",
+  "clip": "one_clog_on_the",
+  "text": "One clog on the first plank and the whole jetty groans like Mister Hob getting out of a chair. It's rotten soft right through. I step back."
  },
  {
   "take": "audio/voice/source/hero_v2/damp_soft_and_bouncy.mp3",
   "clip": "damp_soft_and_bouncy",
-  "text": "Damp, soft, and bouncy where it shouldn't be."
- },
- {
-  "take": "audio/voice/source/hero_v2/mister_hob_s_ladle.mp3",
-  "clip": "mister_hob_s_ladle",
-  "text": "Mister Hob's ladle, in the grass where he dropped it tasting the pond last summer. Don't ask."
- },
- {
-  "take": "audio/voice/source/hero_v2/the_old_ladle_it.mp3",
-  "clip": "the_old_ladle_it",
-  "text": "The old ladle. It still smells faintly of pond."
+  "text": "Damp, soft, and bouncy where it shouldn't be. My thumb goes into the plank like it's cake."
  },
  {
   "take": "audio/voice/source/hero_v2/the_mill_wheel_stopped.mp3",
   "clip": "the_mill_wheel_stopped",
-  "text": "The mill wheel, stopped and hung with weed. Mister Hob stops it at night so it doesn't wake him. Nothing wakes him."
+  "text": "The mill wheel, stopped and hung with weed. Mister Hob stops it at night with a wedge, and says never to climb it: it's balanced so fine a heron landing on it would set it going."
  },
  {
-  "take": "audio/voice/source/hero_v2/it_won_t_budge.mp3",
-  "clip": "it_won_t_budge",
-  "text": "It won't budge for me. It's built to be turned by a river."
+  "take": "audio/voice/source/hero_v2/slimy_cold_and_it.mp3",
+  "clip": "slimy_cold_and_it",
+  "text": "Slimy, cold, and it gives a little under my hand. It's built to be turned by a river."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_put_a_clog.mp3",
+  "clip": "i_put_a_clog",
+  "text": "I put a clog on the lowest paddle and the whole wheel shifts an inch under me, groaning. It's only stopped. It isn't tied."
  },
  {
   "take": "audio/voice/source/hero_v2/the_wheel_fills_its.mp3",
@@ -608,6 +669,16 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "take": "audio/voice/source/hero_v2/the_mill_door_inside.mp3",
   "clip": "the_mill_door_inside",
   "text": "The mill door. Inside, Mister Hob is asleep in his chair by the fire."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_path_round_the.mp3",
+  "clip": "the_path_round_the",
+  "text": "The path round the willow to Mister Hob's bee garden."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/round_the_side_of.mp3",
+  "clip": "round_the_side_of",
+  "text": "Round the side of the mill to the race that turns the wheel. I can hear it running."
  },
  {
   "take": "audio/voice/source/hero_v2/up_there_over_the.mp3",
@@ -650,16 +721,6 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "Warm it? It's warm already. It's been on Mister Hob's head."
  },
  {
-  "take": "audio/voice/source/hero_v2/mister_hob_s_nutmeg.mp3",
-  "clip": "mister_hob_s_nutmeg",
-  "text": "Mister Hob's nutmeg grater, on its hook by the fire."
- },
- {
-  "take": "audio/voice/source/hero_v2/the_nutmeg_grater_small.mp3",
-  "clip": "the_nutmeg_grater_small",
-  "text": "The nutmeg grater. Small, sharp and smelling of Christmas."
- },
- {
   "take": "audio/voice/source/hero_v2/no_moon_at_the.mp3",
   "clip": "no_moon_at_the",
   "text": "No moon at the window. Just the dark, and my own face looking worried."
@@ -672,17 +733,17 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/mister_hob_asleep_in.mp3",
   "clip": "mister_hob_asleep_in",
-  "text": "Mister Hob, asleep in his chair, holding his nightcap on with both hands like a man holding his hat in a gale."
+  "text": "Mister Hob, asleep in his chair, holding his nightcap on with both hands like a man holding his hat in a gale. Woken before dawn he's a bear with a sore head, and the bear blames me."
  },
  {
-  "take": "audio/voice/source/hero_v2/mmf_nobody_takes_hob.mp3",
-  "clip": "mmf_nobody_takes_hob",
-  "text": "Mmf. Nobody takes Hob's cap. Not while he's got his hands on it... unless he sneezes..."
+  "take": "audio/voice/source/hero_v2/mmf_hands_off_a.mp3",
+  "clip": "mmf_hands_off_a",
+  "text": "Mmf. Hands off... a man's cap is his castle..."
  },
  {
-  "take": "audio/voice/source/hero_v2/honey_s_set_solid.mp3",
-  "clip": "honey_s_set_solid",
-  "text": "Honey's set solid again... warm it by the fire, Tam... always by the fire..."
+  "take": "audio/voice/source/hero_v2/honey_s_gone_hard.mp3",
+  "clip": "honey_s_gone_hard",
+  "text": "Honey's gone hard as a hob-nail again... every blessed winter..."
  },
  {
   "take": "audio/voice/source/hero_v2/mind_the_heron_he.mp3",
@@ -692,12 +753,12 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/i_tug_at_the.mp3",
   "clip": "i_tug_at_the",
-  "text": "I tug at the nightcap. He holds on tighter, and snores louder."
+  "text": "I tug at the nightcap. He holds on tighter, grunts, and one eye very nearly opens. I let go."
  },
  {
-  "take": "audio/voice/source/hero_v2/wake_him_mister_hob.mp3",
-  "clip": "wake_him_mister_hob",
-  "text": "Wake him? Mister Hob, woken at midnight? I'd rather wade the pond."
+  "take": "audio/voice/source/hero_v2/i_put_a_hand_2.mp3",
+  "clip": "i_put_a_hand_2",
+  "text": "I put a hand on his shoulder to shake him, and he growls in his sleep like the mill dog. Mister Hob, woken at midnight? I'd rather wade the pond."
  },
  {
   "take": "audio/voice/source/hero_v2/off_flies_the_nightcap.mp3",
@@ -740,6 +801,11 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "I pat his bald head. He snores on, smacking his lips."
  },
  {
+  "take": "audio/voice/source/hero_v2/shake_him_he_s.mp3",
+  "clip": "shake_him_he_s",
+  "text": "Shake him? He's snoring like a happy man with a cold head. Let him."
+ },
+ {
   "take": "audio/voice/source/hero_v2/i_ll_give_it.mp3",
   "clip": "i_ll_give_it",
   "text": "I'll give it back in the morning. He won't wake for it now."
@@ -760,19 +826,9 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "The stones are stopped. And that loaf would stop them anyway."
  },
  {
-  "take": "audio/voice/source/hero_v2/a_flour_sieve_on.mp3",
-  "clip": "a_flour_sieve_on",
-  "text": "A flour sieve, on the sacks. The mesh is fine as cobweb."
- },
- {
-  "take": "audio/voice/source/hero_v2/the_flour_sieve_it.mp3",
-  "clip": "the_flour_sieve_it",
-  "text": "The flour sieve. It sheds flour all down my cardigan."
- },
- {
   "take": "audio/voice/source/hero_v2/flour_sacks_fat_as.mp3",
   "clip": "flour_sacks_fat_as",
-  "text": "Flour sacks, fat as sleeping pigs."
+  "text": "Flour sacks, fat as sleeping pigs. The sieve lives on top, when Mister Hob hasn't been washing it in the race."
  },
  {
   "take": "audio/voice/source/hero_v2/heavy_mister_hob_carries.mp3",
@@ -792,7 +848,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/a_jar_of_honey.mp3",
   "clip": "a_jar_of_honey",
-  "text": "A jar of honey at the end of the shelf."
+  "text": "A jar of honey at the end of the table, where Mister Hob left it after his cocoa."
  },
  {
   "take": "audio/voice/source/hero_v2/the_honey_jar_it.mp3",
@@ -807,7 +863,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
  {
   "take": "audio/voice/source/hero_v2/curls_like_a_thundercloud.mp3",
   "clip": "curls_like_a_thundercloud",
-  "text": "Curls like a thundercloud, a red bow holding them down, and a cardigan I'll grow into one day. Good evening, me."
+  "text": "Curls like a thundercloud, a red bow holding them down, and Gran's plum shawl knotted twice so it stays put. Good evening, me."
  },
  {
   "take": "audio/voice/source/hero_v2/cold_glass_my_breath.mp3",
@@ -845,14 +901,294 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
   "text": "The stale loaf. I knock on it. It knocks back."
  },
  {
+  "take": "audio/voice/source/hero_v2/mister_hob_s_nutmeg.mp3",
+  "clip": "mister_hob_s_nutmeg",
+  "text": "Mister Hob's nutmeg grater, left out on the table by the loaf. Nutmeg on his cocoa, every night."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_nutmeg_grater_small.mp3",
+  "clip": "the_nutmeg_grater_small",
+  "text": "The nutmeg grater. Small, sharp and smelling of Christmas."
+ },
+ {
   "take": "audio/voice/source/hero_v2/the_door_out_to.mp3",
   "clip": "the_door_out_to",
   "text": "The door out to the pond, and the Moon."
  },
  {
-  "take": "audio/voice/source/hero_v2/every_note_long_and.mp3",
-  "clip": "every_note_long_and",
-  "text": "Every note, long and short, and the Moon's voice under mine like a cello."
+  "take": "audio/voice/source/hero_v2/mister_hob_s_bees.mp3",
+  "clip": "mister_hob_s_bees",
+  "text": "Mister Hob's bees, three straw skeps of them, asleep on their bench. Every jar of honey on his shelf came out of these."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/in_our_village_you.mp3",
+  "clip": "in_our_village_you",
+  "text": "In our village you tell the bees the news, or they pack up and leave. So I lean close and whisper: the Moon fell in the millpond."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/all_three_skeps_hum.mp3",
+  "clip": "all_three_skeps_hum",
+  "text": "All three skeps hum back at me, sleepy and low: long, long, short. The bees' bit of the Rising Song, the end of it, that brings her home."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_bees_hum_it.mp3",
+  "clip": "the_bees_hum_it",
+  "text": "The bees hum it again: long, long, short. They've heard, and they're not leaving."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/not_at_midnight_bees.mp3",
+  "clip": "not_at_midnight_bees",
+  "text": "Not at midnight. Bees woken at midnight are bees in a temper, and there are thousands of them."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/lift_a_skep_mister.mp3",
+  "clip": "lift_a_skep_mister",
+  "text": "Lift a skep? Mister Hob does that in daylight, in a veil and gloves, humming. I've none of those."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/give_them_back_their.mp3",
+  "clip": "give_them_back_their",
+  "text": "Give them back their honey? They'd only want to know why it's gone hard."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_bees_don_t.mp3",
+  "clip": "the_bees_don_t",
+  "text": "The bees don't need to dream. They need to sleep."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/mister_hob_s_honey.mp3",
+  "clip": "mister_hob_s_honey",
+  "text": "Mister Hob's honey ladle, fallen off its hook on the bee bench into the grass."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_honey_ladle_it.mp3",
+  "clip": "the_honey_ladle_it",
+  "text": "The honey ladle. It holds a good spoonful, and it's still a bit sticky from summer."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/mister_hob_s_apple.mp3",
+  "clip": "mister_hob_s_apple",
+  "text": "Mister Hob's apple tree, older than the mill. The apples are small, red and sour enough to make you whistle."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_apples_are_out.mp3",
+  "clip": "the_apples_are_out",
+  "text": "The apples are out of reach. Which, with apples that sour, is a kindness."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/a_little_brown_owl.mp3",
+  "clip": "a_little_brown_owl",
+  "text": "A little brown owl on the low branch, looking at me with both eyes. Owls don't like a moonless night any better than I do. Nothing to see by."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/hoo_i_say_hoo.mp3",
+  "clip": "hoo_i_say_hoo",
+  "text": "'Hoo,' I say. 'Hoo. Hoo. Hoooooo,' says the owl, which is more than I said."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/short_short_long_the.mp3",
+  "clip": "short_short_long_the",
+  "text": "Short, short, long. The owl's bit of the Rising Song: he takes it up after the frogs."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/hoo_hoo_hoooooo_short.mp3",
+  "clip": "hoo_hoo_hoooooo_short",
+  "text": "'Hoo. Hoo. Hoooooo.' Short, short, long. The owl's bit, again."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/he_s_up_out.mp3",
+  "clip": "he_s_up_out",
+  "text": "He's up out of reach. He hoots at my hand, once, the way Sir Gideon would if Sir Gideon hooted."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/he_looks_at_the.mp3",
+  "clip": "he_looks_at_the",
+  "text": "He looks at the heron's feather and then at me, as if I'd brought him the wrong bird."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_garden_gate_and.mp3",
+  "clip": "the_garden_gate_and",
+  "text": "The garden gate, and the lane up the hill to the village. Every window up there is dark. Nobody knows the Moon's in our pond but me."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/not_at_midnight_by.mp3",
+  "clip": "not_at_midnight_by",
+  "text": "Not at midnight. By the time I'd knocked anyone awake they'd say I dreamed it, and send me back to bed."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/up_to_the_village.mp3",
+  "clip": "up_to_the_village",
+  "text": "Up to the village in my nightgown? The Moon needs me here."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_village_fast_asleep.mp3",
+  "clip": "the_village_fast_asleep",
+  "text": "The village, fast asleep. The church spire is black against the sky, right where the Moon ought to be hanging over it."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/over_the_hedge_the.mp3",
+  "clip": "over_the_hedge_the",
+  "text": "Over the hedge, the Moon's light, coming up off the millpond like steam off a bath."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/moonlight_over_the_hedge.mp3",
+  "clip": "moonlight_over_the_hedge",
+  "text": "Moonlight over the hedge, from the sky again, the way it should come."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/foxgloves_and_lavender_mister.mp3",
+  "clip": "foxgloves_and_lavender_mister",
+  "text": "Foxgloves and lavender. Mister Hob says the foxgloves are for looking at and never, ever for tasting."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/look_don_t_taste.mp3",
+  "clip": "look_don_t_taste",
+  "text": "Look, don't taste. I keep my hands to myself."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_flagstones_lead_back.mp3",
+  "clip": "the_flagstones_lead_back",
+  "text": "The flagstones lead back round the hedge to the millpond, and the Moon."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/mister_hob_s_flour.mp3",
+  "clip": "mister_hob_s_flour",
+  "text": "Mister Hob's flour sieve, hung by its rim on the nail to dry. He washes it in the race, and the flour runs out of it like milk."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_flour_sieve_the.mp3",
+  "clip": "the_flour_sieve_the",
+  "text": "The flour sieve. The mesh is fine as cobweb, and still damp."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_mill_s_back.mp3",
+  "clip": "the_mill_s_back",
+  "text": "The mill's back door. Mister Hob bolts it every night. He says the front door is for people and the back door is for draughts."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/bolted_on_the_inside.mp3",
+  "clip": "bolted_on_the_inside",
+  "text": "Bolted on the inside. The front door's round by the pond."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_back_of_the.mp3",
+  "clip": "the_back_of_the",
+  "text": "The back of the mill, all grey stone and moss, with the thatch hanging over it like a fringe that needs cutting."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/cold_stone_mossy_at.mp3",
+  "clip": "cold_stone_mossy_at",
+  "text": "Cold stone, mossy at the corners. Mister Hob says the mill was here before the village was."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_sluice_gate_shut.mp3",
+  "clip": "the_sluice_gate_shut",
+  "text": "The sluice gate, shut for the night, with a chain round its wheel. Shut, the race goes over the weir instead, and the mill wheel stands still."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_chain_s_padlocked.mp3",
+  "clip": "the_chain_s_padlocked",
+  "text": "The chain's padlocked. Mister Hob doesn't trust anyone with the mill after dark, not even the mill."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/if_i_could_open.mp3",
+  "clip": "if_i_could_open",
+  "text": "If I could open it, the wheel would start turning with nobody minding the stones. I'll leave it to Mister Hob."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_mill_race_the.mp3",
+  "clip": "the_mill_race_the",
+  "text": "The mill race, the stream that turns the wheel. Tonight it runs black and loud, with nothing up there to make it shine."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/ice_cold_and_it.mp3",
+  "clip": "ice_cold_and_it",
+  "text": "Ice cold, and it pulls at my fingers like it wants the rest of me too."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/in_there_it_goes.mp3",
+  "clip": "in_there_it_goes",
+  "text": "In there? It goes faster than I can run. No."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_d_lose_the.mp3",
+  "clip": "i_d_lose_the",
+  "text": "I'd lose the bucket and my arm with it. The pond's water is calmer."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/not_here_anything_i.mp3",
+  "clip": "not_here_anything_i",
+  "text": "Not here. Anything I caught in this would be halfway to the sea before I lifted it."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/a_plank_footbridge_over.mp3",
+  "clip": "a_plank_footbridge_over",
+  "text": "A plank footbridge over the race, with no rail and a coat of green slime. Mister Hob says it's for the eels."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/one_clog_on_the_2.mp3",
+  "clip": "one_clog_on_the_2",
+  "text": "One clog on the plank and it skids out from under me like soap on a washboard. The race under it is going faster than Mister Hob's cart. I step back, very carefully."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/slimy_and_cold_my.mp3",
+  "clip": "slimy_and_cold_my",
+  "text": "Slimy and cold. My fingers come away green."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_weir_where_the.mp3",
+  "clip": "the_weir_where_the",
+  "text": "The weir, where the race spills over into the brook while the sluice is shut. White water, even with no moon to light it."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/it_s_on_the.mp3",
+  "clip": "it_s_on_the",
+  "text": "It's on the far side of the race. I'm staying on this one."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/glow_worms_a_dozen.mp3",
+  "clip": "glow_worms_a_dozen",
+  "text": "Glow-worms! A dozen little green lamps in the long grass across the race. Mister Hob says they only come out on the darkest nights, to light the way for whoever's lost."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_glow_worms_still.mp3",
+  "clip": "the_glow_worms_still",
+  "text": "The glow-worms, still lit. Somebody's lost tonight, and it's the Moon."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/a_hedgehog_snuffling_for.mp3",
+  "clip": "a_hedgehog_snuffling_for",
+  "text": "A hedgehog, snuffling for slugs at the edge of the ferns. He's the only one up besides me, and he's far busier."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/i_say_good_evening.mp3",
+  "clip": "i_say_good_evening",
+  "text": "I say good evening. He doesn't stop for me. Slugs first, then manners."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/he_huffs_at_me.mp3",
+  "clip": "he_huffs_at_me",
+  "text": "He huffs at me and tucks his nose in, a pincushion with opinions. All right, all right."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/alders_on_the_far.mp3",
+  "clip": "alders_on_the_far",
+  "text": "Alders on the far bank, black against the sky. In the daytime the kingfisher sits in them and laughs at Sir Gideon."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/the_path_back_round.mp3",
+  "clip": "the_path_back_round",
+  "text": "The path back round the mill to the millpond."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/long_short_short_short.mp3",
+  "clip": "long_short_short_short",
+  "text": "Long, short, short; short, short, long; long, long, short. And out of the reeds a hundred frogs take it up with me, and the Moon hums under us all like a cello."
+ },
+ {
+  "take": "audio/voice/source/hero_v2/she_s_up_over.mp3",
+  "clip": "she_s_up_over",
+  "text": "She's up. Over the mill, where she belongs."
  },
  {
   "take": "audio/voice/source/hero_v2/she_can_t_stay.mp3",
@@ -868,7 +1204,7 @@ ElevenLabs, Eleven v4. Voice: Tamsin Reed, a fourteen-year-old miller's apprenti
 
 Each of the others has one payoff line recorded at most; the rest of their lines are read on screen, to keep the voice budget under 500 credits.
 
-**17 lines, one take each. Prompt:**
+**16 lines, one take each. Prompt:**
 
 ```text
 ElevenLabs, Eleven v4. Voice: The Moon: a warm, unhurried older British woman, fond and a little embarrassed (the voice of the recorded cure line); Sir Gideon: a pompous, precise British magistrate (the receipt); Mister Hob: an old miller mumbling in his sleep; the frog: croaks. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
@@ -876,20 +1212,19 @@ ElevenLabs, Eleven v4. Voice: The Moon: a warm, unhurried older British woman, f
 1. [warm] The Moon blinks at me, slow as a cow.
 2. [warm] Mortified, dear. I leaned down for a sip of your pond, it was so still and pretty, and in I went. Hic! And now I've the hiccups and I can't get up.
 3. [warm] The way I always go up: on the Rising Song. But a moon can't rise hiccuping, nobody may sing me up but a dreamer, and that bird says I'm his salvage.
-4. [warm] The frogs, dear. They hum it every night when I come up. Ask the one on the lily pad.
+4. [warm] The night sings it, dear, every night when I come up. The frogs begin it, the owl takes it up, and the bees hum it home. Ask them for their bits.
 5. [warm] Hic! Not with these hiccups, dear. Something sweet, slowly, on a spoon. That always did it when I was a crescent.
 6. [warm] I'd love to, but that heron has a claim on me. Pay his toll first.
 7. [warm] You're wide awake, dear. Only a dreamer may sing me up. Dress for bed, at least.
-8. [warm] A nightcap! A proper dreamer. Hum with me, dear: listen first, then answer.
-9. [warm] Goodnight, little dreamer. Leave the window open. I'll look in.
-10. [warm] I'll be right here. Hic. Where else would I be?
-11. [warm] Oh, not the whole jar, dear, I'd be sticky till Tuesday. A spoonful.
-12. [warm] That honey's set like a stone. I'd break a tooth, and I've only the two.
-13. [warm] An empty spoon. Very kind. Hic. Is there to be anything on it?
-14. [warm] Not on me, dear. It's for the one who sings.
-15. [warm] Not for me, dear. I don't eat fish. I don't eat anything. I'm the Moon.
-16. [warm] Bread? On the hiccups? It'll only make them worse.
-17. [warm] Never mind, dear. Try again whenever you like, or let the frogs carry it. They know it by heart.
+8. [warm] A nightcap! A proper dreamer. Sing it the way the night does, dear: the frogs' bit, then the owl's, then the bees'.
+9. [warm] I'll be right here. Hic. Where else would I be?
+10. [warm] Oh, not the whole jar, dear, I'd be sticky till Tuesday. A spoonful.
+11. [warm] That honey's set like a stone. I'd break a tooth, and I've only the two.
+12. [warm] An empty spoon. Very kind. Hic. Is there to be anything on it?
+13. [warm] Not on me, dear. It's for the one who sings.
+14. [warm] Not for me, dear. I don't eat fish. I don't eat anything. I'm the Moon.
+15. [warm] Bread? On the hiccups? It'll only make them worse.
+16. [warm] Goodnight, little dreamer. Leave the window open. I'll look in.
 ```
 
 **Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
@@ -912,9 +1247,9 @@ ElevenLabs, Eleven v4. Voice: The Moon: a warm, unhurried older British woman, f
   "text": "The way I always go up: on the Rising Song. But a moon can't rise hiccuping, nobody may sing me up but a dreamer, and that bird says I'm his salvage."
  },
  {
-  "take": "audio/voice/source/cast_v2/the_frogs_dear_they.mp3",
-  "clip": "the_frogs_dear_they",
-  "text": "The frogs, dear. They hum it every night when I come up. Ask the one on the lily pad."
+  "take": "audio/voice/source/cast_v2/the_night_sings_it.mp3",
+  "clip": "the_night_sings_it",
+  "text": "The night sings it, dear, every night when I come up. The frogs begin it, the owl takes it up, and the bees hum it home. Ask them for their bits."
  },
  {
   "take": "audio/voice/source/cast_v2/hic_not_with_these.mp3",
@@ -934,12 +1269,7 @@ ElevenLabs, Eleven v4. Voice: The Moon: a warm, unhurried older British woman, f
  {
   "take": "audio/voice/source/cast_v2/a_nightcap_a_proper.mp3",
   "clip": "a_nightcap_a_proper",
-  "text": "A nightcap! A proper dreamer. Hum with me, dear: listen first, then answer."
- },
- {
-  "take": "audio/voice/source/cast_v2/goodnight_little_dreamer_leave.mp3",
-  "clip": "goodnight_little_dreamer_leave",
-  "text": "Goodnight, little dreamer. Leave the window open. I'll look in."
+  "text": "A nightcap! A proper dreamer. Sing it the way the night does, dear: the frogs' bit, then the owl's, then the bees'."
  },
  {
   "take": "audio/voice/source/cast_v2/i_ll_be_right.mp3",
@@ -977,9 +1307,9 @@ ElevenLabs, Eleven v4. Voice: The Moon: a warm, unhurried older British woman, f
   "text": "Bread? On the hiccups? It'll only make them worse."
  },
  {
-  "take": "audio/voice/source/cast_v2/never_mind_dear_try.mp3",
-  "clip": "never_mind_dear_try",
-  "text": "Never mind, dear. Try again whenever you like, or let the frogs carry it. They know it by heart."
+  "take": "audio/voice/source/cast_v2/goodnight_little_dreamer_leave.mp3",
+  "clip": "goodnight_little_dreamer_leave",
+  "text": "Goodnight, little dreamer. Leave the window open. I'll look in."
  }
 ]
 ```

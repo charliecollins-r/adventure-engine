@@ -52,3 +52,13 @@ test('is opt-in, and accepts an object by id with why', () => {
   assert.deepEqual(toldDeed.check(adv([tap, say('I tap it.')], { hull: 'the plates ring on their own' })), []);
   assert.equal(toldDeed.check(adv([tap, say('I tap it.')], { other: 'x' })).length, 1);
 });
+
+test('a thing shown with nothing on the hero counts like a sound, and showing it is not showing her do it', () => {
+  const show = { type: 'show_object', object: 'hand_line' };
+  const ws = toldDeed.check(adv([show, say('Two turns round the tree and a bowline. I throw the coil down the bank.')]));
+  assert.match(ws[0], /told deed: 1 action/);
+  assert.match(ws[0], /a thing appears/);
+  const pose = { type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1, effects: [show] }] };
+  assert.deepEqual(toldDeed.check(adv([pose, say('I tie it off and throw the coil down.')])), []);
+  assert.deepEqual(toldDeed.check(adv([show, say('The line hangs down the bank.')])), []);
+});

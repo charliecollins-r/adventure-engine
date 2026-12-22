@@ -89,8 +89,14 @@ def TITO(text):
 
 
 # the people's mouths on their own lines (build_sprites.py drawn_mouth_overlay)
-TITO_MOUTH = {"file": "sprites/tito_mouth.png", "frame_width": 3, "frame_height": 2, "shapes": 3, "columns": 4,
-              "anchor": [[27, 17], [27, 17], [27, 17], [22, 17]]}
+TITO_MOUTH = {"file": "sprites/tito_mouth.png", "frame_width": 4, "frame_height": 2, "shapes": 3, "columns": 4,
+              "anchor": [[26, 16], [26, 16], [26, 16], [21, 16]]}
+# round 18 (the owner: her first lines under the wing are the first impression): her mouth on the seated pose and the
+# get-up's first frame (build_sprites.py SIT_MOUTH)
+SIT_MOUTH = {"file": "sprites/nell_sit_mouth.png", "frame_width": 2, "frame_height": 2, "shapes": 3, "columns": 1,
+             "anchor": [[47, 45]]}
+GETUP_MOUTH = {"file": "sprites/nell_getup_mouth.png", "frame_width": 2, "frame_height": 2, "shapes": 3, "columns": 3,
+               "anchor": [[47, 45], [47, 45], [47, 45]]}
 BOATMAN_MOUTH = {"file": "sprites/launch_look_mouth.png", "frame_width": 2, "frame_height": 1, "shapes": 2,
                  "columns": 1, "anchor": [[54, 19]]}
 
@@ -152,8 +158,8 @@ character = {
         'collapse': S('nell_collapse'),          # the faint, played where she stands (FALL below); held under a death card
         'croc_attack': S('nell_croc_attack'),    # the reservoir's crocodile bursting out beside her (CROC_DEATH below)
         **{n: S(f'nell_{n}') for n in DEATH_SETS},   # every death its own moment (build_sprites.py; DEATH below)
-        'sit': S('nell_sit'),                    # the opening: sitting against the Cub while she gets her breath
-        'getup': S('nell_getup'),                # ... then onto her knees and up, a hand to her head (GET_UP below)
+        'sit': {**S('nell_sit'), 'talk_overlay': SIT_MOUTH},   # the opening: sitting against the Cub, getting her breath
+        'getup': {**S('nell_getup'), 'talk_overlay': GETUP_MOUTH},   # ... then onto her knees and up, a hand to her head (GET_UP below)
         'wave': S('nell_wave'),                  # the finale: her arm up, waving to the boatman (FLASH below)
         # her gestures for the deeds she describes, played on her where she stands so she isn't turned to the camera
         # to tell them (owner, Dec 21 2026; build_reactions.py: drawn from her pose sheets in whole pixels)
@@ -194,6 +200,21 @@ def FULL(meter):
 # deaths (owner, Dec 17 2026: King's Quest V danger, fair): each hazard is seen or said first, the first careless try
 # only warns (it sets a flag), the second kills. The card ends with what to do instead. Unvoiced lines.
 DEATH_SOUND = {'sound': 'audio/death.mp3'} if have('audio/death.mp3') else {}
+
+
+def COME_TO(then=(), words=()):
+    """A collapse she comes round from (round 18, the owner: "she needs to be in that position she was at the plane
+    crash ... like when she gets up from that"): she crumples where she stands, the screen goes black on her lying
+    there, comes back up on her sitting propped on the ground with a hand to her head (the opening's `sit`), and she
+    gets up as she does at the crash (`getup`); all her own sets, drawn at her spot, facing and depth. `words` are said
+    as the sit shows (her seated mouth moves on them, SIT_MOUTH, and she goes on talking as she gets up); `then` once
+    she stands."""
+    return {'type': 'play_pose', 'steps': [
+        {'sprite_set': 'collapse', 'seconds': 3.4, 'at_frame': 6,
+         'effects': [CUE('fade_to_black', seconds=0.8, hold=1.6, fade_back=1.4)]},   # black from 2.8 s to 4.4 s
+        {'sprite_set': 'sit', 'seconds': 3.0, **({'effects': list(words)} if words else {})},   # swapped in the dark
+        {'sprite_set': 'getup', 'seconds': 1.7}],
+        'then': [{'type': 'set_character', 'sprite_set': 'idle'}, *then]}
 
 
 def FALL(seconds, sprite_set='collapse', then=(), **step):
@@ -387,6 +408,8 @@ def pose_prop(id, name, at, set_name, side='r'):
 # chore"): the first drink of water she boiled herself sets water_solved, said once, and the Water meter stops draining
 # and leaves the screen (its active_when and visible_when). Energy stays a meter for good.
 WATER_SOLVED = [SF('water_solved'), FULL('water')]
+DRINK_NUDGE = "I'm thirsty. I should drink before I walk."   # recorded; the hint's nudge and the first boil's end
+EAT_NUDGE = "I'm worn out. I need to eat something."         # recorded; the hint's nudge and the energy_low event
 DRINK_FIRST = [REM('tube_boiled'), ADD('bamboo_tube'), *WATER_SOLVED,
                SAY("Boiled, cooled, and the best water I've ever had. Creek, fire, green bamboo: I can make safe water "
                    "now, wherever I am. That's one thing I can stop worrying about.")]
@@ -436,12 +459,13 @@ def GRAB(spot):
     return (x - dx if facing == 'left' else x + dx, y + dy)
 
 
-# the machete on the tin's back rim, its grip off the corner toward her: she kneels on the last of the floor right of
-# the tin (the floor stops at the tin's lip) and her hand closes on the grip. The sheet is drawn grip-left and laid
-# flipped; the grip's middle is 34 units right of the sheet's bottom-centre and 7 up (build_sprites.py MACHETE). It
-# lies 8 units under her fingertips, so the blade rests on the rim and her fingers close over the grip's top
-MACHETE_SPOT = (462, 596, 'left')
-MACHETE_AT = (round(GRAB(MACHETE_SPOT)[0] - 34), round(GRAB(MACHETE_SPOT)[1] + 7 + 8), 100, 34)
+# the machete IN the open tin (round 18, the owner: "the machete's not even in that box"; it lay level on the far rim,
+# outside it): tilted down into the opening, the blade inside its walls, the grip up over the far-right rim on the dirt
+# by the corner (build_sprites.py machete_in_tin). She kneels on the dirt right of the tin (the floor runs down to the
+# ferns' tops there) and her hand closes on the grip: the sheet is drawn grip-left and laid flipped; the grip's middle
+# is 33 units right of the sheet's bottom-centre and 49 up (47x27 game pixels, grip middle at column 40, row 8.5)
+MACHETE_SPOT = (486, 613, 'left')
+MACHETE_AT = (round(GRAB(MACHETE_SPOT)[0] - 33), round(GRAB(MACHETE_SPOT)[1] + 49), 94, 72)
 # into the fig from the crash: she comes in at the top of the trodden path, where it turns out of the sunlit gap, and
 # walks down it to its foot, so the player sees her come in on it (a reviewer, Dec 22 2026: she stood beside it)
 FIG_IN = [VIEW('fig', at=(70, 490), walk_in=False),
@@ -476,9 +500,14 @@ crash_objs = [
                           "Pruitt taught us. It takes. Fire!")], [pit_laid]),
         U('lighter', SAY("I spin the wheel over the stones. Sparks, and they die on the wet litter. A spark needs "
                          "tinder fine as dust to catch."), [pit_bare]),
+        # round 18 (the panel: the direct route never drinks it, so the Water milestone never comes): until she has
+        # drunk water she boiled herself, the boil ends on her own thirst (the hint's recorded nudge), a prompt to
+        # drink it; words only, nothing gated
         U('tube_creek', [REM('tube_creek'), ADD('tube_boiled'), SCORE('boiled', 2), *SFX('boil'),
-                         SAY("I stand the green bamboo in the coals. The water keeps the cane from burning while it "
-                             "boils. A rolling boil, then I let it cool. Safe to drink.")], [pit_lit]),
+                         SEQ(BEAT(SAY("I stand the green bamboo in the coals. The water keeps the cane from burning "
+                                      "while it boils. A rolling boil, then I let it cool. Safe to drink.")),
+                             BEAT(IF([NF('water_solved')], [SAY(DRINK_NUDGE)]), after_voice=True, wait=0.4))],
+          [pit_lit]),
         U('tube_creek', SAY("No fire yet to boil it on."), [pit_bare]),
         U('tube_creek', SAY("It's laid, not lit. A spark first.")),
         U('bamboo_tube', SAY("The tube's empty. Creek water first, then the fire."), [pit_lit]),
@@ -540,7 +569,7 @@ crash_objs = [
     # and blocked until she cuts it (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down,
     # lying across the head of the lane in wait-a-bit vine (build_sprites.py); two strokes of the machete (POSED) open
     # it, and the floor runs on down the lane (the crash room's walk_area_variants) to the swath and the mail sack
-    top_lines(obj('lane_brush', 'Fallen tops', 'Broken treetops and vine lying across the lane.', 600, 720, 168, 101, [
+    top_lines(obj('lane_brush', 'Fallen tops', 'Broken treetops and vine lying across the lane.', 616, 686, 184, 88, [
         I('look', SAY("The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. "
                       "The lane goes on past it into daylight. A few strokes of a machete would open it.")),
         I('hand', SAY("Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.")),
@@ -549,7 +578,8 @@ crash_objs = [
                       SAY("Low strokes, away from my legs, the way Pruitt drilled it. The tangle comes apart, and "
                           "there's the lane, going on down into daylight.")]),
         U('lighter', SAY("Green leaves and wet vine. It would smoke at me and sulk.")),
-    ], walk_to=(486, 600, 'right'), sprite=S('lane_brush', pass_through=False), look_range=False,
+    # round 18: she stands in the lane's head, the tangle round her boots, so the low stroke lands in the tops
+    ], walk_to=(578, 668, 'right'), sprite=S('lane_brush', pass_through=False), look_range=False,
         visible_when=[NF('lane_cut')])),
 ]
 
@@ -588,7 +618,7 @@ creek_objs = [
         U('machete', SAY("I have some already. They'll keep on the plant."), [HAS('bananas')]),
         U('machete', [ADD('bananas'), *SFX('chop'),
                       SAY("One swipe and a hand of bananas drops into my arm.")]),
-    ], walk_to=(656, 568, 'right')),
+    ], walk_to=(634, 578, 'right')),   # round 18: on the gravel, out of the stream
     exit_obj('creek_to_falls', 'Downstream', 'The path follows the creek downstream.', (0, 380, 110, 180),
              (318, 578, 'left'), [VIEW('falls', at=(735, 525))]),
     exit_obj('creek_to_crash', 'Back to the crash', 'The path back to the Cub.', (880, 470, 80, 230),
@@ -605,7 +635,7 @@ falls_objs = [
         *WARNED('lip_warned', [SAY("I edge out onto the moss for a look over. My boot slides an inch toward the "
                                    "drop and I scramble back onto the rock. That moss is wet as soap.")],
                 DEATH("I edge out again for a better look. This time the moss goes first, and I go after it.",
-                      "Follow the Water", "You followed it, all right. Pruitt meant downhill the slow way. The way down "
+                      "Downhill the Fast Way", "You followed it, all right. Pruitt meant downhill the slow way. The way down "
                       "is over the ridge, not over the falls.", cue='shake', facing='left', sets=[('slip', 0.7)],
                       then_go=([(470, 498), (432, 520), (404, 620), (396, 760)], 1.6, 'tumbling'))),
         I('move', SAY("Climb down a waterfall? I'm a pilot, not a salmon.")),
@@ -636,14 +666,13 @@ falls_objs = [
 TRADE = [play_pose(steps=[
             pose_step('capuchin_offer', 0.9),
             pose_step('capuchin_offer', 0.6, sound='audio/monkey.mp3' if have('audio/monkey.mp3') else None, effects=[
-                SHOW('mirror_drop'), HIDE('capuchin'), SHOW('capuchin_beg'),
+                SHOW('mirror_drop'), HIDE('capuchin'),
                 MOVE_OBJ('mirror_drop', [(330, 590)], 0.8, then=[HIDE('mirror_drop'), SHOW('mirror_ground')]),
-                # empty hands now (the sheet's begging frames, mirrored to reach right), down to her fist (about y 335)
-                MOVE_OBJ('capuchin_beg', [(362, 352)], 0.35, facing='left')]),
-            pose_step('capuchin_reach', 1.0, effects=[
-                REM('bananas'), SS('capuchin', 'eating'),
-                MOVE_OBJ('capuchin_beg', [(345, 270)], 0.45, facing='left',
-                         then=[HIDE('capuchin_beg'), SHOW('capuchin_eat')])])]),
+                # round 18 (the owner: his tail hooked to the branch, not dragged over): he swings down to her fist on
+                # his tail and springs back up along it, one drawn sheet (build_sprites.py capuchin_hang, 1.6 s)
+                SHOW('capuchin_hang')]),
+            pose_step('capuchin_reach', 1.0, effects=[REM('bananas'), SS('capuchin', 'eating')])],
+            then=[HIDE('capuchin_hang'), SHOW('capuchin_eat')]),
          SAY("I hold up a banana. He drops the mirror like it bit him and snatches the banana out of my hand. Fair "
              "trade, as far as he's concerned.")]
 fig_objs = [
@@ -717,7 +746,8 @@ fig_objs = [
     ], walk_to=(420, 560, 'left'), look_range=False, visible=False, sprite=S('capuchin_eat', pass_through=False)),
      'position': {'x': 345, 'y': 270}},
     prop('mirror_drop', 'Mirror', 340, 262, S('prop_mirror', pass_through=True), visible=False),
-    prop('capuchin_beg', 'Capuchin', 345, 270, S('capuchin_beg', pass_through=True), visible=False),
+    # the swing's sheet stands at the foot of his reach: its top is his seat on the branch (345, 270)
+    prop('capuchin_hang', 'Capuchin', 353, 353, S('capuchin_hang', pass_through=True), visible=False),
     prop('capuchin_offer', 'Nell', 420, 560, S('nell_offer_l', pass_through=True), visible=False),
     prop('capuchin_reach', 'Nell', 420, 560, S('nell_reach_high_l', pass_through=True), visible=False),
     obj('mirror_ground', 'Signal mirror', 'My signal mirror, in the leaves.', 330, 592, 70, 40, [
@@ -880,6 +910,8 @@ trail_objs = [
         I('look', SAY("An old man in a straw hat, barefoot, with a coil of rope over his shoulder. A chiclero: they "
                       "tap the sapodilla trees for chewing gum, months at a time out here.")),
         # he says his name before anything calls him by it (met_tito: the reveals lint's flag for "Tito")
+        # met_tito set as the talk starts (a deed never waits in a later beat: leaving the room would lose it), and
+        # the hover name follows it (round 18: "Old man" stayed after he named himself; named_swap below)
         I('talk', [SF('met_tito'), SEQ(BEAT(SAY("Hello! I came down in a plane, the yellow one in the trees. Nell Ferris.")),
                                        BEAT(TITO(TITO_INTRO), after_voice=True, wait=0.3),
                                        BEAT(TITO_TALK, after_voice=True))], [NF('met_tito')]),
@@ -921,7 +953,13 @@ trail_objs = [
         I('look', SAY("A ceiba right at the lip of the gully, roots like walls. Nothing in this forest is more "
                       "firmly planted.")),
         I('hand', SAY("Smooth and cool. Strong enough to hang the Cub from.")),
-        U('liana', [REM('liana'), SF('line_tied'), SHOW('hand_line'), SCORE('line', 2),
+        # round 18 (the panel: the rope simply appeared): she reaches up and takes the turns round the trunk, kneels
+        # to tie the bowline, and the line is there as the knot is made (presentation only: the deeds as before)
+        U('liana', [{'type': 'play_pose', 'facing': 'right', 'steps': [
+                        {'sprite_set': 'reach', 'seconds': 1.0},
+                        {'sprite_set': 'kneel', 'seconds': 0.8},
+                        {'sprite_set': 'kneel', 'seconds': 0.9,
+                         'effects': [REM('liana'), SF('line_tied'), SHOW('hand_line'), SCORE('line', 2)]}]},
                     SAY("Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw "
                         "the coil down the bank. A hand line, down the mud and across.")]),
         U('machete', SAY("No. That tree is my anchor.")),
@@ -1079,8 +1117,15 @@ cave_objs = [
 
 # ── the river: the signal and the rescue ─────────────────────────────────────────────────────────────────────────
 LAUNCH_AT = (430, 410)
+# round 18 (the owner: "come in from the kind of the middle where the river goes into the back, and have him kind of
+# snake through and get larger as he approaches us"): small where the river bends out of the trees, then along its bends (right, back left, in to its mark) in one run,
+# growing through its drawn sizes (build_sprites.py launch_w*, move_object `size`) to its full size at its mark, in
+# 3.8 s (was 5 s straight in from the left). One run, not a leg per bend: between chained runs the object is drawn
+# for a frame at its own (full) size.
+LAUNCH_FROM = (452, 318)
+LAUNCH_PATH = [(505, 342), (418, 370), LAUNCH_AT]
 LAUNCH_IN = [SHOW('launch'), *SFX('engine'),
-             MOVE_OBJ('launch', [LAUNCH_AT], 5.0, facing='right',
+             MOVE_OBJ('launch', LAUNCH_PATH, 3.8, facing='right', size=(0.21, 1.0),
                       then=[HIDE('launch'), SHOW('launch_look'), SF('launch_here')])]
 SMOKE = [REM('green_leaves'), SF('smoke'), SCORE('smoke', 1), *SFX('smoke_hiss'),
          SEQ(BEAT(SAY(SMOKE_LINE, 'smoke')),
@@ -1118,9 +1163,11 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
              # (it runs in along the bank, left of the fire, to the bar where she stands, and she walks up to its side)
              # round 12 (Film Director): she waves the moment he calls, arm up twice, then stands facing the river
              # while it runs in (about 3 s), and walks down as it touches the bar; her call is a caption until a take
-             BEAT(WAVE, SAY(HAIL_LINE, 'hail'), MOVE_OBJ('launch_wave', [(370, 440), (300, 462)], 3.0),
+             # round 18 (the panel: the launch sat behind her): it stops a hull's length off the bar's left end and
+             # she walks to its bow side, facing it, so the bow and the boatman read clear beside her
+             BEAT(WAVE, SAY(HAIL_LINE, 'hail'), MOVE_OBJ('launch_wave', [(370, 440), (334, 456)], 3.0),
                   *SFX('engine'), after_voice=True, wait=0.2),
-             BEAT(TRAVERSE([(244, 528)], 1.8, 'walk', from_here=True, facing='up'), wait=1.9),
+             BEAT(TRAVERSE([(190, 540)], 1.8, 'walk', from_here=True, facing='right'), wait=1.9),
              BEAT(CUE('fade_to_black', seconds=1.4, hold=1.6, fade_back=0.8), wait=3.0),
              BEAT(WIN_CARD, wait=1.5), in_view=False)]
 # the fer-de-lance asleep at the foot of the heap (owner, Dec 17 2026: danger): seen in the Look, warned on the first
@@ -1224,7 +1271,9 @@ river_objs = [
     ], look_range=False),
     obj('launch', 'Launch', 'A river launch.', 220, 420, 200, 120, [
         I('look', SAY("A launch coming up the river.")),
-    ], visible=False, look_range=False, sprite=S('launch', pass_through=True)),
+    ], visible=False, look_range=False,
+        sprite={**S('launch', pass_through=True),
+                'sizes': json.load(open(os.path.join(SCN, 'sprites', 'launch_sizes.json')))}),
     obj('launch_look', 'Launch', 'The mission launch, idling in the river.', 505, 440, 200, 120, [
         I('look', SAY("The launch, idling mid-river. The boatman's standing under the awning, shading his eyes, "
                       "looking at the smoke and not at me. Against the bright gravel I'm nothing.")),
@@ -1248,7 +1297,8 @@ for o in river_objs:
     # round 17 (the panel): idling on the water left of the smoke column, the boatman shading his eyes in the clear
     # (at (505, 435) its hull sat on the gravel's edge and the smoke hid him)
     if o['id'] in ('launch', 'launch_look', 'launch_wave'):
-        o['position'] = {'x': 220 if o['id'] == 'launch' else LAUNCH_AT[0], 'y': LAUNCH_AT[1]}
+        o['position'] = ({'x': LAUNCH_FROM[0], 'y': LAUNCH_FROM[1]} if o['id'] == 'launch'
+                         else {'x': LAUNCH_AT[0], 'y': LAUNCH_AT[1]})
 
 # ── the five side views (owner, Dec 18 2026: "more vast", open from the start; two with danger, the rest for the beauty
 # of the place). Each hangs off a room of the first minutes: the spring pool up a side stream from the creek, the
@@ -1521,7 +1571,11 @@ CROC_EVENTS = [
     *[{'id': f'croc_warns_{side}',
        'trigger': {'type': 'all_of', 'conditions': [{'type': 'view_is', 'view': 'aguada'}, F('croc_edge', side),
                                                     NF('croc_warned'), NF('croc_lured')]},
+       # round 18: and the knobs are seen to turn, a V of ripples opening behind them (build_reactions.py
+       # `croc_turn`), the croc itself back in its place after
        'effects': [SF('croc_warned'), SF('croc_edge', 'false'),
+                   {'type': 'play_pose', 'steps': [{'object': 'croc_turn', 'seconds': 2.2}], 'hide_player': False,
+                    'instead_of': ['croc']},
                    SAY("The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the "
                        "clay. Two body lengths, Pruitt said."),
                    TRAVERSE([CROC_BACK[side]], from_here=True)]} for side in ('west', 'east')],
@@ -1640,6 +1694,7 @@ hill_objs = [
 for o in aguada_objs:
     if o['id'] == 'croc':
         o['position'] = {'x': CROC_REST[0], 'y': CROC_REST[1]}      # in the open water between the lily pads
+aguada_objs.append(prop('croc_turn', 'Crocodile', *CROC_REST, S('react_croc_turn', pass_through=True), visible=False))
 
 # ── the jungle as a larder (owner, Dec 19 2026: "food is available in 75% of the screens ... how rich the jungle is
 # in nutrients. So you can find edible food anywhere. So we never get rid of the meter. And we put some like poisonous
@@ -1898,15 +1953,21 @@ chicle_objs += creature('chicle_sulphur', SULPHUR[1], SULPHUR[2], 'sulphur', (59
                         "You and me both, looking for something sweet.",
                         size=(24, 16), fx=SFX('wing_whir'), sequence=[5] * 12 + [4, 0, 1, 0, 4] + [5] * 8)
 # the ruin (life): two coatis, tails up, walk in across the back of the plaza each time she comes, and root by the stair
-RUIN_COATIS = [('ruin_coati', (520, 482), 4.0, [0] * 16 + [1, 1, 1, 0, 1, 1, 1] + [0] * 12 + [2, 0, 2]),
-               ('ruin_coati2', (602, 478), 4.6, [0] * 7 + [2, 0, 2] + [0] * 14 + [1, 1, 0, 1, 1] + [0] * 9)]
+# Dec 22 2026 (the owner: "superimposed kind of weirdly on the temple ... have them come up to our character in the
+# dirt"): they root on the open dirt right of the stair's base, in front of the fallen blocks (whose bases end about
+# y 540), each with a contact shadow; they come in along the plaza's back edge from the east (the floor's own way to
+# the aguada, behind the big boulder at the right), round the block's right end, and down onto the dirt
+RUIN_COATIS = [('ruin_coati', (590, 550), 4.0, [0] * 16 + [1, 1, 1, 0, 1, 1, 1] + [0] * 12 + [2, 0, 2]),
+               ('ruin_coati2', (704, 556), 4.6, [0] * 7 + [2, 0, 2] + [0] * 14 + [1, 1, 0, 1, 1] + [0] * 9)]
+COATI_IN = [(1010, 500), (824, 504), (734, 530)]       # the enter's way, before each one's spot
+COATI_SHADOW = {'width': 34, 'height': 5, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.55, 'offset_y': -1}
 # Dec 22 2026 (the owner: "they need to like run into that door and disappear. They just like evaporate up on the
 # wall"): each runs up the stair (the first on its treads, the second up the stepped side beside them) to the
 # doorway at its top (about x 532-568, sill y 187) and goes over the sill into the dark of the door, fading there
-COATI_WAYS = {'ruin_coati': [(500, 456), (506, 380), (520, 300), (534, 232), (545, 196), (549, 186), (550, 172)],
-              'ruin_coati2': [(588, 440), (578, 344), (566, 258), (557, 204), (553, 188), (552, 176)]}
+COATI_WAYS = {'ruin_coati': [(548, 528), (516, 494), (500, 456), (506, 380), (520, 300), (534, 232), (545, 196), (549, 186), (550, 172)],
+              'ruin_coati2': [(660, 552), (612, 548), (546, 526), (526, 490), (574, 420), (578, 344), (566, 258), (557, 204), (553, 188), (552, 176)]}
 COATI_FACING = {'ruin_coati': 'right', 'ruin_coati2': 'left'}
-ruin_objs += [{**o, 'leave': {**o['leave'], 'fade_out': 0.3}} if o.get('leave') else o
+ruin_objs += [{**o, 'shadow': COATI_SHADOW, 'leave': {**o['leave'], 'fade_out': 0.3}} if o.get('leave') else o
               for o in (o for cid, at, secs, seq in RUIN_COATIS for o in creature(
     cid, 'Coatis', 'Two coatis rooting at the foot of the stair, tails straight up.', 'coati', at,
     "Two coatis rooting round the foot of the stair, tails straight up like flagpoles. They walked in as if they own "
@@ -1915,7 +1976,7 @@ ruin_objs += [{**o, 'leave': {**o['leave'], 'fade_out': 0.3}} if o.get('leave') 
     "Good morning. They keep rooting. I'm not a beetle, so I'm not interesting.",
     flee=(COATI_WAYS[cid], 3.0, COATI_FACING[cid]), fly='coati_walk', flip=True,
     size=(40, 40), sequence=seq,                          # round 13: rooting (the snout down a row) and a tail flick
-    enter=([(1010, at[1] - 6)], secs, 'left'),            # every visit they walk in from the east, tails up (`enter`)
+    enter=(COATI_IN, secs, 'left'),                       # every visit they walk in from the east, tails up (`enter`)
     group=[c[0] for c in RUIN_COATIS]))]                   # round 16: "They trot off": a Hand on either sends both
 
 # the spring pool (a joke): a peccary pair at the far edge (the jobos' Look names "the pigs"), rooting (their idle frame:
@@ -2060,6 +2121,9 @@ items = [
 # signal fire with `remove_item`). Panel round 2: she talked about the flame with nothing in her hands.
 TORCH_HELD = {'slot': 'hand', 'sprite_file': 'sprites/torch_held.png', 'frame_width': NELL['torch']['frame_width'],
               'frame_height': NELL['torch']['frame_height'], 'anchor': 'hand', 'pivot': NELL['torch']['pivot'],
+              # round 18 (the owner: the torch in her hand, not on her wrist): out from the fist, leaning clear of her
+              # arm, its own picture side-on and from behind (build_sprites.py held_torch)
+              'side': NELL['torch']['side'], 'back': NELL['torch']['back'],
               'auto_equip': True}
 for it in items:
     if it['id'] == 'torch':
@@ -2348,17 +2412,21 @@ meters = [
                                 sets=[('dry_out', None)])])],
                          # she drops where she is, the screen goes black on her lying there, and she is up again
                          [SF('collapsed'), {'type': 'meter_set', 'meter': 'water', 'amount': 7},
-                          DELAY(2.4, [FALL(3.6, at_frame=6,
-                                           effects=[CUE('fade_to_black', seconds=0.8, hold=1.6, fade_back=1.4)],
-                                           then=[SAY("I came to where I fell, mouth like sand. I'd walked till I "
-                                                     "dropped. Next time I won't get up. Drink first, then walk: "
-                                                     "boiled water, or the vine at the fig.")])])])])]},
+                          DELAY(2.4, [COME_TO(words=[SAY("I came to where I fell, mouth like sand. I'd walked till I "
+                                                   "dropped. Next time I won't get up. Drink first, then walk: "
+                                                   "boiled water, or the vine at the fig.")])])])])]},
     {'id': 'energy', 'label': 'Energy', 'max': 5, 'initial': 5, 'color': '#e6b85a',
      'tip': "Hard work wears it down. Eat to get it back: the jungle is full of food you can name (bananas, figs, fallen fruit). Never eat what you can't name.",
-     'warnings': [{'at': 1, 'message': "I'm running on nothing. Bananas: food I can name."}],
+     # the low mark only (the HUD's warning colour); the words are the one-shot `energy_low` event (round 18: the
+     # warning was a caption lost under the action's own line, and said every time)
+     'warnings': [{'at': 1}],
+     # round 18 (the owner): she sits down where she is, a hand to her head as at the crash, and gets up again
      'on_empty': [CUE('dim', seconds=1.5), {'type': 'meter_set', 'meter': 'energy', 'amount': 2},
                   SAY("Everything goes grey at the edges, and I have to stop and wait it out. Ten minutes, and I "
-                      "can go on. I need to eat.")]},
+                      "can go on. I need to eat."),
+                  DELAY(0.3, [{'type': 'play_pose', 'steps': [{'sprite_set': 'sit', 'seconds': 2.6},
+                                                              {'sprite_set': 'getup', 'seconds': 1.7}],
+                               'then': [{'type': 'set_character', 'sprite_set': 'idle'}]}])]},
 ]
 
 SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win', 'death') if have(f'audio/{k}.mp3')}
@@ -2367,9 +2435,9 @@ SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win'
 H_MACHETE = H("My machete is lying across the survival tin by the Cub.", [NHAS('machete')],
               nudge="A bush pilot never goes anywhere without a blade.")
 H_DRINK = H("I should drink: use the boiled water on myself, or cut the thick vine at the fig with the machete.",
-            [{'type': 'meter_below', 'meter': 'water', 'threshold': 7}, NF('water_solved')], nudge="I'm thirsty. I should drink before I walk.")
+            [{'type': 'meter_below', 'meter': 'water', 'threshold': 7}, NF('water_solved')], nudge=DRINK_NUDGE)
 H_EAT = H("I should eat: figs under the big fig, bananas at the creek, fallen fruit nearly anywhere. Food I can name.",
-          [{'type': 'meter_below', 'meter': 'energy', 'threshold': 2}], nudge="I'm worn out. I need to eat something.")
+          [{'type': 'meter_below', 'meter': 'energy', 'threshold': 2}], nudge=EAT_NUDGE)
 GLOBAL_HINTS = [H_MACHETE]
 hints = {
     'crash': [
@@ -2517,7 +2585,8 @@ views = [
           'ambient_lighting': {'flicker': False, 'lights': [light(0.42, 0.15, 0.22, [255, 236, 170], 0.2, 0.12, 0.12)]}}),
     view('canopy', 'Top of the Fig', canopy_objs, None, [motes({'x': 0, 'y': 0, 'width': 960, 'height': 300}, 5,
                                                               color=(255, 255, 255), opacity=0.25)],
-         {'back_label': 'Climb down', 'camera_drift': {'zoom': 1.04, 'seconds': 18, 'pan': [-10, 4]}},
+         # round 18 (the owner): no breathing zoom; the whole picture still, zoomed out
+         {'back_label': 'Climb down'},
          walking=False),
     view('trail', 'Rough Camp', trail_objs, (416, 506, 'left'),
          [{'kind': 'drift', 'region': {'x': 310, 'y': 300, 'width': 70, 'height': 180}, 'count': 10, 'angle': -90,
@@ -2535,7 +2604,15 @@ views = [
     view('cave', 'The Cave Mouth', cave_objs, (290, 570, 'right'),
          [{'kind': 'drift', 'region': {'x': 330, 'y': 170, 'width': 310, 'height': 330}, 'count': 5, 'angle': 90,
            'spread': 2, 'speed': 90, 'sway': 0, 'period': [1.5, 3], 'size': 1, 'opacity': 0.5,
-           'color': [200, 220, 240]}],
+           'color': [200, 220, 240]},
+          # round 18 (the panel: the painted stream widens toward the frame's corner and reads as flowing OUT, while
+          # every line says it runs into the hill): flecks of foam riding the water up into the passage, one emitter
+          # a stretch of the stream, each along its own bend
+          *[{'kind': 'drift', 'region': band, 'count': n, 'angle': ang, 'spread': 4, 'speed': 22, 'sway': 0,
+             'period': [1.4, 2.2], 'size': 1, 'opacity': 0.65, 'color': [214, 228, 240]}
+            for band, n, ang in (([[432, 462], [600, 519], [600, 535], [432, 476]], 4, -161),
+                                 ([[600, 517], [760, 592], [760, 614], [600, 537]], 5, -155),
+                                 ([[760, 590], [900, 678], [900, 706], [760, 616]], 5, -147))]],
          {'ambient_lighting': {'flicker': False, 'lights': [light(0.5, 0.75, 0.3, [200, 230, 180], 0.2, 0.05, 0.1)]},
           'lighting_variants': [{'when': [HAS('torch')], 'lighting': {'flicker': True, 'lights': [
               light(0.5, 0.75, 0.3, [200, 230, 180], 0.2, 0.05, 0.1),
@@ -2657,13 +2734,20 @@ adventure = {
                      'hill_steps': ['old steps climbing away from the water'],
                      'orchids': ['pink and white orchids on the bark'],
                      'maya_wall': ['square stone blocks on the far bank']},
-                 'pose_fit': {k: 'she kneels: the frame is cropped to the kneeling figure' for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel')},
+                 'pose_fit': {k: 'she kneels: the frame is cropped to the kneeling figure' for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel',
+                                                                                                      'driftwood_kneel_torch', 'driftwood_kneel_leaves')},
+                 # round 18: he is swapped in from the tail-swing sheet, whose top is his seat (the sheet's foot
+                 # is his lowest reach, so the two positions are 82 units apart though he never jumps)
+                 'pop_in': {'capuchin_eat': 'swapped in from capuchin_hang at the top of its swing, on his seat'},
                  'stand_spot': {'far_river': 'a view across the valley from the lip of the plateau: she looks, she does not reach',
                                 'orchids': 'high on the tree past the boulder: her Hand declines to pick them, from the path',
                                 'snake': 'she keeps the whole heap between her and the snake: the rap comes from the near end',
                                 'arrive:fig:286,562': 'the floor\'s far-left tip, on bare dirt: the ferns above her are behind her, at the back of the path',
                                 'arrive:falls:756,518': 'the back of the rock shelf, by the tree roots: the notch above her is the roots behind her, nothing at her boots',
-                                'arrive:pool:380,640': 'the foot of the path in, on bare sand: the floor narrows to the path there, nothing at her boots'},
+                                'arrive:pool:380,640': 'the foot of the path in, on bare sand: the floor narrows to the path there, nothing at her boots',
+                                # round 18: the fallen tops sprite (Gemini) sits a little up the lane so the chop lands in it
+                                'lane_brush': 'she stands in the head of the lane with the tops drawn in front of her shins, so the low stroke lands in them',
+                                'arrive:crash:600,676': 'the way up from the swath: only open once the tops are cut, so they are gone (lane_cut)'},
                  # round 11: an arrival at the foot of something cut from the floor (Don Tito's fire stones) warns
                  'stand_spot_cut': True,
                  # the owner asked for Pruitt's rule said in the opening, over the 20-30 s bar (Dec 20 2026)
@@ -2689,8 +2773,9 @@ adventure = {
         'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
                     "Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area "
                     "themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a "
-                    "direction a person chose; every sound made by code (tools/chiptune.py, tools/sfx.py); full list "
-                    "in audio/CREDITS.md."),
+                    "direction a person chose; the jungle and creek beds, the howlers and the rest of the main sounds "
+                    "made with ElevenLabs sound generation, the others made by code (tools/sfx.py); full list in "
+                    "audio/CREDITS.md."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
     },
@@ -2771,7 +2856,12 @@ adventure = {
                 'trigger': {'type': 'all_of', 'conditions': [{'type': 'view_is', 'view': 'trail'}, HAS('torch')]},
                 'effects': [TITO("¡Ocote! Now you smell like a pine stump, señora. In the cave, watch the flame. Where "
                                  "it leans, the air goes, and the air knows the way out.")]},
-               *CROC_EVENTS],
+               *CROC_EVENTS,
+               # round 18 (the panel: Energy at 1 of 5 on the route with nothing said): the first time it gets that
+               # low she says so, in her recorded hint nudge, after whatever she is saying; once a game
+               {'id': 'energy_low', 'one_shot': True,
+                'trigger': {'type': 'meter_below', 'meter': 'energy', 'threshold': 2},
+                'effects': [SAY(EAT_NUDGE)]}],
     'phases': [{'id': 'start', 'name': 'The crash', 'on_enter': [ADD('lighter'), opening]}],
 }
 
@@ -2854,13 +2944,13 @@ POSED = {
     'fire_pit': ('kneel', (575, 495, 'right')),
     'creek_water': ('kneel', (470, 550, 'right')),
     'bamboo': ('chop', (390, 550, 'right')),
-    'bananas_plant': ('chop', (656, 568, 'right')),
+    'bananas_plant': ('chop', (634, 578, 'right')),
     'lianas': ('chop', (640, 560, 'right')),
     'water_vine': ('chop', (288, 564, 'left')),
     'stump': ('chop', (640, 525, 'left')),
     'stump_east': ('chop', (768, 616, 'right')),
     'cane': ('chop', (676, 560, 'right')),
-    'lane_brush': ('chop', (486, 600, 'right')),
+    'lane_brush': ('chop', (578, 668, 'right')),
     'driftwood': ('kneel', (365, 555, 'right')),
     'launch_look': ('mirror', (330, 600, 'right')),
     # the torch held out at the cave (round 3: "I hold the torch to it" with nothing shown): every Look or use with the
@@ -2877,6 +2967,12 @@ POSED_ON_HER = {('driftwood', 'machete')}
 WITH_PROP = {('fire_pit', 'tube_creek'): 'boil_pot'}
 # after the strokes, the pose that finishes the deed: she drinks from the cut vine (round 3: told, not shown)
 THEN_POSE = {'water_vine': 'drink'}
+# the thing in her hand as she kneels, before the frame the deed lands on (round 18: the signal fire was full on the
+# kneel's first frame): the torch held out at the heap, an armful of green leaves (build_reactions.py `kneel_with`)
+IN_HAND = {('driftwood', 'torch'): 'kneel_torch', ('driftwood', 'green_leaves'): 'kneel_leaves'}
+# a pose played in deeper shade than the room's open floor (round 18: the lane's head, under the ferns at the frame's
+# foot), lit down to it (the sprite-light lint)
+POSE_FILTER = {'lane_brush': 'brightness(0.8)'}
 WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
 DEEDS = {'add_item', 'remove_item', 'set_state', 'set_flag', 'add_score', 'meter_add', 'show_object', 'hide_object'}
 
@@ -2888,12 +2984,15 @@ def pose_props(adventure):
     for oid, (kind, _) in POSED.items():
         o = next(x for x in adventure['objects'] if x['id'] == oid)
         side = 'l' if o['walk_to'].get('facing') == 'left' else 'r'
-        names = (['chop_up', 'chop_down'] if kind == 'chop' else [kind]) + ([THEN_POSE[oid]] if oid in THEN_POSE else [])
+        names = (['chop_up', 'chop_down'] if kind == 'chop' else [kind]) + ([THEN_POSE[oid]] if oid in THEN_POSE else []) \
+            + sorted({n for (o2, _), n in IN_HAND.items() if o2 == oid})
         for n in names:
             pid = f'{oid}_{n}'
             out.append(pid)
             adventure['objects'].append(prop(pid, 'Nell', o['walk_to']['x'], o['walk_to']['y'],
-                                            S(f'nell_{n}_{side}', pass_through=True), visible=False))
+                                            S(f'nell_{n}_{side}', pass_through=True,
+                                              **({'filter': POSE_FILTER[oid]} if oid in POSE_FILTER else {})),
+                                            visible=False))
             views_of[oid]['objects'].append(pid)
         for it in o['interactions']:
             then = it['then'] if isinstance(it['then'], list) else [it['then']]
@@ -2917,19 +3016,40 @@ def pose_props(adventure):
             deeds = [e for e in then if e.get('type') not in WORDS and e.get('type') != 'play_sound']
             snd = sounds[0] if sounds else None
             if kind == 'chop':
-                steps = [pose_step(f'{oid}_chop_up', 0.3), pose_step(f'{oid}_chop_down', 0.35, sound=snd),
-                         pose_step(f'{oid}_chop_up', 0.3), pose_step(f'{oid}_chop_down', 0.45, sound=snd,
-                                                                    effects=[] if oid in THEN_POSE else deeds)]
+                # two swings, the deed on the second; one when her words say one (round 18, the owner: "She says 1
+                # swipe ... but the animation shows 2 swipes"), the deed on its hit
+                one = 'one swipe' in json.dumps(words).lower()
+                steps = ([] if one else [pose_step(f'{oid}_chop_up', 0.3), pose_step(f'{oid}_chop_down', 0.35, sound=snd)]) \
+                    + [pose_step(f'{oid}_chop_up', 0.35 if one else 0.3),
+                       pose_step(f'{oid}_chop_down', 0.6 if one else 0.45, sound=snd,
+                                 effects=[] if oid in THEN_POSE else deeds)]
                 if oid in THEN_POSE:   # the deed lands on the finishing pose (the water is drunk as she drinks)
                     steps.append(pose_step(f'{oid}_{THEN_POSE[oid]}', 1.8, effects=deeds))
             elif (oid, it.get('item')) in WITH_PROP:   # a thing set in place for the deed, there while she kneels
                 steps = [pose_step(f'{oid}_{kind}', 1.6, sound=snd), pose_step(f'{oid}_{kind}', 2.0, effects=deeds)]
                 it['then'] = [play_pose(steps=steps, also=[WITH_PROP[(oid, it['item'])]]), *words]
                 continue
+            elif kind == 'kneel':   # a beat down on her knee (the thing in her hand, if any), then the deed lands
+                first = IN_HAND.get((oid, it.get('item')), kind)
+                steps = [pose_step(f'{oid}_{first}', 0.9), pose_step(f'{oid}_{kind}', 1.1, sound=snd, effects=deeds)]
             else:
                 steps = [pose_step(f'{oid}_{kind}', 2.6 if kind == 'mirror' else 1.6, sound=snd, effects=deeds)]
             it['then'] = [play_pose(steps=steps), *words]
     return out
+
+
+def named_swap(adventure, oid, name, flag):
+    """A stranger named once he says who he is (ADVENTURE_SCHEMA → Hover names: "a second object, swapped by flag"):
+    a copy of the finished hotspot under his name, shown once `flag` is set, the stranger's hidden by it; the same
+    interactions, so nothing answers differently (round 18: "Old man" stayed on the hover after "Don Tito")."""
+    o = next(x for x in adventure['objects'] if x['id'] == oid)
+    named = json.loads(json.dumps(o))
+    named.update(id=f'{oid}_named', name=name, visible_when=[F(flag)])
+    named['visual'] = {**named.get('visual', {}), 'label': name}
+    o['visible_when'] = [*o.get('visible_when', []), NF(flag)]
+    adventure['objects'].insert(adventure['objects'].index(o) + 1, named)
+    view = next(v for v in adventure['views'] if oid in v['objects'])
+    view['objects'].insert(view['objects'].index(oid) + 1, named['id'])
 
 
 def voice_catch_alls(adventure):
@@ -2990,7 +3110,10 @@ REACTIONS = {
     'capuchin': {'look': CAPUCHIN_FLASH,
                  # the flash in her eye, staged on the words: he tilts the steel to the sun, the glint on her eye, her
                  # hand up to her face (the reaction's step carries her flinch, timed to the blaze frame)
-                 'talk': {'r': 'react_capuchin_flash', 'nell_at': ('flinch', 2)},
+                 # round 18 (the panel: no flash reached her): the blaze lands as a white flash over the picture,
+                 # her glare, on the same frame as her flinch
+                 'talk': {'r': 'react_capuchin_flash', 'nell_at': ('flinch', 2),
+                          'cue_at': [CUE('flash', seconds=0.35, color=[255, 255, 240])]},
                  'hand': {'r': 'react_capuchin_hop', 'nell': 'reach'},
                  ('use_item', 'machete'): {'r': 'react_capuchin_hop', 'nell': 'hand_out'},
                  ('use_item', 'lighter'): {'r': 'react_capuchin_flash', 'nell': 'hand_out'},
@@ -3151,7 +3274,7 @@ def react_pass(adventure):
                         st['sound'] = f"audio/{spec['sound']}.mp3"
                     if spec.get('nell_at'):
                         name, frame = spec['nell_at']
-                        st['effects'] = [NELL(name, facing=toward(on))]
+                        st['effects'] = [NELL(name, facing=toward(on)), *spec.get('cue_at', [])]
                         st['at_frame'] = frame
                     add.append({'type': 'play_pose', 'steps': [st], 'hide_player': False, 'instead_of': [on]})
                     counts['reactions'] += 1
@@ -3243,6 +3366,7 @@ if __name__ == '__main__':
     pose_props(adventure)
     REACTED = react_pass(adventure)
     food_flags(adventure)
+    named_swap(adventure, 'tito', 'Don Tito', 'met_tito')
     check_score(adventure)
     # every object is in exactly one view, except the hero herself (character.object_id), who is in every walking one
     seen = {}

@@ -265,3 +265,106 @@ def paint_leg(cell, side, donor, donor_side, cloth, legs_from=0.55, boots_from=0
     out = cell.copy()
     out[..., :3] = rgb.astype(np.uint8)
     return out
+
+
+# ── toward and away rows made from her standing frame (Dec 20 2026, the owner: "redraw the walking on the postwoman") ─
+# Gemini drew her front and back walk as three-quarter views that turn left and right from frame to frame, with the
+# legs scissoring across the middle (a catwalk) and one away frame turned nearly side-on. A walk toward or away from
+# us is the standing frame with whole-pixel edits (Follow the Water's round 12 method, made for a skirt): the back foot
+# a little up as the other plants, the swing foot well up as it passes, the hips a row lower on each stride, and the
+# hands swinging against the legs. Every pixel is one of the standing frame's own, so she looks exactly as she stands.
+
+def leg_top(cell, frac=0.74):
+    """The first row under the skirt: the top of the run of rows, followed up from the soles, where the figure is two
+    pieces (the legs apart); `frac` of the height if they never part (the smallest sizes)."""
+    a = cell[..., 3] > 0
+    y0, y1 = _rows(a)
+    top = None
+    for y in range(y1, y0, -1):
+        xs = np.nonzero(a[y])[0]
+        if len(xs) and (np.diff(xs) > 1).any():
+            top = y
+        elif top is not None and y < y1 - 2:
+            break
+    lo = int(y0 + (y1 - y0) * 0.6)
+    return top if top is not None and top > lo else int(y0 + (y1 - y0) * frac)
+
+
+def raise_foot(cell, side, px, top):
+    """The leg on screen `side` ('left' or 'right') `px` rows shorter from `top` (the hem) down: its shin and shoe move
+    up, foreshortened as the knee comes forward, while the other shoe keeps the ground."""
+    if px <= 0:
+        return cell
+    a = cell[..., 3] > 0
+    H, W = a.shape
+    xs = np.nonzero(a[top:].any(0))[0]
+    mid = (xs[0] + xs[-1] + 1) / 2
+    cols = np.arange(W) < mid if side == 'left' else np.arange(W) >= mid
+    out = cell.copy()
+    piece = cell[top + px:, cols]
+    out[top:, cols] = 0
+    out[top:H - px, cols] = piece
+    return out
+
+
+def hips(cell, dy, top):
+    """The figure `dy` rows shorter (a skirt row above the hem removed, so head, jacket and skirt come down while the
+    legs keep the ground): the low hips of a stride."""
+    if dy <= 0:
+        return cell
+    y = max(1, top - 3)
+    return np.concatenate([np.zeros_like(cell[:dy]), np.delete(cell, range(y - dy, y), axis=0)])
+
+
+def swing(cell, side, dy, top):
+    """The hand (and anything hanging beside the skirt: the bag) on screen `side` moved `dy` rows (down: swung toward
+    the camera, up: away): the pixels outside the skirt's width, from the elbows to the hem."""
+    if dy == 0:
+        return cell
+    a = cell[..., 3] > 0
+    H, W = a.shape
+    y0, _ = _rows(a)
+    ys = int(top - (top - y0) * 0.12)                 # mid-skirt: its width is the body's
+    xs = np.nonzero(a[ys])[0]
+    t0, t1 = xs[0], xs[-1]
+    cols = np.arange(W) < t0 if side == 'left' else np.arange(W) > t1
+    band0, band1 = int(y0 + (top - y0) * 0.45), top
+    out = cell.copy()
+    band = cell[band0:band1, cols].copy()
+    out[band0:band1, cols] = 0
+    lo, hi = max(0, band0 + dy), min(H, band1 + dy)
+    dst = out[lo:hi, cols]
+    src = band[lo - (band0 + dy):hi - (band0 + dy)]
+    keep = src[..., 3] > 0
+    dst[keep] = src[keep]
+    out[lo:hi, cols] = dst
+    return out
+
+
+def straight_walk(stand, toward=True):
+    """Four frames (stride, pass, stride, pass; the strides on columns 0 and 2) walking toward (`toward`) or away from
+    us, from one standing frame. The amounts follow her drawn height, so a small Dot steps a pixel and a big one a
+    few."""
+    a = stand[..., 3] > 0
+    y0, y1 = _rows(a)
+    H = y1 - y0 + 1
+    top = leg_top(stand)
+    back = max(1 if H >= 30 else 0, round(H * 0.022))   # the back shoe's heel up as the other plants
+    up = max(1, round(H * 0.05))                       # the swing shoe passing
+    low = 1 if H >= 20 else 0                          # the hips on a stride
+    hand = max(1 if H >= 24 else 0, round(H * 0.022))
+    sgn = 1 if toward else -1
+    pad = np.zeros((up + 2, stand.shape[1], 4), np.uint8)
+    s = np.concatenate([pad, stand])                   # headroom: nothing is cut when a piece moves
+    top += up + 2
+
+    def stride(lead):                                  # `lead`: the screen side of the planted (forward) leg
+        other = 'right' if lead == 'left' else 'left'
+        f = raise_foot(s, other, back, top)
+        f = swing(swing(f, other, sgn * hand, top), lead, -sgn * hand, top)
+        return hips(f, low, top)
+
+    def passing(swinger):
+        return raise_foot(s, swinger, up, top)
+
+    return [stride('left'), passing('right'), stride('right'), passing('left')]

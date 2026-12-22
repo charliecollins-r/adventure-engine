@@ -2,7 +2,7 @@
   tilly_walk_away.png   Tilly from behind, walking away (6 frames), sized like tilly_walk: the character's
                         `walk_away` set, played as she walks up through the round door (directions ["up"])
   biscuit_trot_a/b/c.png Biscuit waking on her pouf (loaf, head up, stretch), hopping down and trotting to the round
-                        door, where she fades out past the brass rim. An object can't move, so each step is drawn
+                        door, where she fades out in the doorway (drawn whole, over the rim). An object can't move, so each step is drawn
                         where it happens (like tilly_climb), shrinking with the floor's depth, with a soft contact
                         shadow; the route is cut into three sheets shown one after another (one sheet would be
                         tens of thousands of pixels wide). Timings and places go to scripts/biscuit_trot.json, which
@@ -132,16 +132,23 @@ for i in range(1, 4):                                                # hop down 
                   28 * np.sin(np.pi * t), 1))
 route = [hop_to, (565, 602), (482, 550), (412, 526), (398, 490), (394, 452), (392, 436)]
 seg = [np.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(route, route[1:])]
-total = sum(seg); n = int(np.ceil(total / SPEED * FPS))
-for i in range(1, n + 1):
-    d = total * i / n; j = 0
+total = sum(seg)
+# the floor at the trot's speed; from the doorway's foot (route[3]) she slows to a careful step up into it, so her
+# fade has time to read (about 0.7 s, six frames) instead of blinking out in three
+SLOW_FROM, SLOW_K = sum(seg[:3]), 0.6
+dists, d = [], 0.0
+while d < total:
+    d = min(total, d + SPEED / FPS * (SLOW_K if d >= SLOW_FROM else 1))
+    dists.append(d)
+for i, d in enumerate(dists, 1):
+    j = 0
     while j < len(seg) - 1 and d > seg[j]: d -= seg[j]; j += 1
     a, b = route[j], route[j + 1]; t = min(1, d / seg[j])
     x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t
-    # she fades only once her feet are past the rim's bottom (y 462), where door_rim_front hides them: she is seen
-    # stepping over it into the doorway, not fading out on the floor in front of it (the panel)
-    fade = float(np.clip((462 - y) / (462 - 436), 0, 1))
-    steps.append((3 + (i + 3) % 5, x, y, 0, 1 - 0.85 * fade))
+    # she is drawn whole, over the painting and the door's rim, the whole way (owner, Dec 22 2026: nothing crops her);
+    # she fades smoothly as she steps up into the doorway, from its foot (y 526) to nothing on the stairs (436)
+    fade = float(np.clip((526 - y) / (526 - 436), 0, 1))
+    steps.append((3 + (i + 3) % 5, x, y, 0, 1 - fade))
 steps.append((3, *route[-1], 0, 0))                                 # gone
 SHEET_S = 0.5                                                        # sheet px per screen px: 2 (sharp when scaled up)
 TROT_K = 1.3                                                         # trot frames' size to the loaf's (head widths)

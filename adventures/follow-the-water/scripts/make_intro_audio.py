@@ -34,6 +34,16 @@ import numpy as np
 import sfx
 
 A = os.path.join(SCN, 'audio')
+
+# round 18: a sound with a recorded ElevenLabs take (recorded_sfx.json, make_recorded_sfx.py) is never overwritten here
+from make_recorded_sfx import recorded_outs
+_RECORDED = recorded_outs()
+for _fn in ('save', 'save_short'):
+    def _skip(x, path, *a, _orig=getattr(sfx, _fn), **kw):
+        if os.path.normpath(os.path.abspath(path)) in _RECORDED:
+            return 0.0
+        return _orig(x, path, *a, **kw)
+    setattr(sfx, _fn, _skip)
 SR = sfx.SR
 R = np.random.default_rng(1953)
 sfx.rng = np.random.default_rng(53)          # sfx.noise() draws from its module generator: seed it for this script

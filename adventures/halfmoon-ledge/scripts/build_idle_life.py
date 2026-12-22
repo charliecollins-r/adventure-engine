@@ -180,14 +180,17 @@ AWAY_3 = [lit(SHIP_3), lit(SHIP_3),
                'HHH..',
                '.R...']),
           ['L.', 'R.']]
-AWAY_2 = [SHIP_2, SHIP_2,
-          ['..M.M..',
-           '..M.M..',
-           'DDDDDLG',
-           'HHHHHH.',
-           '.HHHH..',
-           '.....R.'],
-          ['.M.', '.M.', 'DLD', 'HHH', '.R.'],
+def gilt(rows):
+    """Her bare masts caught in the beam (round 21, the Director: at the climax she read as a buoy): masts gold."""
+    return [r.replace('M', 'Y') for r in rows]
+AWAY_2 = [gilt(SHIP_2), gilt(SHIP_2),
+          gilt(['..M.M..',
+                '..M.M..',
+                'DDDDDLG',
+                'HHHHHH.',
+                '.HHHH..',
+                '.....R.']),
+          gilt(['.M.', '.M.', 'DLD', 'HHH', '.R.']),
           ['L.', 'R.']]
 
 def away(rows_list, size):
@@ -226,8 +229,10 @@ def beam(painting, glass, frames=20, sweep=10):
                 cx, half = far + (near - far) * t, 0.6 + 5.4 * t
                 for x in range(w):
                     if abs(x - cx) <= half:
-                        col = next(c for lim, c in SHADES if lum[y, x] < lim)
-                        f[y, x] = (*col, 255)
+                        # the sea's own pixels lifted toward the shade (round 21: solid shades read as an olive
+                        # cone), so its waves show through the light
+                        col = np.array(next(c for lim, c in SHADES if lum[y, x] < lim), float)
+                        f[y, x] = (*np.clip(np.round((crop[y, x] * 0.4 + col * 0.6) / 4) * 4, 0, 255), 255)
             for dy, half in ((1, 1.6), (2, 0.6)):                          # the lift on the horizon haze
                 y = HORIZON - y0 - dy
                 for x in range(w):
@@ -318,6 +323,28 @@ def lens_lit(frames=10):
         f[glass, 3] = 255
         out.append(f)
     return out
+
+def lens_fixed():
+    """Lit but standing still (lit before the clockwork is wound; round 21, the Director: it read as a flat khaki
+    wash): the glass takes a duller amber than the turning lens's gold and only part of it (k 0.5, no band), and its
+    values are pulled apart around their middle, so the prisms' dark edges show. Light, but plainly not the mark."""
+    from PIL import Image, ImageDraw
+    lo = np.asarray(sprites.load_rgb(UPPER)).astype(float)
+    x0, y0, x1, y1 = LENS_BOX
+    crop = lo[y0:y1, x0:x1]
+    lum = crop.mean(2)
+    shape = Image.new('L', (x1 - x0, y1 - y0), 0)
+    ImageDraw.Draw(shape).polygon(LENS_SHAPE, fill=255)
+    glass = ((np.maximum(crop[..., 1], crop[..., 2]) > crop[..., 0] + 12) & (lum > 60) & (np.asarray(shape) > 0))
+    amber = np.array([226, 184, 104.0])
+    k = 0.5
+    rgb = crop * (1 - k) + amber * k * (0.55 + 0.45 * lum[..., None] / 255)
+    mid = rgb[glass].mean(0)
+    rgb = np.clip(mid + (rgb - mid) * 1.45, 0, 255)
+    f = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    f[glass, :3] = np.clip(np.round(rgb[glass] / 8) * 8, 0, 255).astype(np.uint8)
+    f[glass, 3] = 255
+    return [f]
 
 HATCH_BOX = (66, 218, 200, 258)      # the hatch, lit from the stove below
 
@@ -437,6 +464,7 @@ save('hatch_glow', 'Hatch glow', sprites.pulse(UPPER, HATCH_BOX, frames=8, amoun
 save('burner_clean', 'Burner', burner_clean(), STUB_BOX, 0, 'lamp_room')
 save('wick_new', 'New wick', wick_new(), STUB_BOX, 0, 'lamp_room')
 save('lens_lit', 'The lens, lit', lens_lit(), LENS_BOX, 8, 'lamp_room')
+save('lens_fixed', 'The lens, lit and still', lens_fixed(), LENS_BOX, 0, 'lamp_room')
 save('lamp_fire', 'The lamp flame', lamp_fire(), FLAME_BOX, 8, 'lamp_room')
 with open(os.path.join(HERE, 'idle_life.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, indent=2)

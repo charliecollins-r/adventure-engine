@@ -3369,7 +3369,6 @@
         "biscuit_trot_a",
         "biscuit_trot_b",
         "biscuit_trot_c",
-        "door_rim_front",
         "lantern",
         "wall_lamp",
         "biscuit_peek",
@@ -4156,10 +4155,7 @@
               ],
               "seconds": 1.8,
               "sprite_set": "walk_away",
-              "front": {
-                "object": "door_rim_front",
-                "from_y": 462
-              },
+              "fade_out": 0.9,
               "hide_at_end": true,
               "then": [
                 {
@@ -4199,7 +4195,7 @@
                 },
                 {
                   "object": "biscuit_trot_c",
-                  "seconds": 1.3
+                  "seconds": 1.55
                 }
               ],
               "hide_player": false,
@@ -4275,10 +4271,7 @@
               ],
               "seconds": 1.8,
               "sprite_set": "walk_away",
-              "front": {
-                "object": "door_rim_front",
-                "from_y": 462
-              },
+              "fade_out": 0.9,
               "hide_at_end": true,
               "then": [
                 {
@@ -4318,7 +4311,7 @@
                 },
                 {
                   "object": "biscuit_trot_c",
-                  "seconds": 1.3
+                  "seconds": 1.55
                 }
               ],
               "hide_player": false,
@@ -7146,37 +7139,6 @@
       "layer": "floor"
     },
     {
-      "id": "door_rim_front",
-      "name": "The round door's brass rim, in front of Tilly as she steps through",
-      "description": "The round door's brass rim, in front of Tilly as she steps through.",
-      "position": {
-        "x": 355.8,
-        "y": 478.1
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/door_rim_front.png",
-        "frame_width": 308,
-        "frame_height": 225,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 0.6977,
-        "pass_through": true,
-        "grain": false
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "front"
-    },
-    {
       "id": "top_spin",
       "name": "The spinning top, spinning",
       "description": "The spinning top, spinning.",
@@ -7784,8 +7746,8 @@
       "name": "Biscuit trotting after Tilly",
       "description": "Biscuit trotting after Tilly.",
       "position": {
-        "x": 606.7,
-        "y": 676.9
+        "x": 602.3,
+        "y": 676.3
       },
       "size": {
         "width": 10,
@@ -7797,8 +7759,8 @@
       },
       "sprite": {
         "file": "sprites/biscuit_trot_b.png",
-        "frame_width": 578,
-        "frame_height": 302,
+        "frame_width": 593,
+        "frame_height": 308,
         "columns": 11,
         "rows": 1,
         "frame_rate": 8,
@@ -7815,8 +7777,8 @@
       "name": "Biscuit trotting after Tilly",
       "description": "Biscuit trotting after Tilly.",
       "position": {
-        "x": 433.2,
-        "y": 548.7
+        "x": 428.0,
+        "y": 545.3
       },
       "size": {
         "width": 10,
@@ -7828,9 +7790,9 @@
       },
       "sprite": {
         "file": "sprites/biscuit_trot_c.png",
-        "frame_width": 257,
-        "frame_height": 268,
-        "columns": 8,
+        "frame_width": 237,
+        "frame_height": 263,
+        "columns": 10,
         "rows": 1,
         "frame_rate": 8,
         "scale": 0.5,

@@ -4,7 +4,9 @@ through the engine; play.cjs through the player's clicks). Edit the plan here, n
 
     python3 adventures/wreck-of-the-marguerite/scripts/make_route.py
 """
-import json, os
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import morse
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -61,7 +63,7 @@ ROUTE = [
     N("Dusk: out of the ship, to the stern and the Corbetts' charge"),
     MV('boiler_to_engine'), MV('engine_to_hold'), MV('hold_ladder'), MV('galley_to_dining'), MV('dining_to_staircase'),
     H('hall_porthole'), MV('promenade_to_funnel'), MV('funnel_to_stern'),
-    U('stern_hull', 'morse_card'), {'do': 'rhythm', 'within': 9000},
+    U('stern_hull', 'morse_card'), {'do': 'keypad', 'keys': list('/'.join(morse.CODE[c] for c in 'STOP'))},   # S-T-O-P off the card
     N("Up the shot line, into the gold"),
     MV('stern_to_funnel'), MV('funnel_to_promenade'), MV('promenade_to_bow'), MV('bow_to_descent'), MV('shot_line'),
     {'do': 'wait', 'ms': 60000},

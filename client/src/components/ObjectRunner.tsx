@@ -19,15 +19,17 @@ export function pointAlong(path: { x: number; y: number }[], fraction: number): 
   return { ...path[path.length - 1] };
 }
 
-/** Where a move_object run is now: its feet and opacity (fading out over its last `fadeOut` seconds), or null once
- *  it is over. */
-export function runnerAt(move: ObjectMove, now: number): { x: number; y: number; opacity: number } | null {
+/** Where a move_object run is now: its feet, opacity (fading out over its last `fadeOut` seconds) and drawn size
+ *  (move_object `size`: from its start to its end evenly by ratio; 1 without one), or null once it is over. */
+export function runnerAt(move: ObjectMove, now: number): { x: number; y: number; opacity: number; size: number } | null {
   const t = (now - move.startedAt) / 1000;
   if (t >= move.seconds) return null;
-  const p = pointAlong(move.path, move.seconds > 0 ? t / move.seconds : 1);
+  const f = move.seconds > 0 ? t / move.seconds : 1;
+  const p = pointAlong(move.path, f);
   const fadeFrom = move.seconds - move.fadeOut;
   const opacity = move.fadeOut > 0 && t > fadeFrom ? Math.max(0, 1 - (t - fadeFrom) / move.fadeOut) : 1;
-  return { ...p, opacity };
+  const size = move.size ? move.size[0] * Math.pow(move.size[1] / move.size[0], Math.min(1, Math.max(0, f))) : 1;
+  return { ...p, opacity, size };
 }
 
 /**
@@ -35,7 +37,7 @@ export function runnerAt(move: ObjectMove, now: number): { x: number; y: number;
  * way there, frame by frame, with its shadow (`draw` renders the sprite at a point), and draws nothing once the run
  * is over (GameView then shows the object where the engine put it, or not at all when it was hidden at the end).
  */
-export function ObjectRunner({ move, draw }: { move: ObjectMove; draw: (x: number, y: number, opacity: number) => ReactNode }) {
+export function ObjectRunner({ move, draw }: { move: ObjectMove; draw: (x: number, y: number, opacity: number, size: number) => ReactNode }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     let raf = 0;
@@ -47,5 +49,5 @@ export function ObjectRunner({ move, draw }: { move: ObjectMove; draw: (x: numbe
     return () => cancelAnimationFrame(raf);
   }, [move]);
   const at = runnerAt(move, now);
-  return at ? <>{draw(at.x, at.y, at.opacity)}</> : null;
+  return at ? <>{draw(at.x, at.y, at.opacity, at.size)}</> : null;
 }

@@ -36,7 +36,6 @@ interface GameViewProps {
   onObjectDoubleClick?: (objectId: string) => void;
   /** Right-click in the picture, or a click on the verb chip: the next verb (with an item in hand, put it away). */
   onCycleVerb?: () => void;
-  onNavigateBack?: () => void;
   /** sprite.frame_sounds: a sound (a setting.sounds key or a file) as its frame shows. */
   onFrameSound?: (sound: string) => void;
   /** Every click's position in 960x720 space, reported before the object/empty handlers run. */
@@ -216,7 +215,6 @@ export function GameView({
   onEmptyClick,
   onObjectDoubleClick,
   onCycleVerb,
-  onNavigateBack,
   onFrameSound,
   onClickPoint,
   onPointerWorld,
@@ -427,10 +425,11 @@ export function GameView({
   // sprite.scale_with_depth: sized like the hero by the floor's depth, relative to its authored spot
   const authored = (id: string) => engine.getAdventure().objects.find((o) => o.id === id)?.position;
   const pixelArt = !!engine.getAdventure().setting.pixel_art;
-  const depthSprite = (obj: (typeof objects)[number], x: number, y: number) => {
+  const depthSprite = (obj: (typeof objects)[number], x: number, y: number, runSize = 1) => {
     const home = layered && obj.sprite?.scale_with_depth ? authored(obj.id) : undefined;
-    if (!home) return obj.sprite!;
-    const k = depthScaleAt(walkArea, y, x) / (depthScaleAt(walkArea, home.y, home.x) || 1);
+    if (!home && runSize === 1) return obj.sprite!;
+    // a move_object run's own `size` (a boat growing as it nears) times the floor's depth, if it follows one
+    const k = runSize * (home ? depthScaleAt(walkArea, y, x) / (depthScaleAt(walkArea, home.y, home.x) || 1) : 1);
     // Size and perspective (engine/sizes.ts): the nearest size the art exists at (`sizes`); in a pixel-art game
     // only those sizes, never in between
     const sp = obj.sprite!, pick = pickSize(sp, k, pixelArt);
@@ -441,12 +440,12 @@ export function GameView({
     const fast = engine.getPoseSpeed(obj.id);
     return fast > 1 ? { ...sp, frame_rate: sp.frame_rate * fast } : sp;
   };
-  const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number }) => (
+  const spriteEl = (obj: (typeof objects)[number], fadingOut?: number, run?: number, at?: { x: number; y: number; opacity: number; size?: number }) => (
     <SpriteObject
       key={at ? `${obj.id}:running` : `${obj.id}:${run ?? engine.getAnimationRun(obj.id)}`}
       fadingOut={fadingOut}
       objectId={obj.id}
-      sprite={paced(obj, depthSprite(obj, at?.x ?? obj.position.x, at?.y ?? obj.position.y))}
+      sprite={paced(obj, depthSprite(obj, at?.x ?? obj.position.x, at?.y ?? obj.position.y, at?.size ?? 1))}
       shadow={obj.shadow}
       adventureId={adventureId}
       x={at?.x ?? obj.position.x}
@@ -468,7 +467,7 @@ export function GameView({
     />
   );
   const runnerEls = moves.map((m) => (
-    <ObjectRunner key={`run:${m.object.id}:${m.startedAt}`} move={m} draw={(x, y, opacity) => spriteEl(m.object, undefined, undefined, { x, y, opacity })} />
+    <ObjectRunner key={`run:${m.object.id}:${m.startedAt}`} move={m} draw={(x, y, opacity, size) => spriteEl(m.object, undefined, undefined, { x, y, opacity, size })} />
   ));
 
   // object.line: ropes and straps the engine draws; the one he is on (traverse.along) sinks under him
@@ -646,40 +645,7 @@ export function GameView({
         </div>
       )}
 
-      {/* Back navigation bar — only on views with explicit back_label */}
-      {engine.getBackLabel() && (
-        <div
-          data-object-hotspot
-          onClick={(e) => { e.stopPropagation(); onNavigateBack?.(); }}
-          style={{
-            position: 'absolute',
-            top: '8px',
-            left: '8px',
-            zIndex: 12,
-            padding: '4px 14px',
-            fontSize: '12px',
-            fontFamily: '"Georgia", serif',
-            color: '#c0a030',
-            backgroundColor: 'rgba(13, 13, 10, 0.7)',
-            border: '1px solid rgba(192, 160, 48, 0.3)',
-            borderRadius: '3px',
-            cursor: 'pointer',
-            pointerEvents: 'auto',
-            letterSpacing: '1px',
-            transition: 'background-color 0.2s ease, border-color 0.2s ease',
-          }}
-          onMouseEnter={(e) => {
-            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(42, 32, 24, 0.9)';
-            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.6)';
-          }}
-          onMouseLeave={(e) => {
-            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(13, 13, 10, 0.7)';
-            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.3)';
-          }}
-        >
-          &#x25C0; {engine.getBackLabel() ?? 'Back'}
-        </div>
-      )}
+      {/* The back bar (a view's back_label) is drawn by the player outside the camera moves: BackBar below */}
 
       {/* Object hotspots */}
       {!layered && fading.map((f) => spriteEl(f.obj, f.seconds, f.run))}
@@ -877,5 +843,45 @@ export function GameView({
       {overlay}
     </div>
     </PixelGrid.Provider>
+  );
+}
+
+/** A view's back bar ("Climb down", a view's `back_label`). The player draws it over the picture but outside the
+ *  camera moves (enter_camera, camera_zoom, camera_drift), so it stays put at its size like the HUD while the picture
+ *  is pushed in (round 18, Follow the Water: the canopy's breathing zoom scaled "Climb down" with the painting). */
+export function BackBar({ label, onBack }: { label: string; onBack?: () => void }) {
+  return (
+    <div
+          data-object-hotspot
+          data-back-bar
+          onClick={(e) => { e.stopPropagation(); onBack?.(); }}
+          style={{
+            position: 'absolute',
+            top: '8px',
+            left: '8px',
+            zIndex: 12,
+            padding: '4px 14px',
+            fontSize: '12px',
+            fontFamily: '"Georgia", serif',
+            color: '#c0a030',
+            backgroundColor: 'rgba(13, 13, 10, 0.7)',
+            border: '1px solid rgba(192, 160, 48, 0.3)',
+            borderRadius: '3px',
+            cursor: 'pointer',
+            pointerEvents: 'auto',
+            letterSpacing: '1px',
+            transition: 'background-color 0.2s ease, border-color 0.2s ease',
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(42, 32, 24, 0.9)';
+            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.6)';
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.backgroundColor = 'rgba(13, 13, 10, 0.7)';
+            (e.currentTarget as HTMLElement).style.borderColor = 'rgba(192, 160, 48, 0.3)';
+          }}
+        >
+          &#x25C0; {label}
+        </div>
   );
 }
