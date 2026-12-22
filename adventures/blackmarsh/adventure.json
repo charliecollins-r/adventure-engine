@@ -10512,7 +10512,6 @@
         "gus_bunk_rise",
         "door_waiting",
         "tray_slot",
-        "tray",
         "shoes_body",
         "kroll_body",
         "dunleavy_body",
@@ -10541,6 +10540,7 @@
         "cell_mirror",
         "ceiling_light",
         "left_wall",
+        "tray",
         "request_form_art",
         "toilet_paper_roll_art",
         "toothpaste_tube_art",
@@ -27614,21 +27614,30 @@
                               "voice": "audio/voice/c_bunk_14.mp3"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
+                              "type": "delay_then",
+                              "seconds": 0.3,
+                              "effects": [
                                 {
-                                  "sprite_set": "caught",
-                                  "seconds": 1.6,
-                                  "sound": "cuffs"
-                                }
-                              ],
-                              "then": [
+                                  "type": "stop_hiding"
+                                },
                                 {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Shakedown",
-                                  "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/death_shakedown.mp3"
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "caught",
+                                      "seconds": 1.6,
+                                      "sound": "cuffs"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "lose",
+                                      "title": "Shakedown",
+                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                      "voice": "audio/voice/death_shakedown.mp3"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -28297,21 +28306,30 @@
                               "voice": "audio/voice/c_bunk_14.mp3"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
+                              "type": "delay_then",
+                              "seconds": 0.3,
+                              "effects": [
                                 {
-                                  "sprite_set": "caught",
-                                  "seconds": 1.6,
-                                  "sound": "cuffs"
-                                }
-                              ],
-                              "then": [
+                                  "type": "stop_hiding"
+                                },
                                 {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Shakedown",
-                                  "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/death_shakedown.mp3"
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "caught",
+                                      "seconds": 1.6,
+                                      "sound": "cuffs"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "lose",
+                                      "title": "Shakedown",
+                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                      "voice": "audio/voice/death_shakedown.mp3"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -31477,21 +31495,30 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "play_pose",
-                                  "steps": [
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
                                     {
-                                      "sprite_set": "caught",
-                                      "seconds": 1.6,
-                                      "sound": "cuffs"
-                                    }
-                                  ],
-                                  "then": [
+                                      "type": "stop_hiding"
+                                    },
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Shakedown",
-                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                      "voice": "audio/voice/death_shakedown.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -32324,21 +32351,30 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "play_pose",
-                                  "steps": [
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
                                     {
-                                      "sprite_set": "caught",
-                                      "seconds": 1.6,
-                                      "sound": "cuffs"
-                                    }
-                                  ],
-                                  "then": [
+                                      "type": "stop_hiding"
+                                    },
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Shakedown",
-                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                      "voice": "audio/voice/death_shakedown.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -33069,21 +33105,30 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "play_pose",
-                                  "steps": [
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
                                     {
-                                      "sprite_set": "caught",
-                                      "seconds": 1.6,
-                                      "sound": "cuffs"
-                                    }
-                                  ],
-                                  "then": [
+                                      "type": "stop_hiding"
+                                    },
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Shakedown",
-                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                      "voice": "audio/voice/death_shakedown.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -33964,21 +34009,30 @@
                               "voice": "audio/voice/c_bunk_14.mp3"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
+                              "type": "delay_then",
+                              "seconds": 0.3,
+                              "effects": [
                                 {
-                                  "sprite_set": "caught",
-                                  "seconds": 1.6,
-                                  "sound": "cuffs"
-                                }
-                              ],
-                              "then": [
+                                  "type": "stop_hiding"
+                                },
                                 {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Shakedown",
-                                  "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/death_shakedown.mp3"
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "caught",
+                                      "seconds": 1.6,
+                                      "sound": "cuffs"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "lose",
+                                      "title": "Shakedown",
+                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                      "voice": "audio/voice/death_shakedown.mp3"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -34647,21 +34701,30 @@
                               "voice": "audio/voice/c_bunk_14.mp3"
                             },
                             {
-                              "type": "play_pose",
-                              "steps": [
+                              "type": "delay_then",
+                              "seconds": 0.3,
+                              "effects": [
                                 {
-                                  "sprite_set": "caught",
-                                  "seconds": 1.6,
-                                  "sound": "cuffs"
-                                }
-                              ],
-                              "then": [
+                                  "type": "stop_hiding"
+                                },
                                 {
-                                  "type": "game_over",
-                                  "result": "lose",
-                                  "title": "Shakedown",
-                                  "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                  "voice": "audio/voice/death_shakedown.mp3"
+                                  "type": "play_pose",
+                                  "steps": [
+                                    {
+                                      "sprite_set": "caught",
+                                      "seconds": 1.6,
+                                      "sound": "cuffs"
+                                    }
+                                  ],
+                                  "then": [
+                                    {
+                                      "type": "game_over",
+                                      "result": "lose",
+                                      "title": "Shakedown",
+                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                      "voice": "audio/voice/death_shakedown.mp3"
+                                    }
+                                  ]
                                 }
                               ]
                             }
@@ -37799,21 +37862,30 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "play_pose",
-                                  "steps": [
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
                                     {
-                                      "sprite_set": "caught",
-                                      "seconds": 1.6,
-                                      "sound": "cuffs"
-                                    }
-                                  ],
-                                  "then": [
+                                      "type": "stop_hiding"
+                                    },
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Shakedown",
-                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                      "voice": "audio/voice/death_shakedown.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -38646,21 +38718,30 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "play_pose",
-                                  "steps": [
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
                                     {
-                                      "sprite_set": "caught",
-                                      "seconds": 1.6,
-                                      "sound": "cuffs"
-                                    }
-                                  ],
-                                  "then": [
+                                      "type": "stop_hiding"
+                                    },
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Shakedown",
-                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                      "voice": "audio/voice/death_shakedown.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -39391,21 +39472,30 @@
                                   "voice": "audio/voice/c_bunk_14.mp3"
                                 },
                                 {
-                                  "type": "play_pose",
-                                  "steps": [
+                                  "type": "delay_then",
+                                  "seconds": 0.3,
+                                  "effects": [
                                     {
-                                      "sprite_set": "caught",
-                                      "seconds": 1.6,
-                                      "sound": "cuffs"
-                                    }
-                                  ],
-                                  "then": [
+                                      "type": "stop_hiding"
+                                    },
                                     {
-                                      "type": "game_over",
-                                      "result": "lose",
-                                      "title": "Shakedown",
-                                      "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
-                                      "voice": "audio/voice/death_shakedown.mp3"
+                                      "type": "play_pose",
+                                      "steps": [
+                                        {
+                                          "sprite_set": "caught",
+                                          "seconds": 1.6,
+                                          "sound": "cuffs"
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "game_over",
+                                          "result": "lose",
+                                          "title": "Shakedown",
+                                          "reason": "Sergeant Kroll tossed your cell at six a.m. and found a shower-block mirror down your jumpsuit. Thirty more days, and the mirror went in a bin. When the tier whispers \"shakedown\", stash it somewhere a man with a flashlight won't look.",
+                                          "voice": "audio/voice/death_shakedown.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
@@ -65966,6 +66056,31 @@
         "rows": 1,
         "frame_rate": 1.5,
         "scale": 2.0,
+        "speaker": "CO",
+        "talk_overlay": {
+          "file": "sprites/chow_guard_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 15,
+          "anchor": [
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [31, 19],
+            [31, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19],
+            [41, 19]
+          ]
+        },
         "sequence": [
           0,
           1,
