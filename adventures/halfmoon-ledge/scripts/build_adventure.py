@@ -1741,8 +1741,8 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 256, 'y': 172, 'width': 82, 'height': 200}, 'count': 6, 'angle': 100,
              'spread': 4, 'speed': 170, 'sway': 0, 'period': [1.0, 1.6], 'size': 1, 'opacity': 0.35,
              'color': [170, 200, 220]},
-            # steam off the wet matchbox drying on the stove
-            {'kind': 'drift', 'region': {'x': 120, 'y': 404, 'width': 34, 'height': 62}, 'count': 6, 'angle': -90,
+            # steam off the wet matchbox drying on the stove: rising from the box's top, wherever MATCHBOX_AT stands it
+            {'kind': 'drift', 'region': {'x': MATCHBOX_AT[0] - 14, 'y': MATCHBOX_AT[1] - 56, 'width': 34, 'height': 62}, 'count': 6, 'angle': -90,
              'spread': 12, 'speed': 12, 'sway': 3, 'period': [2.0, 3.2], 'size': 2, 'opacity': 0.55,
              'color': [220, 220, 230], 'when': [F('matches_drying'), NF('matches_dry')]},
             SPRAY_4(293, 314.7),
