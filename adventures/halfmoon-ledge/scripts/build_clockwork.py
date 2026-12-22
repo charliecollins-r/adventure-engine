@@ -12,11 +12,16 @@ Writes (each sheet with its sidecar, advkit.sprites.save_sheet; `anchor` is wher
                                 shut, frame 1 open on the dark and the weight's chain
   sprites/prop_lantern_hook.png the storm lantern's S-hook on the lamp room's window post (the painted scissors' hook
                                 on the far post, copied pixel for pixel)
+  sprites/prop_lantern_hook_lit.png the same hook caught in the lit lamp's light (warmed, its outline kept)
   sprites/prop_twine.png        a hank of tarred twine on a nail over the chimney crate
   sprites/prop_shelf_books.png  the keeper's room shelf's painted green book recoloured to the other spines' brown (the
                                 green Instructions live upstairs now; drawn over the painting, pass-through)
   sprites/keeper_reach.png      his hands-forward frame with the match taken out (hands at work at chin height)
-  sprites/keeper_wind.png       two frames of it, the hands two pixels apart: turning a crank
+  sprites/keeper_wind.png       two frames of it, the hands two pixels apart, the crank's handle in his fists and its
+                                arm out to the shaft: turning a crank
+  sprites/keeper_fish.png       his hands raised over the weight tube's open door, the twine from his grip into its
+                                dark: paying out and drawing up hand over hand (four frames)
+  sprites/keeper_crank.png      the crank fished up, hanging from his fist
   sprites/keeper_book.png       his reach frame with the green Instructions in his hands: shut, then open on its pages
   sprites/keeper_in_gale.png    his idle with the gale in it (the gallery's own set): four frames a row, the coat's back
                                 skirt flapping out and his beard blown back, in whole pixels
@@ -245,6 +250,16 @@ hook = S.crop_to_content(hook)
 HOOK_X, HOOK_Y = 338, 136                       # its left on the post's right edge; its bottom at his hands' height
 HOOK_AT = U(HOOK_X + hook.shape[1] / 2, HOOK_Y)
 save([hook], 'prop_lantern_hook', [round(HOOK_X * 2 + even(hook).shape[1], 1), HOOK_AT[1]])
+# the same hook in the lit room (round 21, the Director: a black squiggle beside the lit lens): its iron caught by the
+# lamp a few feet away, warmed and lifted, the darkest pixels kept as its outline
+hk = even(hook).copy()
+m = hk[..., 3] > 0
+rgb = hk[..., :3].astype(float)
+lumh = rgb.mean(2)
+lit_rgb = np.clip(rgb * np.array([2.1, 1.7, 1.1]) + np.array([46, 30, 6]), 0, 255)
+rgb = np.where(m[..., None], np.round(lit_rgb / 4) * 4, rgb)
+hk[..., :3] = rgb.astype(np.uint8)
+save([hk], 'prop_lantern_hook_lit', [round(HOOK_X * 2 + hk.shape[1], 1), HOOK_AT[1]])
 
 # ── the twine, watch room: a hank of tarred twine on a nail over the chimney crate (what the chimneys came tied in)
 TWINE = ['....kk....',
@@ -297,7 +312,78 @@ wind = strike.copy()
 band = strike[24:43, 44:].copy()                # forearms and hands, up two pixels: a turn of the crank
 wind[22:41, 44:][band[..., 3] > 0] = band[band[..., 3] > 0]
 S.save_sheet([reach], 'sprites/keeper_reach.png', scale=2.0, frame_rate=0, directions=['right'])
-S.save_sheet([reach, wind], 'sprites/keeper_wind.png', scale=2.0, frame_rate=5, directions=['right'])
+
+def lift(src, dy, x0=47):
+    """His forearms and hands raised `dy` game pixels: everything right of his coat's edge (x0) from the shoulder
+    down to the elbow moved up whole, so the sleeve stays one piece."""
+    a = src.copy()
+    arm = src[20:54, x0:].copy()
+    a[20:54, x0:] = 0
+    m = arm[..., 3] > 0
+    a[20 - dy:54 - dy, x0:][m] = arm[m]
+    return a
+def put_cells(a, cells):
+    """cells: {(x, y): PIX letter}; each outlined in one pass where it meets the clear, then drawn."""
+    H_, W_ = a.shape[:2]
+    for (x, y) in cells:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                q = (x + dx, y + dy)
+                if q not in cells and 0 <= q[0] < W_ and 0 <= q[1] < H_ and a[q[1], q[0], 3] == 0:
+                    a[q[1], q[0]] = (*PIX['k'], 255)
+    for (x, y), ch in cells.items():
+        if 0 <= x < W_ and 0 <= y < H_:
+            a[y, x] = (*PIX[ch], 255)
+def fist_bottom(a, x):
+    """The lowest pixel of his hands in column x (rows 8-44), where a line hangs from his grip."""
+    ys = np.nonzero(a[8:45, x, 3] > 0)[0]
+    return 8 + int(ys.max())
+
+# winding (round 21, the Director: his hands turned an empty shaft): the crank's wooden handle stands out of his fists
+# and its iron arm runs on toward the shaft, so the crank is in his hands, not hidden behind them
+GRIP_X = 61                                     # between his two fists (the sheet faces right; the game mirrors it)
+def crank_in_fists(src):
+    a = src.copy()
+    top = int(np.nonzero(a[8:45, GRIP_X, 3] > 0)[0].min()) + 8
+    bot = fist_bottom(a, GRIP_X)
+    c = {}
+    for y in range(top - 5, top):
+        c[(GRIP_X, y)] = 'u'; c[(GRIP_X + 1, y)] = 'H'
+    c[(GRIP_X, top - 6)] = 'Y'; c[(GRIP_X + 1, top - 6)] = 'B'          # the ferrule's brass cap
+    for x in range(GRIP_X, 67):                                          # the arm, out under his fists to the shaft
+        c[(x, bot + 1)] = 'J'; c[(x, bot + 2)] = 'j'
+    put_cells(a, c)
+    return a
+S.save_sheet([crank_in_fists(reach), crank_in_fists(wind)], 'sprites/keeper_wind.png', scale=2.0, frame_rate=5,
+             directions=['right'])
+
+# fishing the crank up the weight tube (round 21: the fishing was told with his hands idle): his hands raised over the
+# tube's open door with the hook's twine running from his grip down into its dark (TWINE_COL: the door's middle column
+# where he stands, measured), paying out and drawing up hand over hand; then the crank held up, hanging from his fist
+TWINE_COL, DOOR_FOOT = 63, 35                   # sheet column of the door's mouth, sheet row of its sill, at TUBE_SPOT
+def fishing(dy, kink=0):
+    a = lift(reach, dy)
+    c = {}
+    for y in range(fist_bottom(a, TWINE_COL) + 1, DOOR_FOOT + 1):
+        c[(TWINE_COL + (kink if y % 4 == 1 else 0), y)] = 'T' if y % 2 else 'u'
+    for (x, y), ch in c.items():
+        a[y, x] = (*PIX[ch], 255)
+    return a
+def crank_held():
+    a = lift(reach, 8)
+    x0, y0 = TWINE_COL - 1, fist_bottom(a, TWINE_COL) + 1
+    c = {(x0 + 1, y0): 'B', (x0 + 2, y0): 'y', (x0 + 1, y0 + 1): 'b', (x0 + 2, y0 + 1): 'B'}   # the boss in his fist
+    for y in range(y0 + 2, y0 + 10):                                     # the arm hanging, lit on its left edge
+        c[(x0 + 1, y)] = 'J'; c[(x0 + 2, y)] = 'j'
+    for x in range(x0 + 1, x0 + 4):                                      # the elbow out to the handle
+        c[(x, y0 + 10)] = 'j'
+    for y in range(y0 + 10, y0 + 14):                                    # the wooden handle, standing toward us
+        c[(x0 + 4, y)] = 'H'; c[(x0 + 5, y)] = 'h'
+    put_cells(a, c)
+    return a
+S.save_sheet([fishing(12), fishing(11, 1), fishing(12), fishing(10, -1)], 'sprites/keeper_fish.png', scale=2.0,
+             frame_rate=3, directions=['right'])
+S.save_sheet([crank_held()], 'sprites/keeper_crank.png', scale=2.0, frame_rate=0, directions=['right'])
 
 # ── the green book in his hands (round 19, the Critic: "I take it down and thumb it" was said with empty hands): his
 # reach frame with the Instructions held up in front of his hands, shut, then open on its pages as he thumbs it ─────
