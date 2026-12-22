@@ -1145,6 +1145,10 @@ export interface Effect {
    *  (even with walk_in false) or walk brings him back, and a room change before the route ends cancels the hide.
    *  move_object: the object is hidden (hide_object) as it arrives: it ran off. Default false. */
   hide_at_end?: boolean;
+  /** move_object: the size the run is drawn at, [start, end], going evenly by ratio along it (a boat coming up a river
+   *  from far off grows as it nears); each frame drawn with the nearest of the sprite's `sizes` (in a pixel-art game
+   *  exactly as drawn, never in between). Presentation only: after the run the object is drawn at its own size. */
+  size?: [number, number];
   /** play_pose: objects shown for the whole pose and hidden when it ends (the empty floor under a rocking horse). */
   also?: string[];
   /** play_animation: these frames of the object's sheet (column indexes), played once at `fps`, then back to its own
@@ -1658,6 +1662,9 @@ export interface WearableOverlay {
   pivot?: [number, number];
   /** Drawn instead in rows facing "up" (seen from behind): its own picture, pivot and scale. */
   back?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
+  /** Drawn instead in rows facing "left" or "right" (side-on), drawn for facing right (mirrored for left): its own
+   *  picture, pivot and scale. A torch held out from her side faces front; side-on it leans forward. */
+  side?: { sprite_file: string; frame_width: number; frame_height: number; pivot?: [number, number]; scale?: number };
 }
 
 export interface Item {

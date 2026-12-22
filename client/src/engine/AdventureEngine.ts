@@ -49,6 +49,8 @@ export interface ObjectMove {
   hidden: boolean;
   /** Date.now() when the run began. */
   startedAt: number;
+  /** move_object `size`: the drawn size at the run's start and end (evenly by ratio between). */
+  size?: [number, number];
 }
 
 /** Opaque engine state from AdventureEngine.snapshot(). */
@@ -634,6 +636,9 @@ export class AdventureEngine {
 
   /** The hero sprite set a play_pose is playing on him (or holding under the end card), or null. */
   getHeroPoseSet(): string | null { return this._heroPose?.set ?? null; }
+  /** The play_pose step objects shown right now (the harness's film rows name them: the hero's set reads "idle" while
+   *  a pose object stands in for him). */
+  getPosingObjects(): string[] { return [...this._posing]; }
   /** How many times faster the player draws a pose (1: as authored): a pose object's sprite, or with no id the set
    *  played on the hero. More than 1 only for a pose seen before (setting.pose_replay_speed). */
   getPoseSpeed(object?: string): number {
@@ -3422,6 +3427,7 @@ export class AdventureEngine {
             const fadeOut = e.fade_out ?? (e.hide_at_end ? obj.sprite.fade_out ?? 0 : 0);
             this._objectMoves = [...this._objectMoves.filter((m) => m.object.id !== obj.id), {
               object: this.placed(obj)!, view, path, seconds: secs, fadeOut: Math.min(fadeOut, secs), hidden: !!e.hide_at_end, startedAt: Date.now(),
+              ...(Array.isArray(e.size) && e.size.length === 2 && e.size.every((v) => v > 0) ? { size: [e.size[0], e.size[1]] as [number, number] } : {}),
             }];
           }
           if (e.then?.length) {

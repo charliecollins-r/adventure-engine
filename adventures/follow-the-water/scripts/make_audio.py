@@ -30,6 +30,16 @@ from advkit.voice import reading_seconds
 from lines import STANDIN, STANDIN_DIR
 
 A = os.path.join(SCN, 'audio')
+
+# round 18: a sound with a recorded ElevenLabs take (recorded_sfx.json, make_recorded_sfx.py) is never overwritten here
+from make_recorded_sfx import recorded_outs
+_RECORDED = recorded_outs()
+for _fn in ('save', 'save_short'):
+    def _skip(x, path, *a, _orig=getattr(sfx, _fn), **kw):
+        if os.path.normpath(os.path.abspath(path)) in _RECORDED:
+            return 0.0
+        return _orig(x, path, *a, **kw)
+    setattr(sfx, _fn, _skip)
 for sub in ('', os.path.relpath(os.path.join(SCN, STANDIN_DIR), A)):
     os.makedirs(os.path.join(A, sub), exist_ok=True)
 SR = sfx.SR

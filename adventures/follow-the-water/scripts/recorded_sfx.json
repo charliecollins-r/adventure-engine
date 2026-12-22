@@ -1,0 +1,154 @@
+{
+  "about": "Follow the Water's recorded sounds (round 18, the owner: 'use ElevenLabs if you need howler monkey sounds or that kind of thing ... replace any generated stuff you've done yourself with some professional sound'). Ranked by how often a player hears each and how plainly it was made in code: the jungle bed (most rooms) and the creek's, the machete (25 uses), the creatures, the fire and the gully crossing, then the opening's takeoff and crash. One ElevenLabs sound generation per sound (fetch_recorded_sfx.py: raw take to audio/source/sfx/<name>.mp3, never fetched twice, credits in audio/source/sfx/credits.log), mastered by make_recorded_sfx.py to `out` at `lufs` (the loudness its code-made clip had, inside advkit.audio TARGETS). `loop`: a seamless room bed, played as cut (no trim, no fade). `trim` keeps [start, end] seconds; `fade` the fade-out. make_audio.py and make_intro_audio.py skip every sound listed here that has a raw take.",
+  "sounds": [
+    {
+      "name": "ambient_jungle",
+      "out": "audio/ambient_jungle.mp3",
+      "seconds": 22,
+      "lufs": -30,
+      "prompt": "Dense Central American tropical rainforest ambience in the daytime: cicadas and insects, distant tropical birds calling, a soft breeze in the canopy, and now and then far-off howler monkeys roaring in the distance, no music, no people",
+      "loop": true
+    },
+    {
+      "name": "ambient_creek",
+      "out": "audio/ambient_creek.mp3",
+      "seconds": 15,
+      "lufs": -30,
+      "prompt": "A small clear jungle creek babbling over stones close by, with rainforest insects and a few birds behind it, daytime, no music, no people",
+      "loop": true
+    },
+    {
+      "name": "chop",
+      "out": "audio/chop.mp3",
+      "seconds": 0.7,
+      "lufs": -19,
+      "prompt": "One machete chop: a single quick swish and a solid hack into a green plant stalk, close up, no music"
+    },
+    {
+      "name": "howler_roar",
+      "out": "audio/howler_roar.mp3",
+      "seconds": 3.0,
+      "lufs": -21,
+      "prompt": "A troop of howler monkeys roaring from the treetops nearby, deep guttural booming calls, jungle, no music"
+    },
+    {
+      "name": "monkey",
+      "out": "audio/monkey.mp3",
+      "seconds": 1.5,
+      "lufs": -20,
+      "prompt": "A small capuchin monkey chattering and squeaking excitedly, close, cheeky, no music"
+    },
+    {
+      "name": "fire_catch",
+      "out": "audio/fire_catch.mp3",
+      "seconds": 2.2,
+      "lufs": -20,
+      "prompt": "Dry tinder catching fire after a gentle blow: a soft breath, then flames whooshing up and crackling, close, outdoors, no music"
+    },
+    {
+      "name": "boil",
+      "out": "audio/boil.mp3",
+      "seconds": 2.5,
+      "lufs": -21,
+      "prompt": "Water coming to a rolling boil in a bamboo tube standing in a campfire's coals: bubbling and hissing steam with a little crackle of the fire, close, no music"
+    },
+    {
+      "name": "splash",
+      "out": "audio/splash.mp3",
+      "seconds": 1.0,
+      "lufs": -21,
+      "prompt": "A stone plopping into a still jungle pond, one splash with a small ripple, no music"
+    },
+    {
+      "name": "gully_squelch",
+      "out": "audio/gully_squelch.mp3",
+      "seconds": 0.8,
+      "lufs": -20,
+      "prompt": "A boot squelching into deep sticky mud on a riverbank, one step, close, no music"
+    },
+    {
+      "name": "gully_creak",
+      "out": "audio/gully_creak.mp3",
+      "seconds": 1.2,
+      "lufs": -22,
+      "prompt": "A thick jungle vine rope creaking and stretching under a person's weight, tied to a tree, close, no music"
+    },
+    {
+      "name": "gully_wade",
+      "out": "audio/gully_wade.mp3",
+      "seconds": 1.6,
+      "lufs": -21,
+      "prompt": "A person wading through a fast knee-deep stream, legs pushing through the water, two steps, close, no music"
+    },
+    {
+      "name": "gully_scramble",
+      "out": "audio/gully_scramble.mp3",
+      "seconds": 1.2,
+      "lufs": -20,
+      "prompt": "Someone scrambling up a steep muddy bank over roots and loose earth, boots slipping and catching, close, no music"
+    },
+    {
+      "name": "stone_tumble",
+      "out": "audio/stone_tumble.mp3",
+      "seconds": 1.8,
+      "lufs": -18,
+      "prompt": "A loose stone block breaking off an ancient stone stair and tumbling down the steps with heavy knocks and grit, outdoors, no music"
+    },
+    {
+      "name": "egret_croak",
+      "out": "audio/egret_croak.mp3",
+      "seconds": 1.0,
+      "lufs": -22,
+      "prompt": "A great egret's harsh low croak as it takes off from a riverbank, wings flapping, no music"
+    },
+    {
+      "name": "smoke_hiss",
+      "out": "audio/smoke_hiss.mp3",
+      "seconds": 2.0,
+      "lufs": -21,
+      "prompt": "Green leaves thrown onto a campfire: a hiss and sizzle as thick white smoke billows up, crackling, outdoors, no music"
+    },
+    {
+      "name": "engine",
+      "out": "audio/engine.mp3",
+      "seconds": 6.0,
+      "lufs": -21,
+      "prompt": "An old small wooden river launch's single-cylinder inboard engine putt-putting as the boat approaches from a distance, getting closer, over water, no music"
+    },
+    {
+      "name": "horn",
+      "out": "audio/horn.mp3",
+      "seconds": 1.6,
+      "lufs": -18,
+      "prompt": "An old small riverboat's hand-squeezed bulb horn, two short honks across a river, no music"
+    },
+    {
+      "name": "bat_squeak",
+      "out": "audio/bat_squeak.mp3",
+      "seconds": 0.6,
+      "lufs": -22,
+      "prompt": "A small bat squeaking and fluttering off a cave ceiling, close, echoing cave, no music"
+    },
+    {
+      "name": "frog_peep",
+      "out": "audio/frog_peep.mp3",
+      "seconds": 0.6,
+      "lufs": -22,
+      "prompt": "A small tropical tree frog's two quick peeps, close, by a pond, no music"
+    },
+    {
+      "name": "intro_crash",
+      "out": "audio/intro_crash.mp3",
+      "seconds": 2.6,
+      "lufs": -18,
+      "prompt": "A small single-engine light aircraft crashing into the jungle canopy: a rush of tearing leaves and branches cracking, a heavy crunch of metal, then the engine stops, no music, no voices"
+    },
+    {
+      "name": "intro_takeoff",
+      "out": "audio/intro_takeoff.mp3",
+      "seconds": 7.5,
+      "lufs": -22,
+      "prompt": "A 1950s single-engine light aircraft taking off from a grass airstrip: a small piston engine revving up, the propeller roaring as it rolls and climbs away, outdoors at dawn, no music, no voices"
+    }
+  ]
+}

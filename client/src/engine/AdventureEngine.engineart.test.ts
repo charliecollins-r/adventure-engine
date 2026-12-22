@@ -112,6 +112,13 @@ describe('wearables follow the body', () => {
     const b = placeWearable(helmet, set, { ...at, mirrored: true })!;
     expect(b.left).toBe(1000 + (100 - 52) * 0.5 - (40 - 20) * 0.5);
   });
+  it('uses the side picture facing left or right, mirrored for left', () => {
+    const torch = { ...helmet, side: { sprite_file: 'hs.png', frame_width: 30, frame_height: 10 } };
+    expect(placeWearable(torch, set, { ...at, facing: 'right' })!.file).toBe('hs.png');
+    const l = placeWearable(torch, set, { ...at, facing: 'left', mirrored: true })!;
+    expect(l).toMatchObject({ file: 'hs.png', mirrored: true, width: 15 });
+    expect(placeWearable(torch, set, { ...at, facing: 'down' })!.file).toBe('h.png');   // facing down: the front picture
+  });
   it('uses the back picture facing up', () => {
     const b = placeWearable(helmet, set, { ...at, row: 1, facing: 'up' })!;
     expect(b.file).toBe('hb.png');

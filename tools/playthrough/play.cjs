@@ -143,7 +143,7 @@ async function main(argv) {
   const fi = argv.indexOf('--film');
   const film = new Set(fi >= 0 ? String(argv[fi + 1] || '').split(',').map((n) => n.trim().padStart(3, '0')) : []);
   const filmLog = [];
-  const { pos, opts, base } = parseArgs(argv.filter((a, i) => a !== '--engine' && a !== '--mouse' && i !== fi && i !== fi + 1), USAGE, { settle: 3000 });
+  const { pos, opts, base } = parseArgs(argv.filter((a, i) => a !== '--engine' && a !== '--mouse' && (fi < 0 || (i !== fi && i !== fi + 1))), USAGE, { settle: 3000 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'play');
   const routeFile = pos[2] || defaultFile(id, 'route.json');
@@ -368,8 +368,11 @@ async function main(argv) {
           const f = `${sid}-film-${String(k).padStart(2, '0')}.png`;
           await page.screenshot({ path: path.join(out, 'shots', f) }).catch(() => {});
           const at = await page.evaluate(() => { const e = window.__engine; const p = e.getCharacterPlacement() || {};
-            return { set: p.sprite_set || '-', facing: p.facing || '-', frame: p.frame, x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: (e.getMessages()[0] || '').slice(0, 60) }; }).catch(() => ({}));
-          filmLog.push(`${f}: ${at.set}${at.frame !== undefined ? `#${at.frame}` : ''} facing ${at.facing} at (${at.x}, ${at.y}) | ${at.line}`);
+            // a pose object standing in for the hero (or a creature) is named: the hero's own set reads "idle" under it
+            const posing = typeof e.getPosingObjects === 'function' ? e.getPosingObjects() : [];
+            return { set: p.sprite_set || '-', facing: p.facing || '-', frame: p.frame, x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: (e.getMessages()[0] || '').slice(0, 60), posing }; }).catch(() => ({}));
+          const shown = at.posing && at.posing.length ? `pose ${at.posing.join('+')}` : `${at.set}${at.frame !== undefined ? `#${at.frame}` : ''}`;
+          filmLog.push(`${f}: ${shown} facing ${at.facing} at (${at.x}, ${at.y}) | ${at.line}`);
           await page.waitForTimeout(400);
         }
       })();

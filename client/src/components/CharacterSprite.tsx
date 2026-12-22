@@ -247,7 +247,10 @@ export function CharacterSprite({
   const mirrored = flipH || mirrorFacing;
   const overlayElements = (ownSize ? equippedOverlays ?? [] : []).map(({ itemId, overlay }) => {
     // wearable.anchor: drawn on this frame's named body point (engine/wearables.ts)
-    const box = placeWearable(overlay, spriteSet, { row, column: frame, facing, mirrored, frameLeft, frameTop, frameWidth: fw, scale });
+    // the picture for the row actually drawn (a facing the set doesn't draw shows its first row: idle facing left on a
+    // down/right/up set is the front row mirrored, so the front picture mirrored, not the side one over her middle)
+    const drawn = directions[row] ?? facing;
+    const box = placeWearable(overlay, spriteSet, { row, column: frame, facing: drawn, mirrored, frameLeft, frameTop, frameWidth: fw, scale });
     if (!box) return null;
     const overlayStyle: CSSProperties = {
       position: 'absolute',
