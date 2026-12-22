@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: Blackmarsh, panel round 24 (independent): 8.72, and round 25's fixes
+
+- **Panel (independent, five reviewers, at e216194):** critic 8.70, player 8.80, designer 8.80, director 8.50, builder 8.80; average 8.72, red, none ready. The baseline for the push to 9.5 (round 23's 8.88 was partly self-reviewed). Found: with a real mouse a second Talk on Preacher stalled the route at step 36; deeds told over an idle Gus (the climax's valve and padlock, the soak, the mirror's stash, the dummy, the grille, the shower mirror, the tray, the hair, the strip); deaths with their people off stage; a speck of a cockroach; the king raised before it was found; synthesized effects.
+- **Player (shared):** after a dialogue choice the last action is the choice (`CHOICE_ACTION` in `client/src/clickAction.ts`), so a Talk on the same person while the answer is said starts the talk again instead of skipping a line; `isNextLineClick` also needs a line showing. No hover name while a pose plays (`AdventureEngine.isPosing()`, `GameView.tsx`). `play.cjs --mouse` without `--film` no longer drops the adventure id. The real-mouse route through step 38: 0 errors (was 1 at step 36).
+- **Blackmarsh deeds:** `scripts/build_deeds.py` draws `gus_kneel_reach`, `gus_lift`, `gus_crouch_down`, `gus_saw_up` and the valve's chain in code from his own frames (no Gemini); `parts/shared.py` `TAKE(times=)`, `REACH`, `POSE_AT`, `KNOCK`; the padlock's lock comes off as the third stroke lands; `metadata.lint.told_deed` and the new `told_pickups` on.
+- **Deaths:** Beep Beep walks him into the arch and brings the CO round, Food Fight puts him at Tank's end of the table, Extended Stay's torch finds him through the window, Echo Chamber saws with `saw_up`.
+- **Creatures and the ending:** the cockroach 16 x 8 game pixels on the pale floor by the door, the rat 21 x 9; the king goes up 1.75 s into its take, on "hold it up" (`audio/voice/marks.json`, `BEAT(at_voice=)`).
+- **Sound:** 25 ElevenLabs sound generations, one each (906 credits; `scripts/recorded_sources.json`, `audio/source/sfx/credits.log`): every effect but `pickup`, `score`, `combine` and `radio_sax`, the footsteps (cut from three recorded walks by `make_audio.py` `steps_from()`), and the cell's and chow hall's bed layers; `audio/CREDITS.md`, `metadata.credits`. 0 sounds off the loudness table.
+- **Tools:** `tools/lint/pickups.mjs` `told pickup` (opt-in `metadata.lint.told_pickups`; Halfmoon's plate and the Marguerite's cutlery and crock would trip it), tested in `tools/test/pickups.test.mjs`.
+- **Height audit (the owner's question):** Gus measures about 54-80% of a 1.8 m man against the doors, bunk, fixtures and the other people (who are to scale); the owner chose 20% bigger, done as its own round.
+- No proof (the owner's rule: the full proof once it reaches 9.5); route-check wins, 34 of 34.
+
 ## Dec 22 2026: The Light at Halfmoon Ledge, round 20's fixes
 
 The independent panel's round 20 found what a skip left behind and props the words told but the hands didn't hold. Fixed, with no Gemini and 80 ElevenLabs credits:

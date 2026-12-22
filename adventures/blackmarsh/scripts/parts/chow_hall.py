@@ -5,7 +5,10 @@ from .chase import *  # noqa: F401,F403  (everything the parts before this one d
 
 # ── THE CHOW HALL (step-down: three evening meals) ──────────────────────
 KITCHEN_STEEL = ANY(HAS("steel_spoon"), HAS("pie_tin"))
-CO_STEPS_IN = (712, 520)   # Beep Beep: the CO a step in from his post by the arch (art.py chow_guard, feet at 764, 512)
+# Beep Beep: he walks off the floor's right edge into the arch (the walk to a death leaves the floor), and the CO
+# steps round from his post (art.py chow_guard, feet at 764, 512) to stand behind him
+ARCH_WALK = [(690, 560), (806, 528)]
+CO_STEPS_IN = (856, 520)
 add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at the door.", 767, 145, 183, 250, [
     I("look", M("A walk-through metal detector at the only door, a CO beside it with a wand. Since the spoons went missing, they check every man going out for kitchen steel.")),
     # one warning, then the death
@@ -14,9 +17,12 @@ add(obj("metal_detector", "Metal Detector", "A walk-through metal detector at th
         walk_back("Done. Walk me back.", [], [IF([KITCHEN_STEEL], [IF([NF("detector_warned")],
             [M("I'm two steps from the arch when I feel the steel against my ribs. That thing will sing. Put it back where I found it first."), SF("detector_warned")],
             # shown (round 21): the arch goes off (the red pulse, the alarm), and the CO steps in from his post
-            [CAUGHT(DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it."),
+            # walked (the independent panel's round 24): he goes to the arch with the steel on him, it goes off as he
+            # steps under it, and the CO turns from his post onto him
+            [TRAVERSE(ARCH_WALK, from_here=True, facing="right", then=[
+                CAUGHT(DIE("Beep Beep", "The metal detector at the chow hall door went off like a fire alarm, and the CO found the kitchen's steel on you before you'd cleared it."),
                     STEP_(1.2, CUE("red_pulse"), sound="siren_distant"),
-                    STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 1.2), sound="cuffs", set_="caught"))])],
+                    STEP_(1.6, MOVE_OBJ("chow_guard", [CO_STEPS_IN], 0.8, facing="left"), sound="cuffs", set_="caught"), facing="right")])])],
             [SF("tank_standing", "false"), ARRIVE("cell", IN_CELL, **DOOR), M("The bell. Trays up, one line, through the detector. The CO wands my pockets for kitchen steel and waves me on. The long walk back, and D-14's door bangs shut. Back to the quiet.", sfx="door_slam"), copy.deepcopy(SOCK_BACK), *BACK_IN])]),
         CH("Not yet.", [M("\"Bell's soon. Eat.\"", speaker="CO")]),
     ])), "talk", "move"),
@@ -92,7 +98,7 @@ def tank_talk():
                                              IF([F("chow_left", "2")], copy.deepcopy(RUIZ_LESSON))]),
         # no near miss (the owner, Dec 19 2026: "we don't have to be so forgiving"): Dunleavy warned him on the walk
         # over (TANK_TIP, cell.py), so the wrong answer kills; Tank gets up (tank_stand, below) and the card follows
-        CH("\"Get your own.\"", [SF("tank_standing"), CAUGHT(DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread."), STEP_(1.2, sound="tray_clank"), STEP_(1.6, CUE("shake"), set_="collapse"))]),
+        CH("\"Get your own.\"", [TRAVERSE([AT_TANK[:2]], from_here=True, facing="left", then=[SF("tank_standing"), CAUGHT(DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread."), STEP_(1.2, sound="tray_clank"), STEP_(1.6, CUE("shake"), set_="collapse"), facing="left")])]),
         CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
         # asking before paying: the cornbread is the price of the answer
         CH("\"Who's the man in the corner?\"", [IF([F("chow_left", "2")],
