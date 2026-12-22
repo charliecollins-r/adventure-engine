@@ -1217,7 +1217,11 @@ ballroom_objs = [
                       "to his chin."), [{'type': 'object_hidden', 'object': 'grouper_roost'}, F('funnel_rung')]),
         I('look', SAY("The great chandelier, crusted with coral and still sparkling. A fish could live in it.")),
     ], look_range=False),
-    obj('mirrors', 'Mirrors', 'Tall gilt mirrors, propped against the wall.', 420, 350, 85, 165, [
+    obj('mirrors', 'Mirrors', 'Tall gilt mirrors, propped against the wall.', 420, 345, 95, 170, [
+        I('look', SAY("A gilt mirror, a little foxed. A brass-headed diver looks back at me, and I can't see her face either.")),
+    ], look_range=False),
+    # the second mirror, right of the doorway: the same answer (a look only, no state)
+    obj('mirror_right', 'Mirrors', 'Tall gilt mirrors, propped against the wall.', 740, 345, 90, 185, [
         I('look', SAY("A gilt mirror, a little foxed. A brass-headed diver looks back at me, and I can't see her face either.")),
     ], look_range=False),
     exit_obj('to_cabin14', 'Forward doorway', 'The doorway to the forward cabins.', (560, 200, 130, 280),
@@ -1252,7 +1256,7 @@ cabin14_objs = [
     obj('washstand', 'Washstand', 'A washstand with a cracked mirror.', 740, 130, 150, 490, [
         I('look', SAY("A washstand and a cracked mirror. A child's toothbrush still in the rack.")),
     ], look_range=False),
-    exit_obj('cabin14_out', 'Cabin door', 'Back to the ballroom.', (20, 50, 130, 420), (190, 620, 'left'),
+    exit_obj('cabin14_out', 'Cabin door', 'Back to the ballroom.', (25, 45, 135, 475), (190, 620, 'left'),
              [VIEW('ballroom', at=(620, 600))], "The cabin door, back to the ballroom."),
 ]
 
@@ -1267,7 +1271,7 @@ dining_objs = [
                        "with this.")], [NF('spoon_taken')]),
         I('hand', SAY("I've taken the shiny one. The rest are black.")),
     ], walk_to=(420, 600, 'up')),
-    obj('tables', 'Tables', 'Long tables, their chairs pushed in or fallen.', 160, 300, 625, 215, [
+    obj('tables', 'Tables', 'Long tables, their chairs pushed in or fallen.', 160, 300, 595, 215, [
         I('look', SAY("Tables bolted to the floor, laid for a supper nobody finished. The chairs fell against "
                       "them when she struck.")),
     ], look_range=False),
@@ -1330,7 +1334,7 @@ galley_objs = [
                                         "down the basket at the bow.")], [NHAS('lamp')]),
         I('move', HATCH_DOWN), I('hand', HATCH_DOWN),
     ], walk_to=(GALLEY_STAND[0], GALLEY_STAND[1], 'right'), color=NAV_COLOR, look_range=False),
-    exit_obj('galley_to_dining', 'Dining saloon', 'Back to the dining saloon.', (220, 120, 110, 390),
+    exit_obj('galley_to_dining', 'Dining saloon', 'Back to the dining saloon.', (212, 115, 135, 395),
              (345, 585, 'left'), [VIEW('dining', at=(730, 560))], "Back to the dining saloon."),
 ]
 
@@ -1455,7 +1459,7 @@ bridge_objs = [
         I('look', SAY("The wheel, hard over to port. Too late, by about a mile.")),
         I('hand', SAY("Hard over and stuck. It won't turn back.")),
     ], walk_to=(320, 620, 'up'), look_range=False),
-    obj('bridge_windows', 'Windows', 'The bridge windows.', 190, 70, 560, 115, [
+    obj('bridge_windows', 'Windows', 'The bridge windows.', 190, 62, 560, 170, [
         I('look', SAY("The bridge windows, looking out at blue. That night they looked out at nothing.")),
     ], look_range=False),
     exit_obj('bridge_to_wireless', 'Wireless room', 'Back to the wireless room.', (25, 50, 110, 430),
@@ -1502,7 +1506,7 @@ hold_objs = [
                              TRAVERSE([(GALLEY_RAIL[0], 830), GALLEY_RAIL], 1.6, 'rope', facing='right',
                                       then=[TRAVERSE([GALLEY_RAIL, GALLEY_STAND], 0.9, facing='left')])])])],   # as she is: afloat she swims off the rail
              "The ladder, up to the galley."),
-    exit_obj('hold_to_engine', 'Engine room', 'A doorway aft.', (790, 150, 130, 290), (745, 592, 'right'),
+    exit_obj('hold_to_engine', 'Engine room', 'A doorway aft.', (765, 150, 150, 290), (745, 592, 'right'),
              [VIEW('engine', at=(220, 600))], "Aft, the engine room."),
 ]
 

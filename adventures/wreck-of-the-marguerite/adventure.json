@@ -3732,6 +3732,7 @@
         "watch",
         "chandelier",
         "mirrors",
+        "mirror_right",
         "to_cabin14",
         "ballroom_to_staircase",
         "ida",
@@ -20474,11 +20475,44 @@
       "description": "Tall gilt mirrors, propped against the wall.",
       "position": {
         "x": 420,
-        "y": 350
+        "y": 345
       },
       "size": {
-        "width": 85,
-        "height": 165
+        "width": 95,
+        "height": 170
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Mirrors"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A gilt mirror, a little foxed. A brass-headed diver looks back at me, and I can't see her face either.",
+              "voice": "audio/voice/ida_f77670b9.mp3"
+            }
+          ]
+        }
+      ],
+      "look_range": false
+    },
+    {
+      "id": "mirror_right",
+      "name": "Mirrors",
+      "description": "Tall gilt mirrors, propped against the wall.",
+      "position": {
+        "x": 740,
+        "y": 345
+      },
+      "size": {
+        "width": 90,
+        "height": 185
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -20926,12 +20960,12 @@
       "name": "Cabin door",
       "description": "Back to the ballroom.",
       "position": {
-        "x": 20,
-        "y": 50
+        "x": 25,
+        "y": 45
       },
       "size": {
-        "width": 130,
-        "height": 420
+        "width": 135,
+        "height": 475
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -21091,7 +21125,7 @@
         "y": 300
       },
       "size": {
-        "width": 625,
+        "width": 595,
         "height": 215
       },
       "visual": {
@@ -21732,12 +21766,12 @@
       "name": "Dining saloon",
       "description": "Back to the dining saloon.",
       "position": {
-        "x": 220,
-        "y": 120
+        "x": 212,
+        "y": 115
       },
       "size": {
-        "width": 110,
-        "height": 390
+        "width": 135,
+        "height": 395
       },
       "visual": {
         "color": "rgba(100,150,255,0.30)",
@@ -23342,11 +23376,11 @@
       "description": "The bridge windows.",
       "position": {
         "x": 190,
-        "y": 70
+        "y": 62
       },
       "size": {
         "width": 560,
-        "height": 115
+        "height": 170
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -23965,11 +23999,11 @@
       "name": "Engine room",
       "description": "A doorway aft.",
       "position": {
-        "x": 790,
+        "x": 765,
         "y": 150
       },
       "size": {
-        "width": 130,
+        "width": 150,
         "height": 290
       },
       "visual": {

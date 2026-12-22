@@ -214,10 +214,10 @@ for room in ROOMS:
         n = GAME[0] - low.shape[1]
         low = np.pad(low, ((0, 0), (n // 2, n - n // 2)) + ((0, 0),) * (low.ndim - 2), mode='reflect')
     if room != 'intro_sea' and low.shape[0] < GAME[1]:
-        # 768 rows on a 2.865 grid read as 268 cells: the two missing rows at the foot are the rows above mirrored, so the
-        # floor's planks and seams run on to the frame's edge (an edge pad repeated the last row three times: a smear)
+        # 768 rows on a 2.865 grid read as 268 cells: the picture has no more rows, so it keeps its top and the two
+        # rows under it are black, a letterbox (a mirror or an edge pad made rows the picture never drew: ghosts and smears)
         import numpy as np
-        low = np.pad(low, ((0, GAME[1] - low.shape[0]), (0, 0)) + ((0, 0),) * (low.ndim - 2), mode='reflect')
+        low = np.pad(low, ((0, GAME[1] - low.shape[0]), (0, 0)) + ((0, 0),) * (low.ndim - 2), mode='constant')
     low = P.fit(low, GAME) if room != 'intro_sea' else low
     if room == 'death_grouper':
         # the one death card on a full-brightness picture (round 7: the red title and cream words sat over the
