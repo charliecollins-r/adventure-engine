@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: The Wreck of the Marguerite, panel round 10: 9.06 (an independent panel), red
+
+An independent five-reviewer panel at a3032e2 (the polish lead folded into the director), on real play (`play.cjs --mouse --film`) and the full tour: critic 9.10, player 9.15, designer 9.10 and builder 9.15 ready, director 8.80 not ready. Found: the interiors disagree (rust drips under the cornice in the music salon, the hold's back bays and the stokehold; a sunbeam in the purser's office; "Coral in the strings" in a salon with no coral; the hold's lamp line with nothing changing), Ida afloat at knee height through tables and the wheel stand, the boiler room's air-pocket line across the walls, the hose's right angles, the funnel's ring and the Gilt Edge fall told in words, a 23 s idle hold while Pomme goes up the line, small deeds off her hands (the net, the hatch bolts, the stern taps, captions on her boots at the bow), and the STOP widget spelling its own answer. The builder's engine ideas (`item_equipped`, `phases[].starts_when`) are listed, not built. `reviews/wreck-of-the-marguerite/round-10.json`.
+
 ## Dec 22 2026: The Light at Halfmoon Ledge, round 20's fixes
 
 The independent panel's round 20 found what a skip left behind and props the words told but the hands didn't hold. Fixed, with no Gemini and 80 ElevenLabs credits:
