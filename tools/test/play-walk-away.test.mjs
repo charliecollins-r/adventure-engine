@@ -27,3 +27,16 @@ test('a line never said is an error', () => {
   const r = walkAwayVerdict([S('stern', false), S('stern', false)], 'stern', "I'm coming up");
   assert.match(r.error, /never said/);
 });
+
+// round 17: the clicks land on the water and on the hero too, and none may be answered while the moment plays
+const LOCKED = new Set(['STOP.', 'W, H, O.', "His name. Teo, I'm coming up."]);
+
+test('a click on the water answered mid-moment is an error (176ea20: "Water, and the light moving in it.")', () => {
+  const r = walkAwayVerdict([S('stern', true, 'STOP.'), S('stern', true, 'Water, and the light moving in it.'), S('stern', true, "His name. Teo, I'm coming up."), S('stern', false, "His name. Teo, I'm coming up.")], 'stern', "I'm coming up", LOCKED);
+  assert.match(r.error, /answered "Water, and the light moving in it\." at sample 2 of 4 while the moment still played/);
+});
+
+test('only the moment\'s own lines while it plays, then a line after it: ok', () => {
+  const r = walkAwayVerdict([S('stern', true, 'STOP.'), S('stern', true, 'W, H, O.'), S('stern', true, "His name. Teo, I'm coming up."), S('stern', false, 'Water, and the light moving in it.')], 'stern', "I'm coming up", LOCKED);
+  assert.deepEqual(r, { ok: true, clicks: 4, heardAt: 3 });
+});
