@@ -22,6 +22,12 @@ An independent panel scored round 25 at 9.40 (the goal: a 9.5 average). Its fixe
 - **The package budget**: 33.3 MB (`pack.json`, was 32.8; the package measured 32.8 MB after round 24's longer beds; the music loops at 128 kbps and the beds already at 48 leave nothing to trim a player wouldn't hear; measured + 0.5, as before).
 - **Not done**: the aguada's bed (self-correlation 0.57). Its take's frogs croak the same croak, so no re-cut of the take gets it under 0.5 (round 22's note); it needs a new take, left for a later round.
 
+---
+
+## Dec 23 2026: the splash title centred in its box
+
+The owner saw the splash's title sitting right of centre. At 1920x1080 "Adventure Engine" was 1272 px wide (151 px type) in a title box with 1120 px inside its padding; the box's grid column grew to the title's width, so the title, both gold ornaments, the typed line and the prompt all sat on x 1036 instead of 960 (2560 the same, 113 px off). The box (`splashBox` in `client/src/components/AdventureLoader.tsx`) is now 1360 px at most, its one column `minmax(0, 1fr)`, and it is the title's size container: the title is `min(clamp(40px, min(8vw, 14vh), 160px), 11.6cqi)`, so it never outgrows the box (148 px at 1920, was 151; unchanged at 1280-1440 and in phone landscape; a hair smaller on a 390 phone, 38.8 px). Measured at 1280, 1366, 1440, 1920, 2560, 390 and 844 wide: title, ornaments and typed line on the box's centre to 0.1 px, the title inside it. `tools/playthrough/menu.cjs` checks it at 1920, 390 and 360 (centre within 2 px, never wider than the box).
+
 ## Dec 23 2026: The Wreck of the Marguerite, round 16 recorded and its fixes
 
 An independent panel of six scored round 16 at 9.21, red (critic 9.3, player 9.2, designer 9.3, director 9.2, polish lead 9.1, builder 9.2; none ready at the 9.5 bar). The review-dashboard skill counts five reviewers (the polish lead folded into the director), so `reviews/wreck-of-the-marguerite/round-16.json` records 9.24, the five without the polish lead, with the six's 9.21 and the polish lead's score kept beside it (`average_six`, `not_counted`). Its fixes:

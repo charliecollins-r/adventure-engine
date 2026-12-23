@@ -674,8 +674,10 @@ const styles: Record<string, CSSProperties> = {
   // clip, not hidden: the blurred painting reaches 5% past the edges, and a hidden overflow can still be scrolled by
   // focus() (a page's first control) so the whole menu sat 44 px left and 52 px up of the window
   screen: { position: 'fixed', inset: 0, background: '#050504', overflow: 'clip', color: '#e8dcc0', fontFamily: SERIF, display: 'flex', flexDirection: 'column' },
-  // the splash title: large Fraunces with a soft glow, straight on the painting; sized by the window's width and height
-  title: { margin: 0, fontSize: 'clamp(40px, min(8vw, 14vh), 160px)', fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.15, color: '#f8f1e3', whiteSpace: 'nowrap' },
+  // the splash title: large Fraunces with a soft glow, straight on the painting; sized by the window's width and height,
+  // and never wider than its box (11.6cqi: the name is about 8.4 em wide, so it fits the box's inner width with room
+  // to spare; it once ran 72 px past a 1920 window's box, off to the right only, and took the ornaments with it)
+  title: { margin: 0, fontSize: 'min(clamp(40px, min(8vw, 14vh), 160px), 11.6cqi)', fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.15, color: '#f8f1e3', whiteSpace: 'nowrap' },
   tagline: { fontFamily: UI, fontSize: 'clamp(15px, min(1.55vw, 2.6vh), 26px)', fontWeight: 500, color: '#efe4cc', textShadow: '0 1px 12px rgba(0,0,0,0.85)', maxWidth: '62ch', textWrap: 'balance', lineHeight: 1.45 } as CSSProperties,
   // the splash: the name over the gallery painting, until the first click or key
   splash: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', cursor: 'pointer', background: '#050504', padding: '16px', overflow: 'hidden', boxSizing: 'border-box' },
@@ -683,7 +685,8 @@ const styles: Record<string, CSSProperties> = {
   // on the panelled wall, the arched painting and the telescope
   // a soft darkening behind the name (and a vignette at the edges), so it reads over the painting's bright lamps
   splashVignette: { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 52% 42% at 50% 50%, rgba(6,4,2,0.42) 0%, rgba(6,4,2,0.18) 60%, rgba(6,4,2,0) 100%), radial-gradient(70% 60% at 50% 45%, rgba(0,0,0,0.05), rgba(6,4,2,0.75))' },
-  splashBox: { position: 'relative', display: 'grid', justifyItems: 'center', gap: 'clamp(12px, 2.4vh, 26px)', textAlign: 'center', width: 'min(1200px, 100%)', boxSizing: 'border-box', padding: '0 clamp(8px, 3vw, 40px)' },
+  // the title's box: its one column can't grow past the box (minmax(0, 1fr)), and it is the title's size container
+  splashBox: { position: 'relative', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', containerType: 'inline-size', justifyItems: 'center', gap: 'clamp(12px, 2.4vh, 26px)', textAlign: 'center', width: 'min(1360px, 100%)', boxSizing: 'border-box', padding: '0 clamp(8px, 3vw, 40px)' },
   key: { display: 'inline-grid', placeItems: 'center', minWidth: '1.7em', height: '1.7em', padding: '0 0.4em', borderRadius: '0.4em', background: 'rgba(255,255,255,0.14)', fontSize: '0.85em', fontWeight: 700 },
   splashGo: { marginTop: 'clamp(10px, 3.4vh, 40px)', display: 'inline-flex', alignItems: 'center', gap: '14px', borderRadius: '999px', padding: 'clamp(9px, 1.3vh, 16px) clamp(16px, 1.4vw, 24px) clamp(9px, 1.3vh, 16px) clamp(20px, 1.9vw, 32px)', fontFamily: UI, fontSize: 'clamp(14px, min(1.15vw, 2.1vh), 20px)', fontWeight: 600, color: '#f6efe1', border: '1px solid rgba(242,200,107,0.45)' },
   // a door opened: its page over the menu
