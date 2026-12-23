@@ -1,184 +1,157 @@
 {
-  "adventure": "wreck-of-the-marguerite",
-  "title": "The Wreck of the Marguerite",
-  "panel": 5,
-  "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
-  "date": "2026-12-23",
-  "commit": "8679f75",
-  "round": 14,
-  "status": "red",
-  "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) playing the game with play.cjs --mouse --film and the full tour.",
-  "average": 9.04,
-  "why": "Red at 9.04 (round 13: 9.04): none ready at the 9.5 bar. The soft-lock proof's first segment never stopped at its milestone, floating at floor height reads as crawling, the boiler tin can't be clicked while she stands over it, the hose comes out between her legs facing us, the bridge crab hides under her, Teo's keepsake line doesn't say how many, short music loops.",
-  "ceiling": "9.5 needs the proof re-run route-neutral, float off the floor, the tin clickable, the hose behind her, the crab clear, Teo naming five keepsakes, then the scorpionfish reach held, the ledger's stub, secrets named by the deed, longer loops and the small polish.",
-  "next": [
-    "Agent: milestones route-neutral (the photograph is optional) and make.py prove to completion",
-    "Agent: float 30 units off the floor, the tin stand spot off it with a lint, the hose behind her facing us, the crab reaction clear with a lint, Teo naming five keepsakes",
-    "Agent: the scorpionfish reach held to its line, the ledger stub, secret titles, loops from the takes, the waterline and ink, BRIDGE's R, the staged spanner and moray, design.md, the dining blob"
-  ],
-  "owner_asks": [],
-  "personas": [
+ "adventure": "wreck-of-the-marguerite",
+ "title": "The Wreck of the Marguerite",
+ "panel": 5,
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "date": "2026-12-23",
+ "commit": "5a88019",
+ "round": 15,
+ "status": "red",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) playing the game with play.cjs --mouse --film and the full tour.",
+ "average": 9.18,
+ "why": "Red at 9.18 (round 14: 9.04): none ready at the 9.5 bar. The boiler-room payoff is told, not shown (she stands front-on for the faceplate, the knife and the fold); the player can walk away mid-climax and hear W-H-O, MARCHAND and the lift at the funnel; the finale tells Odile untying the oilskin and Sully's cap without showing them, and the dusk descent is still daylight blue; two of the secrets are on the route or a counted keepsake's only way.",
+ "ceiling": "9.5 needs the boiler payoff staged beat by beat on its marks, the climax held until 'I'm coming up', the finale's two beats shown and the descent graded warm, off-route secrets, the small staging (crab, hose, angelfish, grouper, the Morse card's C), the told-deed lint widened and the proof finishing.",
+ "next": [
+  "Agent: stage the boiler payoff (kneel, the cylinder up into her hands, the fold, held to her chest) on the voiced marks",
+  "Agent: hold the climax (lock_input) until 'I'm coming up'; play.cjs waits for rest after a keypad and flags a room left mid-moment",
+  "Agent: the finale's untie and cap beats shown, the descent graded warm; secrets off the route with a lint; the small staging; told-deed widened; tour clicks; the proof"
+ ],
+ "owner_asks": [],
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "The cast and the climax carry it, but the payoff in the boiler room is all words over a still figure, and the finale tells two beats it never shows.",
+   "improvements": [
     {
-      "persona": "critic",
-      "score": 9.1,
-      "potential": 9.5,
-      "ready": false,
-      "verdict": "The climax and the cast hold; a few told moments (a glove lifted, boots braced) stay in the words, and two secrets are named by their recipe.",
-      "improvements": [
-        {
-          "title": "Secrets named by the deed",
-          "summary": "\"Every keepsake in one bag\" and \"Said hello to every tenant\" give the recipe away on the card.",
-          "where": "build_adventure.py SECRETS",
-          "fix": "Name them by the deed: \"A full net bag\", \"Neighbourly\".",
-          "gain": 0.03,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Told, not shown",
-          "summary": "\"I brace my boots and lean\" at the hatch and \"I lift a glove toward it\" at the moray play while she stands still.",
-          "where": "build_adventure.py",
-          "fix": "Stage both on her own sets, timed to the line.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false
-        }
-      ]
+     "title": "The boiler payoff told, not shown",
+     "summary": "She stands front-on, arms down, for 'crack my faceplate', the knife round the wax and the fold held to her chest; only a 20 px lid swap.",
+     "where": "build_adventure.py tin_obj, air_pocket",
+     "fix": "Kneel at the tin, the cylinder up into her hands, the fold as pose steps, pressed to her chest, each on its voiced mark.",
+     "gain": 0.12,
+     "effort": "M",
+     "needs_owner": false
     },
     {
-      "persona": "player",
-      "score": 9.1,
-      "potential": 9.5,
-      "ready": false,
-      "verdict": "Fair and well warned; the tin can't be clicked while she stands over it on the boiler ledge, and Teo's keepsake line never says how many there are.",
-      "improvements": [
-        {
-          "title": "The tin under her",
-          "summary": "play.cjs --mouse: ROUTE WARNING tin_obj, her figure covers the tin at its own stand spot.",
-          "where": "build_adventure.py tin walk_to",
-          "fix": "Stand her beside it, and a lint for any thing used twice under the hero at its stand spot.",
-          "gain": 0.08,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Say how many keepsakes",
-          "summary": "Teo's first line inside asks for keepsakes but not how many.",
-          "where": "KEEPSAKE_TEO",
-          "fix": "Five, said aloud; one re-take in his voice.",
-          "gain": 0.04,
-          "effort": "S",
-          "needs_owner": false
-        }
-      ]
-    },
-    {
-      "persona": "designer",
-      "score": 9.1,
-      "potential": 9.5,
-      "ready": false,
-      "verdict": "Every room earns its place; the music loops come round quickly (the folk band every 25 s) and the ledger's torn page is a blank page swap.",
-      "improvements": [
-        {
-          "title": "Longer loops",
-          "summary": "salvage_folk 25 s, dusk 30 s, deep_water 32 s, ghost_waltz 40.7 s.",
-          "where": "make_audio.py recorded_loop()",
-          "fix": "Play on and jump back inside each take.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "The ledger stub",
-          "summary": "The torn page reads as a blank page, not a page torn out.",
-          "where": "build_ledger.py",
-          "fix": "A torn stub along the gutter and the next page written.",
-          "gain": 0.03,
-          "effort": "S",
-          "needs_owner": false
-        }
-      ]
-    },
-    {
-      "persona": "director",
-      "score": 8.9,
-      "potential": 9.5,
-      "ready": false,
-      "verdict": "Composed and lit with care; floating at floor height reads as crawling in four rooms, the hose comes out between her legs facing us, the crab hides under her on the bridge, and the scorpionfish reach drops long before her line says she snatches it back.",
-      "improvements": [
-        {
-          "title": "Float off the floor",
-          "summary": "Galley, bridge, dining, music salon: the prone swim at floor height reads as crawling.",
-          "where": "build_sprites.py body_shadow",
-          "fix": "Lift her 20-30 units, her shadow left on the floor.",
-          "gain": 0.1,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "The hose behind her",
-          "summary": "Facing us the hose comes out between her legs (boiler ledge) or at her front hip (engine room).",
-          "where": "tether rest",
-          "fix": "Route it to her side, behind her.",
-          "gain": 0.06,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "The crab under her",
-          "summary": "react-crab-hand: the crab is hidden under her body.",
-          "where": "tenant stand spots",
-          "fix": "Clear stand spots and a lint for a reaction under the hero.",
-          "gain": 0.04,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Scorpionfish reach",
-          "summary": "The glove drops at 1.4 s of a 13.7 s line; it never reaches the crate.",
-          "where": "SCORP_REACH",
-          "fix": "Hold to \"I snatch my glove back\", the glove over the crate edge.",
-          "gain": 0.04,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Pixel polish",
-          "summary": "The boiler waterline is one straight band over everything; the ink cloud edge reads soft; a stray cell in BRIDGE's R; a dark spotted ball by her glove in the dining saloon.",
-          "where": "build_rooms.py, build_tenants.py, build_closeups.py, build_sea_life.py",
-          "fix": "Break and vary the line, a pixel ink edge, clear the fleck, draw the angelfish with fins.",
-          "gain": 0.05,
-          "effort": "S",
-          "needs_owner": false
-        }
-      ]
-    },
-    {
-      "persona": "builder",
-      "score": 9.0,
-      "potential": 9.5,
-      "ready": false,
-      "verdict": "A strong showcase of the engine; the soft-lock proof's first segment ran the whole ship instead of stopping at its milestone (the photograph is optional, so a route without it never met the goal), and design.md has drifted.",
-      "improvements": [
-        {
-          "title": "A proof that finishes",
-          "summary": "Segment 1 never stopped near its milestone: the goal held has_photo, which only one route has.",
-          "where": "DEV_SKIP",
-          "fix": "Route-neutral shortcuts (--emit-skip), the photograph given by the passwords, make.py prove to completion.",
-          "gain": 0.1,
-          "effort": "M",
-          "needs_owner": false
-        },
-        {
-          "title": "design.md drift",
-          "summary": "max_bonus 3 (5 now), the Items table without the cap badge and brass button, keepsake_noted replaced by count lines, the voiced count.",
-          "where": "design.md",
-          "fix": "Bring it in line.",
-          "gain": 0.02,
-          "effort": "S",
-          "needs_owner": false
-        }
-      ]
+     "title": "The finale's told beats",
+     "summary": "'Odile unties the oilskin' and 'Sully takes off his cap' play on still figures.",
+     "where": "build_adventure.py FINALE",
+     "fix": "A hands-to-oilskin frame for Odile, a cap-off frame for Sully.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
     }
-  ]
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Fair and well clued; the climax lets her walk off and hear its lines in another room, and the Morse step is pure look-up.",
+   "improvements": [
+    {
+     "title": "Walk away from the climax",
+     "summary": "After the Morse solve she can leave the stern; W-H-O, MARCHAND and the lift play at the funnel.",
+     "where": "build_adventure.py MORSE_SEQ",
+     "fix": "Lock input from the solve to 'I'm coming up'.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The Morse step is look-up",
+     "summary": "Reading S-T-O-P off the card asks nothing.",
+     "where": "morse widget",
+     "fix": "Optional: one reasoning beat, without timing.",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Rooms earn their place; the secrets give themselves away: one is on the route, one is the only way to a counted keepsake, one repeats the keepsake count.",
+   "improvements": [
+    {
+     "title": "Secrets off the route",
+     "summary": "'A breath from 1901' is on the route; 'Played fetch' is the only way to the pocket watch; 'A full net bag' repeats the keepsake count.",
+     "where": "build_adventure.py SECRETS",
+     "fix": "Off-route, inconsequential deeds from flags the game already sets, with a lint for a secret the route satisfies.",
+     "gain": 0.06,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.0,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "One look and a strong climax; small staging slips: the crab's reaction lands off her glove, the hose leaves the helmet level and crosses the lifebuoy, the angelfish vanishes on the hull and under the item strip, the grouper push is 100 px short, the dusk descent is daylight blue, the Morse card's C lost a stroke.",
+   "improvements": [
+    {
+     "title": "Staging slips",
+     "summary": "Crab hit point, hose at her side, angelfish contrast and clear of the strip, the grouper push, the card's C.",
+     "where": "build_adventure.py, build_closeups.py, build_tenants.py",
+     "fix": "Fix each in code.",
+     "gain": 0.08,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The dusk descent",
+     "summary": "Still daylight blue with sun rays under the sunset.",
+     "where": "build_rooms.py descent dusk",
+     "fix": "Grade it warm.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Generated and checked end to end, but the told-deed lint missed the boiler's verbs, the tour lets a Hand stop pass without a click, and the full proof can't finish.",
+   "improvements": [
+    {
+     "title": "told_deed misses verbs",
+     "summary": "'run … round', 'fold', 'crack', 'tie', 'untie' aren't in the verb list, and a 20 px swap excuses a deed.",
+     "where": "tools/lint/told-deed.mjs",
+     "fix": "Widen the list; a swap under about 30 px excuses nothing.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Tour stops without clicks",
+     "summary": "A Hand stop without clicks: true (boiler-puffer) passes without a real click.",
+     "where": "make.py TOUR, tour.cjs",
+     "fix": "clicks by default for Hand/use stops, or a lint.",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The proof can't finish",
+     "summary": "Segments 2-3 grew with the optional keepsakes and bonus items.",
+     "where": "make.py proof_json",
+     "fix": "Pre-set what no win reads beyond words, bonus score and the epilogue; prove the keepsakes in a small segment.",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  }
+ ]
 }
