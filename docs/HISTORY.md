@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: Follow the Water, round 24 recorded
+
+Round 24 (an independent five-reviewer panel): 9.28, red, none ready (critic 9.3, player 9.4, designer 9.4, director 9.0, builder 9.3; `reviews/follow-the-water/round-24.json`). Found: the finale's dip to black fading back up to the same shot before the win card, the launch moving only from x 424 to 356 and Nell never walking to it; on the snake's second try she walks through the driftwood and stands on the snake's spot before the strike; on the first she kneels at the heap's far end, about 80 units from the snake, under "my hand an inch away", and her flinch reads as drinking; she stands over the drawn ceiba wrap after the tie and kneels in the creek's water; the lane strip's top a speckled noise band and its sides comb-toothed; the two cut logs one sprite; the croc warning's eyes 2-pixel dots; the capuchin's dropped mirror a white speck; the win card's boatman shading his eyes at a beached boat. Builder: no check for a walk through a visible sprite, a walk-out row that passes with nothing moving near her before the card, and `play.cjs --early-click` failing a real exit.
+
 ## Dec 23 2026: Follow the Water, round 23's fixes
 
 Round 23's fixes (`reviews/follow-the-water/round-23.json`), the staged moments first:
