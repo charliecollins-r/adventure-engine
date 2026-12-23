@@ -25,6 +25,35 @@ Round 23's list, all drawn and mixed in code: no Gemini, no ElevenLabs, no self-
 - **The beds** (`make_recorded_sfx.py`, `recorded_sfx.json`): every bed through `advkit.audio.steady` and `make_loop`, read back with `wrap_report` (the build stops on a bad wrap); the gallery's take cut at 10 s, before it dies away (the 17 dB, 3 s hole the mirror doubled); the three beds 4-5 dB up, -32.5 to -34.5 heard. From the raw takes, no credits.
 - **Also**: `client/public/menu/clips/index.json` refreshed (`make-build-clips.mjs --index`): it was already stale at the base (the pour's snippet).
 
+## Dec 22 2026: Blackmarsh, Gus redrawn 20% bigger
+
+The owner asked for a height check across Blackmarsh ("Shoes is like twice his height"), then "Yes, 20% bigger", then
+"go ahead and spin it on Gus. Just make sure his eyes are well animated and just everything looks really good."
+
+- **The drawing:** Gus stands 146 game pixels (was 119). Gemini keeps the cell count of an attached figure, so his first
+  drawing's walk sheet was attached as the model with a true-size reference of the new height, and every sheet read one
+  cell a game pixel (`scripts/gus_v2.py`): idle, walk (side, up, the down row kept), kneel, slot and crouch, mirror and
+  hook, crawl, caught, take, and the marsh's king (`build_marsh.py`). Never resampled.
+- **The bunk:** lie, elbow, swing, sit, push and rise as Gemini edits of the cell painting, each made on the one
+  before, cut out on the room's grid by `build_bed_poses.py` (which now makes the lie and the sit too:
+  `build_lie_bunk.py` and `build_bunk_sit.py` removed, `gus_lie_side` and `gus_bunk_lift` dropped). Getting up plays
+  lie → elbow → swing → sit → push → rise → standing; checked in play in the cell by day and at night.
+- **The saw:** a sheet drew him sawing at shoulder height over the grille, so it was redone as an edit of the cell (the
+  bare wrapped blade, as the item is), cut by `build_deeds.py` `grille_saw()`.
+- **Eyes:** drawn in code on the game grid, whites and pupils readable at 1x: a 105-frame idle at 6 fps with blinks at
+  uneven gaps (one double), a glance each way, a weight shift and a hand to his chin; the lie's second frame shuts them.
+- **Re-fitted:** every pose's size and anchor from its sidecar (`art.py`, `parts/reactions.py`), the take offsets read
+  from the sheets, `take_spot` kept on the floor (`FLOOR_FOOT`), the grille's stand spot a step back (`AT_GRILLE`), the
+  basketball's stand spot beside it, the mouths (`build_gus_talk.py`), the shadow (62 wide), the crawl's outline
+  (the key had left it blue-violet), the stand-spot and pose-fit accepts. Footsteps: cell 23/24 on a plant frame
+  (one off), yard 36/36, showers 18/18, chow hall 15/15; every floor clean with `--ghosts --walks`.
+- **The card:** Gus on the chow hall's red floor near the centre (the owner's ask, an exception to the cover rule),
+  still and hover loop; `tools/cover-video.mjs` stops a hiding pose when a panel names the hero (he starts the game
+  in the bunk, so the loop had filmed the hall without him).
+- **Spend:** 26 Gemini calls, 7 discarded and kept out of git, about $1.70; the owner's first drawing in
+  `sprites/raw/source/v1/`. No voices. The six-segment proof is stale (logic moved with the stand spots); it waits
+  for 9.5 as agreed.
+
 ## Dec 22 2026: the Marguerite, panel round 11 (five reviewers): 9.19, and its fixes
 
 Round 11 (19cca7e): Critic 9.25, Player 9.20, Designer 9.30 and Builder 9.30 ready, Director 8.90 not ready; recorded in `reviews/wreck-of-the-marguerite/round-11.json`. Its fixes, by the Director's list first:

@@ -150,6 +150,15 @@ Real 1990 VGA pixel art: every room is 480x270 game pixels, read on the Gemini p
 averaged), drawn 4x at 1920x1080. Gus and every sprite are read on their sheets' own grids and drawn at `scale: 2.0`. The owner made the pictures in Gemini from a 39-step runbook;
 the scripts key, align, pixelate and place them (`scripts/README.md`).
 
+Gus's second drawing (Dec 22 2026, the owner: "20% bigger", so he fits the rooms beside Shoes, Tank and the guards): he
+stands 146 game pixels (was 119), every sheet of his redrawn in Gemini on his first drawing's model with the cell count
+kept and read one cell a game pixel (`scripts/gus_v2.py`): idle, walk, the kneel, slot, mirror, hook, crawl, caught,
+take and the marsh's king; the bunk's six in-between poses (lie, elbow, swing, sit, push, rise) as edits of the cell
+painting itself, each made on the one before so getting up reads lie → standing in one motion; the grille's saw as an
+edit of the cell (the bare wrapped blade, the item as it is). His eyes are drawn in code on the game grid: whites and
+pupils, blinks at uneven gaps (one double), a glance each way, the lids shut while he sleeps. The owner's first drawing
+stays in `sprites/raw/source/v1/` to compare or restore.
+
 Reactions (Dec 22 2026): every person answers on screen as well as in words, on his own frames (`parts/reactions.py`:
 a glare, a laugh, a look up over the glasses, a ladle raised, a hand to a beard, a phone checked), his catch-all lines
 included, and Ruiz looks up from his ledger for every line of his (`SPOKEN`); the deaths end on Gus caught (hands up,

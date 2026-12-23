@@ -15,12 +15,13 @@ scripts/gus_talk.json                            each overlay's talk_overlay blo
 Only the row that faces us is drawn: `character.talk_facing: "camera"` turns him to us for his own lines from his
 side or his back, so his mouth is always where the overlay is (the Marguerite's Ida, Follow the Water's Nell).
 Each point is the middle of the closed mouth in frame pixels, measured on the sheets at 14-24x; the standing row's
-are given per distinct drawing (the idle loop's four: the rest, the blink, the glance right, the hand on the chin),
+are given per distinct drawing (the idle loop's seven: the rest with its blink and two glances, the weight shifted
+and its blink, the hand on the chin),
 the walking row's are found by matching the standing head into each walking frame (the head bobs and turns a pixel
 or two), so a redrawn walk keeps its mouth. Not here: his back (the king in the marsh, the saw, the mirror), the
 bunk's in-between frames (under a second each, no line), the bail's grimace (drawn with the teeth showing) and the
 night's sleeping side.
-Run from the adventure folder, after build_gus.py, build_lie_bunk.py and build_bunk_sit.py (make.py art does).
+Run from the adventure folder, after build_gus.py and build_bed_poses.py (make.py art does).
 """
 import hashlib
 import json
@@ -33,16 +34,19 @@ from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.sprites import drawn_mouth_overlay  # noqa: E402
 
-FW, FH = 80, 124                 # character.frame_width/height (parts/setting.py)
+FW, FH = 78, 148                 # character.frame_width/height (parts/setting.py)
 # the idle row that faces us (row 0): a mouth point per distinct drawing, in the order the loop first shows them
-IDLE_DOWN = [(41, 22), (42, 22), (46, 22), (42, 22)]    # rest, blink, glance right, hand on the chin (below the mouth)
-IDLE_HEAD = (32, 10, 51, 24)     # the head the walk's frames are matched against: brow to moustache (frame 0)
+# (Gus's second drawing, Dec 22 2026: the eyes are drawn by code, build_gus.py, so a blink or a glance keeps the mouth)
+IDLE_DOWN = [(38, 25), (38, 25), (38, 25), (38, 25),    # rest, blink, glance left, glance right
+             (39, 25), (39, 25),                        # weight shifted, its blink
+             (43, 25)]                                  # three-quarter, a hand to his chin (below the mouth)
+IDLE_HEAD = (28, 10, 50, 27)     # the head the walk's frames are matched against: brow to mouth (frame 0)
 # poses: (sheet, frame w, frame h, [point per column], mouth width): profiles and the tilted head take two pixels
 POSES = {
-    'gus_kneel_talk': (65, 95, [(52, 34)], 2),           # profile to the right, head bowed to the pipe
-    'gus_lie_back': (113, 70, [(93, 12), (93, 12)], 2),  # on his back along the bunk, head tilted up; frame 1 eyes shut
-    'gus_sit_edge': (67, 122, [(33, 21)], 3),            # on the bunk's edge, facing us
-    'gus_slot': (75, 122, [(53, 35)], 2),                # bent to the food slot, profile to the right
+    'gus_kneel_talk': (113, 143, [(95, 64)], 2),         # profile to the right, head bowed to the pipe
+    'gus_lie_back': (126, 63, [(100, 9), (100, 9)], 2),  # on his back along the bunk, head tilted back; frame 1 eyes shut
+    'gus_sit_edge': (77, 130, [(37, 26)], 3),            # on the bunk's edge, facing us
+    'gus_slot': (106, 148, [(62, 41)], 2),               # bent to the food slot, profile to the right
 }
 
 
