@@ -56,14 +56,21 @@ def splice(src, pieces, tmp):
     return out
 
 
-def loop_bed(src, dst, lufs, also=None):
-    """A room bed: the take (with a second take `also` laid after it, advkit.audio.joined, into a bed over 40 s), its
-    last two seconds crossfaded into its first, mastered to `lufs`; its wrap read back from the finished file
-    (advkit.audio.wrap_report) and a click or a hole stops the build. Returns (LUFS, the wrap report)."""
+def loop_bed(src, dst, lufs, also=None, mirror=False, peak_db=None, kbps=64):
+    """A room bed: the take (with a second take `also` laid after it, advkit.audio.joined, into a bed over 40 s; or,
+    `mirror`, the take and then the take played backwards, for running water, which sounds the same either way: twice
+    as long before it comes round, from one take), its last two seconds crossfaded into its first, mastered to `lufs`;
+    with `peak_db`, held steady first (advkit.audio.steady: a drip or a branch that comes round once a loop sits in the
+    bed) and limited to that peak; its wrap read back from the finished file (advkit.audio.wrap_report) and a click or
+    a hole stops the build. Returns (LUFS, the wrap report)."""
     import numpy as np
     x, sr = audio._load_stereo(src)
     if also and os.path.exists(os.path.join(RAW, f'{also}.mp3')):
         x = audio.joined([x, audio._load_stereo(os.path.join(RAW, f'{also}.mp3'))[0]], sr)
+    if mirror:
+        x = audio.joined([x, x[::-1].copy()], sr)
+    if peak_db is not None:
+        x = audio.steady(x, sr)
     cross = min(2.0, len(x) / sr / 4)
     loop = audio.make_loop(x, sr, len(x) - int(cross * sr), cross)
     with tempfile.TemporaryDirectory() as tmp:
@@ -72,8 +79,10 @@ def loop_bed(src, dst, lufs, also=None):
             f.setnchannels(2), f.setsampwidth(2), f.setframerate(sr)
             f.writeframes((np.clip(loop, -1, 1) * 32767).astype('<i2').tobytes())
         # 96 kbps (Dec 22 2026): nine beds of 22-48 s at 128 put the package over its budget; a bed of leaves,
-        # water and insects under the music loses nothing a player hears at 96
-        got = audio.master(w, dst, lufs, channels=2, bitrate='96k')
+        # water and insects under the music loses nothing a player hears at 96. 64 since round 20 (Dec 23 2026):
+        # the beds grew longer and louder, and the package has no room; heard under the music, 3 dB up, at 64
+        got = audio.master(w, dst, lufs, channels=2, bitrate=f'{kbps}k',
+                           **({'limit': 10 ** (peak_db / 20)} if peak_db is not None else {}))
     rep = audio.wrap_report(dst)
     if not audio.wraps_cleanly(rep):
         sys.exit(f'{dst}: the bed does not wrap cleanly (100 ms {rep[0]:.1f} dB, 4 s {rep[1]:.1f} dB, step {rep[2]:.3f})')
@@ -83,7 +92,8 @@ def loop_bed(src, dst, lufs, also=None):
 def make(s):
     src, dst = os.path.join(RAW, f"{s['name']}.mp3"), os.path.join(SCN, s['out'])
     if s.get('loop'):
-        got, seam = loop_bed(src, dst, s['lufs'], s.get('also'))
+        got, seam = loop_bed(src, dst, s['lufs'], s.get('also'), s.get('mirror', False), s.get('peak_db'),
+                             s.get('kbps', 64))
         print(f"  {s['out']}: wrap 100 ms {seam[0]:.1f} dB / 4 s {seam[1]:.1f} dB, step {seam[2]:.3f} (largest inside "
               f"{seam[3]:.3f}), quietest 100 ms inside {seam[4]:.1f} dB")
     else:

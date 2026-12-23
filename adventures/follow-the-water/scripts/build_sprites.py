@@ -365,6 +365,33 @@ for name, piece in zip(POSE_NAMES, ps):
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
 
+# round 20 (the panel: "Low strokes, away from my legs", and the pose swung the blade up over her head): the lane's
+# strokes are struck low, from the waist. chop_down's blade (every column past her fist, the rightmost skin) is turned
+# about the fist by a whole-pixel shear: `k` rows a column, up for the wind-up and down into the tops for the stroke;
+# nothing of her moves and no pixel is resampled (build_adventure.py CHOP_UP / CHOP_HIT).
+def low_stroke(cell, k):
+    rgb = cell[..., :3].astype(int)
+    al = cell[..., 3] > 0
+    skin = al & (rgb[..., 0] > rgb[..., 1] + 30)
+    xf = int(np.nonzero(skin.any(0))[0].max())
+    h, w = cell.shape[:2]
+    pad = int(abs(k) * (w - xf)) + 2
+    out = np.zeros((h + 2 * pad, w, 4), np.uint8)
+    out[pad:pad + h, :xf + 1] = cell[:, :xf + 1]
+    for x in range(xf + 1, w):
+        dy = int(round(k * (x - xf)))
+        col = cell[:, x]
+        on = col[:, 3] > 0
+        out[pad + dy:pad + dy + h, x][on] = col[on]
+    return out
+
+
+for nm, k in (('chop_low_up', -0.75), ('chop_low', 0.95)):
+    (cc,), LW, LH = S.cells([low_stroke(POSE_CELLS['chop_down'], k)], anchor='feet', pad=1)
+    save([cc], f'nell_{nm}_r', frame_rate=0)
+    POSES[nm] = {'frame_width': LW, 'frame_height': LH}
+
+
 def wave_arm(cell, d):
     """The reach_high cell with its raised forearm swung `d` whole pixels at the hand (round 13, the Director: the
     old shear leaned only the rows above her hair, a pixel or two). The arm is the rightmost run in each row that
@@ -733,6 +760,30 @@ for sl, own in seated[:4]:
     k = (hh[-1] - hh[0] + 1) / TITO_H
     g = P.grid_of(tt_rgb.astype(np.uint8), k)
     tito_cells.append(fringe(S.crop_to_content(P.cells(crop, g, off=(sl[0].start, sl[1].start)))))
+
+
+# round 20 (the panel: blank white eyes, "googly" on the look frame): each eye white in his face gets a pupil, one dark
+# pixel, on the side toward his nose (the whites are the small pale blobs in the band under the hat's brim)
+def pupils(cell):
+    out = cell.copy()
+    rgb = out[..., :3].astype(int)
+    al = out[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    band = np.zeros_like(al)
+    band[ys[0] + int((ys[-1] - ys[0]) * 0.12): ys[0] + int((ys[-1] - ys[0]) * 0.28)] = True
+    white = al & band & (rgb.sum(2) > 520) & (rgb[..., 2] > 150)
+    lab, n = ndimage.label(white)
+    blobs = [np.argwhere(lab == i) for i in range(1, n + 1)]
+    blobs = [b for b in blobs if 1 <= len(b) <= 6]
+    if len(blobs) >= 2:
+        nose = np.mean([b[:, 1].mean() for b in blobs])
+        for b in blobs:
+            y, x = min(map(tuple, b), key=lambda p: abs(p[1] - nose))
+            out[y, x, :3] = (38, 26, 22)
+    return out
+
+
+tito_cells = [pupils(c) for c in tito_cells]
 tc, TW, TH = S.cells(tito_cells, anchor='feet', pad=1)
 # his third frame (talking) came out touching the next man's rope coil, so his mouth is drawn on the first, under the
 # grey moustache, like Nell's
@@ -1089,13 +1140,15 @@ save([trodden_path()], 'crash_path')
 # sheet attached): two snapped tops crossed over a third, pale splintered ends, fresher torn green than the
 # undergrowth, a few loops of wait-a-bit vine; read on its own grid at 92 game pixels wide, a little up the lane so her low stroke lands in it. Cut, it
 # is hidden and the lane shows (crash_path, drawn in code).
+# round 20 (the panel, and the owner several times: still "one clean symmetric X of two logs"): Gemini drew the tops
+# again (prompts/fallen_tops_v2.txt, the same two references, first try): four uneven crowns at their own angles, a
+# big leafy one, a smaller one across its trunk, a broken stub with a tuft and a palm frond, mostly leaves. Read on
+# its own grid at 84 game pixels wide (53 tall: it lies up the lane's head, so most of its height is depth).
 ft_rgb, ft = figures('sprites/raw/fallen_tops.png', 3000)
-FALLEN_W = 92
+FALLEN_W = 84
 _ft = read(ft_rgb, ft[0], (ft[0][0][1].stop - ft[0][0][1].start) / FALLEN_W)
-# round 19 (the panel: "a pale, symmetric X sticker on the lane"): seated in the lane's shadow, in whole pixels on its
-# own grid. The upper-left end of one top is snapped short under a clump of its own leaves and another clump lies
-# over the crossing, so the X breaks; the pale cut ends are a muted ochre; the wood and leaves are graded darker
-# (0.6, was 0.72); and a pixel of shadow sits round its lower half, dithered on the outer row.
+# seated in the lane's shade, in whole pixels: the wood and leaves graded down (0.74), the cream splintered ends a
+# muted ochre by their own light, and a pixel of shadow round its lower half, dithered on the outer row.
 OCHRE = [(128, 96, 54), (108, 80, 44), (88, 64, 36)]
 CUT_FACE = (176, 138, 78)                               # a fresh cut, after the chop: brighter than the old ends
 
@@ -1106,24 +1159,12 @@ def seat_tops(a):
     on = a[..., 3] > 0
     leaf = on & (rgb[..., 1] > rgb[..., 0] + 8) & (rgb[..., 1] > rgb[..., 2] + 8)
     lum = rgb.sum(2)
-    pale = on & ~leaf & (lum > 330)
-    # the cut ends: ochre by their own light, three steps
-    a[pale, :3] = np.array([OCHRE[0] if v > 480 else OCHRE[1] if v > 400 else OCHRE[2] for v in lum[pale]],
+    pale = on & ~leaf & (lum > 420) & (rgb[..., 0] > rgb[..., 2] + 30)     # the cream ends, not the grey bark
+    a[pale, :3] = np.array([OCHRE[0] if v > 560 else OCHRE[1] if v > 480 else OCHRE[2] for v in lum[pale]],
                            np.uint8).reshape(-1, 3)
     out = a.copy()
-    out[..., :3] = (a[..., :3] * 0.6).round().astype(np.uint8)
+    out[..., :3] = (a[..., :3] * 0.74).round().astype(np.uint8)
     out[pale, :3] = a[pale, :3]                         # the ochre keeps its value: the one warm note, muted already
-    # one top snapped short: its upper-left end gone, a clump of its own leaves over the break
-    box = (slice(4, 17), slice(14, 31))
-    wood = out[box][..., 3] > 0
-    g = leaf[box]
-    out[box][wood & ~g] = 0
-    clump = out[1:11, 32:45].copy()                    # the leafy clump at its top
-    cm = clump[..., 3] > 0
-    for (y, x) in ((6, 19), (15, 38), (12, 44)):        # over the break, then over the crossing twice
-        dst = out[y:y + 10, x:x + 13]
-        dst[cm] = clump[cm]
-    # the shadow: a ring under the lower half, solid at the foot, every other pixel on the outer row
     from scipy import ndimage as nd
     al = out[..., 3] > 0
     ring1 = nd.binary_dilation(al) & ~al
@@ -1140,38 +1181,46 @@ _ft = seat_tops(_ft)
 save([_ft], 'lane_brush')
 
 
-# what the chop leaves (round 19: the lane went bare): chips of ochre, short cut lengths and torn leaves lying either
-# side of the lane's head, drawn in code on the grid; shown when the lane is cut (build_adventure.py lane_debris)
-def lane_debris(w=96, h=18, seed=19):
+# what the chop leaves (round 20, the panel: round 19's chips and flecks read as nothing): two short cut sections of
+# the tops' trunks pushed to the lane's sides, each a grey-brown log three pixels thick with its bark lit along the top,
+# a dark underside and contact shadow, and a fresh ochre cut face at each end; a few torn leaves by them. Drawn in code
+# on the grid; shown when the lane is cut (build_adventure.py lane_debris)
+def lane_debris(w=96, h=22, seed=20):
     rng = np.random.default_rng(seed)
     a = np.zeros((h, w, 4), np.uint8)
     leaves = [(58, 96, 34), (80, 122, 42), (104, 146, 52), (46, 76, 28)]
-    bark, lit, ink = (104, 88, 64), (140, 120, 86), (26, 20, 14)
-    # cut lengths of the tops, two pixels thick, a fresh ochre face at the cut end, lying either side of the lane
-    for (x, y, n, d) in ((4, 11, 14, 1), (70, 5, 16, -1), (18, 4, 9, 1), (78, 14, 11, 0)):
-        for k in range(n):
-            yy = y + (k * d) // 5
-            a[yy, x + k] = (*lit, 255)
-            a[yy + 1, x + k] = (*bark, 255)
-            a[yy + 2, x + k] = (*ink, 255)
-        for e in (0, n - 1):
-            yy = y + (e * d) // 5
-            a[yy, x + e] = (*CUT_FACE, 255)
-            a[yy + 1, x + e] = (*OCHRE[0], 255)
-    # torn leaves, little sprays of three to five pixels, a dark pixel under each, off the lane's middle
-    for _ in range(90):
-        x = int(rng.integers(1, w - 5)); y = int(rng.integers(1, h - 2))
-        if 40 < x < 54 and rng.random() < 0.8:
+    lit, bark, dark, ink, shade = (150, 134, 104), (112, 98, 76), (76, 64, 50), (26, 20, 14), (34, 27, 18)
+    def log(x, y, n, rise):
+        """A log n pixels long from (x, y), its top row rising one pixel every `rise` columns (0: level)."""
+        tops = [y - (k // rise if rise > 0 else 0) for k in range(n)]
+        for k, t in enumerate(tops):
+            xx = x + k
+            a[t - 1, xx] = (*ink, 255)                  # outline over the bark
+            a[t, xx] = (*lit, 255)
+            a[t + 1, xx] = (*(lit if k % 5 == 2 else bark), 255)   # a lit knot in the bark now and then
+            a[t + 2, xx] = (*bark, 255)
+            a[t + 3, xx] = (*dark, 255)
+            a[t + 4, xx] = (*ink, 255)
+            a[t + 5, xx] = (*shade, 255)                # its shadow on the dirt
+        for e, side in ((0, -1), (n - 1, 1)):           # the cut faces: ochre rings round a fresh pale centre
+            t = tops[e]
+            for dx in (0, side):
+                xx = x + e + dx
+                for dy, c in ((-1, ink), (0, OCHRE[1]), (1, CUT_FACE), (2, CUT_FACE), (3, OCHRE[0]), (4, ink)):
+                    a[t + dy, xx] = (*c, 255)
+            a[t: t + 4, x + e + 2 * side] = (*ink, 255)
+    log(3, 11, 22, 6)                                   # down the lane's left side, rising toward the clearing
+    log(70, 15, 20, 0)                                  # and lying along its right
+    for _ in range(26):                                 # torn leaves beside the logs, off the lane's middle
+        x = int(rng.integers(1, w - 6)); y = int(rng.integers(3, h - 2))
+        if 24 < x < 70:
+            continue
+        if (a[y, x:x + 5, 3] > 0).any():
             continue
         c = int(rng.integers(4))
-        for k in range(int(rng.integers(3, 6))):
-            xx, yy = x + k, y - (k % 2)
-            a[yy, xx] = (*leaves[(c + k) % 4], 255)
+        for k in range(int(rng.integers(3, 5))):
+            a[y - (k % 2), x + k] = (*leaves[(c + k) % 4], 255)
         a[y + 1, x:x + 2] = (*ink, 255)
-    # chips, here and there down the middle too
-    for _ in range(22):
-        x = int(rng.integers(2, w - 2)); y = int(rng.integers(2, h - 1))
-        a[y, x] = (*(CUT_FACE if rng.random() < 0.4 else OCHRE[0]), 255)
     return a
 
 
@@ -1375,10 +1424,17 @@ def machete_glint(x, big):
 # rim is cut off (the wall hides it) and the blade inside the opening is in the tin's shade. TIN_AT is the sheet's
 # top-left on the painting as build_adventure.py lays it (MACHETE_AT asserts it); TIN_RIM the near rim's left, near
 # and right corners and TIN_BACK the back rim's ends, in painting pixels. The grip, which drops nothing, stays put.
-MACHETE_SHEAR = 0.62
-TIN_AT = (174, 211)
-TIN_RIM = [(156, 234), (181, 245), (209, 228)]
-TIN_BACK = [(182, 220), (209, 228)]
+# round 20 (the panel: the grip still stood out over the rim on the dirt with no shadow under it): now ALL of it lies
+# inside the tin. The grip rests in the opening's back-right, just inside the far rim, and the blade runs down to the
+# left, its tip under the near-left wall; every pixel outside the opening (past a wall, near or far) is cut away, and
+# what shows is in the tin's shade, the grip a step lighter so the hand reads. MACHETE_SHEAR: a pixel a column less
+# steep than round 19's, so the blade lies along the opening instead of diving under its near wall. TIN_AT is the laid
+# sheet's top-left on the painting (build_adventure.py TIN_AT asserts it); TIN_RIM the near rim's left, near and right
+# corners and TIN_BACK the far rim's (left, back and right corners), in painting pixels, read off the painting.
+MACHETE_SHEAR = 0.15
+TIN_AT = (156, 220)
+TIN_RIM = [(158, 231), (165, 238), (178, 244), (185, 240), (205, 233), (209, 227)]   # measured on crash_low.png
+TIN_BACK = [(158, 231), (176, 224), (185, 220), (209, 227)]
 
 
 def rim_y(x, pts):
@@ -1390,18 +1446,20 @@ def rim_y(x, pts):
 
 def machete_in_tin(cell):
     h, w = cell.shape[:2]
-    drop = [int(round(x * MACHETE_SHEAR)) for x in range(w)]
+    laid = cell[:, ::-1]                                # as the game lays it (flip): the grip on the right
+    drop = [int(round((w - 1 - x) * MACHETE_SHEAR)) for x in range(w)]
     out = np.zeros((h + max(drop), w, 4), np.uint8)
     for x in range(w):
-        out[drop[x]:drop[x] + h, x] = cell[:, x]
-    laid = out[:, ::-1]                                 # as the game lays it (flip): the grip on the right
-    for y, x in zip(*np.nonzero(laid[..., 3])):
+        out[drop[x]:drop[x] + h, x] = laid[:, x]
+    grip = w - 13                                       # the grip's columns (MACHETE: its first thirteen, flipped)
+    for y, x in zip(*np.nonzero(out[..., 3])):
         px, py = TIN_AT[0] + x, TIN_AT[1] + y
-        if py > rim_y(px, TIN_RIM) - 0.5:
-            laid[y, x] = 0                              # behind the near wall
-        elif px < TIN_BACK[1][0] - 1 and py > rim_y(px, TIN_BACK):
-            laid[y, x, :3] = (laid[y, x, :3] * 0.72).astype(np.uint8)     # down in the tin, in its shade
-    return laid[:, ::-1].copy()
+        inside = (TIN_RIM[0][0] < px < TIN_RIM[-1][0] and rim_y(px, TIN_BACK) + 0.5 < py < rim_y(px, TIN_RIM) - 0.5)
+        if not inside:
+            out[y, x] = 0
+        else:                                           # down in the tin, in its shade; the grip a step lighter
+            out[y, x, :3] = (out[y, x, :3] * (0.86 if x >= grip else 0.72)).astype(np.uint8)
+    return out[:, ::-1].copy()
 
 
 save([machete_in_tin(pix(MACHETE, MACHETE_PIX))] * 9 + [machete_in_tin(pix(machete_glint(x, big), MACHETE_PIX))

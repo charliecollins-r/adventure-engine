@@ -8,6 +8,19 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: Follow the Water, round 20 and its fixes
+
+Round 20 (an independent five-reviewer panel, real play and the full tour): 9.45, red; the critic 9.45, the player, the designer and the builder 9.5 and ready, the director 9.30 not ready (`reviews/follow-the-water/round-20.json`). Its fixes, no voiced word changed, no ElevenLabs credits:
+
+- **The fallen tops** at the crash room's foot: one new Gemini sprite (`sprites/raw/fallen_tops.png`, `scripts/prompts/fallen_tops_v2.txt`, the crash room and Nell's model sheet attached, first try, $0.067; $5.56 in all, `pictures.json`): four uneven treetops at angles, mostly leaf masses, pale splintered ends, read 84 game pixels wide and seated in the lane's shade (`build_sprites.py` `seat_tops`); the floor's exclusions follow the pile's tops (`build_floors.py`), and she chops from its back-left edge (544, 600). After the chop two cut log sections lie at the lane's sides (`lane_debris()`). The first pile's raw is kept as `sprites/raw/source/fallen_tops_v1.png`.
+- **The lane chop** in low strokes: the overhead chop's blade sheared down about her fist (`low_stroke()`, `nell_chop_low_up_r.png`, `nell_chop_low_r.png`; `CHOP_UP`/`CHOP_HIT` in the generator).
+- **The machete** lies wholly inside the tin, the rims measured on the painting (`TIN_RIM`, `TIN_BACK`, `TIN_AT`); she kneels at the floor's corner nearest it (454, 617).
+- **The climax**: she waves through "Here! Over here!", the launch's run and the dip to black until the card covers her (`WAVE`, five waves), and the launch stops about 20 game pixels out with water under its hull (`LAUNCH_WAVE_PATH`). Filmed by the tour (`film`).
+- **The opening's crash**: the camera pushes in to 1.3x on the dive and lands on the impact, the dive grows from 0.7 to 0.95, then a white flash (an intro `shade`), a shake of 16 and a burst of pale lime leaves and pale splinters (two `sparks` emitters; canopy green on the canopy was invisible). The opening's length is unchanged.
+- **A dropped click**, for every game: a click on a thing during a scripted walk (a `traverse`) was ignored without a word (a click on the machete as she walked out from under the wing). Now it is held on the walk job and played as the walk ends (`client/src/heldClick.ts` + test; ADVENTURE_SCHEMA → click rules); the opening's "First things first: the machete" is said only if she hasn't taken it.
+- **Sound**, from the existing takes: the fig theme made from its kept loop (`audio/music/source/jungle_fig_loop_v1.mp3`) with its last 2 ms blended into its first (`make_music.py` `WRAP_FIXES`; step at the wrap 0.064 → 0.009); the jungle theme 42 beats, about 35 s (43 or more lands in the take's fade, a hole); the creek's, the river's and the falls' beds each their take and the take backwards (`mirror`: 13 → 26 s, 20 → 40 s); every bed 3 dB up (-27 LUFS, the falls -25), the cave's, the chicle grove's and the ruin's held steady and their peaks near -12 dBFS (`peak_db`; were -2 to -5); beds at 64 kbps to stay inside the package's budget.
+- **Don Tito's pupils**: one dark pixel in each eye white (`pupils()`).
+
 ## Dec 23 2026: The Light at Halfmoon Ledge, round 23's fixes
 
 Round 23's list, all drawn and mixed in code: no Gemini, no ElevenLabs, no self-score. Re-proved (8,257 states, 0 soft-locked); route-check, `play.cjs --mouse --film`, the full tour, `audio.py --check` and the validator `--showcase --strict` green. The last Halfmoon round for now (owner, Dec 23 2026: two adventures at a time in the panel loop, Follow the Water and the Marguerite first).

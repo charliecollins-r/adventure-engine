@@ -473,11 +473,17 @@ def GRAB(spot):
 # round 19: the sheet is 37 rows tall (its tip down on the tin's floor, build_sprites.py MACHETE_SHEAR 0.62), so the
 # grip is 76 units over the sheet's foot (was 49 on 27 rows); its top-left must be where build_sprites.py cut it
 # against the tin's rim (TIN_AT)
-MACHETE_SPOT = (486, 613, 'left')
-MACHETE_AT = (round(GRAB(MACHETE_SPOT)[0] - 33), round(GRAB(MACHETE_SPOT)[1] + 76), 94, 98)
+# round 20 (the panel: the grip stood out over the rim on the dirt, no shadow under it): the whole machete lies in
+# the opening now, the grip in its back-right just inside the far rim (build_sprites.py TIN_AT, the laid sheet's
+# top-left on the painting). She kneels at the floor's corner right of the tin, (454, 617), her hand three game pixels
+# over the grip as it closes.
+MACHETE_SPOT = (454, 617, 'left')
+LANE_SPOT = (544, 600, 'right')    # the chop at the fallen tops (round 20: was (578, 668), in the lane, the pile to her hips)
+TIN_AT = (156, 220)
 _mt = json.load(open(os.path.join(SCN, 'sprites', 'machete_tin.json')))
+MACHETE_AT = (round((TIN_AT[0] + _mt['frame_width'] / 2) * 2), round((TIN_AT[1] + _mt['frame_height']) * 720 / 270), 94, 98)
 assert (round(MACHETE_AT[0] / 2 - _mt['frame_width'] / 2),
-        round(MACHETE_AT[1] * 270 / 720) - _mt['frame_height']) == (174, 211), 'machete_tin moved off TIN_AT'
+        round(MACHETE_AT[1] * 270 / 720) - _mt['frame_height']) == TIN_AT, 'machete_tin moved off TIN_AT'
 # into the fig from the crash: she comes in at the top of the trodden path, where it turns out of the sunlit gap, and
 # walks down it to its foot, so the player sees her come in on it (a reviewer, Dec 22 2026: she stood beside it)
 FIG_IN = [VIEW('fig', at=(70, 490), walk_in=False),
@@ -580,12 +586,14 @@ crash_objs = [
     prop('crash_path', 'Lane', 600, 720, S('crash_path', pass_through=True), layer='floor'),
     # round 19: once cut, the tops leave chips, cut lengths and torn leaves either side of the lane (build_sprites.py)
     # (a step down, brightness 0.88, so its fresh chips stay the one light note on the lane, not a lit patch)
-    prop('lane_debris', 'Cut tops', 616, 690, S('lane_debris', pass_through=True, filter='brightness(0.88)'), layer='floor',
+    # round 20: two cut lengths of the trunks pushed to the lane's sides, set a little up the lane where the tops lay
+    prop('lane_debris', 'Cut tops', 616, 676, S('lane_debris', pass_through=True, filter='brightness(0.88)'), layer='floor',
          visible_when=[F('lane_cut')]),
     # and blocked until she cuts it (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down,
     # lying across the head of the lane in wait-a-bit vine (build_sprites.py); two strokes of the machete (POSED) open
     # it, and the floor runs on down the lane (the crash room's walk_area_variants) to the swath and the mail sack
-    top_lines(obj('lane_brush', 'Fallen tops', 'Broken treetops and vine lying across the lane.', 616, 686, 184, 88, [
+    # round 20: four uneven tops (Gemini, prompts/fallen_tops_v2.txt), 84x53 game pixels, their foot on the lane
+    top_lines(obj('lane_brush', 'Fallen tops', 'Broken treetops and vine lying across the lane.', 616, 700, 168, 141, [
         I('look', SAY("The tops the Cub brought down coming in, lying across the lane in a tangle of wait-a-bit vine. "
                       "The lane goes on past it into daylight. A few strokes of a machete would open it.")),
         I('hand', SAY("Wait-a-bit vine: hooked thorns that hold on to whatever touches them. Not bare-handed.")),
@@ -595,7 +603,9 @@ crash_objs = [
                           "there's the lane, going on down into daylight.")]),
         U('lighter', SAY("Green leaves and wet vine. It would smoke at me and sulk.")),
     # round 18: she stands in the lane's head, the tangle round her boots, so the low stroke lands in the tops
-    ], walk_to=(578, 668, 'right'), sprite=S('lane_brush', pass_through=False), look_range=False,
+    # round 20: at the pile's back-left edge on the clearing's floor, its leaves in front of her shins, the low
+    # strokes struck down into it from the waist
+    ], walk_to=LANE_SPOT, sprite=S('lane_brush', pass_through=False), look_range=False,
         visible_when=[NF('lane_cut')])),
 ]
 
@@ -1190,7 +1200,12 @@ WIN_CARD = WIN('Follow the Water', WIN_LINE, image='backgrounds/win.webp', celeb
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}),
                **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
 HAIL_LINE = "Here! Over here!"
-WAVE = {'type': 'play_pose', 'steps': [{'sprite_set': 'wave', 'seconds': ANIM('wave') + 0.3}], 'facing': 'right',
+LAUNCH_WAVE_PATH = [(450, 430), (392, 420)]   # from launch_look's spot (505, 435), in along the near water
+# round 20 (the panel: on "Here! Over here!" she stood idle, arms down, while the launch ran in): she waves through her
+# call, the launch's run and the dip to black, until the card covers her (five waves of the arm, about 7.5 s: the call
+# about 1.9 s, the run 3 s, the fade 1.4 s and its hold)
+WAVE_TIMES = 5
+WAVE = {'type': 'play_pose', 'steps': [{'sprite_set': 'wave', 'seconds': ANIM('wave')}] * WAVE_TIMES, 'facing': 'right',
         'then': [{'type': 'set_character', 'sprite_set': 'idle', 'facing': 'right'}]}
 FLASH = [SF('flashed'), SCORE('flash', 2),
          SEQ(BEAT(SAY(FLASH_LINE, 'flash')),
@@ -1206,7 +1221,9 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
              # she walks to its bow side, facing it, so the bow and the boatman read clear beside her
              # round 19: she flashes and waves from her mark facing it, and it noses in to the gravel at her side
              # (its stern clear of her), so she never walks across its hull
-             BEAT(WAVE, SAY(HAIL_LINE, 'hail'), MOVE_OBJ('launch_wave', [(360, 442), (336, 458)], 3.0),
+             # round 20 (the panel: its hull ended on the gravel's edge, beached): it stops about 20 game pixels out,
+             # a band of brown water under its hull, still clear of her and in front of the far bank
+             BEAT(WAVE, SAY(HAIL_LINE, 'hail'), MOVE_OBJ('launch_wave', LAUNCH_WAVE_PATH, 3.0),
                   *SFX('engine'), after_voice=True, wait=0.2),
              BEAT(CUE('fade_to_black', seconds=1.4, hold=1.6, fade_back=0.8), wait=3.6),
              BEAT(WIN_CARD, wait=1.5), in_view=False)]
@@ -2261,13 +2278,18 @@ def _plane_scene():
     crash_at = cut + b_show
     return crash_at, {
         'background': 'backgrounds/valley.webp',
-        'camera': {'from': {'zoom': 1.06, 'x': -10, 'y': 0}, 'to': {'zoom': 1.14, 'x': -40, 'y': 20}, 'seconds': 9},
+        # round 20 (the panel: the crash had no punch): the camera pushes in on the dive and lands on the impact
+        # (zoom 1.3 when she hits, the impact on the same spot of the frame as before, so the smoke still matches the
+        # cowling's in the dissolve), then holds
+        'camera': {'from': {'zoom': 1.06, 'x': -10, 'y': 0}, 'to': {'zoom': 1.3, 'x': -40, 'y': 28},
+                   'seconds': round(crash_at + 0.2, 2)},
         'sprites': [
             {**plane, 'frame_rate': 4, 'frames': [0] * 11 + [1, 0, 1, 0, 0, 1, 1], 'loop': False, 'scale': 0.7,
              'at': list(a_from), 'move': {'to': list(a_to), 'seconds': a_secs}, 'bob': {'amount': 2, 'period': 1.7},
              'until': cut, 'fade': 0.05},
+            # round 20: the dive grows as it comes down at us (0.7 to 0.95), so the Cub reads larger as it hits
             {**plane, 'frame_rate': 0, 'frames': [1], 'scale': 0.7, 'rotate': 22, 'spin': 12,
-             'at': list(b_from), 'move': {'to': list(b_to), 'seconds': b_secs, 'delay': -b_lead},
+             'at': list(b_from), 'move': {'to': list(b_to), 'scale': 0.95, 'seconds': b_secs, 'delay': -b_lead},
              'delay': cut, 'until': cut + b_show, 'fade': 0.05},
             # birds flushed out of the trees by the crash, fanning out over the canopy (round 11: they were sixteen dark
             # squares that read as dead pixels): the bird sheet's two flap frames, each on its own path and beat
@@ -2285,7 +2307,19 @@ def _plane_scene():
         'effects': [
             # the impact reads on screen (round 3, Film Director: the crash beat was small): a harder shake, a burst of
             # flame-coloured sparks with the leaves, and darker smoke climbing out of the trees
-            {'type': 'shake', 'amount': 10, 'delay': crash_at, 'until': crash_at + 0.6},
+            {'type': 'shake', 'amount': 16, 'delay': crash_at, 'until': crash_at + 0.7},
+            # round 20: a white flash on the hit, gone in a third of a second (a full-frame shade)
+            {'type': 'shade', 'color': [255, 246, 220], 'from': 0.7, 'to': 0, 'seconds': 0.35, 'direction': 'none',
+             'delay': crash_at},
+            # and a burst of torn leaves (pale lime against the canopy's greens) and splintered wood (pale) thrown up out of the canopy where she went in, falling back
+            {'type': 'particles', 'kind': 'sparks', 'region': {'x': b_to[0] - 14, 'y': b_to[1] - 10, 'width': 28, 'height': 10},
+             'count': 60, 'every': [99, 99], 'first': 0, 'angle': -90, 'spread': 75, 'speed': 300, 'gravity': 300,
+             'size': [3, 6], 'period': [1.3, 2.1], 'color': [176, 206, 84], 'opacity': 1, 'layer': 'front',
+             'delay': crash_at},
+            {'type': 'particles', 'kind': 'sparks', 'region': {'x': b_to[0] - 10, 'y': b_to[1] - 8, 'width': 20, 'height': 8},
+             'count': 24, 'every': [99, 99], 'first': 0, 'angle': -90, 'spread': 55, 'speed': 260, 'gravity': 320,
+             'size': [3, 6], 'period': [1.0, 1.7], 'color': [222, 196, 140], 'opacity': 1, 'layer': 'front',
+             'delay': crash_at + 0.04},
             {'type': 'sparks', 'at': list(b_to), 'color': [255, 176, 72], 'every': 18, 'delay': crash_at,
              'until': crash_at + 0.4},
             {'type': 'sparks', 'at': list(b_to), 'color': [86, 120, 48], 'every': 30, 'delay': crash_at,
@@ -2425,7 +2459,10 @@ opening = SEQ(
           'then': [{'type': 'set_character', 'sprite_set': 'idle'},
                    TRAVERSE([CENTRE_AT], from_here=True, facing='down',
                             then=[{'type': 'set_character', 'facing': 'down'},
-                                  SAY("First things first: the machete in the survival tin.")])]},
+                                  # not once she has it: a click on the tin made on the walk out is played as it
+                                  # ends (round 20: it was dropped), and can land before this line
+                                  {'type': 'conditional_effect', 'when': [NHAS('machete')],
+                                   'then': [SAY("First things first: the machete in the survival tin.")]}])]},
          after_voice=True, wait=0.5))
 
 # ── meters: water (a collapse, then a death on the second) and energy (a collapse) ─────────────────────────────────────────────────────────────────────
@@ -2789,7 +2826,7 @@ adventure = {
                                 'arrive:falls:756,518': 'the back of the rock shelf, by the tree roots: the notch above her is the roots behind her, nothing at her boots',
                                 'arrive:pool:380,640': 'the foot of the path in, on bare sand: the floor narrows to the path there, nothing at her boots',
                                 # round 18: the fallen tops sprite (Gemini) sits a little up the lane so the chop lands in it
-                                'lane_brush': 'she stands in the head of the lane with the tops drawn in front of her shins, so the low stroke lands in them',
+                                'lane_brush': 'she stands at the tops\' back-left edge with their leaves drawn in front of her shins, so the low stroke lands in them',
                                 'arrive:crash:600,676': 'the way up from the swath: only open once the tops are cut, so they are gone (lane_cut)'},
                  # round 11: an arrival at the foot of something cut from the floor (Don Tito's fire stones) warns
                  'stand_spot_cut': True,
@@ -2995,7 +3032,7 @@ POSED = {
     'stump': ('chop', (640, 525, 'left')),
     'stump_east': ('chop', (768, 616, 'right')),
     'cane': ('chop', (676, 560, 'right')),
-    'lane_brush': ('chop', (578, 668, 'right')),
+    'lane_brush': ('chop', LANE_SPOT),
     'driftwood': ('kneel', (365, 555, 'right')),
     'launch_look': ('mirror', LAUNCH_MARK),
     # the torch held out at the cave (round 3: "I hold the torch to it" with nothing shown): every Look or use with the
@@ -3012,7 +3049,10 @@ POSED_ON_HER = {('driftwood', 'machete')}
 WITH_PROP = {('fire_pit', 'tube_creek'): 'boil_pot'}
 # a stroke struck up at something overhead instead of down (round 19: the creek's banana bunch hangs above her head;
 # build_sprites.py `with_machete`)
-CHOP_HIT = {'bananas_plant': 'chop_high'}
+CHOP_HIT = {'bananas_plant': 'chop_high', 'lane_brush': 'chop_low'}
+# the wind-up before each stroke, when it isn't the blade over her shoulder (round 20, the panel: "Low strokes, away
+# from my legs" over an overhead swing): the lane's blade raised from the waist (build_sprites.py `low_stroke`)
+CHOP_UP = {'lane_brush': 'chop_low_up'}
 # after the strokes, the pose that finishes the deed: she drinks from the cut vine (round 3: told, not shown)
 THEN_POSE = {'water_vine': 'drink'}
 # the thing in her hand as she kneels, before the frame the deed lands on (round 18: the signal fire was full on the
@@ -3020,7 +3060,7 @@ THEN_POSE = {'water_vine': 'drink'}
 IN_HAND = {('driftwood', 'torch'): 'kneel_torch', ('driftwood', 'green_leaves'): 'kneel_leaves'}
 # a pose played in deeper shade than the room's open floor (round 18: the lane's head, under the ferns at the frame's
 # foot), lit down to it (the sprite-light lint)
-POSE_FILTER = {'lane_brush': 'brightness(0.8)'}
+POSE_FILTER = {}   # round 20: the lane's chop is struck from the clearing's floor now, lit like it
 WORDS = {'message', 'sequence', 'show_dialogue', 'random_message'}
 DEEDS = {'add_item', 'remove_item', 'set_state', 'set_flag', 'add_score', 'meter_add', 'show_object', 'hide_object'}
 
@@ -3032,7 +3072,7 @@ def pose_props(adventure):
     for oid, (kind, _) in POSED.items():
         o = next(x for x in adventure['objects'] if x['id'] == oid)
         side = 'l' if o['walk_to'].get('facing') == 'left' else 'r'
-        names = (['chop_up', CHOP_HIT.get(oid, 'chop_down')] if kind == 'chop' else [kind]) + ([THEN_POSE[oid]] if oid in THEN_POSE else []) \
+        names = ([CHOP_UP.get(oid, 'chop_up'), CHOP_HIT.get(oid, 'chop_down')] if kind == 'chop' else [kind]) + ([THEN_POSE[oid]] if oid in THEN_POSE else []) \
             + sorted({n for (o2, _), n in IN_HAND.items() if o2 == oid})
         for n in names:
             pid = f'{oid}_{n}'
@@ -3068,8 +3108,9 @@ def pose_props(adventure):
                 # swipe ... but the animation shows 2 swipes"), the deed on its hit
                 one = 'one swipe' in json.dumps(words).lower()
                 hit = CHOP_HIT.get(oid, 'chop_down')
-                steps = ([] if one else [pose_step(f'{oid}_chop_up', 0.3), pose_step(f'{oid}_{hit}', 0.35, sound=snd)]) \
-                    + [pose_step(f'{oid}_chop_up', 0.35 if one else 0.3),
+                up = CHOP_UP.get(oid, 'chop_up')
+                steps = ([] if one else [pose_step(f'{oid}_{up}', 0.3), pose_step(f'{oid}_{hit}', 0.35, sound=snd)]) \
+                    + [pose_step(f'{oid}_{up}', 0.35 if one else 0.3),
                        pose_step(f'{oid}_{hit}', 0.6 if one else 0.45, sound=snd,
                                  effects=[] if oid in THEN_POSE else deeds)]
                 if oid in THEN_POSE:   # the deed lands on the finishing pose (the water is drunk as she drinks)
