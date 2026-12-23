@@ -822,6 +822,7 @@ The view's `character.x`/`y` is where he appears on entering and must be on the 
 | **Hand**, or use an inventory item, on an object | Walk to it and face it, then the interaction runs. |
 | **Look** or **Talk** | He stops, turns toward it, and the interaction runs at once. With a [look range](#look-range), a Look on something too far away first walks him until he is within range. |
 | Click while walking | The new click replaces the destination and any pending action. |
+| Click on a thing during a scripted walk (a `traverse`) | His hands are full until the route ends: the last such click is held and played as the walk ends, with the verb and item it was made with, once the input is free (a `lock_input` line waits it out; another room, the end, a dialogue or puzzle, a walk of the player's own or 8 s let it go). Single player only: in co-op the host orders every click. A line the walk's `then` says about that very thing should be guarded on it not being done yet. |
 
 The interaction runs when he arrives, with the game state at that moment; if the view changes first, it is dropped.
 
