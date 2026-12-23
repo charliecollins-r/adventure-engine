@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: the Marguerite's panel round 13, 9.04 red
+
+An independent five-reviewer panel played the Marguerite after round 12's fixes: 9.04, red (critic 9.0, player 9.1, designer 8.9, director 9.0, builder 9.2; none ready at the 9.5 bar). Its finds: the close-ups (the builder's plate, the door's 7, the cylinder tag, the deck plan, the safe memo) set in smooth type over pixel art, no secrets for replay, the scorpionfish reach told with her facing the camera, the keepsakes found only through an optional question, the purser exit swimming over the desk (the `traverse-floor` lint exempts the floating variant), afloat at floor height reading as crawling, the hose ending at her boot standing in the hold and on the boiler ledge, the boiler waterline short of the bulkhead, the funnel without rust, the ballroom the brightest interior, her chest lamp a muddy patch in the hold, the octopus's ink, Sully's turn and Gilt Edge's ceiling told not shown, the reef landing tip naming a Boots button that isn't there, the hose out of the porthole's glass, and design.md's Crowbar. Recorded in `reviews/wreck-of-the-marguerite/round-13.json`; the README's panel chart redrawn.
+
 ## Dec 23 2026: the Marguerite's round 12 fixes
 
 The independent panel's round 12 (9.15, red) asked for fourteen things; these landed (`adventures/wreck-of-the-marguerite/`, the engine and the tools):
