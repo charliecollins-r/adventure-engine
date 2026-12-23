@@ -169,6 +169,38 @@ def hull_to_ceiling(low, cols=(172, 320), keel=50, bottom=120, level=5, keep=0.3
     return low
 
 
+def dedither(low, rows):
+    """A two-colour checker dither in rows `rows` (a cell unlike its right neighbour but like the cell two along and
+    the one diagonally below-right, so the pattern holds both ways) flattened to solid steps: every cell of the pattern
+    takes the mean of its 2x2 block, which over a checker is one flat colour, in whole game pixels. Levels are summed
+    over RGB; "unlike" is more than 14 apart."""
+    a = low.astype(np.int32)
+    y0, y1 = rows
+    hit = np.zeros(low.shape[:2], bool)
+    for y in range(y0, min(y1, low.shape[0] - 1)):
+        for x in range(low.shape[1] - 2):
+            p = a[y, x]
+            # the picture's dither is noisy (its two colours drift), so near, not equal: a cell is "like" another
+            # within 12 levels or 45% of the step between the two colours, whichever is more (the pale band's own
+            # checker is only 20-30 levels apart, the white-and-grey one 150-250 apart with 30-40 of drift); the
+            # pattern holds along four cells (when the row has them) and on the row below, which the band's plain grain
+            # (a level or two) never does
+            step = np.abs(p - a[y, x + 1]).sum()
+            like = max(12, step * 0.45)
+            if (step > 14 and np.abs(p - a[y, x + 2]).sum() < like
+                    and (x + 3 >= low.shape[1] or np.abs(a[y, x + 1] - a[y, x + 3]).sum() < like)
+                    and np.abs(p - a[y + 1, x + 1]).sum() < like):
+                hit[y:y + 2, x:x + 2] = True
+    out = low.copy()
+    ys, xs = np.nonzero(hit)
+    for y, x in zip(ys, xs):
+        yb, xb = min(y, low.shape[0] - 2), min(x, low.shape[1] - 2)
+        yb -= (yb - y0) % 2 if yb > y0 else 0        # blocks on an even grid from the band's top, so a cell and its
+        xb -= xb % 2                                 # partner always share one block
+        out[y, x] = a[yb:yb + 2, xb:xb + 2].reshape(-1, 3).mean(0).round().astype(np.uint8)
+    return out
+
+
 def _ramp(x, lo, hi):
     import numpy as np
     return np.clip((x - lo) / (hi - lo), 0, 1)
@@ -252,7 +284,9 @@ def grade(low, room):
         rust = np.array([122, 64, 36], np.float32)
         base = np.where(buff[..., None], out * np.array([0.8, 0.74, 0.68], np.float32), out)
         out = base * (1 - 0.7 * k) + rust * 0.7 * k
-        return np.clip(out, 0, 255).astype(np.uint8)
+        # round 18 (the polish lead: the deck band along the top read as a checkerboard at 200%): its two-colour
+        # dither, as the picture came, flattened to solid steps
+        return dedither(np.clip(out, 0, 255).astype(np.uint8), rows=(0, 30))
     if room == 'ballroom':
         # round 13 (the director): the ballroom was the brightest and most cyan interior (Lab L 43, a -17), and the house
         # read as two ships. Graded toward the others (about L 30): darker overall, the pale cyan cells a step more,

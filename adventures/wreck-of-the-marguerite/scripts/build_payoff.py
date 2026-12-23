@@ -13,6 +13,7 @@ Writes sprites/ida_tin.png (+ .json)    the kneel at the tin, one frame a beat, 
                                           6 tied    folded small and tied with its cord
        sprites/ida_press.png (+ .json)  standing, facing us, the tied pouch held to her chest with both gloves
        sprites/ida_faceplate.png (+ .json)  standing, facing us, her glove up at the faceplate's rim (the air pocket)
+       sprites/log_page_held.png (+ .json)  the bridge log's loose page as she holds it up (round 18)
        sprites/odile_untie.png (+ .json)  the finale: Odile with the oilskin in her lap, tied, then open (from
                                         sprites/odile.png)
 Each frame of Ida's keeps the kneel's (and the idle's) `hose` anchor, so the pose carries her hose. The generator plays these as
@@ -134,21 +135,44 @@ def pouch(a, x0, y0, w, h, tied=False):
 
 def held_up(a):
     """Frame 3 (round 16, the panel: the cylinder was held at her knee while the line said she looked at it): the
-    wax cylinder up in her glove in front of the faceplate. Round 17 (the panel: the raised arm was a stiff strip from
-    the waist): the near forearm is taken off from the elbow, and the arm bends there, the forearm angled up and
-    forward to a wrist bent back toward the glass."""
-    a[33:45, 45 + PAD:] = 0                   # the near forearm, from the elbow on (nothing of the body is that far out)
-    a[42:45, 45 + PAD:] = 0
-    a[44:55, 63:] = 0                         # the reaching glove (nothing of the knee is that far forward)
-    for y in range(33, 42):                   # the sleeve closed where the forearm left it
-        if a[y, 44 + PAD, 3]:
-            px(a, 45 + PAD, y, OUT)
-    upright(a, (54, 39), (63, 25), width=4)   # the forearm, from the bend at her elbow up and forward
-    upright(a, (63, 26), (65, 22), width=4)   # the wrist bent back, its brass cuff
+    wax cylinder up in her glove in front of the faceplate. Round 18 (the panel: the raised arm was still a rod from
+    the waist, and the near glove stayed at her knee): both forearms and gloves come off the knee (the thigh and the
+    belly painted back under them), and the arm is drawn whole from the shoulder: the upper arm leaves it forward and
+    down to an elbow out in front of her, a crease at the bend, and the forearm comes up from there to the glove
+    holding the cylinder before the glass."""
+    # (frame pixels on the widened canvas: her knee is at x 55-60 below row 50, the old elbow at about (48, 40))
+    a[37:52, 47:] = 0                          # both forearms and gloves, and what they covered, from the old elbow on
+    a[33:37, 57:] = 0
+    for x in range(47, 61):                    # the thigh painted back: its top edge sloping down to the knee
+        top = round(44 + (x - 47) * 5 / 13)    # 44 at the hip, 49 at the knee
+        for y in range(top, 52):
+            px(a, x, y, OUT if y == top or x == 60 else SUIT_L if y == top + 1 else SUIT if y < 50 else SUIT_D)
+    for y in range(37, 46):                    # the belly above it, in the suit's shadow, its front edge outlined
+        x_end = min(47 + (y - 37) // 2, 50)
+        for x in range(47, x_end + 1):
+            if y < round(44 + (x - 47) * 5 / 13):
+                px(a, x, y, OUT if x == x_end else SUIT_T)
+    # the upper arm from the shoulder forward and down to the elbow, over her side
+    band(a, (44, 27), (53, 35), depth=4)
+    for k in range(5):                         # the seam where it leaves the shoulder
+        px(a, 43, 27 + k, OUT)
+    a[52:54, 61:] = 0                          # the last of the far glove at the tin
+    elbow = ["..OOO.",                         # the elbow out in front of her, rounded, its crease shaded teal
+             ".OLSSO",
+             "OLSSDO",
+             "OSDDTO",
+             "ODTTO.",
+             ".OOO.."]
+    pal = {'O': OUT, 'L': SUIT_L, 'S': SUIT, 'D': SUIT_D, 'T': SUIT_T}
+    for dy, row in enumerate(elbow):
+        for dx, ch in enumerate(row):
+            if ch != '.':
+                px(a, 51 + dx, 35 + dy, pal[ch])
+    upright(a, (54, 36), (62, 23), width=4)    # the forearm up from the elbow to the wrist before the faceplate
     cylinder(a, 67, 11)
-    rect(a, 65, 18, 70, 22, GLOVE, OUT)      # the glove round the sleeve's foot
-    px(a, 66, 21, GLOVE_D); px(a, 67, 21, GLOVE_D); px(a, 68, 21, GLOVE_D)
-    px(a, 69, 19, GLOVE); px(a, 66, 19, GLOVE)
+    rect(a, 63, 17, 69, 22, GLOVE, OUT)      # the glove round the sleeve's foot
+    px(a, 64, 21, GLOVE_D); px(a, 65, 21, GLOVE_D); px(a, 66, 21, GLOVE_D)
+    px(a, 68, 19, GLOVE); px(a, 65, 19, GLOVE)
 
 
 def tin_frames():
@@ -272,6 +296,29 @@ def odile_untie():
     return out
 
 
+PAGE, PAGE_D, PAGE_INK = (226, 214, 176), (178, 164, 128), (60, 54, 70)
+
+
+def log_page_held():
+    """Round 18 (the panel: the loose page wasn't seen coming away in her glove): the log's loose page as she holds
+    it up, 7 by 6 game pixels, tilted a pixel, its old ink in two broken lines, the lower edge in shadow. Shown at her
+    glove on the grab's deed frame (layer front) and gone as the pose ends."""
+    rows = [".OOOOO.",
+            "OPPPPPO",
+            "OPiiPPO",
+            "OPPPiiO",
+            "OPiPiPO",
+            "ODDDDDO",
+            ".OOOOO."]
+    pal = {'O': OUT, 'P': PAGE, 'D': PAGE_D, 'i': PAGE_INK}
+    a = np.zeros((7, 7, 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                px(a, x, y, pal[ch])
+    return a
+
+
 def main():
     idle = json.load(open(os.path.join(SCN, 'sprites', 'ida_idle.json')))
     kneel_meta = json.load(open(os.path.join(SCN, 'sprites', 'ida_kneel.json')))
@@ -285,7 +332,8 @@ def main():
     sprites.save_sheet([faceplate_frame()], os.path.join(SCN, 'sprites', 'ida_faceplate.png'), scale=2.0,
                        anchors={'hose': [[[ix, iy]]]})
     sprites.save_sheet(odile_untie(), os.path.join(SCN, 'sprites', 'odile_untie.png'), scale=2.0)
-    print('wrote sprites/ida_tin.png (8 frames), ida_press.png, ida_faceplate.png and odile_untie.png')
+    sprites.save_sheet([log_page_held()], os.path.join(SCN, 'sprites', 'log_page_held.png'), scale=2.0)
+    print('wrote sprites/ida_tin.png (8 frames), ida_press.png, ida_faceplate.png, odile_untie.png and log_page_held.png')
 
 
 if __name__ == '__main__':

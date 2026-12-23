@@ -160,3 +160,29 @@ describe('isLockedMoment: a staged moment still playing', () => {
     expect(e.isLockedMoment()).toBe(false);
   });
 });
+
+describe('a locked moment forgets its words when it is over (the Marguerite\'s round 18)', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+  it('the same words said later without lock_input are not part of a moment', () => {
+    const a = adventure();
+    (a.objects as unknown[]).push(obj('log', [{ verb: 'look', when: [], then: [{ type: 'message', text: 'Still here.' }] }]));
+    (a.views[0].objects as string[]).push('log');
+    const e = new AdventureEngine(a);
+    vi.advanceTimersByTime(1000); e.voiceEnded('audio/voice/a.mp3'); vi.advanceTimersByTime(400);
+    e.voiceEnded('audio/voice/b.mp3'); vi.advanceTimersByTime(500);
+    vi.advanceTimersByTime(8000);
+    expect(e.isLockedMoment()).toBe(false);
+    e.interact('log', 'look');                   // "Still here." again, a plain Look this time
+    expect(e.getMessages()).toContain('Still here.');
+    expect(e.isLockedMoment()).toBe(false);
+  });
+  it('an object with no interactions answers nothing and never throws', () => {
+    const a = adventure();
+    const bare = obj('rock', []) as Record<string, unknown>; delete bare.interactions;
+    (a.objects as unknown[]).push(bare);
+    (a.views[0].objects as string[]).push('rock');
+    const e = new AdventureEngine(a);
+    expect(() => e.interact('rock', 'look')).not.toThrow();
+  });
+});

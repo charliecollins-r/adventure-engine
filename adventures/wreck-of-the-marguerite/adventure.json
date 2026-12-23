@@ -1381,15 +1381,90 @@
         "id": "key",
         "title": "Pomme's secret: the engine store key",
         "code": "POMME",
-        "from_dev_skip": 1,
         "effects": [
           {
-            "type": "add_item",
-            "item": "photograph"
+            "type": "set_flag",
+            "flag": "afloat",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
+            "flag": "bell_rust",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
+            "flag": "floated_once",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "funnel_rung",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "grouper_stirs",
+            "value": "false"
           },
           {
             "type": "set_flag",
             "flag": "has_photo",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "inside_said",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "key_found",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "key_said",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lard_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "leak",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
+            "flag": "leak_seen",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "met_grouper",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "moray_door",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
+            "flag": "moray_warned",
+            "value": "false"
+          },
+          {
+            "type": "set_flag",
+            "flag": "need_lamp",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "pomme_home",
             "value": "true"
           },
           {
@@ -1399,8 +1474,18 @@
           },
           {
             "type": "set_flag",
-            "flag": "floated_once",
+            "flag": "read_1888",
             "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "riddle",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "rising",
+            "value": "false"
           },
           {
             "type": "set_flag",
@@ -1408,41 +1493,84 @@
             "value": "true"
           },
           {
+            "type": "set_flag",
+            "flag": "tools",
+            "value": "true"
+          },
+          {
+            "type": "set_state",
+            "object": "ghost_net",
+            "state": "cut"
+          },
+          {
+            "type": "show_object",
+            "object": "basket"
+          },
+          {
+            "type": "hide_object",
+            "object": "grouper"
+          },
+          {
+            "type": "show_object",
+            "object": "grouper_roost"
+          },
+          {
+            "type": "hide_object",
+            "object": "pomme_doll"
+          },
+          {
+            "type": "add_score",
+            "id": "leak_fixed",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "net",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "inside",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "funnel",
+            "points": 2
+          },
+          {
+            "type": "add_score",
+            "id": "pomme_found",
+            "points": 3
+          },
+          {
+            "type": "add_score",
+            "id": "pomme",
+            "points": 3
+          },
+          {
+            "type": "add_item",
+            "item": "hammer"
+          },
+          {
+            "type": "add_item",
+            "item": "knife"
+          },
+          {
+            "type": "add_item",
+            "item": "photograph"
+          },
+          {
             "type": "add_item",
             "item": "lard"
           },
           {
-            "type": "set_flag",
-            "flag": "lard_taken",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "need_lamp",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "read_1888",
-            "value": "true"
-          },
-          {
             "type": "add_item",
-            "item": "lamp"
+            "item": "store_key"
           },
           {
-            "type": "equip_item",
-            "item": "lamp"
-          },
-          {
-            "type": "set_flag",
-            "flag": "lamp_on",
-            "value": "true"
-          },
-          {
-            "type": "add_score",
-            "id": "lamp",
-            "points": 1
+            "type": "set_view",
+            "view": "bow"
           }
         ],
         "reveal_when": [
@@ -7180,6 +7308,8 @@
       "background_file": "backgrounds/bridge.webp",
       "objects": [
         "bridge_jacks_0",
+        "log_page_held_float",
+        "log_page_held_boot",
         "telegraph",
         "log",
         "master_door",
@@ -9235,7 +9365,8 @@
         "edison_cylinder",
         "sully_boat",
         "sully_boat_cap",
-        "sea_band_sunset"
+        "sea_band_sunset",
+        "sea_moored_sunset"
       ],
       "hints": [],
       "sprite_filter": "sepia(0.25) saturate(1.1) brightness(0.92)",
@@ -9945,12 +10076,37 @@
         },
         {
           "verb": "look",
-          "when": [],
+          "when": [
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "phase_is",
+                  "phase": "morning"
+                },
+                {
+                  "type": "phase_is",
+                  "phase": "noon"
+                }
+              ]
+            }
+          ],
           "then": [
             {
               "type": "message",
               "text": "Twenty-one years down, and I'm the first visitor. My breath roars in the helmet like the sea in a shell.",
               "voice": "audio/voice/ida_8ae32292.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Canvas, rubber, brass and lead: a hundred and sixty pounds of diving dress, and me somewhere inside it. The helmet smells of Teo's pipe.",
+              "voice": "audio/voice/ida_23a8a8f8.mp3"
             }
           ]
         },
@@ -12980,8 +13136,8 @@
                         },
                         {
                           "type": "camera_zoom",
-                          "focus": [596, 396],
-                          "zoom": 1.5,
+                          "focus": [604, 377],
+                          "zoom": 1.35,
                           "seconds": 2.2
                         }
                       ]
@@ -12996,6 +13152,10 @@
                         {
                           "type": "show_object",
                           "object": "sully_boat_cap"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "sea_moored_sunset"
                         }
                       ]
                     },
@@ -13379,8 +13539,8 @@
                         },
                         {
                           "type": "camera_zoom",
-                          "focus": [596, 396],
-                          "zoom": 1.5,
+                          "focus": [604, 377],
+                          "zoom": 1.35,
                           "seconds": 2.2
                         }
                       ]
@@ -13395,6 +13555,10 @@
                         {
                           "type": "show_object",
                           "object": "sully_boat_cap"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "sea_moored_sunset"
                         }
                       ]
                     },
@@ -14448,6 +14612,43 @@
       },
       "initial_state": "default",
       "initially_visible": true
+    },
+    {
+      "id": "sea_moored_sunset",
+      "name": "The sea",
+      "description": "The sea.",
+      "position": {
+        "x": 816.0,
+        "y": 328.0
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/sea_moored_sunset.png",
+        "frame_width": 144,
+        "frame_height": 8,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "left",
+          "right",
+          "bottom"
+        ],
+        "fade_in": 1.0
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "basket_line",
@@ -27091,6 +27292,66 @@
       "look_range": false
     },
     {
+      "id": "log_page_held_float",
+      "name": "The loose page",
+      "description": "The loose page.",
+      "position": {
+        "x": 575,
+        "y": 332
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/log_page_held.png",
+        "frame_width": 7,
+        "frame_height": 7,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
+      "id": "log_page_held_boot",
+      "name": "The loose page",
+      "description": "The loose page.",
+      "position": {
+        "x": 613,
+        "y": 372
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/log_page_held.png",
+        "frame_width": 7,
+        "frame_height": 7,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
       "id": "telegraph",
       "name": "Engine telegraph",
       "description": "The engine-order telegraph.",
@@ -27212,7 +27473,7 @@
                     },
                     {
                       "sprite_set": "grab_high",
-                      "seconds": 0.8,
+                      "seconds": 1.4,
                       "effects": [
                         {
                           "type": "add_item",
@@ -28137,8 +28398,23 @@
                         {
                           "type": "play_sound",
                           "sound": "audio/paper.mp3"
+                        },
+                        {
+                          "type": "message",
+                          "text": "I ease the loose page out of the log. The ink is a different ink. The inquiry never looked.",
+                          "voice": "audio/voice/ida_ed21c0e7.mp3"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "log_page_held_boot"
                         }
                       ]
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "log_page_held_boot"
                     }
                   ]
                 }
@@ -28150,7 +28426,7 @@
                   "steps": [
                     {
                       "sprite_set": "grab_float",
-                      "seconds": 1.9,
+                      "seconds": 2.5,
                       "at_frame": 3,
                       "effects": [
                         {
@@ -29076,17 +29352,27 @@
                         {
                           "type": "play_sound",
                           "sound": "audio/paper.mp3"
+                        },
+                        {
+                          "type": "message",
+                          "text": "I ease the loose page out of the log. The ink is a different ink. The inquiry never looked.",
+                          "voice": "audio/voice/ida_ed21c0e7.mp3"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "log_page_held_float"
                         }
                       ]
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "hide_object",
+                      "object": "log_page_held_float"
                     }
                   ]
                 }
               ]
-            },
-            {
-              "type": "message",
-              "text": "I ease the loose page out of the log. The ink is a different ink. The inquiry never looked.",
-              "voice": "audio/voice/ida_ed21c0e7.mp3"
             }
           ]
         },
@@ -29103,8 +29389,8 @@
         }
       ],
       "walk_to": {
-        "x": 554,
-        "y": 523,
+        "x": 526,
+        "y": 549,
         "facing": "right"
       },
       "walk_to_variants": [
@@ -37168,7 +37454,7 @@
         }
       ],
       "walk_to": {
-        "x": 274,
+        "x": 256,
         "y": 492,
         "facing": "right"
       },

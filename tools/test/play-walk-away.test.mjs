@@ -40,3 +40,13 @@ test('only the moment\'s own lines while it plays, then a line after it: ok', ()
   const r = walkAwayVerdict([S('stern', true, 'STOP.'), S('stern', true, 'W, H, O.'), S('stern', true, "His name. Teo, I'm coming up."), S('stern', false, 'Water, and the light moving in it.')], 'stern', "I'm coming up", LOCKED);
   assert.deepEqual(r, { ok: true, clicks: 4, heardAt: 3 });
 });
+
+// round 18: a real mouse click on Ida was held through the climax and her own Look said over its last line
+const { strayAfterMoment } = require('../playthrough/play.cjs');
+test('a line in the room after the moment that is not one of its own is a click answered late', () => {
+  const r = strayAfterMoment([S('stern', false, "His name. Teo, I'm coming up."), S('stern', false, "Twenty-one years down, and I'm the first visitor.")], 'stern', LOCKED, ["His name. Teo, I'm coming up."]);
+  assert.match(r.error, /answered "Twenty-one years down.*0\.2 s after the moment ended/);
+});
+test('the moment\'s own lines after it, then she leaves by the held way out: ok', () => {
+  assert.equal(strayAfterMoment([S('stern', false, "His name. Teo, I'm coming up."), S('funnel', false, 'The funnel.')], 'stern', LOCKED), null);
+});

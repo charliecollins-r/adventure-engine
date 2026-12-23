@@ -52,7 +52,9 @@
 // last held click plays once the moment is over, so the route's next step through the same way out is skipped.
 // Since round 17 the clicks go round the way out, a point on no thing (floor or water) and the hero ("also": ["empty",
 // "self"] by default, [] for the exit alone), and any line on screen that is not one of the adventure's lock_input
-// lines before the moment is over is the error (a click answered mid-moment).
+// lines before the moment is over is the error (a click answered mid-moment). Since round 18 the round also takes
+// "hero": the real mouse on the hero's click box, and for 3 s after the moment ends a new line in its room that is not
+// one of its own is the error (a click held through the moment and answered after: strayAfterMoment).
 // --film numbers are the log's step numbers (log.md, shots/NNN.png): 1-based over the route's steps, "note" steps
 // counted, "start" and "answers" steps not; they are not route.json's 0-based indices.
 // Optional on any step: "wait" (ms at least, default 300; after it the route waits until the game is at rest: common.idle),
@@ -106,6 +108,21 @@ function walkAwayVerdict(samples, room, until, lockedLines = null) {
     if (over) return { ok: true, clicks: i + 1, heardAt: heard + 1 };
   }
   return heard < 0 ? { error: `"${until}" was never said in ${samples.length} samples` } : { error: 'the moment never ended' };
+}
+
+/** After a walk-away's moment is over (the Marguerite's round 18): `samples` are what the game showed for about 3 s
+ *  after the moment ended, with no more clicks. A held click on the hero was played then, her own Look said over the
+ *  moment's last line: any line in `room` that is not one of the moment's own lock_input lines (or one already on
+ *  screen as it ended, `before`) is a click answered late. Returns null or {error}. */
+function strayAfterMoment(samples, room, lockedLines, before = []) {
+  const known = new Set([...(lockedLines || []), ...before]);
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
+    if (s.view !== room) return null;   // the held way out has played: she is gone
+    const stray = (s.lines || []).find((l) => !known.has(l));
+    if (stray) return { error: `answered "${stray.slice(0, 60)}" ${((i + 1) * 0.1).toFixed(1)} s after the moment ended (a click held through it and played after)` };
+  }
+  return null;
 }
 
 /** Which of a dialogue's choices a route's `choose` step names: an exact label first (case and spacing aside), then
@@ -527,7 +544,9 @@ async function main(argv) {
         const samples = [];
         // the clicks go round the way out, a click on no thing (open floor or water) and one on the hero (round 17:
         // "Water, and the light moving in it." was said six times over the climax); `also: []` clicks only the exit
-        const targets = ['exit', ...(wa.also ?? ['empty', 'self'])];
+        // since round 18 also 'hero': the real mouse on the hero's own click box (her object, `ida`), the click a
+        // player makes; a held one was answered after the moment, over its last line
+        const targets = ['exit', ...(wa.also ?? ['empty', 'self', 'hero'])];
         const lockedLines = new Set();
         (function collect(x) {
           if (Array.isArray(x)) { x.forEach(collect); return; }
@@ -540,6 +559,14 @@ async function main(argv) {
           const doClick = now - lastClick >= (wa.every ?? 1500);
           const what = doClick ? targets[clicks % targets.length] : null;
           if (doClick) { lastClick = now; clicks += 1; clicked[what] = (clicked[what] ?? 0) + 1; }
+          if (what === 'hero') {
+            const box = await page.evaluate(() => {
+              const el = document.querySelector('[data-character-box]') || document.querySelector('[data-character]');
+              const r = el && el.getBoundingClientRect();
+              return r && r.width > 2 ? { x: r.x + r.width / 2, y: r.y + r.height * 0.4 } : null;
+            });
+            if (box) await page.mouse.click(box.x, box.y); else clicked.hero_missed = (clicked.hero_missed ?? 0) + 1;
+          }
           samples.push(await page.evaluate(([exit, what]) => {
             const e = window.__engine;
             if (what === 'exit' && e.getVisibleObjects().some((o) => o.id === exit)) window.__playerClick(exit, 'move');
@@ -563,8 +590,20 @@ async function main(argv) {
           if (v.ok || (v.error && !/never/.test(v.error))) break;
           await page.waitForTimeout(100);
         }
-        const v = walkAwayVerdict(samples, room, wa.until, lockedLines);
-        walkNote = v.ok ? `*(walk-away: ${clicks} clicks every ${((wa.every ?? 1500) / 1000).toFixed(1)} s (${Object.entries(clicked).map(([k, n]) => `${k === 'exit' ? `the way out \`${wa.exit}\`` : k === 'empty' ? 'no thing' : 'the hero'} ${n}`).join(', ')}), from the solve to "${wa.until}": every click held in ${room}, none answered)*`
+        let v = walkAwayVerdict(samples, room, wa.until, lockedLines);
+        if (v.ok) {
+          // round 18: no click made during the moment may be answered after it (a held click on the hero said her
+          // own Look over "Teo, I'm coming up."): read the next 3 s with no more clicks
+          const endLines = samples[samples.length - 1].lines || [];
+          const after = [];
+          for (let k = 0; k < 30; k++) {
+            await page.waitForTimeout(100);
+            after.push(await page.evaluate(() => ({ view: window.__engine.getCurrentView().id, lines: window.__engine.getMessages() })));
+          }
+          const late = strayAfterMoment(after, room, lockedLines, endLines);
+          if (late) v = late;
+        }
+        walkNote = v.ok ? `*(walk-away: ${clicks} clicks every ${((wa.every ?? 1500) / 1000).toFixed(1)} s (${Object.entries(clicked).map(([k, n]) => `${k === 'exit' ? `the way out \`${wa.exit}\`` : k === 'empty' ? 'no thing' : k === 'hero' ? 'the hero (real mouse)' : k === 'hero_missed' ? 'the hero not found' : 'the hero'} ${n}`).join(', ')}), from the solve to "${wa.until}": every click held in ${room}, none answered)*`
           : `> ROUTE ERROR: walk-away: ${v.error}`;
         if (!v.ok) {
           failures += 1;
@@ -757,7 +796,7 @@ async function main(argv) {
   return { failures: failures + reloads, pageErrors: errors.length, reloads, won: reached || !!(end.over && end.over.result === 'win') };
 }
 
-module.exports = { main, pickChoice, routeStart, leftMidMoment, walkAwayVerdict };
+module.exports = { main, pickChoice, routeStart, leftMidMoment, walkAwayVerdict, strayAfterMoment };
 if (require.main === module) {
   main(process.argv.slice(2)).then((r) => { process.exitCode = r.failures || !r.won ? 1 : 0; })
     .catch((e) => { console.error(e); process.exit(1); });

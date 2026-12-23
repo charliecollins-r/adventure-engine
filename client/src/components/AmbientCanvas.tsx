@@ -59,7 +59,9 @@ export function AmbientCanvas({ lighting, width, height, heroRef }: AmbientCanva
       animRef.current = requestAnimationFrame(render);
     };
 
-    animRef.current = requestAnimationFrame(render);
+    // the first frame now, not on the next animation frame: a lighting change (a phase's lighting_variants) shows at
+    // once, and a held clock (the tour's paused shots, a backgrounded tab) never leaves the last room's light up
+    render(performance.now());
 
     return () => {
       cancelAnimationFrame(animRef.current);

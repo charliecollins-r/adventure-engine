@@ -15,7 +15,9 @@ BOAT_AT = (790, 318)         # Sully at its stern, inside the frame; its funnel 
 BOAT_SECONDS = 4.5
 # the sea in front of the launch's hull: low-pixel rows and columns of sunset_low.png, only its sea pixels (never the
 # rail or the Edison's horn), the top edge rolling a row like the swell; the hull's last four rows go under
-SEA_BAND = {'top': 115, 'bottom': 121, 'x0': 336, 'x1': 480}
+SEA_BAND = {'top': 115, 'bottom': 121, 'x0': 336, 'x1': 480,
+            # round 18: the overlay for her at rest (build_win.py `moored`) runs three rows lower, for her reflection
+            'moored_bottom': 123}
 # the camera on Anton's cylinder: everyone, the Edison, the helmet on its bench and the launch alongside in one frame
 FOCUS = (576, 424)
 ZOOM = 1.25
@@ -23,5 +25,10 @@ ZOOM = 1.25
 # Round 17 (the panel: Odile was half off the frame's left edge): 44 units left, so at 1.5 the frame's left edge is at
 # 276 and Odile (360, about 34 game pixels wide) is whole; Sully at the launch's stern stays inside its right edge; and
 # 16 lower, so Ida's boots (about y 626) clear the frame's foot (it ends at 636)
-CAP_FOCUS = (596, 396)
-CAP_ZOOM = 1.5
+# Round 18 (the panel: the top caption covered the launch, and Sully stood at the frame's right edge by the Items tab):
+# 1.35 (533 units tall, 711 wide) with the frame's top at 110, so the caption box (its first 18% of the frame, to about
+# 206) ends above the launch's funnel tip (216) and Ida's boots (627) are still in at its foot (643); the frame's right
+# edge on the room's (960), the furthest left it can go, puts Sully (x about 877) 11% in from the right, clear of the tab
+# (he can't come further in: the room ends 83 units past him, and the launch can't move left onto the Edison's horn)
+CAP_FOCUS = (604, 377)
+CAP_ZOOM = 1.35

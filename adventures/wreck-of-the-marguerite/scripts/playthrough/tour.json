@@ -12950,9 +12950,12 @@
       }
     ],
     "clicks": true,
-    "wait": 1400,
+    "wait": 600,
     "expect": {
-      "sprite_set": "grab_float"
+      "sprite_set": "grab_float",
+      "visible": [
+        "log_page_held_float"
+      ]
     }
   },
   {

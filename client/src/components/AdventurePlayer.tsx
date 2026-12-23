@@ -10,7 +10,8 @@ import { resolveAsset } from '../engine/assetResolver';
 import { BackBar, GameView } from './GameView';
 import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
-import { type HeldClick, heldClickTurn, holdsForMoment, momentHoldsClick } from '../heldClick';
+import { TRAY_FOLD_START, trayFoldTurn } from '../trayFold';
+import { type HeldClick, heldClickTurn, heroClickIsEmpty, holdsForMoment, momentHoldsClick } from '../heldClick';
 import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
 import { CursorPanel } from './CursorPanel';
@@ -552,6 +553,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // The strip starts pinned open. Once it holds more than five items (a second column would grow over the room), it
   // folds itself to its tab while the mouse is away, unless the player pinned it open himself (tab click or I).
   const playerPinned = useRef(false);
+  const trayFoldRef = useRef(TRAY_FOLD_START);
   const overItems = useRef(false);
   const itemsCloseTimer = useRef(0);
   const openItems = useCallback(() => { clearTimeout(itemsCloseTimer.current); setItemsOpen(true); }, []);
@@ -2100,6 +2102,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     // `as`: the verb (and item) to click with instead of the cursor's (play.cjs drives a route through here)
     (objectId: string, as?: { verb: string; item?: string }) => {
       const stamp = coopStampRef.current;
+      // A click on the hero himself while a staged moment plays or a scripted walk carries him is a click on nothing:
+      // it skips the line and is never held to be answered after (the Marguerite's round 18: her own Look said over
+      // the climax's last line). heldClick.ts `heroClickIsEmpty`.
+      if (!stamp && !as && heroClickIsEmpty({ objectId, heroObject: engine.getCharacterPlacement()?.object_id,
+        locked: engine.isLockedMoment(), walkLocked: !!walkRef.current?.locked, coop: !!coopRef.current })) {
+        skipTalk(true);
+        return;
+      }
       if (walkRef.current?.locked) {
         if (!stamp) {
           // he's mid-crossing, hands full: the click is held and played as the crossing ends (heldClick.ts)
@@ -3467,6 +3477,16 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     return () => window.clearTimeout(t);
   }, [suggestions]);
   useEffect(() => { setSuggestions([]); }, [engine.currentViewId]);
+  // A staged moment (a climax, a finale told on screen) folds the item tray to its tab, and pins it again after if it
+  // was pinned (trayFold.ts; the Marguerite's round 18: the open tray covered Sully and the launch)
+  const momentNow = engine.isLockedMoment();
+  useEffect(() => {
+    const t = trayFoldTurn(trayFoldRef.current, { locked: momentNow, pinned: itemsPinned });
+    trayFoldRef.current = t.next;
+    if (t.act === 'fold') { clearTimeout(itemsCloseTimer.current); setItemsOpen(false); setItemsPinned(false); }
+    else if (t.act === 'repin') setItemsPinned(true);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [momentNow]);
   const suggestionColour = (slot: number) => PLAYER_COLOURS[slot % PLAYER_COLOURS.length];
   const suggestionName = (slot: number) => coopPlayers.find((p) => p.slot === slot)?.name ?? `Player ${slot + 1}`;
   const marked = (k: 'wkey' | 'choose') => suggestions.filter((x) => x.cmd.k === k)

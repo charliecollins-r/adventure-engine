@@ -973,8 +973,36 @@ def in_boat(fig):
     cell = out[:pad + BOAT_WL + 1].copy()
     sunset_lit(cell)
     bow_warmth(cell, pad + hull_top)
+    hull_planks(cell, pad + hull_top)
     waterline(cell)
     return cell
+
+
+def hull_planks(cell, hull_row):
+    """Round 18 (the panel: the hull was still one flat grey): a shade band under the gunwale's lip, where its
+    overhang keeps the light off, two rows down, and one lit plank seam lower on the hull catching the low sun, warm
+    toward the bow and fading aft. Whole pixels, only on the hull's own cells, never its sun-lit rim."""
+    a = cell[..., 3] > 0
+    h, w = a.shape
+    rgb = cell[..., :3].astype(float)
+    cols = np.nonzero(a[hull_row:].any(0))[0]
+    if not len(cols):
+        return
+    x0, x1 = cols.min(), cols.max()
+    for r in (hull_row + 1, hull_row + 2):            # the shade under the lip
+        if r < h:
+            k = 0.62 if r == hull_row + 1 else 0.78
+            rgb[r, a[r]] *= k
+    seam = hull_row + 5                               # the lit plank seam
+    if seam < h - 2:
+        for x in range(w):
+            if not a[seam, x] or not a[seam - 1, x]:
+                continue
+            sun = 1 - (x - x0) / max(1, x1 - x0)      # 1 at the bow, toward the sun
+            k = 0.38 + 0.34 * sun
+            rgb[seam, x] = rgb[seam, x] * (1 - k) + np.array([232.0, 150.0, 108.0]) * k
+            rgb[seam + 1, x] *= 0.86                  # the seam's shadow under it
+    cell[..., :3] = np.where(a[..., None], np.clip(rgb, 0, 255), cell[..., :3]).astype(np.uint8)
 
 
 def waterline(cell):

@@ -1,0 +1,13 @@
+{
+  "file": "sprites/sea_moored_sunset.png",
+  "frame_width": 144,
+  "frame_height": 8,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    816.0,
+    328.0
+  ]
+}
