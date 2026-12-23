@@ -53,6 +53,9 @@ def text(d, xy, s, size=10, fill=INK, anchor='la'):
     pixfont.draw(d, xy, s, fill=fill, scale=scale, anchor=anchor)
 
 
+FLECKS = []          # (x, y, paper colour) of every foxing fleck, for save() to clear any that touch the words
+
+
 def paper(d, box, colour=PAPER, edge=PAPER_D):
     x0, y0, x1, y1 = box
     d.rectangle((x0 + 3, y0 + 3, x1 + 3, y1 + 3), fill=(10, 14, 20))           # its shadow
@@ -63,11 +66,21 @@ def paper(d, box, colour=PAPER, edge=PAPER_D):
     for _ in range((x1 - x0) * (y1 - y0) // 400):
         fx, fy = rng.integers(x0 + 3, x1 - 3), rng.integers(y0 + 3, y1 - 3)
         d.point((int(fx), int(fy)), fill=edge)
+        FLECKS.append((int(fx), int(fy), colour))
 
 
 def save(im, name):
     os.makedirs('closeups', exist_ok=True)
     im = im.convert('RGB')
+    # round 14 (the polish lead: a stray light cell in BRIDGE's "R" and over its "I"): a foxing fleck beside a letter
+    # reads as a letter's anti-aliased edge, so a fleck with ink in the 8 cells round it goes back to its paper
+    px = im.load()
+    for x, y, colour in FLECKS:
+        near = [px[x + dx, y + dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx or dy)
+                and 0 <= x + dx < im.width and 0 <= y + dy < im.height]
+        if any(sum(c) < 200 for c in near):
+            px[x, y] = colour
+    FLECKS.clear()
     im.resize((W * 4, H * 4), Image.NEAREST).save(f'closeups/{name}.webp', lossless=True)
     print(f'closeups/{name}.webp')
 

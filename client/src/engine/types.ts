@@ -1344,6 +1344,11 @@ export interface Tether {
    *  to the floor, so it rises up his back where it can be seen instead of behind his legs (the Marguerite, round 13:
    *  standing side-on in the hold the hose seemed to end at her boot). Default 0: straight under the clip. */
   rest_behind?: number;
+  /** With `rest`, on a front or back frame: how far to the side (960x720 units, toward where the line comes from: its
+   *  last `via` point, or `from`) the line comes down to the floor, so it rises behind his shoulder instead of dropping
+   *  out between his legs (the Marguerite, round 14: facing us on the boiler ledge her hose hung from her crotch).
+   *  Default 0: straight under the clip. */
+  rest_side?: number;
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
   color?: [number, number, number];
   /** Line width in 960x720 pixels. Default 2. */

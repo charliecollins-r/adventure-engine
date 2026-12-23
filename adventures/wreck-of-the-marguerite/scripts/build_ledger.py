@@ -28,31 +28,36 @@ yy, xx = np.mgrid[Y0:Y1, X0:X1]
 right = xx >= np.vectorize(gutter)(yy) + 1
 page = right & (lum > 130)
 paper = np.median(box[page & (lum > 210)], axis=0)
-nxt = np.clip(paper * 0.86, 0, 255)                    # the next page, a shade under the torn one, and blank
+ink = np.median(box[page & (lum <= 210)], axis=0) if (page & (lum <= 210)).any() else paper * 0.7
+edge = np.array([18, 34, 44])                           # the painting's own outline ink (the book's dark edge)
+nxt = np.clip(paper * 0.8, 0, 255)                      # the next page, a clear shade under the torn one
 out = np.zeros((Y1 - Y0, X1 - X0, 4), np.uint8)
+out[page, :3] = nxt.astype(np.uint8)
+out[page, 3] = 255
+# round 14 (the panel: "a blank page swap"): the next page has writing of its own, the torn page's ink rows two rows
+# down and dimmed, so it reads as another page of the ledger and not the same page wiped
 text = page & (lum <= 210)
-out[text, :3] = nxt.astype(np.uint8)
-out[text, 3] = 255
-blank = page & (lum > 210)
-out[blank, :3] = nxt.astype(np.uint8)
-out[blank, 3] = 255
-# a faint ruled line or two left on the next page, from the torn page's own ink, every fourth row
-ink = np.median(box[text], axis=0) if text.any() else paper * 0.7
-for r in range(4, Y1 - Y0, 5):
-    row = page[r] & blank[r]
-    cols = np.where(row)[0]
-    if len(cols) > 6:
-        out[r, cols[2:-3], :3] = np.clip((ink + nxt) / 2, 0, 255).astype(np.uint8)
-# the stub: a ragged strip of the torn page along the gutter, its teeth one pixel into the next page
+shifted = np.zeros_like(text)
+shifted[2:] = text[:-2]
+nt = shifted & page
+out[nt, :3] = np.clip(ink * 0.78, 0, 255).astype(np.uint8)
+# the stub: a ragged strip of the torn page along the gutter, the page's own white with its writing's ends, its torn
+# edge drawn in the book's outline ink and a shadow pixel on the next page beside each tooth
 for k, y in enumerate(range(Y0, Y1)):
     gx = int(round(gutter(y))) + 1
-    wide = 2 + (k % 3 == 0) + (k % 5 == 1)
-    for dx in range(0, wide + 1):
+    wide = 3 + (k % 3 == 0) + 2 * (k % 5 == 1) - (k % 4 == 2)
+    for dx in range(0, wide + 2):
         x = gx + dx
-        if X0 <= x < X1 and page[y - Y0, x - X0]:
-            # the torn page's own white, and its ragged edge a shadow line where it stands off the next page
-            out[y - Y0, x - X0, :3] = (paper if dx < wide else nxt * 0.62).astype(np.uint8)
-            out[y - Y0, x - X0, 3] = 255
+        if not (X0 <= x < X1 and page[y - Y0, x - X0]):
+            continue
+        if dx < wide:
+            keep = box[y - Y0, x - X0]                  # the torn page itself: its paper and the start of its lines
+            out[y - Y0, x - X0, :3] = keep.astype(np.uint8)
+        elif dx == wide:
+            out[y - Y0, x - X0, :3] = edge
+        else:
+            out[y - Y0, x - X0, :3] = np.clip(nxt * 0.7, 0, 255).astype(np.uint8)
+        out[y - Y0, x - X0, 3] = 255
 ys, xs = np.where(out[..., 3] > 0)
 out = out[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 ox, oy = X0 + xs.min(), Y0 + ys.min()

@@ -88,7 +88,49 @@ def read(piece, cells_wide):
 EEL, _, SCORP, _, ANGEL, _, PARROT, BARRACUDA, JACK_TAIL, JACK, LOBSTER, JELLY, OCTO = range(13)
 eel = read(pieces[1], 34)                  # the moray without the drawn box, head right, jaws open
 scorp = read(pieces[2], 17)
-angel = read(pieces[4], 12)
+angel = read(pieces[4], 16)
+
+
+def angel_fins(f):
+    """Round 14 (the director: a dark spotted ball by her glove in the dining saloon): the drawn angelfish read as a disc
+    at its size, so its French-angel outline is drawn on in code, facing right: a square tail with a yellow rim behind
+    the body, the long dorsal and anal filaments trailing back past it, and the yellow ring round the eye, all in the
+    sheet's own black and yellow (whole game pixels)."""
+    al = f[..., 3] > 0
+    ys, xs = np.where(al)
+    dark = np.median(f[al & (f[..., :3].astype(int).sum(2) < 200)][:, :3], axis=0).astype(np.uint8)
+    yel = np.array([226, 196, 60], np.uint8)
+    h, w = f.shape[:2]
+    c = np.zeros((h + 6, w + 6, 4), np.uint8)
+    c[3:3 + h, 5:5 + w] = f
+    cy = 3 + (ys.min() + ys.max()) // 2
+    back = 5 + xs.min()
+    def dot(x, y, col):
+        c[y, x, :3] = col
+        c[y, x, 3] = 255
+    for dx in range(1, 5):                 # the tail: a fan widening backwards, its trailing edge yellow
+        for dy in range(-(1 + dx // 2), 2 + dx // 2):
+            dot(back - dx, cy + dy, yel if dx == 4 else dark)
+    fx = back + 5                          # the filaments: from the body's edge a third along, trailing past the tail
+    col = c[:, fx, 3] > 0
+    top, bot = np.where(col)[0].min(), np.where(col)[0].max()
+    for k in range(1, 9):
+        x, rise = fx - k, (k + 1) // 3
+        for y, side in ((top - rise, -1), (bot + rise, 1)):
+            if not c[y, x, 3]:
+                dot(x, y, yel if k == 8 else dark)
+            if side < 0 and k < 4 and not c[y + 1, x, 3]:
+                dot(x, y + 1, dark)         # the fin's root, filled down to the body
+            if side > 0 and k < 4 and not c[y - 1, x, 3]:
+                dot(x, y - 1, dark)
+    ex = 5 + xs.max() - 3                  # the eye: a yellow ring with a dark pupil
+    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        dot(ex + dx, cy - 1 + dy, yel)
+    dot(ex, cy - 1, (12, 12, 20))
+    return S.crop_to_content(c)
+
+
+angel = angel_fins(angel)
 parrot = read(pieces[6], 15)
 barracuda = read(pieces[7], 34)
 jack = read(union(pieces[8], pieces[9]), 7)

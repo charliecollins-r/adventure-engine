@@ -345,17 +345,20 @@ TOUR = [
          film={'every': 0.25, 'max': 3}, wait=500, expect={'line': 'gills flare'}),
     dict(name='react-grouper-roost-turn', at=('after', 'funnel_obj', 'use_item', 'hammer'), go='ballroom',
          steps=[I('grouper_roost', 'talk')], capture='on_expect', wait=4000, expect={'frames': {'grouper_roost': 5}}),
-    dict(name='react-scorpionfish-flare', at=('after', 'motor_car', 'hand'), steps=[I('hold_crates', 'hand')],
-         capture='on_expect', wait=4000, expect={'frames': {'scorpionfish': 1}}),
+    # round 14: the reaction stops play through clicks, so she walks to the stand spot first (acted on directly, she
+    # reacted from the room's arrival spot: the panel saw her glove far short of the crate and her body over the crab;
+    # a clicked stop can't shoot "on_expect", so each waits a beat past her arrival)
+    dict(name='react-scorpionfish-flare', clicks=True, at=('after', 'motor_car', 'hand'), steps=[I('hold_crates', 'hand')],
+         wait=700, expect={'frames': {'scorpionfish': 1}}),
     # round 13: her reach played through clicks, so she walks to the stand spot where her glove meets the crate
     dict(name='pose-scorpionfish-reach', kind='pose', clicks=True, at=('after', 'motor_car', 'hand'),
          steps=[I('hold_crates', 'hand')], wait=1300, expect={'line': 'weedy lump'}),
-    dict(name='react-crab-talk', at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'talk')],
-         capture='on_expect', wait=3000, expect={'frames': {'tenant_crab': 2}}),
-    dict(name='react-crab-hand', at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'hand')],
-         capture='on_expect', wait=3000, expect={'frames': {'tenant_crab': 0}}),
-    dict(name='react-octopus-ink', at=('after', 'dining_to_galley', 'move'), steps=[I('tenant_octopus', 'hand')],
-         capture='on_expect', wait=3000, expect={'frames': {'tenant_octopus': 0}}),
+    dict(name='react-crab-talk', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'talk')],
+         wait=700, expect={'frames': {'tenant_crab': 2}}),
+    dict(name='react-crab-hand', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'hand')],
+         wait=700, expect={'frames': {'tenant_crab': 0}}),
+    dict(name='react-octopus-ink', clicks=True, at=('after', 'dining_to_galley', 'move'), steps=[I('tenant_octopus', 'hand')],
+         wait=350, expect={'frames': {'tenant_octopus': 0}}),
     dict(name='react-teo-nod', at=('start',), steps=[I('teo', 'talk')], capture='on_expect', wait=3000,
          expect={'frames': {'teo': 2}}),
     dict(name='react-odile-nod', at=('start',), steps=[I('odile', 'talk')], capture='on_expect', wait=3000,

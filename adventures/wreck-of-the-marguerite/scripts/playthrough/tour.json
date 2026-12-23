@@ -7185,8 +7185,8 @@
         "verb": "hand"
       }
     ],
-    "wait": 4000,
-    "capture": "on_expect",
+    "clicks": true,
+    "wait": 700,
     "expect": {
       "frames": {
         "scorpionfish": 1
@@ -7719,8 +7719,8 @@
         "verb": "talk"
       }
     ],
-    "wait": 3000,
-    "capture": "on_expect",
+    "clicks": true,
+    "wait": 700,
     "expect": {
       "frames": {
         "tenant_crab": 2
@@ -7964,8 +7964,8 @@
         "verb": "hand"
       }
     ],
-    "wait": 3000,
-    "capture": "on_expect",
+    "clicks": true,
+    "wait": 700,
     "expect": {
       "frames": {
         "tenant_crab": 0
@@ -8148,8 +8148,8 @@
         "verb": "hand"
       }
     ],
-    "wait": 3000,
-    "capture": "on_expect",
+    "clicks": true,
+    "wait": 350,
     "expect": {
       "frames": {
         "tenant_octopus": 0

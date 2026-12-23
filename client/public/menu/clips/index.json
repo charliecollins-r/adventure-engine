@@ -2197,7 +2197,7 @@
         "line": "I brace my boots and lean. The first bolt shrieks, gives, turns. Then the next, and the next. The hatch swings in on the dark."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"spanner\",\n  \"when\": [\n    {\n      \"type\": \"object_state\",\n      \"object\": \"boiler_hatch\",\n      \"state\": \"greased\"\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        … 1 before,\n        {\n          \"object\": \"boiler_hatch_spanner\",\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"spanner\",\n  \"when\": [\n    {\n      \"type\": \"object_state\",\n      \"object\": \"boiler_hatch\",\n      \"state\": \"greased\"\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [\n        … 3 before,\n        {\n          \"object\": \"boiler_hatch_spanner\",\n  …",
         "note": false,
         "from": "The Wreck of the Marguerite · The Engine Room"
       },

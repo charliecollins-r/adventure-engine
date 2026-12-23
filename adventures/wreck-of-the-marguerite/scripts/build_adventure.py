@@ -464,16 +464,19 @@ POMME_SPOT = grab_at(POMME_GRAB, 'grab_float')
 
 
 # the hold's top crate: her glove goes out to its corner and the scorpionfish flares as it gets there (round 13)
-SCORP_GLOVE = (358, 484)
+SCORP_GLOVE = (350, 484)       # round 14: over the crate's edge, not short of it
 SCORP_SPOT = grab_at(SCORP_GLOVE, 'grab_high', 'left')
 _FLARE = [*REACTS('scorpionfish', 'scorpionfish_react', 'flare')]
+# round 14 (the panel): the glove stays out over the flared spines until her line says "I snatch my glove back" (a
+# mark in the recorded line, audio/voice/marks.json), then comes back; it used to drop after 1.4 s of a 13.7 s line
+SNATCH = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))('ida_d38466a3', 'I snatch') + 0.3
 SCORP_REACH = IF([BOOTED],
                  [{'type': 'play_pose', 'facing': 'left',
                    'steps': [{'sprite_set': 'grab_high', 'seconds': 0.5},
-                             {'sprite_set': 'grab_high', 'seconds': 0.9, 'effects': _FLARE},
+                             {'sprite_set': 'grab_high', 'seconds': round(SNATCH - 0.5, 2), 'effects': _FLARE},
                              {'sprite_set': 'idle', 'seconds': 0.4}]}],
                  [{'type': 'play_pose', 'facing': 'left',   # afloat: the glide into the reach, the flare on its reach frame
-                   'steps': [{'sprite_set': 'grab_float', 'seconds': 1.4, 'at_frame': 1, 'effects': _FLARE}]}])
+                   'steps': [{'sprite_set': 'grab_float', 'seconds': round(SNATCH, 2), 'at_frame': 1, 'effects': _FLARE}]}])
 
 
 # afloat she reaches back lying prone (reach_float), never standing up in the water
@@ -602,8 +605,9 @@ ODILE_TALK = DLG("Odile looks up at me from under her hat brim.", [
 LINE_X = 494                                  # the painted shot line in descent.webp, 960 units
 LINE_FOOT = (LINE_X - 8, 664)                 # her boots at the line's foot, on the floor
 REEF_SPOT = (548, 664)                        # a pace off the line toward the reef, so she never stands on it
-KEEPSAKE_TEO = ("And Ida: Odile asks, anything of her papa's. A brass button with the Line's anchor, anything small. "
-                "Bring it up.")
+# round 14 (the panel): it named only the button, so a player didn't know there were five to find (batch v11)
+KEEPSAKE_TEO = ("And Ida: Odile asks for anything of her papa's. Five little keepsakes down there, a brass button with "
+                "the Line's anchor, anything small. Bring them up.")
 TIP_BAG = ("My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to "
            "me to talk to Teo on the line.")
 TIP_BOOTS = ("The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, "
@@ -1169,6 +1173,20 @@ MORAY_DEATH = [SF('moray_struck'), HIDE('moray'), SHOW('moray_lunge'), SF('moray
                              "You walk back up to the moray's door. It has lived under that rudder since before you "
                              "were born, and it says so: one lunge, and your air hose is in two pieces. A moray's "
                              "hole is its house. Admire it from two body lengths off, and let it keep it."))]
+# round 14 (the panel: "I brace my boots and lean" while she stood still): the spanner pose (POSED below) is held
+# through the line, the iron jolting as each bolt gives, and the hatch swings in on "The hatch swings" (a mark in the
+# recorded line, audio/voice/marks.json), so the picture keeps the words
+HATCH_AT = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))('ida_627b8ef7', 'The hatch')
+# round 14 (the panel: "I lift a glove toward it" while she stood still): her glove goes out toward the hole, the eel
+# snaps at it as the line says "snaps" (about 2 s in, ida_60d20293), and the glove comes back
+_SNAP = [*REACTS('moray', 'moray_react', 'snap', fps=6), *SFX('whoosh')]
+MORAY_REACH = IF([BOOTED],
+                 [{'type': 'play_pose', 'facing': 'right',
+                   'steps': [{'sprite_set': 'grab_high', 'seconds': 1.3},
+                             {'sprite_set': 'grab_high', 'seconds': 0.5, 'effects': _SNAP},
+                             {'sprite_set': 'idle', 'seconds': 0.4}]}],
+                 [{'type': 'play_pose', 'facing': 'right',
+                   'steps': [{'sprite_set': 'grab_float', 'seconds': 1.8, 'at_frame': 1, 'effects': _SNAP}]}])
 stern_objs += [
     obj('moray', 'Moray eel', 'A moray eel in a hole in the reef.', MORAY_AT[0], MORAY_AT[1], 1, 1, [
         I('look', SAY("A moray, green as a bottle, in a hole in the reef by the rudder. It opens and shuts its mouth "
@@ -1177,8 +1195,8 @@ stern_objs += [
         I('look', SAY("The moray, back in its hole, opening and shutting that mouth. I know what's in it now.")),
         I('talk', [*REACTS('moray', 'moray_react', 'gape', fps=2),
                    SAY("Good afternoon, sir. It gapes at me. I'll take that as a no.")]),
-        I('hand', [*REACTS('moray', 'moray_react', 'snap', fps=6), *SFX('whoosh'), SAY("I lift a glove toward it, and it snaps at the water between us, quick as a "
-                                         "trap. Put my hand in front of that mouth? I'll admire it from here.")]),
+        I('hand', [MORAY_REACH, SAY("I lift a glove toward it, and it snaps at the water between us, quick as a "
+                                    "trap. Put my hand in front of that mouth? I'll admire it from here.")]),
         U('knife', SAY("Fight a moray on its own doorstep with Teo's father's knife? No.")),
         U('hammer', [*REACTS('moray', 'moray_react', 'duck'),
                      SAY("Knock on its door? It already knows I'm here.")]),
@@ -1779,7 +1797,9 @@ boiler_objs = [
                       SAY("Into the oilskin, sleeve and note and all. I fold the silk three times and tie it, "
                           "and hold it against my chest."), PHASE_TO('dusk')], [ST(TIN, 'open')]),
         U('oilskin', SAY("It's sealed in wax. Open it first, here in the dry."), [ST(TIN, 'default')]),
-    ], sprite=S('prop_tin', edge_ok=['left']), visible=False, walk_to=(570, 326, 'right'), look_range=False),
+        # round 14 (play.cjs --mouse): at 570 her frame, her click box, lay over the whole tin, so a real click couldn't
+    # reach it while she stood at it; at 538 her frame ends short of the tin's left edge (the `stand over` lint)
+    ], sprite=S('prop_tin', edge_ok=['left']), visible=False, walk_to=(538, 326, 'right'), look_range=False),
     prop('tin_lid', 'Open tin', 0, 0, S('prop_tin_open', pass_through=True), visible=False),
     # the ladder, listed after the boilers so it takes the click; its head is the way back down from the ledge
     obj('boiler_ladder', 'Up the ladder', 'An iron ladder up out of the water to the ledge.', 452, 282, 76, 310, [
@@ -2053,7 +2073,9 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
                                         'sag': 6 if id in HOSE_VIA else HOSE_SAG.get(id, 60),
                                         'color': list(HOSE), 'width': 3,
                                         **({'via': [list(p) if isinstance(p, tuple) else p for p in HOSE_VIA[id]],
-                                            'rest': True, 'rest_behind': 14} if id in HOSE_VIA else {})}   # round 13: up her back
+                                            # round 13: up her back side-on (round 14: 26 behind, 14 rose hidden behind her);
+                                            # facing us or away, down beside her, not out between her legs
+                                            'rest': True, 'rest_behind': 26, 'rest_side': 36} if id in HOSE_VIA else {})}
         v['walk_area'] = area(id)
         floor = STEP_SET('sand') if id in OUTSIDE else STEP_SET('boot') if id == 'launch' else None
         if floor and STEP_SET('iron'):          # the booted floor's own surface (the variant, when she can float)
@@ -2454,11 +2476,11 @@ KEEPSAKES = KEEP_ITEMS
 SECRETS = [
     {'id': 'stokers_air', 'title': "A breath from 1901", 'when': [F('breathed')]},
     {'id': 'fetch', 'title': "Played fetch with Bartholomew", 'when': [F('spoon_tossed')]},
-    {'id': 'tenants', 'title': "Said hello to every tenant",
+    {'id': 'tenants', 'title': "Neighbourly",     # round 14: named by the deed, not its recipe
      'when': [F('talked_reef_turtle')] + [F(f'talked_{t}') for t in (
          'tenant_teacup', 'tenant_cuttlefish', 'tenant_crab', 'tenant_eel', 'tenant_seahorse', 'tenant_puffer',
          'tenant_octopus', 'tenant_lobster')]},
-    {'id': 'keepsakes', 'title': "Every keepsake in one bag", 'when': [HAS(k) for k in KEEPSAKES]},
+    {'id': 'keepsakes', 'title': "A full net bag", 'when': [HAS(k) for k in KEEPSAKES]},
 ]
 
 TENANTS = [
@@ -2494,7 +2516,9 @@ TENANTS = [
            "I hold out my glove and he sinks into his pipe like a sword into its scabbard. Later the eye comes back.",
            "'Hello down there.' Down he goes into the pipe. Shy, for something with that many teeth.",
            "He ducks into his pipe before I'm halfway there. I'd do the same.",
-           (430, 650, 'up')),
+           # round 14 (the `reaction hidden` lint): at (430, 650) facing up her boots-on body stood in front of his
+           # pipe and he ducked out of sight behind her; beside it, facing it, his dive shows
+           (484, 650, 'left')),
     TENANT('tenant_seahorse', 'Seahorse', 'cabin14', (650, 470), 'tenant_seahorse',
            "A seahorse, holding on to the coral by its tail as if the cabin might still roll. Small, gold and very "
            "dignified.",
@@ -2884,13 +2908,17 @@ SOUNDS = {k: f'audio/{k}.mp3' for k in ('item_pickup', 'combine', 'score', 'win'
           if have(f'audio/{k}.mp3')}
 
 # ── the opening, the shortcuts, passwords ───────────────────────────────────────────────────────────────────────
+# Each shortcut holds only what every route has at its milestone (route-neutral, `softlock-search.mjs --emit-skip`):
+# Odile's photograph is optional (nothing reads it but her own lines), so it is no shortcut's fact, or a segment's
+# goal would fail every route that left it in the launch and the search would run on past the milestone (round 14:
+# segment 1 explored the whole ship). The passwords still hand it over (PHOTO, their own effects).
 DEV_SKIP = [
     {'label': 'Skip: inside the ship',
-     'effects': [ADD('hammer'), ADD('knife'), ADD('photograph'), SF('tools'), SF('riddle'), SF('has_photo'),
+     'effects': [ADD('hammer'), ADD('knife'), SF('tools'), SF('riddle'),
                  SF('leak', 'false'), SF('leak_seen'), SS('ghost_net', 'cut'), SHOW('net_cleared'),
                  SCORE('leak_fixed', 2), SCORE('net', 2), SCORE('inside', 2), VIEW('staircase', at=(480, 650))]},
     {'label': 'Skip: the key from Pomme',
-     'effects': [ADD('hammer'), ADD('knife'), ADD('photograph'), SF('tools'), SF('riddle'), SF('has_photo'),
+     'effects': [ADD('hammer'), ADD('knife'), SF('tools'), SF('riddle'),
                  SF('leak', 'false'), SF('leak_seen'), SS('ghost_net', 'cut'), SHOW('net_cleared'),
                  SF('met_grouper'), SF('funnel_rung'), PHASE_TO('noon'),
                  HIDE('grouper'), SHOW('grouper_roost'), HIDE('pomme_doll'), SF('pomme_home'), ADD('store_key'),
@@ -2898,7 +2926,7 @@ DEV_SKIP = [
                  SCORE('leak_fixed', 2), SCORE('net', 2), SCORE('inside', 2), SCORE('funnel', 2),
                  SCORE('pomme_found', 3), SCORE('pomme', 3), VIEW('staircase', at=(480, 650))]},
     {'label': 'Skip: the cylinder sealed',
-     'effects': [ADD('hammer'), ADD('knife'), ADD('photograph'), SF('tools'), SF('riddle'), SF('has_photo'),
+     'effects': [ADD('hammer'), ADD('knife'), SF('tools'), SF('riddle'),
                  SF('leak', 'false'), SF('leak_seen'), SS('ghost_net', 'cut'), SHOW('net_cleared'),
                  SF('met_grouper'), SF('funnel_rung'), HIDE('grouper'), SHOW('grouper_roost'),
                  HIDE('pomme_doll'), SF('pomme_home'), SF('key_found'), PHASE_TO('afternoon'), SF('need_lamp'), ADD('lamp'),
@@ -2913,13 +2941,14 @@ DEV_SKIP = [
                  SCORE('store', 2), SCORE('hatch', 3), SCORE('grating', 2), SCORE('tin', 3), SCORE('safe', 3),
                  SCORE('sealed', 3), PHASE_TO('dusk'), VIEW('boiler', at=(300, 640))]},
 ]
+PHOTO = [ADD('photograph'), SF('has_photo')]
 PASSWORDS = [
     {'id': 'inside', 'title': "Inside the Marguerite, through the porthole", 'code': 'PORTHOLE',
-     'from_dev_skip': 0, 'reveal_when': [F('inside_said')]},
+     'from_dev_skip': 0, 'effects': PHOTO, 'reveal_when': [F('inside_said')]},
     {'id': 'key', 'title': "Pomme's secret: the engine store key", 'code': 'POMME',
-     'from_dev_skip': 1, 'reveal_when': [F('key_said')]},
+     'from_dev_skip': 1, 'effects': PHOTO, 'reveal_when': [F('key_said')]},
     {'id': 'sealed', 'title': "The cylinder, sealed dry, at dusk", 'code': 'SLACK WATER',
-     'from_dev_skip': 2, 'reveal_when': [F('sealed_said')]},
+     'from_dev_skip': 2, 'effects': PHOTO, 'reveal_when': [F('sealed_said')]},
 ]
 
 PHASES = [
@@ -3056,6 +3085,9 @@ adventure = {
                                  'bow|stern': "the plain rippled sand along the foot, no shared art"},
                  # round 12: a reaction played behind her back, an arrival off the floor (tools/lint/stand-spot.mjs (g))
                  'stand_spot_over': True,
+                 # round 14: no thing used twice lies under her frame at its own spot, no tenant's reaction under her
+                 'stand_over': {'tenant_octopus': "the base spot is her afloat one, glove at the octopus (the "
+                                                  "lint reads it standing); booted she stands on the boards below"},
                  'stand_spot': {'tenant_lobster': "up on the pigeonholes, out of reach: a reach from the floor below "
                                                   "startles him back, it never takes him",
                                 'screws': "a hiding spot from Sully's patrol in the afternoon; at dusk Sully kneels "
@@ -3423,9 +3455,14 @@ def pose_props(adventure):
             # every pose sheet is one still frame, so an at_frame lands at once: the pose holds a beat, then the deed
             # on a second step of the same sheet, as her hands get there (it used to run as the pose appeared)
             # the sound lands with the deed, as the hammer comes down (round 10: the funnel's bell rang as she raised it)
-            it_['then'] = [play_pose(steps=[pose_step(pid, 0.6),
-                                            pose_step(pid, 0.8, sound=sounds[0] if sounds else None, effects=deeds)]),
-                           *words]
+            steps = [pose_step(pid, 0.6),
+                     pose_step(pid, 0.8, sound=sounds[0] if sounds else None, effects=deeds)]
+            if pid == 'boiler_hatch_spanner':     # held to its line: a jolt as each bolt gives, the hatch on its word
+                bolt = CUE('shake', seconds=0.3)
+                steps = [pose_step(pid, 2.4), pose_step(pid, 3.8, effects=[bolt]),
+                         pose_step(pid, round(HATCH_AT - 6.2, 2), effects=[bolt]),
+                         pose_step(pid, 0.8, sound=sounds[0] if sounds else None, effects=deeds)]
+            it_['then'] = [play_pose(steps=steps), *words]
 
 
 if __name__ == '__main__':
