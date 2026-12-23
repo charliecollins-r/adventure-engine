@@ -276,6 +276,52 @@ def scale_to(frame_list, target, measure="h", **kw):
     return [shrink(f, target / ref, **kw) for f in frame_list]
 
 # ── 5. anchors and alignment ─────────────────────────────────────────────────────────────────────────────────────
+def head_facing(cell, min_margin=1.0):
+    """Which way a side-on figure's head faces: "left", "right", or None when it can't tell (a head bowed straight
+    down, no hair or face found, or the two too close). The hair is the biggest dark warm patch in the figure's upper
+    half; the face is the skin inside the hair's box (grown a few pixels); the face lies on the side the figure looks.
+    Built for a dark-haired hero drawn side-on (Follow the Water round 23: a pose sheet named for one side whose head
+    looked the other way, so she popped round as the pose began). min_margin: pixels between the face's and the
+    hair's centres below which it answers None."""
+    a = np.asarray(cell).astype(int)
+    al = a[..., 3] > 0
+    if not al.any():
+        return None
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    ys = np.nonzero(al.any(1))[0]
+    top, bot = int(ys[0]), int(ys[-1])
+    upper = np.zeros_like(al)
+    upper[top: top + max(1, int((bot - top) * 0.5))] = True
+    hair = al & upper & (r + g + b < 260) & (r > b + 8) & (r >= g)
+    lab, n = ndimage.label(hair)
+    if not n:
+        return None
+    hm = lab == 1 + int(np.argmax(ndimage.sum(hair, lab, range(1, n + 1))))
+    hy, hx = np.nonzero(hm)
+    box = np.zeros_like(al)
+    box[max(0, hy.min() - 2): hy.max() + 3, max(0, hx.min() - 3): hx.max() + 4] = True
+    skin = al & box & (r > 150) & (r > g + 15) & (g > b + 5)
+    sx = np.nonzero(skin)[1]
+    if len(sx) < 4:
+        return None
+    d = float(sx.mean() - hx.mean())
+    if abs(d) < min_margin:
+        return None
+    return "right" if d > 0 else "left"
+
+
+def check_sheet_facing(cells, facing, min_margin=1.0):
+    """The cells whose head faces away from `facing` ("left"/"right"): [(index, found)]. A pose sheet named for one
+    side (`_l`/`_r`) whose first frame looks the other way makes the hero pop round as the pose begins; a cell it
+    can't read (head_facing None) passes."""
+    bad = []
+    for i, c in enumerate(cells):
+        f = head_facing(c, min_margin)
+        if f and f != facing:
+            bad.append((i, f))
+    return bad
+
+
 def head_x(img, frac=0.2):
     """Centre x of the top `frac` of the figure: line standing figures up on the head, so nothing wobbles
     sideways while arms and legs swing."""

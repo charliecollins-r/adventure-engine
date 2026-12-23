@@ -17,6 +17,7 @@ import { lint } from '../lint/index.mjs';
 import * as shadowed from '../lint/shadowed.mjs';
 import * as reworded from '../lint/reworded.mjs';
 import * as tagsLint from '../lint/tags.mjs';
+import * as deedFacing from '../lint/deed-facing.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -2377,4 +2378,26 @@ test('pose before cue: a pose that ends before the sequence beat it stages plays
   assert.equal(firstShow(seq({ after_voice: true }), () => undefined), null);
   sc.metadata.lint = { pose_before_cue: false };
   assert.deepEqual(check(sc, { file: '/nonexistent/adventure.json' }), []);
+});
+
+test('deed facing: a chop facing away from the thing it acts on warns; facing it, under it or accepted passes', () => {
+  const nest = (walkX, poseFacing, file, extra = {}) => ({
+    objects: [
+      { id: 'nest', position: { x: 600, y: 150 }, size: { width: 60, height: 100 }, walk_to: { x: walkX, y: 520 },
+        interactions: [{ verb: 'use_item', item: 'machete', then: [{ type: 'play_pose', ...(poseFacing ? { facing: poseFacing } : {}),
+          steps: [{ object: 'nest_chop', seconds: 1 }] }] }] },
+      { id: 'nest_chop', position: { x: walkX, y: 520 }, sprite: { file } },
+    ],
+    ...extra,
+  });
+  const w = deedFacing.find(nest(560, null, 'sprites/nell_chop_up_l.png'));
+  assert.equal(w.length, 1);
+  assert.match(w[0], /^nest \(use_item machete\): nest_chop faces left, the thing is to her right/);
+  assert.match(deedFacing.check(nest(560, null, 'sprites/nell_chop_up_l.png'))[0], /^deed facing away:/);
+  assert.equal(deedFacing.find(nest(560, null, 'sprites/nell_chop_up_r.png')).length, 0);       // faces it
+  assert.equal(deedFacing.find(nest(700, null, 'sprites/nell_chop_up_l.png')).length, 0);       // spot right of it
+  assert.equal(deedFacing.find(nest(625, null, 'sprites/nell_chop_up_l.png')).length, 0);       // under it
+  assert.equal(deedFacing.find(nest(560, 'right', 'sprites/nell_chop_up_l.png')).length, 0);    // the pose's facing
+  assert.equal(deedFacing.find(nest(560, null, 'sprites/nell_chop_up_l.png',
+    { metadata: { lint: { deed_facing: { nest: 'chops a root behind her' } } } })).length, 0);
 });

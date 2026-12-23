@@ -3895,6 +3895,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           // the label is drawn in the picture, so a camera push would blow it up over the HUD: hidden while pushed in,
           // and while the push eases back out (it once showed, blown up over ☰, as Blackmarsh's lights out zoomed back)
           hideVerbLabel={inputLocked || engine.isGameOver() || !!enterCam || !!(fxCam && (fxCam.z > 1 || fxCam.out))}
+          heroBox={adventure.setting.exit_hints ? heroBox() : null}
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
           reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}

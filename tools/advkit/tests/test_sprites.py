@@ -624,3 +624,32 @@ class DrawnMouthOverlay(unittest.TestCase):
     def test_rejects_wrong_counts(self):
         with self.assertRaises(ValueError):
             S.drawn_mouth_overlay(self.sheet(), 10, 20, 3, [(4, 7)])
+
+
+class HeadFacingTest(unittest.TestCase):
+    """head_facing: the face (skin) lies on the side of the hair the figure looks (Follow the Water round 23)."""
+
+    @staticmethod
+    def figure(face_right=True):
+        a = np.zeros((40, 16, 4), np.uint8)
+        a[2:9, 4:12] = (60, 40, 28, 255)                      # hair
+        fx = slice(9, 13) if face_right else slice(3, 7)
+        a[4:9, fx] = (220, 170, 130, 255)                      # the face, on one side of the hair
+        a[9:38, 5:11] = (90, 110, 70, 255)                     # body
+        return a
+
+    def test_right_and_left(self):
+        self.assertEqual(S.head_facing(self.figure(True)), 'right')
+        self.assertEqual(S.head_facing(self.figure(False)), 'left')
+        self.assertEqual(S.head_facing(S.mirror(self.figure(True))), 'left')
+
+    def test_unreadable_is_none(self):
+        self.assertIsNone(S.head_facing(np.zeros((10, 10, 4), np.uint8)))
+        bald = self.figure(True)
+        bald[..., :3][(bald[..., 0] == 60)] = (90, 110, 70)    # no hair: can't tell
+        self.assertIsNone(S.head_facing(bald))
+
+    def test_check_sheet_facing(self):
+        cells = [self.figure(True), self.figure(False)]
+        self.assertEqual(S.check_sheet_facing(cells, 'right'), [(1, 'left')])
+        self.assertEqual(S.check_sheet_facing(cells[:1], 'right'), [])

@@ -1,3 +1,5 @@
+import { exitArrow, exitHintPlace } from '../exitHint';
+import type { FigureBox } from '../subtitleBand';
 import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import type { AdventureEngine } from '../engine/AdventureEngine';
 import { hoverName, hoverable, revealMarkers } from '../engine/hotspotReveal';
@@ -61,6 +63,8 @@ interface GameViewProps {
   hideItemLabel?: boolean;
   /** No verb or item chip at all (a locked moment, an ending): nothing to click. */
   hideVerbLabel?: boolean;
+  /** The hero's figure on the stage (fractions), for labels that keep off him (the exit hint). */
+  heroBox?: FigureBox | null;
   /** Draw the room's name at the bottom right (default). The player draws it itself, beside the hint button and outside any camera move, so it passes false. */
   showRoomName?: boolean;
 }
@@ -226,6 +230,7 @@ export function GameView({
   labelRight = 8,
   hideItemLabel = false,
   hideVerbLabel = false,
+  heroBox,
   showRoomName = true,
   reveal = false,
 }: GameViewProps) {
@@ -754,17 +759,17 @@ export function GameView({
         const obj = objects.find((o) => o.id === hoveredObject);
         const name = obj ? engine.exitHint(obj.id) : null;
         if (!obj || !name) return null;
-        const cx = Math.min(880, Math.max(80, (obj.position.x + obj.size.width / 2) * SCALE_X));
-        const top = obj.position.y * SCALE_Y;
-        const below = top < 40;   // too near the top edge: under the hotspot instead
-        const y = below ? (obj.position.y + obj.size.height) * SCALE_Y + 6 : top - 6;
+        // the arrow toward the edge the way out lies on, the label kept off the hero (exitHint.ts)
+        const box = { x: obj.position.x * SCALE_X, y: obj.position.y * SCALE_Y, w: obj.size.width * SCALE_X, h: obj.size.height * SCALE_Y };
+        const label = { w: 30 + name.length * 7, h: 22 };
+        const at = exitHintPlace(box, label, heroBox ?? null);
         return (
-          <div data-exit-hint style={{
-            position: 'absolute', left: `${cx}px`, top: `${y}px`, transform: below ? 'translate(-50%, 0)' : 'translate(-50%, -100%)',
+          <div data-exit-hint data-exit-arrow={exitArrow(box)} style={{
+            position: 'absolute', left: `${at.x + label.w / 2}px`, top: `${at.y}px`, transform: 'translate(-50%, 0)',
             padding: '3px 10px', borderRadius: 999, background: 'rgba(13,13,10,0.82)', border: '1px solid rgba(240,192,64,0.55)',
             color: '#f0d27a', fontFamily: 'Georgia, serif', fontSize: '13px', whiteSpace: 'nowrap', pointerEvents: 'none', zIndex: 16,
             textShadow: '0 1px 2px #000',
-          }}>&#x2192; {name}</div>
+          }}>{exitArrow(box)} {name}</div>
         );
       })()}
 
