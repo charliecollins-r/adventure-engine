@@ -1,0 +1,223 @@
+{
+  "adventure": "follow-the-water",
+  "title": "Follow the Water",
+  "date": "2026-12-23",
+  "commit": "bbc98b9",
+  "round": 22,
+  "panel": 5,
+  "status": "red",
+  "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+  "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator, on real play (play.cjs --mouse --film) and the full tour.",
+  "average": 9.4,
+  "why": "Red at 9.40, none ready: the climax's mirror flash fires after she lowers the mirror; Energy can run out on the main route between the ridge and the second gully crossing, and the ridge's nance doesn't read as food; the fig's liana chop swings at air; the crocodile's warning isn't staged; the lane shows no payoff and she fades before leaving; several props read as other things; room beds repeat at about 19 s; the water theme is a 22 s loop; an early Look answers before her first wake line.",
+  "next": [
+    "Hold the aim through the line, or fire the flash at a voice mark inside the pose; a lint for a pose shorter than its beat that carries a visual cue.",
+    "A nance sprite (yellow cherries) on the ridge, a nudge to eat before the crossing, its two lines voiced.",
+    "A high-reach chop, a vine falling, the coil over her shoulder after.",
+    "One step onto the grass and back; bigger eyes or a ripple as they turn.",
+    "A strip of trodden ground or daylight; she walks fully out before the fade.",
+    "Redraw each in whole pixels: weathered wood with a resin streak, a coil with a gap, bark ends, a scaled anona.",
+    "Jittered regrain without one-off calls; a self-correlation check.",
+    "Longer cuts from the recorded takes, or an A/B per area.",
+    "Hold a Look until the staged moment ends, as walks are.",
+    "Accept an in-range answer after the moment; the stop with clicks: true."
+  ],
+  "owner_asks": [],
+  "since": "round 21 (9.36); its fixes: the opening click held, the lane chop into the heap, the launch's run-in and wake, the crash push-in, the walk down the cut lane, brush piles, the split stumps, Tito's coil, beds lengthened, food on the trail, the rainbow clickable.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.4,
+      "potential": 9.6,
+      "ready": false,
+      "lenses": "Critic, AI Skeptic, Streamer",
+      "verdict": "Not ready: the climax flash after the mirror is lowered and the chop at air are what a skeptic clips.",
+      "improvements": [
+        {
+          "title": "The climax flash fires while she aims",
+          "summary": "The mirror flash at the launch comes after she has lowered the mirror (REAL film 088): the aim pose is shorter than the line it carries.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (river, launch_look use mirror)",
+          "fix": "Hold the aim through the line, or fire the flash at a voice mark inside the pose; a lint for a pose shorter than its beat that carries a visual cue.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The liana chop doesn't match its words",
+          "summary": "At the fig she swings level at air; the words say she cuts a liana down and coils it.",
+          "where": "adventures/follow-the-water/scripts/build_reactions.py",
+          "fix": "A high-reach chop, a vine falling, the coil over her shoulder after.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Props read as other things",
+          "summary": "The unsplit ocote stumps read as embers, Tito's coil as a disc, the cut-log stubs as pipes, the anona as a gem.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py",
+          "fix": "Redraw each in whole pixels: weathered wood with a resin streak, a coil with a gap, bark ends, a scaled anona.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.4,
+      "potential": 9.6,
+      "ready": false,
+      "lenses": "Casual Player, Adventure Veteran",
+      "verdict": "Not ready: a collapse from hunger on the main route, with the ridge's food unreadable; an early Look answers out of turn.",
+      "improvements": [
+        {
+          "title": "Hunger collapse on the main route",
+          "summary": "Energy runs out between the ridge and the second gully crossing on the main route; the ridge's nance is not read as food.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (trail)",
+          "fix": "A nance sprite (yellow cherries) on the ridge, a nudge to eat before the crossing, its two lines voiced.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "An early Look answers before her first wake line",
+          "summary": "A Look in the first seconds plays its line before her own opening line.",
+          "where": "client/src/heldClick.ts",
+          "fix": "Hold a Look until the staged moment ends, as walks are.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The crocodile warning isn't staged",
+          "summary": "The warning plays with her standing on the clay; the eyes' turn is too small to read.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (aguada)",
+          "fix": "One step onto the grass and back; bigger eyes or a ripple as they turn.",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.45,
+      "potential": 9.6,
+      "ready": false,
+      "lenses": "Game Designer, World Builder",
+      "verdict": "Not ready: the lane's payoff and the crocodile's warning are told, not shown.",
+      "improvements": [
+        {
+          "title": "No lane payoff after the chop",
+          "summary": "The cut lane shows no opening and she fades before she is out of frame.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py",
+          "fix": "A strip of trodden ground or daylight; she walks fully out before the fade.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The crocodile warning isn't staged",
+          "summary": "The warning plays with her standing on the clay; the eyes' turn is too small to read.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (aguada)",
+          "fix": "One step onto the grass and back; bigger eyes or a ripple as they turn.",
+          "gain": 0.06,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Hunger collapse on the main route",
+          "summary": "Energy runs out between the ridge and the second gully crossing on the main route; the ridge's nance is not read as food.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (trail)",
+          "fix": "A nance sprite (yellow cherries) on the ridge, a nudge to eat before the crossing, its two lines voiced.",
+          "gain": 0.1,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 9.3,
+      "potential": 9.6,
+      "ready": false,
+      "lenses": "Film Director, Art and Sound Director, Polish Lead",
+      "verdict": "Not ready: the flash timing, the beds' repeats, the short water loop and props that read as other things.",
+      "improvements": [
+        {
+          "title": "The climax flash fires while she aims",
+          "summary": "The mirror flash at the launch comes after she has lowered the mirror (REAL film 088): the aim pose is shorter than the line it carries.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (river, launch_look use mirror)",
+          "fix": "Hold the aim through the line, or fire the flash at a voice mark inside the pose; a lint for a pose shorter than its beat that carries a visual cue.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Room beds repeat their calls",
+          "summary": "The aguada, cave and chicle beds correlate 0.5-0.6 at about 19 s; the 48 kbps high band swirls.",
+          "where": "adventures/follow-the-water/scripts/make_recorded_sfx.py; tools/advkit/audio.py",
+          "fix": "Jittered regrain without one-off calls; a self-correlation check.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Short music loops",
+          "summary": "area_water is a 21.8 s loop, the others 30-35 s.",
+          "where": "adventures/follow-the-water/scripts/make_music.py",
+          "fix": "Longer cuts from the recorded takes, or an A/B per area.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Props read as other things",
+          "summary": "The unsplit ocote stumps read as embers, Tito's coil as a disc, the cut-log stubs as pipes, the anona as a gem.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py",
+          "fix": "Redraw each in whole pixels: weathered wood with a resin streak, a coil with a gap, bark ends, a scaled anona.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.45,
+      "potential": 9.6,
+      "ready": false,
+      "lenses": "Builder, AI Agent",
+      "verdict": "Not ready: a lint for a pose shorter than its beat, a bed self-correlation check, and two harness false readings.",
+      "improvements": [
+        {
+          "title": "The climax flash fires while she aims",
+          "summary": "The mirror flash at the launch comes after she has lowered the mirror (REAL film 088): the aim pose is shorter than the line it carries.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (river, launch_look use mirror)",
+          "fix": "Hold the aim through the line, or fire the flash at a voice mark inside the pose; a lint for a pose shorter than its beat that carries a visual cue.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Room beds repeat their calls",
+          "summary": "The aguada, cave and chicle beds correlate 0.5-0.6 at about 19 s; the 48 kbps high band swirls.",
+          "where": "adventures/follow-the-water/scripts/make_recorded_sfx.py; tools/advkit/audio.py",
+          "fix": "Jittered regrain without one-off calls; a self-correlation check.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "play.cjs and tour false readings",
+          "summary": "--early-click fails a Look or Talk answered in range; the tour's snake stop shoots from 250 units away.",
+          "where": "tools/playthrough/play.cjs; scripts/playthrough/tour.json",
+          "fix": "Accept an in-range answer after the moment; the stop with clicks: true.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    }
+  ]
+}

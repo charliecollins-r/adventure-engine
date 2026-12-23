@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: Follow the Water, round 22 recorded
+
+Round 22 (an independent five-reviewer panel): 9.40, red, none ready (critic 9.4, player 9.4, designer 9.45, director 9.3, builder 9.45; `reviews/follow-the-water/round-22.json`). Found: the climax's mirror flash after she lowers the mirror, a hunger collapse on the main route before the second gully crossing with the ridge's nance unreadable, the fig's liana chop at air, the crocodile's warning told and not staged, no lane payoff, props that read as other things (the ocote stumps, Tito's coil, the cut-log ends, the anona), room beds repeating at about 19 s, a 22 s water theme, an early Look answered before her first wake line, and two harness false readings.
+
 ## Dec 23 2026: Follow the Water, round 21's fixes
 
 Round 21 (an independent five-reviewer panel): 9.36, red, the designer alone ready (`reviews/follow-the-water/round-21.json`). Its fixes, no voiced word changed, no Gemini or ElevenLabs spend:
