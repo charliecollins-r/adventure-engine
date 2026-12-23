@@ -2008,7 +2008,7 @@ HOSE_FROM = {
     'promenade': (0, 520),      # from the bow, forward along the hull
     'funnel': (0, 520),         # from the promenade
     'stern': (0, 520),          # from the funnel
-    'staircase': HALL_PORTHOLE, # the porthole she came in by
+    'staircase': (HALL_PORTHOLE[0], 436),   # over the porthole's lower brass rim, never out of its glass (round 13)
     'ballroom': (40, 690),      # from the stair hall, behind the camera on the left
     'cabin14': (85, 470),       # the cabin door's sill, from the ballroom
     'dining': (55, 482),        # the doorway's foot, from the stair hall: under the tables, never across them

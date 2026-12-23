@@ -26,6 +26,7 @@ Round 13's panel (9.04, red) found the close-ups' words smudged, the keepsakes u
 - **The ledger's page** (routed from Follow the Water's `words-picture` phrase "comes away"): "The page with the purser's note on it comes away in my glove" over a ledger that never changed. She now reaches over the desk's right end (afloat level with the book, booted from the boards; `TWO_SPOTS`) and as her glove closes the right-hand page is torn out: `ledger_torn` (`scripts/build_ledger.py`, the painting's own paper and ink, a ragged stub at the gutter), shown while `page_taken`. Tour stop `pose-ledger-page`.
 - **The funnel** read as new paint twenty-one years under: its buff (gated by hue, saturation and value inside a box round the tube) a shade darker and duller, with rust runs down from its top edge and seams and a few blotches in the hull's own browns, whole game pixels from a fixed pattern (`grade()` in `build_rooms.py`).
 - **Her chest lamp** was read off the sea-life sheet at 6x10 into a muddy checker: drawn in code instead (`LAMP_ROWS` in `build_sprites.py`), a brass bull's-eye with a lit lens.
+- **The stair hall's hose** came out of the porthole's glass: it now comes in over the porthole's lower brass rim (`HOSE_FROM['staircase']`).
 - **Small**: the Boots tip said on the promenade, where the Boots button is (the reef's landing tip is the bag alone); design.md calls the crowbar the tyre lever it is.
 
 ## Dec 23 2026: the Marguerite's panel round 13, 9.04 red

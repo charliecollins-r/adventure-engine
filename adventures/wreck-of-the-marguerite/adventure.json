@@ -3409,7 +3409,7 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [334, 352],
+          "from": [334, 436],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
