@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
+import { cueShows, fadeStops } from '../fadeCue';
 import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
@@ -3905,10 +3906,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         </div>
         {/* the back bar sits outside the camera moves above, fixed like the HUD (GameView's BackBar) */}
         {engine.getBackLabel() && <BackBar label={engine.getBackLabel()!} onBack={onBackUI} />}
-        {screenCue?.fade && !engine.isGameOver() && (() => {
-          // visual_cue "fade_to_black": down to black, hold, back up (the room may change underneath while it's black)
-          const f = screenCue.fade, total = f.down + f.hold + f.up;
-          const a = (f.down / total) * 100, b = ((f.down + f.hold) / total) * 100;
+        {screenCue?.fade && cueShows(screenCue, engine.isGameOver()) && (() => {
+          // visual_cue "fade_to_black": down to black, hold, back up (the room may change underneath while it's black);
+          // it plays out over a game that has just ended, so a card staged in the black comes in the black (fadeCue.ts)
+          const { total, a, b } = fadeStops(screenCue.fade);
           return (
             <div key={screenCue.seq} data-fade-to-black aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 30,
               background: '#000', opacity: 0, animation: `kq-fade-black-${screenCue.seq} ${total}s linear forwards` }}

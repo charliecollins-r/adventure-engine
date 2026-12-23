@@ -238,12 +238,19 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
     return i >= 0 && winsIn(es) && (d[i].hide_at_end || d[i].front || d.slice(i + 1).some((e) => e.type === 'set_view'));
   };
   const lists = [...(s.objects || []).flatMap((o) => (o.interactions || []).map((it) => it.then || [])),
-    ...(s.events || []).map((e) => e.effects || []), ...(s.combinations || []).map((c) => c.then || [])];
+    ...(s.events || []).map((e) => e.effects || []), ...(s.combinations || []).map((c) => c.then || []),
+    ...(s.puzzle_widgets || []).flatMap((w) => [w.on_solve || [], w.on_fail || []])];
   const WALK_ROW = 'The hero walks out at the end (a traverse that leaves, then the win: hide_at_end, front, or a set_view to the ending)';
+  // round 24 (Follow the Water, the Builder): this row passed on any play_pose whose then held a game_over, so a
+  // finale that dipped to black, came back up on the same shot and only then showed the card passed it. Now the win
+  // must follow something seen to move in the action that wins (a walk out as before, or a move_object bringing
+  // the ride in), and a fade_to_black that fades back up before the card fails it.
+  const finale = winFinale(lists);
+  const walkOk = lists.some(leaves) || effects.some((e) => e.type === 'traverse' && (e.hide_at_end || e.front) && winsIn(e.then || []))
+    || finale.moves;
   if (winOut) outOfScope(WALK_ROW, 'no winning game_over in the views in scope');
-  else row(lists.some(leaves) || effects.some((e) => e.type === 'traverse' && (e.hide_at_end || e.front) && winsIn(e.then || []))
-    || effects.some((e) => e.type === 'play_pose' && deep(e.then || []).some((x) => x.type === 'game_over')),
-  WALK_ROW, 'walk him out through the doorway before the win card (traverse with hide_at_end and the win in its then)');
+  else if (finale.fadeBack.length) row(false, WALK_ROW, `the picture fades back up from black before the win card (${finale.fadeBack.join('; ')}): it reads as the same shot again; drop the fade_to_black's fade_back (or make its hold outlast the wait) so the card comes in the black, or end on the shot itself`);
+  else row(walkOk, WALK_ROW, 'show the ending move before the win card: walk him out (traverse with hide_at_end and the win in its then), or bring what comes for her in with move_object, in the action that wins');
 
   // Small details make him walk closer to look: a small thing (SMALL units or less on both sides) that answers Look in
   // a walking view needs a range in effect (its own, its view's or setting.look_range), or look_range: false on
@@ -354,4 +361,49 @@ export function format(rows) {
   const n = (k) => rows.filter((r) => r.status === k).length;
   return [`Showcase checklist (agent guide → The Showcase Recipe): ${n('pass')} pass, ${n('fail')} fail, ${n('manual')} to check by eye`,
     ...rows.map((r) => `  ${mark[r.status]} ${r.item}${r.detail ? `\n         ${({ manual: 'how', pass: 'why' })[r.status] || 'fix'}: ${r.detail}` : ''}`)];
+}
+
+/** The win's last moments in each list that wins (Follow the Water round 24): `moves` when a move_object (not one run
+ *  off with hide_at_end) brings something in before the winning game_over in the same action (the launch running in
+ *  to her: the walk out's other shape, the ride coming for her), and `fadeBack` naming
+ *  each fade_to_black that fades back up before the card: a sequence beat with it followed by the winning beat whose
+ *  wait is at least the fade's seconds + hold, or whose fade beat is timed by the clock after a voiced line (the card
+ *  waits for the line, which can outlast the black), or a delay_then holding the win no sooner than that. */
+export function winFinale(lists) {
+  const isWin = (e) => e?.type === 'game_over' && /win/i.test(String(e.result ?? ''));
+  const fadeOf = (es) => (es || []).find((x) => x?.type === 'visual_cue' && x.cue === 'fade_to_black');
+  const black = (f) => (f.seconds ?? 1.5) + (f.hold ?? 0.8);
+  const fadesBack = (f) => (f.fade_back ?? 1.2) > 0;
+  let moves = false;
+  const fadeBack = [];
+  for (const es of lists) {
+    const d = deep(es);
+    const w = d.findIndex(isWin);
+    if (w < 0) continue;
+    if (d.slice(0, w).some((e) => e.type === 'move_object' && !e.hide_at_end)) moves = true;
+    for (const e of d) {
+      if (Array.isArray(e.beats)) e.beats.forEach((b, i) => {
+        const f = fadeOf(b?.effects), nx = e.beats[i + 1];
+        if (!(f && fadesBack(f) && nx && deep(nx.effects).some(isWin))) return;
+        if (!nx.at_voice && (nx.wait ?? 0) >= black(f)) fadeBack.push(`a beat fades to black for ${black(f)} s and the card's beat waits ${nx.wait ?? 0} s`);
+        // the fade on the clock while an earlier beat's voiced line may still be said: the card waits for the line
+        // (timed lines wait their turn) and comes after the fade is back up (the finale before round 24)
+        if (!b.after_voice && b.at_voice === undefined) {
+          let k = i - 1;
+          for (; k >= 0; k--) {
+            if (deep(e.beats[k]?.effects).some((x) => x.type === 'message' && x.voice)) break;
+            if (e.beats[k]?.after_voice) { k = -1; break; }
+          }
+          if (k >= 0) fadeBack.push(`the fade_to_black beat is timed by the clock (wait ${b.wait ?? 0} s) after a voiced line, so the card waits for the line and comes after the fade is back up (give the fade's beat after_voice)`);
+        }
+      });
+      const f = fadeOf([e]);
+      if (f && fadesBack(f)) {
+        const sib = es.includes(e) ? es : null;
+        for (const x of sib || []) if (x?.type === 'delay_then' && deep(x.then).some(isWin) && (x.seconds ?? 0) >= black(f))
+          fadeBack.push(`a fade_to_black of ${black(f)} s and the card ${x.seconds} s after`);
+      }
+    }
+  }
+  return { moves, fadeBack: [...new Set(fadeBack)] };
 }

@@ -1,0 +1,126 @@
+// A scripted walk through a sprite (Follow the Water round 24, the Builder: the snake's second try walked her straight
+// through the driftwood heap and stopped her on the snake, and nothing caught it: `traverse-floor` exempts a walk to a
+// death and a `from_here` walk, and `path-solid` needs the furniture named by hand). The engine draws a `traverse`
+// wherever its path goes, so a path whose feet pass through the foot of a sprite standing in the room (a creature, a
+// heap, a person) shows her walking through it.
+//
+// For every `traverse` drawn with the walk set (no `sprite_set`, or "walk") and not `along` a line, in any action,
+// event or combination, beats, pose steps and `then`s included, a walk to a death included (that is where the snake's
+// went): her feet sampled every 8 units along the path (a `from_here` walk: the engine's own path on the floor from the
+// thing's stand spot, walkable.ts findPath, then on to the end; only the end when she starts nowhere known) against each sprite standing in the room as she walks (the sprites visible there, `visibleSprites`
+// as the stand-spot lint reads them, and any the same action shows before the walk; never one on the floor layer, a
+// backdrop-sized picture, one the pose hides with `instead_of`, or one the action hides before the walk). A point
+// inside a sprite's foot (the middle 70% of its drawn width, within its depth band: a sixth of its drawn height, at
+// least 10 units, above its feet and 8 below) is a walk through it; the end point inside it is a walk onto it.
+//
+// Opt-in: `metadata.lint.walk_through: true`, or `{ accept: { "<object id>[ <verb>]": "why" } }` (Follow the Water
+// opts in). Fix it by routing the path round the thing (in front of it, below its feet; or behind it), or stopping
+// short of it.
+import { visibleSprites, objectBox, walkGeometry } from './stand-spot.mjs';
+
+const STEP = 8;
+const pt = (p) => (Array.isArray(p) ? { x: p[0], y: p[1] } : p && typeof p === 'object' ? { x: p.x, y: p.y } : null);
+
+
+/** The foot of a sprite: where a figure's feet would stand inside it. */
+export function footOf(o) {
+  const b = objectBox(o);
+  const band = Math.max(10, b.h / 6);
+  return { x0: b.x + b.w * 0.15, x1: b.x + b.w * 0.85, y0: o.position.y - band, y1: o.position.y + 8 };
+}
+const inFoot = (f, p) => p.x > f.x0 && p.x < f.x1 && p.y > f.y0 && p.y < f.y1;
+
+function sample(pts) {
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    if (i === 0) { out.push(pts[0]); continue; }
+    const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / STEP));
+    for (let k = 1; k <= n; k++) out.push({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n });
+  }
+  return out;
+}
+
+export function find(s) {
+  const opt = s.metadata?.lint?.walk_through;
+  if (!opt) return [];
+  const accept = (typeof opt === 'object' && opt.accept) || {};
+  const views = new Map((s.views || []).map((v) => [v.id, v]));
+  const objs = new Map((s.objects || []).map((o) => [o.id, o]));
+  const ownerView = new Map();
+  for (const v of s.views || []) for (const id of v.objects || []) if (!ownerView.has(id)) ownerView.set(id, v.id);
+  const spriteCache = new Map();
+  const standing = (vid) => {
+    if (!spriteCache.has(vid)) {
+      const v = views.get(vid);
+      spriteCache.set(vid, v ? visibleSprites(s, v).filter((o) => o.layer !== 'floor' && objectBox(o).w < 480) : []);
+    }
+    return spriteCache.get(vid);
+  };
+  const found = [];
+  // ctx: { room, start, shown: Set, hidden: Set }
+  const walk = (effects, ctx, where) => {
+    let room = ctx.room;
+    const shown = new Set(ctx.shown), hidden = new Set(ctx.hidden);
+    for (const e of effects || []) {
+      if (!e || typeof e !== 'object') continue;
+      if (e.type === 'set_view' && e.view) room = e.view;
+      if (e.type === 'show_object' && e.object) { shown.add(e.object); hidden.delete(e.object); }
+      if (e.type === 'hide_object' && e.object) { hidden.add(e.object); shown.delete(e.object); }
+      const inner = { room, start: ctx.start, shown, hidden };
+      if (e.type === 'play_pose') for (const id of e.instead_of || []) inner.hidden = new Set([...inner.hidden, id]);
+      if (e.type === 'traverse' && Array.isArray(e.path) && e.path.length && room && !e.along
+          && (!e.sprite_set || e.sprite_set === 'walk')) {
+        const v = views.get(room);
+        const path = e.path.map(pt).filter(Boolean);
+        const end = path[path.length - 1];
+        let pts;
+        if (e.from_here && ctx.start && v?.walk_area?.floor?.length > 2) {
+          // the engine's own path on the floor (walkable.ts findPath), then on to the end if that is off it
+          const W = walkGeometry();
+          const route = W ? W.findPath(v.walk_area, ctx.start, end) : null;
+          pts = sample(route?.length ? [...route, end] : [ctx.start, end]);
+        } else if (e.from_here) pts = [end];
+        else pts = sample(path);
+        const here = [...standing(room).filter((o) => !inner.hidden.has(o.id.replace(/@end$/, ''))),
+          ...[...shown].map((id) => objs.get(id)).filter((o) => o?.sprite?.frame_width && o.position && o.layer !== 'floor'
+            && !o.sprite.pass_through && (views.get(room)?.objects || []).includes(o.id))];
+        for (const o of here) {
+          const f = footOf(o);
+          const i = pts.findIndex((p) => inFoot(f, p));
+          if (i < 0) continue;
+          const onto = inFoot(f, end);
+          found.push(`${where}: ${onto ? 'ends on' : 'walks through'} ${o.id.replace(/@end$/, '')} in ${room} at (${Math.round(pts[onto ? pts.length - 1 : i].x)}, ${Math.round(pts[onto ? pts.length - 1 : i].y)})`);
+          break;
+        }
+        inner.start = end;
+        ctx = { ...ctx, start: end };
+      }
+      for (const k of ['then', 'else', 'chain']) if (Array.isArray(e[k])) walk(e[k], inner, where);
+      if (Array.isArray(e.beats)) for (const b of e.beats) walk(b?.effects, inner, where);
+      if (Array.isArray(e.steps)) for (const st of e.steps) walk(st?.effects, inner, where);
+      if (Array.isArray(e.choices)) for (const c of e.choices) walk(c?.then, inner, where);
+    }
+  };
+  for (const o of s.objects || []) {
+    if (accept[o.id]) continue;
+    const w = o.walk_to && typeof o.walk_to.x === 'number' ? { x: o.walk_to.x, y: o.walk_to.y } : null;
+    for (const it of o.interactions || []) {
+      if (accept[`${o.id} ${it.verb}`]) continue;
+      walk(it.then, { room: ownerView.get(o.id), start: it.in_place ? null : w, shown: new Set(), hidden: new Set() },
+        `${o.id} [${it.verb}${it.item ? ` ${it.item}` : ''}]`);
+    }
+  }
+  for (const ev of s.events || []) {
+    if (accept[ev.id]) continue;
+    const viewOf = (c) => (!c || typeof c !== 'object' ? null : c.type === 'view_is' ? c.view
+      : (c.conditions || []).map(viewOf).find(Boolean) || null);
+    const vid = viewOf(ev.trigger) || (ev.when || []).map(viewOf).find(Boolean);
+    walk(ev.effects, { room: vid, start: null, shown: new Set(), hidden: new Set() }, `event ${ev.id}`);
+  }
+  return found;
+}
+
+export function check(s) {
+  const f = find(s);
+  return f.length ? [`walk through a sprite: ${f.length} scripted walk(s) pass through or stop on a sprite standing in the room (route the path round it, in front of its feet or behind it, or stop short; \`metadata.lint.walk_through.accept\` takes an object or "object verb" with a reason): ${f.slice(0, 6).join('; ')}${f.length > 6 ? '; …' : ''}`] : [];
+}

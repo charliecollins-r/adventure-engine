@@ -123,7 +123,7 @@ async function earlyClick(page, out, spec) {
       wake: !!document.querySelector('[data-wake-hold], [data-skip-intro], [data-skip-prologue]'),
       heroes: document.querySelectorAll('[data-character]').length + e.getHeroPosesShown().length,
       set: p.sprite_set || '-', x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: (e.getMessages()[0] || '').slice(0, 50),
-      items: e.getInventoryIds(), rest: e.isAtRest() && !(window.__uiBusy && window.__uiBusy()) };
+      items: e.getInventoryIds(), rest: e.isAtRest() && !(window.__uiBusy && window.__uiBusy()), view: e.getCurrentView().id };
   });
   // a pause between the opening's lines, at least one said, nothing covering the picture
   // (EARLY_ANY=1: any pause after a line, isLockedMoment() or not: shows the old behaviour when the hold is switched off)
@@ -157,6 +157,25 @@ async function earlyClick(page, out, spec) {
     const inRange = !e.getLookApproach(o, e.getCharacterPlacement() || undefined, v);
     return { text: it ? first(it.then) || (typeof it.response === 'string' ? it.response : null) : null, inRange };
   }, [obj, verb]) : null;
+  // the rooms the click can lead to (a way out: a set_view among the effects of its verb's or Move's interactions that
+  // hold now): once the room has changed to one of them the click has played, wherever the stand spot of the old room
+  const targets = await page.evaluate(([o, v]) => {
+    const e = window.__engine;
+    const ob = (e.getAdventure().objects || []).find((x) => x.id === o);
+    const out = [];
+    const walk = (effs) => {
+      for (const f of [].concat(effs || [])) {
+        if (!f || typeof f !== 'object') continue;
+        if (f.type === 'set_view' && f.view) out.push(f.view);
+        walk(f.then); walk(f.else); walk(f.effects);
+        (f.beats || []).forEach((bt) => walk(bt.effects));
+        (f.steps || []).forEach((st) => walk(st.effects));
+      }
+    };
+    for (const it of ob?.interactions || []) if ((it.verb === v || it.verb === 'move') && e.conditionsHold(it.when)) walk(it.then);
+    return out;
+  }, [obj, verb]);
+  const startView = at.view;
   await page.mouse.click(pt.x, pt.y);
   const log = [`clicked \`${obj}\` with ${verb} at ${Math.round(pt.x)},${Math.round(pt.y)} in a pause of the opening; the hero sat as \`${seat}\` at (${home})`];
   let moved = false, k = 0, restFor = 0, answeredEarly = false, answered = false;
@@ -172,6 +191,7 @@ async function earlyClick(page, out, spec) {
     const away = Math.hypot(s.x - home[0], s.y - home[1]) > 4;
     if (s.locked && away && !moved) fails.push(`the hero moved to (${s.x}, ${s.y}) while the opening was still playing: the click was not held`);
     if (away) moved = true;
+    if (s.view !== startView && targets.includes(s.view)) moved = true;
     if (moved && s.set === seat) fails.push(`the opening's pose \`${seat}\` came back at (${s.x}, ${s.y}) after the hero had moved`);
     if (said(s)) { if (s.locked) answeredEarly = true; else answered = true; }
     if (answer?.inRange && answered && !s.locked && restFor > 10) break;
@@ -186,6 +206,10 @@ async function earlyClick(page, out, spec) {
   if (answeredEarly) fails.push(`the ${verb} on \`${obj}\` was answered while the opening was still playing: the click was not held`);
   if (answer?.inRange) {
     if (!answered && !answeredEarly) fails.push(`the held ${verb} on \`${obj}\` was never answered`);
+    return { fails: [...new Set(fails)], log };
+  }
+  if (end.view !== startView && targets.includes(end.view)) {
+    log.push(`the click led out of \`${startView}\` to \`${end.view}\`, as its way out does: played`);
     return { fails: [...new Set(fails)], log };
   }
   if (!moved) fails.push('the held click never played: the hero never left the opening\'s spot');

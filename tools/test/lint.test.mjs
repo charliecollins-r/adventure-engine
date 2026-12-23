@@ -2460,3 +2460,67 @@ test('deed facing: a chop facing away from the thing it acts on warns; facing it
   assert.equal(deedFacing.find(nest(560, null, 'sprites/nell_chop_up_l.png',
     { metadata: { lint: { deed_facing: { nest: 'chops a root behind her' } } } })).length, 0);
 });
+
+test('walk through a sprite: a scripted walk, a walk to a death too, through or onto a sprite standing in the room warns (opt-in)', async () => {
+  const wt = await import('../lint/walk-through.mjs');
+  const room = (path, extra = {}) => ({
+    metadata: { lint: { walk_through: true } },
+    views: [{ id: 'river', objects: ['heap', 'snake'], walk_area: { floor: [[0, 400], [960, 400], [960, 720], [0, 720]] } }],
+    objects: [
+      { id: 'snake', position: { x: 684, y: 486 }, size: { width: 90, height: 40 }, sprite: { file: 'sprites/snake.png', frame_width: 45, frame_height: 12, scale: 2 } },
+      { id: 'heap', position: { x: 420, y: 415 }, size: { width: 220, height: 170 }, walk_to: { x: 365, y: 555, facing: 'right' },
+        interactions: [{ verb: 'hand', then: [{ type: 'traverse', path, sprite_set: 'walk', ...extra,
+          then: [{ type: 'play_pose', instead_of: ['snake'], steps: [{ sprite_set: 'bitten', seconds: 1 }], then: [{ type: 'game_over', reason: 'Bitten.' }] }] }] }],
+      },
+    ],
+  });
+  // the round 24 bug: the walk to the death stopped on the snake (a walk to a death is not exempt)
+  const onto = wt.find(room([[712, 491]], { from_here: true }));
+  assert.equal(onto.length, 1);
+  assert.match(onto[0], /^heap \[hand\]: ends on snake in river/);
+  assert.match(wt.check(room([[712, 491]], { from_here: true }))[0], /^walk through a sprite: 1 scripted walk/);
+  // a path through its foot and on past it
+  assert.match(wt.find(room([[600, 484], [800, 484]]))[0], /walks through snake/);
+  // in front of it (below its feet), behind it, or stopping short: fine
+  assert.deepEqual(wt.find(room([[600, 520], [800, 520]])), []);
+  assert.deepEqual(wt.find(room([[600, 440], [800, 440]])), []);
+  assert.deepEqual(wt.find(room([[740, 507]], { from_here: true })), []);
+  // another set (a climb, a slide) or along a line: staged on purpose
+  assert.deepEqual(wt.find(room([[712, 491]], { sprite_set: 'slide' })), []);
+  // hidden before the walk: not there
+  const hid = room([[712, 491]]);
+  hid.objects[1].interactions[0].then.unshift({ type: 'hide_object', object: 'snake' });
+  assert.deepEqual(wt.find(hid), []);
+  // accepted, or not opted in
+  const acc = room([[712, 491]]); acc.metadata.lint.walk_through = { accept: { heap: 'why' } };
+  assert.deepEqual(wt.find(acc), []);
+  const off = room([[712, 491]]); off.metadata.lint = {};
+  assert.deepEqual(wt.check(off), []);
+});
+
+test('showcase walk-out row: the win follows a move, and a dip to black that fades back up before the card fails it', async () => {
+  const { winFinale } = await import('../lint/showcase-checklist.mjs');
+  const win = { type: 'game_over', result: 'win', title: 'Home' };
+  const fade = (k) => ({ type: 'visual_cue', cue: 'fade_to_black', seconds: 1.2, hold: 3.0, ...k });
+  const said = { type: 'message', text: 'Hold on!', voice: 'audio/voice/hold.mp3' };
+  const ride = { type: 'move_object', object: 'launch', path: [[300, 450]], seconds: 3 };
+  const seq = (...beats) => [{ type: 'sequence', beats }];
+  // Follow the Water before round 24: the fade on the clock after the boatman's voiced line
+  let r = winFinale([seq({ effects: [said, ride] }, { wait: 3.6, effects: [fade({ fade_back: 0.8 })] }, { wait: 1.5, effects: [win] })]);
+  assert.equal(r.moves, true);
+  assert.equal(r.fadeBack.length, 1);
+  assert.match(r.fadeBack[0], /timed by the clock/);
+  // after the line, and the card inside the black: fine
+  r = winFinale([seq({ effects: [said, ride] }, { after_voice: true, wait: 1, effects: [fade({ fade_back: 0.8 })] }, { wait: 1.4, effects: [win] })]);
+  assert.deepEqual(r, { moves: true, fadeBack: [] });
+  // the card waits past the black: fails
+  r = winFinale([seq({ effects: [ride] }, { after_voice: true, effects: [fade({ fade_back: 0.8 })] }, { wait: 5, effects: [win] })]);
+  assert.match(r.fadeBack[0], /card's beat waits 5 s/);
+  // no fade back: fine; a delay_then holding the win past the black: fails
+  assert.deepEqual(winFinale([seq({ effects: [ride] }, { effects: [fade({ fade_back: 0 })] }, { wait: 9, effects: [win] })]).fadeBack, []);
+  assert.equal(winFinale([[ride, fade({ fade_back: 1 }), { type: 'delay_then', seconds: 6, then: [win] }]]).fadeBack.length, 1);
+  // nothing brought in before the win: moves false (a walk alone, or a run off, is not it)
+  assert.equal(winFinale([[said, win]]).moves, false);
+  assert.equal(winFinale([[{ type: 'traverse', path: [[1, 1]] }, win]]).moves, false);
+  assert.equal(winFinale([[{ ...ride, hide_at_end: true }, win]]).moves, false);
+});
