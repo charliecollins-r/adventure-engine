@@ -8,6 +8,15 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: the Marguerite, round 18's fixes
+
+An independent panel of six scored the Marguerite 9.38 (Critic 9.4, Player 9.4, Designer 9.4, Director 9.3, Builder 9.4, polish lead 9.3) against the 9.5 goal. Fixed without spending anything (no Gemini, no ElevenLabs):
+
+- **Player (every game)**: a click on the hero (the view's `character.object_id`) during a locked moment or a scripted walk is an empty click: it skips the line and is never held (`heroClickIsEmpty` in `client/src/heldClick.ts`), since a held click on Ida played her "first visitor" Look after the climax. `isLockedMoment()` forgets the moment's locked words once it ends (and `clearLineQueue()` too); `findMatchingInteraction` returns null for an object without `interactions`. An item tray left open folds as a locked moment starts and is pinned again after (`client/src/trayFold.ts`). Tests: `heldClick.test.ts`, `AdventureEngine.lockedmoment.test.ts`, `trayFold.test.ts`.
+- **play.cjs**: a `walk_away` step also clicks the hero with the real mouse (target `hero`) and, after the moment, watches 3 s with no clicks for a line that isn't the moment's (`strayAfterMoment`, tested in `tools/test/play-walk-away.test.mjs`).
+- **The Marguerite**: Ida's "first visitor" Look only in the morning and at noon, her recorded line about the dress after it (the Build page's phase_is tile now shows that pair); the finale's push-in at (604, 377) and 1.35x (`finale_spots.py`); `tin_raised` redrawn with an upper arm, elbow and forearm, the near glove off the knee (`build_payoff.py` `held_up()`); the launch's hull shaded under the gunwale with a lit plank seam (`build_sprites.py` `hull_planks()`); `sea_moored_sunset`, a sea band from the water behind, gold glints and a broken reflection, shown at the cap beat and laid on the win card (`build_win.py` `moored()`); the log page held in her glove on the deed's frame (`log_page_held`, `GRAB(held=)`) with its line said there and the floating stand spot lower; the crab's floating stand spot 18 units left; the funnel's top band dedithered (`build_rooms.py` `dedither()`); POMME's state replayed from the route (`password_from_route`: 14 points, the store key, no lamp yet; it held 15 and the lamp).
+- **The tour**: `AmbientCanvas` draws its first frame as the lighting changes (it waited for the next animation frame, which a held clock never gives), so the `launch-dusk` stop shows the launch's dusk light, not noon; `pose-log-page` is shot from her line (at the deed's frame) with the page in her glove (`expect` `log_page_held_float`).
+
 ## Dec 23 2026: Follow the Water, round 27's fixes
 
 An independent panel scored round 27 at 9.42 (Critic 9.4, Player 9.5, Designer 9.5, Director 9.3, Builder 9.45; the goal: a 9.5 average). Its fixes, staging, a floor, art in code and a lint; no new pictures and no new takes (0 Gemini, 0 ElevenLabs credits). No condition or effect a move reads changed (walks, a floor's shape, presentation), so the proof stands.

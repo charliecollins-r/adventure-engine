@@ -2128,7 +2128,11 @@ export class AdventureEngine {
     if (this.lineQueue.some((q) => q.effect.lock_input === true && !q.stale())) return true;
     // a lock_input line still being said, the moment's last beat already run ("His name. Teo, I'm coming up.": a Look
     // on the hull cut it; the Marguerite's round 17): the moment ends when its last locked line has been said
-    return this.isTalking() && this._lines.some((l) => this.lockedTexts.has(l));
+    if (this.isTalking() && this._lines.some((l) => this.lockedTexts.has(l))) return true;
+    // the moment is over: forget its words, so the same words said later without `lock_input` (a Look that repeats
+    // a line of the climax) are never taken for part of a moment (the Marguerite's round 18)
+    this.lockedTexts.clear();
+    return false;
   }
   /** setTimeout that isBusy() knows about. */
   private timer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
@@ -3135,10 +3139,12 @@ export class AdventureEngine {
   }
 
   private findMatchingInteraction(
-    interactions: Interaction[],
+    interactions: Interaction[] | undefined,
     verb: string,
     itemId?: string,
   ): Interaction | null {
+    // an object with no `interactions` (a scenery sprite, a pose object clicked through) answers nothing, never throws
+    if (!Array.isArray(interactions)) return null;
     for (const interaction of interactions) {
       if (interaction.verb !== verb) continue;
       if (verb === 'use_item' && interaction.item !== itemId) continue;
@@ -4009,6 +4015,7 @@ export class AdventureEngine {
     this.poseCuts = [];
     if (this.lineTimer) { clearTimeout(this.lineTimer); this.lineTimer = null; }
     this.voicePlaying = null; this.talkUntil = 0; this.talkVoice = null;
+    this.lockedTexts.clear();
   }
 
   /** Push back any patrol that would warn or arrive in the player's room within `seconds`, so it is that far off. */

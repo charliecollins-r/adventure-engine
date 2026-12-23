@@ -1455,14 +1455,14 @@
       "kind": "demo",
       "demo": "cond",
       "data": {
-        "cond": "phase_is dusk",
-        "verb": "talk",
+        "cond": "phase_is morning",
+        "verb": "look",
         "obj": "Ida",
-        "yes": "Teo, they've set it. What do I do?",
-        "no": "Teo, the bag's getting heavy."
+        "yes": "Twenty-one years down, and I'm the first visitor. My breath roars in the helmet like the sea in a shell.",
+        "no": "Canvas, rubber, brass and lead: a hundred and sixty pounds of diving dress, and me somewhere inside it. The helmet smells of Teo's pipe."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"talk\",\n  \"when\": [{ \"type\": \"phase_is\", \"phase\": \"dusk\" }, … 1 more],\n  \"then\": [\n    {\n      \"type\": \"sequence\",\n      \"beats\": [\n        { \"effects\": […] },\n        { \"wait\": 0.5, \"after_voice\": true, \"effects\": […] }\n      ],\n      \"in_view\": true\n    }\n  ]\n}",
+        "text": "{\n  \"verb\": \"look\",\n  \"when\": [\n    {\n      \"type\": \"any_of\",\n      \"conditions\": [{ \"type\": \"phase_is\", \"phase\": \"morning\" }, … 1 more]\n    }\n  ],\n  \"then\": [\n    {\n      \"type\": \"message\",\n      \"text\": \"Twenty-one years down, and I'm the first visitor. My breath roa…\",\n      \"voice\": \"audio/voice/ida_8ae32292.mp3\"\n    }\n  ]\n}",
         "note": false,
         "from": "The Wreck of the Marguerite · Teo's Launch"
       }

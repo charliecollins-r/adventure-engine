@@ -397,7 +397,9 @@ TOUR = [
     # round 16: her glove goes to the log's loose page and it comes away as it closes (afloat over the chart table)
     # round 17: the reach held 0.8 s before the page comes away (1.2 s in): shot on the held reach, the page in hand
     dict(name='pose-log-page', kind='pose', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('log', 'hand')],
-         wait=1400, expect={'sprite_set': 'grab_float'}),
+         wait=600, expect={'sprite_set': 'grab_float', 'visible': ['log_page_held_float']}),
+    # round 18: the page in her glove (log_page_held_float) as her line is said; the shot waits from the line, which
+    # comes at the deed's frame
     # below: the hold, the engine room, the boiler room (the lamp on her helmet)
     dict(name='hold', at=('after', 'hatch', 'move'), wait=1500),
     dict(name='pose-hold-kneel', at=('after', 'hatch', 'move'), steps=[I('motor_car', 'hand')], wait=4000,

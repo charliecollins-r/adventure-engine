@@ -534,6 +534,32 @@ Panel round 11 (five reviewers): 9.19, red only for the Director (8.90). Its fix
 - **Small staging**: the crab reached from up beside the wheel's hub afloat; the hose along the sand on the outside
   rooms, rising at her side; the angelfish in the promenade's light shaft; the Morse card's letters whole.
 
+## Round 18 (Dec 23 2026)
+
+An independent panel of six: 9.38 (Critic 9.4, Player 9.4, Designer 9.4, Director 9.3, Builder 9.4, the polish lead
+9.3). Its fixes (no pictures, no takes):
+
+- **A click on Ida during the climax** was held and answered after it with her own Look ("first visitor"). A click on
+  the hero during a locked moment or a scripted walk is now an empty click: it skips the line and is never held (the
+  player, every game). The route's `walk_away` clicks her with the real mouse and watches 3 s after the moment for a
+  stray line. Her "first visitor" Look is said only in the morning and at noon; after it, her line about the dress.
+- **The item tray** left open folds as a locked moment starts and is pinned again after (the player, every game).
+- **The finale's push-in** (`CAP_FOCUS` (604, 377), `CAP_ZOOM` 1.35): the caption ends above the launch's funnel,
+  Ida's boots are in, and Sully stands clear of the Items tab, about a ninth in from the right edge. He can't go further
+  in: the room ends just past him, and the launch can't move left onto the Edison's horn.
+- **The cylinder held up**: the raised arm is an upper arm, an elbow and a forearm to the glove round the cylinder, and
+  the near glove is gone from her knee (`held_up()` in `build_payoff.py`).
+- **The launch at sunset** sits in the sea: a shade band under the gunwale and a lit plank seam on the hull
+  (`hull_planks()`), and as she moors (the cap beat) a sea band coloured from the water behind each column, four gold
+  glints at the bow and a broken, darker reflection under her (`sea_moored_sunset`, `moored()` in `build_win.py`); the
+  win card rebuilt with it.
+- **The log page** shows in her glove as she takes it (`log_page_held`, a sprite shown on the deed's frame and hidden
+  by the pose's `then`), her line said at that frame, and the floating stand spot moved down so her helmet is clear of
+  the log book.
+- **The crab**: the glove's tip at the hub's edge (the floating stand spot 18 units left).
+- **Polish**: the funnel's top band without its checker (`dedither()` in `build_rooms.py`: 2x2 means over a dither);
+  POMME's state is the route's own where its code is shown (`password_from_route`): 14 points, no lamp yet. The tour's `launch-dusk` stop shows the dusk light (the player's lighting canvas now draws its first frame at once).
+
 ## Round 17 (Dec 23 2026)
 
 An independent panel of six: 9.34 (Critic 9.4, Player 9.3, Designer 9.4, Director 9.3, Builder 9.3; the polish lead

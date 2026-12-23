@@ -442,17 +442,23 @@ def grab_at(grab, sset, facing='right'):
     return anchors.reach_spot(grab, GRAB_HAND[sset], facing)
 
 
-def GRAB(sset, deeds, facing='right'):
+def GRAB(sset, deeds, facing='right', held=None):
     """A pickup seen taken (the pickups lint): her hand goes out, and the thing comes away as it closes. Standing
     the set is one still frame, held a beat, then the deed on a second step of it; afloat the set plays the glide
     into the reach (2.5 fps, 0.4 s) and holds its reach frame (loop: false). Round 17 (the panel: the log page came
     away the instant her glove arrived, too quick to see): the reach is held 0.8 s first, as the booted grab's beat,
     and the deed lands then (at_frame 3, 1.2 s in), with a beat after it to see the thing in her glove."""
+    # round 18 (the panel: the log page wasn't seen in her glove): `held` names a prop drawn at her glove (layer
+    # front) shown with the deed and gone as the pose ends; the reach is held a little longer to see it
+    show = [SHOW(held)] if held else []
+    then = {'then': [HIDE(held)]} if held else {}
     if sset == 'grab_float':
         return {'type': 'play_pose', 'facing': facing,
-                'steps': [{'sprite_set': sset, 'seconds': 1.9, 'at_frame': 3, 'effects': deeds}]}
+                'steps': [{'sprite_set': sset, 'seconds': 2.5 if held else 1.9, 'at_frame': 3, 'effects': deeds + show}],
+                **then}
     return {'type': 'play_pose', 'facing': facing,
-            'steps': [{'sprite_set': sset, 'seconds': 0.6}, {'sprite_set': sset, 'seconds': 0.8, 'effects': deeds}]}
+            'steps': [{'sprite_set': sset, 'seconds': 0.6},
+                      {'sprite_set': sset, 'seconds': 1.4 if held else 0.8, 'effects': deeds + show}], **then}
 
 
 # the launch's bench, the spanner on the store's door and Pomme on the top bunk: where the hand closes (960x720)
@@ -488,8 +494,12 @@ LEAK_FIX = [IF([BOOTED], [_reach('reach')], [_reach('reach_float')]),
 ida = obj('ida', 'Ida', 'Me, in Teo\'s second-best diving dress.', 0, 0, 1, 1, [
     I('look', SAY("Canvas, rubber, brass and lead: a hundred and sixty pounds of diving dress, and me somewhere "
                   "inside it. The helmet smells of Teo's pipe."), [INV('launch')]),
+    # round 18: "the first visitor" is true only before noon (the Corbetts come down in the afternoon); after it,
+    # her own recorded line about the dress
     I('look', SAY("Twenty-one years down, and I'm the first visitor. My breath roars in the helmet like the sea "
-                  "in a shell.")),
+                  "in a shell."), [ANY(PHASE('morning'), PHASE('noon'))]),
+    I('look', SAY("Canvas, rubber, brass and lead: a hundred and sixty pounds of diving dress, and me somewhere "
+                  "inside it. The helmet smells of Teo's pipe.")),
     # the speaking line: Talk on herself is a word with Teo, up top
     I('talk', TEO("I'm right here, love. Talk to me face to face."), [INV('launch')]),
     I('talk', [SAY("Teo? Can you hear me?"), TEO("Every bubble. Air's good, line's clear.")], [IN_ANY(['sunset'])]),
@@ -1595,8 +1605,17 @@ wireless_objs = [
 ]
 
 LOG_TAKEN = [ADD('log_page'), SF('log_taken'), SCORE('log_page', 1, bonus=True), *KEEP_NOTE, *SFX('paper')]
+# afloat, booted (TWO_SPOTS). Round 18: afloat her glove goes to the book's near corner, so her helmet is left of
+# the log book and below it, not over its corner
+LOG_SPOTS = ((526, 549, 'right'), (540, 538, 'right'))
+# the loose page in her glove on the grab's deed frame, one at each spot's hand (advkit.anchors: spot + hand offset)
+LOG_PAGE_AT = {k: (round(LOG_SPOTS[i][0] + GRAB_HAND[g][0]) + 3, round(LOG_SPOTS[i][1] + GRAB_HAND[g][1]) + 6)
+               for k, i, g in (('float', 0, 'grab_float'), ('boot', 1, 'grab_high'))}
+LOG_LINE = SAY("I ease the loose page out of the log. The ink is a different ink. The inquiry never looked.")
 # ── the bridge: the telegraph, the log, the Master's door ───────────────────────────────────────────────────────
 bridge_objs = [
+    *[prop(f'log_page_held_{k}', 'The loose page', *LOG_PAGE_AT[k], S('log_page_held', pass_through=True),
+           visible=False, layer='front') for k in ('float', 'boot')],
     obj('telegraph', 'Engine telegraph', 'The engine-order telegraph.', 430, 190, 100, 290, [
         I('look', [ZOOM({'x': 475, 'y': 260}, 2.2, 1.6), SF('saw_telegraph'),
                    SAY("The engine telegraph. The pointer is still hard over on FULL AHEAD. Not half. Full.")]),
@@ -1606,9 +1625,10 @@ bridge_objs = [
         I('look', CLOSE('closeup_log')),
         # round 16 (the panel: "I ease the loose page out" over a still figure): her glove goes to the page and it
         # comes away as it closes, like the purser's ledger (two spots: afloat over the table, booted at its foot)
-        I('hand', [IF([BOOTED], [GRAB('grab_high', LOG_TAKEN)], [GRAB('grab_float', LOG_TAKEN)]),
-                   SAY("I ease the loose page out of the log. The ink is a different ink. The inquiry never "
-                       "looked.")], [NF('log_taken')]),
+        # Round 18 (the panel: the line came before the deed, and no page showed in her glove): the line is said on
+        # the deed's frame, and the page shows in her glove (`log_page_held_*`, build_payoff.py)
+        I('hand', [IF([BOOTED], [GRAB('grab_high', LOG_TAKEN + [LOG_LINE], held='log_page_held_boot')],
+                      [GRAB('grab_float', LOG_TAKEN + [LOG_LINE], held='log_page_held_float')])], [NF('log_taken')]),
         I('hand', SAY("The rest of the log says what the inquiry said.")),
     ], walk_to=(600, 620, 'up')),
     obj('master_door', "Master's door", "A door with a brass plate.", 780, 50, 130, 420, [
@@ -2000,7 +2020,7 @@ FINALE = SEQ(
          # left, a medium shot with Ida whole to the waist in its corner, Teo at the Edison and the launch with Sully
          {'type': 'camera_zoom', 'focus': list(FS.CAP_FOCUS), 'zoom': FS.CAP_ZOOM, 'seconds': 2.2},
          wait=FS.BOAT_SECONDS - 1.0),
-    BEAT(HIDE('sully_boat'), SHOW('sully_boat_cap'), at_voice=3.4),     # "takes off his cap"
+    BEAT(HIDE('sully_boat'), SHOW('sully_boat_cap'), SHOW('sea_moored_sunset'), at_voice=3.4),   # "takes off his cap"
     BEAT(SULLY("He pulled me out of the stokehold. I was fourteen. I never knew what he went back for.", lock=True),
          after_voice=True, wait=0.8),
     # the cap badge from the stokehold (a bonus keepsake, round 7): she holds it up, and he has one more line
@@ -2018,6 +2038,7 @@ FINALE = SEQ(
 ENDING_UP[1]['then'].append(FINALE)   # the finale plays as she comes up the line: one chain from the climb to the card
 SUNSET = lambda name, **kw: S(name, pass_through=True, **kw)
 SUNSET_BAND_AT = json.load(open(os.path.join(SCN, 'sprites', 'sea_band_sunset.json')))['anchor']
+SUNSET_MOORED_AT = json.load(open(os.path.join(SCN, 'sprites', 'sea_moored_sunset.json')))['anchor']
 sunset_objs = [prop('odile_sunset', 'Odile', *FS.ODILE, SUNSET('odile', speaker='odile', talk_overlay=ODILE_M)),
                prop('odile_listen', 'Odile', *FS.ODILE,
                     SUNSET('odile_listen', speaker='odile', talk_overlay=MOUTH('odile_listen', 3, 2, 3, [[13, 18]])),
@@ -2040,7 +2061,13 @@ sunset_objs = [prop('odile_sunset', 'Odile', *FS.ODILE, SUNSET('odile', speaker=
                # the painting's own sea in front of the Corbetts' launch, so its hull sits IN the water (build_win.py).
                # Round 17 (the panel: the hull read as a cut-out on top of the sea): listed after the launch, since a
                # view she doesn't walk in draws its sprites in list order, so the band is drawn over the hull's foot
-               prop('sea_band_sunset', 'The sea', *SUNSET_BAND_AT, SUNSET('sea_band_sunset', filter='none', edge_ok=['top', 'left', 'right', 'bottom']))]
+               prop('sea_band_sunset', 'The sea', *SUNSET_BAND_AT, SUNSET('sea_band_sunset', filter='none', edge_ok=['top', 'left', 'right', 'bottom'])),
+               # round 18 (the panel: the launch at rest still read as a cut-out): the sea round her once she lies off
+               # the rail (her hull's foot in the sea behind her, a broken reflection, gold glints at her bow;
+               # build_win.py `moored`), fading in as Sully takes off his cap, when she is surely at rest
+               prop('sea_moored_sunset', 'The sea', *SUNSET_MOORED_AT,
+                    {**SUNSET('sea_moored_sunset', filter='none', edge_ok=['top', 'left', 'right', 'bottom']), 'fade_in': 1.0},
+                    visible=False)]
 
 # ── views ────────────────────────────────────────────────────────────────────────────────────────────────────────
 def area(name, inset=(24, 14)):
@@ -3048,10 +3075,11 @@ PHOTO = [ADD('photograph'), SF('has_photo')]
 # code starts where the winning route is when its code is shown. The milestones (dev_skip) stay route-neutral for the
 # proof; what the route also has by then rides on the password's own effects (route-check notes any difference).
 ON_ROUTE = [SF('porthole_known'), SF('floated_once'), SF('tips_said')]
-# POMME: the code is shown between the basket's two trips; its start gives the lamp the second brings too, clipped on
-# and scored, so a player starting from it has what the route has as it goes up the ventilator
-KEY_EXTRA = [*ON_ROUTE, ADD('lard'), SF('lard_taken'), SF('need_lamp'), SF('read_1888'),
-             ADD('lamp'), EQUIP('lamp'), SF('lamp_on'), SCORE('lamp', 1)]
+# POMME: the code is shown between the basket's two trips (after Pomme goes up, before the lamp comes down); since
+# round 18 its state is the route's own there (password_from_route, at the end of the build), so its points and items
+# are the route's: the effects below only stand until then
+KEY_EXTRA = [*ON_ROUTE, ADD('lard'), SF('lard_taken'), SF('need_lamp'), SF('read_1888')]
+POMME_SHOWN = {'do': 'interact', 'obj': 'basket_line', 'verb': 'use_item', 'item': 'pomme'}
 SEALED_EXTRA = [*ON_ROUTE, ADD('morse_card'), SF('card_taken'), SHOW('card_gone'), SF('breathed'), SF('climbed_once'),
                 SF('saw_hatch')]
 PASSWORDS = [
@@ -3427,10 +3455,14 @@ TWO_SPOTS = {
     # just left of the wheel, her glove at its rim a spoke's length from him, her body clear of it over the doorway
     # Round 17 (the panel: her glove stopped at the rim, short of him): a hand's breadth further in, so the glove
     # reaches through the spokes to his claws on the hub; her helmet at the rim, her body over the doorway
-    'tenant_crab': ((274, 492, 'right'), (320, 610, 'up')),
+    # Round 18 (the designer: her glove covered him, so "Up go both claws" showed nothing): 18 units back, the glove's
+    # tip at the hub's edge and his claws clear of it
+    'tenant_crab': ((256, 492, 'right'), (320, 610, 'up')),
     # the log's loose page (round 16): afloat her glove at the page over the table; booted at the table's foot, her
     # glove up at its edge where the page hangs out
-    'log': ((554, 523, 'right'), (540, 538, 'right')),
+    # Round 18 (the panel: afloat her helmet lay on the book): 8 left and 14 lower, her helmet under the book's
+    # front edge and her glove up on the page
+    'log': LOG_SPOTS,
 }
 FLOAT_SPOTS |= set(TWO_SPOTS)
 
@@ -3714,6 +3746,15 @@ if __name__ == '__main__':
         for k in ('interactions', 'effects'):
             if k in holder:
                 holder[k] = lift_arrivals(holder[k])
+    # Round 18 (route-check: POMME held 15 points against the route's 14 where its code is shown, and a lamp the
+    # route doesn't have yet): its state is the route's own at that step, replayed through the real engine
+    # (advkit.adventure.password_from_route), never a hand-typed list
+    route = json.load(open(os.path.join(SCN, 'scripts', 'playthrough', 'route.json')))
+    at_code = next(i for i, st in enumerate(route) if st == POMME_SHOWN) + 1
+    pw = adventure['setting']['passwords']
+    k = next(i for i, p in enumerate(pw) if p['id'] == 'key')
+    pw[k] = password_from_route(adventure, route[:at_code], 'key', pw[k]['title'], pw[k]['code'],
+                                reveal_when=pw[k]['reveal_when'])
     write_json(adventure, OUT)
     print(f"wrote {os.path.relpath(OUT)}: {len(views)} views, {len(adventure['objects'])} objects, "
           f"{len(items)} items")

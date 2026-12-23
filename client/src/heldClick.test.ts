@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HELD_CLICK_MS, STAGED_CLICK_MS, heldClickTurn, holdsForMoment, momentHoldsClick } from './heldClick';
+import { HELD_CLICK_MS, STAGED_CLICK_MS, heldClickTurn, heroClickIsEmpty, holdsForMoment, momentHoldsClick } from './heldClick';
 
 const held = { objectId: 'machete_tin', verb: 'hand', viewId: 'crash', at: 1000 };
 const now = { viewId: 'crash', gameOver: false, inputLocked: false, overlay: false, coop: false, walking: 'none' as const, ms: 2000 };
@@ -57,5 +57,19 @@ describe('a click on no thing during a staged moment (the floor, the water, the 
     expect(momentHoldsClick({ locked: true, coop: false })).toBe(true);
     expect(momentHoldsClick({ locked: false, coop: false })).toBe(false);
     expect(momentHoldsClick({ locked: true, coop: true })).toBe(false);
+  });
+});
+
+describe('a click on the hero himself during a staged moment or a scripted walk', () => {
+  it('is an empty click: never held, never replayed; outside a moment it is a click like any other', () => {
+    // the Marguerite's round 18: a real mouse click on Ida over the climax was held, and her own Look said over
+    // "Teo, I'm coming up." as the moment ended
+    const base = { objectId: 'ida', heroObject: 'ida', locked: true, coop: false };
+    expect(heroClickIsEmpty(base)).toBe(true);
+    expect(heroClickIsEmpty({ ...base, locked: false, walkLocked: true })).toBe(true);
+    expect(heroClickIsEmpty({ ...base, locked: false })).toBe(false);
+    expect(heroClickIsEmpty({ ...base, objectId: 'hull' })).toBe(false);     // a thing is still held (holdsForMoment)
+    expect(heroClickIsEmpty({ ...base, heroObject: undefined })).toBe(false);
+    expect(heroClickIsEmpty({ ...base, coop: true })).toBe(false);
   });
 });

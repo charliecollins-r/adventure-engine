@@ -44,6 +44,15 @@ export function momentHoldsClick(now: { locked: boolean; coop: boolean }): boole
   return now.locked && !now.coop;
 }
 
+/** Is a click on the hero's own object (the view's `character.object_id`) made while a staged moment plays, or while a
+ *  scripted walk carries him, an empty click? Then it only skips the line being said and is never held or replayed:
+ *  her own Look ("Twenty-one years down, and I'm the first visitor") was held through the Marguerite's climax and said
+ *  over "Teo, I'm coming up." as the moment ended (round 18). Clicking yourself mid-scene is a click on nothing.
+ *  Never in a shared game: the host orders the clicks. */
+export function heroClickIsEmpty(now: { objectId: string; heroObject?: string | null; locked: boolean; walkLocked?: boolean; coop: boolean }): boolean {
+  return !now.coop && !!now.heroObject && now.objectId === now.heroObject && (now.locked || !!now.walkLocked);
+}
+
 /** A held click waits at most this long (a long crossing, then a locked line) before it is let go. */
 export const HELD_CLICK_MS = 8000;
 
