@@ -2348,3 +2348,62 @@ test('move near: a run that ends on the hero, or a pose turned from what she act
   sc.metadata.lint = { move_near: { accept: { 'lamp use_item leaves': 'it docks behind her on purpose' } } };
   assert.deepEqual(find(sc), []);
 });
+
+test('stand over: a thing used twice under the hero at its own stand spot (the Marguerite\'s tin), opt-in', async () => {
+  const { check, heroBox } = await import('../lint/stand-over.mjs');
+  const use = (item, eff) => ({ verb: 'use_item', item, then: [eff, { type: 'message', text: 'Done.' }] });
+  const sc = {
+    metadata: { lint: { stand_over: true } },
+    character: { frame_width: 58, frame_height: 95, scale: 2, sprite_sets: { idle: { file: 'i.png', frame_width: 58, frame_height: 95, scale: 2 } } },
+    views: [{ id: 'boiler', walk_area: { floor: [[396, 322], [396, 328], [882, 328], [882, 322]] }, objects: ['tin', 'grating'] }],
+    objects: [
+      { id: 'tin', position: { x: 612, y: 326 }, sprite: { file: 't.png', frame_width: 10, frame_height: 10, scale: 2 },
+        walk_to: { x: 570, y: 326, facing: 'right' },
+        interactions: [use('knife', { type: 'set_state', object: 'tin', state: 'open' }), use('oilskin', { type: 'add_item', item: 'cyl' })] },
+      // used once: the click is already made by the time he stands there
+      { id: 'grating', position: { x: 440, y: 326 }, sprite: { file: 'g.png', frame_width: 10, frame_height: 10, scale: 2 },
+        walk_to: { x: 440, y: 326 }, interactions: [use('crowbar', { type: 'set_state', object: 'grating', state: 'off' })] },
+    ],
+  };
+  let ws = check(sc);
+  assert.equal(ws.length, 1, ws.join('\n'));
+  assert.match(ws[0], /^stand over: `tin` in boiler: at its stand spot \(570, 326\) the hero's click box covers 100% of it/);
+  sc.objects[0].walk_to.x = 538;          // his frame (116 wide) ends at 596, short of the tin's left edge at 602
+  assert.deepEqual(check(sc), []);
+  sc.objects[0].walk_to.x = 570;
+  sc.objects[0].position.y = 340;         // feet nearer than his: the tin is drawn over him
+  assert.deepEqual(check(sc), []);
+  sc.objects[0].position.y = 326;
+  sc.metadata.lint.stand_over = { tin: 'the second use is from the ledge step' };
+  assert.deepEqual(check(sc), []);
+  delete sc.metadata.lint.stand_over;     // opt-in: off unless metadata.lint.stand_over is set
+  assert.deepEqual(check(sc), []);
+  // a set hitbox is his click box, mirrored facing left
+  const b = heroBox(sc.character, { frame_width: 100, frame_height: 60, scale: 2, hitbox: { x: 0, y: 0, width: 40, height: 30 } }, 500, 600, 1, 'left');
+  assert.deepEqual([b.x, b.w], [520, 80]);
+});
+
+test('reaction hidden: a tenant whose own reaction plays under the hero standing at its stand spot', async () => {
+  const { check } = await import('../lint/stand-over.mjs');
+  const sc = {
+    metadata: { lint: { stand_over: true } },
+    character: { frame_width: 58, frame_height: 95, scale: 2, sprite_sets: {
+      idle: { file: 'i.png', frame_width: 58, frame_height: 95, scale: 2 },
+      // prone afloat: the body is the top half of a wide frame
+      float: { file: 'f.png', frame_width: 162, frame_height: 98, scale: 2, walk: 'swim', hitbox: { x: 2, y: 3, width: 106, height: 49 } } } },
+    views: [{ id: 'bridge', walk_area: { floor: [[100, 300], [700, 300], [700, 700], [100, 700]] }, objects: ['crab'] }],
+    objects: [{ id: 'crab', position: { x: 322, y: 338 }, sprite: { file: 'c.png', frame_width: 16, frame_height: 13, scale: 2 },
+      walk_to: { x: 320, y: 610, facing: 'up' },
+      interactions: [{ verb: 'hand', then: [{ type: 'play_animation', object: 'crab', frames: [0, 0] }, { type: 'message', text: 'Up go both claws.' }] }] }],
+  };
+  assert.deepEqual(check(sc), []);          // below the wheel: his body is clear of the crab
+  sc.objects[0].walk_to = { x: 250, y: 450, facing: 'right' };   // afloat there her glove lies on it (as meant); standing he is beside it
+  assert.deepEqual(check(sc), []);
+  sc.objects[0].walk_to = { x: 320, y: 610, facing: 'up' };
+  sc.objects[0].walk_to.y = 450;            // up level with it: the prone body lies over the crab
+  const ws = check(sc);
+  assert.equal(ws.length, 1, ws.join('\n'));
+  assert.match(ws[0], /^reaction hidden: `crab` in bridge: its reaction plays under the hero, whose idle set at its stand spot \(320, 450\)/);
+  sc.metadata.lint.stand_over = { crab: 'he climbs out from under her' };
+  assert.deepEqual(check(sc), []);
+});
