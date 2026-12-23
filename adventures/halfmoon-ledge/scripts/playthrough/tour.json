@@ -2832,10 +2832,10 @@
     "wait": 1200,
     "expect": {
       "line": "drunk",
-      "sprite_set": "reach"
+      "sprite_set": "grip"
     },
     "clicks": true,
-    "note": "round 22: played through his own clicks, so he walks to the stand spot and the pose is shot where it plays"
+    "note": "round 22: played through his own clicks, so he walks to the stand spot and the pose is shot where it plays; round 23: his fists grip the rail (`grip`)"
   },
   {
     "name": "death-over-the-rail",

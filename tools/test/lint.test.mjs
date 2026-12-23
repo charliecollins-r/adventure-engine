@@ -2191,6 +2191,33 @@ test('stage sprites together: two stages of one thing that can show at once', as
   assert.deepEqual(check(s), []);
 });
 
+test('pose-hands: a pose whose hands miss the thing it works is reported; opt-in', async () => {
+  const poseHands = await import('../lint/pose-hands.mjs');
+  const s = {
+    setting: { pixel_art: { width: 480, height: 270 } },
+    character: { scale: 2, frame_width: 10, frame_height: 20, sprite_sets: {
+      wind: { file: 'w.png', frame_width: 10, frame_height: 20, scale: 2, columns: 2, rows: 1, directions: ['right'],
+        anchors: { hands: [[[8, 5], [8, 15]]] } } } },
+    objects: [{ id: 'crank', walk_to: { x: 100, y: 400, facing: 'right' },
+      interactions: [{ verb: 'hand', then: [{ type: 'play_pose', steps: [{ sprite_set: 'wind', seconds: 1 }] }] }] }],
+    metadata: { lint: {} },
+  };
+  assert.deepEqual(poseHands.check(s), [], 'off unless listed');
+  // feet (100, 400): left edge at game x 45, feet at row 150; point (8, 5) lands at game (53.5, 135.5)
+  const [x, y] = poseHands.placePoint(s, s.character.sprite_sets.wind, 0, [8, 5], [100, 400], false);
+  assert.equal(x, 107); assert.ok(Math.abs(y - 361.33) < 0.01);
+  s.metadata.lint.pose_hands = { wind: { target: [107, 361.3], within: 4 } };
+  const w = poseHands.check(s);
+  assert.equal(w.length, 1);
+  assert.match(w[0], /pose hands: sprite set wind, played from crank .* on frame 1 \(/);
+  // mirrored when played facing the other way: x from the frame's other side
+  const [mx] = poseHands.placePoint(s, s.character.sprite_sets.wind, 0, [8, 5], [100, 400], true);
+  assert.equal(mx, 93);
+  s.objects[0].walk_to.facing = 'left';
+  assert.equal(poseHands.check(s).length, 1, 'both frames miss when mirrored away from the target');
+  assert.match(poseHands.check({ ...s, metadata: { lint: { pose_hands: { nope: { target: [0, 0] } } } } })[0], /doesn't have/);
+});
+
 test('move near: a run that ends on the hero, or a pose turned from what she acts on (opt-in)', async () => {
   const { check, find } = await import('../lint/move-near.mjs');
   const sc = clone(BASE);

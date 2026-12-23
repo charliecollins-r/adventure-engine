@@ -73,6 +73,18 @@ def pix(rows):
 def paste(dst, src, x, y):
     m = src[..., 3] > 0
     dst[y:y + src.shape[0], x:x + src.shape[1]][m] = src[m]
+def put_cells(a, cells):
+    """cells: {(x, y): PIX letter}; each outlined in one pass where it meets the clear, then drawn."""
+    H_, W_ = a.shape[:2]
+    for (x, y) in cells:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                q = (x + dx, y + dy)
+                if q not in cells and 0 <= q[0] < W_ and 0 <= q[1] < H_ and a[q[1], q[0], 3] == 0:
+                    a[q[1], q[0]] = (*PIX['k'], 255)
+    for (x, y), ch in cells.items():
+        if 0 <= x < W_ and 0 <= y < H_:
+            a[y, x] = (*PIX[ch], 255)
 def even(a):
     """Pad a sheet to an even width (so its bottom-centre anchor lands on a whole game pixel)."""
     if a.shape[1] % 2:
@@ -85,6 +97,9 @@ def save(cells, name, at, **kw):
 # ── the clockwork, lamp room: on the pedestal's collar just under the lens (where the real thing sits), its square
 # winding shaft out to the right where his hands come from the floor's right side ──────────────────────────────────
 PIX['g!'] = (255, 250, 228)                          # a glint: the brightest pixel on the brass and the dial's glass
+# the dial's face (round 23, the panel: its pure white was the brightest thing in the dark lamp room): an old
+# enamel graded to about 60%, under the lit lens's glass and the flame, with its glints a step down to match
+PIX['dial'] = (146, 140, 126)
 def case_cells():
     """The clockwork's case, 26x18 game pixels (Dec 22 2026, round 19: the first was 24x15 with a 7-pixel dial and
     read as a sticker at 100%): iron between brass bands, a brass escapement wheel on its left, and a big white dial
@@ -114,12 +129,12 @@ def case_cells():
     for y in range(H):
         for x in range(10, W - 1):
             r = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-            if r < 4.6: put(x, y, 'w')
+            if r < 4.6: put(x, y, 'dial')
             elif r < 5.6: put(x, y, 'B' if y > cy else 'y')
             elif r < 6.4 and 0 < y < H - 1: put(x, y, 'k')
     for x, y in [(15, 8), (16, 8), (15, 7), (15, 6), (15, 5), (16, 9), (17, 10), (18, 10)]:   # the hands: twelve and twenty past four
         put(x, y, 'k')
-    put(14, 2, 'g!'); put(13, 3, 'g!'); put(13, 5, 'Y')                              # the glint on the ring and the glass
+    put(14, 2, 'y'); put(13, 3, 'y'); put(13, 5, 'C')                                # the glint on the ring and the glass
     for x, y in [(16, 13), (14, 13)]:
         put(x, y, 'c')                                                                 # a tick mark at the six's sides
     return a
@@ -271,25 +286,31 @@ save([hk], 'prop_lantern_hook_lit', [round(HOOK_X * 2 + hk.shape[1], 1), HOOK_AT
 # ── the twine, watch room: a hank of tarred twine on a nail over the chimney crate (what the chimneys came tied in).
 # Round 22 (the Director: it read as a pale tan loop with two tails, a strap more than twine): a coiled hank in dark
 # tar browns, its turns marked across the coil and its two ends tucked under, so it reads as line wound for storing
-PIX['d'] = (54, 40, 28)                                  # the tar's darkest
-TWINE = ['....kk....',
-         '...kJIk...',
-         '...kkkk...',
-         '..ktTTtk..',
-         '.ktTkkTtk.',
-         'ktdk..kdtk',
-         'kTtk..ktTk',
-         'ktdk..kdtk',
-         'kTtk..ktTk',
-         'ktdk..kdtk',
-         'kTtk..ktTk',
-         'ktdk..kdtk',
-         'kTtkkkktTk',
-         '.ktTdTdtk.',
-         '..kdtTdk..',
-         '...kkkk...']
-TWINE_X, TWINE_Y = 302, 144
-tw = pix(TWINE)
+# Round 23 (the panel: still a gold ring): three turns of tarred line in black-browns (TAR), hung from the nail and
+# falling in loops of three lengths, each a strand one pixel wide with the dark between the turns, so it reads as a
+# hank of coiled line on the wall
+TAR = {'a': (56, 40, 27), 'A': (88, 64, 42), '^': (120, 92, 62)}   # tar black-brown, its lit side, a glint of wear
+PIX.update(TAR)
+def twine_hank():
+    W, H = 13, 20
+    cells = {(6, 0): 'k', (6, 1): 'J', (7, 1): 'I'}                 # the nail's head and shank
+    def inside(x, y, bottom, half):
+        cy, ry = (3 + bottom) / 2, (bottom - 3) / 2
+        return y >= 3 and ((x - 6) / half) ** 2 + ((y - cy) / ry) ** 2 <= 1.0
+    for i, (bottom, half) in enumerate(((11, 2.6), (14, 3.8), (18, 5.2))):   # three turns, the outer longest
+        for y in range(3, bottom + 1):
+            for x in range(W):
+                if inside(x, y, bottom, half) and not all(inside(x + dx, y + dy, bottom, half)
+                                                          for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    cells.setdefault((x, y), 'A' if x < 6 or (i == 2 and y > bottom - 2) else 'a')
+    for x in range(5, 8):                                            # where they hang gathered on the nail
+        cells[(x, 2)] = 'a'
+    cells[(5, 3)] = '^'; cells[(3, 8)] = '^'                         # wear on the turns
+    a = np.zeros((H + 1, W, 4), np.uint8)
+    put_cells(a, cells)
+    return a
+TWINE_X, TWINE_Y = 302, 128 + 21               # the nail where it was (the hank 21 rows tall hangs below it)
+tw = twine_hank()
 save([tw], 'prop_twine', U(TWINE_X, TWINE_Y))
 
 # ── the watch room's bookcase: painted (build_room.py merges a masked edit), so only its boxes are kept here ─────
@@ -330,32 +351,33 @@ def lift(src, dy, x0=47):
     m = arm[..., 3] > 0
     a[20 - dy:54 - dy, x0:][m] = arm[m]
     return a
-def put_cells(a, cells):
-    """cells: {(x, y): PIX letter}; each outlined in one pass where it meets the clear, then drawn."""
-    H_, W_ = a.shape[:2]
-    for (x, y) in cells:
-        for dx in (-1, 0, 1):
-            for dy in (-1, 0, 1):
-                q = (x + dx, y + dy)
-                if q not in cells and 0 <= q[0] < W_ and 0 <= q[1] < H_ and a[q[1], q[0], 3] == 0:
-                    a[q[1], q[0]] = (*PIX['k'], 255)
-    for (x, y), ch in cells.items():
-        if 0 <= x < W_ and 0 <= y < H_:
-            a[y, x] = (*PIX[ch], 255)
 def fist_bottom(a, x):
     """The lowest pixel of his hands in column x (rows 8-44), where a line hangs from his grip."""
     ys = np.nonzero(a[8:45, x, 3] > 0)[0]
     return 8 + int(ys.max())
 
-# winding (round 21, the Director: his hands turned an empty shaft): the crank's wooden handle stands out of his fists
-# and its iron arm runs on toward the shaft, so the crank is in his hands, not hidden behind them
-GRIP_X = 61                                     # between his two fists (the sheet faces right; the game mirrors it)
-# Round 22 (the Director: two frames that only lifted his hands read as a shrug, not a turn): four frames of a turn,
-# his fists carried up and down on the crank's knob (WIND_RING: dx, dy in game pixels each quarter turn; sideways
-# moves are left at 0, since moving his forearms tears the sleeve at the coat's edge), the handle standing out of his
-# grip and the iron arm drawn from his fists to the shaft's boss at the sheet's edge, which stays put, so the arm
-# swings up and down round it as he turns. Played in a loop for the whole wind, with the clockwork's ratchet.
-WIND_RING = ((0, 0), (0, 2), (0, 5), (0, 2))
+# winding (round 23, the panel: his fists hovered 10-15 game pixels over the knob of a crank drawn twice, once by the
+# clockwork and once by this sheet, at two places). One crank now, drawn here on the real shaft: the clockwork shows its
+# bare shaft through the pose, and this sheet draws the boss on the shaft's end (KNOB_AXIS, measured from SHAFT and the
+# stand spot below, the way the engine places a mirrored frame), the iron arm from it to the knob and the handle through
+# his fists, which are carried on the knob: each frame's fists sit on the knob's row. Seen side on the crank turns in
+# the plane across the shaft, so the knob only rises and falls (WIND_KY, a radius of WIND_R game pixels in six steps);
+# his hands are drawn WIND_DX pixels back toward him so the arm shows between his front fist and the boss.
+def reach_offsets(a):
+    """Units right of (facing right) and above his feet that his reaching hands are: clockwork.json's reach_dx/dy."""
+    xs = np.nonzero((a[..., 3] > 0)[24:41].any(0))[0]
+    return round((int(xs.max()) - 2 + 0.5 - a.shape[1] / 2) * 2), round((a.shape[0] - 32) * 8 / 3)
+def half_up(v):
+    return int(np.floor(v + 0.5))                      # JavaScript's Math.round
+def wind_axis(fw, fh):
+    """The shaft's axis in the wind sheet's own pixels (facing right; the game mirrors it), where build_adventure.py
+    stands him (CLOCK_SPOT: reach_spot of the shaft, facing left) and the engine draws the frame: its left edge and
+    feet rounded to the game grid (pixelArt.ts useGridSnap), the mirror about the frame's middle."""
+    rdx, rdy = reach_offsets(reach)
+    shaft_u = U(SHAFT[0] + 5, SHAFT[1])
+    feet = (shaft_u[0] + 4 + rdx, round(shaft_u[1]) + rdy)
+    left, foot = half_up((feet[0] - fw) / 2), half_up(feet[1] * 3 / 8)
+    return left + fw - 1 - (SHAFT[0] + 6), SHAFT[1] - (foot - fh)
 def shift_hands(src, dx, x0=47):
     """His forearms and hands moved `dx` game pixels sideways (the part right of his coat's edge, x0, from the
     shoulder to the elbow), the way lift() moves them up."""
@@ -370,30 +392,47 @@ def shift_hands(src, dx, x0=47):
     ok = (xs2 >= 0) & (xs2 < arm.shape[1])
     a[20 + ys[ok], x0 + xs2[ok]] = arm[ys[ok], xs[ok]]
     return a
-BOSS = None
-def crank_turn(dx, dy):
-    global BOSS
-    a = shift_hands(lift(reach, 4 - dy), dx)            # dy 0 is the knob's top: his fists highest
-    gx = GRIP_X + dx
-    top = int(np.nonzero(a[8:45, gx, 3] > 0)[0].min()) + 8
-    bot = fist_bottom(a, gx)
-    if BOSS is None:                                   # the boss sits right of the ring's middle, under his fists
-        BOSS = (65, fist_bottom(lift(reach, 2), GRIP_X) + 1)
+WIND_R, WIND_DX = 5, -4
+WIND_KY = (-5, -3, 3, 5, 3, -3)                 # the knob's rise and fall round the shaft, one turn
+def crank_turn(ky, bx, by):
+    """His fists on the knob, ky game pixels below (+) or above (-) the shaft's axis at sheet (bx, by)."""
+    a = shift_hands(lift(reach, -ky), WIND_DX)
     c = {}
-    for y in range(top - 4, top):                       # the wooden handle standing out of his grip
-        c[(gx, y)] = 'u'; c[(gx + 1, y)] = 'H'
-    c[(gx, top - 5)] = 'Y'; c[(gx + 1, top - 5)] = 'B'
-    x1, y1 = BOSS                                      # the iron arm, from under his fists to the boss
-    x0_, y0_ = gx + 1, bot + 1
-    n = max(abs(x1 - x0_), abs(y1 - y0_), 1)
-    for i in range(n + 1):
-        x = round(x0_ + (x1 - x0_) * i / n); y = round(y0_ + (y1 - y0_) * i / n)
-        c[(x, y)] = 'J'; c[(x, y + 1)] = 'j'; c[(x, y + 2)] = 'j'
-    c[(x1, y1)] = 'B'; c[(x1 + 1, y1)] = 'y'; c[(x1, y1 + 1)] = 'b'; c[(x1 + 1, y1 + 1)] = 'B'   # the boss
-    put_cells(a, c)
+    step = 1 if ky >= 0 else -1
+    for y in range(by, by + ky + step, step):          # the iron arm, two pixels wide, lit on its near edge
+        c[(bx, y)] = 'J'; c[(bx + 1, y)] = 'j'
+    for x in range(bx - 3, bx):                        # the wooden handle into his front fist
+        c[(x, by + ky)] = 'H'; c[(x, by + ky + 1)] = 'h'
+    c[(bx, by + ky)] = 'y'; c[(bx + 1, by + ky)] = 'B'   # the knob's brass ferrule
+    keep = {q: ch for q, ch in c.items() if a[q[1], q[0], 3] == 0}   # behind his fists
+    for (x, y) in [(bx, by - 1), (bx + 1, by - 1), (bx - 1, by), (bx, by), (bx + 1, by), (bx, by + 1), (bx + 1, by + 1)]:
+        keep[(x, y)] = 'B'                             # the boss on the shaft's end, over the arm's root
+    keep[(bx, by)] = 'Y'; keep[(bx, by - 1)] = 'g!'
+    put_cells(a, keep)
     return a
-S.save_sheet([crank_turn(dx, dy) for dx, dy in WIND_RING], 'sprites/keeper_wind.png', scale=2.0, frame_rate=6,
-             directions=['right'])
+KNOB_AXIS = wind_axis(reach.shape[1], reach.shape[0])
+# his fists' point on every frame (the handle's middle), for the validator's pose-hands lint: played from CLOCK_SPOT
+# the knob circles the shaft's axis (clockwork.json shaft_axis) within the crank's throw
+S.save_sheet([crank_turn(ky, *KNOB_AXIS) for ky in WIND_KY], 'sprites/keeper_wind.png', scale=2.0, frame_rate=8,
+             directions=['right'], anchors={'hands': [[[KNOB_AXIS[0] - 2, KNOB_AXIS[1] + ky] for ky in WIND_KY]]})
+
+# his hands gripping the gallery rail for the warning (round 23, the panel: his fists rested on the rail's top): the
+# reach frame with his forearms let down so the rail's top bar runs through the middle of both fists (it is painted
+# behind him, so it goes into each fist and out the other side), the front fist a pixel lower where the rail falls
+# away to the right. Measured on the gallery at RAIL_SPOT (build_adventure.py): the bar's top at about y 160-163.
+def gripping(drop=3):
+    a = lift(reach, -drop)
+    front = a[20:60, 57:].copy()                        # the front fist and its wrist, one more pixel down
+    a[20:60, 57:] = 0
+    m = front[..., 3] > 0
+    a[21:61, 57:][m] = front[m]
+    return a
+GRIP = gripping()
+_fy, _fx = np.nonzero((GRIP[20:70, 57:, 3] > 0) & (GRIP[20:70, 57:, 0].astype(int) > 150)
+                      & (GRIP[20:70, 57:, 0].astype(int) > GRIP[20:70, 57:, 2].astype(int) + 40))   # the front fist's skin
+GRIP_HAND = [int(round((_fx.min() + _fx.max()) / 2)) + 57, int(round((_fy.min() + _fy.max()) / 2)) + 20]
+S.save_sheet([GRIP], 'sprites/keeper_grip.png', scale=2.0, frame_rate=0, directions=['right'],
+             anchors={'hands': [[GRIP_HAND]]})
 
 # fishing the crank up the weight tube (round 21: the fishing was told with his hands idle): his hands raised over the
 # tube's open door with the hook's twine running from his grip down into its dark (TWINE_COL: the door's middle column
@@ -412,21 +451,29 @@ def fishing(dy, kink=0):
 TWINE_LIT = ('u', 'l')
 def fish_up():
     """The catch coming out of the tube door (round 22, the Director: the crank went from the dark to his fist with
-    nothing seen between): the line drawn up short, the crank hanging on the hook at its foot, its iron arm and
-    wooden handle in the door's mouth."""
-    a = lift(reach, 12)
-    y0 = fist_bottom(a, TWINE_COL) + 1
-    hook = DOOR_FOOT - 9
+    nothing seen between; round 23, the panel: still hard to read in the door's dark mouth): the line drawn up short,
+    a pale iron hook curled at its foot, and the crank hanging on it out over the door's sill: a brass boss with a
+    glint, its iron arm lit on one edge with brass catching the lamp, and the wooden handle across its foot."""
+    P = 8                                              # the frame widened both sides (its feet stay mid-frame) for
+    a = lift(reach, 12)                                # the handle hanging out past the tube
+    a = np.concatenate([np.zeros((a.shape[0], P, 4), np.uint8), a, np.zeros((a.shape[0], P, 4), np.uint8)], 1)
+    col = TWINE_COL + P
+    y0 = fist_bottom(a, col) + 1
+    h = y0 + 2                                         # the hook, two pixels of line under his grip
     c = {}
-    for y in range(y0, hook):
-        c[(TWINE_COL, y)] = TWINE_LIT[y % 2]
-    c[(TWINE_COL, hook)] = 'J'; c[(TWINE_COL + 1, hook + 1)] = 'J'; c[(TWINE_COL, hook + 2)] = 'j'   # the hook's curl
-    c[(TWINE_COL - 1, hook + 2)] = 'B'; c[(TWINE_COL, hook + 3)] = 'y'                              # the boss on it
-    for y in range(hook + 4, hook + 8):                                  # the iron arm hanging
-        c[(TWINE_COL, y)] = 'J'; c[(TWINE_COL + 1, y)] = 'j'
-    for x in range(TWINE_COL, TWINE_COL + 3):                            # the wooden handle across its foot
-        c[(x, hook + 8)] = 'H'; c[(x, hook + 9)] = 'h'
+    for y in range(y0, h):
+        c[(col, y)] = TWINE_LIT[y % 2]
+    k = col + 2                                         # swung out of the door's mouth toward the room as it comes
+    c[(col + 1, h)] = 'C'; c[(k, h + 1)] = 'C'; c[(k + 1, h + 2)] = 'C'; c[(k, h + 3)] = 'C'   # the hook's curl
+    c[(k, h + 4)] = 'B'; c[(k + 1, h + 4)] = 'Y'; c[(k, h + 5)] = 'b'; c[(k + 1, h + 5)] = 'B'   # the boss
+    for y in range(h + 6, h + 12):                     # the iron arm, lit on its right edge, brass catching the light
+        c[(k, y)] = 'j'; c[(k + 1, y)] = 'J'
+    c[(k + 1, h + 7)] = 'y'; c[(k + 1, h + 10)] = 'y'
+    c[(k, h + 12)] = 'B'                                # the ferrule
+    for x in range(k + 1, k + 6):                       # the wooden handle across its foot, out past the tube
+        c[(x, h + 12)] = 'H'; c[(x, h + 13)] = 'h'
     put_cells(a, c)
+    a[h + 4, k + 1] = (*PIX['g!'], 255)                 # the boss's glint
     return a
 def crank_held():
     a = lift(reach, 8)
@@ -556,8 +603,8 @@ FW, FH = reach.shape[1], reach.shape[0]
 meta = {
     'reach_dx': round((hand_x + 0.5 - FW / 2) * 2),         # units right of his feet (facing right) his hands are
     'reach_dy': round((FH - hand_y) * 8 / 3),               # units above his feet
-    'clock_shaft': U(SHAFT[0] + 5, SHAFT[1]), 'tube_door': U(TUBE_X, DOOR_Y + 6), 'hook': U(HOOK_X + 4, HOOK_Y - 6),
-    'twine': U(TWINE_X, TWINE_Y - 6), 'book_box': BOOK_BOX, 'shelf_box': CASE_BOX,
+    'clock_shaft': U(SHAFT[0] + 5, SHAFT[1]), 'shaft_axis': [(SHAFT[0] + 6) * 2 + 1, round((SHAFT[1] + 0.5) * 8 / 3, 1)], 'tube_door': U(TUBE_X, DOOR_Y + 6), 'hook': U(HOOK_X + 4, HOOK_Y - 6),
+    'twine': U(TWINE_X, 138), 'book_box': BOOK_BOX, 'shelf_box': CASE_BOX,
 }
 json.dump(meta, open('sprites/clockwork.json', 'w'), indent=2)
 

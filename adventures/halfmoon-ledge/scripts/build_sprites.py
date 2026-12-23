@@ -364,10 +364,46 @@ def kneel_sheet(name, kneel_cell, items=(None, None), anchor='centre', mirror=Fa
     save([S.mirror(c) for c in kc] if mirror else kc, name, frame_rate=3, loop=False)
     return kc, KW, KH, hp2
 
+# the pour (round 23, the panel: the spout ended on the brass ring under the lens door, outside the glass): the can's
+# drawn spout, which ran out level and down past the burner, is taken off and a goose-neck spout drawn from the can's
+# shoulder up into the open lens door to the font's filler (FONT_FILL, game pixels on the lamp room's grid) where he
+# stands to pour (POUR_SPOT, units: build_adventure.py's LAMP_SPOT reads it back from keeper.json), oil at its lip.
+POUR_SPOT = (574, 575)
+FONT_FILL = (248, 136)
+SPOUT_ROOT = (85, 46)                     # sheet pixels: the can's upper shoulder, on the side toward the lamp
+OLD_SPOUT = (85, 49, 99, 60)              # the drawn spout's box (x0, y0, x1, y1) right of the can's body
+def spout_to_font(cell):
+    fw, fh = cell.shape[1], cell.shape[0]
+    left = int(np.floor((POUR_SPOT[0] - fw) / 2 + 0.5))           # the engine's frame edge, rounded to the grid
+    foot = int(np.floor(POUR_SPOT[1] * 3 / 8 + 0.5))
+    tx, ty = left + fw - 1 - FONT_FILL[0], FONT_FILL[1] - (foot - fh)   # mirrored: he faces left at the lamp
+    out = cell.copy()
+    x0, y0, x1, y1 = OLD_SPOUT
+    out[y0:y1, x0:x1] = 0
+    rx, ry = SPOUT_ROOT
+    n = max(abs(tx - rx), abs(ty - ry))
+    tin = {}
+    for i in range(n + 1):
+        x, y = rx + round((tx - rx) * i / n), ry + round((ty - ry) * i / n)
+        tin[(x, y)] = (176, 180, 170); tin[(x + 1, y)] = (92, 96, 94)   # lit on the side toward us
+    tin[(tx - 1, ty)] = (176, 180, 170)                                  # the lip turned down toward the font
+    oil = {(tx - 1, ty + 1): (214, 160, 64), (tx - 1, ty + 2): (180, 120, 40)}
+    for (x, y) in list(tin) + list(oil):
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                q = (x + dx, y + dy)
+                if q not in tin and q not in oil and 0 <= q[0] < fw and 0 <= q[1] < fh and out[q[1], q[0], 3] == 0:
+                    out[q[1], q[0]] = (8, 8, 16, 255)
+    for (x, y), c in {**tin, **oil}.items():
+        out[y, x] = (*c, 255)
+    return out
+
 # his own sprite sets, played where he stands (play_pose sprite_set): one row, facing right (mirrored for left)
 for name, frames_, kw in (('keeper_strike', [strike], {}), ('keeper_pour', [pour], {}), ('keeper_gale', [gale], {}),
                           ('keeper_blast', [recoil, fall, lying], {'frame_rate': 3, 'loop': False})):
     cs, _, _ = S.cells(frames_, anchor='feet', pad=1)
+    if name == 'keeper_pour':
+        cs = [spout_to_font(cs[0])]
     save(cs, name, **({'frame_rate': 0} | kw), directions=['right'])
 
 # ── the doze at the table (round 14: "Dozed off over my letter" was said standing beside a table with no chair) ──
@@ -635,7 +671,7 @@ for name, img in PROPS.items():
     save([img], name, frame_rate=0)
 
 meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': list(MOUTH), 'reach': REACH,
-        'plate_box': list(PLATE_BOX)}
+        'plate_box': list(PLATE_BOX), 'pour_spot': list(POUR_SPOT)}
 json.dump(meta, open('sprites/keeper.json', 'w'), indent=2)
 print(f'keeper {W}x{H} (k {k_md:.2f}/{k_sw:.2f}/{k_fb:.2f}), stride {stride_px} px, mouth {MOUTH}; reach {REACH} '
       f'(k {k_ps:.2f}); cat k {k_cat:.2f}; {len(art)} icons; props {", ".join(PROPS)}')
