@@ -87,7 +87,8 @@
         "lianas_kneel": "she kneels: the frame is cropped to the kneeling figure"
       },
       "pop_in": {
-        "capuchin_eat": "swapped in from capuchin_hang at the top of its swing, on his seat"
+        "capuchin_eat": "swapped in from capuchin_hang at the top of its swing, on his seat",
+        "mirror_ground": "where mirror_drop lands"
       },
       "stand_spot": {
         "launch_look": "she signals the launch out on the river from her mark on the bar (the mirror, a wave, a shout): across water, never a reach",
@@ -107,7 +108,19 @@
         "max_lines": 6
       },
       "design_opening": true,
-      "move_near": true,
+      "move_near": {
+        "accept": {
+          "launch_look use_item mirror": "she meets the beached launch"
+        }
+      },
+      "deed_facing": {
+        "driftwood": "she faces the snake, left of the heap"
+      },
+      "walk_through": {
+        "accept": {
+          "crash_to_swath": "only once the tops are cut"
+        }
+      },
       "voice_pending": {
         "narrator": "David reads the opening, every death card and the win card's close; nothing else is his"
       }
@@ -2921,22 +2934,23 @@
           [298, 567],
           [306, 577],
           [306, 624],
-          [565, 624],
-          [567, 609],
-          [584, 598],
-          [687, 597],
-          [687, 552],
-          [695, 542],
-          [714, 536],
+          [603, 623],
+          [687, 604],
+          [689, 548],
+          [706, 537],
           [760, 536],
-          [725, 506],
-          [664, 490],
-          [664, 578],
-          [649, 592],
-          [427, 594],
-          [411, 590],
-          [400, 578],
-          [400, 477],
+          [765, 526],
+          [731, 496],
+          [688, 490],
+          [688, 550],
+          [673, 564],
+          [646, 566],
+          [646, 596],
+          [631, 610],
+          [419, 612],
+          [403, 608],
+          [392, 596],
+          [392, 478],
           [297, 483]
         ],
         "footsteps": {
@@ -4009,6 +4023,7 @@
         "hill_steps",
         "aguada_to_ruin",
         "croc_turn",
+        "croc_turn_e",
         "aguada_morpho",
         "aguada_frog",
         "nell",
@@ -6952,7 +6967,7 @@
       ],
       "walk_to": {
         "x": 470,
-        "y": 550,
+        "y": 562,
         "facing": "right"
       }
     },
@@ -7478,7 +7493,7 @@
       "description": "Bamboo.",
       "position": {
         "x": 532,
-        "y": 545
+        "y": 557
       },
       "size": {
         "width": 10,
@@ -9716,12 +9731,12 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/prop_mirror.png",
-        "frame_width": 9,
-        "frame_height": 8,
-        "columns": 1,
+        "file": "sprites/mirror_ground.png",
+        "frame_width": 19,
+        "frame_height": 15,
+        "columns": 3,
         "rows": 1,
-        "frame_rate": 0,
+        "frame_rate": 6,
         "scale": 2.0,
         "pass_through": true
       },
@@ -9898,13 +9913,33 @@
         "facing": "left"
       },
       "sprite": {
-        "file": "sprites/prop_mirror.png",
-        "frame_width": 9,
-        "frame_height": 8,
-        "columns": 1,
+        "file": "sprites/mirror_ground.png",
+        "frame_width": 19,
+        "frame_height": 15,
+        "columns": 3,
         "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0
+        "frame_rate": 6,
+        "scale": 2.0,
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          2,
+          2,
+          1
+        ]
       },
       "look_range": false
     },
@@ -13944,6 +13979,22 @@
                       "type": "add_score",
                       "id": "line",
                       "points": 2
+                    }
+                  ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "traverse",
+                  "path": [
+                    [388, 472]
+                  ],
+                  "sprite_set": "walk",
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "facing": "right"
                     }
                   ]
                 }
@@ -18692,7 +18743,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [712, 491]
+                        [736, 507]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -19037,47 +19088,70 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [748, 517]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "left",
+              "then": [
                 {
-                  "sprite_set": "kneel",
-                  "seconds": 0.9,
-                  "effects": [
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "type": "play_animation",
-                      "object": "snake",
-                      "frames": [
-                        11,
-                        12,
-                        13,
-                        14,
-                        11,
-                        12,
-                        13,
-                        14
-                      ],
-                      "fps": 5
+                      "sprite_set": "kneel",
+                      "seconds": 0.9
+                    },
+                    {
+                      "sprite_set": "kneel",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "snake",
+                          "frames": [
+                            11,
+                            12,
+                            13,
+                            14,
+                            11,
+                            12,
+                            13,
+                            14
+                          ],
+                          "fps": 5
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "recoil",
+                      "seconds": 1.15
+                    }
+                  ],
+                  "facing": "left",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "left"
                     }
                   ]
                 },
                 {
-                  "sprite_set": "flinch",
-                  "seconds": 1.65
+                  "type": "set_flag",
+                  "flag": "snake_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
+                  "voice": "audio/voice/nell_c67d871a.mp3"
                 }
-              ],
-              "facing": "right"
-            },
-            {
-              "type": "set_flag",
-              "flag": "snake_warned",
-              "value": "true"
-            },
-            {
-              "type": "message",
-              "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
-              "voice": "audio/voice/nell_c67d871a.mp3"
+              ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -19122,7 +19196,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [712, 491]
+                        [736, 507]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -19181,52 +19255,72 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [748, 517]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "left",
+              "then": [
                 {
-                  "object": "driftwood_kneel_torch",
-                  "seconds": 0.9
-                },
-                {
-                  "object": "driftwood_kneel",
-                  "seconds": 0.6,
-                  "effects": [
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "type": "play_animation",
-                      "object": "snake",
-                      "frames": [
-                        11,
-                        12,
-                        13,
-                        14,
-                        11,
-                        12,
-                        13,
-                        14
-                      ],
-                      "fps": 5
+                      "sprite_set": "kneel",
+                      "seconds": 0.9
+                    },
+                    {
+                      "sprite_set": "kneel",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "snake",
+                          "frames": [
+                            11,
+                            12,
+                            13,
+                            14,
+                            11,
+                            12,
+                            13,
+                            14
+                          ],
+                          "fps": 5
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "recoil",
+                      "seconds": 1.15,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "snake_warned",
+                          "value": "true"
+                        }
+                      ]
+                    }
+                  ],
+                  "facing": "left",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "left"
                     }
                   ]
                 },
                 {
-                  "sprite_set": "flinch",
-                  "seconds": 1.65,
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "snake_warned",
-                      "value": "true"
-                    }
-                  ]
+                  "type": "message",
+                  "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
+                  "voice": "audio/voice/nell_c67d871a.mp3"
                 }
               ]
-            },
-            {
-              "type": "message",
-              "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
-              "voice": "audio/voice/nell_c67d871a.mp3"
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -19245,52 +19339,72 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [748, 517]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "left",
+              "then": [
                 {
-                  "object": "driftwood_kneel",
-                  "seconds": 0.9
-                },
-                {
-                  "object": "driftwood_kneel",
-                  "seconds": 0.6,
-                  "effects": [
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "type": "play_animation",
-                      "object": "snake",
-                      "frames": [
-                        11,
-                        12,
-                        13,
-                        14,
-                        11,
-                        12,
-                        13,
-                        14
-                      ],
-                      "fps": 5
+                      "sprite_set": "kneel",
+                      "seconds": 0.9
+                    },
+                    {
+                      "sprite_set": "kneel",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "snake",
+                          "frames": [
+                            11,
+                            12,
+                            13,
+                            14,
+                            11,
+                            12,
+                            13,
+                            14
+                          ],
+                          "fps": 5
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "recoil",
+                      "seconds": 1.15,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "snake_warned",
+                          "value": "true"
+                        }
+                      ]
+                    }
+                  ],
+                  "facing": "left",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "left"
                     }
                   ]
                 },
                 {
-                  "sprite_set": "flinch",
-                  "seconds": 1.65,
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "snake_warned",
-                      "value": "true"
-                    }
-                  ]
+                  "type": "message",
+                  "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
+                  "voice": "audio/voice/nell_c67d871a.mp3"
                 }
               ]
-            },
-            {
-              "type": "message",
-              "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
-              "voice": "audio/voice/nell_c67d871a.mp3"
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -19309,52 +19423,72 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [748, 517]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "left",
+              "then": [
                 {
-                  "object": "driftwood_kneel",
-                  "seconds": 0.9
-                },
-                {
-                  "object": "driftwood_kneel",
-                  "seconds": 0.6,
-                  "effects": [
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "type": "play_animation",
-                      "object": "snake",
-                      "frames": [
-                        11,
-                        12,
-                        13,
-                        14,
-                        11,
-                        12,
-                        13,
-                        14
-                      ],
-                      "fps": 5
+                      "sprite_set": "kneel",
+                      "seconds": 0.9
+                    },
+                    {
+                      "sprite_set": "kneel",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "snake",
+                          "frames": [
+                            11,
+                            12,
+                            13,
+                            14,
+                            11,
+                            12,
+                            13,
+                            14
+                          ],
+                          "fps": 5
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "recoil",
+                      "seconds": 1.15,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "snake_warned",
+                          "value": "true"
+                        }
+                      ]
+                    }
+                  ],
+                  "facing": "left",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "left"
                     }
                   ]
                 },
                 {
-                  "sprite_set": "flinch",
-                  "seconds": 1.65,
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "snake_warned",
-                      "value": "true"
-                    }
-                  ]
+                  "type": "message",
+                  "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
+                  "voice": "audio/voice/nell_c67d871a.mp3"
                 }
               ]
-            },
-            {
-              "type": "message",
-              "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
-              "voice": "audio/voice/nell_c67d871a.mp3"
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -19373,52 +19507,72 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [748, 517]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "left",
+              "then": [
                 {
-                  "object": "driftwood_kneel_leaves",
-                  "seconds": 0.9
-                },
-                {
-                  "object": "driftwood_kneel",
-                  "seconds": 0.6,
-                  "effects": [
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "type": "play_animation",
-                      "object": "snake",
-                      "frames": [
-                        11,
-                        12,
-                        13,
-                        14,
-                        11,
-                        12,
-                        13,
-                        14
-                      ],
-                      "fps": 5
+                      "sprite_set": "kneel",
+                      "seconds": 0.9
+                    },
+                    {
+                      "sprite_set": "kneel",
+                      "seconds": 0.6,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "snake",
+                          "frames": [
+                            11,
+                            12,
+                            13,
+                            14,
+                            11,
+                            12,
+                            13,
+                            14
+                          ],
+                          "fps": 5
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "recoil",
+                      "seconds": 1.15,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "snake_warned",
+                          "value": "true"
+                        }
+                      ]
+                    }
+                  ],
+                  "facing": "left",
+                  "then": [
+                    {
+                      "type": "set_character",
+                      "sprite_set": "idle",
+                      "facing": "left"
                     }
                   ]
                 },
                 {
-                  "sprite_set": "flinch",
-                  "seconds": 1.65,
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "snake_warned",
-                      "value": "true"
-                    }
-                  ]
+                  "type": "message",
+                  "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
+                  "voice": "audio/voice/nell_c67d871a.mp3"
                 }
               ]
-            },
-            {
-              "type": "message",
-              "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
-              "voice": "audio/voice/nell_c67d871a.mp3"
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -19449,7 +19603,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [712, 491]
+                        [736, 507]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -19520,7 +19674,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [712, 491]
+                        [736, 507]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -19591,7 +19745,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [712, 491]
+                        [736, 507]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -19662,7 +19816,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [712, 491]
+                        [736, 507]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
@@ -20452,7 +20606,7 @@
       ],
       "walk_to": {
         "x": 676,
-        "y": 560,
+        "y": 572,
         "facing": "right"
       },
       "look_range": false
@@ -21111,22 +21265,25 @@
                         {
                           "sprite_set": "wave",
                           "seconds": 1.5
-                        },
-                        {
-                          "sprite_set": "wave",
-                          "seconds": 1.5
-                        },
-                        {
-                          "sprite_set": "wave",
-                          "seconds": 1.5
                         }
                       ],
                       "facing": "right",
                       "then": [
                         {
-                          "type": "set_character",
-                          "sprite_set": "idle",
-                          "facing": "right"
+                          "type": "traverse",
+                          "path": [
+                            [262, 500]
+                          ],
+                          "sprite_set": "walk",
+                          "from_here": true,
+                          "facing": "right",
+                          "then": [
+                            {
+                              "type": "set_character",
+                              "sprite_set": "idle",
+                              "facing": "right"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -21151,11 +21308,12 @@
                       "type": "move_object",
                       "object": "launch_wave",
                       "path": [
-                        [424, 416],
-                        [382, 428],
-                        [356, 432]
+                        [430, 414],
+                        [392, 430],
+                        [352, 444],
+                        [322, 454]
                       ],
-                      "seconds": 3.4
+                      "seconds": 3.6
                     },
                     {
                       "type": "show_object",
@@ -21165,11 +21323,12 @@
                       "type": "move_object",
                       "object": "launch_foam",
                       "path": [
-                        [424, 424],
-                        [382, 436],
-                        [356, 440]
+                        [430, 422],
+                        [392, 438],
+                        [352, 452],
+                        [322, 462]
                       ],
-                      "seconds": 3.4,
+                      "seconds": 3.6,
                       "hide_at_end": true,
                       "fade_out": 0.6
                     },
@@ -21180,19 +21339,20 @@
                   ]
                 },
                 {
-                  "wait": 3.6,
+                  "wait": 1.0,
+                  "after_voice": true,
                   "effects": [
                     {
                       "type": "visual_cue",
                       "cue": "fade_to_black",
-                      "seconds": 1.4,
-                      "hold": 1.6,
+                      "seconds": 1.2,
+                      "hold": 3.0,
                       "fade_back": 0.8
                     }
                   ]
                 },
                 {
-                  "wait": 1.5,
+                  "wait": 1.4,
                   "effects": [
                     {
                       "type": "game_over",
@@ -27730,7 +27890,7 @@
       "description": "Crocodile.",
       "position": {
         "x": 620,
-        "y": 450
+        "y": 458
       },
       "size": {
         "width": 10,
@@ -27742,8 +27902,38 @@
       },
       "sprite": {
         "file": "sprites/react_croc_turn.png",
-        "frame_width": 54,
-        "frame_height": 15,
+        "frame_width": 66,
+        "frame_height": 18,
+        "columns": 10,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "croc_turn_e",
+      "name": "Crocodile",
+      "description": "Crocodile.",
+      "position": {
+        "x": 620,
+        "y": 458
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_croc_turn_e.png",
+        "frame_width": 66,
+        "frame_height": 18,
         "columns": 10,
         "rows": 1,
         "frame_rate": 4,
@@ -28623,7 +28813,7 @@
       "description": "Nell.",
       "position": {
         "x": 470,
-        "y": 550
+        "y": 562
       },
       "size": {
         "width": 10,
@@ -29176,7 +29366,7 @@
       "description": "Nell.",
       "position": {
         "x": 676,
-        "y": 560
+        "y": 572
       },
       "size": {
         "width": 10,
@@ -29205,7 +29395,7 @@
       "description": "Nell.",
       "position": {
         "x": 676,
-        "y": 560
+        "y": 572
       },
       "size": {
         "width": 10,
@@ -32105,6 +32295,19 @@
           "right"
         ]
       },
+      "recoil": {
+        "file": "sprites/nell_recoil.png",
+        "frame_width": 45,
+        "frame_height": 89,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "directions": [
+          "right"
+        ]
+      },
       "chop_up": {
         "file": "sprites/nell_chop_up_r.png",
         "frame_width": 73,
@@ -32607,7 +32810,7 @@
           "type": "play_pose",
           "steps": [
             {
-              "object": "croc_turn",
+              "object": "croc_turn_e",
               "seconds": 2.4
             }
           ],

@@ -106,6 +106,12 @@ test('the walk-out: a traverse that leaves, then the win (hide_at_end, or a set_
   const tr = s.objects[0].interactions[1].then[0];
   delete tr.hide_at_end;
   assert.equal(status(s, /walks out at the end/).status, 'fail');
+  // round 24: the ride brought in to her (a move_object before the win) passes; one run off (hide_at_end) doesn't
+  tr.then.unshift({ type: 'move_object', object: 'boat', path: [[300, 450]], seconds: 3, hide_at_end: true });
+  assert.equal(status(s, /walks out at the end/).status, 'fail');
+  delete tr.then[0].hide_at_end;
+  assert.equal(status(s, /walks out at the end/).status, 'pass');
+  tr.then.shift();
   // Blackmarsh's gate: the traverse, then a set_view to the ending room and the win in the same action
   const win = tr.then.pop();
   s.objects[0].interactions[1].then.push({ type: 'delay_then', seconds: 1, effects: [{ type: 'set_view', view: 'end' }, win] });

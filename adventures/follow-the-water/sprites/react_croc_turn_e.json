@@ -1,0 +1,10 @@
+{
+  "file": "sprites/react_croc_turn_e.png",
+  "frame_width": 66,
+  "frame_height": 18,
+  "columns": 10,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0,
+  "loop": false
+}
