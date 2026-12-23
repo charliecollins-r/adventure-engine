@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
-import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, type FigureBox } from '../subtitleBand';
+import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
 import { heroBodyBox, heroFigureBox, inBox } from '../engine/hitbox';
@@ -400,6 +400,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     return e && saveFits(adventure, e) ? e : null;
   })()).current;
   const engineRef = useRef<AdventureEngine>(null as unknown as AdventureEngine);
+  // the subtitle band's side, kept for as long as one line is up (subtitleBand.stickySide)
+  const lineSideRef = useRef<{ key: string; top: boolean } | null>(null);
   // co-op: the game waits, untouched, until every player is here (the session's start); then all begin it together
   if (!engineRef.current) engineRef.current = startSv ? restoredEngine(adventure, startSv.snap)
     : (coopAtStart || adventure.setting.intro_scenes?.length) && !startPw ? new AdventureEngine(adventure, { begin: false })
@@ -4026,7 +4028,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // (subtitleBand.portraitPlace; the dialogue box follows the same rule, DialogueOverlay's `avoid`)
   const linePortrait = shownLines.map((m) => engine.getPortrait(m)).find(Boolean) ?? null;
   const portraitAt = hasLine && !activeWidget && linePortrait ? portraitPlace(heroBox(), linePortrait.side, linesUp) : null;
-  const linesTop = linesUp || !!portraitAt?.top;
+  // chosen once per line: a pose ending or the hero moving mid-line never sends the box to the other edge
+  const lineSide = stickySide(lineSideRef.current, hasLine && !activeWidget ? shownLines.join('\u0001') : '', linesUp || !!portraitAt?.top);
+  lineSideRef.current = lineSide;
+  const linesTop = lineSide.top;
   const messageBlock = (
     <>
         {/* Messages or ambient text */}

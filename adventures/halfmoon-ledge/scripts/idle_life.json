@@ -112,7 +112,7 @@
     "view": "room",
     "sprite": {
       "file": "sprites/idle/schooner_light_4.png",
-      "frame_width": 31,
+      "frame_width": 33,
       "frame_height": 22,
       "columns": 12,
       "rows": 1,
@@ -202,7 +202,7 @@
     "view": "lamp_room",
     "sprite": {
       "file": "sprites/idle/up_schooner_light_4.png",
-      "frame_width": 31,
+      "frame_width": 33,
       "frame_height": 22,
       "columns": 12,
       "rows": 1,
@@ -364,7 +364,7 @@
     "view": "watch_room",
     "sprite": {
       "file": "sprites/idle/w_schooner_light_4.png",
-      "frame_width": 31,
+      "frame_width": 33,
       "frame_height": 22,
       "columns": 12,
       "rows": 1,
@@ -382,8 +382,8 @@
     "view": "gallery",
     "sprite": {
       "file": "sprites/idle/g_schooner_light_4.png",
-      "frame_width": 31,
-      "frame_height": 22,
+      "frame_width": 39,
+      "frame_height": 26,
       "columns": 12,
       "rows": 1,
       "frame_rate": 3,
@@ -391,7 +391,7 @@
       "pass_through": true
     },
     "position": [
-      653.0,
+      729.0,
       405.3
     ]
   },
@@ -485,14 +485,32 @@
       458.7
     ]
   },
+  "up_beam": {
+    "name": "The beam on the sea",
+    "view": "lamp_room",
+    "sprite": {
+      "file": "sprites/idle/up_beam.png",
+      "frame_width": 51,
+      "frame_height": 43,
+      "columns": 20,
+      "rows": 1,
+      "frame_rate": 6,
+      "scale": 2.0,
+      "pass_through": true
+    },
+    "position": [
+      105.0,
+      370.7
+    ]
+  },
   "up_ship_away_4": {
     "name": "The schooner going about",
     "view": "lamp_room",
     "sprite": {
       "file": "sprites/idle/up_ship_away_4.png",
-      "frame_width": 31,
+      "frame_width": 33,
       "frame_height": 22,
-      "columns": 6,
+      "columns": 5,
       "rows": 1,
       "frame_rate": 2,
       "scale": 2.0,
@@ -510,7 +528,7 @@
       "file": "sprites/idle/up_ship_away_3.png",
       "frame_width": 21,
       "frame_height": 17,
-      "columns": 6,
+      "columns": 5,
       "rows": 1,
       "frame_rate": 2,
       "scale": 2.0,
@@ -528,7 +546,7 @@
       "file": "sprites/idle/up_ship_away_2.png",
       "frame_width": 15,
       "frame_height": 12,
-      "columns": 6,
+      "columns": 5,
       "rows": 1,
       "frame_rate": 2,
       "scale": 2.0,
@@ -537,24 +555,6 @@
     "position": [
       105.0,
       309.3
-    ]
-  },
-  "up_beam": {
-    "name": "The beam on the sea",
-    "view": "lamp_room",
-    "sprite": {
-      "file": "sprites/idle/up_beam.png",
-      "frame_width": 51,
-      "frame_height": 43,
-      "columns": 20,
-      "rows": 1,
-      "frame_rate": 6,
-      "scale": 2.0,
-      "pass_through": true
-    },
-    "position": [
-      105.0,
-      370.7
     ]
   },
   "hatch_glow": {

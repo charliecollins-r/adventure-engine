@@ -168,7 +168,7 @@ character = {
         'blast': S('keeper_blast'),
         # his hands forward at chin height (the strike frame without its match, build_clockwork.py): taking the hook
         # off its post, the twine off its nail, opening the tube's door and fishing in it; `wind` turns the crank
-        'reach': S('keeper_reach'), 'wind': S('keeper_wind'), 'fish_up': S('keeper_fish_up'),
+        'reach': S('keeper_reach'), 'grip': S('keeper_grip'), 'wind': S('keeper_wind'), 'fish_up': S('keeper_fish_up'),
         # fishing the crank up the weight tube: his hands over its open door with the twine into the dark, paying out
         # and drawing up hand over hand; then the crank hanging from his fist (round 21: the fishing was told)
         'fish': S('keeper_fish'), 'crank': S('keeper_crank'),
@@ -252,7 +252,7 @@ STAIR_FOOT = (800, 682)         # in front of the stair's bottom tread
 HATCH_FRONT = (372, 700)        # the lamp room: stepped off the hatch at its right edge, left of the pedestal and clear
                                 # of the clockwork (round 20 put him right of the pedestal, about 450 px from the hatch
                                 # he climbed; at x 470 he stood on the pedestal's axis)
-LAMP_SPOT = (574, 575)          # at the lens's open door's edge, facing the burner: the match's flame (40 units ahead of
+LAMP_SPOT = tuple(KEEPER['pour_spot'])   # (574, 575), from build_sprites.py (the pour's spout drawn to the font from here)          # at the lens's open door's edge, facing the burner: the match's flame (40 units ahead of
                                 # his feet, 251 up) lands in the doorway at the burner's height (round 21, the Director:
                                 # from (634, 592) he struck it about 150 units from the burner)
 GALLERY_SPOT = (862, 640)       # by the gallery door
@@ -271,6 +271,12 @@ RAIL_SPOT = (630, 650)          # the gallery: at the near rail, the ledge ahead
 CW = json.load(open(os.path.join(SCN, 'sprites', 'clockwork.json'), encoding='utf-8'))
 def reach_spot(target, facing):
     return (round(target[0] + (CW['reach_dx'] if facing == 'left' else -CW['reach_dx'])), round(target[1] + CW['reach_dy']))
+# where his hands must land in the poses that work a thing (tools/lint/pose-hands.mjs; round 23, the panel: the crank
+# turned beside his fists, his hands rested on the rail): the wind's knob circles the shaft's axis within the crank's
+# throw (5 game pixels, 2 behind the knob: 12 screen px), the grip's front fist closes on the rail's top bar, measured
+# from the gallery's painting (its top edge at y 151.5 + (x - 300) / 4 game pixels; his front fist at x 343)
+POSE_HANDS = {'wind': {'target': CW['shaft_axis'], 'within': 12},
+              'grip': {'target': [343 * 2 + 1, round((151.5 + (343 - 300) / 4 + 1) * 8 / 3, 1)], 'within': 4}}
 CLOCK_SPOT = reach_spot((CW['clock_shaft'][0] + 4, round(CW['clock_shaft'][1])), 'left')   # the lamp room: right of the pedestal, his hands on the crank's handle
 HOOK_SPOT = reach_spot((690, 350), 'right')     # the lamp room: under the window post right of the lens
 TUBE_SPOT = reach_spot(CW['tube_door'], 'right') # the watch room: at the tube's little door, clear of the bookcase
@@ -364,15 +370,17 @@ WIN_CARD = WIN('The Light at Halfmoon Ledge', WIN_LINE, image='backgrounds/endin
 # smaller and fading (sprites/idle/up_ship_away_*.png, played once)
 def RUN_OFF():
     at = json.load(open(os.path.join(HERE, 'idle_life.json'), encoding='utf-8'))   # each starts on its stage's spot
-    def run(oid, dx, dy, secs=3.4):
+    def run(oid, dx, dy, secs=4.2):
+        # round 23 (the panel: she was gone in 0.8 s): she goes about and stands off a little way, held on her
+        # turned frame (the sheet's last, played once) until the payoff cuts to the opening's shot
         x, y = at[oid]['position']
-        return [SHOW(oid), MOVE_OBJ(oid, [(x - dx, y - dy)], secs, hide_at_end=True, fade_out=1.4)]
+        return [SHOW(oid), MOVE_OBJ(oid, [(x - dx, y - dy)], secs)]
     # round 21 (the Director: early on only her lantern slid off, and the beam read as a buoy): at every stage the
     # beam finds the ship herself, gilt masts over her hull, and she goes about; her far lantern goes as the lamp lights
     # round 22: one ship at a time (the stage sprites hide as lamp_lit is set, before this shows the turned one), and
     # at stage 4 the run off starts from her in the broken water, the size she is drawn there
-    return IF([F('schooner_4')], run('up_ship_away_4', 22, 10),
-              [IF([F('schooner_3')], run('up_ship_away_3', 18, 8), run('up_ship_away_2', 16, 6))])
+    return IF([F('schooner_4')], run('up_ship_away_4', 8, 3),
+              [IF([F('schooner_3')], run('up_ship_away_3', 6, 2), run('up_ship_away_2', 5, 2))])
 # the climax: the match to the wick (his strike pose), the lamp catches (the flame, the lens gold and turning, the
 # beam on the sea, the room lit), the schooner goes about in the pane; then the opening's own shot answered
 # (setting.cutscenes.lamp_lit), then the card. No line over it: the picture says it, and the card tells it.
@@ -400,12 +408,28 @@ WIND_LINE = "Ninety turns, and she ticks. It'll turn the lens the minute there's
 COLD_BRASS = "Cold brass. It's been cold for an hour, which is an hour too long."
 # the clockwork's own Hand (round 19, the Critic: it copied the lamp's word for word)
 SHAFT_BARE = "A bare square shaft. My fingers slip right round it. It wants its crank."
-# winding: the crank on the square shaft, his hands on its handle (his `wind` frames) while the crank turns on the
-# drum (clock_turning, shown for the pose in place of the bare drum); then wound, and the payoff if the flame is lit
+def clip_seconds(text, fallback=3.0, hold=1.0):
+    """How long a pose held through a recorded line lasts: its clip, plus `hold` (the caption stays half a second past
+    the voice, so the pose outlasts the words and he is never seen empty-handed under them)."""
+    v = VOICES.get(text)
+    if not v:
+        return fallback
+    import subprocess
+    out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
+                          os.path.join(SCN, v)], capture_output=True, text=True).stdout.strip()
+    return round(float(out) + hold, 1) if out else fallback
+# winding: the crank on the square shaft, his fists on its knob (his `wind` frames draw the one crank: the boss on the
+# shaft's end, the arm and the handle in his grip, the clockwork showing its bare shaft under them); then wound, and the
+# payoff if the flame is lit. Round 23 (the panel: a 1.2 s turn against "Ninety turns"): unlit, he goes on winding for
+# the whole line, which he says as he winds; lit, he winds WIND_TURNS before the payoff.
+WIND_TURNS = 3.0
+WIND_SOUND = 'audio/clock_wind.mp3' if have('audio/clock_wind.mp3') else None
+WOUND = [SF('clock_wound'), SCORE('wound', 1)]
 WIND = [REM('winding_crank'), SF('clock_seen'),
-        POSE('wind', 2.6, facing='left', sound='audio/clock_wind.mp3' if have('audio/clock_wind.mp3') else None,
-             also=['clock_turning'], instead_of=['clock_bare'],
-             then=[SF('clock_wound'), SCORE('wound', 1), IF([F('flame_lit')], PAYOFF, [SAY(WIND_LINE)])])]
+        IF([F('flame_lit')],
+           [POSE('wind', WIND_TURNS, facing='left', sound=WIND_SOUND, then=[*WOUND, *PAYOFF])],
+           [POSE('wind', max(WIND_TURNS, clip_seconds(WIND_LINE)), facing='left', sound=WIND_SOUND, then=WOUND,
+                 with_line=True), SAY(WIND_LINE)])]
 FISH_HOLD = 1.6                                  # the crank held up in his fist at the end of the fishing
 FISH_UP = 0.9                                     # the crank on the hook, coming out of the tube door
 def fishing():
@@ -441,16 +465,6 @@ THUMB_BOOK = ("I take it down and thumb it. The Board sent it uncut, the leaves 
 COLD_KIPPER = ("I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it again. On "
                "the Mary Pell the cook warmed his.")
 FONT_FULL = "The font takes the whole can and asks for nothing more."
-def clip_seconds(text, fallback=3.0, hold=1.0):
-    """How long a pose held through a recorded line lasts: its clip, plus `hold` (the caption stays half a second past
-    the voice, so the pose outlasts the words and he is never seen empty-handed under them)."""
-    v = VOICES.get(text)
-    if not v:
-        return fallback
-    import subprocess
-    out = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0',
-                          os.path.join(SCN, v)], capture_output=True, text=True).stdout.strip()
-    return round(float(out) + hold, 1) if out else fallback
 CAT_AT, CAT_EATS = U2(319, 180), U2(172, 214)   # his bottom mid-lid (the lid reads 172-184), not on its back edge
 CAT_LEAP = [HIDE('cat'), SHOW('cat_leap'),
             MOVE_OBJ('cat_leap', [U2(290, 160), U2(232, 182), CAT_EATS], 1.0, hide_at_end=True, fade_out=0.05,
@@ -902,8 +916,6 @@ up = [
          visible_when=[NF('clock_wound')]),
     prop('clock_crank', 'Clockwork, wound', *CLOCK_AT.values(), {**CLOCK_SHEET, 'sequence': [1]}, layer='floor',
          visible_when=[F('clock_wound')]),
-    prop('clock_turning', 'Clockwork, winding', *CLOCK_AT.values(), {**CLOCK_SHEET, 'sequence': [1, 2, 3, 4],
-                                                                       'frame_rate': 5}, layer='floor', visible=False),
     # the storm lantern's S-hook on the window post right of the lens (listed after the gallery door it sits beside)
     obj('lantern_hook', 'Lantern Hook', 'An iron S-hook on the window post, where I hang the storm lantern.',
         *HOOK_AT.values(), 36, 42, [
@@ -1050,8 +1062,9 @@ out = [
         I('look', SAY("The gallery rail. Waist-high, iron, wet, and on the far side of it a hundred feet of air and "
                       "then the ledge.")),
         # the warning is said with both his hands on the rail (round 22, the Director: "I get both hands on the rail"
-        # was said standing idle): his reach frame held through the line
-        *[I(v, [SF('rail_warned'), REACH('right', [], seconds=clip_seconds(GALLERY_WARNING), with_line=True),
+        # was said standing idle): round 23 (the panel: they rested on it), his fists gripping it (`grip`: the rail's
+        # bar runs through both), held through the line
+        *[I(v, [SF('rail_warned'), POSE('grip', clip_seconds(GALLERY_WARNING), facing='right', with_line=True),
                 SAY(GALLERY_WARNING)], [NF('rail_warned')]) for v in ('hand', 'move')],
         *[I(v, GALLERY_DEATH, [F('rail_warned')]) for v in ('hand', 'move')],
     ], walk_to=(*RAIL_SPOT, 'right'), look_range=False),
@@ -1181,6 +1194,9 @@ IDLE_LIFE = json.load(open(os.path.join(HERE, 'idle_life.json'), encoding='utf-8
 life = {k: prop(k, v['name'], *v['position'], {**v['sprite'], 'filter': 'none',
                                                'edge_ok': ['left', 'right', 'top', 'bottom']})
         for k, v in IDLE_LIFE.items()}
+# the fixed lens is solid within its outline (round 23), the painting's unlit burner in it: under the lamp's own
+# burner and flame (the tour's fixed-light stop showed the flame covered)
+life['lens_fixed']['layer'] = 'floor'
 # the schooner nearer at each of her three remarks (one sprite a stage, shown by the event's flag) in both rooms; the
 # lamp room's run off when the lamp lights (RUN_OFF), and the lamp's own states
 STAGES = {'schooner_light': [NF('schooner_1'), NF('lamp_lit')],
@@ -1660,7 +1676,7 @@ adventure = {
         "tags": ["theme: lighthouse", "theme: 1890s Maine", "style: pixel art", "feature: four rooms",
                  "feature: fully voiced", "feature: fair deaths"],
         "version": "2.1",
-        "lint": {"locale": "en-US", "pickups": True, "early_hint": True, "pose_outlasts_line": True,
+        "lint": {"pose_hands": POSE_HANDS, "locale": "en-US", "pickups": True, "early_hint": True, "pose_outlasts_line": True,
                  # a deed pose done long before the line telling it (round 21: the fishing). Accepted: the matchbox set
                  # on the stove and the can lifted from under the table are done in a second; the line after is his
                  # comment on the thing, not the deed told ("I stand the matchbox on the stove top. A hot box...")
@@ -1761,9 +1777,11 @@ adventure = {
              'spread': 4, 'speed': 170, 'sway': 0, 'period': [1.0, 1.6], 'size': 1, 'opacity': 0.35,
              'color': [170, 200, 220]},
             # steam off the wet matchbox drying on the stove: rising from the box's top, wherever MATCHBOX_AT stands it
-            {'kind': 'drift', 'region': {'x': MATCHBOX_AT[0] - 14, 'y': MATCHBOX_AT[1] - 56, 'width': 34, 'height': 62}, 'count': 6, 'angle': -90,
-             'spread': 12, 'speed': 12, 'sway': 3, 'period': [2.0, 3.2], 'size': 2, 'opacity': 0.55,
-             'color': [220, 220, 230], 'when': [F('matches_drying'), NF('matches_dry')]},
+            # (round 23, the panel: its near-white was lost on the pale wall behind it at 1x: a darker, cooler
+            # blue-grey that reads on the wall and on the stove's dark alike)
+            {'kind': 'drift', 'region': {'x': MATCHBOX_AT[0] - 14, 'y': MATCHBOX_AT[1] - 56, 'width': 34, 'height': 62}, 'count': 7, 'angle': -90,
+             'spread': 12, 'speed': 12, 'sway': 3, 'period': [2.0, 3.2], 'size': 2, 'opacity': 0.72,
+             'color': [92, 108, 146], 'when': [F('matches_drying'), NF('matches_dry')]},
         ],
         'hints': DOWN_HINTS,
     }, {

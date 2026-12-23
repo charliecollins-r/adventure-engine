@@ -19,6 +19,16 @@
     ],
     "version": "2.1",
     "lint": {
+      "pose_hands": {
+        "wind": {
+          "target": [519, 452.0],
+          "within": 12
+        },
+        "grip": {
+          "target": [687, 435.3],
+          "within": 4
+        }
+      },
       "locale": "en-US",
       "pickups": true,
       "early_hint": true,
@@ -711,18 +721,18 @@
             "width": 34,
             "height": 62
           },
-          "count": 6,
+          "count": 7,
           "angle": -90,
           "spread": 12,
           "speed": 12,
           "sway": 3,
           "period": [2.0, 3.2],
           "size": 2,
-          "opacity": 0.55,
+          "opacity": 0.72,
           "color": [
-            220,
-            220,
-            230
+            92,
+            108,
+            146
           ],
           "when": [
             {
@@ -1664,7 +1674,6 @@
         "clockwork",
         "clock_bare",
         "clock_crank",
-        "clock_turning",
         "lantern_hook",
         "hook_lit",
         "up_schooner_light",
@@ -1672,10 +1681,10 @@
         "up_schooner_light_2",
         "up_schooner_light_3",
         "up_schooner_light_4",
+        "up_beam",
         "up_ship_away_4",
         "up_ship_away_3",
         "up_ship_away_2",
-        "up_beam",
         "hatch_glow",
         "burner_clean",
         "wick_new",
@@ -8532,11 +8541,9 @@
                       "type": "move_object",
                       "object": "up_ship_away_4",
                       "path": [
-                        [83.0, 339.3]
+                        [97.0, 346.3]
                       ],
-                      "seconds": 3.4,
-                      "hide_at_end": true,
-                      "fade_out": 1.4
+                      "seconds": 4.2
                     }
                   ],
                   "else": [
@@ -8558,11 +8565,9 @@
                           "type": "move_object",
                           "object": "up_ship_away_3",
                           "path": [
-                            [87.0, 314.7]
+                            [99.0, 320.7]
                           ],
-                          "seconds": 3.4,
-                          "hide_at_end": true,
-                          "fade_out": 1.4
+                          "seconds": 4.2
                         }
                       ],
                       "else": [
@@ -8574,11 +8579,9 @@
                           "type": "move_object",
                           "object": "up_ship_away_2",
                           "path": [
-                            [89.0, 303.3]
+                            [100.0, 307.3]
                           ],
-                          "seconds": 3.4,
-                          "hide_at_end": true,
-                          "fade_out": 1.4
+                          "seconds": 4.2
                         }
                       ]
                     }
@@ -9558,42 +9561,36 @@
               "value": "true"
             },
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "conditional_effect",
+              "when": [
                 {
-                  "sprite_set": "wind",
-                  "seconds": 2.6,
-                  "sound": "audio/clock_wind.mp3"
+                  "type": "flag_is",
+                  "flag": "flame_lit",
+                  "value": "true"
                 }
               ],
-              "also": [
-                "clock_turning"
-              ],
-              "instead_of": [
-                "clock_bare"
-              ],
-              "facing": "left",
               "then": [
                 {
-                  "type": "set_flag",
-                  "flag": "clock_wound",
-                  "value": "true"
-                },
-                {
-                  "type": "add_score",
-                  "id": "wound",
-                  "points": 1
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "type": "flag_is",
-                      "flag": "flame_lit",
-                      "value": "true"
+                      "sprite_set": "wind",
+                      "seconds": 3.0,
+                      "sound": "audio/clock_wind.mp3"
                     }
                   ],
+                  "facing": "left",
                   "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "clock_wound",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "wound",
+                      "points": 1
+                    },
                     {
                       "type": "set_flag",
                       "flag": "lamp_lit",
@@ -9627,11 +9624,9 @@
                           "type": "move_object",
                           "object": "up_ship_away_4",
                           "path": [
-                            [83.0, 339.3]
+                            [97.0, 346.3]
                           ],
-                          "seconds": 3.4,
-                          "hide_at_end": true,
-                          "fade_out": 1.4
+                          "seconds": 4.2
                         }
                       ],
                       "else": [
@@ -9653,11 +9648,9 @@
                               "type": "move_object",
                               "object": "up_ship_away_3",
                               "path": [
-                                [87.0, 314.7]
+                                [99.0, 320.7]
                               ],
-                              "seconds": 3.4,
-                              "hide_at_end": true,
-                              "fade_out": 1.4
+                              "seconds": 4.2
                             }
                           ],
                           "else": [
@@ -9669,11 +9662,9 @@
                               "type": "move_object",
                               "object": "up_ship_away_2",
                               "path": [
-                                [89.0, 303.3]
+                                [100.0, 307.3]
                               ],
-                              "seconds": 3.4,
-                              "hide_at_end": true,
-                              "fade_out": 1.4
+                              "seconds": 4.2
                             }
                           ]
                         }
@@ -9760,14 +9751,38 @@
                       ],
                       "in_view": false
                     }
-                  ],
-                  "else": [
-                    {
-                      "type": "message",
-                      "text": "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame.",
-                      "voice": "audio/voice/amos_310.mp3"
-                    }
                   ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "wind",
+                      "seconds": 6.1,
+                      "sound": "audio/clock_wind.mp3"
+                    }
+                  ],
+                  "facing": "left",
+                  "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "clock_wound",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "wound",
+                      "points": 1
+                    }
+                  ],
+                  "ends_with_line": true
+                },
+                {
+                  "type": "message",
+                  "text": "Ninety turns, and she ticks. It'll turn the lens the minute there's a flame.",
+                  "voice": "audio/voice/amos_310.mp3"
                 }
               ]
             }
@@ -9874,49 +9889,6 @@
           "value": "true"
         }
       ]
-    },
-    {
-      "id": "clock_turning",
-      "name": "Clockwork, winding",
-      "description": "Clockwork, winding.",
-      "position": {
-        "x": 492,
-        "y": 496
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/prop_clockwork.png",
-        "frame_width": 50,
-        "frame_height": 36,
-        "columns": 5,
-        "rows": 1,
-        "frame_rate": 5,
-        "scale": 2.0,
-        "pass_through": true,
-        "filter": "none",
-        "edge_ok": [
-          "left",
-          "right",
-          "top",
-          "bottom"
-        ],
-        "sequence": [
-          1,
-          2,
-          3,
-          4
-        ]
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "layer": "floor"
     },
     {
       "id": "lantern_hook",
@@ -11339,7 +11311,7 @@
       "description": "A hank of tarred twine on a nail.",
       "position": {
         "x": 604,
-        "y": 384
+        "y": 397
       },
       "size": {
         "width": 28,
@@ -11413,8 +11385,8 @@
       },
       "sprite": {
         "file": "sprites/prop_twine.png",
-        "frame_width": 10,
-        "frame_height": 16,
+        "frame_width": 14,
+        "frame_height": 21,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -11760,12 +11732,8 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.6
-                },
-                {
-                  "sprite_set": "reach",
-                  "seconds": 10.8
+                  "sprite_set": "grip",
+                  "seconds": 11.4
                 }
               ],
               "facing": "right",
@@ -11797,12 +11765,8 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.6
-                },
-                {
-                  "sprite_set": "reach",
-                  "seconds": 10.8
+                  "sprite_set": "grip",
+                  "seconds": 11.4
                 }
               ],
               "facing": "right",
@@ -12356,7 +12320,7 @@
       },
       "sprite": {
         "file": "sprites/idle/schooner_light_4.png",
-        "frame_width": 31,
+        "frame_width": 33,
         "frame_height": 22,
         "columns": 12,
         "rows": 1,
@@ -12611,7 +12575,7 @@
       },
       "sprite": {
         "file": "sprites/idle/up_schooner_light_4.png",
-        "frame_width": 31,
+        "frame_width": 33,
         "frame_height": 22,
         "columns": 12,
         "rows": 1,
@@ -13073,7 +13037,7 @@
       },
       "sprite": {
         "file": "sprites/idle/w_schooner_light_4.png",
-        "frame_width": 31,
+        "frame_width": 33,
         "frame_height": 22,
         "columns": 12,
         "rows": 1,
@@ -13108,7 +13072,7 @@
       "name": "Schooner",
       "description": "Schooner.",
       "position": {
-        "x": 653.0,
+        "x": 729.0,
         "y": 405.3
       },
       "size": {
@@ -13121,8 +13085,8 @@
       },
       "sprite": {
         "file": "sprites/idle/g_schooner_light_4.png",
-        "frame_width": 31,
-        "frame_height": 22,
+        "frame_width": 39,
+        "frame_height": 26,
         "columns": 12,
         "rows": 1,
         "frame_rate": 3,
@@ -13432,117 +13396,6 @@
       "initially_visible": true
     },
     {
-      "id": "up_ship_away_4",
-      "name": "The schooner going about",
-      "description": "The schooner going about.",
-      "position": {
-        "x": 105.0,
-        "y": 349.3
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/idle/up_ship_away_4.png",
-        "frame_width": 31,
-        "frame_height": 22,
-        "columns": 6,
-        "rows": 1,
-        "frame_rate": 2,
-        "scale": 2.0,
-        "pass_through": true,
-        "filter": "none",
-        "edge_ok": [
-          "left",
-          "right",
-          "top",
-          "bottom"
-        ],
-        "loop": false
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
-      "id": "up_ship_away_3",
-      "name": "The schooner going about",
-      "description": "The schooner going about.",
-      "position": {
-        "x": 105.0,
-        "y": 322.7
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/idle/up_ship_away_3.png",
-        "frame_width": 21,
-        "frame_height": 17,
-        "columns": 6,
-        "rows": 1,
-        "frame_rate": 2,
-        "scale": 2.0,
-        "pass_through": true,
-        "filter": "none",
-        "edge_ok": [
-          "left",
-          "right",
-          "top",
-          "bottom"
-        ],
-        "loop": false
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
-      "id": "up_ship_away_2",
-      "name": "The schooner going about",
-      "description": "The schooner going about.",
-      "position": {
-        "x": 105.0,
-        "y": 309.3
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/idle/up_ship_away_2.png",
-        "frame_width": 15,
-        "frame_height": 12,
-        "columns": 6,
-        "rows": 1,
-        "frame_rate": 2,
-        "scale": 2.0,
-        "pass_through": true,
-        "filter": "none",
-        "edge_ok": [
-          "left",
-          "right",
-          "top",
-          "bottom"
-        ],
-        "loop": false
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
       "id": "up_beam",
       "name": "The beam on the sea",
       "description": "The beam on the sea.",
@@ -13584,6 +13437,117 @@
           "value": "true"
         }
       ]
+    },
+    {
+      "id": "up_ship_away_4",
+      "name": "The schooner going about",
+      "description": "The schooner going about.",
+      "position": {
+        "x": 105.0,
+        "y": 349.3
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/up_ship_away_4.png",
+        "frame_width": 33,
+        "frame_height": 22,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "up_ship_away_3",
+      "name": "The schooner going about",
+      "description": "The schooner going about.",
+      "position": {
+        "x": 105.0,
+        "y": 322.7
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/up_ship_away_3.png",
+        "frame_width": 21,
+        "frame_height": 17,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "up_ship_away_2",
+      "name": "The schooner going about",
+      "description": "The schooner going about.",
+      "position": {
+        "x": 105.0,
+        "y": 309.3
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/idle/up_ship_away_2.png",
+        "frame_width": 15,
+        "frame_height": 12,
+        "columns": 5,
+        "rows": 1,
+        "frame_rate": 2,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "loop": false
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "hatch_glow",
@@ -13807,6 +13771,7 @@
       },
       "initial_state": "default",
       "initially_visible": true,
+      "layer": "floor",
       "visible_when": [
         {
           "type": "flag_is",
@@ -13981,21 +13946,52 @@
           "right"
         ]
       },
+      "grip": {
+        "file": "sprites/keeper_grip.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "anchors": {
+          "hands": [
+            [
+              [61, 34]
+            ]
+          ]
+        }
+      },
       "wind": {
         "file": "sprites/keeper_wind.png",
         "frame_width": 67,
         "frame_height": 117,
-        "columns": 4,
+        "columns": 6,
         "rows": 1,
-        "frame_rate": 6,
+        "frame_rate": 8,
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "anchors": {
+          "hands": [
+            [
+              [62, 27],
+              [62, 29],
+              [62, 35],
+              [62, 37],
+              [62, 35],
+              [62, 29]
+            ]
+          ]
+        }
       },
       "fish_up": {
         "file": "sprites/keeper_fish_up.png",
-        "frame_width": 67,
+        "frame_width": 83,
         "frame_height": 117,
         "columns": 1,
         "rows": 1,

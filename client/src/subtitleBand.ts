@@ -95,3 +95,12 @@ export function portraitPlace(
   }
   return { side: away, top: linesTop || hero.y1 > 0.55 };   // covered either way: the side away, up when he is low
 }
+
+/** The band's side, chosen once per line (round 11 at the Marguerite's funnel: the talk box jumped from the top to the
+ *  bottom in the middle of one line as the pose that sent it up ended). `prev` is the last choice; while the same
+ *  line (`key`, the shown lines) is up, its side stays, and a new line takes the side worked out for it now. An
+ *  empty key (no line) forgets the choice. */
+export function stickySide(prev: { key: string; top: boolean } | null, key: string, top: boolean): { key: string; top: boolean } {
+  if (key && prev && prev.key === key) return prev;
+  return { key, top };
+}

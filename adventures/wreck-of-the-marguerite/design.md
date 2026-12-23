@@ -469,3 +469,27 @@ screen, not only in words (the reaction audit had 45 of 144 answers with the cha
 
 Everything is presentation (no flag reads one), drawn in code from frames the game had (`build_reactions.py`,
 `build_tenants.py`); no new picture.
+
+## Round 11 (Dec 22 2026)
+
+Panel round 11 (five reviewers): 9.19, red only for the Director (8.90). Its fixes:
+
+- **Bartholomew before the ring (the owner).** Ringing the funnel before she has met the grouper now strikes it all the
+  same (a new take: "Somewhere deep inside the ship, something big turns over in the dark."), and `met_grouper` still
+  gates the real ring. The hints point to the ballroom first: inside and at the funnel, until she has met him, "Something
+  big lives in the ship. I'd look in the ballroom, forward of the stair hall." (voiced).
+- **The ring is struck on screen**: side-on with her own strike sets (the stern's), the bell on the blow with a shake
+  and rust shaken off the funnel (`FUNNEL_STRIKE`; the early ring and the second ring too).
+- **Stand spots**: the bridge arrival afloat comes in low right of the telegraph, clear of the wheel; the galley's crock
+  and the octopus have one spot on foot and one afloat (`walk_to_variants`, a new engine key); the grouper is touched
+  by his flank; the hold's crate is used from its right, beside the scorpionfish, not in front of it.
+- **The talk box** keeps the side it was first shown on for the whole line (the engine's `stickySide`).
+- **The knife on the firing wire** has its own card, read by David ("You saw at the firing wire…"), instead of the
+  hand's.
+- **Gilt Edge**: "half the ceiling" is shown, plaster and silt pouring out of the gallery's ceiling with the rail.
+- **The boiler room**: the dry air above the silver line is warmer and dim, with drips off the overhead; the hold's
+  lamp pool is brighter and closer.
+- **The credits** say what people did: the agent laid the foundation, people spent many rounds playing it and
+  judging, sending back what felt off and choosing the voices and music.
+- Not done this round: Boots off greyed outside with Teo's warning, a porthole shortcut, Bartholomew passing the
+  stern, Odile's keepsake lines, the dining saloon and music salon graded, the grouper death picture.

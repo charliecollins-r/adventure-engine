@@ -884,9 +884,11 @@ export class AdventureEngine {
     if (!area || !obj || obj.walk_to === false) return null;
     let stand: { x: number; y: number };
     let facing: Facing | undefined;
-    if (obj.walk_to) {
-      stand = nearestFloorPoint(area, obj.walk_to);
-      facing = obj.walk_to.facing;
+    // walk_to_variants: the first whose `when` holds stands in for walk_to (afloat high, booted at the foot)
+    const walkTo = obj.walk_to_variants?.find((v) => this.evaluateConditions(v.when))?.walk_to ?? obj.walk_to;
+    if (walkTo) {
+      stand = nearestFloorPoint(area, walkTo);
+      facing = walkTo.facing;
     } else {
       const anchor = obj.sprite
         ? { x: obj.position.x, y: obj.position.y }

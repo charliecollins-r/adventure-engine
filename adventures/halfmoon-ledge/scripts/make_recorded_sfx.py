@@ -8,7 +8,11 @@ blended into its first so the file wraps without a seam (equal-power), then mast
 `steady`: the bed's loudness evened out (a slow gain, each half second toward the take's median level, at most
 `steady` dB either way), so no gust or wave stands out of it as it loops; `mirror`: the take played forward and then
 backward before the loop is closed (round 22, the Director: the 7-8 s beds were heard to repeat; rain, wind and a
-far sea read the same either way, so a bed twice as long costs no new take);
+far sea read the same either way, so a bed twice as long costs no new take). Then every bed goes through the shared
+advkit.audio helpers (round 23, the panel: a 17 dB, 3 s hole in the gallery's bed every loop, where its take dies away
+and the mirror doubled it; a tick at the watch room's seam): `steady` turns down any gust above the bed's median,
+`make_loop` closes it, and `wrap_report` reads the finished file back as a player's decoder does, the build stopping
+on a click or a hole at the wrap;
 `out` null: a take fetched but not installed (its `note` says why).
 
 Run from the adventure folder after make_audio.py (make.py audio does): python3 scripts/make_recorded_sfx.py"""
@@ -61,15 +65,19 @@ def bed(s, tmp):
         x = x * gain[:, None]
     if s.get('mirror'):                                                  # forward, then backward: twice as long
         x = np.concatenate([x, x[::-1]])
+    x = audio.steady(x, sr)                                              # no gust over the bed (advkit, shared)
     c = int(s.get('crossfade', 1.5) * sr)
-    k = np.linspace(0, np.pi / 2, c)[:, None]
-    loop = x[:len(x) - c].copy()
-    loop[:c] = x[:c] * np.sin(k) + x[len(x) - c:] * np.cos(k)          # the tail fades into the head
+    loop = audio.make_loop(x, sr, len(x) - c, s.get('crossfade', 1.5))   # the tail runs on into the head
     w = os.path.join(tmp, 'bed.wav')
     with wave.open(w, 'wb') as f:
         f.setnchannels(2); f.setsampwidth(2); f.setframerate(sr)
         f.writeframes((np.clip(loop, -1, 1) * 32767).astype('<i2').tobytes())
-    return audio.master(w, s['out'], s['lufs'], channels=2)
+    got = audio.master(w, s['out'], s['lufs'], channels=2)
+    rep = audio.wrap_report(s['out'])                                    # read back as a player's decoder reads it
+    if not audio.wraps_cleanly(rep):
+        sys.exit(f"{s['out']}: does not wrap cleanly (100 ms {rep[0]:.1f} dB, 4 s {rep[1]:.1f} dB, step {rep[2]:.3f} "
+                 f"against {rep[3]:.3f} inside, quietest inside {rep[4]:.1f} dB)")
+    return got
 
 
 if __name__ == '__main__':

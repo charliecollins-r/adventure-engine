@@ -49,17 +49,9 @@
         "music_to_purser"
       ],
       "accept": {
-        "unused-files": {
-          "count": 4,
-          "why": "build_reactions.py's inputs (moray, scorpionfish, sully_charge, odile_doll): the game shows their reaction sheets, and build_win.py and build_closeups.py read odile_doll too"
-        },
         "sprite-not-lit-like-its-room": {
           "count": 2,
           "why": "Ida's copper helmet is warm in cool water on purpose (a hue filter turns the copper teal; the interiors dim and desaturate her instead); the moray's lunge bursts out of the stern's black hollow (Dec 22 2026) into the light, so it is brighter than the hole"
-        },
-        "exits-answer-different-verbs": {
-          "count": 1,
-          "why": "the hall porthole's Hand is a door: it only unclips or clips her boots on the way (round 7), which the lint reads as a story change"
         },
         "showcase": {
           "count": 1,
@@ -91,7 +83,7 @@
     "made_by": "an AI agent, plus some human love",
     "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to the bottom, how a fall looks. The agent fixed each one, round after round. A person chose every voice from casting pages, one character at a time, and the three pieces of music, made for this game with ElevenLabs Music; the agent added a dusk cue in their key.",
     "rooms": 19,
-    "credits": "Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its directions chosen by a person and cut into loops by the agent, and the dusk cue in the same key and world. Every sound effect, chime and room bed from ElevenLabs sound generation (the hull's Morse laid out from its recorded taps). Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), from ElevenLabs, cast by a person.",
+    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every picture. People then spent many rounds playing it, judging the art and the staging, sending back what felt off (she sank upright, the outside reads as one ship, her mouth moves, every character answers on screen), and choosing the voices and the music. Pictures by Google Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its directions chosen by a person and cut into loops by the agent, and the dusk cue in the same key and world. Every sound effect, chime and room bed from ElevenLabs sound generation (the hull's Morse laid out from its recorded taps). Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), from ElevenLabs, cast by a person.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -2721,7 +2713,6 @@
         "reef_turtle",
         "brass_button_obj",
         "ida",
-        "funnel_obj_hammer",
         "brass_button_obj_kneel"
       ],
       "character": {
@@ -2839,6 +2830,35 @@
               "value": "true"
             }
           ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 230,
+            "y": 300,
+            "width": 340,
+            "height": 200
+          },
+          "count": 40,
+          "angle": 95,
+          "spread": 30,
+          "speed": 40,
+          "sway": 6,
+          "period": [1, 2],
+          "size": [1, 2],
+          "opacity": 0.8,
+          "color": [
+            196,
+            120,
+            70
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "bell_rust",
+              "value": "true"
+            }
+          ]
         }
       ],
       "hints": [
@@ -2847,6 +2867,19 @@
           "nudge": "Hollow steel, fifty feet of it.",
           "voice": "audio/voice/ida_71ef808d.mp3",
           "nudge_voice": "audio/voice/ida_d6addd19.mp3"
+        },
+        {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
         },
         {
           "text": "I should ring the funnel with my hammer: a big noise will draw Bartholomew out.",
@@ -3495,6 +3528,35 @@
               "value": "true"
             }
           ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 520,
+            "y": 0,
+            "width": 380,
+            "height": 300
+          },
+          "count": 90,
+          "angle": 92,
+          "spread": 20,
+          "speed": 70,
+          "sway": 4,
+          "period": [1, 2],
+          "size": [2, 4],
+          "opacity": 0.8,
+          "color": [
+            214,
+            200,
+            168
+          ],
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "rail_down",
+              "value": "true"
+            }
+          ]
         }
       ],
       "hints": [
@@ -3503,6 +3565,19 @@
           "nudge": "The ship is big. A plan would help.",
           "voice": "audio/voice/ida_3614583b.mp3",
           "nudge_voice": "audio/voice/ida_dff46298.mp3"
+        },
+        {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
         },
         {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
@@ -4380,6 +4455,19 @@
           "nudge_voice": "audio/voice/ida_dff46298.mp3"
         },
         {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
+        },
+        {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
           "when": [
             {
@@ -4783,6 +4871,19 @@
           "nudge": "The ship is big. A plan would help.",
           "voice": "audio/voice/ida_3614583b.mp3",
           "nudge_voice": "audio/voice/ida_dff46298.mp3"
+        },
+        {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
         },
         {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
@@ -5210,6 +5311,19 @@
           "nudge_voice": "audio/voice/ida_dff46298.mp3"
         },
         {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
+        },
+        {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
           "when": [
             {
@@ -5622,6 +5736,19 @@
           "nudge_voice": "audio/voice/ida_dff46298.mp3"
         },
         {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
+        },
+        {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
           "when": [
             {
@@ -6028,6 +6155,19 @@
           "nudge": "The ship is big. A plan would help.",
           "voice": "audio/voice/ida_3614583b.mp3",
           "nudge_voice": "audio/voice/ida_dff46298.mp3"
+        },
+        {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
         },
         {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
@@ -6444,6 +6584,19 @@
           "nudge": "The operator's card.",
           "voice": "audio/voice/ida_9a0aaa29.mp3",
           "nudge_voice": "audio/voice/ida_99fa3319.mp3"
+        },
+        {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
         },
         {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
@@ -6874,6 +7027,19 @@
           "nudge_voice": "audio/voice/ida_dff46298.mp3"
         },
         {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
+        },
+        {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
           "when": [
             {
@@ -7282,6 +7448,19 @@
           "nudge_voice": "audio/voice/ida_dff46298.mp3"
         },
         {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
+        },
+        {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
           "when": [
             {
@@ -7524,15 +7703,15 @@
               {
                 "x": 0.46,
                 "y": 0.7,
-                "radius": 0.42,
+                "radius": 0.36,
                 "color": [
-                  235,
-                  245,
+                  240,
+                  248,
                   255
                 ],
                 "pulse_speed": 0.12,
                 "pulse_amount": 0.06,
-                "alpha": 0.16
+                "alpha": 0.26
               },
               {
                 "x": 0.15,
@@ -7665,6 +7844,19 @@
           "nudge": "The ship is big. A plan would help.",
           "voice": "audio/voice/ida_3614583b.mp3",
           "nudge_voice": "audio/voice/ida_dff46298.mp3"
+        },
+        {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
         },
         {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
@@ -8019,6 +8211,28 @@
             245,
             255
           ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 220,
+            "y": 40,
+            "width": 640,
+            "height": 300
+          },
+          "count": 7,
+          "angle": 90,
+          "spread": 2,
+          "speed": 90,
+          "sway": 0,
+          "period": [2, 5],
+          "size": [1, 2],
+          "opacity": 0.7,
+          "color": [
+            200,
+            230,
+            240
+          ]
         }
       ],
       "hints": [
@@ -8057,6 +8271,19 @@
           "nudge": "Candle wax round the lid.",
           "voice": "audio/voice/ida_c2fb67f2.mp3",
           "nudge_voice": "audio/voice/ida_733a12ac.mp3"
+        },
+        {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
         },
         {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
@@ -8296,6 +8523,19 @@
             "pulse_speed": 0.2,
             "pulse_amount": 0.08,
             "alpha": 0.08
+          },
+          {
+            "x": 0.55,
+            "y": 0.2,
+            "radius": 0.55,
+            "color": [
+              255,
+              176,
+              96
+            ],
+            "pulse_speed": 0.15,
+            "pulse_amount": 0.05,
+            "alpha": 0.12
           }
         ]
       },
@@ -8405,6 +8645,19 @@
           "nudge": "The ship is big. A plan would help.",
           "voice": "audio/voice/ida_3614583b.mp3",
           "nudge_voice": "audio/voice/ida_dff46298.mp3"
+        },
+        {
+          "text": "Something big lives in the ship. I'd look in the ballroom, forward of the stair hall.",
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "met_grouper",
+              "value": "true"
+            }
+          ],
+          "nudge": "The ballroom doors, forward.",
+          "voice": "audio/voice/ida_b423ba3e.mp3",
+          "nudge_voice": "audio/voice/ida_5343b05e.mp3"
         },
         {
           "text": "Bartholomew blocks the doorway to the cabins. Teo says groupers come to a knock: something big outside that rings.",
@@ -15328,7 +15581,7 @@
         "y": 175
       },
       "size": {
-        "width": 175,
+        "width": 75,
         "height": 380
       },
       "visual": {
@@ -15732,16 +15985,51 @@
           ],
           "then": [
             {
+              "type": "set_character",
+              "facing": "right"
+            },
+            {
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "funnel_obj_hammer",
-                  "seconds": 0.6
+                  "sprite_set": "strike_mid",
+                  "seconds": 0.2
                 },
                 {
-                  "object": "funnel_obj_hammer",
+                  "sprite_set": "strike_up",
+                  "seconds": 0.55
+                },
+                {
+                  "sprite_set": "strike_hit",
                   "seconds": 0.8,
-                  "sound": "audio/funnel_bell.mp3"
+                  "sound": "audio/funnel_bell.mp3",
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 0.7
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "bell_rust",
+                      "value": "true"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "bell_rust",
+                          "value": "false"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "strike_mid",
+                  "seconds": 0.35
                 }
               ]
             },
@@ -15764,17 +16052,46 @@
           ],
           "then": [
             {
+              "type": "set_character",
+              "facing": "right"
+            },
+            {
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "funnel_obj_hammer",
-                  "seconds": 0.6
+                  "sprite_set": "strike_mid",
+                  "seconds": 0.2
                 },
                 {
-                  "object": "funnel_obj_hammer",
+                  "sprite_set": "strike_up",
+                  "seconds": 0.55
+                },
+                {
+                  "sprite_set": "strike_hit",
                   "seconds": 0.8,
                   "sound": "audio/funnel_bell.mp3",
                   "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 0.7
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "bell_rust",
+                      "value": "true"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "bell_rust",
+                          "value": "false"
+                        }
+                      ]
+                    },
                     {
                       "type": "set_flag",
                       "flag": "funnel_rung",
@@ -15790,6 +16107,10 @@
                       "phase": "noon"
                     }
                   ]
+                },
+                {
+                  "sprite_set": "strike_mid",
+                  "seconds": 0.35
                 }
               ]
             },
@@ -15859,23 +16180,58 @@
           "when": [],
           "then": [
             {
+              "type": "set_character",
+              "facing": "right"
+            },
+            {
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "funnel_obj_hammer",
-                  "seconds": 0.6
+                  "sprite_set": "strike_mid",
+                  "seconds": 0.2
                 },
                 {
-                  "object": "funnel_obj_hammer",
+                  "sprite_set": "strike_up",
+                  "seconds": 0.55
+                },
+                {
+                  "sprite_set": "strike_hit",
                   "seconds": 0.8,
-                  "sound": "audio/funnel_bell.mp3"
+                  "sound": "audio/funnel_bell.mp3",
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 0.7
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "bell_rust",
+                      "value": "true"
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "bell_rust",
+                          "value": "false"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "strike_mid",
+                  "seconds": 0.35
                 }
               ]
             },
             {
               "type": "message",
-              "text": "BONNNG. Fifty feet of steel, and every foot of it hums. The fish scatter, then come back to see what made it.",
-              "voice": "audio/voice/ida_9422dcce.mp3"
+              "text": "BONNNG. Fifty feet of steel, and every foot of it hums. Somewhere deep inside the ship, something big turns over in the dark.",
+              "voice": "audio/voice/ida_b276daf6.mp3"
             }
           ]
         }
@@ -15883,7 +16239,7 @@
       "walk_to": {
         "x": 400,
         "y": 604,
-        "facing": "up"
+        "facing": "right"
       },
       "look_range": false
     },
@@ -17337,9 +17693,9 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "A Second Sinking",
-                          "reason": "You grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
+                          "reason": "You saw at the firing wire. The Corbetts feel the tug, take it for Sully's signal, and fire.",
                           "sound": "audio/death.mp3",
-                          "voice": "audio/voice/narrator_5323d1e6.mp3"
+                          "voice": "audio/voice/narrator_12d527e0.mp3"
                         }
                       ]
                     }
@@ -17368,9 +17724,9 @@
                               "type": "game_over",
                               "result": "lose",
                               "title": "A Second Sinking",
-                              "reason": "You grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
+                              "reason": "You saw at the firing wire. The Corbetts feel the tug, take it for Sully's signal, and fire.",
                               "sound": "audio/death.mp3",
-                              "voice": "audio/voice/narrator_5323d1e6.mp3"
+                              "voice": "audio/voice/narrator_12d527e0.mp3"
                             }
                           ]
                         }
@@ -17389,9 +17745,9 @@
                               "type": "game_over",
                               "result": "lose",
                               "title": "A Second Sinking",
-                              "reason": "You grab the firing wire to tear it out. Up top, the Corbetts feel the tug on their line and take it for Sully's signal. The Marguerite sinks a second time, with company. You can't argue with a charge: argue with the man beside it, in a language iron carries.",
+                              "reason": "You saw at the firing wire. The Corbetts feel the tug, take it for Sully's signal, and fire.",
                               "sound": "audio/death.mp3",
-                              "voice": "audio/voice/narrator_5323d1e6.mp3"
+                              "voice": "audio/voice/narrator_12d527e0.mp3"
                             }
                           ]
                         }
@@ -20451,7 +20807,7 @@
         }
       ],
       "walk_to": {
-        "x": 470,
+        "x": 530,
         "y": 620,
         "facing": "right"
       },
@@ -22050,10 +22406,26 @@
         }
       ],
       "walk_to": {
-        "x": 420,
-        "y": 598,
-        "facing": "left"
-      }
+        "x": 370,
+        "y": 600,
+        "facing": "right"
+      },
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 501,
+            "y": 600,
+            "facing": "left"
+          }
+        }
+      ]
     },
     {
       "id": "biscuit_tins",
@@ -23876,8 +24248,9 @@
                   "type": "set_view",
                   "view": "bridge",
                   "at": {
-                    "x": 200,
-                    "y": 414
+                    "x": 600,
+                    "y": 685,
+                    "facing": "right"
                   }
                 }
               ],
@@ -23886,8 +24259,8 @@
                   "type": "set_view",
                   "view": "bridge",
                   "at": {
-                    "x": 200,
-                    "y": 656
+                    "x": 330,
+                    "y": 640
                   }
                 }
               ]
@@ -23912,8 +24285,9 @@
                   "type": "set_view",
                   "view": "bridge",
                   "at": {
-                    "x": 200,
-                    "y": 414
+                    "x": 600,
+                    "y": 685,
+                    "facing": "right"
                   }
                 }
               ],
@@ -23922,8 +24296,8 @@
                   "type": "set_view",
                   "view": "bridge",
                   "at": {
-                    "x": 200,
-                    "y": 656
+                    "x": 330,
+                    "y": 640
                   }
                 }
               ]
@@ -24682,6 +25056,11 @@
           ]
         }
       ],
+      "walk_to": {
+        "x": 430,
+        "y": 604,
+        "facing": "left"
+      },
       "look_range": false
     },
     {
@@ -26846,7 +27225,7 @@
       },
       "size": {
         "width": 185,
-        "height": 215
+        "height": 135
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -34340,9 +34719,9 @@
         }
       ],
       "walk_to": {
-        "x": 500,
-        "y": 640,
-        "facing": "up"
+        "x": 495,
+        "y": 500,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/tenant_octopus.png",
@@ -34404,7 +34783,23 @@
         ]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 500,
+            "y": 640,
+            "facing": "up"
+          }
+        }
+      ]
     },
     {
       "id": "tenant_lobster",
@@ -36142,46 +36537,6 @@
         "scale": 2.0
       },
       "look_range": false
-    },
-    {
-      "id": "funnel_obj_hammer",
-      "name": "Ida",
-      "description": "Ida.",
-      "position": {
-        "x": 400,
-        "y": 604
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/ida_hammer.png",
-        "frame_width": 51,
-        "frame_height": 89,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true,
-        "tether": {
-          "from": [0, 520],
-          "sag": 60,
-          "color": [
-            30,
-            32,
-            34
-          ],
-          "width": 3,
-          "attach": [0.5882, 0.1236]
-        }
-      },
-      "initial_state": "default",
-      "initially_visible": false
     },
     {
       "id": "stern_hull_hammer",
