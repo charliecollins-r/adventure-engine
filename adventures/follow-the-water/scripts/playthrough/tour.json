@@ -641,7 +641,7 @@
         "item": "torch"
       }
     ],
-    "wait": 3000,
+    "wait": 8000,
     "capture": "on_expect",
     "expect": {
       "frames": {
