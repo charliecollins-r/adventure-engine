@@ -36,8 +36,11 @@ CUES = [('cave_v1.mp3', 'cave.mp3', 72, 36), ('finale_v1.mp3', 'finale.mp3', 80,
         # out from about 36 s, and a cut at 43 beats or more lands in that fade, a hole at the wrap)
         ('jungle_hush_v1.mp3', 'area_jungle.mp3', 72, 42),
         # the water theme, cut by hand before this script (Dec 22 2026: its file clicked at the wrap, a 0.08 step against
-        # 0.035 inside, the limiter's 5 ms delay): the same 21.8 s cut, made here now so it rebuilds
-        ('area_water_v1.mp3', 'area_water.mp3', 88, 32)]
+        # 0.035 inside, the limiter's 5 ms delay): the same 21.8 s cut, made here now so it rebuilds; 42 beats since
+        # round 22 (28.6 s, the panel: a 22 s loop on the river and the creek): the take runs 32 s and stops short; 44
+        # beats (30.0 s) put the package 7 KB over its budget, 42 wraps clean (100 ms -19.3 dB against -19.5 round it,
+        # step 0.004 against 0.050 inside)
+        ('area_water_v1.mp3', 'area_water.mp3', 88, 42)]
 
 
 def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0):

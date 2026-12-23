@@ -1,8 +1,8 @@
 {
   "file": "sprites/react_croc_turn.png",
-  "frame_width": 38,
-  "frame_height": 12,
-  "columns": 8,
+  "frame_width": 54,
+  "frame_height": 15,
+  "columns": 10,
   "rows": 1,
   "frame_rate": 4,
   "scale": 2.0,

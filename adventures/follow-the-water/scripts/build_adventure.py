@@ -484,7 +484,9 @@ LANE_SPOT = (548, 636, 'right')    # the chop at the fallen tops (round 20: was 
 # round 21 (the designer: the room faded before she walked the lane she had cut): the way down to the swath is taken
 # from the lane's head, and she walks it, down between the cut logs and out at the frame's foot, before the room changes
 LANE_HEAD = (600, 640, 'down')
-LANE_WALK = [TRAVERSE([(600, 640), (602, 672), (605, 704), (608, 760)], 2.0, 'walk', facing='down', hide_at_end=True,
+# round 22 (the panel: she faded with her head and shoulders still in the frame): she walks on until the whole figure is
+# below the frame's foot, at the same pace, before the room changes
+LANE_WALK = [TRAVERSE([(600, 640), (602, 672), (605, 704), (608, 760), (612, 960)], 5.2, 'walk', facing='down', hide_at_end=True,
                       then=[VIEW('swath', at=(490, 548))])]
 TIN_AT = (156, 220)
 _mt = json.load(open(os.path.join(SCN, 'sprites', 'machete_tin.json')))
@@ -591,6 +593,9 @@ crash_objs = [
                                               "cut my way through.")])),
     # the lane south made plain (owner, Dec 19 2026): torn earth through the ferns at the bottom edge, drawn in code
     prop('crash_path', 'Lane', 600, 720, S('crash_path', pass_through=True), layer='floor'),
+    # round 22 (the panel: no payoff once the lane was cut): daylight from the open swath on the lane's foot
+    prop('crash_path_open', 'Lane', 600, 720, S('crash_path_open', pass_through=True, filter='none'), layer='floor',
+         visible_when=[F('lane_cut')]),
     # round 19: once cut, the tops leave chips, cut lengths and torn leaves either side of the lane (build_sprites.py)
     # (a step down, brightness 0.88, so its fresh chips stay the one light note on the lane, not a lit patch)
     # round 20: two cut lengths of the trunks pushed to the lane's sides, set a little up the lane where the tops lay
@@ -1072,6 +1077,8 @@ ridge_objs = [
     obj('stump', 'Burnt stump', 'A charred pine stump, its heart glistening with resin.', 460, 250, 140, 280,
         STUMP_ANSWERS('stump'), walk_to=(640, 525, 'left')),
     prop('stump_split', 'Burnt stump', 538, 416, S('stump_split', pass_through=True), visible_when=[F('stump_split')]),
+    # round 22 (the panel: the painted hearts glowed like embers): weathered grey wood with one resin streak until split
+    prop('stump_whole', 'Burnt stump', 538, 416, S('stump_whole', pass_through=True), visible_when=[NF('stump_split')]),
     obj('berries', 'Red berries', 'A bush hung with shiny red berries.', 690, 360, 270, 190, [
         I('look', SAY("Shiny red berries, and plenty of them. I don't know what they are. That's all I need to "
                       "know about them.")),
@@ -1086,6 +1093,8 @@ ridge_objs = [
         STUMP_ANSWERS('stump_east'), walk_to=(768, 616, 'right')),
     prop('stump_east_split', 'Burnt stump', 930, 552, S('stump_east_split', pass_through=True),
          visible_when=[F('stump_east_split')]),
+    prop('stump_east_whole', 'Burnt stump', 930, 552, S('stump_east_whole', pass_through=True),
+         visible_when=[NF('stump_east_split')]),
     obj('dead_pines', 'Burnt pines', 'Tall, black, dead pines.', 0, 0, 960, 220, [
         I('look', SAY("Old pines, killed by lightning years ago and still standing. From the top of the fig they "
                       "looked like burnt matches.")),
@@ -1664,12 +1673,14 @@ CROC_EVENTS = [
                                                     NF('croc_warned'), NF('croc_lured')]},
        # round 18: and the knobs are seen to turn, a V of ripples opening behind them (build_reactions.py
        # `croc_turn`), the croc itself back in its place after
-       'effects': [SF('croc_warned'), SF('croc_edge', 'false'),
-                   {'type': 'play_pose', 'steps': [{'object': 'croc_turn', 'seconds': 2.2}], 'hide_player': False,
-                    'instead_of': ['croc']},
+       # round 22 (the panel: the warning was told, not staged): she stops on the soft grass facing the water, the
+       # knobs come round to her with rings spreading, and only once they have does she back off onto the clay (she
+       # stays where she came to rest, so no zone is crossed again: the walk back's end clears the flag)
+       'effects': [SF('croc_warned'), SF('croc_edge', 'false'), {'type': 'set_character', 'facing': 'up'},
                    SAY("The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the "
                        "clay. Two body lengths, Pruitt said."),
-                   TRAVERSE([CROC_BACK[side]], from_here=True)]} for side in ('west', 'east')],
+                   {'type': 'play_pose', 'steps': [{'object': 'croc_turn', 'seconds': 2.4}], 'hide_player': False,
+                    'instead_of': ['croc'], 'then': [TRAVERSE([CROC_BACK[side]], from_here=True)]}]} for side in ('west', 'east')],
     # back at the ruin, the croc goes back to its spot (the next visit needs another stone), and where she stood on
     # the bank while it was away is forgotten
     {'id': 'croc_settles', 'trigger': {'type': 'all_of', 'conditions': [{'type': 'view_is', 'view': 'ruin'},
@@ -1785,7 +1796,9 @@ hill_objs = [
 for o in aguada_objs:
     if o['id'] == 'croc':
         o['position'] = {'x': CROC_REST[0], 'y': CROC_REST[1]}      # in the open water between the lily pads
-aguada_objs.append(prop('croc_turn', 'Crocodile', *CROC_REST, S('react_croc_turn', pass_through=True), visible=False))
+CROC_TURN_DROP = round(3 * 720 / 270)                # build_reactions.py CROC_TURN_DOWN rows below the croc's foot
+aguada_objs.append(prop('croc_turn', 'Crocodile', CROC_REST[0], CROC_REST[1] + CROC_TURN_DROP,
+                        S('react_croc_turn', pass_through=True), visible=False))
 
 # ── the jungle as a larder (owner, Dec 19 2026: "food is available in 75% of the screens ... how rich the jungle is
 # in nutrients. So you can find edible food anywhere. So we never get rid of the meter. And we put some like poisonous
@@ -1836,6 +1849,8 @@ trail_objs += [
     ], walk_to=(372, 460, 'up'), look_range=False, sprite=S('food_tortillas', pass_through=False)),
 ]
 fig_objs += [
+    # round 22: the liana she cuts, falling beside her as she hauls it down (THEN_EFFECTS)
+    prop('liana_fall', 'Liana', 704, 330, S('liana_fall', pass_through=True), visible=False),
     FOOD('fallen_figs', 'Fallen figs', 'Small purple figs dropped among the roots.', (580, 514),
          "Little purple figs, dropped from the top where the monkeys feed. Strangler figs: fruit I can name, and "
          "everything in this forest eats them.",
@@ -1857,14 +1872,14 @@ ridge_objs += [
          "Little yellow cherries in the grass under the pines: nance, craboo. The pine ridge's own fruit. Those "
          "berries over there I can't name; these I can.",
          "Sour, sweet, then that cheesy smell. A handful, and the ridge stops tilting.",
-         sprite='food_plums', walk_to=(420, 606, 'left'), box=(60, 30)),
+         sprite='food_nance', walk_to=(420, 606, 'left'), box=(60, 30)),
 ]
 falls_objs += [
     FOOD('nance', 'Yellow fruit', 'Small yellow fruit fallen on the rock.', (612, 462),
          "Little yellow cherries that smell like strong cheese: nance. Craboo, in Belize Town. The market women sell "
          "it by the cupful.",
          "Sour, then sweet, then cheesy. I eat them by the handful and spit the stones over the falls.",
-         sprite='food_plums', walk_to=(660, 492, 'left'), box=(60, 30)),
+         sprite='food_nance', walk_to=(660, 492, 'left'), box=(60, 30)),
 ]
 pool_objs += [
     FOOD('jobos', 'Yellow plums', 'Yellow plums fallen on the sand under the tree.', (560, 572),
@@ -2865,7 +2880,8 @@ adventure = {
                  'pose_fit': {**{k: 'she kneels: the frame is cropped to the kneeling figure' for k in ('fire_pit_kneel', 'creek_water_kneel', 'driftwood_kneel',
                                                                                                       'driftwood_kneel_torch', 'driftwood_kneel_leaves')},
                               # round 19: her reach-high figure at her own size, the blade raised 18 rows over her head
-                              'bananas_plant_chop_high': 'the machete raised over her head: her own size, the blade above it'},
+                              'bananas_plant_chop_high': 'the machete raised over her head: her own size, the blade above it',
+                              'lianas_chop_high': 'the machete raised over her head: her own size, the blade above it'},
                  # round 18: he is swapped in from the tail-swing sheet, whose top is his seat (the sheet's foot
                  # is his lowest reach, so the two positions are 82 units apart though he never jumps)
                  'pop_in': {'capuchin_eat': 'swapped in from capuchin_hang at the top of its swing, on his seat'},
@@ -2998,7 +3014,14 @@ adventure = {
                # low she says so, in her recorded hint nudge, after whatever she is saying; once a game
                {'id': 'energy_low', 'one_shot': True,
                 'trigger': {'type': 'meter_below', 'meter': 'energy', 'threshold': 2},
-                'effects': [SAY(EAT_NUDGE)]}],
+                'effects': [SAY(EAT_NUDGE)]},
+               # round 22 (the panel: on the main route Energy ran out between the ridge and the second crossing): the
+               # first time she comes through Don Tito's camp worn down (two squares or fewer), he offers her a
+               # tortilla himself (his recorded line, the one his tortillas' Hand plays), before the second crossing
+               {'id': 'tito_feeds_her', 'one_shot': True,
+                'trigger': {'type': 'all_of', 'conditions': [{'type': 'view_is', 'view': 'trail'},
+                                                             {'type': 'meter_below', 'meter': 'energy', 'threshold': 3}]},
+                'effects': [FULL('energy'), TITO(TORTILLA_LINE)]}],
     'phases': [{'id': 'start', 'name': 'The crash', 'on_enter': [ADD('lighter'), opening]}],
 }
 
@@ -3104,12 +3127,20 @@ POSED_ON_HER = {('driftwood', 'machete')}
 WITH_PROP = {('fire_pit', 'tube_creek'): 'boil_pot'}
 # a stroke struck up at something overhead instead of down (round 19: the creek's banana bunch hangs above her head;
 # build_sprites.py `with_machete`)
-CHOP_HIT = {'bananas_plant': 'chop_high', 'lane_brush': 'chop_low'}
+CHOP_HIT = {'bananas_plant': 'chop_high', 'lane_brush': 'chop_low', 'lianas': 'chop_high'}
 # the wind-up before each stroke, when it isn't the blade over her shoulder (round 20, the panel: "Low strokes, away
 # from my legs" over an overhead swing): the lane's blade raised from the waist (build_sprites.py `low_stroke`)
 CHOP_UP = {'lane_brush': 'chop_low_up'}
 # after the strokes, the pose that finishes the deed: she drinks from the cut vine (round 3: told, not shown)
-THEN_POSE = {'water_vine': 'drink'}
+THEN_POSE = {'water_vine': 'drink',
+             # round 22 (the panel: she swung level at air under "I cut one as high as I can reach and pull ... I
+             # coil it over my shoulder"): the high stroke, then she hauls the cut vine down (it falls beside her,
+             # LIANA_FALL), then stands with the coil over her shoulder as the item is hers
+             'lianas': ['rope', 'coil']}
+THEN_SECONDS = {'drink': 1.8, 'rope': 1.3, 'coil': 1.6}
+LIANA_FALL = [SHOW('liana_fall'),
+              MOVE_OBJ('liana_fall', [(704, 330), (700, 470), (698, 566)], 0.8, hide_at_end=True, fade_out=0.3)]
+THEN_EFFECTS = {('lianas', 'rope'): LIANA_FALL}
 # the thing in her hand as she kneels, before the frame the deed lands on (round 18: the signal fire was full on the
 # kneel's first frame): the torch held out at the heap, an armful of green leaves (build_reactions.py `kneel_with`)
 IN_HAND = {('driftwood', 'torch'): 'kneel_torch', ('driftwood', 'green_leaves'): 'kneel_leaves'}
@@ -3127,7 +3158,9 @@ def pose_props(adventure):
     for oid, (kind, _) in POSED.items():
         o = next(x for x in adventure['objects'] if x['id'] == oid)
         side = 'l' if o['walk_to'].get('facing') == 'left' else 'r'
-        names = ([CHOP_UP.get(oid, 'chop_up'), CHOP_HIT.get(oid, 'chop_down')] if kind == 'chop' else [kind]) + ([THEN_POSE[oid]] if oid in THEN_POSE else []) \
+        finish = THEN_POSE.get(oid, [])
+        finish = [finish] if isinstance(finish, str) else finish
+        names = ([CHOP_UP.get(oid, 'chop_up'), CHOP_HIT.get(oid, 'chop_down')] if kind == 'chop' else [kind]) + finish \
             + sorted({n for (o2, _), n in IN_HAND.items() if o2 == oid})
         for n in names:
             pid = f'{oid}_{n}'
@@ -3168,8 +3201,11 @@ def pose_props(adventure):
                     + [pose_step(f'{oid}_{up}', 0.35 if one else 0.3),
                        pose_step(f'{oid}_{hit}', 0.6 if one else 0.45, sound=snd,
                                  effects=[] if oid in THEN_POSE else deeds)]
-                if oid in THEN_POSE:   # the deed lands on the finishing pose (the water is drunk as she drinks)
-                    steps.append(pose_step(f'{oid}_{THEN_POSE[oid]}', 1.8, effects=deeds))
+                if oid in THEN_POSE:   # the deed lands on the last finishing pose (the water is drunk as she drinks)
+                    for i, n in enumerate(finish):
+                        last = i == len(finish) - 1
+                        steps.append(pose_step(f'{oid}_{n}', THEN_SECONDS[n],
+                                               effects=[*THEN_EFFECTS.get((oid, n), []), *(deeds if last else [])]))
             elif (oid, it.get('item')) in WITH_PROP:   # a thing set in place for the deed, there while she kneels
                 steps = [pose_step(f'{oid}_{kind}', 1.6, sound=snd), pose_step(f'{oid}_{kind}', 2.0, effects=deeds)]
                 it['then'] = [play_pose(steps=steps, also=[WITH_PROP[(oid, it['item'])]]), *words]

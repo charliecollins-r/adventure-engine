@@ -426,26 +426,48 @@ REACT['react_croc_look'] = ([f[0], shift(f[0], 1), shift(f[0], 2), shift(f[0], 1
 
 # round 18 (the panel: "the two knobs turn my way" with nothing shown): it swings toward the bank, a V of ripples
 # opening behind its head as it comes round, wider frame by frame, then settling; the croc on the canvas's foot
-# (its spot unchanged), the canvas widened on both sides by the same and raised for the wake
-def croc_turn(cell, arm, pad=8, up=6):
+# (its spot unchanged), the canvas widened on both sides by the same and raised for the wake.
+# round 22 (the panel: still too small to read at 100%): its eyes come round to her, each knob's eye drawn three
+# pixels wide and two tall, yellow with a black slit, and rings of ripples spread round the head as it turns; the
+# canvas runs DOWN rows below the croc's foot too, so its prop stands that much lower (build_adventure.py
+# CROC_TURN_DROP), the croc on the water where it always is
+CROC_TURN_DOWN = 3
+
+
+def croc_turn(cell, arm, pad=16, up=6, down=CROC_TURN_DOWN):
     h, w = cell.shape[:2]
-    out = np.zeros((h + up, w + 2 * pad, 4), np.uint8)
+    out = np.zeros((h + up + down, w + 2 * pad, 4), np.uint8)
     ripple, foam = (150, 184, 156), (196, 222, 204)
     ax, ay = pad + 15, up                            # the V's point: between the eyes, at the water line
-    for i in range(1, arm + 1):
+    for i in range(1, min(arm, 4) + 1):
         for sx in (-1, 1):
             x, y = ax + sx * (i * 2), ay - i
             for dx in (0, sx):
                 if 0 <= y < out.shape[0] and 0 <= x + dx < out.shape[1]:
                     out[y, x + dx] = (*(foam if i == arm else ripple), 255)
+    cx, cy = pad + w / 2, up + h - 1.5               # rings round the head, at the water line
+    for k, col in ((arm, foam), (arm - 2, ripple)):
+        if k < 1:
+            continue
+        rx, ry = w / 2 + 2 * k, 1.5 + 0.9 * k
+        for y in range(out.shape[0]):
+            for x in range(out.shape[1]):
+                r = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2
+                if 0.8 <= r <= 1.0 and (x + y) % 2 == 0:
+                    out[y, x] = (*col, 255)
     body = np.zeros_like(out)
-    body[up:, pad:pad + w] = cell
+    body[up:up + h, pad:pad + w] = cell
+    if arm >= 2:                                     # the eyes come round: wide, yellow, a black slit
+        for ex in (11, 16):
+            for yy in (0, 1, 2):
+                for xx in (ex, ex + 1, ex + 2):
+                    body[up + yy, pad + xx] = (*((24, 20, 30) if yy == 0 or xx == ex + 1 else (236, 214, 58)), 255)
     on = body[..., 3] > 0
     out[on] = body[on]
     return out
 
 
-REACT['react_croc_turn'] = ([croc_turn(f[0], a) for a in (0, 1, 2, 3, 4, 4, 3, 2)], 4)
+REACT['react_croc_turn'] = ([croc_turn(f[0], a) for a in (0, 1, 2, 3, 4, 5, 5, 4, 3, 2)], 4)
 f = frames('snake')
 REACT['react_snake'] = ([f[i] for i in (9, 10, 9, 10, 0)], 6)
 
