@@ -5,6 +5,7 @@
 import { memo, useState } from 'react';
 import { PLAYER_COLOURS, type Cmd, type Control, type Mode, type Player } from './protocol';
 import { cursorSet } from '../cursors';
+import { cursorTagText } from './labels';
 
 /** A thing under a cursor, as this screen sees it: its name mid-sentence, and what one smart click on it means. */
 export interface Thing { name: string; smart: 'hand' | 'move' | 'look' }
@@ -99,9 +100,11 @@ const HOT: Record<string, [number, number]> = { look: [16, 14], move: [14, 30], 
  *  Suggestion pins are not cursors: they stay solid. */
 export const REMOTE_CURSOR_OPACITY = 0.5;
 
-export const RemoteCursors = memo(function RemoteCursors({ cursors, players, itemName, itemIcon, thing }: {
+export const RemoteCursors = memo(function RemoteCursors({ cursors, players, itemName, itemIcon, thing, suggesting }: {
   cursors: RemoteCursor[]; players: Player[]; itemName: (id: string) => string;
   itemIcon?: (id: string) => string | null; thing?: (id: string) => Thing | null;
+  /** the slots whose suggestion pill is showing: their tag keeps only the name (the pill says the rest) */
+  suggesting?: readonly number[];
 }) {
   const now = Date.now();
   return (
@@ -131,7 +134,7 @@ export const RemoteCursors = memo(function RemoteCursors({ cursors, players, ite
             {/* the tag reads to the right of the cursor, or to its left in the right third so it never runs off the screen */}
             <div data-cursor-tag style={{ position: 'absolute', ...(c.x > 620 ? { right: hx + 6 } : { left: (c.item ? 44 : 34) - hx }), top: (c.item ? 26 : 22) - hy, whiteSpace: 'nowrap', font: '600 12px/1.2 system-ui, sans-serif',
               color: '#1a1208', background: colour, borderRadius: 4, padding: '1px 6px', boxShadow: '0 1px 3px rgba(0,0,0,0.6)' }}>
-              {name}{doing ? ` · ${doing}` : ''}
+              {cursorTagText(name, doing, suggesting?.includes(c.slot) ?? false)}
             </div>
           </div>
         );

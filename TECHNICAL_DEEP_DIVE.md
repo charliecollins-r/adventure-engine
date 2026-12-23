@@ -1360,8 +1360,12 @@ Up to four players share one game (plan and rules: `docs/STEAM.md` → Part 3). 
 - **Cursors that show the action.** A cursor message carries the verb, the held item and the object under the pointer
   (`obj`, from the hotspot's `data-object-id`). `RemoteCursors` draws the cursor that player sees (the verb's
   pixel-art icon or the held item's picture, ringed in their colour) and a tag in words (`cursorAction`: "Sam · Look
-  at toy chest", "Use magnet on floor crack"), naming only things visible on this screen. In the right third of the
-  picture the tag reads to the left of the cursor, so it never runs off the screen.
+  at Toy chest", "Use Magnet on Floor crack"), naming only things visible on this screen. In the right third of the
+  picture the tag reads to the left of the cursor, so it never runs off the screen. The words for a thing or an item
+  come from `coop/labels.ts` (`displayName`), on each screen: its `name_in_line` if the author gave one, else its
+  `name` as the hover name shows it (never lower-cased, so "Bartholomew" stays a name), else its id made readable
+  ("toy_chest" → "Toy chest"); the wire still carries ids only. While a player's suggestion pill is up, their cursor
+  tag shows only their name (`cursorTagText`), so one label says what they mean.
 - **The invited seat.** Steam's invite window reports nothing back (no close, no choice), so `coop/inviteSeat.ts`
   spins the seat only while the window is likely open: until the player's first click or key back in the page (after
   800 ms), at most 60 s; then a still "Invited · waiting" seat with ✕ for up to 3 minutes. A refused window clears it

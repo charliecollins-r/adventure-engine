@@ -8,6 +8,17 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: co-op labels name things, not ids
+
+A filmed Marguerite ballroom shot showed "Leo · Use bartholomew" on a cursor tag and "Leo suggests: Use bartholomew"
+on the pill. The cause: co-op built its words with `AdventureEngine.inLine`, which lower-cases a name mid-sentence
+(fine for "the toy chest", wrong for the grouper Bartholomew or Halfmoon's Commodore), and fell back to the raw id when
+an item had no name. Now `client/src/coop/labels.ts` (`displayName`) gives the thing's or item's `name_in_line`, else
+its name as the hover shows it, else its id made readable ("toy_chest" → "Toy chest"), used for the cursor tags and
+the suggestion pills in `AdventurePlayer.tsx`; the protocol still sends ids. And one label at a time: while a
+player's suggestion pill is up, their cursor tag shows only their name (`cursorTagText`, `RemoteCursors suggesting`).
+Tests: `client/src/coop/labels.test.ts`.
+
 ## Dec 23 2026: the Marguerite's round 13 fixes
 
 Round 13's panel (9.04, red) found the close-ups' words smudged, the keepsakes undiscoverable, the scorpionfish's reach told from a body length away, the purser's afloat way out over the desk, the boiler room's dry air stopping at the first boiler, the ballroom the brightest interior, the octopus's ink too small to read and Gilt Edge's falling ceiling unseen. Fixed:
