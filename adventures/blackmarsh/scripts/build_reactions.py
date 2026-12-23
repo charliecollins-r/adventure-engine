@@ -135,7 +135,7 @@ def gus_sets():
     idle = np.array(Image.open("sprites/gus_idle.png").convert("RGBA"))
     meta = json.load(open("sprites/gus_idle.json")) if os.path.exists("sprites/gus_idle.json") else {}
     fh = idle.shape[0] // 3                                   # three rows: down, right, up (build_gus.py)
-    fw = meta.get("frame_width") or 78
+    fw = meta.get("frame_width") or idle.shape[1] // 105   # 105 columns (build_gus.py)
     row = idle[0:fh]
     cols = [row[:, c * fw:(c + 1) * fw] for c in range(row.shape[1] // fw)]
     chin = max(cols, key=lambda c: int(((c[..., 3] > 0) != (cols[0][..., 3] > 0)).sum()))   # the hand at his chin
@@ -146,10 +146,10 @@ def gus_sets():
 
 
 def open_hand(frame):
-    """The food-slot frame's hand without the slot's latch in it: past the fingertips (x 88 on, rows 72-84 of Gus's
-    second drawing), only skin stays, and each row of fingers gets its outline back."""
+    """The food-slot frame's hand without the slot's latch in it: past the fingertips (x 76 on, rows 62-73 of Gus's
+    second drawing at his size), only skin stays, and each row of fingers gets its outline back."""
     f = frame.copy()
-    box = f[72:84, 88:]
+    box = f[62:73, 76:]
     rgb = box[..., :3].astype(int)
     skin = (box[..., 3] > 0) & (rgb[..., 0] > 150) & (rgb[..., 0] > rgb[..., 2] + 40)
     box[~skin] = 0
@@ -158,9 +158,9 @@ def open_hand(frame):
     for i, sl in enumerate(ndimage.find_objects(lab), 1):
         if (lab[sl] == i).sum() < 12:
             f[lab == i] = 0
-    for y in range(72, 84):
+    for y in range(62, 73):
         xs = np.nonzero(f[y, :, 3])[0]
-        if len(xs) and xs.max() + 1 < f.shape[1] and xs.max() >= 85:
+        if len(xs) and xs.max() + 1 < f.shape[1] and xs.max() >= 73:
             f[y, xs.max() + 1] = (*OUTLINE, 255)
     return f
 

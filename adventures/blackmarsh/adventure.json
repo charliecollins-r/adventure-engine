@@ -10242,12 +10242,12 @@
           },
           {
             "file": "sprites/gus_lie_back.png",
-            "frame_width": 126,
-            "frame_height": 63,
+            "frame_width": 109,
+            "frame_height": 54,
             "columns": 2,
             "scale": 2.0,
             "frame_rate": 0,
-            "at": [226.0, 538.7],
+            "at": [241.0, 538.7],
             "fade": 0,
             "frames": [
               0
@@ -10324,111 +10324,111 @@
           "shapes": 3,
           "columns": 105,
           "anchor": [
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [38, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [38, 25],
-            [38, 25],
-            [38, 25],
-            [38, 25],
-            [38, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [42, 25],
-            [42, 25],
-            [42, 25],
-            [42, 25],
-            [42, 25],
-            [42, 25],
-            [42, 25],
-            [42, 25],
-            [42, 25],
-            [42, 25],
-            [42, 25],
-            [42, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25],
-            [37, 25]
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [33, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [33, 22],
+            [33, 22],
+            [33, 22],
+            [33, 22],
+            [33, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [38, 22],
+            [38, 22],
+            [38, 22],
+            [38, 22],
+            [38, 22],
+            [38, 22],
+            [38, 22],
+            [38, 22],
+            [38, 22],
+            [38, 22],
+            [38, 22],
+            [38, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22],
+            [32, 22]
           ],
           "directions": [
             "down"
@@ -10452,12 +10452,12 @@
           "shapes": 3,
           "columns": 6,
           "anchor": [
-            [38, 25],
-            [37, 25],
-            [37, 25],
-            [38, 25],
-            [37, 25],
-            [38, 25]
+            [32, 22],
+            [32, 22],
+            [33, 22],
+            [32, 22],
+            [33, 22],
+            [33, 22]
           ],
           "directions": [
             "down"
@@ -10466,8 +10466,8 @@
       },
       "scratch": {
         "file": "sprites/gus_scratch.png",
-        "frame_width": 78,
-        "frame_height": 148,
+        "frame_width": 68,
+        "frame_height": 129,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10478,8 +10478,8 @@
       },
       "reach": {
         "file": "sprites/gus_reach.png",
-        "frame_width": 106,
-        "frame_height": 148,
+        "frame_width": 91,
+        "frame_height": 128,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -10489,8 +10489,8 @@
       },
       "caught": {
         "file": "sprites/gus_caught.png",
-        "frame_width": 78,
-        "frame_height": 148,
+        "frame_width": 68,
+        "frame_height": 129,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10501,8 +10501,8 @@
       },
       "collapse": {
         "file": "sprites/gus_collapse.png",
-        "frame_width": 144,
-        "frame_height": 148,
+        "frame_width": 125,
+        "frame_height": 129,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10513,8 +10513,8 @@
       },
       "flat": {
         "file": "sprites/gus_flat.png",
-        "frame_width": 144,
-        "frame_height": 148,
+        "frame_width": 125,
+        "frame_height": 129,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -10524,8 +10524,8 @@
       },
       "take": {
         "file": "sprites/gus_take.png",
-        "frame_width": 113,
-        "frame_height": 174,
+        "frame_width": 102,
+        "frame_height": 151,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10536,8 +10536,8 @@
       },
       "take_up": {
         "file": "sprites/gus_take_up.png",
-        "frame_width": 85,
-        "frame_height": 174,
+        "frame_width": 81,
+        "frame_height": 151,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10548,8 +10548,8 @@
       },
       "crouch_down": {
         "file": "sprites/gus_crouch_down.png",
-        "frame_width": 106,
-        "frame_height": 148,
+        "frame_width": 91,
+        "frame_height": 128,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10560,8 +10560,8 @@
       },
       "saw_up": {
         "file": "sprites/gus_saw_up.png",
-        "frame_width": 85,
-        "frame_height": 174,
+        "frame_width": 81,
+        "frame_height": 151,
         "columns": 4,
         "rows": 1,
         "frame_rate": 4,
@@ -10572,14 +10572,14 @@
       }
     },
     "lip_sync": "always",
-    "frame_width": 78,
-    "frame_height": 148,
+    "frame_width": 68,
+    "frame_height": 129,
     "scale": 2.0,
-    "walk_speed": 130,
+    "walk_speed": 112,
     "walk_in": true,
     "shadow": {
-      "width": 62,
-      "height": 12,
+      "width": 54,
+      "height": 11,
       "opacity": 0.55,
       "offset_y": -2
     },
@@ -26522,7 +26522,7 @@
                       "type": "traverse",
                       "from_here": true,
                       "path": [
-                        [669, 622]
+                        [684, 597]
                       ],
                       "sprite_set": "walk",
                       "facing": "right",
@@ -26606,7 +26606,7 @@
                       "type": "traverse",
                       "from_here": true,
                       "path": [
-                        [669, 622]
+                        [684, 597]
                       ],
                       "sprite_set": "walk",
                       "facing": "right",
@@ -32119,7 +32119,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [403, 662]
+                [388, 637]
               ],
               "sprite_set": "walk",
               "facing": "left",
@@ -33740,7 +33740,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [403, 662]
+                [388, 637]
               ],
               "sprite_set": "walk",
               "facing": "left",
@@ -33858,7 +33858,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [403, 662]
+                [388, 637]
               ],
               "sprite_set": "walk",
               "facing": "left",
@@ -33906,8 +33906,8 @@
         }
       ],
       "walk_to": {
-        "x": 403,
-        "y": 662,
+        "x": 388,
+        "y": 637,
         "facing": "left"
       },
       "sprite": {
@@ -38509,7 +38509,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [403, 662]
+                [388, 637]
               ],
               "sprite_set": "walk",
               "facing": "left",
@@ -40093,8 +40093,8 @@
         }
       ],
       "walk_to": {
-        "x": 382,
-        "y": 714,
+        "x": 367,
+        "y": 695,
         "facing": "left"
       },
       "look_range": 160
@@ -40148,7 +40148,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [403, 662]
+                [388, 637]
               ],
               "sprite_set": "walk",
               "facing": "left",
@@ -41357,8 +41357,8 @@
         }
       ],
       "walk_to": {
-        "x": 411,
-        "y": 656,
+        "x": 421,
+        "y": 606,
         "facing": "up"
       },
       "look_range": 170,
@@ -43357,8 +43357,8 @@
         }
       ],
       "walk_to": {
-        "x": 492,
-        "y": 660,
+        "x": 502,
+        "y": 609,
         "facing": "up"
       },
       "look_range": 150
@@ -43477,8 +43477,8 @@
         }
       ],
       "walk_to": {
-        "x": 551,
-        "y": 689,
+        "x": 561,
+        "y": 639,
         "facing": "up"
       },
       "look_range": 160
@@ -47598,8 +47598,8 @@
         }
       ],
       "walk_to": {
-        "x": 551,
-        "y": 689,
+        "x": 561,
+        "y": 639,
         "facing": "up"
       }
     },
@@ -52102,8 +52102,8 @@
         }
       ],
       "walk_to": {
-        "x": 455,
-        "y": 703,
+        "x": 458,
+        "y": 693,
         "facing": "right"
       },
       "look_range": 130
@@ -52205,8 +52205,8 @@
         }
       ],
       "walk_to": {
-        "x": 525,
-        "y": 695,
+        "x": 535,
+        "y": 645,
         "facing": "up"
       },
       "sprite": {
@@ -52356,8 +52356,8 @@
         }
       ],
       "walk_to": {
-        "x": 525,
-        "y": 695,
+        "x": 535,
+        "y": 645,
         "facing": "up"
       },
       "look_range": 140
@@ -52656,8 +52656,8 @@
         }
       ],
       "walk_to": {
-        "x": 661,
-        "y": 714,
+        "x": 671,
+        "y": 708,
         "facing": "up"
       },
       "look_range": 150
@@ -54978,7 +54978,7 @@
         }
       ],
       "walk_to": {
-        "x": 335,
+        "x": 345,
         "y": 714,
         "facing": "up"
       }
@@ -55131,8 +55131,8 @@
         }
       ],
       "walk_to": {
-        "x": 220,
-        "y": 684,
+        "x": 205,
+        "y": 659,
         "facing": "left"
       },
       "look_range": 160
@@ -57386,8 +57386,8 @@
         }
       ],
       "walk_to": {
-        "x": 399,
-        "y": 714,
+        "x": 384,
+        "y": 705,
         "facing": "left"
       },
       "look_range": 140
@@ -62082,12 +62082,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 590,
+        "x": 602,
         "y": 612
       },
       "size": {
-        "width": 226,
-        "height": 381
+        "width": 196,
+        "height": 328
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62098,8 +62098,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_kneel_bail.png",
-        "frame_width": 113,
-        "frame_height": 143,
+        "frame_width": 98,
+        "frame_height": 123,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -62112,12 +62112,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 590,
+        "x": 602,
         "y": 612
       },
       "size": {
-        "width": 226,
-        "height": 381
+        "width": 196,
+        "height": 328
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62128,8 +62128,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_kneel_talk.png",
-        "frame_width": 113,
-        "frame_height": 143,
+        "frame_width": 98,
+        "frame_height": 123,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62142,7 +62142,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [94, 64]
+            [81, 54]
           ]
         }
       }
@@ -62156,8 +62156,8 @@
         "y": 653.3
       },
       "size": {
-        "width": 214,
-        "height": 309
+        "width": 186,
+        "height": 266
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62168,8 +62168,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_saw.png",
-        "frame_width": 107,
-        "frame_height": 116,
+        "frame_width": 93,
+        "frame_height": 100,
         "columns": 4,
         "rows": 1,
         "frame_rate": 4,
@@ -62186,8 +62186,8 @@
         "y": 653.3
       },
       "size": {
-        "width": 214,
-        "height": 309
+        "width": 186,
+        "height": 266
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62198,8 +62198,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_lift.png",
-        "frame_width": 107,
-        "frame_height": 116,
+        "frame_width": 93,
+        "frame_height": 100,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -62213,12 +62213,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 590,
+        "x": 602,
         "y": 612
       },
       "size": {
-        "width": 226,
-        "height": 381
+        "width": 196,
+        "height": 328
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62229,8 +62229,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_kneel_reach.png",
-        "frame_width": 113,
-        "frame_height": 143,
+        "frame_width": 98,
+        "frame_height": 123,
         "columns": 3,
         "rows": 1,
         "frame_rate": 2,
@@ -62244,12 +62244,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 226.0,
+        "x": 241.0,
         "y": 538.7
       },
       "size": {
-        "width": 252,
-        "height": 168
+        "width": 218,
+        "height": 144
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62260,8 +62260,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_lie_back.png",
-        "frame_width": 126,
-        "frame_height": 63,
+        "frame_width": 109,
+        "frame_height": 54,
         "columns": 2,
         "rows": 1,
         "frame_rate": 0,
@@ -62286,8 +62286,8 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [99, 9],
-            [99, 9]
+            [86, 7],
+            [86, 7]
           ]
         }
       },
@@ -62323,8 +62323,8 @@
         "y": 656.0
       },
       "size": {
-        "width": 154,
-        "height": 346
+        "width": 134,
+        "height": 298
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62335,8 +62335,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_sit_edge.png",
-        "frame_width": 77,
-        "frame_height": 130,
+        "frame_width": 67,
+        "frame_height": 112,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62349,7 +62349,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [36, 26]
+            [31, 22]
           ]
         },
         "edge_ok": [
@@ -62372,12 +62372,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 760,
-        "y": 640
+        "x": 765,
+        "y": 622
       },
       "size": {
-        "width": 212,
-        "height": 394
+        "width": 182,
+        "height": 341
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62388,8 +62388,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_slot.png",
-        "frame_width": 106,
-        "frame_height": 148,
+        "frame_width": 91,
+        "frame_height": 128,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62402,7 +62402,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [61, 41]
+            [53, 36]
           ]
         }
       }
@@ -62412,12 +62412,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 760,
+        "x": 765,
         "y": 640
       },
       "size": {
-        "width": 212,
-        "height": 394
+        "width": 182,
+        "height": 341
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62428,8 +62428,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_crouch.png",
-        "frame_width": 106,
-        "frame_height": 148,
+        "frame_width": 91,
+        "frame_height": 128,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62443,11 +62443,11 @@
       "description": "Me.",
       "position": {
         "x": 482.5,
-        "y": 687.3
+        "y": 663.3
       },
       "size": {
-        "width": 230,
-        "height": 400
+        "width": 198,
+        "height": 346
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62458,8 +62458,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_crawl.png",
-        "frame_width": 115,
-        "frame_height": 150,
+        "frame_width": 99,
+        "frame_height": 130,
         "columns": 4,
         "rows": 1,
         "frame_rate": 2,
@@ -62478,8 +62478,8 @@
         "y": 652
       },
       "size": {
-        "width": 174,
-        "height": 480
+        "width": 150,
+        "height": 416
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62490,8 +62490,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_mirror.png",
-        "frame_width": 87,
-        "frame_height": 180,
+        "frame_width": 75,
+        "frame_height": 156,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -62508,8 +62508,8 @@
         "y": 600
       },
       "size": {
-        "width": 168,
-        "height": 557
+        "width": 146,
+        "height": 482
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62520,8 +62520,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_hook.png",
-        "frame_width": 84,
-        "frame_height": 209,
+        "frame_width": 73,
+        "frame_height": 181,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -62534,12 +62534,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 215.0,
+        "x": 229.0,
         "y": 538.7
       },
       "size": {
-        "width": 230,
-        "height": 205
+        "width": 198,
+        "height": 178
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62550,8 +62550,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_elbow.png",
-        "frame_width": 115,
-        "frame_height": 77,
+        "frame_width": 99,
+        "frame_height": 67,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62583,11 +62583,11 @@
       "description": "Me.",
       "position": {
         "x": 275.0,
-        "y": 634.7
+        "y": 616.0
       },
       "size": {
-        "width": 178,
-        "height": 322
+        "width": 154,
+        "height": 277
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62598,8 +62598,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_swing.png",
-        "frame_width": 89,
-        "frame_height": 121,
+        "frame_width": 77,
+        "frame_height": 104,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62630,8 +62630,8 @@
         "y": 656.0
       },
       "size": {
-        "width": 156,
-        "height": 344
+        "width": 136,
+        "height": 296
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62642,8 +62642,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_push.png",
-        "frame_width": 78,
-        "frame_height": 129,
+        "frame_width": 68,
+        "frame_height": 111,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62666,8 +62666,8 @@
         "y": 656.0
       },
       "size": {
-        "width": 156,
-        "height": 368
+        "width": 136,
+        "height": 317
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62678,8 +62678,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_rise.png",
-        "frame_width": 78,
-        "frame_height": 138,
+        "frame_width": 68,
+        "frame_height": 119,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,

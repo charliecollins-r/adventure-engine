@@ -72,7 +72,7 @@ def shift(c, dy):
     return out
 
 
-CUP = (85, 68, 108, 86)          # gus_kneel_bail frame 1: the cup in his hand (x0, y0, x1, y1)
+CUP = (74, 58, 93, 75)           # gus_kneel_bail frame 1: the cup in his hand (x0, y0, x1, y1)
 
 
 GRILLE_RAW = "backgrounds/raw/cell_day_raw.webp"            # the cell as drawn (Dec 19 2026), the grille in it
@@ -127,6 +127,12 @@ def grille_saw():
     xs = np.nonzero(al.any(0))[0]
     frames = [f[:, xs.min():xs.max() + 1] for f in frames]
     L += xs.min()
+    # his size (gus_v2.HEIGHT): the cut read again SHRINK cells a game pixel, his knees on the floor kept in place
+    from gus_v2 import coarser
+    h, w = frames[0].shape[:2]
+    fix = (w // 2, h - 1)
+    frames, (fx, fy) = coarser(frames, fix)
+    L, B_ = L + fix[0] - fx, B_ - 1 - fy + frames[0].shape[0]
     anchor = (round((L + L + frames[0].shape[1]) / 2 * 2, 1), round(B_ * 720 / 270, 1))
     return frames, anchor
 
@@ -171,7 +177,7 @@ def saw_up():
     fist = frames("gus_take_up", 2)[1]
     al = fist[..., 3] > 40
     top = next(y for y in range(al.shape[0]) if al[y].any())
-    head = max(np.nonzero(al[y])[0].max() for y in range(top, top + 5))   # the crown, above where his fist comes up
+    head = max(np.nonzero(al[y])[0].max() for y in range(top, top + 3))   # the crown, above where his fist comes up
     rows = [y for y in range(top, top + 30) if np.nonzero(al[y])[0].max() > head + 8][:8]
     fx = int(np.median([np.nonzero(al[y])[0].max() for y in rows])) - 3
     fy = int(round(sum(rows) / len(rows)))

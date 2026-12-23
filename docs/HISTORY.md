@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: the Build gallery's Blackmarsh tiles re-filmed with the smaller Gus
+
+Gus was brought down from 146 to 126 game pixels (7caae3f, the owner approved the size), so every "See it in action" tile filmed in Blackmarsh still showed the old, bigger Gus. Re-filmed with `tools/make-build-clips.mjs --only`: the clips p_16 (sound masking), p_28 (camouflage), show_dialogue and start_hiding, and the stills portraits, pixel_art and passwords (stop_hiding reuses p_16's footage). Same moments and framing; one film setting changed: start_hiding's `settle` 9 → 14, since the cell's wake now ends later and at 9 s Gus was still lying down, so the click came before the prompt and its choice was missed. Every poster is readable (`--check`), index.json unchanged, the gallery 8.85 MB of its 12 MB budget.
+
 ## Dec 23 2026: Follow the Water, round 25's fixes
 
 An independent panel scored round 25 at 9.40 (the goal: a 9.5 average). Its fixes, no new pictures and no new takes (0 Gemini, 0 ElevenLabs credits):
@@ -237,6 +241,27 @@ Round 23's list, all drawn and mixed in code: no Gemini, no ElevenLabs, no self-
 - **Smaller**: the pour's spout drawn to the open lens door at the font's height (`spout_to_font`, `build_sprites.py`); the unlit dial graded down; the crank fished up readable (a pale hook, a brass boss with a glint, the arm lit on one edge, the handle out over the sill); the twine tarred black-brown in three coiled turns; the matchbox's steam darker and cooler.
 - **The beds** (`make_recorded_sfx.py`, `recorded_sfx.json`): every bed through `advkit.audio.steady` and `make_loop`, read back with `wrap_report` (the build stops on a bad wrap); the gallery's take cut at 10 s, before it dies away (the 17 dB, 3 s hole the mirror doubled); the three beds 4-5 dB up, -32.5 to -34.5 heard. From the raw takes, no credits.
 - **Also**: `client/public/menu/clips/index.json` refreshed (`make-build-clips.mjs --index`): it was already stale at the base (the pour's snippet).
+
+## Dec 23 2026: Blackmarsh, Gus brought down to the cast's size
+
+The owner: "i feel like Gus is way too big now because the other characters like tank/etc are smaller than him now? we
+need to make him a bit smaller i think unfortunately lol".
+
+- **Measured:** standing heights in game pixels, as drawn: Gus 146, Tank 139 (standing at his table), Kroll 133 (the
+  showers), Dunleavy 125 (the showers, the yard), Preacher 105, the CO 105; Ruiz 111 seated. Gus was also broader than
+  Tank at the shoulders (66 against 63).
+- **The size:** 126 game px standing (-14%), between the first drawing's 119 that read small in the rooms and 146:
+  Tank a head taller and broader, Kroll a little taller, Dunleavy his height. No new pictures: every sheet is read at a
+  coarser step, 146/126 cells a game pixel (`gus_v2.SHRINK`), each game pixel still one cell of the drawing; the bunk's
+  six poses and the grille's saw, cut from edits of the cell painting, are read again with one cell held
+  (`gus_v2.coarser`: his head on the pillow, his seat on the mattress, his feet or knees on the floor).
+- **Re-fitted:** the eye cells (`build_gus.py`), every mouth point (`build_gus_talk.py`; the walk's still matched), the
+  cup's box (`build_deeds.py`), the fist found under his crown (`build_deeds.py`, `shared.py`: three rows, not five),
+  the latch cut off the open hand (`build_reactions.py`), frame sizes read from the idle sheet (`build_caught.py`,
+  `build_gus_talk.py`), the crouch's hand, the pose sizes in `parts/art.py` with the kneel and slot spots moved so his
+  hand stays on the bowl and the slot, the crawl's anchor, `walk_speed` 130 → 112 with his stride, the shadow 62 → 54,
+  the card's cover and hover loop. The marsh's king keeps its own size (it was never grown). Footsteps 27 of 27 on a
+  plant frame; every floor clean with `--ghosts --walks`. No logic changed, so no proof re-run (it was already stale).
 
 ## Dec 22 2026: Blackmarsh, Gus redrawn 20% bigger
 

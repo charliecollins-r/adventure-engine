@@ -27,6 +27,8 @@ from scipy import ndimage
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.pixgrid import grid_of, sample
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from gus_v2 import coarser  # noqa: E402
 
 RAW = 'backgrounds/raw/cell_day_original.webp'   # the painting the pose edits were made on (the room was redrawn on Dec 19 2026, aligned to a fifth of a cell)
 CROP = (0, 280, 720, 768)        # the bunk crop of the raw painting (build_bunk_refs.py's), room enough to stand beside it
@@ -49,17 +51,18 @@ LASH = (52, 34, 30, 255)
 # The poses, Gus's second drawing (Dec 22 2026, the owner: 20% bigger). Each is ONE Gemini edit of the bunk crop of the
 # raw day painting (CROP), the first two with the new Gus standing beside the bunk at his true size
 # (sprites/raw/ref_gus_v2_bunk.png), the rest edits of those (same place, same size), so getting up reads from lying to
-# his full height: lie (along the bunk) → elbow → swing (sat up, legs over the edge) → sit (on the edge) → push
+# his full height (146 game px as drawn; each cut is read again SHRINK cells a game pixel, gus_v2.coarser, so he is
+# his standing HEIGHT, 126, on the bunk too, Dec 23 2026): lie (along the bunk) → elbow → swing (sat up, legs over the edge) → sit (on the edge) → push
 # (leaning forward, hips lifting) → rise (nearly up), then he stands at BED_SPOT. `raw`: the edit; `keep`: where in
 # raw-painting px Gus can be (x0, y0, x1, y1). gus_lie_back gets a second frame with his eyes shut, drawn by code
 # (`eyes`: the eye cells on the cut, game px). The owner's first set (Dec 5-7 2026) is kept in sprites/raw/source/v1/.
 POSES = [
     {"name": "gus_lie_back", "raw": "sprites/raw/gus_v2_bunk_lie_raw.png", "keep": (40, 330, 640, 700),
-     "pose": "on his back along the bunk, head on the pillow, hands on his stomach", "eyes": LIE_EYES},
+     "pose": "on his back along the bunk, head on the pillow, hands on his stomach", "eyes": LIE_EYES, "fix": "head"},
     {"name": "gus_bunk_elbow", "raw": "sprites/raw/gus_v2_bunk_elbow_raw.png", "keep": (40, 300, 640, 700),
-     "pose": "up on one elbow, head and shoulders off the pillow, legs still along the bunk"},
+     "pose": "up on one elbow, head and shoulders off the pillow, legs still along the bunk", "fix": "head"},
     {"name": "gus_bunk_swing", "raw": "sprites/raw/gus_v2_bunk_swing_raw.png", "keep": (40, 300, 640, 768),
-     "pose": "sat up, legs swinging over the edge, feet not yet on the floor"},
+     "pose": "sat up, legs swinging over the edge, feet not yet on the floor", "fix": "seat"},
     {"name": "gus_sit_edge", "raw": "sprites/raw/gus_v2_bunk_sit_raw.png", "keep": (60, 290, 640, 768),
      "pose": "sitting on the bunk's edge, facing us, feet on the floor"},
     {"name": "gus_bunk_push", "raw": "sprites/raw/gus_v2_bunk_push_raw.png", "keep": (60, 290, 640, 768),
@@ -259,7 +262,20 @@ def build(poses=POSES, out_dir='sprites', index=INDEX):
                 shut[y0:y1 + 1, x0:x1 + 1] = lid
                 for x, y in lash:
                     shut[y, x] = LASH
-            sheet = np.concatenate([spr, shut], axis=1)
+            frames = [spr, shut]
+        else:
+            frames = [spr]
+        # his size (gus_v2.HEIGHT): the cut read again SHRINK cells a game pixel, one cell kept in place: his head on
+        # the pillow lying, his seat on the mattress as he swings his legs over, his feet on the floor sitting and up
+        h, w = spr.shape[:2]
+        fix = {"head": (w - 8, h - 1), "seat": (w // 2, int(h * 0.6))}.get(p.get('fix'), (w // 2, h - 1))
+        l, t = anchor[0] / 2 - w / 2, anchor[1] * 270 / 720 - h
+        frames, (fx, fy) = coarser(frames, fix)
+        spr = frames[0]
+        h, w = spr.shape[:2]
+        L, T = l + fix[0] - fx, t + fix[1] - fy
+        anchor = (round((L + w / 2) * 2, 1), round((T + h) * 720 / 270, 1))
+        sheet = np.concatenate(frames, axis=1)
         Image.fromarray(sheet).save(out)
         found[p['name']] = {"file": out, "frame_width": w, "frame_height": h, "anchor": list(anchor),
                             "columns": 2 if p.get('eyes') else 1}

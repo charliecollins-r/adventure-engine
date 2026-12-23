@@ -45,7 +45,7 @@ def _fist_up():
     fw, _ = _frame("gus_take_up")
     a = _np.asarray(_Image.open(os.path.join(_SPRITES, "gus_take_up.png")).convert("RGBA"))[:, fw:2 * fw, 3] > 40
     top = next(y for y in range(a.shape[0]) if a[y].any())
-    head = max(_np.nonzero(a[y])[0].max() for y in range(top, top + 5))       # his crown's right edge
+    head = max(_np.nonzero(a[y])[0].max() for y in range(top, top + 3))       # his crown's right edge (his fist is 4 rows below it)
     fist = [y for y in range(top, top + 30) if _np.nonzero(a[y])[0].max() > head + 8][:8]   # the fist, right of it
     x = float(_np.median([_np.nonzero(a[y])[0].max() for y in fist])) - 3.0
     return (x + 0.5, float(sum(fist) / len(fist)) + 0.5)
@@ -53,7 +53,7 @@ def _fist_up():
 
 TAKE_OFFSET["take_up_fist"] = _anchors.grab_offset(_fist_up(), *_frame("gus_take_up"))
 # the crouch over a drain (build_deeds.py gus_crouch_down, drawn facing right): his hands between his knees, as drawn
-CROUCH_HAND = (67.0, 116.0)
+CROUCH_HAND = (58.0, 100.0)
 TAKE_OFFSET["crouch_down"] = _anchors.grab_offset(CROUCH_HAND, *_frame("gus_crouch_down"))
 # the padlock sawn with his back to us (build_deeds.py gus_saw_up): take_up's closed fist, the blade across it
 TAKE_OFFSET["saw_up"] = TAKE_OFFSET["take_up_fist"]

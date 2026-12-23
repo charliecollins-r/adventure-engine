@@ -27,9 +27,9 @@ PAD = 2
 WALK_STEPS = 6        # six frames a row, the strides on columns 0 and 3 (footsteps.cjs)
 WALK_SIDE = [1, 3, 2, 4, 0, 5]   # gus_v2_walk_side: far leg back (contact), its settle, pass, near leg forward, pass, pass
 SLOT_SCALE = 175 / 146           # the food-slot sheet came back drawn large (175 cells standing): read at his height
-EYES_REST = (15, [31, 40])       # the eye row and each eye's three cells (white, pupil, white) on idle[0], read at 1x
-EYES_SHIFT = (15, [29, 39])      # on idle[1], his weight shifted
-EYES_PROFILE = (15, [26])        # the profile's one eye (blinks only)
+EYES_REST = (12, [27, 34])       # the eye row and each eye's three cells (white, pupil, white) on idle[0], as read
+EYES_SHIFT = (12, [26, 33])      # on idle[1], his weight shifted
+EYES_PROFILE = (12, [23])        # the profile's one eye (blinks only)
 
 def frames(path, count=None):
     a = np.asarray(Image.open(path).convert('RGB')).astype(int)
@@ -96,7 +96,7 @@ def steps(fs, n):
     return [fs[min(len(fs) - 1, int(i * len(fs) / n))] for i in range(n)]
 
 # Gus's second drawing (Dec 22 2026): every standing, walking, kneeling and reaching frame from the gus_v2 sheets, read
-# one cell to a game pixel on their own grid (gus_v2.py): he is HEIGHT (146) game pixels tall. His eyes are drawn by
+# on their own grid, SHRINK cells to a game pixel (gus_v2.py): he is HEIGHT (126) game pixels tall. His eyes are drawn by
 # code on the game grid (eyes() below): whites and pupils that read at 1x, blinks at uneven times, a glance aside.
 from gus_v2 import sheet as v2, HEIGHT  # noqa: E402
 V2 = 'sprites/raw/gus_v2_{}_raw.png'
@@ -139,10 +139,11 @@ CRAWL_SQ = (180, 405)                     # the squares' raw top and bottom
 CRAWL_W, CRAWL_Y0, CRAWL_Y1 = 330, 170, 600
 HOLE = (52, 30)                           # the painted hole (vent_grille's box, 103 x 79 units), game px
 def crawl_frames():
-    from gus_v2 import grid as g2, _blue
+    from gus_v2 import grid as g2, _blue, SHRINK
     path = V2.format('crawl')
     a = np.asarray(Image.open(path).convert('RGB'))
     sx, sy, ox, oy = g2(path)
+    sx, sy = sx * SHRINK, sy * SHRINK          # his size (gus_v2.HEIGHT): SHRINK cells a game pixel
     blue = _blue(a)
     out = []
     for cx in CRAWL_CX:

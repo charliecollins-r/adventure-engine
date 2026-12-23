@@ -53,7 +53,7 @@ def main():
     read = v2(RAW)
     assert len(read) == 4, f"{RAW}: {len(read)} figures, expected 4"
     H = max(f.shape[0] for f in read) + 2          # the raised hand reaches above his head
-    UW = max(78, max(f.shape[1] for f in read[:2]) + 4)
+    UW = max(78, max(f.shape[1] for f in read[:2]) + 12)   # feet centred, the raised fist off to one side: none of it cut
     SW = max(f.shape[1] for f in read[2:]) * 2 // 2 + 34   # room for the hand out in front, feet centred
     S.save_sheet([place(read[0], UW, H), place(read[1], UW, H)], "sprites/gus_take_up.png", frame_rate=2, scale=2.0,
                  loop=False)

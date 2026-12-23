@@ -28,7 +28,8 @@ sys.path.insert(0, HERE)
 from gus_v2 import sheet as v2  # noqa: E402
 RAW = "sprites/raw/gus_v2_caught_raw.png"
 USE = [0, 2, 3, 4]   # hands up, cuffed (head down), knees buckling, flat on his back (figure 1 is him standing, unused)
-W, H = 78, 148  # his idle frame (build_gus.py)
+_idle = Image.open("sprites/gus_idle.png")
+W, H = _idle.width // 105, _idle.height // 3   # his idle frame (build_gus.py: 105 columns, 3 rows)
 
 
 def figures(a):
