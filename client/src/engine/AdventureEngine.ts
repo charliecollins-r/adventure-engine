@@ -205,7 +205,7 @@ export class AdventureEngine {
    *  Only the words wait: the effects that fired with them have applied. `stale` drops one that no longer makes sense. */
   /** Timed lines waiting for the line being said. In co-op each is timed work (`g`): the host's game says when it is
    *  said, since when a voice ends is each screen's own (a guest's clip that started late held its next line back). */
-  private lineQueue: { effect: Effect; stale: () => boolean; chain: number; g?: { trigger: (v?: number) => void; skip: () => void } }[] = [];
+  private lineQueue: { effect: Effect; stale: () => boolean; chain: number; g?: { id: string; trigger: (v?: number) => void; skip: () => void } }[] = [];
   // ── Skippable talk (ADVENTURE_SCHEMA → Skipping talk). Every player action (interact, combine, examine, a dialogue
   // choice) starts a "chain": the lines it says now and the ones its sequences and chained delays say later.
   /** The last chain number handed out, and the chain of the player's latest action. */
@@ -248,6 +248,10 @@ export class AdventureEngine {
   private held = new Map<string, { kind: string; run: (v: number) => void; due: boolean }>();
   /** follow: timed work run here at once (`now`) whose word from the host hasn't come yet (the last few dozen). */
   private ranHere = new Set<string>();
+  /** follow: a timed line of the hero's whose talk_facing turn waits for the host's word (by its line gate's id). When
+   *  a timed line is said hangs on each screen's own voice, so this screen may show it before or after the host does
+   *  (or not at all); the turn it brings to his facing (shared state) comes at the host's moment instead (hostRan). */
+  private lineTurns = new Map<string, Effect>();
   private lineTimer: ReturnType<typeof setTimeout> | null = null;
   /** The line being said: until when its words take to read (Date.now() ms), and the voice clip it was given. */
   private talkUntil = 0;
@@ -442,6 +446,7 @@ export class AdventureEngine {
     if (was === 'follow' && mode !== 'follow') {
       const due = [...this.held.values()].filter((h) => h.due);
       this.held.clear();
+      this.lineTurns.clear();
       for (const h of due) h.run(0);
     }
   }
@@ -460,7 +465,12 @@ export class AdventureEngine {
    *  ran at once (`now`). */
   hostRan(id: string, v = 0): boolean {
     const h = this.held.get(id);
-    if (!h) return this.ranHere.delete(id);
+    if (!h) {
+      // a line this screen said (or let go) by its own voice's timing: the host has said it now, so he turns now
+      const turn = this.lineTurns.get(id);
+      if (turn) { this.lineTurns.delete(id); this.turnToTalk(turn); }
+      return this.ranHere.delete(id);
+    }
     h.run(v);
     return true;
   }
@@ -477,13 +487,13 @@ export class AdventureEngine {
    * marks it due, and it waits for hostRan); `now`: run it at once in every mode (a command that decides the same way
    * on every machine, like cutTalk); `drop`: never run it. It runs once at most. In 'none' it simply runs.
    */
-  private gate(kind: string, fn: (v: number) => void): { trigger: (v?: number) => void; now: (v?: number) => void; drop: () => void; skip: () => void } {
+  private gate(kind: string, fn: (v: number) => void): { id: string; trigger: (v?: number) => void; now: (v?: number) => void; drop: () => void; skip: () => void } {
     if (this.timing === 'none') {
       let ran = false;
       // work started alone that runs after the game began leading co-op (☰ Play together mid-game): announced under
       // an id no guest holds, so a guest that joined before it ran asks for the host's state once it is done
       const run = (v = 0) => { if (!ran) { ran = true; if (this.timing === 'lead') this.onTimed?.(gateId(`alone/${++this.aloneRuns}`), v); fn(v); } };
-      return { trigger: run, now: run, drop: () => { ran = true; }, skip: () => { ran = true; } };
+      return { id: '', trigger: run, now: run, drop: () => { ran = true; }, skip: () => { ran = true; } };
     }
     const id = gateId(`${this.gateScope.id}/${++this.gateScope.n}`);
     let done = false;
@@ -497,6 +507,7 @@ export class AdventureEngine {
     const h = { kind, run, due: false };
     if (this.timing === 'follow') this.held.set(id, h);
     return {
+      id,
       trigger: (v = 0) => { if (done) return; if (this.timing === 'follow' && this.held.has(id)) h.due = true; else run(v); },
       now: (v = 0) => {
         // decided here at the same point as on the host (a walk of no length): the host's word for it still comes,
@@ -1007,6 +1018,7 @@ export class AdventureEngine {
   dispose(): void {
     this.epoch++;
     this.held.clear();
+    this.lineTurns.clear();
     this.clearLineQueue();
     this.changeListener = null;
   }
@@ -1290,6 +1302,7 @@ export class AdventureEngine {
     const i = this.lineQueue.indexOf(q);
     if (i < 0) return;
     this.lineQueue.splice(i, 1);
+    if (q.g) this.lineTurns.delete(q.g.id);   // said at the host's word (or alone): he turns as it is said
     this.inChain(q.chain, () => this.deliverLine(q.effect, true));
     this.changeListener?.();
     this.scheduleLineFlush();
@@ -1297,7 +1310,7 @@ export class AdventureEngine {
 
   /** Put a message effect's line on screen and queue its voice. A timed voiced line replaces the lines still on screen
    *  (they have been read: it only comes once nothing is being said), so an opening told in delayed lines never stacks. */
-  private deliverLine(e: Effect, timed: boolean): void {
+  private deliverLine(e: Effect, timed: boolean, turn = true): void {
     if (!e.text) return;
     if (timed && e.voice && !this.immediateDelays) this._lines = [];
     if (e.lock_input && this.talkChain) this.stagedChains.add(this.talkChain);
@@ -1307,7 +1320,7 @@ export class AdventureEngine {
     if (own ?? theirs) this.linePortraits.set(e.text, (own ?? theirs)!); else this.linePortraits.delete(e.text);
     const named = theirs ? theirs.name ?? this.speakerName(e.speaker) : this.speakerName(e.speaker);
     if (named) this.lineSpeakers.set(e.text, named); else this.lineSpeakers.delete(e.text);
-    this.turnToTalk(e);
+    if (turn) this.turnToTalk(e);
     if (e.position === 'top') this.topLines.add(e.text); else this.topLines.delete(e.text);
     if (e.style) {
       this.lineStyles.set(e.text, { style: e.style, static: e.static });
@@ -3243,10 +3256,16 @@ export class AdventureEngine {
     // every game): said now on the host, its word lets a guest that is still talking say it too
     const holder: { q?: AdventureEngine['lineQueue'][number] } = {};
     const g = mayWait && this.timing !== 'none' ? this.gate('line', () => { if (holder.q) this.sayQueued(holder.q); }) : null;
+    // following: said here now or let go by this screen's own timing, his talk_facing turn waits for the host's word
+    const follow = !!g && this.timing === 'follow';
+    if (follow) {
+      this.lineTurns.set(g!.id, e);
+      if (this.lineTurns.size > 64) this.lineTurns.delete(this.lineTurns.keys().next().value!);
+    }
     if (mayWait && (this.lineQueue.length > 0 || this.isTalking())) { this.queueLine(e, g, holder); return; }
     g?.now();
     messages.push(e.text);
-    this.deliverLine(e, this.timedDepth > 0);
+    this.deliverLine(e, this.timedDepth > 0, !follow);
   }
 
   private applyEffects(effects: Effect[], counted = false): string[] {

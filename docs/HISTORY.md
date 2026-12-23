@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: co-op facing after a line over a pose
+
+Co-op guests took the host's state with the hero facing another way after talk lines (Blackmarsh step 28 in driver mode, "down" vs "right"; the Marguerite after the stern climax, "down" vs "left"; Halfmoon under `coop-drift.cjs`, facing apart for over 4 s). The cause: `character.talk_facing` turns him when a line of his is shown (`deliverLine` → `turnToTalk`), and when a timed line is shown hangs on each screen's own voice (a guest whose clip has ended says it at once, the host queues it behind its own). Since 1797ef7 a line said over his pose turns him when the pose ends (`_turnAfterPose`), so a guest that said it inside the pose turned, while the host, saying it after the pose and its `then`, did not (or the other way). Facing is in the fingerprint, so the guest asked for the host's state. The fix keeps line timing local and makes only the turn host-timed: a following game keeps each timed line's effect under its gate id (`lineTurns`), skips the turn when it shows the line by its own timing, and turns him when the host's word for that line comes (`hostRan`). The host and a game played alone are unchanged. Test: `client/src/engine/AdventureEngine.coopfacing.test.ts` (fails without the fix).
+
 ## Dec 23 2026: The Light at Halfmoon Ledge, round 23's fixes
 
 Round 23's list, all drawn and mixed in code: no Gemini, no ElevenLabs, no self-score. Re-proved (8,257 states, 0 soft-locked); route-check, `play.cjs --mouse --film`, the full tour, `audio.py --check` and the validator `--showcase --strict` green. The last Halfmoon round for now (owner, Dec 23 2026: two adventures at a time in the panel loop, Follow the Water and the Marguerite first).
