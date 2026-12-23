@@ -17,10 +17,23 @@
 // hotspot; a 1x1 sprite object's point). His hands span from about 60 to 200 units above his feet; the distance is
 // from that span at his x to the box. Show the reach (a play_pose with his grab set, the stand spot where its hand
 // lands: advkit.anchors.reach_spot), or move the spot.
+// Since the Marguerite's round 15 (the critic: "I run the knife round the wax … I fold the silk … and tie it" over a
+// still figure, excused by the tin's lid swapping) the verbs take in running a blade round, folding, cracking and
+// untying, and a play_animation counts only on a sprite drawn at least SMALL units tall or wide: a few pixels of a lid
+// or a latch moving can't show a pair of hands at work.
 import { deep, list } from './util.mjs';
 
-const DEED = /\bI(?:'ll| will| just)? (tap|taps|rap|knock|bang|hammer|strike|swing|pry|prise|prize|lever|wind|crank|lift|heave|yank|wrench|saw|scrape|scrub|tie|ties|knot|push|pack|wedge|throw)\b/i;
-const SHOWN = new Set(['play_pose', 'play_animation', 'traverse', 'start_hiding']);
+const DEED = /\bI(?:'ll| will| just)? (?:(tap|taps|rap|knock|bang|hammer|strike|swing|pry|prise|prize|lever|wind|crank|lift|heave|yank|wrench|saw|scrape|scrub|tie|ties|untie|unties|knot|push|pack|wedge|throw|fold|folds|crack|cracks)\b|run (?:[\w']+ ){0,4}(?:round|around)\b)/i;
+const SHOWN = new Set(['play_pose', 'traverse', 'start_hiding']);
+export const SMALL = 30;
+
+/** The drawn size of an object's sprite (frame size x scale, the larger side), or 0 with none. */
+function drawn(s, id) {
+  const sp = (s.objects || []).find((o) => o.id === id)?.sprite;
+  if (!sp) return 0;
+  const k = Number(sp.scale) || 1;
+  return Math.max((Number(sp.frame_height) || 0) * k, (Number(sp.frame_width) || 0) * k);
+}
 const REACH_WORDS = /\bI(?:'ll| will| just)? (reach|reaches|snatch|grab|grabs|pluck|take hold)\b/i;
 const REACH = 80;
 const HAND_LOW = 60, HAND_HIGH = 200;
@@ -49,7 +62,8 @@ export function check(s, ctx = {}) {
     const all = deep(es);
     if (!all.some((e) => e.type === 'play_sound' || e.type === 'show_object'
       || (e.steps || []).some((st) => st?.sound))) return;
-    if (all.some((e) => SHOWN.has(e.type) || (e.type === 'set_character' && e.sprite_set))) return;
+    if (all.some((e) => SHOWN.has(e.type) || (e.type === 'set_character' && e.sprite_set)
+      || (e.type === 'play_animation' && drawn(s, e.object) >= SMALL))) return;
     const line = all.find((e) => heroLine(e) && DEED.test(e.text));
     if (line) found.push(`${where}: "${line.text.length > 60 ? line.text.slice(0, 57) + '…' : line.text}"`);
   };
@@ -91,5 +105,5 @@ export function check(s, ctx = {}) {
   for (const w of s.puzzle_widgets || []) scan(w.on_solve, w.id, `widget ${w.id} on_solve`);
   const out = far.length ? [`reach out of range: ${far.length} action(s) where the hero says his hand goes to a thing from a stand spot more than ${REACH} units from it, and nothing shows the reach: ${list(far, 6)}. Play the reach on him (a play_pose with his grab set, the stand spot where its hand lands), or accept the object in metadata.lint.told_deed with why`] : [];
   if (!found.length) return out;
-  return [...out, `told deed: ${found.length} action(s) where the hero says his hands do something and a sound plays it or a thing appears, but nothing shows him doing it (no play_pose, play_animation or traverse): ${list(found, 6)}. Play it on him (play_pose with a sprite_set step, the sound on the step), or accept one in metadata.lint.told_deed with why`];
+  return [...out, `told deed: ${found.length} action(s) where the hero says his hands do something and a sound plays it or a thing appears, but nothing shows him doing it (no play_pose, traverse, or play_animation on a sprite at least ${SMALL} units): ${list(found, 6)}. Play it on him (play_pose with a sprite_set step, the sound on the step), or accept one in metadata.lint.told_deed with why`];
 }

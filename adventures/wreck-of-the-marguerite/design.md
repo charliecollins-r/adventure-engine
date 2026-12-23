@@ -531,4 +531,5 @@ Panel round 11 (five reviewers): 9.19, red only for the Director (8.90). Its fix
   on "crack my faceplate" and comes down on "close it again". Each beat sits on a mark in the voiced line.
 - **The finale**: Odile's oilskin tied in her lap, then open on "and Teo winds"; the camera in on the launch for the cap.
 - **Dusk**: the reef's surface band shaded violet with a low gold, so the climb up the line reads as evening.
-
+- **Small staging**: the crab reached from up beside the wheel's hub afloat; the hose along the sand on the outside
+  rooms, rising at her side; the angelfish in the promenade's light shaft; the Morse card's letters whole.

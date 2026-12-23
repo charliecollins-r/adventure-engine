@@ -33,7 +33,8 @@
       },
       "stand_spot_over": true,
       "stand_over": {
-        "tenant_octopus": "the base spot is her afloat one, glove at the octopus (the lint reads it standing); booted she stands on the boards below"
+        "tenant_octopus": "the base spot is her afloat one, glove at the octopus (the lint reads it standing); booted she stands on the boards below",
+        "tenant_crab": "the base spot is her afloat one, prone with her glove at his claws on the wheel's hub, her body to his left (the lint reads it standing); booted she stands below the wheel"
       },
       "stand_spot": {
         "tenant_lobster": "up on the pigeonholes, out of reach: a reach from the floor below startles him back, it never takes him",
@@ -2074,17 +2075,23 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [330, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -2432,17 +2439,23 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [240, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -2783,17 +2796,23 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [200, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -3142,17 +3161,23 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [240, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -32734,7 +32759,7 @@
       "name": "Angelfish",
       "description": "Angelfish.",
       "position": {
-        "x": 860,
+        "x": 450,
         "y": 330
       },
       "size": {
@@ -35961,9 +35986,9 @@
         }
       ],
       "walk_to": {
-        "x": 320,
-        "y": 610,
-        "facing": "up"
+        "x": 272,
+        "y": 450,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/tenant_crab.png",
@@ -36025,7 +36050,23 @@
         ]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 320,
+            "y": 610,
+            "facing": "up"
+          }
+        }
+      ]
     },
     {
       "id": "tenant_eel",
@@ -42089,15 +42130,21 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
           "width": 3,
+          "via": [
+            [240, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
           "attach": [0.5882, 0.1236]
         }
       },
@@ -42477,15 +42524,21 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
           "width": 3,
+          "via": [
+            [200, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
           "attach": [0.8103, 0.1268]
         }
       },

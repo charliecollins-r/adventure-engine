@@ -229,7 +229,9 @@ export function KeypadWidget({ widget, adventureId, onKeyPress, onSubmit, onClos
 }
 
 const styles: Record<string, CSSProperties> = {
-  reference: { width: '230px', maxWidth: '70vw', margin: '2px 0 12px', borderRadius: '8px', boxShadow: '0 3px 10px rgba(0,0,0,0.4)', pointerEvents: 'none' },
+  // imageRendering 'auto': the picture is usually drawn smaller than its file, and a pixel-art stage's inherited
+  // 'pixelated' drops whole columns when it shrinks (the Marguerite's Morse card lost CODE's "C", round 15)
+  reference: { width: '230px', maxWidth: '70vw', margin: '2px 0 12px', borderRadius: '8px', boxShadow: '0 3px 10px rgba(0,0,0,0.4)', pointerEvents: 'none', imageRendering: 'auto' },
   // beside the keys (a landscape window): bigger, since it has the panel's height to itself
   referenceSide: { width: '360px', maxWidth: '34vw', margin: '0', alignSelf: 'center' },
   sideRow: { display: 'flex', alignItems: 'center', gap: '28px', margin: '4px 0 14px' },

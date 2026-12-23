@@ -548,6 +548,11 @@ def tourjson():
                 stop[k] = t[k]
         if drawn and 'kind' not in t:
             stop['expect'] = {**stop.get('expect', {}), **drawn}
+        # round 15 (the builder): a Hand or item step is played through her clicks by default, so she walks to her
+        # stand spot as a player's would (a stop shot on_expect is paused and can't click: it plays on the engine)
+        if 'clicks' not in stop and any(x.get('do') == 'interact' and x.get('verb') in ('hand', 'use_item')
+                                        for x in stop.get('steps', [])):
+            stop['clicks'] = stop.get('capture') != 'on_expect'
         stops.append(stop)
     with open(TOUR_JSON, 'w', encoding='utf-8') as f:
         json.dump(stops, f, indent=2)

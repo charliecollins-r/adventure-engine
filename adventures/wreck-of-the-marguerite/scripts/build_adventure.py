@@ -2081,10 +2081,12 @@ HOSE = (30, 32, 34)
 # or shaft back toward the hall everywhere else. (960x720: the middle of the opening, about chest height.)
 HOSE_FROM = {
     'descent': (490, 0),        # down beside the shot line
-    'bow': (0, 520),            # from the reef at the left, where she walked in along the line's hose
-    'promenade': (0, 520),      # from the bow, forward along the hull
-    'funnel': (0, 520),         # from the promenade
-    'stern': (0, 520),          # from the funnel
+    # round 15 (the director): on the sand rooms it came in at helmet height across the hull (and the promenade's
+    # lifebuoy): now it comes in along the sand at the frame's foot and rises at her side (HOSE_VIA, `rest`)
+    'bow': (0, 668),            # from the reef at the left, where she walked in along the line's hose
+    'promenade': (0, 668),      # from the bow, forward along the hull
+    'funnel': (0, 668),         # from the promenade
+    'stern': (0, 668),          # from the funnel
     'staircase': (HALL_PORTHOLE[0], 436),   # over the porthole's lower brass rim, never out of its glass (round 13)
     'ballroom': (40, 690),      # from the stair hall, behind the camera on the left
     'cabin14': (85, 470),       # the cabin door's sill, from the ballroom
@@ -2109,6 +2111,7 @@ HOSE_VIA = {
     'engine': [(245, 662)],     # past the oil can
     'boiler': [(255, 668), {'at': [490, 604], 'when': [F('on_ledge')]}, {'at': [490, 330], 'when': [F('on_ledge')]}],
     'stokehold': [(360, 600)],
+    'bow': [(330, 676)], 'promenade': [(240, 676)], 'funnel': [(200, 676)], 'stern': [(240, 676)],
 }
 # Round 6: a hose drawn from a doorway's middle cut across the desk, the cage door and the catwalk railing. Where it
 # comes in at a door's foot it is given more slack, so it lies along the floor in front of the furniture and rises
@@ -2433,7 +2436,8 @@ LIFE = {
     'descent': [('turtle', 770, 250, True), ('jacks', 300, 250, False), ('barracuda', 700, 360, False),
                 ('jelly', 610, 200, False)],
     'bow': [('ray', 690, 170, False), ('jacks', 560, 130, True), ('parrotfish', 200, 470, False)],
-    'promenade': [('fish', 110, 210, False), ('angelfish', 860, 330, True), ('jelly', 120, 120, False)],
+    # round 15 (the polish lead): the angelfish swam dark on the dark hull into the item strip; up in the light shaft
+    'promenade': [('fish', 110, 210, False), ('angelfish', 450, 330, True), ('jelly', 120, 120, False)],
     'funnel': [('jacks', 420, 120, False), ('parrotfish', 760, 520, True), ('fish', 300, 170, False)],
     'stern': [('turtle', 880, 150, True), ('barracuda', 190, 270, False)],
     'staircase': [('angelfish', 640, 250, True), ('fish', 300, 420, False)],
@@ -3153,7 +3157,10 @@ adventure = {
                  'stand_spot_over': True,
                  # round 14: no thing used twice lies under her frame at its own spot, no tenant's reaction under her
                  'stand_over': {'tenant_octopus': "the base spot is her afloat one, glove at the octopus (the "
-                                                  "lint reads it standing); booted she stands on the boards below"},
+                                                  "lint reads it standing); booted she stands on the boards below",
+                                'tenant_crab': "the base spot is her afloat one, prone with her glove at his claws on "
+                                               "the wheel's hub, her body to his left (the lint reads it standing); "
+                                               "booted she stands below the wheel"},
                  'stand_spot': {'tenant_lobster': "up on the pigeonholes, out of reach: a reach from the floor below "
                                                   "startles him back, it never takes him",
                                 'screws': "a hiding spot from Sully's patrol in the afternoon; at dusk Sully kneels "
@@ -3372,6 +3379,9 @@ TWO_SPOTS = {
     # the ledger (round 13): from the desk's right end (the desk is solid), afloat up level with the book so her glove
     # comes to its pages; booted on the boards at the desk's end, reaching up over its corner
     'ledger': ((474, 560, 'left'), (468, 606, 'left')),
+    # the crab on the wheel's hub (round 15, the polish lead: afloat she lay on the deck below it, her glove a body
+    # length under him): afloat up level with the hub, glove at his claws; booted, below the wheel, reaching up
+    'tenant_crab': ((272, 450, 'right'), (320, 610, 'up')),
 }
 FLOAT_SPOTS |= set(TWO_SPOTS)
 

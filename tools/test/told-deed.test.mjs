@@ -36,7 +36,9 @@ test('finds it in a sequence beat and in a puzzle widget on_solve', () => {
 test('passes when a pose, a sprite_set step or an animation shows it, even under a condition', () => {
   const pose = { type: 'play_pose', steps: [{ sprite_set: 'hammer_tap', seconds: 4, sound: 'audio/tap.mp3' }] };
   assert.deepEqual(toldDeed.check(adv([{ type: 'conditional_effect', when: [], then: [pose] }, say('I tap it.')])), []);
-  assert.deepEqual(toldDeed.check(adv([tap, { type: 'play_animation', object: 'ida' }, say('I tap it.')])), []);
+  const ida = { objects: [{ id: 'hull', interactions: [{ verb: 'use_item', item: 'hammer', then: [tap, { type: 'play_animation', object: 'ida' }, say('I tap it.')] }] },
+    { id: 'ida', sprite: { frame_width: 30, frame_height: 60, scale: 2 } }] };
+  assert.deepEqual(toldDeed.check(adv([], true, ida)), []);
   assert.deepEqual(toldDeed.check(adv([{ type: 'set_character', sprite_set: 'hammer_tap' }, tap, say('I tap it.')])), []);
 });
 
@@ -61,4 +63,19 @@ test('a thing shown with nothing on the hero counts like a sound, and showing it
   const pose = { type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1, effects: [show] }] };
   assert.deepEqual(toldDeed.check(adv([pose, say('I tie it off and throw the coil down.')])), []);
   assert.deepEqual(toldDeed.check(adv([show, say('The line hangs down the bank.')])), []);
+});
+
+test('round 15: running a blade round, folding, cracking and untying are hand deeds', () => {
+  for (const line of ['I run the knife round the wax and lift the lid.', 'I fold the silk tight.', 'I crack my faceplate.', 'I untie the cord.']) {
+    assert.equal(toldDeed.check(adv([tap, say(line)])).length, 1, line);
+  }
+  assert.deepEqual(toldDeed.check(adv([tap, say('I run back to the ladder.')])), []);
+});
+
+test('round 15: an animation on a sprite under SMALL units (a lid, a latch) does not show her hands', () => {
+  const withLid = (h) => ({ objects: [{ id: 'hull', interactions: [{ verb: 'use_item', item: 'knife', then: [tap, { type: 'play_animation', object: 'lid' }, say('I run the knife round the wax.')] }] },
+    { id: 'lid', sprite: { frame_width: 12, frame_height: h, scale: 2 } }] });
+  assert.equal(toldDeed.SMALL, 30);
+  assert.equal(toldDeed.check(adv([], true, withLid(6))).length, 1);
+  assert.deepEqual(toldDeed.check(adv([], true, withLid(20))), []);
 });
