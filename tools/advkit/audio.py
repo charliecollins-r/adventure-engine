@@ -318,21 +318,119 @@ def joined(takes, sr, crossfade=2.0):
     return out
 
 
-def regrained(x, sr, grain=2.5, crossfade=0.25):
+def regrained(x, sr, grain=2.5, crossfade=0.25, jitter=0.0, seed=0, avoid=None):
     """A take re-cut for a longer bed: its pieces of about `grain` seconds played forward in reverse order, each join
     blended equal-power over `crossfade` seconds. Laid after the take (`joined`), a 20 s bed comes round after about
     40 s and its second half never repeats the first's order. Each piece plays forward, so drips, crackles, croaks and
-    bird calls keep their attack: a take played backwards (`mirror`) suits only running water and wind."""
+    bird calls keep their attack: a take played backwards (`mirror`) suits only running water and wind.
+
+    With `jitter` (0-1) or `avoid`, the pieces are drawn instead (Follow the Water's round 22: the panel still heard a
+    bed's calls come back, its halves correlating 0.5-0.6): each `grain` x (1 +- jitter) long, from anywhere in the take
+    (a seeded draw, `seed`), never one that holds a frame of `avoid` (a boolean per CALL_HOP frame of the take, e.g.
+    calls(x, sr): a call heard once in the take is not heard again), as long as the take in all."""
     import numpy as np
-    n = max(1, int(round(len(x) / (grain * sr))))
-    edges = np.linspace(0, len(x), n + 1).astype(int)
-    pieces = [x[a:b] for a, b in zip(edges[:-1], edges[1:])][::-1]
+    if not jitter and avoid is None:
+        n = max(1, int(round(len(x) / (grain * sr))))
+        edges = np.linspace(0, len(x), n + 1).astype(int)
+        pieces = [x[a:b] for a, b in zip(edges[:-1], edges[1:])][::-1]
+    else:
+        rng = np.random.default_rng(seed)
+        hop = int(CALL_HOP * sr)
+        bad = np.zeros(len(x) // hop + 2, bool) if avoid is None else np.concatenate([np.asarray(avoid, bool), [False, False]])
+        pieces, total, last = [], 0, -1
+        for _ in range(4000):
+            if total >= len(x):
+                break
+            n = int(grain * sr * (1 + jitter * rng.uniform(-1, 1)))
+            n = max(int(2.5 * crossfade * sr), min(n, len(x) // 2))
+            a = int(rng.integers(0, max(1, len(x) - n)))
+            if bad[a // hop:(a + n) // hop + 1].any() or abs(a - last) < n:
+                continue
+            pieces.append(x[a:a + n])
+            total += n - int(crossfade * sr)
+            last = a
+        if not pieces:
+            return regrained(x, sr, grain, crossfade)
     out = pieces[0]
     for p in pieces[1:]:
         k = min(int(crossfade * sr), len(out) // 2, len(p) // 2)
         a = np.linspace(0, np.pi / 2, k)[:, None] if out.ndim > 1 else np.linspace(0, np.pi / 2, k)
         out = np.concatenate([out[:-k], out[-k:] * np.cos(a) + p[:k] * np.sin(a), p[k:]])
-    return out
+    return out if (not jitter and avoid is None) else out[:len(x)]
+
+
+CALL_HOP = 0.05       # s: the frames calls() and self_correlation() read
+CALL_OVER_DB = 6.0    # a frame this much over the bed's median loudness is a call (a bird, a drip, a crackle)
+REPEAT_CORR = 0.5     # self_correlation() at or over this: a room bed whose calls come back (check() warns)
+
+
+def _mono16(x, sr):
+    import numpy as np
+    m = x.mean(1) if x.ndim > 1 else x
+    step = max(1, sr // 16000)
+    return m[::step], sr // step
+
+
+def _band_frames(m, sr, nb=24):
+    """Log energy in `nb` bands (80 Hz up, geometric) per CALL_HOP frame: dB, frames x bands."""
+    import numpy as np
+    n = int(CALL_HOP * sr)
+    w = 2 * n
+    if len(m) < w + n:
+        return np.zeros((0, nb))
+    idx = np.arange(0, len(m) - w, n)
+    fr = np.stack([m[i:i + w] for i in idx]) * np.hanning(w)
+    P = np.abs(np.fft.rfft(fr, axis=1)) ** 2
+    f = np.fft.rfftfreq(w, 1 / sr)
+    edges = np.geomspace(80, min(12000, sr / 2 - 1), nb + 1)
+    B = np.stack([P[:, (f >= a) & (f < b)].sum(1) for a, b in zip(edges[:-1], edges[1:])], 1)
+    return 10 * np.log10(B + 1e-10)
+
+
+def calls(x, sr, over_db=CALL_OVER_DB):
+    """Which CALL_HOP frames of `x` hold a call: louder than the take's median frame by `over_db` (boolean array)."""
+    import numpy as np
+    m, sr16 = _mono16(x, sr)
+    n = int(CALL_HOP * sr16)
+    k = len(m) // n
+    if k == 0:
+        return np.zeros(0, bool)
+    rms = np.sqrt((m[:k * n].reshape(k, n) ** 2).mean(1)) + 1e-9
+    db = 20 * np.log10(rms)
+    return db >= np.median(db) + over_db
+
+
+def self_correlation(x, sr, window=1.5, min_lag=3.0):
+    """How plainly a looping bed's calls come back: for each call (a frame CALL_OVER_DB over the median), the
+    1.5 s of bands round it is matched against every other place in the loop at least `min_lag` seconds away
+    (circular: the loop wraps), and the best match kept; the median over the calls. A call heard twice reads near 1;
+    a call against texture under about 0.45 (running water and wind read 0.4-0.45 with no repeat). 0.0 with no calls.
+    Returns (score, number of calls read)."""
+    import numpy as np
+    m, sr16 = _mono16(x, sr)
+    S = _band_frames(m, sr16)
+    T = len(S)
+    W = int(window / CALL_HOP)
+    lo = int(min_lag / CALL_HOP)
+    if T < 2 * lo + W:
+        return 0.0, 0
+    loud = 10 * np.log10((10 ** (S / 10)).sum(1))
+    ev = np.nonzero(loud >= np.median(loud) + CALL_OVER_DB)[0]
+    if not len(ev):
+        return 0.0, 0
+    S = S - S.mean(0)
+    ext = np.concatenate([S, S[:W]])
+    patches = np.stack([ext[i:i + W].ravel() for i in range(T)])
+    patches = patches - patches.mean(1, keepdims=True)
+    patches /= np.linalg.norm(patches, axis=1, keepdims=True) + 1e-9
+    starts = sorted({int(e - W // 2) % T for e in ev[::3]})
+    best = []
+    for s0 in starts:
+        c = patches @ patches[s0]
+        lags = (np.arange(T) - s0) % T
+        c[(lags < lo) | (lags > T - lo)] = -1
+        best.append(float(c.max()))
+    return float(np.median(best)), len(starts)
 
 
 def wrap_report(path):
@@ -573,6 +671,12 @@ def check(adventure_path, log=print, views=None, exclude=None, warnings=None):
                 warnings.append(f"{path}: a room bed that comes round every {secs:.1f} s (under {SHORT_BED_SECONDS} s: "
                                 f"a player who stays in the room hears the same bird or drip return). Lay a second take "
                                 f"after it (joined), or the take re-cut (regrained) or, for water and wind, backwards")
+            score, n = self_correlation(*_load_stereo(full))
+            if score >= REPEAT_CORR:
+                log(f"   warning: a room bed whose calls come back: self-correlation {score:.2f} over {n} calls")
+                warnings.append(f"{path}: a room bed whose calls come back (self-correlation {score:.2f} over {n} calls, "
+                                f"{REPEAT_CORR} or more: a player who stays hears the same bird or drip again). Re-cut it "
+                                f"with regrained(jitter=..., avoid=calls(take)) so no call is heard twice, or lay a second take")
         if role == "music" and warnings is not None:
             small = small_speaker(full)
             if file_l - small > SMALL_SPEAKER_GAP:
