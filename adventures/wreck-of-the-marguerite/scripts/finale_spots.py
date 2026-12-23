@@ -19,3 +19,6 @@ SEA_BAND = {'top': 115, 'bottom': 121, 'x0': 336, 'x1': 480}
 # the camera on Anton's cylinder: everyone, the Edison, the helmet on its bench and the launch alongside in one frame
 FOCUS = (576, 424)
 ZOOM = 1.25
+# the push-in as Sully takes off his cap (round 16): the frame's left edge clear of Ida's head (at 1.7 it cut it in half)
+CAP_FOCUS = (640, 380)
+CAP_ZOOM = 1.5

@@ -2102,15 +2102,26 @@ export class AdventureEngine {
   private pendingWork = 0;
   /** Sequence beats still to come of a staged moment (a sequence that says a `lock_input` line): isLockedMoment(). */
   private lockedWork = 0;
+  /** play_poses begun in a staged moment's beat, still playing (their `then` not run yet): part of the moment. Kept
+   *  per epoch, so a pose a restore or a room's cutscene dropped can't hold clicks for ever. */
+  private lockedPoses = { epoch: -1, n: 0 };
+  /** Depth of a staged moment's beat being applied (runSequence, a sequence that says a lock_input line). */
+  private lockedDepth = 0;
 
   /**
    * Is a staged moment still playing out: a sequence that says a `lock_input` line (an opening's first lines, a
    * climax) with beats still to come, in any chain, an on_enter's or an event's included? The UI holds a click that
    * would move the hero until it is over (heldClick.ts), so a click in a pause between locked lines can't walk him off
    * mid-scene and leave the scene's own pose to play out where he went (Follow the Water's panel round 21).
+   * Also part of the moment (the Marguerite's round 16: two short gaps let a click walk her off the stern mid-climax):
+   * a play_pose begun in one of its beats, until its `then` has run (a `then` that starts the next locked sequence
+   * carries the moment on with no gap), and a `lock_input` line still waiting its turn behind the line being said.
    */
   isLockedMoment(): boolean {
-    return this.lockedWork > 0;
+    if (this.lockedWork > 0 || (this.lockedPoses.epoch === this.epoch && this.lockedPoses.n > 0)) return true;
+    // a lock_input line still waiting its turn behind the line being said (a staged moment's last beat ran, its line
+    // queued behind Teo's): the moment isn't over until it has been said (the Marguerite's round 16)
+    return this.lineQueue.some((q) => q.effect.lock_input === true && !q.stale());
   }
   /** setTimeout that isBusy() knows about. */
   private timer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
@@ -2317,7 +2328,8 @@ export class AdventureEngine {
       this.beatSaid = null;
       this.beatUnvoiced = [];
       this.stagedDepth++;
-      try { out.push(...this.applyEffects(b.effects ?? [])); } finally { this.stagedDepth--; }
+      if (locked) this.lockedDepth++;
+      try { out.push(...this.applyEffects(b.effects ?? [])); } finally { this.stagedDepth--; if (locked) this.lockedDepth--; }
       // the voiced line this beat said: a top-level message, or one inside a conditional_effect's branch
       const line = this.beatSaid ?? (b.effects ?? []).find((d) => d.type === 'message' && d.voice);
       if (line || !(b as SequenceStep & { keep_voice?: boolean }).keep_voice) {
@@ -2380,6 +2392,16 @@ export class AdventureEngine {
   private playPose(run: { steps: PoseStep[]; also: string[]; hero: boolean; then: Effect[]; insteadOf?: string[]; speed?: number; endsWithLine?: boolean }): string[] {
     const key = `pose:${this._currentViewId}:${run.steps.map((st) => st.object ?? `set ${st.sprite_set}`).join('>')}`;
     const fast = this.replaySpeed(key, run.speed);
+    // begun in a staged moment's beat (Marguerite's MARCHAND struck on the plates, its `then` the rest of the scene):
+    // the pose is part of the moment, so a click that would walk her off is held until its `then` has run (and the
+    // sequence it starts, if that says a locked line, holds on from there with no gap)
+    const holdsMoment = this.lockedDepth > 0 && !this.immediateDelays;
+    if (holdsMoment) {
+      if (this.lockedPoses.epoch !== this.epoch) this.lockedPoses = { epoch: this.epoch, n: 0 };
+      this.lockedPoses.n++;
+    }
+    const holdEpoch = this.epoch;
+    const releaseMoment = () => { if (holdsMoment && this.lockedPoses.epoch === holdEpoch) this.lockedPoses.n = Math.max(0, this.lockedPoses.n - 1); };
     const full = run.steps.reduce((n, st) => n + st.seconds, 0);
     for (const o of run.also) this.objectVisibility[o] = true;
     // what the pose stands in for (the sleeping cat while her peek plays): put away now, back when it ends
@@ -2471,6 +2493,7 @@ export class AdventureEngine {
         if (held && !before && this._gameOver && this._currentViewId === room && !this._isHiding) hold(held);
         return msgs;
       }));
+      releaseMoment();
     };
     let shown = 0;   // the step being shown (ends_with_line cuts the pose short there)
     const step = (i: number) => {

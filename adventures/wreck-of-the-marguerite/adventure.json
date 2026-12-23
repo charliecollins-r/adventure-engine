@@ -114,6 +114,7 @@
         "pose_tin_knife2": "a kneel at the tin (build_payoff.py), cropped to the figure",
         "pose_tin_open": "a kneel at the tin (build_payoff.py), cropped to the figure",
         "pose_tin_hold": "a kneel at the tin (build_payoff.py), cropped to the figure",
+        "pose_tin_raised": "a kneel at the tin (build_payoff.py), cropped to the figure",
         "pose_tin_pouch": "a kneel at the tin (build_payoff.py), cropped to the figure",
         "pose_tin_fold": "a kneel at the tin (build_payoff.py), cropped to the figure",
         "pose_tin_tied": "a kneel at the tin (build_payoff.py), cropped to the figure"
@@ -1390,6 +1391,58 @@
             "type": "set_flag",
             "flag": "has_photo",
             "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "porthole_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "floated_once",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tips_said",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "lard"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lard_taken",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "need_lamp",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "read_1888",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "lamp"
+          },
+          {
+            "type": "equip_item",
+            "item": "lamp"
+          },
+          {
+            "type": "set_flag",
+            "flag": "lamp_on",
+            "value": "true"
+          },
+          {
+            "type": "add_score",
+            "id": "lamp",
+            "points": 1
           }
         ],
         "reveal_when": [
@@ -1413,6 +1466,49 @@
           {
             "type": "set_flag",
             "flag": "has_photo",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "porthole_known",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "floated_once",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "tips_said",
+            "value": "true"
+          },
+          {
+            "type": "add_item",
+            "item": "morse_card"
+          },
+          {
+            "type": "set_flag",
+            "flag": "card_taken",
+            "value": "true"
+          },
+          {
+            "type": "show_object",
+            "object": "card_gone"
+          },
+          {
+            "type": "set_flag",
+            "flag": "breathed",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "climbed_once",
+            "value": "true"
+          },
+          {
+            "type": "set_flag",
+            "flag": "saw_hatch",
             "value": "true"
           }
         ],
@@ -3111,20 +3207,59 @@
                 ],
                 "pulse_speed": 0.05,
                 "pulse_amount": 0.02,
+                "alpha": 0.55
+              },
+              {
+                "x": 0.08,
+                "y": 0.5,
+                "radius": 0.75,
+                "color": [
+                  34,
+                  20,
+                  58
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
                 "alpha": 0.5
               },
               {
-                "x": 0.3,
+                "x": 0.5,
                 "y": 0.0,
-                "radius": 0.7,
+                "radius": 0.9,
+                "color": [
+                  40,
+                  22,
+                  60
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.4
+              },
+              {
+                "x": 0.35,
+                "y": 0.05,
+                "radius": 1.1,
                 "color": [
                   255,
-                  150,
-                  70
+                  140,
+                  60
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.22
+                "alpha": 0.32
+              },
+              {
+                "x": 0.7,
+                "y": 0.0,
+                "radius": 0.6,
+                "color": [
+                  255,
+                  120,
+                  50
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.28
               }
             ]
           }
@@ -8253,10 +8388,11 @@
         "pose_tin_knife",
         "pose_tin_knife2",
         "pose_tin_open",
-        "pose_tin_hold",
+        "pose_tin_raised",
         "pose_tin_pouch",
         "pose_tin_fold",
         "pose_tin_tied",
+        "pose_tin_hold",
         "pose_tin_press",
         "pose_air_crack",
         "pose_air_breathe"
@@ -12817,8 +12953,8 @@
                         },
                         {
                           "type": "camera_zoom",
-                          "focus": [790, 258],
-                          "zoom": 1.7,
+                          "focus": [640, 380],
+                          "zoom": 1.5,
                           "seconds": 2.2
                         }
                       ]
@@ -13216,8 +13352,8 @@
                         },
                         {
                           "type": "camera_zoom",
-                          "focus": [790, 258],
-                          "zoom": 1.7,
+                          "focus": [640, 380],
+                          "zoom": 1.5,
                           "seconds": 2.2
                         }
                       ]
@@ -27030,928 +27166,1895 @@
           ],
           "then": [
             {
-              "type": "add_item",
-              "item": "log_page"
-            },
-            {
-              "type": "set_flag",
-              "flag": "log_taken",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "log_page",
-              "points": 1,
-              "bonus": true
-            },
-            {
-              "type": "delay_then",
-              "seconds": 0.2,
-              "effects": [
+              "type": "conditional_effect",
+              "when": [
                 {
-                  "type": "sequence",
-                  "beats": [
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "right",
+                  "steps": [
                     {
-                      "effects": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "any_of",
-                              "conditions": [
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "message",
-                              "text": "One keepsake for Odile. Four more down here.",
-                              "journal": true,
-                              "voice": "audio/voice/ida_7a605918.mp3"
-                            }
-                          ]
-                        }
-                      ]
+                      "sprite_set": "grab_high",
+                      "seconds": 0.6
                     },
                     {
-                      "wait": 0.5,
-                      "after_voice": true,
+                      "sprite_set": "grab_high",
+                      "seconds": 0.8,
                       "effects": [
                         {
-                          "type": "conditional_effect",
-                          "when": [
+                          "type": "add_item",
+                          "item": "log_page"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "log_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "log_page",
+                          "points": 1,
+                          "bonus": true
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.2,
+                          "effects": [
                             {
-                              "type": "any_of",
-                              "conditions": [
+                              "type": "sequence",
+                              "beats": [
                                 {
-                                  "type": "all_of",
-                                  "conditions": [
+                                  "effects": [
                                     {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "any_of",
+                                          "conditions": [
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "One keepsake for Odile. Four more down here.",
+                                          "journal": true,
+                                          "voice": "audio/voice/ida_7a605918.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
                                 {
-                                  "type": "all_of",
-                                  "conditions": [
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
                                     {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "any_of",
+                                          "conditions": [
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Two keepsakes for Odile. Three to go.",
+                                          "journal": true,
+                                          "voice": "audio/voice/ida_1658b330.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
                                 {
-                                  "type": "all_of",
-                                  "conditions": [
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
                                     {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "any_of",
+                                          "conditions": [
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Three for Odile. Two more somewhere in her.",
+                                          "journal": true,
+                                          "voice": "audio/voice/ida_d53fe3b3.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
                                 {
-                                  "type": "all_of",
-                                  "conditions": [
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
                                     {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "any_of",
+                                          "conditions": [
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Four for Odile. One left down here.",
+                                          "journal": true,
+                                          "voice": "audio/voice/ida_c70d1d35.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 },
                                 {
-                                  "type": "all_of",
-                                  "conditions": [
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
                                     {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "any_of",
+                                          "conditions": [
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "All five keepsakes for Odile.",
+                                          "journal": true,
+                                          "voice": "audio/voice/ida_9e29e11b.mp3"
+                                        }
+                                      ]
                                     }
                                   ]
                                 }
-                              ]
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "message",
-                              "text": "Two keepsakes for Odile. Three to go.",
-                              "journal": true,
-                              "voice": "audio/voice/ida_1658b330.mp3"
+                              ],
+                              "in_view": true
                             }
                           ]
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 0.5,
-                      "after_voice": true,
-                      "effects": [
+                        },
                         {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "any_of",
-                              "conditions": [
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "message",
-                              "text": "Three for Odile. Two more somewhere in her.",
-                              "journal": true,
-                              "voice": "audio/voice/ida_d53fe3b3.mp3"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 0.5,
-                      "after_voice": true,
-                      "effects": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "any_of",
-                              "conditions": [
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                },
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "not_has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "message",
-                              "text": "Four for Odile. One left down here.",
-                              "journal": true,
-                              "voice": "audio/voice/ida_c70d1d35.mp3"
-                            }
-                          ]
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 0.5,
-                      "after_voice": true,
-                      "effects": [
-                        {
-                          "type": "conditional_effect",
-                          "when": [
-                            {
-                              "type": "any_of",
-                              "conditions": [
-                                {
-                                  "type": "all_of",
-                                  "conditions": [
-                                    {
-                                      "type": "has_item",
-                                      "item": "pocket_watch"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "locket"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "log_page"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "cap_badge"
-                                    },
-                                    {
-                                      "type": "has_item",
-                                      "item": "brass_button"
-                                    }
-                                  ]
-                                }
-                              ]
-                            }
-                          ],
-                          "then": [
-                            {
-                              "type": "message",
-                              "text": "All five keepsakes for Odile.",
-                              "journal": true,
-                              "voice": "audio/voice/ida_9e29e11b.mp3"
-                            }
-                          ]
+                          "type": "play_sound",
+                          "sound": "audio/paper.mp3"
                         }
                       ]
                     }
-                  ],
-                  "in_view": true
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "facing": "right",
+                  "steps": [
+                    {
+                      "sprite_set": "grab_float",
+                      "seconds": 1.4,
+                      "at_frame": 1,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "log_page"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "log_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "log_page",
+                          "points": 1,
+                          "bonus": true
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.2,
+                          "effects": [
+                            {
+                              "type": "sequence",
+                              "beats": [
+                                {
+                                  "effects": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "any_of",
+                                          "conditions": [
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "One keepsake for Odile. Four more down here.",
+                                          "journal": true,
+                                          "voice": "audio/voice/ida_7a605918.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "any_of",
+                                          "conditions": [
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Two keepsakes for Odile. Three to go.",
+                                          "journal": true,
+                                          "voice": "audio/voice/ida_1658b330.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "any_of",
+                                          "conditions": [
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Three for Odile. Two more somewhere in her.",
+                                          "journal": true,
+                                          "voice": "audio/voice/ida_d53fe3b3.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "any_of",
+                                          "conditions": [
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            },
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "not_has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "Four for Odile. One left down here.",
+                                          "journal": true,
+                                          "voice": "audio/voice/ida_c70d1d35.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "wait": 0.5,
+                                  "after_voice": true,
+                                  "effects": [
+                                    {
+                                      "type": "conditional_effect",
+                                      "when": [
+                                        {
+                                          "type": "any_of",
+                                          "conditions": [
+                                            {
+                                              "type": "all_of",
+                                              "conditions": [
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "pocket_watch"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "locket"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "log_page"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "cap_badge"
+                                                },
+                                                {
+                                                  "type": "has_item",
+                                                  "item": "brass_button"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ],
+                                      "then": [
+                                        {
+                                          "type": "message",
+                                          "text": "All five keepsakes for Odile.",
+                                          "journal": true,
+                                          "voice": "audio/voice/ida_9e29e11b.mp3"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "in_view": true
+                            }
+                          ]
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/paper.mp3"
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/paper.mp3"
             },
             {
               "type": "message",
@@ -27973,10 +29076,26 @@
         }
       ],
       "walk_to": {
-        "x": 600,
-        "y": 620,
-        "facing": "up"
-      }
+        "x": 554,
+        "y": 523,
+        "facing": "right"
+      },
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 540,
+            "y": 542,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "master_door",
@@ -30277,6 +31396,10 @@
                 {
                   "object": "pose_tin_hold",
                   "seconds": 5.3
+                },
+                {
+                  "object": "pose_tin_raised",
+                  "seconds": 3.8
                 },
                 {
                   "object": "pose_tin_open",
@@ -32965,8 +34088,8 @@
       "name": "Angelfish",
       "description": "Angelfish.",
       "position": {
-        "x": 640,
-        "y": 250
+        "x": 345,
+        "y": 345
       },
       "size": {
         "width": 10,
@@ -35986,7 +37109,7 @@
         }
       ],
       "walk_to": {
-        "x": 272,
+        "x": 208,
         "y": 450,
         "facing": "right"
       },
@@ -42565,7 +43688,7 @@
         "file": "sprites/ida_tin.png",
         "frame_width": 82,
         "frame_height": 71,
-        "columns": 7,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 1,
         "scale": 2.0,
@@ -42636,7 +43759,7 @@
         "file": "sprites/ida_tin.png",
         "frame_width": 82,
         "frame_height": 71,
-        "columns": 7,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 1,
         "scale": 2.0,
@@ -42707,7 +43830,7 @@
         "file": "sprites/ida_tin.png",
         "frame_width": 82,
         "frame_height": 71,
-        "columns": 7,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 1,
         "scale": 2.0,
@@ -42759,7 +43882,7 @@
       "initially_visible": false
     },
     {
-      "id": "pose_tin_hold",
+      "id": "pose_tin_raised",
       "name": "Ida",
       "description": "Ida.",
       "position": {
@@ -42778,7 +43901,7 @@
         "file": "sprites/ida_tin.png",
         "frame_width": 82,
         "frame_height": 71,
-        "columns": 7,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 1,
         "scale": 2.0,
@@ -42849,7 +43972,7 @@
         "file": "sprites/ida_tin.png",
         "frame_width": 82,
         "frame_height": 71,
-        "columns": 7,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 1,
         "scale": 2.0,
@@ -42920,7 +44043,7 @@
         "file": "sprites/ida_tin.png",
         "frame_width": 82,
         "frame_height": 71,
-        "columns": 7,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 1,
         "scale": 2.0,
@@ -42991,13 +44114,84 @@
         "file": "sprites/ida_tin.png",
         "frame_width": 82,
         "frame_height": 71,
-        "columns": 7,
+        "columns": 8,
         "rows": 1,
         "frame_rate": 1,
         "scale": 2.0,
         "pass_through": true,
         "sequence": [
           6
+        ],
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 512],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [255, 668],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
+          "attach": [0.7195, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_tin_hold",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 564,
+        "y": 326
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_tin.png",
+        "frame_width": 82,
+        "frame_height": 71,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          7
         ],
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {

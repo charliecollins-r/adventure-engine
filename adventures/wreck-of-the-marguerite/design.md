@@ -533,3 +533,25 @@ Panel round 11 (five reviewers): 9.19, red only for the Director (8.90). Its fix
 - **Dusk**: the reef's surface band shaded violet with a low gold, so the climb up the line reads as evening.
 - **Small staging**: the crab reached from up beside the wheel's hub afloat; the hose along the sand on the outside
   rooms, rising at her side; the angelfish in the promenade's light shaft; the Morse card's letters whole.
+
+## Round 16 (Dec 23 2026)
+
+An independent panel of six: 9.21 (9.24 on the five reviewers the dashboard counts, without the polish lead). Its fixes:
+
+- **The climax can't be walked away from**: the MARCHAND pose and the lines queued behind Teo's were two short gaps a
+  click could walk her off in. The engine now counts a pose begun in a staged moment's beat (until its `then` has run)
+  and a locked line waiting its turn as part of the moment; the route's keypad step clicks the way out every 1.5 s from
+  STOP to "I'm coming up" (`walk_away` in `make_route.py`, play.cjs) and fails if she leaves.
+- **The funnel at dusk** takes the stern's dusk light (`dusk_rays`), no longer noon cyan.
+- **The payoff frames**: the breastplate lamp drawn on every frame (`ida_tin`, `ida_press`, `ida_faceplate`: a pose
+  object stands in for her and draws no wearables); the faceplate arm shaded with a glove; the cylinder held at her
+  knee on "A wax cylinder" and raised to her faceplate on "He spoke it here" (`tin_raised`).
+- **The finale**: the cap push-in at 1.5 left of the launch (`CAP_FOCUS`, `CAP_ZOOM` in `finale_spots.py`), Ida
+  whole; the launch and Sully lit from the sunset behind them (a warm rim on the edges facing the sun, the blacks
+  lifted toward the sky's plum, a waterline with a gold glint: `sunset_lit` in `build_sprites.py`).
+- **Passwords on the route's state**: POMME also gives the lard, the lamp (the code shows between the basket's two
+  trips) and the flags the route has by then (the clamp is spent), SEALED the Morse card and the stern's flags.
+- **Small staging**: the stair hall's angelfish swims across the porthole's bright glass (it read dark on the rail); the crab reached
+  from left of the wheel, her body clear of its rim; the log's loose page taken with her glove (`grab_float` afloat,
+  `grab_high` booted, `LOG_TAKEN`); the launch's sea bed re-cut from its own take to 40 s (`regrain`).
+
