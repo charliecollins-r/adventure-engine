@@ -159,6 +159,11 @@ edit of the cell (the bare wrapped blade, the item as it is). His eyes are drawn
 pupils, blinks at uneven gaps (one double), a glance each way, the lids shut while he sleeps. The owner's first drawing
 stays in `sprites/raw/source/v1/` to compare or restore.
 
+At 146 he stood over the whole cast (the owner, Dec 23 2026: "Gus is way too big now … the other characters like
+tank/etc are smaller than him"), so every sheet is read at a coarser step, 146/126 cells a game pixel (`gus_v2.SHRINK`;
+the bunk and grille cuts through `gus_v2.coarser`), nothing averaged: he stands 126, Tank (139 standing) a head taller
+and broader, Kroll (133) a little taller, Dunleavy (125) his height, Preacher and the CO (105) shorter.
+
 Reactions (Dec 22 2026): every person answers on screen as well as in words, on his own frames (`parts/reactions.py`:
 a glare, a laugh, a look up over the glasses, a ladle raised, a hand to a beard, a phone checked), his catch-all lines
 included, and Ruiz looks up from his ledger for every line of his (`SPOKEN`); the deaths end on Gus caught (hands up,

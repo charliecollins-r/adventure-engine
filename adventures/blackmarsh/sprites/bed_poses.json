@@ -1,38 +1,38 @@
 {
   "gus_lie_back": {
     "file": "sprites/gus_lie_back.png",
-    "frame_width": 126,
-    "frame_height": 63,
+    "frame_width": 109,
+    "frame_height": 54,
     "anchor": [
-      226.0,
+      241.0,
       538.7
     ],
     "columns": 2
   },
   "gus_bunk_elbow": {
     "file": "sprites/gus_bunk_elbow.png",
-    "frame_width": 115,
-    "frame_height": 77,
+    "frame_width": 99,
+    "frame_height": 67,
     "anchor": [
-      215.0,
+      229.0,
       538.7
     ],
     "columns": 1
   },
   "gus_bunk_swing": {
     "file": "sprites/gus_bunk_swing.png",
-    "frame_width": 89,
-    "frame_height": 121,
+    "frame_width": 77,
+    "frame_height": 104,
     "anchor": [
       275.0,
-      634.7
+      616.0
     ],
     "columns": 1
   },
   "gus_sit_edge": {
     "file": "sprites/gus_sit_edge.png",
-    "frame_width": 77,
-    "frame_height": 130,
+    "frame_width": 67,
+    "frame_height": 112,
     "anchor": [
       343.0,
       656.0
@@ -41,8 +41,8 @@
   },
   "gus_bunk_push": {
     "file": "sprites/gus_bunk_push.png",
-    "frame_width": 78,
-    "frame_height": 129,
+    "frame_width": 68,
+    "frame_height": 111,
     "anchor": [
       342.0,
       656.0
@@ -51,8 +51,8 @@
   },
   "gus_bunk_rise": {
     "file": "sprites/gus_bunk_rise.png",
-    "frame_width": 78,
-    "frame_height": 138,
+    "frame_width": 68,
+    "frame_height": 119,
     "anchor": [
       342.0,
       656.0

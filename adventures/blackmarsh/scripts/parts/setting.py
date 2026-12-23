@@ -251,12 +251,14 @@ adventure = {
             "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"], **gus_talk("walk")},
         },
         "lip_sync": "always",   # every voiced line of his moves it, the asides to us as well as the quoted words
-        # Gus's second drawing (Dec 22 2026, the owner: 20% bigger): 146 game px standing (was 119)
-        "frame_width": 78, "frame_height": 148, "scale": 2.0, "walk_speed": 130,
+        # Gus's second drawing (Dec 22 2026, the owner: 20% bigger) at 146 game px stood over the whole cast; read at
+        # 126 since Dec 23 2026 (the owner: "Gus is way too big now"; gus_v2.HEIGHT), Tank 139 and Kroll 133 above him.
+        # walk_speed goes with his stride (130 at 146 px), so his planted foot doesn't slide
+        "frame_width": 68, "frame_height": 129, "scale": 2.0, "walk_speed": 112,
         # he walks in from the door he came through (the set_view's "at", IN_* in _kit.py) instead of appearing mid-room
         # (owner, Dec 17 2026: "render the character as if he's coming from that direction")
         "walk_in": True,
-        "shadow": {"width": 62, "height": 12, "opacity": 0.55, "offset_y": -2},
+        "shadow": {"width": 54, "height": 11, "opacity": 0.55, "offset_y": -2},
     },
     # No phase messages: a cycle's message replaces whatever line is showing (it wiped Gus's sock line in the
     # playthrough). The camera sprite turns on screen and its motor whirs (camera_servo) on every turn instead.

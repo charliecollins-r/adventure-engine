@@ -1,7 +1,7 @@
 {
   "file": "sprites/gus_flat.png",
-  "frame_width": 144,
-  "frame_height": 148,
+  "frame_width": 125,
+  "frame_height": 129,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,

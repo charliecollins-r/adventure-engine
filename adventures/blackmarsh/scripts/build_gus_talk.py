@@ -34,19 +34,21 @@ from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.sprites import drawn_mouth_overlay  # noqa: E402
 
-FW, FH = 78, 148                 # character.frame_width/height (parts/setting.py)
+_idle = Image.open('sprites/gus_idle.png')
+FW, FH = _idle.width // 105, _idle.height // 3   # character.frame_width/height (build_gus.py: 105 columns, 3 rows)
 # the idle row that faces us (row 0): a mouth point per distinct drawing, in the order the loop first shows them
 # (Gus's second drawing, Dec 22 2026: the eyes are drawn by code, build_gus.py, so a blink or a glance keeps the mouth)
-IDLE_DOWN = [(38, 25), (38, 25), (38, 25), (38, 25),    # rest, blink, glance left, glance right
-             (39, 25), (39, 25),                        # weight shifted, its blink
-             (43, 25)]                                  # three-quarter, a hand to his chin (below the mouth)
-IDLE_HEAD = (28, 10, 50, 27)     # the head the walk's frames are matched against: brow to mouth (frame 0)
+IDLE_DOWN = [(33, 22), (33, 22), (33, 22), (33, 22),    # rest, blink, glance left, glance right
+             (34, 22), (34, 22),                        # weight shifted, its blink
+             (39, 22)]                                  # three-quarter, a hand to his chin (below the mouth)
+IDLE_HEAD = (24, 8, 44, 24)      # the head the walk's frames are matched against: brow to mouth (frame 0)
 # poses: (sheet, frame w, frame h, [point per column], mouth width): profiles and the tilted head take two pixels
+# (Gus at his size, 126 game px standing: gus_v2.HEIGHT, Dec 23 2026)
 POSES = {
-    'gus_kneel_talk': (113, 143, [(95, 64)], 2),         # profile to the right, head bowed to the pipe
-    'gus_lie_back': (126, 63, [(100, 9), (100, 9)], 2),  # on his back along the bunk, head tilted back; frame 1 eyes shut
-    'gus_sit_edge': (77, 130, [(37, 26)], 3),            # on the bunk's edge, facing us
-    'gus_slot': (106, 148, [(62, 41)], 2),               # bent to the food slot, profile to the right
+    'gus_kneel_talk': (98, 123, [(82, 54)], 2),          # profile to the right, head bowed to the pipe
+    'gus_lie_back': (109, 54, [(87, 7), (87, 7)], 2),    # on his back along the bunk, head tilted back; frame 1 eyes shut
+    'gus_sit_edge': (67, 112, [(32, 22)], 3),            # on the bunk's edge, facing us
+    'gus_slot': (91, 128, [(54, 36)], 2),                # bent to the food slot, profile to the right
 }
 
 
