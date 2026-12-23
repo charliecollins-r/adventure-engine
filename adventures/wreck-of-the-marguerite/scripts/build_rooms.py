@@ -188,11 +188,34 @@ def grade(low, room):
         # columns from the boiler's flank, so the line stays the one hard edge. Below it the teal is untouched.
         rgb = low.astype(np.float32)
         yy, xx = np.mgrid[0:low.shape[0], 0:low.shape[1]]
-        k = _ramp(127 - yy, 0, 4) * _ramp(xx - 116, 0, 6)
+        # round 13 (the director): the dry air runs the full width, over the near bulkhead too (its wall above the line
+        # warmed like the rest), and the surface line runs on across the bulkhead to the frame's edge, a whole game
+        # pixel's meniscus wobble along it (a row up or down in runs of a few cells, from a fixed pattern)
+        k = _ramp(127 - yy, 0, 4)
         lum = rgb.mean(axis=2, keepdims=True)
         warm = (lum * 0.35 + rgb * 0.65) * np.array([1.22, 1.06, 0.8], np.float32) + np.array([10, 6, 0], np.float32)
-        out = rgb * (1 - k[..., None]) + warm * k[..., None]
-        return np.clip(out, 0, 255).astype(np.uint8)
+        out = np.clip(rgb * (1 - k[..., None]) + warm * k[..., None], 0, 255).astype(np.uint8)
+        wobble = [0] * 7 + [-1] * 5 + [0] * 9 + [1] * 4 + [0] * 6 + [-1] * 6 + [0] * 8 + [1] * 3
+        for x in range(0, 118):
+            r = 127 + wobble[x % len(wobble)]
+            out[r - 1, x] = (54, 66, 66)                   # the meniscus's shadow on the wall
+            out[r, x] = (240, 252, 250)                    # the silver line
+            out[r + 1, x] = (196, 220, 220)
+        return out
+    if room == 'ballroom':
+        # round 13 (the director): the ballroom was the brightest and most cyan interior (Lab L 43, a -17), and the house
+        # read as two ships. Graded toward the others (about L 30): darker overall, the pale cyan cells a step more,
+        # the ceiling and the near floor into shadow, and its cyan pulled back toward the wall teal
+        hsv = cv2.cvtColor(low, cv2.COLOR_RGB2HSV).astype(np.float32)
+        h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+        yy, xx = np.mgrid[0:low.shape[0], 0:low.shape[1]]
+        r = np.hypot((xx - 240) / 270.0, (yy - 140) / 150.0)
+        k = 0.8 * (1 - 0.35 * _ramp(r, 0.5, 1.25)) * (1 - 0.32 * np.maximum(_ramp(70 - yy, 0, 70), _ramp(yy - 170, 0, 100)))
+        pale = _ramp(v, 130, 210) * _ramp(170 - s, 0, 80)
+        v = v * k * (1 - 0.2 * pale)
+        s = s * 0.86
+        hsv = np.dstack([h, np.clip(s, 0, 255), np.clip(v, 0, 255)]).astype(np.uint8)
+        return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
     if room not in ('stokehold', 'purser', 'hold', 'dining', 'music'):
         return low
     hsv = cv2.cvtColor(low, cv2.COLOR_RGB2HSV).astype(np.float32)        # H 0-180, S and V 0-255

@@ -8,6 +8,23 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: the Marguerite's round 13 fixes
+
+Round 13's panel (9.04, red) found the close-ups' words smudged, the keepsakes undiscoverable, the scorpionfish's reach told from a body length away, the purser's afloat way out over the desk, the boiler room's dry air stopping at the first boiler, the ballroom the brightest interior, the octopus's ink too small to read and Gilt Edge's falling ceiling unseen. Fixed:
+
+- **Close-ups as pixel art**: `tools/advkit/pixfont.py` (a proportional 5x7 bitmap font with descenders, whole pixels at a whole scale, tested) draws every word in `build_closeups.py`; the plate's lines sit inside its ring. The player shows a pixel-art close-up at a whole multiple of its grid (`closeupPixelWidth` in `client/src/pixelArt.ts`, tested; `CloseupOverlay` `pixelArt`), so no close-up is resampled at a fraction.
+- **Secrets**: four `setting.secrets` from flags the game already sets ("A breath from 1901", "Played fetch with Bartholomew", "Said hello to every tenant", "Every keepsake in one bag"); a tenant's Talk sets `talked_<id>`, read only by the secret. The route finds one.
+- **Keepsakes**: Teo names them as she first steps inside ("anything of her papa's. A brass button…"), and each pickup counts in the journal ("Four more down here."; a `keepsakes` counter). Voice batch v10: Teo, Odile and five Ida counts, 7 takes, 458 characters, about 210 credits; 516 of 516 lines voiced. Teo's take is a radio line, mastered as one.
+- **The scorpionfish**: she walks to where her grab set's glove meets the crate (`SCORP_SPOT`, `advkit.anchors.reach_spot`) and plays the reach facing it, the flare on the reach step (afloat, the glide into the reach); the flare drawn bigger (seven webbed spines, two fans). A tour stop with clicks films it (`pose-scorpionfish-reach`).
+- **The purser's office**: afloat she swims out along the floor's foot, not over the desk; the desk, the salon's piano and the bridge's wheel are `SOLID` in `build_floors.py`, cut from the float masks, and the new `path through solid` lint (`tools/lint/path-solid.mjs`, opt-in `metadata.lint.solid`, tested) checks every floor and scripted walk against them.
+- **The reach lint**: `told deed` warns on "I reach for / snatch / grab" said more than 80 units from the thing with no pose on her on that way through (`reach out of range`, tested); the firing wire (Sully's shove) and the cuttlefish (over her head) accepted with why.
+- **The boiler room**: the dry air warms the whole width above the line, the near bulkhead's wall too, and the silver line runs on to the frame's edge with a one-pixel meniscus wobble.
+- **The ballroom**: graded from Lab L 43 to about 28 (and less cyan), its sprite filter with it.
+- **The octopus**: the ink cloud twice as wide with a lamp-lit rim; her Talk a puff that thins.
+- **Gilt Edge**: the rail's fall shakes longer and heavier, with the ceiling's silt across the frame.
+- **The hose standing**: in the deep rooms, standing side-on, the hose came down straight under her helmet's clip and rose behind her legs, so it seemed to end at her boot; a tether's new `rest_behind` (engine: `restX`/`sideBehind` in `engine/tetherPath.ts`, tested) lays it down 14 units behind her, so it rises up her back.
+- **Small**: the Boots tip said on the promenade, where the Boots button is (the reef's landing tip is the bag alone); design.md calls the crowbar the tyre lever it is.
+
 ## Dec 23 2026: the Marguerite's panel round 13, 9.04 red
 
 An independent five-reviewer panel played the Marguerite after round 12's fixes: 9.04, red (critic 9.0, player 9.1, designer 8.9, director 9.0, builder 9.2; none ready at the 9.5 bar). Its finds: the close-ups (the builder's plate, the door's 7, the cylinder tag, the deck plan, the safe memo) set in smooth type over pixel art, no secrets for replay, the scorpionfish reach told with her facing the camera, the keepsakes found only through an optional question, the purser exit swimming over the desk (the `traverse-floor` lint exempts the floating variant), afloat at floor height reading as crawling, the hose ending at her boot standing in the hold and on the boiler ledge, the boiler waterline short of the bulkhead, the funnel without rust, the ballroom the brightest interior, her chest lamp a muddy patch in the hold, the octopus's ink, Sully's turn and Gilt Edge's ceiling told not shown, the reef landing tip naming a Boots button that isn't there, the hose out of the porthole's glass, and design.md's Crowbar. Recorded in `reviews/wreck-of-the-marguerite/round-13.json`; the README's panel chart redrawn.

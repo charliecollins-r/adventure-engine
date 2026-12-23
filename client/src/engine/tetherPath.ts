@@ -27,3 +27,19 @@ export function tetherPath(from: Pt, sag: number, points: Pt[], end: Pt): string
   }
   return path;
 }
+
+/** Where a resting line meets the floor (screen px): under the clip `x`, or `restBehind` (960x720 units, times `scaleX`)
+ *  further behind the figure on a side-on frame (`behind` -1 left, 1 right, 0 none), so it rises up his back. */
+export function restX(x: number, behind: -1 | 0 | 1, restBehind: number | undefined, scaleX: number): number {
+  return x + behind * (restBehind ?? 0) * scaleX;
+}
+
+
+/** Which way is behind the figure on screen for the row drawn: a right-facing row is -1 (his back to the left), flipped
+ *  or drawn facing left it is 1, a front or back row 0 (TetherLine's `rest_behind`). */
+export function sideBehind(drawn: string, flipped: boolean): -1 | 0 | 1 {
+  if (drawn === 'right') return flipped ? 1 : -1;
+  if (drawn === 'left') return 1;
+  return 0;
+}
+

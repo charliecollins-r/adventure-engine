@@ -1,4 +1,6 @@
-import { useEffect, useCallback, type CSSProperties } from 'react';
+import { useEffect, useCallback, useState, type CSSProperties } from 'react';
+import type { PixelArtSetting } from '../engine/types';
+import { closeupPixelWidth } from '../pixelArt';
 
 interface CloseupOverlayProps {
   imageSrc: string;
@@ -7,6 +9,9 @@ interface CloseupOverlayProps {
   onClose: () => void;
   /** A line is on screen: the "click anywhere to close" hint steps aside so it never sits under the subtitle. */
   lineShowing?: boolean;
+  /** setting.pixel_art: the picture is drawn at a whole number of device pixels per game pixel (closeupPixelWidth),
+   *  so words set on the game grid stay sharp instead of losing every other pixel. */
+  pixelArt?: PixelArtSetting;
 }
 
 const styles: Record<string, CSSProperties> = {
@@ -66,7 +71,17 @@ const KEYFRAMES = `
 
 let closeupStylesInjected = false;
 
-export function CloseupOverlay({ imageSrc, layerSrcs, onClose, lineShowing }: CloseupOverlayProps) {
+export function CloseupOverlay({ imageSrc, layerSrcs, onClose, lineShowing, pixelArt }: CloseupOverlayProps) {
+  const measure = () => closeupPixelWidth(pixelArt, window.innerWidth, window.innerHeight, window.devicePixelRatio || 1);
+  const [pixelWidth, setPixelWidth] = useState<number | null>(measure);
+  useEffect(() => {
+    if (!pixelArt) return;
+    const on = () => setPixelWidth(measure());
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pixelArt?.width, pixelArt?.height]);
+
   useEffect(() => {
     if (!closeupStylesInjected) {
       closeupStylesInjected = true;
@@ -94,13 +109,14 @@ export function CloseupOverlay({ imageSrc, layerSrcs, onClose, lineShowing }: Cl
   return (
     <div style={styles.backdrop} onClick={onClose}>
       <div
-        style={styles.frame}
+        style={pixelWidth ? { ...styles.frame, maxWidth: 'none', maxHeight: 'none', width: pixelWidth, boxSizing: 'content-box' } : styles.frame}
+        data-closeup
         onClick={(e) => e.stopPropagation()}
       >
         <img
           src={imageSrc}
           alt="Close-up view"
-          style={styles.image}
+          style={pixelWidth ? { ...styles.image, maxHeight: 'none', imageRendering: 'pixelated' } : styles.image}
           onError={(e) => {
             (e.target as HTMLElement).style.display = 'none';
           }}

@@ -618,7 +618,7 @@ In full-screen play `AdventurePlayer` draws lines as subtitles over the bottom o
 
 ### Overlays
 
-- **`CloseupOverlay`** — the framed image from `show_closeup` (with `layers`); click to dismiss.
+- **`CloseupOverlay`** — the framed image from `show_closeup` (with `layers`); click to dismiss. In a pixel-art game it is sized by `closeupPixelWidth()` (`pixelArt.ts`, tested): a whole number of device pixels per game pixel, drawn `pixelated`.
 - **`DialogueOverlay`** — the prompt and visible choices from `show_dialogue` (number keys, arrows and Enter work); selecting one calls `selectDialogueChoice()`. In full-screen play the menu waits while a line by the menu's own speaker is on screen (`menuWaits()` in `client/src/dialogueHold.ts`: the same portrait picture, or the same name; tests `dialogueHold.test.ts`), so a person's portrait never shows twice and the choices never come up before his line (Follow the Water round 17: Don Tito's name line under his own question menu).
 - **`KeypadWidget`** / **`RhythmWidget`** — puzzle widget overlays opened by `open_widget` (see [Puzzle Widgets](#puzzle-widgets-keypad-overlay)).
 - **`Journal`** — every line shown this game, pinned key lines first.

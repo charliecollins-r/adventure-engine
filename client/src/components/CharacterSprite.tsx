@@ -1,6 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useContext, useSyncExternalStore, type CSSProperties } from 'react';
 import { useGridSnap, PixelGrid } from '../pixelArt';
 import { pickSize, followSize, type SizeFollow } from '../engine/sizes';
+import { sideBehind } from '../engine/tetherPath';
 import { talkSignal } from '../talkSignal';
 import { Mouth } from './Mouth';
 import { TalkOverlayPatch, preloadOverlay } from './TalkOverlayPatch';
@@ -287,7 +288,8 @@ export function CharacterSprite({
           attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height, tetherFacesSource(placement.tether, placement.x, mirrored ? 'left' : (directions[row] ?? facing)))} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
           frameW={renderW} frameH={renderH} mirrored={flipH || mirrorFacing}
           bob={spriteSet.bob ? { amount: spriteSet.bob.amount * scaleY, period: spriteSet.bob.period } : undefined}
-          zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale} />
+          zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale}
+          behind={sideBehind(directions[row] ?? facing, flipH || mirrorFacing)} />
       )}
       {spriteSet.bob && <style>{'@keyframes kq-char-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 var(--kq-bob); } }'}</style>}
       <div data-object-hotspot data-character data-feet={`${Math.round(placement.x)},${Math.round(placement.y)}`} style={style} onClick={hitbox ? undefined : handleClick}>

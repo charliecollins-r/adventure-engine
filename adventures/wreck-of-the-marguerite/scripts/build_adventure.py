@@ -32,7 +32,7 @@ from advkit.adventure import *
 from advkit.adventure import NAV_COLOR
 from advkit import voice as voicekit, floors, walk
 import morse
-from build_floors import FLOAT_CAP
+from build_floors import FLOAT_CAP, SOLID
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(SCN, 'adventure.json')
 VOICE_MAP = os.path.join(SCN, 'audio', 'voice', 'voices.json')
@@ -135,11 +135,18 @@ def ODILE(text, **kw):
     return SAY(text, speaker='odile', **kw)
 
 
-# Round 12 (the critic): the first keepsake she picks up pins a note in the journal (once), so the count on the win
-# card has a thread through the game: these are for Odile, and there are more
-KEEP_NOTE = IF([NF('keepsake_noted')], [SF('keepsake_noted'),
-               SAY("Keepsakes for Odile: one in my bag. The ship must be full of things people left behind.",
-                   journal=True)])
+# Round 12 (the critic): the first keepsake she picks up pins a note in the journal, so the count on the win card has
+# a thread through the game: these are for Odile, and there are more. Round 13 (the player): every keepsake pins
+# how many are left (`keepsakes`, a counter only these lines read: one pickup each, so it is the number of keepsakes
+# found and adds no state the items don't already hold)
+KEEP_LINES = ["One keepsake for Odile. Four more down here.",
+              "Two keepsakes for Odile. Three to go.",
+              "Three for Odile. Two more somewhere in her.",
+              "Four for Odile. One left down here.",
+              "All five keepsakes for Odile."]
+# (the count is said after the pickup's own line: a timed line waits its turn)
+KEEP_NOTE = [{'type': 'set_flag', 'flag': 'keepsakes', 'add': 1},
+             DELAY(0.2, [IF([F('keepsakes', str(n))], [SAY(line, journal=True)]) for n, line in enumerate(KEEP_LINES, 1)])]
 
 
 def SULLY(text, **kw):
@@ -447,6 +454,19 @@ SPANNER_FLOAT = grab_at((SPANNER_AT[0], SPANNER_AT[1] - 32), 'grab_float')
 POMME_SPOT = grab_at(POMME_GRAB, 'grab_float')
 
 
+# the hold's top crate: her glove goes out to its corner and the scorpionfish flares as it gets there (round 13)
+SCORP_GLOVE = (358, 484)
+SCORP_SPOT = grab_at(SCORP_GLOVE, 'grab_high', 'left')
+_FLARE = [*REACTS('scorpionfish', 'scorpionfish_react', 'flare')]
+SCORP_REACH = IF([BOOTED],
+                 [{'type': 'play_pose', 'facing': 'left',
+                   'steps': [{'sprite_set': 'grab_high', 'seconds': 0.5},
+                             {'sprite_set': 'grab_high', 'seconds': 0.9, 'effects': _FLARE},
+                             {'sprite_set': 'idle', 'seconds': 0.4}]}],
+                 [{'type': 'play_pose', 'facing': 'left',   # afloat: the glide into the reach, the flare on its reach frame
+                   'steps': [{'sprite_set': 'grab_float', 'seconds': 1.4, 'at_frame': 1, 'effects': _FLARE}]}])
+
+
 # afloat she reaches back lying prone (reach_float), never standing up in the water
 LEAK_FIX = [IF([BOOTED], [_reach('reach')], [_reach('reach_float')]),
             SAY("I find the coupling by feel behind my helmet and screw the clamp down hard. The whistle stops. "
@@ -573,6 +593,8 @@ ODILE_TALK = DLG("Odile looks up at me from under her hat brim.", [
 LINE_X = 494                                  # the painted shot line in descent.webp, 960 units
 LINE_FOOT = (LINE_X - 8, 664)                 # her boots at the line's foot, on the floor
 REEF_SPOT = (548, 664)                        # a pace off the line toward the reef, so she never stands on it
+KEEPSAKE_TEO = ("And Ida: Odile asks, anything of her papa's. A brass button with the Line's anchor, anything small. "
+                "Bring it up.")
 TIP_BAG = ("My bag is on the right: click an item, then the thing to use it on, or on me to use it myself. Talk to "
            "me to talk to Teo on the line.")
 TIP_BOOTS = ("The Boots button, bottom left, or B, unclips my weights. Out here they stay on: only under her iron, "
@@ -584,9 +606,9 @@ TIP_BOOTS = ("The Boots button, bottom left, or B, unclips my weights. Out here 
 # other line starts over it (a click still skips a line), once a game (`tips_said`; a game started
 # past it from a code hears it on its first trip down the line, once). Nothing to do with the opening, so Skip intro
 # can't swallow it.
-LANDING_TIP = IF([NF('tips_said')],
-                 [SF('tips_said'), SEQ(BEAT(SAY(TIP_BAG, lock=True)),
-                                       BEAT(SAY(TIP_BOOTS, lock=True), after_voice=True, wait=0.4))])
+# Round 13 (the player): the Boots button shows only where she can float (round 12), so the reef's landing says only
+# the bag; the boots are said on her first visit to the promenade, where the button is (promenade_first)
+LANDING_TIP = IF([NF('tips_said')], [SF('tips_said'), SAY(TIP_BAG, lock=True)])
 DOWN_THE_LINE = FADE([VIEW('descent', at=LINE_FOOT, walk_in=False),
                       TRAVERSE([(LINE_FOOT[0], -12), LINE_FOOT], 4.6, 'rope',
                                then=[TRAVERSE([LINE_FOOT, REEF_SPOT], facing='right', then=[LANDING_TIP])])],
@@ -1222,8 +1244,11 @@ staircase_objs = [
                          "You give the rail one more tug, to be sure. The last bracket lets go, and forty feet of "
                          "gilt brass comes down out of the gallery with half the ceiling behind it. Some things in "
                          "a wreck only hang on out of habit: when one groans, leave it be.",
+                         # round 13 (the critic): the card says half the ceiling comes down behind the rail; the
+                         # shake carries the ceiling's silt down over the whole frame, longer and heavier
                          staging=lambda card: DIE_POSE('shield', card, lead=[SF('rail_down'), *RAIL_FALLS, *SFX('clang'),
-                                                                             CUE('shake', seconds=1.0)]))),
+                                                                             CUE('shake', seconds=1.6, shake=3,
+                                                                                 color=[150, 130, 95])]))),
     ], walk_to=(620, 650, 'up'), look_range=False),
     # round 10 (the director): the rail is seen to come down on her, cut from the painting (build_rail_fall.py)
     prop('rail_gap', 'Collapsed stair', *RAIL_AT, S('rail_gap', pass_through=True, filter='none'), visible=False,
@@ -1293,7 +1318,7 @@ ballroom_objs = [
     prop('watch_fall', 'Gold watch', 850, 300, S('prop_pocket_watch', pass_through=True), visible=False),
     obj('watch', 'Gold watch', 'A gold pocket watch on the floor.', 0, 0, 1, 1, [
         I('look', SAY("A gold hunter watch, on the floor where Bartholomew dropped it.")),
-        I('hand', [ADD('pocket_watch'), HIDE('watch'), SCORE('watch', 1, bonus=True), KEEP_NOTE, *SFX('item_pickup'),
+        I('hand', [ADD('pocket_watch'), HIDE('watch'), SCORE('watch', 1, bonus=True), *KEEP_NOTE, *SFX('item_pickup'),
                    SAY("A gold hunter. Inside the lid: 'A.M., from his shipmates, 1899.' Anton's. It stopped at "
                        "eleven fifty-two.")]),
     ], sprite=S('prop_pocket_watch'), visible=False, walk_to=(650, 640, 'right'), look_range=False),
@@ -1429,12 +1454,13 @@ galley_objs = [
 
 # Into the purser's office from its left-hand arch: his desk fills the floor by the door, so she comes in through the
 # arch and along the front of the desk (a played walk, below its base) to the open floor, never popping up mid-room.
-# Afloat she swims in over the desk instead (the owner, Dec 20 2026: "even if we swam into the room, like walks into
+# Afloat she swims in along the same front (round 13; she swam in over the desk before) (the owner, Dec 20 2026: "even if we swam into the room, like walks into
 # the room and then starts swimming": the played walk named the `walk` set, so a floating Ida was drawn on foot until
 # it ended). A scripted way in names no set unless only one mode can use it: she comes in as she is.
 PURSER_IN = [VIEW('purser', at=(476, 620), walk_in=False),
              IF([BOOTED], [TRAVERSE([(70, 700), (330, 700), (476, 640)], 2.4, 'walk', facing='right')],
-                [TRAVERSE([(60, 560), (300, 540), (476, 520)], 2.6, facing='right')])]
+                # round 13 (the builder): afloat too she comes along the desk's front, below it, then rises
+                [TRAVERSE([(60, 690), (460, 690), (476, 600)], 2.6, facing='right')])]
 # ── the music salon: the dictating machine ──────────────────────────────────────────────────────────────────────
 music_objs = [
     obj('dictating', 'Dictating machine', "The purser's dictating machine.", 520, 240, 100, 125, [
@@ -1489,7 +1515,7 @@ purser_objs = [
         I('hand', [ADD('oilskin'), SF('oilskin_taken'), *SFX('item_pickup'),
                    SAY("The purser's oilskin pouch: tarred silk, waterproof, the sort they used for ship's papers "
                        "in the boats. Dry inside. Bone dry.")], [NF('oilskin_taken')]),
-        I('hand', [ADD('locket'), SF('locket_taken'), SCORE('locket', 1, bonus=True), KEEP_NOTE, *SFX('item_pickup'),
+        I('hand', [ADD('locket'), SF('locket_taken'), SCORE('locket', 1, bonus=True), *KEEP_NOTE, *SFX('item_pickup'),
                    SAY("The envelope for cabin 14 holds a silver locket. A photograph of a woman on one side, and "
                        "a curl of a child's hair on the other.")], [NF('locket_taken')]),
         I('hand', SAY("Gold, which can stay down here. It's paid for enough.")),
@@ -1501,7 +1527,9 @@ purser_objs = [
              # round 12 (the director): (630, 570) laid her prone across the gramophone's table; she comes back onto the
              # open boards below it, clear of the table and the piano, afloat or booted
              # (no walk in: from the door the only water at her height runs over the table; the room fades up on her)
-             (200, 620, 'left'), [VIEW('music', at=(600, 655), walk_in=False), SET_CHAR(facing='left')],
+             # round 13 (the builder): she leaves along the desk's front, below it, never across its top (afloat the
+             # desk is cut out of her water, build_floors.py)
+             (300, 684, 'left'), [VIEW('music', at=(600, 655), walk_in=False), SET_CHAR(facing='left')],
              "Back to the music salon."),
 ]
 
@@ -1540,7 +1568,7 @@ bridge_objs = [
     ], walk_to=(420, 620, 'right'), look_range=False),
     obj('log', 'Log book', 'The bridge log, on the chart table.', 540, 270, 120, 70, [
         I('look', CLOSE('closeup_log')),
-        I('hand', [ADD('log_page'), SF('log_taken'), SCORE('log_page', 1, bonus=True), KEEP_NOTE, *SFX('paper'),
+        I('hand', [ADD('log_page'), SF('log_taken'), SCORE('log_page', 1, bonus=True), *KEEP_NOTE, *SFX('paper'),
                    SAY("I ease the loose page out of the log. The ink is a different ink. The inquiry never "
                        "looked.")], [NF('log_taken')]),
         I('hand', SAY("The rest of the log says what the inquiry said.")),
@@ -1574,6 +1602,8 @@ hold_objs = [
         I('hand', SAY("Nothing else in the roll but rust.")),
     ], walk_to=(560, 560, 'up')),
     # a scorpionfish on the top crate, as weedy as the crate (build_sea_life.py): Look tells, the first reach warns,
+    # round 13 (the designer): the reach is shown, her glove out at the crate's corner as the fish flares, then
+    # snatched back (SCORP_REACH; walk_to puts the glove there),
     # the second kills. Nothing is in the crates.
     obj('hold_crates', 'Crates', 'Cargo crates.', 262, 462, 116, 108, [
         I('look', SAY("Crates, stencilled SAINT ILSE. Tinned peaches, swollen fit to burst. On the top one sits a "
@@ -1581,7 +1611,7 @@ hold_objs = [
         I('look', SAY("Crates, stencilled SAINT ILSE, and on the top one a scorpionfish pretending to be a rock again. "
                       "It's very good at it.")),
         I('hand', HAZARD('scorpion_warned',
-                         [*REACTS('scorpionfish', 'scorpionfish_react', 'flare'), SAY("I reach for the top crate, and the weedy lump on its lid flares open like a fan: "
+                         [SCORP_REACH, SAY("I reach for the top crate, and the weedy lump on its lid flares open like a fan: "
                               "spines up, mouth open, a scorpionfish that was a rock a moment ago. I snatch my glove "
                               "back with an inch to spare.")],
                          'Not a Rock',
@@ -1592,8 +1622,8 @@ hold_objs = [
                                                                             CUE('red_pulse')]))),
         U('crowbar', SAY("Prise open a crate of swollen peaches, under a scorpionfish? Not for all the peaches in "
                          "Saint Ilse.")),
-    ], walk_to=(480, 625, 'left'), look_range=False),   # round 11: at their side; round 12: a step further right and
-                                                        # forward, so the flared fish shows beside her helmet
+    ], walk_to=(SCORP_SPOT[0], SCORP_SPOT[1], 'left'), look_range=False),   # round 13: where her reaching glove
+                                                        # meets the top crate's corner, facing it (SCORP_REACH)
     prop('scorpionfish', 'Scorpionfish', 322, 466, S('scorpionfish_react' if REACT.get('scorpionfish_react')
                                                      else 'scorpionfish', pass_through=True)),
     exit_obj('hold_ladder', 'Ladder', 'The ladder up to the galley.', (65, 45, 145, 545), (HOLD_STEP[0], HOLD_STEP[1], 'left'),
@@ -1800,7 +1830,7 @@ stokehold_objs = [
     obj('cap_badge_obj', 'Brass badge', 'A small brass cap badge in the coal.', 0, 0, 1, 1, [
         I('look', SAY("A little brass cap badge, a wreath round an anchor, half sunk in the coal. A boy's, by the "
                       "size of it.")),
-        I('hand', [ADD('cap_badge'), HIDE('cap_badge_obj'), SCORE('cap_badge', 1, bonus=True), KEEP_NOTE, *SFX('item_pickup'),
+        I('hand', [ADD('cap_badge'), HIDE('cap_badge_obj'), SCORE('cap_badge', 1, bonus=True), *KEEP_NOTE, *SFX('item_pickup'),
                    SAY("A cabin boy's cap badge. Scratched on the back with a nail: 'S. Corbett, 14'. He lost his "
                        "cap down here the night Anton pulled him out. I'll take it up.")]),
     ], sprite=S('prop_cap_badge'), walk_to=(500, 640, 'up'), look_range=False),
@@ -2009,7 +2039,7 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
                                         'sag': 6 if id in HOSE_VIA else HOSE_SAG.get(id, 60),
                                         'color': list(HOSE), 'width': 3,
                                         **({'via': [list(p) if isinstance(p, tuple) else p for p in HOSE_VIA[id]],
-                                            'rest': True} if id in HOSE_VIA else {})}
+                                            'rest': True, 'rest_behind': 14} if id in HOSE_VIA else {})}   # round 13: up her back
         v['walk_area'] = area(id)
         floor = STEP_SET('sand') if id in OUTSIDE else STEP_SET('boot') if id == 'launch' else None
         if floor and STEP_SET('iron'):          # the booted floor's own surface (the variant, when she can float)
@@ -2221,7 +2251,7 @@ views = [
           motes([[200, 0], [700, 0], [700, 500], [200, 500]], 12, (200, 235, 240), 0.3),
           BURST('grouper_bit', {'x': 380, 'y': 200, 'width': 340, 'height': 440})],
          {**inside_dusk(light(0.35, 0.35, 0.3, [170, 220, 230], 0.15, 0.1, 0.1), at=(0.15, 0.4), r=0.4),
-          'sprite_filter': 'brightness(0.85) saturate(0.6)'}, hose_from=HOSE_FROM["ballroom"]),
+          'sprite_filter': 'brightness(0.62) saturate(0.6)'}, hose_from=HOSE_FROM["ballroom"]),   # round 13: the room graded to L 28, its sprites with it
     view('cabin14', 'Cabin 14', cabin14_objs, (240, 620, 'right'),
          [motes([[160, 40], [720, 40], [720, 460], [160, 460]], 10, (160, 255, 220), 0.35)],
          {**inside_dusk(light(0.31, 0.04, 0.18, [120, 255, 210], 0.25, 0.15, 0.16), at=(0.31, 0.06), r=0.2),
@@ -2390,11 +2420,14 @@ def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound
     # Dec 21 2026: a reaction of its own for each verb (a Hand and the items the big one, a Talk a gentler one), no
     # longer one reaction for all of them at the head of the idle loop (sprites/tenant_reactions.json)
     react = lambda r, line: [*REACTS(id, spr, r), *SFX(sound), SAY(line)]
+    # round 13: a Talk marks `talked_<id>`, read only by the "every tenant" secret (setting.secrets), never by a
+    # condition, so the soft-lock search never carries it
+    heard = [SF(f'talked_{id}')]
     o = obj(id, name, look.split('.')[0] + '.', at[0], at[1], 1, 1, [
-        *[I(verb, react(verb, line), when) for verb, line, when in jobs],
+        *[I(verb, react(verb, line) + (heard if verb == 'talk' else []), when) for verb, line, when in jobs],
         I('look', SAY(look)),
         I('hand', react('hand', hand)),
-        I('talk', react('talk', talk)),
+        I('talk', react('talk', talk) + heard),
         U('hammer', react('item', item_line)),
         U('knife', react('item', item_line)),
     ], sprite=S(spr, **({'flip': True} if flip else {})), walk_to=stand, look_range=False, talk_range=False,
@@ -2402,6 +2435,17 @@ def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound
     EVERY_ITEM[id] = lambda: react('item', item_line)
     return view_id, o
 
+
+KEEPSAKES = ['pocket_watch', 'locket', 'log_page', 'cap_badge', 'brass_button']
+SECRETS = [
+    {'id': 'stokers_air', 'title': "A breath from 1901", 'when': [F('breathed')]},
+    {'id': 'fetch', 'title': "Played fetch with Bartholomew", 'when': [F('spoon_tossed')]},
+    {'id': 'tenants', 'title': "Said hello to every tenant",
+     'when': [F('talked_reef_turtle')] + [F(f'talked_{t}') for t in (
+         'tenant_teacup', 'tenant_cuttlefish', 'tenant_crab', 'tenant_eel', 'tenant_seahorse', 'tenant_puffer',
+         'tenant_octopus', 'tenant_lobster')]},
+    {'id': 'keepsakes', 'title': "Every keepsake in one bag", 'when': [HAS(k) for k in KEEPSAKES]},
+]
 
 TENANTS = [
     TENANT('tenant_teacup', 'Hermit crab', 'dining', (690, 345), 'tenant_teacup',
@@ -2489,7 +2533,7 @@ TURTLE_OBJS = [
         I('hand', [*REACTS('reef_turtle', 'tenant_turtle', 'hand'), *SFX('blub'),
                    SAY("I push her off my hose with the flat of my glove. She drifts off with one lazy stroke, and "
                        "settles back where she was.")]),
-        I('talk', [*REACTS('reef_turtle', 'tenant_turtle', 'talk'), *SFX('blub'),
+        I('talk', [*REACTS('reef_turtle', 'tenant_turtle', 'talk'), *SFX('blub'), SF('talked_reef_turtle'),
                    SAY("'That's my air you're chewing.' She drifts off a little way, offended, and comes back.")]),
         U('spoon', [*REACTS('reef_turtle', 'tenant_turtle', 'hand'), *SFX('blub'), SF('button_found'), SHOW('brass_button_obj'),
                     SAY("I flash the spoon at her. She noses after it, loses interest, and noses into the sand "
@@ -2501,7 +2545,7 @@ TURTLE_OBJS = [
         fallbacks={'use_item': "She noses at it once and loses interest. It doesn't flash enough."}),
     obj('brass_button_obj', 'Brass button', 'A brass button in the sand.', 0, 0, 1, 1, [
         I('look', SAY("A brass uniform button, an anchor on its face, turned up out of the sand by the turtle.")),
-        I('hand', [ADD('brass_button'), HIDE('brass_button_obj'), SCORE('brass_button', 1, bonus=True), KEEP_NOTE,
+        I('hand', [ADD('brass_button'), HIDE('brass_button_obj'), SCORE('brass_button', 1, bonus=True), *KEEP_NOTE,
                    *SFX('item_pickup'),
                    SAY("The Line's anchor on its face, and a thread of blue serge still in the shank: off an "
                        "engineer's jacket. Anton went over the side in his. I'll take it to Odile.")]),
@@ -2923,6 +2967,9 @@ EVENTS = [
      'effects': [SCORE('inside', 2), SEQ(BEAT(SAY("Inside. The stair hall of the Marguerite, green and gold, and so quiet I can hear "
                               "Teo's pump in my helmet.")),
                      BEAT(TEO("You're in? Good girl. Mind your hose on the door frames."), after_voice=True, wait=0.4),
+                     # round 13 (the player): the keepsakes named unprompted, on her first step inside, so a player
+                     # who never asks Odile still knows what the win card's count is
+                     BEAT(TEO(KEEPSAKE_TEO, journal=True), after_voice=True, wait=0.3),
                      BEAT(SF('inside_said'), after_voice=True, wait=0.3), in_view=False),
                  CHECKPOINT('inside', text='the stair hall')]},
     {'id': 'key_story', 'trigger': HAS('store_key'), 'one_shot': True,
@@ -2954,7 +3001,8 @@ EVENTS = [
     {'id': 'promenade_first', 'trigger': INV('promenade'), 'one_shot': True,
      'effects': [SEQ(BEAT(SAY("Her side, high as a church, and one porthole open in it. My way in.")),
                      BEAT(TEO("Right up against her side there, you can unclip your boots and float up to that "
-                              "porthole, a hand on her iron. Boots off, and only there."), after_voice=True, wait=0.4))]},
+                              "porthole, a hand on her iron. Boots off, and only there."), after_voice=True, wait=0.4),
+                     BEAT(SAY(TIP_BOOTS), after_voice=True, wait=0.3))]},
     {'id': 'grouper_quiet', 'trigger': {'type': 'all_of',
                                         'conditions': [INV('ballroom'),
                                                        F('funnel_rung'), SHOWN('grouper_roost')]},
@@ -3003,9 +3051,11 @@ adventure = {
                             'grouper_roost': "put on his roost as the funnel rings (phase noon), while she is out at "
                                              "the funnel; he swam out of it on screen there, and is already up in "
                                              "the chandelier when she next comes into the ballroom"},
-                 # the purser's way in starts in his arch, off the floor, on purpose: along the desk on foot, over it
+                 # the purser's way in starts in his arch, off the floor, on purpose: along the desk's front, on foot and
                  # afloat (PURSER_IN); the lint can't see a door walk inside a conditional
                  'traverse_floor': ['music_to_purser'],
+                 # round 13: the furniture she is never drawn over (build_floors.SOLID; tools/lint/path-solid.mjs)
+                 'solid': SOLID,
                  'accept': {
                      'sprite-not-lit-like-its-room': {'count': 3, 'why': "Ida's copper helmet is warm in cool water on "
                                                       "purpose (a hue filter turns the copper teal; the interiors "
@@ -3029,7 +3079,12 @@ adventure = {
                                                "she comes in"},
                  'told_deed': {'ghost_net': "afloat at the net she has no cutting frames; the cut net sags and "
                                             "drifts off along the hull on screen (move_object)",
-                               'moray': "the whoosh is the moray's snap, not her deed: her glove only comes near"},
+                               'moray': "the whoosh is the moray's snap, not her deed: her glove only comes near",
+                               # round 13's reach rule (tools/lint/told-deed.mjs): two reaches she is stopped short of
+                               'charge': "Sully's shove (SULLY_SHOVE) stops her a stride off: the reach is cut short "
+                                         "on screen by his",
+                               'tenant_cuttlefish': "the cuttlefish sits on the piano lid, over her head: the line is "
+                                                    "the start of a reach it answers before her glove gets there"},
                  'pose_fit': {'motor_car_kneel': 'a kneel, cropped to the figure',
                               'watch_kneel': 'a kneel, cropped to the figure',
                               'cap_badge_obj_kneel': 'a kneel, cropped to the figure',
@@ -3088,6 +3143,11 @@ adventure = {
         'max_bonus': 5,
         'bonus_format': "Keepsakes brought up: {bonus} of {max_bonus}",
         'bonus_none': "{max_bonus} keepsakes are still down there, waiting for the next dive.",
+        # round 13 (owner, Dec 21 2026): secrets for replay, named by the deed, never the recipe; the card counts them
+        # and leaves the rest ??? . Read from flags the game sets (and the tenants' talk flags, read by nothing else):
+        # no condition reads them, so the proof is unchanged
+        'secrets_label': "Wreck secrets",
+        'secrets': SECRETS,
         'verb_nudge': True,
         'item_tab_pulse': True,
         'wake': {'hold_seconds': 0.4, 'fade_seconds': 1.6},

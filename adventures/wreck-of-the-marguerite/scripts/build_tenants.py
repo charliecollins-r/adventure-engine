@@ -236,25 +236,29 @@ for y, row in enumerate(OCTO_ROWS):
         if ch != '.':
             octo[y, x] = (*OCTO_PAL[ch], 255)
 OW, OH = octo.shape[1], octo.shape[0]
-W, H = OW + 10, OH + 6
+# round 13 (the critic): the ink read as a smudge the octopus's own size on the dark range. The cloud is twice as
+# wide and billows up over the pans, with a pale grey-violet rim so it shows against the dark galley
+PX, PY = 13, 10
+W, H = OW + 2 * PX, OH + PY
 yy, xx = np.mgrid[:H, :W]
 
 
-def ink(radius, density):
-    c = put(canvas(W, H), octo, 5, H - OH)
-    rng = np.random.default_rng(7)
-    cx, cy = W / 2, H - OH * 0.6
-    d = ((xx - cx) / radius) ** 2 + ((yy - cy) / (radius * 0.8)) ** 2
+def ink(radius, density, seed=7):
+    c = put(canvas(W, H), octo, PX, H - OH)
+    rng = np.random.default_rng(seed)
+    cx, cy = W / 2, H - OH * 0.75
+    d = ((xx - cx) / radius) ** 2 + ((yy - cy) / (radius * 0.75)) ** 2
     dither = rng.random((H, W)) < density
     blot = (d <= 1) & dither
-    c[blot] = (26, 18, 36, 255)
-    c[(d <= 0.45) & blot] = (14, 10, 22, 255)
+    c[blot] = (40, 30, 54, 255)
+    c[(d <= 0.5) & blot] = (14, 10, 22, 255)
+    c[(d > 0.72) & blot] = (96, 84, 112, 255)        # the rim, lit by her lamp
     return c
 
 
-ink_fr = [ink(14, 0.85), ink(15, 0.6), ink(16, 0.3), put(canvas(W, H), octo, 5, H - OH)]
+ink_fr = [ink(20, 0.9), ink(22, 0.62), ink(24, 0.32, 11), put(canvas(W, H), octo, PX, H - OH)]
 save('tenant_octopus', ink_fr, rest_loop([3]))
-react('tenant_octopus', [0, 0, 0, 1, 1, 2, 2], [2, 2, 2, 3, 2])   # Talk: one small puff, not the whole cloud
+react('tenant_octopus', [0, 0, 0, 1, 1, 2, 2], [1, 1, 2, 2, 3, 2])   # Talk: a puff, thinning, not the whole cloud
 
 # the purser's lobster: backed off into the pigeonholes, then out again
 lob = np.asarray(Image.open('sprites/lobster.png').convert('RGBA'))

@@ -3545,6 +3545,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           layerSrcs={engine.getCloseupLayers().map((l) => resolveAsset(adventure.metadata.id, l))}
           onClose={onCloseupDismissUI}
           lineShowing={engine.getMessages().length > 0}
+          pixelArt={adventure.setting.pixel_art}
         />
       )}
 

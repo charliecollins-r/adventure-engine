@@ -10,10 +10,29 @@
 // Since round 18 of Follow the Water (Dec 22 2026, the builder: "Two turns round the ceiba and a bowline" with the
 // rope simply appearing) a show_object counts like a sound: the deed's result appears with nothing showing her make
 // it, and a show_object is never counted as showing the deed; tying, pushing and throwing are hand deeds too.
+// Since the Marguerite's round 13 (the designer: "I reach for the top crate… I snatch my glove back" said a body length
+// from the crate, facing the camera) a second rule, same opt-in: a reach. A hero line where his hand goes to the thing
+// ("I reach for", "I snatch", "I grab", "I pluck") in a Hand or item use on a thing, with no pose, animation of his or
+// traverse in the action, said from a stand spot (`walk_to`) farther than REACH units from the thing's box (its
+// hotspot; a 1x1 sprite object's point). His hands span from about 60 to 200 units above his feet; the distance is
+// from that span at his x to the box. Show the reach (a play_pose with his grab set, the stand spot where its hand
+// lands: advkit.anchors.reach_spot), or move the spot.
 import { deep, list } from './util.mjs';
 
 const DEED = /\bI(?:'ll| will| just)? (tap|taps|rap|knock|bang|hammer|strike|swing|pry|prise|prize|lever|wind|crank|lift|heave|yank|wrench|saw|scrape|scrub|tie|ties|knot|push|pack|wedge|throw)\b/i;
 const SHOWN = new Set(['play_pose', 'play_animation', 'traverse', 'start_hiding']);
+const REACH_WORDS = /\bI(?:'ll| will| just)? (reach|reaches|snatch|grab|grabs|pluck|take hold)\b/i;
+const REACH = 80;
+const HAND_LOW = 60, HAND_HIGH = 200;
+
+/** Distance from his hands' span at the stand spot (x, from y - HAND_HIGH to y - HAND_LOW) to the box [x0, y0, x1, y1]. */
+export function reachGap(spot, box) {
+  const [x0, y0, x1, y1] = box;
+  const dx = spot.x < x0 ? x0 - spot.x : spot.x > x1 ? spot.x - x1 : 0;
+  const lo = spot.y - HAND_HIGH, hi = spot.y - HAND_LOW;
+  const dy = hi < y0 ? y0 - hi : lo > y1 ? lo - y1 : 0;
+  return Math.hypot(dx, dy);
+}
 
 export function check(s, ctx = {}) {
   const prefix = ctx.prefix || '';
@@ -35,14 +54,42 @@ export function check(s, ctx = {}) {
     if (line) found.push(`${where}: "${line.text.length > 60 ? line.text.slice(0, 57) + '…' : line.text}"`);
   };
   const inScope = new Set((s.views || []).filter((v) => v.id.startsWith(prefix)).flatMap((v) => v.objects || []));
+  const far = [];
   for (const o of s.objects || []) {
     if (!inScope.has(o.id)) continue;
     for (const i of o.interactions || []) scan(i.then, o.id, `${o.id} ${i.verb}${i.item ? ' ' + i.item : ''}`);
+    // the reach: from where he stands to the thing
+    const spot = o.walk_to && typeof o.walk_to === 'object' ? o.walk_to : null;
+    if (!spot || o.id in accepted || !Number.isFinite(spot.x) || !Number.isFinite(spot.y)) continue;
+    const p = o.position || {}, sz = o.size || {};
+    if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+    const box = (sz.width || 1) > 1 || (sz.height || 1) > 1 ? [p.x, p.y, p.x + (sz.width || 0), p.y + (sz.height || 0)] : [p.x, p.y, p.x, p.y];
+    for (const i of o.interactions || []) {
+      if (i.verb !== 'hand' && i.verb !== 'use_item' || i.in_place) continue;
+      // only something on him shows his reach (another thing's play_animation, the fish flaring, does not), and only
+      // on the same way through the action: a pose in a branch not taken (the second try's death) shows nothing
+      const onHim = (e) => ['play_pose', 'traverse', 'start_hiding'].includes(e.type) || (e.type === 'set_character' && e.sprite_set);
+      let line = null;
+      const visit = (es, shown) => {
+        const here = shown || (es || []).some((e) => e && onHim(e));
+        for (const e of es || []) {
+          if (!e || typeof e !== 'object') continue;
+          if (!here && !line && heroLine(e) && REACH_WORDS.test(e.text)) line = e;
+          for (const k of ['then', 'else']) if (Array.isArray(e[k])) visit(e[k], here);
+          for (const b of e.beats || []) visit(b?.effects, here);
+          for (const st of e.steps || []) visit(st?.effects, true);
+        }
+      };
+      visit(i.then, false);
+      const gap = line ? reachGap(spot, box) : 0;
+      if (line && gap > REACH) far.push(`${o.id} ${i.verb}${i.item ? ' ' + i.item : ''} (${Math.round(gap)} units off): "${line.text.length > 50 ? line.text.slice(0, 47) + '…' : line.text}"`);
+    }
   }
   for (const c of s.combinations || []) scan(c.then, (c.items || []).join('+'), `combination ${(c.items || []).join('+')}`);
   for (const ev of s.events || []) scan(ev.effects, ev.id, `event ${ev.id}`);
   for (const p of s.patrols || []) scan(p.on_caught, p.id, `patrol ${p.id} on_caught`);
   for (const w of s.puzzle_widgets || []) scan(w.on_solve, w.id, `widget ${w.id} on_solve`);
-  if (!found.length) return [];
-  return [`told deed: ${found.length} action(s) where the hero says his hands do something and a sound plays it or a thing appears, but nothing shows him doing it (no play_pose, play_animation or traverse): ${list(found, 6)}. Play it on him (play_pose with a sprite_set step, the sound on the step), or accept one in metadata.lint.told_deed with why`];
+  const out = far.length ? [`reach out of range: ${far.length} action(s) where the hero says his hand goes to a thing from a stand spot more than ${REACH} units from it, and nothing shows the reach: ${list(far, 6)}. Play the reach on him (a play_pose with his grab set, the stand spot where its hand lands), or accept the object in metadata.lint.told_deed with why`] : [];
+  if (!found.length) return out;
+  return [...out, `told deed: ${found.length} action(s) where the hero says his hands do something and a sound plays it or a thing appears, but nothing shows him doing it (no play_pose, play_animation or traverse): ${list(found, 6)}. Play it on him (play_pose with a sprite_set step, the sound on the step), or accept one in metadata.lint.told_deed with why`];
 }

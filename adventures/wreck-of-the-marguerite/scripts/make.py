@@ -347,6 +347,9 @@ TOUR = [
          steps=[I('grouper_roost', 'talk')], capture='on_expect', wait=4000, expect={'frames': {'grouper_roost': 5}}),
     dict(name='react-scorpionfish-flare', at=('after', 'motor_car', 'hand'), steps=[I('hold_crates', 'hand')],
          capture='on_expect', wait=4000, expect={'frames': {'scorpionfish': 1}}),
+    # round 13: her reach played through clicks, so she walks to the stand spot where her glove meets the crate
+    dict(name='pose-scorpionfish-reach', kind='pose', clicks=True, at=('after', 'motor_car', 'hand'),
+         steps=[I('hold_crates', 'hand')], wait=1300, expect={'line': 'weedy lump'}),
     dict(name='react-crab-talk', at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'talk')],
          capture='on_expect', wait=3000, expect={'frames': {'tenant_crab': 2}}),
     dict(name='react-crab-hand', at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'hand')],
