@@ -18,6 +18,13 @@
 // route.json defaults to adventures/<id>/scripts/playthrough/route.json. Needs the dev server (cd client && npm run dev)
 // and Playwright with Chromium. --settle: ms the game runs after loading before the first step (default 3000).
 // Exits 1 if the route had errors or ended anywhere but a win.
+//
+// --early-click <obj>[:verb] (verb default hand) plays no route: it loads the game, waits for the opening's staged
+// moment (a sequence saying `lock_input` lines, engine.isLockedMoment()) to reach a pause between its lines, clicks
+// the object with the real mouse there, as an impatient player does, and films the hero until the game is at rest.
+// It fails if the hero is ever drawn twice, if he moves before the moment is over (the click must be held: heldClick.ts),
+// if the opening's own pose comes back after he has moved (Follow the Water's round 21: the seated pose replayed at the
+// tin), or if the held click never plays (he never reaches the object's stand spot). Frames in <out-dir>/shots.
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
 //   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional; verb use_item with an item)
 //   {"do": "choose", "label": "words from the choice"}                         a dialogue choice (exact label, else id, else
@@ -102,7 +109,61 @@ function routeStart(adventure, step) {
   return { error: 'a start step names "password", "dev_skip" or "opening": "skip"' };
 }
 
-const USAGE = 'usage: node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse] [--film 041,043]';
+const USAGE = 'usage: node tools/playthrough/play.cjs <adventure-id> <out-dir> [route.json] [--settle ms] [--base http://localhost:5173] [--engine|--mouse] [--film 041,043] [--early-click obj[:verb]]';
+
+/** --early-click: a click during the opening's staged moment is held, and the hero is drawn once, where he should be. */
+async function earlyClick(page, out, spec) {
+  const [obj, verb = 'hand'] = spec.split(':');
+  const fails = [];
+  const sample = () => page.evaluate(() => {
+    const e = window.__engine; const p = e.getCharacterPlacement() || {};
+    return { locked: e.isLockedMoment(), staging: e.isStaging(), inputLocked: !!(window.__inputLocked && window.__inputLocked()),
+      wake: !!document.querySelector('[data-wake-hold], [data-skip-intro], [data-skip-prologue]'),
+      heroes: document.querySelectorAll('[data-character]').length + e.getHeroPosesShown().length,
+      set: p.sprite_set || '-', x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: (e.getMessages()[0] || '').slice(0, 50),
+      items: e.getInventoryIds(), rest: e.isAtRest() && !(window.__uiBusy && window.__uiBusy()) };
+  });
+  // a pause between the opening's lines, at least one said, nothing covering the picture
+  // (EARLY_ANY=1: any pause after a line, isLockedMoment() or not: shows the old behaviour when the hold is switched off)
+  let at = null, pt = null, keyed = false, first = null;
+  for (let t = 0; t < 2400; t++) {
+    const s = await sample();
+    if (!s.wake && !first) first = s.set;   // how the room shows him as it comes up (sitting under the wing)
+    if ((s.locked || (process.env.EARLY_ANY && first && s.set === first)) && !s.inputLocked && !s.wake) {
+      if (!keyed) { await page.keyboard.press(String(['look', 'move', 'hand', 'talk'].indexOf(verb) + 1)); keyed = true; }
+      pt = await page.evaluate(reachPoint, obj);
+      if (pt.x !== undefined) { at = s; break; }
+    }
+    await page.waitForTimeout(30);
+  }
+  if (!at) return { fails: [`the opening never had a pause between locked lines where a real click reaches \`${obj}\` (${pt ? pt.blocked || 'not shown' : 'no staged moment?'})`], log: [] };
+  const seat = at.set, home = [at.x, at.y];
+  await page.mouse.click(pt.x, pt.y);
+  const log = [`clicked \`${obj}\` with ${verb} at ${Math.round(pt.x)},${Math.round(pt.y)} in a pause of the opening; the hero sat as \`${seat}\` at (${home})`];
+  let moved = false, k = 0, restFor = 0;
+  for (let t = 0; t < 600; t++) {
+    const s = await sample();
+    if (t % 4 === 0) {
+      const f = `early-${String(k++).padStart(3, '0')}.png`;
+      await page.screenshot({ path: path.join(out, 'shots', f) }).catch(() => {});
+      log.push(`${f}: ${s.set} at (${s.x}, ${s.y})${s.locked ? ' [moment]' : ''}${s.staging ? ' [staging]' : ''} | ${s.line}`);
+    }
+    if (s.heroes > 1) fails.push(`the hero is drawn ${s.heroes} times (${s.set} at ${s.x},${s.y})`);
+    const away = Math.hypot(s.x - home[0], s.y - home[1]) > 4;
+    if (s.locked && away && !moved) fails.push(`the hero moved to (${s.x}, ${s.y}) while the opening was still playing: the click was not held`);
+    if (away) moved = true;
+    if (moved && s.set === seat) fails.push(`the opening's pose \`${seat}\` came back at (${s.x}, ${s.y}) after the hero had moved`);
+    restFor = s.rest && !s.locked ? restFor + 1 : 0;
+    if (restFor > 10 && moved) break;
+    await page.waitForTimeout(50);
+  }
+  const end = await sample();
+  const stand = await page.evaluate((o) => { const a = window.__engine.getApproach(o); return a ? { x: Math.round(a.x), y: Math.round(a.y) } : null; }, obj);
+  log.push(`at rest: ${end.set} at (${end.x}, ${end.y}); items: ${end.items.join(', ') || 'none'}; the stand spot: ${stand ? `(${stand.x}, ${stand.y})` : 'none'}`);
+  if (!moved) fails.push('the held click never played: the hero never left the opening\'s spot');
+  if (stand && Math.hypot(end.x - stand.x, end.y - stand.y) > 40) fails.push(`the hero ended at (${end.x}, ${end.y}), not at \`${obj}\`'s stand spot (${stand.x}, ${stand.y})`);
+  return { fails: [...new Set(fails)], log };
+}
 
 /** --mouse: where a real click on this object lands. Samples its hotspot elements' boxes (a 9x9 grid, nearest the
  *  middle first) and returns the first point whose top element (elementFromPoint: what a click would hit) is one of
@@ -143,7 +204,8 @@ async function main(argv) {
   const fi = argv.indexOf('--film');
   const film = new Set(fi >= 0 ? String(argv[fi + 1] || '').split(',').map((n) => n.trim().padStart(3, '0')) : []);
   const filmLog = [];
-  const { pos, opts, base } = parseArgs(argv.filter((a, i) => a !== '--engine' && a !== '--mouse' && (fi < 0 || (i !== fi && i !== fi + 1))), USAGE, { settle: 3000 });
+  const ei0 = argv.indexOf('--early-click');
+  const { pos, opts, base } = parseArgs(argv.filter((a, i) => a !== '--engine' && a !== '--mouse' && (fi < 0 || (i !== fi && i !== fi + 1)) && (ei0 < 0 || (i !== ei0 && i !== ei0 + 1))), USAGE, { settle: 3000 });
   const id = pos[0];
   const out = pos[1] || path.join('playthrough-out', id, 'play');
   const routeFile = pos[2] || defaultFile(id, 'route.json');
@@ -161,6 +223,16 @@ async function main(argv) {
   const startStep = route.find((s) => s.do === 'start');
   const startPoint = startStep ? routeStart(JSON.parse(fs.readFileSync(path.join(adventureInfo(id).dir, 'adventure.json'), 'utf8')), startStep) : null;
   if (startPoint?.error) { console.error(`${id}: the route's start step: ${startPoint.error}`); process.exit(1); }
+  const ei = argv.indexOf('--early-click');
+  if (ei >= 0) {
+    await load(page, base, id, false, 0);
+    const r = await earlyClick(page, out, String(argv[ei + 1] || ''));
+    const text = [`# ${title}: a click during the opening`, '', ...r.log.map((l) => `- ${l}`), '', r.fails.length ? r.fails.map((f) => `> ERROR: ${f}`).join('\n') : 'OK: the click was held through the opening, then played; the hero drawn once throughout.', ''].join('\n');
+    fs.writeFileSync(path.join(out, 'early-click.md'), text);
+    console.log(r.fails.length ? r.fails.join('\n') : 'early click: OK');
+    await browser.close();
+    return { failures: r.fails.length, won: true };
+  }
   await load(page, base, id, false, opts.settle, startPoint?.query || '');
   if (startPoint?.opening === 'skip') {
     // the player's skip button, as often as the opening offers one (the intro's, then the prologue's)

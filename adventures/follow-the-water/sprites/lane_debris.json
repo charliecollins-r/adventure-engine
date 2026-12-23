@@ -1,7 +1,7 @@
 {
   "file": "sprites/lane_debris.png",
-  "frame_width": 96,
-  "frame_height": 22,
+  "frame_width": 124,
+  "frame_height": 52,
   "columns": 1,
   "rows": 1,
   "frame_rate": 0,

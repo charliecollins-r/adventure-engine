@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: Follow the Water, round 21's fixes
+
+Round 21 (an independent five-reviewer panel): 9.36, red, the designer alone ready (`reviews/follow-the-water/round-21.json`). Its fixes, no voiced word changed, no Gemini or ElevenLabs spend:
+
+- **The wake click**, for every game: a Hand on the tin in a pause between the opening's locked lines walked her there, and the crash placement's seated pose came back at the tin. The engine now says when a staged moment is under way (`isLockedMoment()`: a `sequence` saying a `lock_input` line still has beats to come, its pauses included; `AdventureEngine.lockedmoment.test.ts`), and the player holds a click that would walk the hero until it is over (`holdsForMoment`, a `staged` `HeldClick`, 30 s at most; a Look or Talk is still answered in place; a click on the floor skips the line). `play.cjs --early-click <obj>` clicks in that pause with the real mouse and fails on two heroes, a move while locked, the pose coming back or the wrong end spot.
+- **The lane**: she stands up-left of the heap (548, 636) and the strike's blade is turned 80 degrees down into it (`turn_blade()`); after the chop she walks down the cut lane and out of the frame's foot before the swath (`LANE_WALK`); leafy brush piles lie under the two cut logs (`brush_clump()`).
+- **The ocote stumps** show the split: a notch in the resin heart and the heart turned to amber pitch (`stump_split()`, shown on `stump_split`/`stump_east_split`); the `words-picture` lint now reads a piece that "comes away", splits off or is cut away (test in `tools/test/lint.test.mjs`; the Marguerite's ledger page "comes away in my glove" is left out by the phrase and reported to its owner).
+- **Don Tito's rope coil**, the one his voiced Look names, drawn on his sheet (`rope_coil()`), his reactions too.
+- **The launch** idles further out (466, 400) and runs in about 58 game pixels in 3.4 s with a bow wave and wake under its hull (`launch_foam()`, a floor-layer sprite run along the same path).
+- **The crash's push-in** held near 1.06 and made in the last 1.5 s into the flash: the intro camera's new `delay` (`introTimeline.ts` `cameraAt`, tested; ADVENTURE_SCHEMA → Intro Cinematic). The opening still measures 39.5 s.
+- **The room beds**: the five 20 s beds (cave, chicle, reservoir, ruin, swath) and the creek's 26 s now 38-40 s from their own takes: the swath's wind played backwards after it, the others re-cut forward in reverse order (`advkit.audio.regrained`, tested), so drips, crackles and croaks keep their attack; every bed at 48 kbps to stay inside the 32.8 MB budget. `audio.py --check` warns on a room bed under 30 s (tested).
+- **Food on the ridge**: nance in the grass across from the berries (twelve of fifteen rooms; `FOODS` for the "Ate her way down the valley" secret). Its two lines are captions until a take.
+- **The falls**: the rainbow's box fitted so the river below it is clickable.
+
 ## Dec 23 2026: Follow the Water, round 20 and its fixes
 
 Round 20 (an independent five-reviewer panel, real play and the full tour): 9.45, red; the critic 9.45, the player, the designer and the builder 9.5 and ready, the director 9.30 not ready (`reviews/follow-the-water/round-20.json`). Its fixes, no voiced word changed, no ElevenLabs credits:

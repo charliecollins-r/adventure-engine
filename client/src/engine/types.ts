@@ -699,6 +699,8 @@ export interface IntroCamera {
   from?: { zoom?: number; x?: number; y?: number };
   to?: { zoom?: number; x?: number; y?: number };
   seconds?: number;
+  /** Seconds the camera holds at `from` before it moves (default 0): a push-in kept for the last moment of a scene. */
+  delay?: number;
 }
 
 /** One shot of the intro cinematic. */

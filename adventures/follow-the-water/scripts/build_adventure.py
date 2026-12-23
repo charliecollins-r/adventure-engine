@@ -478,7 +478,14 @@ def GRAB(spot):
 # top-left on the painting). She kneels at the floor's corner right of the tin, (454, 617), her hand three game pixels
 # over the grip as it closes.
 MACHETE_SPOT = (454, 617, 'left')
-LANE_SPOT = (544, 600, 'right')    # the chop at the fallen tops (round 20: was (578, 668), in the lane, the pile to her hips)
+LANE_SPOT = (548, 636, 'right')    # the chop at the fallen tops (round 20: was (578, 668), in the lane, the pile to her hips;
+# round 21: (544, 600) left the stroke in the air over the tangle's corner: she stands at its back-left edge, her front
+# boot in its leaves, and the blade, turned down (build_sprites.py turn_blade), ends in the tops)
+# round 21 (the designer: the room faded before she walked the lane she had cut): the way down to the swath is taken
+# from the lane's head, and she walks it, down between the cut logs and out at the frame's foot, before the room changes
+LANE_HEAD = (600, 640, 'down')
+LANE_WALK = [TRAVERSE([(600, 640), (602, 672), (605, 704), (608, 760)], 2.0, 'walk', facing='down', hide_at_end=True,
+                      then=[VIEW('swath', at=(490, 548))])]
 TIN_AT = (156, 220)
 _mt = json.load(open(os.path.join(SCN, 'sprites', 'machete_tin.json')))
 MACHETE_AT = (round((TIN_AT[0] + _mt['frame_width'] / 2) * 2), round((TIN_AT[1] + _mt['frame_height']) * 720 / 270), 94, 98)
@@ -579,7 +586,7 @@ crash_objs = [
     exit_obj('to_trail', 'Game trail', 'A game trail climbing uphill.', (415, 190, 80, 180),
              (485, 493, 'up'), [VIEW('trail', at=(416, 506))]),
     top_lines(exit_obj('crash_to_swath', 'The lane the Cub cut', 'The lane of broken trees the Cub tore coming in.',
-             (520, 688, 160, 32), (600, 676, 'down'), [VIEW('swath', at=(490, 548))],
+             (520, 688, 160, 32), LANE_HEAD, LANE_WALK,
              when_blocked=[([NF('lane_cut')], "The tops the Cub brought down are lying across the lane. I'd have to "
                                               "cut my way through.")])),
     # the lane south made plain (owner, Dec 19 2026): torn earth through the ferns at the bottom edge, drawn in code
@@ -675,11 +682,13 @@ falls_objs = [
     # round 16 (the Player, the Polish Lead): the box fitted to the painted bow, and the river listed after it, so the
     # river's bright bend under the spray answers as the river (its bonus Look); the bow's legs and its arc over the
     # green valley stay the rainbow's
-    obj('rainbow', 'Rainbow', 'A rainbow in the spray.', 304, 206, 184, 194, [
+    # round 21 (the panel: the rainbow was 47% under the river's box since the Dec 22 redraw): the river's box ends where
+    # the redrawn river's bend does, left of the bow, and the bow's box is fitted to its arc
+    obj('rainbow', 'Rainbow', 'A rainbow in the spray.', 316, 214, 172, 186, [
         I('look', SAY("A rainbow, put there for nobody. I'll take it.")),
         I('hand', SAY("If only.")),
     ], look_range=False),
-    obj('far_river', 'The river', 'A brown river far down the valley.', 150, 180, 300, 140, [
+    obj('far_river', 'The river', 'A brown river far down the valley.', 150, 180, 176, 140, [
         I('look', LESSON("A river, way down there, brown and wide. Follow the water: I was right. But not over a "
                          "cliff. Water finds the quick way down; I need the slow one.", 'lesson_falls')),
         I('hand', SAY("Miles off, and a cliff between us.")),
@@ -1044,21 +1053,25 @@ BERRY_DEATH = DEATH("I eat a handful. Sweet, then bitter. Then my tongue goes nu
                     "You broke Pruitt's first rule of food: never eat what you can't name. There were wild bananas by "
                     "the creek, and you knew their name.", sets=[('poisoned', None)])
 # the ridge's two amber-hearted stumps answer alike (round 17: the second, at the right edge, said nothing of ocote)
-STUMP_ANSWERS = lambda: [
+# round 21 (the panel: the stump stayed pixel for pixel the same after "a split stick of heartwood comes away"): the
+# split sets `<stump>_split`, and the stump shows its notch and its heart gone to amber pitch (build_sprites.py
+# stump_split, drawn over the painting)
+STUMP_ANSWERS = lambda id: [
         I('look', SAY("A lightning-burned pine stump. The heartwood is soaked amber with resin: ocote, fatwood. "
                       "Every market from here to Guatemala City sells it for kindling.")),
         I('hand', SAY("Sticky, and it smells like turpentine. The machete will split it.")),
         U('machete', SAY("I have a good stick of it already."), [ANY(HAS('ocote'), HAS('torch'))]),
         U('machete', SAY("My arms are lead. Something to eat first."),
           [{'type': 'meter_below', 'meter': 'energy', 'threshold': 2}]),
-        U('machete', [ADD('ocote'), ENERGY(-1), *SFX('chop'),
+        U('machete', [ADD('ocote'), SF(f'{id}_split'), ENERGY(-1), *SFX('chop'),
                       SAY("Ten minutes of hacking and a split stick of heartwood comes away, heavy and sticky. That "
                           "will burn.")]),
         U('lighter', SAY("Sparks bounce off it. Fatwood needs a flame to start, then it won't stop.")),
 ]
 ridge_objs = [
     obj('stump', 'Burnt stump', 'A charred pine stump, its heart glistening with resin.', 460, 250, 140, 280,
-        STUMP_ANSWERS(), walk_to=(640, 525, 'left')),
+        STUMP_ANSWERS('stump'), walk_to=(640, 525, 'left')),
+    prop('stump_split', 'Burnt stump', 538, 416, S('stump_split', pass_through=True), visible_when=[F('stump_split')]),
     obj('berries', 'Red berries', 'A bush hung with shiny red berries.', 690, 360, 270, 190, [
         I('look', SAY("Shiny red berries, and plenty of them. I don't know what they are. That's all I need to "
                       "know about them.")),
@@ -1070,7 +1083,9 @@ ridge_objs = [
     ], walk_to=(680, 585, 'right'), look_range=False),
     # after the berries, so the stump takes the clicks on its own trunk
     obj('stump_east', 'Burnt stump', 'Another charred pine, amber at its heart.', 868, 470, 92, 136,
-        STUMP_ANSWERS(), walk_to=(768, 616, 'right')),
+        STUMP_ANSWERS('stump_east'), walk_to=(768, 616, 'right')),
+    prop('stump_east_split', 'Burnt stump', 930, 552, S('stump_east_split', pass_through=True),
+         visible_when=[F('stump_east_split')]),
     obj('dead_pines', 'Burnt pines', 'Tall, black, dead pines.', 0, 0, 960, 220, [
         I('look', SAY("Old pines, killed by lightning years ago and still standing. From the top of the fig they "
                       "looked like burnt matches.")),
@@ -1159,7 +1174,10 @@ cave_objs = [
 # head to chest and her mirror aimed past it at the fire): as the smoke goes up she steps back from the fire to her
 # mark on the bar's left end (LAUNCH_MARK, facing the river), and the launch comes on to idle in the near water
 # between her and the smoke, clear of her figure (the validator's opt-in `move near` lint checks both)
-LAUNCH_AT = (400, 430)
+# round 21 (the panel: its run-in to the bar moved about 16 game pixels, and read as no run at all): it idles further
+# out and up the river, (466, 400), left of the smoke column (x 492 and on), so it has 58 game pixels of water to run
+# in along to the bar
+LAUNCH_AT = (466, 400)
 LAUNCH_MARK = (195, 562, 'right')
 # round 18 (the owner: "come in from the kind of the middle where the river goes into the back, and have him kind of
 # snake through and get larger as he approaches us"): small where the river bends out of the trees, then along its bends (right, back left, in to its mark) in one run,
@@ -1168,7 +1186,7 @@ LAUNCH_MARK = (195, 562, 'right')
 # for a frame at its own (full) size.
 # round 19 (the panel: one kink): it snakes down the channel in five bends, each a little wider as it comes on
 LAUNCH_FROM = (452, 312)
-LAUNCH_PATH = [(478, 324), (436, 338), (486, 356), (412, 376), (468, 398), (398, 418), LAUNCH_AT]
+LAUNCH_PATH = [(478, 324), (436, 338), (486, 356), (412, 376), (428, 390), LAUNCH_AT]
 LAUNCH_IN = [SHOW('launch'), *SFX('engine'),
              MOVE_OBJ('launch', LAUNCH_PATH, 4.6, facing='right', size=(0.21, 1.0),
                       then=[HIDE('launch'), SHOW('launch_look'), SF('launch_here')])]
@@ -1200,7 +1218,12 @@ WIN_CARD = WIN('Follow the Water', WIN_LINE, image='backgrounds/win.webp', celeb
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}),
                **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
 HAIL_LINE = "Here! Over here!"
-LAUNCH_WAVE_PATH = [(450, 430), (392, 420)]   # from launch_look's spot (505, 435), in along the near water
+# round 21: from its idle out in the river (LAUNCH_AT) it runs in along the near water to a hull's length off her bar,
+# its bow clear of her (x 345 and on), throwing a bow wave and a wake (build_sprites.py launch_foam: a floor-layer
+# sprite run along the same path, FOAM_DROP game pixels lower, under the hull)
+LAUNCH_WAVE_PATH = [(424, 416), (382, 428), (356, 432)]
+LAUNCH_RUN = 3.4
+FOAM_DY = 8                                    # build_sprites.py FOAM_DROP: 3 game pixels under the hull's foot
 # round 20 (the panel: on "Here! Over here!" she stood idle, arms down, while the launch ran in): she waves through her
 # call, the launch's run and the dip to black, until the card covers her (five waves of the arm, about 7.5 s: the call
 # about 1.9 s, the run 3 s, the fade 1.4 s and its hold)
@@ -1223,7 +1246,10 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
              # (its stern clear of her), so she never walks across its hull
              # round 20 (the panel: its hull ended on the gravel's edge, beached): it stops about 20 game pixels out,
              # a band of brown water under its hull, still clear of her and in front of the far bank
-             BEAT(WAVE, SAY(HAIL_LINE, 'hail'), MOVE_OBJ('launch_wave', LAUNCH_WAVE_PATH, 3.0),
+             BEAT(WAVE, SAY(HAIL_LINE, 'hail'), MOVE_OBJ('launch_wave', LAUNCH_WAVE_PATH, LAUNCH_RUN),
+                  SHOW('launch_foam'),
+                  MOVE_OBJ('launch_foam', [(x, y + FOAM_DY) for x, y in LAUNCH_WAVE_PATH], LAUNCH_RUN,
+                           hide_at_end=True, fade_out=0.6),
                   *SFX('engine'), after_voice=True, wait=0.2),
              BEAT(CUE('fade_to_black', seconds=1.4, hold=1.6, fade_back=0.8), wait=3.6),
              BEAT(WIN_CARD, wait=1.5), in_view=False)]
@@ -1342,6 +1368,8 @@ river_objs = [
     ], visible=False, look_range=False, sprite=S('launch_look', pass_through=False, speaker='boatman', talk_overlay=BOATMAN_MOUTH),
         walk_to=LAUNCH_MARK),
     prop('launch_wave', 'Launch', 505, 435, S('launch_wave', pass_through=True), visible=False),
+    prop('launch_foam', 'Wake', LAUNCH_AT[0], LAUNCH_AT[1] + FOAM_DY, S('launch_foam', pass_through=True),
+         visible=False, layer='floor'),
     obj('overhang', 'Stream outlet', 'Where the stream comes out from under the rock.', 0, 330, 120, 200, [
         I('look', SAY("Where the stream and I came out of the hill.")),
         I('move', BACK_UP_CAVE),
@@ -1814,6 +1842,17 @@ canopy_objs += [
          "I pick a handful off the branch and eat them up here with the whole valley at my feet. The best "
          "breakfast I've ever had.", sprite='food_figs'),
 ]
+# round 21 (the panel: on the main route she reached the ridge, and the stump's chop, on two squares of Energy, with
+# nothing she could eat there but the berries): craboo, nance, is the fruit of Belize's own pine ridge, fallen in the
+# grass at the clearing's near edge across from the berries she mustn't eat, so the berries' lesson has its answer
+# in the same room
+ridge_objs += [
+    FOOD('ridge_nance', 'Yellow fruit', 'Small yellow fruit fallen in the grass under a pine.', (372, 588),
+         "Little yellow cherries in the grass under the pines: nance, craboo. The pine ridge's own fruit. Those "
+         "berries over there I can't name; these I can.",
+         "Sour, sweet, then that cheesy smell. A handful, and the ridge stops tilting.",
+         sprite='food_plums', walk_to=(420, 606, 'left'), box=(60, 30)),
+]
 falls_objs += [
     FOOD('nance', 'Yellow fruit', 'Small yellow fruit fallen on the rock.', (612, 462),
          "Little yellow cherries that smell like strong cheese: nance. Craboo, in Belize Town. The market women sell "
@@ -2265,6 +2304,9 @@ def _ease(k):
     k = min(1.0, max(0.0, k))
     return k * k * (3 - 2 * k)
 
+PUSH_SECONDS = 1.5
+
+
 def _plane_scene():
     pw = S('plane')
     plane = {k: pw[k] for k in ('file', 'frame_width', 'frame_height', 'columns')}
@@ -2281,8 +2323,10 @@ def _plane_scene():
         # round 20 (the panel: the crash had no punch): the camera pushes in on the dive and lands on the impact
         # (zoom 1.3 when she hits, the impact on the same spot of the frame as before, so the smoke still matches the
         # cowling's in the dissolve), then holds
+        # round 21 (the panel: spread over 7 s, the push-in barely read): held near 1.06, then 1.06 to 1.3 in the last
+        # 1.5 s into the flash (camera `delay`)
         'camera': {'from': {'zoom': 1.06, 'x': -10, 'y': 0}, 'to': {'zoom': 1.3, 'x': -40, 'y': 28},
-                   'seconds': round(crash_at + 0.2, 2)},
+                   'seconds': PUSH_SECONDS, 'delay': round(crash_at + 0.2 - PUSH_SECONDS, 2)},
         'sprites': [
             {**plane, 'frame_rate': 4, 'frames': [0] * 11 + [1, 0, 1, 0, 0, 1, 1], 'loop': False, 'scale': 0.7,
              'at': list(a_from), 'move': {'to': list(a_to), 'seconds': a_secs}, 'bob': {'amount': 2, 'period': 1.7},
@@ -2765,7 +2809,7 @@ FOODS = {'bananas': ('nell', 'use_item', 'bananas'), 'nance': ('nance', 'hand', 
          'anona': ('anona', 'hand', None), 'jobos': ('jobos', 'hand', None),
          'palmito': ('snapped_trees', 'use_item', 'machete'), 'zapote': ('zapote', 'hand', None),
          'ramon': ('ramon', 'hand', None), 'cacao': ('cacao', 'hand', None),
-         'tortillas': ('tortillas', 'hand', None)}
+         'tortillas': ('tortillas', 'hand', None), 'ridge_nance': ('ridge_nance', 'hand', None)}
 # round 17 (the owner's rule, Dec 21 2026: every showcase has 3-5): titles name the deed, never the recipe
 SECRETS = [
     {'id': 'ate_everything', 'title': 'Ate her way down the valley', 'when': [F(f'ate_{f}') for f in FOODS]},
@@ -2819,7 +2863,8 @@ adventure = {
                  # round 18: he is swapped in from the tail-swing sheet, whose top is his seat (the sheet's foot
                  # is his lowest reach, so the two positions are 82 units apart though he never jumps)
                  'pop_in': {'capuchin_eat': 'swapped in from capuchin_hang at the top of its swing, on his seat'},
-                 'stand_spot': {'far_river': 'a view across the valley from the lip of the plateau: she looks, she does not reach',
+                 'stand_spot': {'launch_look': 'she signals the launch out on the river from her mark on the bar (the mirror, a wave, a shout): across water, never a reach',
+                                'far_river': 'a view across the valley from the lip of the plateau: she looks, she does not reach',
                                 'orchids': 'high on the tree past the boulder: her Hand declines to pick them, from the path',
                                 'snake': 'she keeps the whole heap between her and the snake: the rap comes from the near end',
                                 'arrive:fig:286,562': 'the floor\'s far-left tip, on bare dirt: the ferns above her are behind her, at the back of the path',

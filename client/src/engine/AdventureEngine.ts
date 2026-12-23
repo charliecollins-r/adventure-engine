@@ -2100,6 +2100,18 @@ export class AdventureEngine {
 
   /** Timed work the engine has scheduled and not yet run (delays, sequence beats, traverse ends): isBusy() counts it. */
   private pendingWork = 0;
+  /** Sequence beats still to come of a staged moment (a sequence that says a `lock_input` line): isLockedMoment(). */
+  private lockedWork = 0;
+
+  /**
+   * Is a staged moment still playing out: a sequence that says a `lock_input` line (an opening's first lines, a
+   * climax) with beats still to come, in any chain, an on_enter's or an event's included? The UI holds a click that
+   * would move the hero until it is over (heldClick.ts), so a click in a pause between locked lines can't walk him off
+   * mid-scene and leave the scene's own pose to play out where he went (Follow the Water's panel round 21).
+   */
+  isLockedMoment(): boolean {
+    return this.lockedWork > 0;
+  }
   /** setTimeout that isBusy() knows about. */
   private timer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {
     this.pendingWork++;
@@ -2179,6 +2191,10 @@ export class AdventureEngine {
     // the action whose talk this is: later beats run in it (a skip hurries them, a new action hushes their words)
     const chain = this.talkChain;
     const hushed = () => chain !== 0 && this.hushedChains.has(chain);
+    // a staged moment (a sequence that says a `lock_input` line, the opening's included): its beats still to come
+    // count in lockedWork, so the UI holds a click that would move the hero until the moment is over
+    const locked = AdventureEngine.saysLockedLine(beats);
+    const work = (d: number) => { this.addChainWork(chain, d, true); if (locked) this.lockedWork += d; };
     for (; i < beats.length; i++) {
       const b = beats[i];
       const wait = Math.max(0, b.wait ?? 0);
@@ -2194,7 +2210,7 @@ export class AdventureEngine {
         const rest = beats.map((x, j) => (j === i ? { ...x, at_voice: undefined, keep_voice: true } : x));
         let done = false, ended = false, timer: ReturnType<typeof setTimeout> | null = null;
         this.pendingWork++;
-        this.addChainWork(chain, 1, true);
+        work(1);
         // v 1: the clip ended first (a later after_voice beat need not wait); 0: the mark's time came
         const g = this.gate('mark', (v) => { if (v === 1) ended = true; goNow(); });
         const go = () => g.trigger(0);
@@ -2202,7 +2218,7 @@ export class AdventureEngine {
           if (done) return;
           done = true;
           this.pendingWork--;
-          this.addChainWork(chain, -1, true);
+          work(-1);
           if (timer) clearTimeout(timer);
           this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== end);
           this.voiceStarters = this.voiceStarters.filter((w) => w.run !== restart);
@@ -2247,12 +2263,12 @@ export class AdventureEngine {
             fired = true;
             clearTimeout(t);
             this.pendingWork--;
-            this.addChainWork(chain, -1, true);
+            work(-1);
             this.hurries = this.hurries.filter((h) => h !== entry);
             go();
           };
           this.pendingWork++;
-          this.addChainWork(chain, 1, true);
+          work(1);
           const t = setTimeout(fire, wait * 1000);
           if (chain) this.hurries.push(entry);
         };
@@ -2260,7 +2276,7 @@ export class AdventureEngine {
           // never stuck: if the clip never reports back (muted, blocked, missing), carry on after its reading time
           let done = false;
           this.pendingWork++;
-          this.addChainWork(chain, 1, true);
+          work(1);
           const g = this.gate('voice', () => {
             if (done) return;
             done = true;
@@ -2268,7 +2284,7 @@ export class AdventureEngine {
             // (it started a moment later); else the next beat's lines would wait for it here and not on the host's
             if (this.timing === 'follow') this.voiceStopped(voice!);
             this.voiceWaiters = this.voiceWaiters.filter((w) => w.run !== once);
-            this.pendingWork--; this.addChainWork(chain, -1, true); afterWait();
+            this.pendingWork--; work(-1); afterWait();
           });
           const once = () => g.trigger();
           this.voiceWaiters.push({ voice: voice!, run: once, chain, now: () => g.now() });
@@ -2286,12 +2302,12 @@ export class AdventureEngine {
             done = true;
             clearTimeout(t);
             this.pendingWork--;
-            this.addChainWork(chain, -1, true);
+            work(-1);
             this.readingWaiters = this.readingWaiters.filter((w) => w !== entry);
             afterWait();
           };
           this.pendingWork++;
-          this.addChainWork(chain, 1, true);
+          work(1);
           this.readingWaiters.push(entry);
           const t = setTimeout(once, lineReadingSeconds(lines.join(' ')) * 1000);
         } else afterWait();

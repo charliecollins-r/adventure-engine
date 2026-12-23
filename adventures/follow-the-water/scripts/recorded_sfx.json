@@ -17,7 +17,8 @@
       "lufs": -27,
       "prompt": "A small clear jungle creek babbling over stones close by, with rainforest insects and a few birds behind it, daytime, no music, no people",
       "loop": true,
-      "mirror": true
+      "mirror": true,
+      "regrain": true
     },
     {
       "name": "chop",
@@ -198,7 +199,8 @@
       "lufs": -27,
       "loop": true,
       "prompt": "Just inside the mouth of a limestone cave in the rainforest: slow water drips echoing in the dark, a small trickle of running water, a low hollow air, the jungle faint outside, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people",
-      "peak_db": -14
+      "peak_db": -14,
+      "regrain": true
     },
     {
       "name": "ambient_river",
@@ -215,7 +217,8 @@
       "seconds": 22,
       "lufs": -27,
       "loop": true,
-      "prompt": "A soft steady wind across an open lane torn through a tropical rainforest by a crashed plane: the canopy leaves hissing gently, a few distant birds, faint insects, daytime, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people"
+      "prompt": "A soft steady wind across an open lane torn through a tropical rainforest by a crashed plane: the canopy leaves hissing gently, a few distant birds, faint insects, daytime, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people",
+      "mirror": true
     },
     {
       "name": "ambient_chicle",
@@ -224,7 +227,8 @@
       "lufs": -27,
       "loop": true,
       "prompt": "A small cooking fire crackling softly under a clay pot close by in a jungle camp, the tropical rainforest behind it with insects and a few birds, daytime, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people",
-      "peak_db": -15
+      "peak_db": -15,
+      "regrain": true
     },
     {
       "name": "ambient_aguada",
@@ -232,7 +236,8 @@
       "seconds": 22,
       "lufs": -27,
       "loop": true,
-      "prompt": "An old still pond deep in a tropical rainforest: many frogs croaking and peeping, insects humming over calm water, a few birds, daytime, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people"
+      "prompt": "An old still pond deep in a tropical rainforest: many frogs croaking and peeping, insects humming over calm water, a few birds, daytime, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people",
+      "regrain": true
     },
     {
       "name": "ambient_ruin",
@@ -242,7 +247,8 @@
       "loop": true,
       "prompt": "A quiet hush among overgrown ancient Maya stone ruins in a tropical rainforest: a slow soft wind breathing through the stones and leaves, the leaves rustling gently, a single bird calling far off now and then, no insects buzzing, no cicadas, calm and quiet, daytime, steady and even from start to finish with no gusts, no music, no voices, no people",
       "note": "the first take (Dec 22 2026) was one cicada whine at 7 kHz, flat to 0.4 dB, with no wind or birds: rejected, fetched once more with no insects",
-      "peak_db": -12
+      "peak_db": -12,
+      "regrain": true
     },
     {
       "name": "intro_flight",

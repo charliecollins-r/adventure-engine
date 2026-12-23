@@ -86,6 +86,7 @@
         "capuchin_eat": "swapped in from capuchin_hang at the top of its swing, on his seat"
       },
       "stand_spot": {
+        "launch_look": "she signals the launch out on the river from her mark on the bar (the mirror, a wave, a shout): across water, never a reach",
         "far_river": "a view across the valley from the lip of the plateau: she looks, she does not reach",
         "orchids": "high on the tree past the boulder: her Hand declines to pick them, from the path",
         "snake": "she keeps the whole heap between her and the snake: the rap comes from the near end",
@@ -458,7 +459,8 @@
             "x": -40,
             "y": 28
           },
-          "seconds": 7.15
+          "seconds": 1.5,
+          "delay": 5.65
         },
         "sprites": [
           {
@@ -986,6 +988,11 @@
           {
             "type": "flag_is",
             "flag": "ate_tortillas",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "ate_ridge_nance",
             "value": "true"
           }
         ]
@@ -2401,12 +2408,15 @@
       "background_file": "backgrounds/ridge.webp",
       "objects": [
         "stump",
+        "stump_split",
         "berries",
         "stump_east",
+        "stump_east_split",
         "dead_pines",
         "valley",
         "ridge_to_cave",
         "ridge_to_trail",
+        "ridge_nance",
         "ridge_howler",
         "ridge_howler2",
         "nell",
@@ -2846,6 +2856,7 @@
         "launch",
         "launch_look",
         "launch_wave",
+        "launch_foam",
         "overhang",
         "anona",
         "river_egret",
@@ -6272,12 +6283,27 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "swath",
-              "at": {
-                "x": 490,
-                "y": 548
-              }
+              "type": "traverse",
+              "path": [
+                [600, 640],
+                [602, 672],
+                [605, 704],
+                [608, 760]
+              ],
+              "seconds": 2.0,
+              "sprite_set": "walk",
+              "facing": "down",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "swath",
+                  "at": {
+                    "x": 490,
+                    "y": 548
+                  }
+                }
+              ]
             }
           ]
         },
@@ -6286,19 +6312,34 @@
           "when": [],
           "then": [
             {
-              "type": "set_view",
-              "view": "swath",
-              "at": {
-                "x": 490,
-                "y": 548
-              }
+              "type": "traverse",
+              "path": [
+                [600, 640],
+                [602, 672],
+                [605, 704],
+                [608, 760]
+              ],
+              "seconds": 2.0,
+              "sprite_set": "walk",
+              "facing": "down",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "set_view",
+                  "view": "swath",
+                  "at": {
+                    "x": 490,
+                    "y": 548
+                  }
+                }
+              ]
             }
           ]
         }
       ],
       "walk_to": {
         "x": 600,
-        "y": 676,
+        "y": 640,
         "facing": "down"
       }
     },
@@ -6350,8 +6391,8 @@
       },
       "sprite": {
         "file": "sprites/lane_debris.png",
-        "frame_width": 96,
-        "frame_height": 22,
+        "frame_width": 124,
+        "frame_height": 52,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -6483,8 +6524,8 @@
         }
       ],
       "walk_to": {
-        "x": 544,
-        "y": 600,
+        "x": 548,
+        "y": 608,
         "facing": "right"
       },
       "sprite": {
@@ -7747,12 +7788,12 @@
       "name": "Rainbow",
       "description": "A rainbow in the spray.",
       "position": {
-        "x": 304,
-        "y": 206
+        "x": 316,
+        "y": 214
       },
       "size": {
-        "width": 184,
-        "height": 194
+        "width": 172,
+        "height": 186
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -7795,7 +7836,7 @@
         "y": 180
       },
       "size": {
-        "width": 300,
+        "width": 176,
         "height": 140
       },
       "visual": {
@@ -15331,6 +15372,11 @@
                       "item": "ocote"
                     },
                     {
+                      "type": "set_flag",
+                      "flag": "stump_split",
+                      "value": "true"
+                    },
+                    {
                       "type": "meter_add",
                       "meter": "energy",
                       "amount": -1
@@ -15364,6 +15410,42 @@
         "y": 549,
         "facing": "left"
       }
+    },
+    {
+      "id": "stump_split",
+      "name": "Burnt stump",
+      "description": "Burnt stump.",
+      "position": {
+        "x": 538,
+        "y": 416
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stump_split.png",
+        "frame_width": 46,
+        "frame_height": 63,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "stump_split",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "berries",
@@ -15598,6 +15680,11 @@
                       "item": "ocote"
                     },
                     {
+                      "type": "set_flag",
+                      "flag": "stump_east_split",
+                      "value": "true"
+                    },
+                    {
                       "type": "meter_add",
                       "meter": "energy",
                       "amount": -1
@@ -15631,6 +15718,42 @@
         "y": 616,
         "facing": "right"
       }
+    },
+    {
+      "id": "stump_east_split",
+      "name": "Burnt stump",
+      "description": "Burnt stump.",
+      "position": {
+        "x": 930,
+        "y": 552
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stump_east_split.png",
+        "frame_width": 30,
+        "frame_height": 27,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "stump_east_split",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "dead_pines",
@@ -16092,6 +16215,104 @@
         "y": 650,
         "facing": "down"
       }
+    },
+    {
+      "id": "ridge_nance",
+      "name": "Yellow fruit",
+      "description": "Small yellow fruit fallen in the grass under a pine.",
+      "position": {
+        "x": 372,
+        "y": 588
+      },
+      "size": {
+        "width": 60,
+        "height": 30
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Yellow fruit"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Little yellow cherries in the grass under the pines: nance, craboo. The pine ridge's own fruit. Those berries over there I can't name; these I can."
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "meter_above",
+              "meter": "energy",
+              "threshold": 4
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Later. I'm not hungry yet, and it'll still be here.",
+              "voice": "audio/voice/nell_2ffba33d.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "kneel",
+                  "seconds": 0.8
+                },
+                {
+                  "sprite_set": "eat",
+                  "seconds": 1.4
+                }
+              ],
+              "facing": "left"
+            },
+            {
+              "type": "meter_set",
+              "meter": "energy",
+              "value": "max"
+            },
+            {
+              "type": "message",
+              "text": "Sour, sweet, then that cheesy smell. A handful, and the ridge stops tilting."
+            },
+            {
+              "type": "set_flag",
+              "flag": "ate_ridge_nance",
+              "value": "true"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 420,
+        "y": 606,
+        "facing": "left"
+      },
+      "sprite": {
+        "file": "sprites/food_plums.png",
+        "frame_width": 15,
+        "frame_height": 8,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": false
+      },
+      "look_range": false
     },
     {
       "id": "ridge_howler",
@@ -19192,9 +19413,8 @@
                         [436, 338],
                         [486, 356],
                         [412, 376],
-                        [468, 398],
-                        [398, 418],
-                        [400, 430]
+                        [428, 390],
+                        [466, 400]
                       ],
                       "seconds": 4.6,
                       "facing": "right",
@@ -19940,8 +20160,8 @@
       "name": "Launch",
       "description": "The mission launch, idling in the river.",
       "position": {
-        "x": 400,
-        "y": 430
+        "x": 466,
+        "y": 400
       },
       "size": {
         "width": 200,
@@ -20161,10 +20381,27 @@
                       "type": "move_object",
                       "object": "launch_wave",
                       "path": [
-                        [450, 430],
-                        [392, 420]
+                        [424, 416],
+                        [382, 428],
+                        [356, 432]
                       ],
-                      "seconds": 3.0
+                      "seconds": 3.4
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "launch_foam"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "launch_foam",
+                      "path": [
+                        [424, 424],
+                        [382, 436],
+                        [356, 440]
+                      ],
+                      "seconds": 3.4,
+                      "hide_at_end": true,
+                      "fade_out": 0.6
                     },
                     {
                       "type": "play_sound",
@@ -20345,8 +20582,8 @@
       "name": "Launch",
       "description": "Launch.",
       "position": {
-        "x": 400,
-        "y": 430
+        "x": 466,
+        "y": 400
       },
       "size": {
         "width": 10,
@@ -20368,6 +20605,36 @@
       },
       "initial_state": "default",
       "initially_visible": false
+    },
+    {
+      "id": "launch_foam",
+      "name": "Wake",
+      "description": "Wake.",
+      "position": {
+        "x": 466,
+        "y": 408
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/launch_foam.png",
+        "frame_width": 160,
+        "frame_height": 12,
+        "columns": 4,
+        "rows": 1,
+        "frame_rate": 8,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "floor"
     },
     {
       "id": "overhang",
@@ -27910,8 +28177,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 544,
-        "y": 600
+        "x": 548,
+        "y": 608
       },
       "size": {
         "width": 10,
@@ -27939,8 +28206,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 544,
-        "y": 600
+        "x": 548,
+        "y": 608
       },
       "size": {
         "width": 10,
@@ -27952,7 +28219,7 @@
       },
       "sprite": {
         "file": "sprites/nell_chop_low_r.png",
-        "frame_width": 106,
+        "frame_width": 80,
         "frame_height": 84,
         "columns": 1,
         "rows": 1,
@@ -29296,8 +29563,8 @@
       "name": "Launch",
       "description": "Launch.",
       "position": {
-        "x": 400,
-        "y": 430
+        "x": 466,
+        "y": 400
       },
       "size": {
         "width": 10,

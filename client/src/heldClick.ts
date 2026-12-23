@@ -3,6 +3,12 @@
  * His hands are full until the route ends, so a click on a thing then used to be dropped without a word (Follow the
  * Water's panel round 20: a click on the machete as she got up from under the wing got nothing). Now the last such
  * click is held and played as the walk ends, as if it had been made then. Pure: the player asks.
+ *
+ * A staged moment is held the same way (Follow the Water's panel round 21): a click that would move the hero while a
+ * sequence that says a `lock_input` line still has beats to come (an opening's first lines said sitting under the
+ * wing; engine.isLockedMoment()) used to walk her off in a pause between lines, and the scene's own pose then played
+ * where she had gone. Now it waits for the whole moment (its lines, its pose, its walk), then plays. A Look or a Talk
+ * answered where the hero is (no walk) is never held: `holdsForMoment`.
  */
 
 export interface HeldClick {
@@ -14,6 +20,19 @@ export interface HeldClick {
   viewId: string;
   /** When it was made (ms, performance.now()): a click held longer than HELD_CLICK_MS is let go. */
   at: number;
+  /** Held through a staged moment, not a walk: waits up to STAGED_CLICK_MS. */
+  staged?: boolean;
+}
+
+/** A click held through a staged moment waits at most this long (an opening's lines run to about 20 s). */
+export const STAGED_CLICK_MS = 30000;
+
+/** Is a click held for a staged moment now? Only while one plays (`locked`), never in a shared game (the host orders
+ *  the clicks), and only if it would move the hero: a Look or Talk answered where he stands is not. */
+export function holdsForMoment(now: { locked: boolean; coop: boolean; verb: string; movesHero: boolean }): boolean {
+  if (!now.locked || now.coop) return false;
+  if ((now.verb === 'look' || now.verb === 'talk') && !now.movesHero) return false;
+  return true;
 }
 
 /** A held click waits at most this long (a long crossing, then a locked line) before it is let go. */
@@ -26,9 +45,11 @@ export const HELD_CLICK_MS = 8000;
 export function heldClickTurn(held: HeldClick | null | undefined, now: {
   viewId: string; gameOver: boolean; inputLocked: boolean; overlay: boolean; coop: boolean;
   walking: 'none' | 'scripted' | 'player'; ms: number;
+  /** A staged moment still playing: its beats, a pose or a scripted walk (engine isLockedMoment() or isStaging()). */
+  staged?: boolean;
 }): 'run' | 'wait' | 'drop' {
   if (!held || held.viewId !== now.viewId || now.gameOver || now.overlay || now.coop || now.walking === 'player') return 'drop';
-  if (now.ms - held.at > HELD_CLICK_MS) return 'drop';
-  if (now.inputLocked || now.walking === 'scripted') return 'wait';
+  if (now.ms - held.at > (held.staged ? STAGED_CLICK_MS : HELD_CLICK_MS)) return 'drop';
+  if (now.inputLocked || now.walking === 'scripted' || (held.staged && now.staged)) return 'wait';
   return 'run';
 }
