@@ -21,6 +21,7 @@ Round 21 (an independent five-reviewer panel): 9.36, red, the designer alone rea
 - **The room beds**: the five 20 s beds (cave, chicle, reservoir, ruin, swath) and the creek's 26 s now 38-40 s from their own takes: the swath's wind played backwards after it, the others re-cut forward in reverse order (`advkit.audio.regrained`, tested), so drips, crackles and croaks keep their attack; every bed at 48 kbps to stay inside the 32.8 MB budget. `audio.py --check` warns on a room bed under 30 s (tested).
 - **Food on the ridge**: nance in the grass across from the berries (twelve of fifteen rooms; `FOODS` for the "Ate her way down the valley" secret). Its two lines are captions until a take.
 - **The falls**: the rainbow's box fitted so the river below it is clickable.
+- **Proof** (`make.py prove`, meters held): the start → safe water 3,079,440 states, safe water → the win 3,041,281, both exhaustive under the 6 M cap, 0 soft-locked (80 min).
 
 ## Dec 23 2026: the Marguerite's round 12 fixes
 
