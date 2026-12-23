@@ -1230,10 +1230,16 @@ FOAM_DY = 8                                    # build_sprites.py FOAM_DROP: 3 g
 WAVE_TIMES = 5
 WAVE = {'type': 'play_pose', 'steps': [{'sprite_set': 'wave', 'seconds': ANIM('wave')}] * WAVE_TIMES, 'facing': 'right',
         'then': [{'type': 'set_character', 'sprite_set': 'idle', 'facing': 'right'}]}
+# round 22 (the panel, REAL film 088: the flash came after she had lowered the mirror, a 2.6 s aim under a 7.4 s
+# line): the flash lands on "him", the line's last word (a mark in the take, audio/voice/marks.json), and the aim is
+# held until the flash has faded (MIRROR_HOLD, read by pose_props for the launch)
+FLASH_AT = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))('nell_5f693825', 'him')
+FLASH_CUE = 0.6
+MIRROR_HOLD = round(FLASH_AT + FLASH_CUE + 0.4, 2)
 FLASH = [SF('flashed'), SCORE('flash', 2),
          SEQ(BEAT(SAY(FLASH_LINE, 'flash')),
-             BEAT(CUE('flash', seconds=0.6, color=[255, 250, 220]), *SFX('horn'), HIDE('launch_look'),
-                  SHOW('launch_wave'), after_voice=True),
+             BEAT(CUE('flash', seconds=FLASH_CUE, color=[255, 250, 220]), *SFX('horn'), HIDE('launch_look'),
+                  SHOW('launch_wave'), at_voice=FLASH_AT),
              BEAT(SAY(BOATMAN_LINE, 'boatman', speaker='boatman'), wait=1.0),
              # round 10 (Polish Lead, Film Director): the launch noses in to the bar and she walks down to meet it on
              # the gravel, never across the water; a held beat, then the card comes up out of a dip to black
@@ -3172,7 +3178,8 @@ def pose_props(adventure):
                 first = IN_HAND.get((oid, it.get('item')), kind)
                 steps = [pose_step(f'{oid}_{first}', 0.9), pose_step(f'{oid}_{kind}', 1.1, sound=snd, effects=deeds)]
             else:
-                steps = [pose_step(f'{oid}_{kind}', 2.6 if kind == 'mirror' else 1.6, sound=snd, effects=deeds)]
+                steps = [pose_step(f'{oid}_{kind}', (MIRROR_HOLD if oid == 'launch_look' else 2.6) if kind == 'mirror' else 1.6,
+                                   sound=snd, effects=deeds)]
             it['then'] = [play_pose(steps=steps), *words]
     return out
 

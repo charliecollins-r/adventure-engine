@@ -20269,7 +20269,7 @@
               "steps": [
                 {
                   "object": "launch_look_mirror",
-                  "seconds": 2.6,
+                  "seconds": 8.0,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -20298,7 +20298,7 @@
                   ]
                 },
                 {
-                  "after_voice": true,
+                  "at_voice": 7.0,
                   "effects": [
                     {
                       "type": "visual_cue",

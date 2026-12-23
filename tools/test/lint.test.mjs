@@ -2292,3 +2292,33 @@ test('move near: a run that ends on the hero, or a pose turned from what she act
   sc.metadata.lint = { move_near: { accept: { 'lamp use_item leaves': 'it docks behind her on purpose' } } };
   assert.deepEqual(find(sc), []);
 });
+
+test('pose before cue: a pose that ends before the sequence beat it stages plays its cue', async () => {
+  const { find, firstShow, check } = await import('../lint/pose-before-cue.mjs');
+  const clip = (v) => ({ 'audio/l.mp3': 7.4 }[v]);
+  const said = { type: 'message', text: 'Tilt the mirror till the spot sits on him.', voice: 'audio/l.mp3' };
+  const flash = { type: 'visual_cue', cue: 'flash', seconds: 0.6 };
+  const seq = (b2) => ({ type: 'sequence', beats: [{ effects: [said] }, { ...b2, effects: [flash, { type: 'show_object', object: 'launch' }] }] });
+  const pose = (secs, s) => ({ type: 'play_pose', steps: [{ object: 'aim', seconds: secs, effects: [s] }] });
+  const sc = clone(BASE);
+  // the flash waits for the 7.4 s line, the mirror is down at 2.6 s: reported (in a step's effects)
+  sc.objects[0].interactions = [{ verb: 'hand', when: [], then: [pose(2.6, seq({ after_voice: true }))] }];
+  const f = find(sc, {}, clip);
+  assert.equal(f.length, 1);
+  assert.deepEqual([f[0].where, f[0].at, f[0].beat], ['door_a.hand[0]', 7.4, 1]);
+  // beside the pose, timed by a mark inside the line, and the pose held through it: fine
+  sc.objects[0].interactions = [{ verb: 'hand', when: [], then: [pose(8.0, seq({ at_voice: 7.0 }))] }];
+  assert.deepEqual(find(sc, {}, clip), []);
+  sc.objects[0].interactions = [{ verb: 'hand', when: [], then: [{ type: 'play_pose', steps: [{ object: 'aim', seconds: 2 }] }, seq({ at_voice: 7.0 })] }];
+  assert.equal(find(sc, {}, clip).length, 1);
+  // a beat that only shows an object (the world answering after) is not the pose's cue
+  const showOnly = { type: 'sequence', beats: [{ effects: [said] }, { after_voice: true, effects: [{ type: 'show_object', object: 'fish' }] }] };
+  assert.equal(firstShow(showOnly, clip), null);
+  // a beat that stages its own walk first (at any depth) ends the pose's claim
+  const walked = { type: 'sequence', beats: [{ effects: [said] }, { after_voice: true, effects: [{ type: 'conditional_effect', when: [], then: [{ type: 'traverse', path: [[1, 1]], seconds: 1 }] }] }, { wait: 1, effects: [flash] }] };
+  assert.equal(firstShow(walked, clip), null);
+  // a line with no known length: no check; off by metadata
+  assert.equal(firstShow(seq({ after_voice: true }), () => undefined), null);
+  sc.metadata.lint = { pose_before_cue: false };
+  assert.deepEqual(check(sc, { file: '/nonexistent/adventure.json' }), []);
+});

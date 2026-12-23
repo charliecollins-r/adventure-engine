@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: Follow the Water, round 22's fixes
+
+Round 22's fixes (`reviews/follow-the-water/round-22.json`):
+
+- **The climax's flash lands while she aims.** The mirror pose ran 2.6 s and the flash waited for her 7.4 s line: it now fires on "him", the line's last word (`at_voice`, a mark in `audio/voice/marks.json`), and the aim is held until the flash has faded (`FLASH_AT`, `MIRROR_HOLD` in `build_adventure.py`). The validator's new `pose before cue` (`tools/lint/pose-before-cue.mjs`, on for every adventure, tested) reports a `play_pose` that ends before a `sequence` beat it stages plays its `visual_cue`.
+
 ## Dec 23 2026: Follow the Water, round 22 recorded
 
 Round 22 (an independent five-reviewer panel): 9.40, red, none ready (critic 9.4, player 9.4, designer 9.45, director 9.3, builder 9.45; `reviews/follow-the-water/round-22.json`). Found: the climax's mirror flash after she lowers the mirror, a hunger collapse on the main route before the second gully crossing with the ridge's nance unreadable, the fig's liana chop at air, the crocodile's warning told and not staged, no lane payoff, props that read as other things (the ocote stumps, Tito's coil, the cut-log ends, the anona), room beds repeating at about 19 s, a 22 s water theme, an early Look answered before her first wake line, and two harness false readings.
