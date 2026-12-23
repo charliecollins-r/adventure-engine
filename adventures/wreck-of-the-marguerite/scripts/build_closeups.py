@@ -76,6 +76,10 @@ def save(im, name):
     # reads as a letter's anti-aliased edge, so a fleck with ink in the 8 cells round it goes back to its paper
     px = im.load()
     for x, y, colour in FLECKS:
+        # round 15 (the polish lead: CODE's "C" lost its left stroke): a fleck a letter was drawn over is ink now, and
+        # stays ink
+        if sum(px[x, y]) < 200:
+            continue
         near = [px[x + dx, y + dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx or dy)
                 and 0 <= x + dx < im.width and 0 <= y + dy < im.height]
         if any(sum(c) < 200 for c in near):

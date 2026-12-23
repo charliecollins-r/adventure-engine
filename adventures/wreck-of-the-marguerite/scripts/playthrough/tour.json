@@ -840,7 +840,8 @@
         "verb": "hand"
       }
     ],
-    "wait": 4000
+    "wait": 4000,
+    "clicks": true
   },
   {
     "name": "bow-plate-closeup",
@@ -1224,7 +1225,8 @@
         "net_cleared"
       ],
       "sprite_set": "float"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "funnel",
@@ -1482,7 +1484,8 @@
     "expect": {
       "line": "swing the hammer",
       "heroes": 1
-    }
+    },
+    "clicks": true
   },
   {
     "name": "funnel-grouper-out",
@@ -1611,7 +1614,8 @@
         "item": "hammer"
       }
     ],
-    "wait": 2500
+    "wait": 2500,
+    "clicks": true
   },
   {
     "name": "stern-afternoon",
@@ -2574,7 +2578,8 @@
     "expect": {
       "pose": "stern_hull_hammer",
       "heroes": 1
-    }
+    },
+    "clicks": false
   },
   {
     "name": "stern-morse-widget",
@@ -2972,7 +2977,8 @@
     ],
     "wait_for": "widget",
     "wait_for_ms": 15000,
-    "wait": 600
+    "wait": 600,
+    "clicks": true
   },
   {
     "name": "stern-morse-card",
@@ -3370,7 +3376,8 @@
     ],
     "wait_for": "widget",
     "wait_for_ms": 15000,
-    "wait": 600
+    "wait": 600,
+    "clicks": true
   },
   {
     "name": "stern-charge-lifted",
@@ -4205,6 +4212,7 @@
               {
                 "type": "message",
                 "text": "STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.",
+                "lock_input": true,
                 "voice": "audio/voice/ida_2bf7ffe0.mp3"
               }
             ]
@@ -4229,6 +4237,7 @@
               {
                 "type": "message",
                 "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
+                "lock_input": true,
                 "voice": "audio/voice/ida_bacad57d.mp3"
               }
             ]
@@ -4500,6 +4509,7 @@
                               {
                                 "type": "message",
                                 "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                "lock_input": true,
                                 "voice": "audio/voice/ida_36a1737b.mp3"
                               }
                             ]
@@ -4551,6 +4561,7 @@
                                 "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
                                 "speaker": "teo",
                                 "style": "radio",
+                                "lock_input": true,
                                 "voice": "audio/voice/teo_3fc7aeb1.mp3"
                               }
                             ]
@@ -4562,6 +4573,7 @@
                               {
                                 "type": "message",
                                 "text": "His name. Teo, I'm coming up. The shot line.",
+                                "lock_input": true,
                                 "voice": "audio/voice/ida_830cb4ae.mp3"
                               }
                             ]
@@ -4574,6 +4586,7 @@
                   {
                     "type": "message",
                     "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                    "lock_input": true,
                     "voice": "audio/voice/ida_73dded5e.mp3"
                   }
                 ],
@@ -4590,6 +4603,7 @@
                           {
                             "type": "message",
                             "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                            "lock_input": true,
                             "voice": "audio/voice/ida_73dded5e.mp3"
                           }
                         ]
@@ -4601,6 +4615,7 @@
                           {
                             "type": "message",
                             "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                            "lock_input": true,
                             "voice": "audio/voice/ida_36a1737b.mp3"
                           }
                         ]
@@ -4652,6 +4667,7 @@
                             "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
                             "speaker": "teo",
                             "style": "radio",
+                            "lock_input": true,
                             "voice": "audio/voice/teo_3fc7aeb1.mp3"
                           }
                         ]
@@ -4663,6 +4679,7 @@
                           {
                             "type": "message",
                             "text": "His name. Teo, I'm coming up. The shot line.",
+                            "lock_input": true,
                             "voice": "audio/voice/ida_830cb4ae.mp3"
                           }
                         ]
@@ -5086,7 +5103,8 @@
       "frames": {
         "sully_charge": 2
       }
-    }
+    },
+    "clicks": false
   },
   {
     "name": "react-sully-talk",
@@ -5889,7 +5907,8 @@
     "wait": 500,
     "expect": {
       "line": "jabs a finger at the charge"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "react-moray-snap",
@@ -6180,7 +6199,8 @@
       "frames": {
         "moray": 4
       }
-    }
+    },
+    "clicks": false
   },
   {
     "name": "react-moray-duck",
@@ -6472,7 +6492,8 @@
       "frames": {
         "moray": 5
       }
-    }
+    },
+    "clicks": false
   },
   {
     "name": "react-grouper-snap",
@@ -6604,7 +6625,8 @@
         ]
       },
       "sprite_set": "float"
-    }
+    },
+    "clicks": false
   },
   {
     "name": "react-grouper-snap-film",
@@ -6734,7 +6756,8 @@
     "expect": {
       "line": "gills flare",
       "sprite_set": "float"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "react-grouper-roost-turn",
@@ -9587,7 +9610,8 @@
     "wait": 2500,
     "expect": {
       "sprite_set": "float"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "galley-hatch",
@@ -11236,7 +11260,8 @@
     "wait": 600,
     "expect": {
       "sprite_set": "float"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "purser-safe-open",
@@ -13224,7 +13249,8 @@
     "expect": {
       "pose": "motor_car_kneel",
       "heroes": 1
-    }
+    },
+    "clicks": false
   },
   {
     "name": "engine",
@@ -13803,7 +13829,8 @@
     "expect": {
       "pose": "store_reach",
       "heroes": 1
-    }
+    },
+    "clicks": false
   },
   {
     "name": "pose-engine-grease",
@@ -14118,7 +14145,8 @@
     "expect": {
       "pose": "boiler_hatch_kneel",
       "heroes": 1
-    }
+    },
+    "clicks": false
   },
   {
     "name": "pose-engine-spanner",
@@ -14439,7 +14467,8 @@
     "expect": {
       "pose": "boiler_hatch_spanner",
       "heroes": 1
-    }
+    },
+    "clicks": false
   },
   {
     "name": "engine-hatch-open",
@@ -15434,7 +15463,8 @@
     "expect": {
       "pose": "grating_pry",
       "heroes": 1
-    }
+    },
+    "clicks": false
   },
   {
     "name": "stokehold",
@@ -16222,7 +16252,8 @@
       "hidden": [
         "cap_badge_obj"
       ]
-    }
+    },
+    "clicks": true
   },
   {
     "name": "keepsake-count",
@@ -16621,7 +16652,8 @@
     "capture": "on_expect",
     "expect": {
       "line": "One keepsake for Odile"
-    }
+    },
+    "clicks": false
   },
   {
     "name": "boiler-puffer",
@@ -17016,7 +17048,8 @@
         "verb": "hand"
       }
     ],
-    "wait": 2500
+    "wait": 2500,
+    "clicks": true
   },
   {
     "name": "boiler-tin",

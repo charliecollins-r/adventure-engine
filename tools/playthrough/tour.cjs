@@ -37,7 +37,8 @@
 //   "dark": true (the frame is meant to be near black: a dark room before the light),
 //   "clicks": true (play the stop's steps through the player's own clicks, as play.cjs does: he walks to his stand
 //   spot and into look/talk range first, so the shot shows him where a player would see him; not with capture
-//   "on_expect"; a {"do": "walk", "to": [x, y]} step walks him there as a click on the floor),
+//   "on_expect"; a {"do": "walk", "to": [x, y]} step walks him there as a click on the floor; a stop with a Hand or
+//   item step and no "clicks" key is a warning: say true, or false where a click can't reach it),
 //   "score_ok": true (a win card may show a score of 0; otherwise a scored game's win card at 0 is a step error),
 //   "phase_on_enter": true (run an advance_phase in the stop's effects as the game does, its on_enter lines and all; by
 //   default a stop's phase is set first and silently, since a state's phase is where the game is, not a change seen
@@ -196,6 +197,11 @@ async function main(argv) {
     if (kind && !stop.expect) {
       const m = `${stop.name}: a ${kind} stop with no "expect" (add ${NEEDS[kind]}), so nothing proves the picture shows it`;
       if (strict) stepErrors.push(m); else warnings.push(m);
+    }
+    // the Marguerite's round 15 (the builder: a stop's Hand on the puffer was shot with her across the room, since the
+    // step ran on the engine): a stop with a Hand or item step says how it plays, clicks or not
+    if (stop.clicks === undefined && (stop.steps || []).some((st) => st?.do === 'interact' && (st.verb === 'hand' || st.verb === 'use_item'))) {
+      warnings.push(`${stop.name}: a Hand or item step played on the engine, so the shot shows the hero wherever the state left him, not at his stand spot: set "clicks": true (or "clicks": false where a click can't reach it)`);
     }
     // a stop's state hands items over at once, so the one-time items tip would show on every stop: tips are off
     // unless the stop asks for them ("tips": true)

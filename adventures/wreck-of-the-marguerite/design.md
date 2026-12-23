@@ -519,3 +519,17 @@ Panel round 11 (five reviewers): 9.19, red only for the Director (8.90). Its fix
   judging, sending back what felt off and choosing the voices and music.
 - Not done this round: Boots off greyed outside with Teo's warning, a porthole shortcut, Bartholomew passing the
   stern, Odile's keepsake lines, the dining saloon and music salon graded, the grouper death picture.
+
+## Round 15 (Dec 23 2026)
+
+- **The climax holds the stern**: every line from STOP to "I'm coming up" locks input, so she can't walk off mid-moment.
+- **Secrets off the route**: "Read the ship's last papers", "Wanting a crane", "Neighbourly"; none on the winning route
+  (`metadata.lint.secrets_off_route`).
+- **The boiler payoff on her body** (`build_payoff.py`, drawn in code): she kneels at the tin and runs the knife round
+  the wax twice, lifts the lid, holds the cylinder up in its sleeve on "He spoke it here", folds the oilskin flat,
+  folds it, ties it and stands with it pressed to her chest; at the air pocket her glove goes up to the faceplate's rim
+  on "crack my faceplate" and comes down on "close it again". Each beat sits on a mark in the voiced line.
+- **The finale**: Odile's oilskin tied in her lap, then open on "and Teo winds"; the camera in on the launch for the cap.
+- **Dusk**: the reef's surface band shaded violet with a low gold, so the climb up the line reads as evening.
+- **Small staging**: the crab reached from up beside the wheel's hub afloat; the hose along the sand on the outside
+  rooms, rising at her side; the angelfish in the promenade's light shaft; the Morse card's letters whole.

@@ -67,7 +67,7 @@ def py(script, *args):
 # items/spanner.png, hammer.png, knife.png), the close-ups
 # (they read the rooms and sprites/source/odile_doll.png), the floor masks; last the picture log, from every raw folder.
 ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_talk.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
-       'build_reactions.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
+       'build_reactions.py', 'build_payoff.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
 def art():
@@ -548,6 +548,11 @@ def tourjson():
                 stop[k] = t[k]
         if drawn and 'kind' not in t:
             stop['expect'] = {**stop.get('expect', {}), **drawn}
+        # round 15 (the builder): a Hand or item step is played through her clicks by default, so she walks to her
+        # stand spot as a player's would (a stop shot on_expect is paused and can't click: it plays on the engine)
+        if 'clicks' not in stop and any(x.get('do') == 'interact' and x.get('verb') in ('hand', 'use_item')
+                                        for x in stop.get('steps', [])):
+            stop['clicks'] = stop.get('capture') != 'on_expect'
         stops.append(stop)
     with open(TOUR_JSON, 'w', encoding='utf-8') as f:
         json.dump(stops, f, indent=2)

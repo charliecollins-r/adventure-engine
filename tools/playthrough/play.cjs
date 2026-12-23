@@ -61,6 +61,19 @@ async function rest(page, log, maxMs, onPoll = null) {
   return false;
 }
 
+/** A step that took the hero out of the room while a moment was still playing there: before = {view, locked,
+ *  chain} read just before the step acted (locked: engine.isLockedMoment(), a lock_input sequence's beats still to
+ *  come; chain: engine.isChainBusy(), the last action's beats or delays still to come), after = {view}. Returns null,
+ *  or {error} (a staged moment walked out of: a player can't, the click is held) or {warning} (the last action still
+ *  had beats to play: its words may follow her into the next room). The Marguerite's round 15: the route left the
+ *  stern mid-climax and W-H-O, MARCHAND and the lift played at the funnel. */
+function leftMidMoment(before, after) {
+  if (!before || !after || before.view === after.view) return null;
+  if (before.locked) return { error: `left ${before.view} for ${after.view} while a staged moment (a lock_input sequence) was still playing there` };
+  if (before.chain) return { warning: `left ${before.view} for ${after.view} while the last action still had beats or delays to play` };
+  return null;
+}
+
 /** Which of a dialogue's choices a route's `choose` step names: an exact label first (case and spacing aside), then
  *  a choice `id`, then a label that starts with the words, then (for older routes) the one label that contains them.
  *  `choices` is a list of {label, id?}. Returns {index} or {error, closest} (the nearest labels, best first). */
@@ -460,7 +473,12 @@ async function main(argv) {
       }
       if (step.shotBefore !== false && !err) await shot(`${sid}a-keypad.png`);
       await page.waitForTimeout(step.wait ?? 1500);
+      // a solve can start a staged moment (the Marguerite's climax): wait for it like any step, collecting its lines
+      const kHeard = [];
+      await rest(page, log, step.maxWait ?? 45000, () => page.evaluate(() => window.__engine.getMessages())
+        .then((ms) => { for (const m of ms) if (!kHeard.includes(m)) kHeard.push(m); }));
       const st = await state();
+      st.messages = [...new Set([...kHeard, ...st.messages])];
       const fb = await page.evaluate(() => { const el = document.querySelector('[data-keypad-look]'); return el ? el.innerText.replace(/\s+/g, ' ').trim() : null; });
       log.push(`**${sid}. presses the keypad: ${pressed.join(', ')}** (in \`${st.view}\`)`);
       if (err) { failures += 1; log.push(`> ROUTE ERROR: ${err}`); }
@@ -501,6 +519,9 @@ async function main(argv) {
         }
       })();
     }
+    // what was still playing before the step acted (leftMidMoment: a room left mid-moment)
+    const before = await page.evaluate(() => { const e = window.__engine; return { view: e.getCurrentView().id,
+      locked: !!(e.isLockedMoment && e.isLockedMoment()), chain: !!(e.isChainBusy && e.isChainBusy()) }; });
     // --mouse: an interact step is a real click where a player would click (see reachPoint); a covered hotspot fails
     let mouseResult = null;
     const mouseNotes = [];   // logged under the step's heading
@@ -590,6 +611,9 @@ async function main(argv) {
     log.push(...mouseNotes);
     if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
     if (result.offscreen) { offscreen.push(`${sid} ${step.obj}`); log.push(`> ROUTE WARNING: ${result.offscreen}`); }
+    const left = leftMidMoment(before, { view: st.view });
+    if (left && left.error) { failures += 1; log.push(`> ROUTE ERROR: ${left.error}`); }
+    else if (left && left.warning) log.push(`> ROUTE WARNING: ${left.warning}`);
     // One hero at a time: the character drawn while one of his poses shows, or two poses at once, is a double hero
     const heroes = await page.evaluate(() => {
       const e = window.__engine;
@@ -629,7 +653,7 @@ async function main(argv) {
   return { failures: failures + reloads, pageErrors: errors.length, reloads, won: reached || !!(end.over && end.over.result === 'win') };
 }
 
-module.exports = { main, pickChoice, routeStart };
+module.exports = { main, pickChoice, routeStart, leftMidMoment };
 if (require.main === module) {
   main(process.argv.slice(2)).then((r) => { process.exitCode = r.failures || !r.won ? 1 : 0; })
     .catch((e) => { console.error(e); process.exit(1); });

@@ -24,6 +24,7 @@
     "version": "1.0",
     "lint": {
       "locale": "en-GB",
+      "secrets_off_route": true,
       "pickups": true,
       "edge_copies": {
         "descent|stern": "the open water's plain gradient at the top left, no shared art",
@@ -32,7 +33,8 @@
       },
       "stand_spot_over": true,
       "stand_over": {
-        "tenant_octopus": "the base spot is her afloat one, glove at the octopus (the lint reads it standing); booted she stands on the boards below"
+        "tenant_octopus": "the base spot is her afloat one, glove at the octopus (the lint reads it standing); booted she stands on the boards below",
+        "tenant_crab": "the base spot is her afloat one, prone with her glove at his claws on the wheel's hub, her body to his left (the lint reads it standing); booted she stands below the wheel"
       },
       "stand_spot": {
         "tenant_lobster": "up on the pigeonholes, out of reach: a reach from the floor below startles him back, it never takes him",
@@ -107,7 +109,14 @@
         "watch_kneel": "a kneel, cropped to the figure",
         "cap_badge_obj_kneel": "a kneel, cropped to the figure",
         "brass_button_obj_kneel": "a kneel, cropped to the figure",
-        "boiler_hatch_kneel": "a kneel, cropped to the figure"
+        "boiler_hatch_kneel": "a kneel, cropped to the figure",
+        "pose_tin_knife": "a kneel at the tin (build_payoff.py), cropped to the figure",
+        "pose_tin_knife2": "a kneel at the tin (build_payoff.py), cropped to the figure",
+        "pose_tin_open": "a kneel at the tin (build_payoff.py), cropped to the figure",
+        "pose_tin_hold": "a kneel at the tin (build_payoff.py), cropped to the figure",
+        "pose_tin_pouch": "a kneel at the tin (build_payoff.py), cropped to the figure",
+        "pose_tin_fold": "a kneel at the tin (build_payoff.py), cropped to the figure",
+        "pose_tin_tied": "a kneel at the tin (build_payoff.py), cropped to the figure"
       }
     },
     "generated_by": "scripts/build_adventure.py",
@@ -233,23 +242,38 @@
     "secrets_label": "Wreck secrets",
     "secrets": [
       {
-        "id": "stokers_air",
-        "title": "A breath from 1901",
+        "id": "papers",
+        "title": "Read the ship's last papers",
         "when": [
           {
             "type": "flag_is",
-            "flag": "breathed",
+            "flag": "read_plan",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "read_tag",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "read_spike",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "saw_telegraph",
             "value": "true"
           }
         ]
       },
       {
-        "id": "fetch",
-        "title": "Played fetch with Bartholomew",
+        "id": "crane",
+        "title": "Wanting a crane",
         "when": [
           {
             "type": "flag_is",
-            "flag": "spoon_tossed",
+            "flag": "heavy_said",
             "value": "true"
           }
         ]
@@ -302,32 +326,6 @@
             "type": "flag_is",
             "flag": "talked_tenant_lobster",
             "value": "true"
-          }
-        ]
-      },
-      {
-        "id": "keepsakes",
-        "title": "A full net bag",
-        "when": [
-          {
-            "type": "has_item",
-            "item": "pocket_watch"
-          },
-          {
-            "type": "has_item",
-            "item": "locket"
-          },
-          {
-            "type": "has_item",
-            "item": "log_page"
-          },
-          {
-            "type": "has_item",
-            "item": "cap_badge"
-          },
-          {
-            "type": "has_item",
-            "item": "brass_button"
           }
         ]
       }
@@ -1992,7 +1990,7 @@
                 ],
                 "pulse_speed": 0.05,
                 "pulse_amount": 0.02,
-                "alpha": 0.5
+                "alpha": 0.55
               },
               {
                 "x": 0.25,
@@ -2005,7 +2003,20 @@
                 ],
                 "pulse_speed": 0.05,
                 "pulse_amount": 0.02,
-                "alpha": 0.45
+                "alpha": 0.5
+              },
+              {
+                "x": 0.5,
+                "y": 0.0,
+                "radius": 0.9,
+                "color": [
+                  40,
+                  22,
+                  60
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.4
               },
               {
                 "x": 0.35,
@@ -2018,7 +2029,20 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.3
+                "alpha": 0.32
+              },
+              {
+                "x": 0.7,
+                "y": 0.0,
+                "radius": 0.6,
+                "color": [
+                  255,
+                  120,
+                  50
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.28
               }
             ]
           }
@@ -2051,17 +2075,23 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [330, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -2322,7 +2352,7 @@
                 ],
                 "pulse_speed": 0.05,
                 "pulse_amount": 0.02,
-                "alpha": 0.5
+                "alpha": 0.55
               },
               {
                 "x": 0.6,
@@ -2335,7 +2365,20 @@
                 ],
                 "pulse_speed": 0.05,
                 "pulse_amount": 0.02,
-                "alpha": 0.45
+                "alpha": 0.5
+              },
+              {
+                "x": 0.5,
+                "y": 0.0,
+                "radius": 0.9,
+                "color": [
+                  40,
+                  22,
+                  60
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.4
               },
               {
                 "x": 0.35,
@@ -2348,7 +2391,20 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.3
+                "alpha": 0.32
+              },
+              {
+                "x": 0.7,
+                "y": 0.0,
+                "radius": 0.6,
+                "color": [
+                  255,
+                  120,
+                  50
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.28
               }
             ]
           }
@@ -2383,17 +2439,23 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [240, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -2734,17 +2796,23 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [200, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -3093,17 +3161,23 @@
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "attach": [0.5, 0.18],
           "anchor": "hose",
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
-          "width": 3
+          "width": 3,
+          "via": [
+            [240, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -3357,7 +3431,7 @@
                 ],
                 "pulse_speed": 0.05,
                 "pulse_amount": 0.02,
-                "alpha": 0.5
+                "alpha": 0.55
               },
               {
                 "x": 0.35,
@@ -3370,7 +3444,20 @@
                 ],
                 "pulse_speed": 0.05,
                 "pulse_amount": 0.02,
-                "alpha": 0.45
+                "alpha": 0.5
+              },
+              {
+                "x": 0.5,
+                "y": 0.0,
+                "radius": 0.9,
+                "color": [
+                  40,
+                  22,
+                  60
+                ],
+                "pulse_speed": 0.05,
+                "pulse_amount": 0.02,
+                "alpha": 0.4
               },
               {
                 "x": 0.35,
@@ -3383,7 +3470,20 @@
                 ],
                 "pulse_speed": 0.1,
                 "pulse_amount": 0.1,
-                "alpha": 0.3
+                "alpha": 0.32
+              },
+              {
+                "x": 0.7,
+                "y": 0.0,
+                "radius": 0.6,
+                "color": [
+                  255,
+                  120,
+                  50
+                ],
+                "pulse_speed": 0.1,
+                "pulse_amount": 0.1,
+                "alpha": 0.28
               }
             ]
           }
@@ -8149,7 +8249,17 @@
         "boiler_to_stokehold",
         "tenant_puffer",
         "ida",
-        "grating_pry"
+        "grating_pry",
+        "pose_tin_knife",
+        "pose_tin_knife2",
+        "pose_tin_open",
+        "pose_tin_hold",
+        "pose_tin_pouch",
+        "pose_tin_fold",
+        "pose_tin_tied",
+        "pose_tin_press",
+        "pose_air_crack",
+        "pose_air_breathe"
       ],
       "character": {
         "x": 300,
@@ -8955,6 +9065,8 @@
       "objects": [
         "odile_sunset",
         "odile_listen",
+        "odile_untie_tied",
+        "odile_untie_open",
         "ida_sunset",
         "ida_sunset_hand",
         "teo_sunset",
@@ -12559,6 +12671,27 @@
                           "text": "Odile unties the oilskin, and Teo winds the cylinder onto his old Edison, slow as a clock in a sickroom.",
                           "lock_input": true,
                           "voice": "audio/voice/ida_28608883.mp3"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "odile_sunset"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "odile_untie_tied"
+                        }
+                      ]
+                    },
+                    {
+                      "at_voice": 2.2,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "odile_untie_tied"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "odile_untie_open"
                         }
                       ]
                     },
@@ -12624,7 +12757,7 @@
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "odile_sunset"
+                          "object": "odile_untie_open"
                         },
                         {
                           "type": "show_object",
@@ -12681,6 +12814,12 @@
                           "text": "The Corbetts' launch has drifted close. Sully takes off his cap.",
                           "lock_input": true,
                           "voice": "audio/voice/ida_9202d4fd.mp3"
+                        },
+                        {
+                          "type": "camera_zoom",
+                          "focus": [790, 258],
+                          "zoom": 1.7,
+                          "seconds": 2.2
                         }
                       ]
                     },
@@ -12767,6 +12906,12 @@
                           "speaker": "odile",
                           "lock_input": true,
                           "voice": "audio/voice/odile_f28d882e.mp3"
+                        },
+                        {
+                          "type": "camera_zoom",
+                          "focus": [480, 360],
+                          "zoom": 1,
+                          "seconds": 1.4
                         }
                       ]
                     },
@@ -12925,6 +13070,27 @@
                           "text": "Odile unties the oilskin, and Teo winds the cylinder onto his old Edison, slow as a clock in a sickroom.",
                           "lock_input": true,
                           "voice": "audio/voice/ida_28608883.mp3"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "odile_sunset"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "odile_untie_tied"
+                        }
+                      ]
+                    },
+                    {
+                      "at_voice": 2.2,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "odile_untie_tied"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "odile_untie_open"
                         }
                       ]
                     },
@@ -12990,7 +13156,7 @@
                       "effects": [
                         {
                           "type": "hide_object",
-                          "object": "odile_sunset"
+                          "object": "odile_untie_open"
                         },
                         {
                           "type": "show_object",
@@ -13047,6 +13213,12 @@
                           "text": "The Corbetts' launch has drifted close. Sully takes off his cap.",
                           "lock_input": true,
                           "voice": "audio/voice/ida_9202d4fd.mp3"
+                        },
+                        {
+                          "type": "camera_zoom",
+                          "focus": [790, 258],
+                          "zoom": 1.7,
+                          "seconds": 2.2
                         }
                       ]
                     },
@@ -13133,6 +13305,12 @@
                           "speaker": "odile",
                           "lock_input": true,
                           "voice": "audio/voice/odile_f28d882e.mp3"
+                        },
+                        {
+                          "type": "camera_zoom",
+                          "focus": [480, 360],
+                          "zoom": 1,
+                          "seconds": 1.4
                         }
                       ]
                     },
@@ -13777,6 +13955,70 @@
             [13, 18]
           ]
         }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "odile_untie_tied",
+      "name": "Odile",
+      "description": "Odile.",
+      "position": {
+        "x": 360,
+        "y": 612
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/odile_untie.png",
+        "frame_width": 34,
+        "frame_height": 59,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          0
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "odile_untie_open",
+      "name": "Odile",
+      "description": "Odile.",
+      "position": {
+        "x": 360,
+        "y": 612
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/odile_untie.png",
+        "frame_width": 34,
+        "frame_height": 59,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          1
+        ]
       },
       "initial_state": "default",
       "initially_visible": false
@@ -16958,6 +17200,7 @@
                             {
                               "type": "message",
                               "text": "STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.",
+                              "lock_input": true,
                               "voice": "audio/voice/ida_2bf7ffe0.mp3"
                             }
                           ]
@@ -16982,6 +17225,7 @@
                             {
                               "type": "message",
                               "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
+                              "lock_input": true,
                               "voice": "audio/voice/ida_bacad57d.mp3"
                             }
                           ]
@@ -17253,6 +17497,7 @@
                                             {
                                               "type": "message",
                                               "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                              "lock_input": true,
                                               "voice": "audio/voice/ida_36a1737b.mp3"
                                             }
                                           ]
@@ -17292,6 +17537,7 @@
                                               "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
                                               "speaker": "teo",
                                               "style": "radio",
+                                              "lock_input": true,
                                               "voice": "audio/voice/teo_3fc7aeb1.mp3"
                                             }
                                           ]
@@ -17303,6 +17549,7 @@
                                             {
                                               "type": "message",
                                               "text": "His name. Teo, I'm coming up. The shot line.",
+                                              "lock_input": true,
                                               "voice": "audio/voice/ida_830cb4ae.mp3"
                                             }
                                           ]
@@ -17315,6 +17562,7 @@
                                 {
                                   "type": "message",
                                   "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                                  "lock_input": true,
                                   "voice": "audio/voice/ida_73dded5e.mp3"
                                 }
                               ],
@@ -17331,6 +17579,7 @@
                                         {
                                           "type": "message",
                                           "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                                          "lock_input": true,
                                           "voice": "audio/voice/ida_73dded5e.mp3"
                                         }
                                       ]
@@ -17342,6 +17591,7 @@
                                         {
                                           "type": "message",
                                           "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                          "lock_input": true,
                                           "voice": "audio/voice/ida_36a1737b.mp3"
                                         }
                                       ]
@@ -17381,6 +17631,7 @@
                                           "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
                                           "speaker": "teo",
                                           "style": "radio",
+                                          "lock_input": true,
                                           "voice": "audio/voice/teo_3fc7aeb1.mp3"
                                         }
                                       ]
@@ -17392,6 +17643,7 @@
                                         {
                                           "type": "message",
                                           "text": "His name. Teo, I'm coming up. The shot line.",
+                                          "lock_input": true,
                                           "voice": "audio/voice/ida_830cb4ae.mp3"
                                         }
                                       ]
@@ -29641,8 +29893,30 @@
               "value": "true"
             },
             {
-              "type": "play_sound",
-              "sound": "audio/breath.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pose_air_breathe",
+                  "seconds": 3.1
+                },
+                {
+                  "object": "pose_air_crack",
+                  "seconds": 1.7
+                },
+                {
+                  "object": "pose_air_breathe",
+                  "seconds": 7.5
+                },
+                {
+                  "object": "pose_air_breathe",
+                  "seconds": 0.6,
+                  "sound": "audio/breath.mp3"
+                },
+                {
+                  "object": "pose_air_crack",
+                  "seconds": 0.8
+                }
+              ]
             },
             {
               "type": "message",
@@ -29959,27 +30233,56 @@
           ],
           "then": [
             {
-              "type": "set_state",
-              "object": "tin_obj",
-              "state": "open"
-            },
-            {
-              "type": "set_flag",
-              "flag": "tin_open",
-              "value": "true"
-            },
-            {
-              "type": "show_object",
-              "object": "tin_lid"
-            },
-            {
-              "type": "add_score",
-              "id": "tin",
-              "points": 3
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/cut.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pose_tin_knife",
+                  "seconds": 0.7,
+                  "sound": "audio/cut.mp3"
+                },
+                {
+                  "object": "pose_tin_knife2",
+                  "seconds": 0.7
+                },
+                {
+                  "object": "pose_tin_knife",
+                  "seconds": 0.7,
+                  "sound": "audio/cut.mp3"
+                },
+                {
+                  "object": "pose_tin_open",
+                  "seconds": 1.2,
+                  "effects": [
+                    {
+                      "type": "set_state",
+                      "object": "tin_obj",
+                      "state": "open"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "tin_open",
+                      "value": "true"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "tin_lid"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "tin",
+                      "points": 3
+                    }
+                  ]
+                },
+                {
+                  "object": "pose_tin_hold",
+                  "seconds": 5.3
+                },
+                {
+                  "object": "pose_tin_open",
+                  "seconds": 0.8
+                }
+              ]
             },
             {
               "type": "message",
@@ -30018,40 +30321,66 @@
           ],
           "then": [
             {
-              "type": "remove_item",
-              "item": "oilskin"
-            },
-            {
-              "type": "set_state",
-              "object": "tin_obj",
-              "state": "empty"
-            },
-            {
-              "type": "add_item",
-              "item": "sealed_cylinder"
-            },
-            {
-              "type": "set_flag",
-              "flag": "cylinder_sealed",
-              "value": "true"
-            },
-            {
-              "type": "add_score",
-              "id": "sealed",
-              "points": 3
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/item_pickup.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "object": "pose_tin_pouch",
+                  "seconds": 1.3
+                },
+                {
+                  "object": "pose_tin_pouch",
+                  "seconds": 2.2,
+                  "sound": "audio/item_pickup.mp3",
+                  "effects": [
+                    {
+                      "type": "remove_item",
+                      "item": "oilskin"
+                    },
+                    {
+                      "type": "set_state",
+                      "object": "tin_obj",
+                      "state": "empty"
+                    },
+                    {
+                      "type": "add_item",
+                      "item": "sealed_cylinder"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "cylinder_sealed",
+                      "value": "true"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "sealed",
+                      "points": 3
+                    }
+                  ]
+                },
+                {
+                  "object": "pose_tin_fold",
+                  "seconds": 1.7
+                },
+                {
+                  "object": "pose_tin_tied",
+                  "seconds": 1.1
+                },
+                {
+                  "object": "pose_tin_press",
+                  "seconds": 2.2
+                }
+              ],
+              "then": [
+                {
+                  "type": "advance_phase",
+                  "phase": "dusk"
+                }
+              ]
             },
             {
               "type": "message",
               "text": "Into the oilskin, sleeve and note and all. I fold the silk three times and tie it, and hold it against my chest.",
               "voice": "audio/voice/ida_e4a822f1.mp3"
-            },
-            {
-              "type": "advance_phase",
-              "phase": "dusk"
             }
           ]
         },
@@ -32430,7 +32759,7 @@
       "name": "Angelfish",
       "description": "Angelfish.",
       "position": {
-        "x": 860,
+        "x": 450,
         "y": 330
       },
       "size": {
@@ -35657,9 +35986,9 @@
         }
       ],
       "walk_to": {
-        "x": 320,
-        "y": 610,
-        "facing": "up"
+        "x": 272,
+        "y": 450,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/tenant_crab.png",
@@ -35721,7 +36050,23 @@
         ]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 320,
+            "y": 610,
+            "facing": "up"
+          }
+        }
+      ]
     },
     {
       "id": "tenant_eel",
@@ -41785,15 +42130,21 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
           "width": 3,
+          "via": [
+            [240, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
           "attach": [0.5882, 0.1236]
         }
       },
@@ -42173,16 +42524,724 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [0, 520],
+          "from": [0, 668],
           "front_anchor": "hose_front",
-          "sag": 60,
+          "sag": 6,
           "color": [
             30,
             32,
             34
           ],
           "width": 3,
+          "via": [
+            [200, 676]
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
           "attach": [0.8103, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_tin_knife",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 564,
+        "y": 326
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_tin.png",
+        "frame_width": 82,
+        "frame_height": 71,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          0
+        ],
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 512],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [255, 668],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
+          "attach": [0.7195, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_tin_knife2",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 564,
+        "y": 326
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_tin.png",
+        "frame_width": 82,
+        "frame_height": 71,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          1
+        ],
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 512],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [255, 668],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
+          "attach": [0.7195, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_tin_open",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 564,
+        "y": 326
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_tin.png",
+        "frame_width": 82,
+        "frame_height": 71,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          2
+        ],
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 512],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [255, 668],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
+          "attach": [0.7195, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_tin_hold",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 564,
+        "y": 326
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_tin.png",
+        "frame_width": 82,
+        "frame_height": 71,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          3
+        ],
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 512],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [255, 668],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
+          "attach": [0.7195, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_tin_pouch",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 564,
+        "y": 326
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_tin.png",
+        "frame_width": 82,
+        "frame_height": 71,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          4
+        ],
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 512],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [255, 668],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
+          "attach": [0.7195, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_tin_fold",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 564,
+        "y": 326
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_tin.png",
+        "frame_width": 82,
+        "frame_height": 71,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          5
+        ],
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 512],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [255, 668],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
+          "attach": [0.7195, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_tin_tied",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 564,
+        "y": 326
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_tin.png",
+        "frame_width": 82,
+        "frame_height": 71,
+        "columns": 7,
+        "rows": 1,
+        "frame_rate": 1,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          6
+        ],
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 512],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [255, 668],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
+          "attach": [0.7195, 0.1268]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_tin_press",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 538,
+        "y": 326
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_press.png",
+        "frame_width": 58,
+        "frame_height": 95,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 512],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [255, 668],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
+          "attach": [0.5172, 0.1158]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_air_crack",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 780,
+        "y": 326
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_faceplate.png",
+        "frame_width": 58,
+        "frame_height": 95,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 512],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [255, 668],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
+          "attach": [0.5172, 0.1158]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "pose_air_breathe",
+      "name": "Ida",
+      "description": "Ida.",
+      "position": {
+        "x": 780,
+        "y": 326
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ida_idle.png",
+        "frame_width": 58,
+        "frame_height": 95,
+        "columns": 2,
+        "rows": 3,
+        "frame_rate": 1.5,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [0, 1],
+        "filter": "brightness(0.5) saturate(0.85)",
+        "tether": {
+          "from": [100, 512],
+          "front_anchor": "hose_front",
+          "sag": 6,
+          "color": [
+            30,
+            32,
+            34
+          ],
+          "width": 3,
+          "via": [
+            [255, 668],
+            {
+              "at": [490, 604],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            },
+            {
+              "at": [490, 330],
+              "when": [
+                {
+                  "type": "flag_is",
+                  "flag": "on_ledge",
+                  "value": "true"
+                }
+              ]
+            }
+          ],
+          "rest": true,
+          "rest_behind": 26,
+          "rest_side": 36,
+          "attach": [0.5172, 0.1158]
         }
       },
       "initial_state": "default",
@@ -43770,6 +44829,7 @@
                 {
                   "type": "message",
                   "text": "STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.",
+                  "lock_input": true,
                   "voice": "audio/voice/ida_2bf7ffe0.mp3"
                 }
               ]
@@ -43794,6 +44854,7 @@
                 {
                   "type": "message",
                   "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
+                  "lock_input": true,
                   "voice": "audio/voice/ida_bacad57d.mp3"
                 }
               ]
@@ -44065,6 +45126,7 @@
                                 {
                                   "type": "message",
                                   "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                  "lock_input": true,
                                   "voice": "audio/voice/ida_36a1737b.mp3"
                                 }
                               ]
@@ -44104,6 +45166,7 @@
                                   "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
                                   "speaker": "teo",
                                   "style": "radio",
+                                  "lock_input": true,
                                   "voice": "audio/voice/teo_3fc7aeb1.mp3"
                                 }
                               ]
@@ -44115,6 +45178,7 @@
                                 {
                                   "type": "message",
                                   "text": "His name. Teo, I'm coming up. The shot line.",
+                                  "lock_input": true,
                                   "voice": "audio/voice/ida_830cb4ae.mp3"
                                 }
                               ]
@@ -44127,6 +45191,7 @@
                     {
                       "type": "message",
                       "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                      "lock_input": true,
                       "voice": "audio/voice/ida_73dded5e.mp3"
                     }
                   ],
@@ -44143,6 +45208,7 @@
                             {
                               "type": "message",
                               "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                              "lock_input": true,
                               "voice": "audio/voice/ida_73dded5e.mp3"
                             }
                           ]
@@ -44154,6 +45220,7 @@
                             {
                               "type": "message",
                               "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                              "lock_input": true,
                               "voice": "audio/voice/ida_36a1737b.mp3"
                             }
                           ]
@@ -44193,6 +45260,7 @@
                               "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
                               "speaker": "teo",
                               "style": "radio",
+                              "lock_input": true,
                               "voice": "audio/voice/teo_3fc7aeb1.mp3"
                             }
                           ]
@@ -44204,6 +45272,7 @@
                             {
                               "type": "message",
                               "text": "His name. Teo, I'm coming up. The shot line.",
+                              "lock_input": true,
                               "voice": "audio/voice/ida_830cb4ae.mp3"
                             }
                           ]

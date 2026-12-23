@@ -54,7 +54,10 @@ async function idle(page, { maxMs = 15000, lines = true, still = 200, onPoll = n
       const e = window.__engine;
       if (!e) return true;
       const engineBusy = lines === 'last' ? e.isBusy({ lines: false }) || e.getQueuedLines().length > 0 : e.isBusy({ lines });
-      return engineBusy || !!(window.__uiBusy && window.__uiBusy());
+      // a staged moment (a sequence that says a lock_input line) with beats still to come: a beat waiting on a voice
+      // mark isn't timed work, so without this a route could act in its pauses (the Marguerite's climax, round 15)
+      const staged = typeof e.isLockedMoment === 'function' && e.isLockedMoment();
+      return engineBusy || staged || !!(window.__uiBusy && window.__uiBusy());
     }, lines);
     if (busy) restSince = 0;
     else if (!restSince) restSince = Date.now();
@@ -72,6 +75,7 @@ function busyReasons(page) {
     if (e.isTalking && e.isTalking()) r.push('a line is being said');
     if (e.getQueuedLines && e.getQueuedLines().length) r.push(`${e.getQueuedLines().length} line(s) waiting their turn`);
     if (e.isBusy({ lines: false })) r.push('timed work (a delay, a sequence beat, a pose, a cutscene or traverse)');
+    if (e.isLockedMoment && e.isLockedMoment()) r.push('a staged moment (a lock_input sequence) still playing');
     if (window.__inputLocked && window.__inputLocked()) r.push('input locked');
     if (window.__uiBusy && window.__uiBusy()) r.push('the player is animating (a walk, a traverse, a cinematic)');
     return r;
