@@ -883,7 +883,7 @@
       "showcase": "The Light at Halfmoon Ledge",
       "room": "The Lamp Room",
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"oil_can_full\" },\n    { \"type\": \"add_score\", \"id\": \"fill\", \"points\": 1 },\n    {\n      \"type\": \"play_pose\",\n      \"steps\": [{ \"sprite_set\": \"pour\", \"seconds\": 2, \"sound\": \"audio/pour.mp3\" }],\n      \"facing\": \"left\",\n      \"then\": [\n        { \"type\": \"set_flag\", \"flag\": \"lamp_filled\", \"value\": \"true\" },\n        {\n          \"type\": \"message\",\n          \"text\": \"The font takes the whole can and asks for nothing more.\",\n          \"voice\": \"audio/voice/amos_207.mp3\"\n        }\n  …",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [\n    { \"type\": \"remove_item\", \"item\": \"oil_can_full\" },\n    { \"type\": \"add_score\", \"id\": \"fill\", \"points\": 1 },\n    {\n      \"type\": \"play_pose\",\n      \"facing\": \"left\",\n      \"ends_with_line\": true,\n      \"steps\": [\n        {\n          \"sprite_set\": \"pour\",\n          \"seconds\": 0.8,\n          \"sound\": \"audio/pour.mp3\"\n        },\n        { \"sprite_set\": \"pour\", \"seconds\": 3.9, \"effects\": […] }\n  …",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },
@@ -2105,7 +2105,7 @@
         "line": "The font takes the whole can and asks for nothing more."
       },
       "snippet": {
-        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [{ \"type\": \"remove_item\", \"item\": \"oil_can_full\" }, … 2 more]\n}",
+        "text": "{\n  \"verb\": \"use_item\",\n  \"item\": \"oil_can_full\",\n  \"then\": [{ \"type\": \"remove_item\", \"item\": \"oil_can_full\" }, … 3 more]\n}",
         "note": false,
         "from": "The Light at Halfmoon Ledge · The Lamp Room"
       },

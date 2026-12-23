@@ -16,7 +16,7 @@
       "name": "ambient_watch",
       "out": "audio/ambient_watch.mp3",
       "seconds": 12,
-      "lufs": -30,
+      "lufs": -25,
       "prompt": "Halfway up a stone lighthouse tower at night in a storm: rain lashing a big window, wind whistling round the tower, the sea far below; steady, no thunder, no music, no voices",
       "loop": true,
       "crossfade": 1.5,
@@ -32,7 +32,7 @@
       "name": "ambient_lamp",
       "out": "audio/ambient_lamp.mp3",
       "seconds": 14,
-      "lufs": -29,
+      "lufs": -25,
       "prompt": "Inside the glass lantern room at the top of a lighthouse in a night gale: rain drumming on glass panes all round, the panes rattling in their iron frames, wind howling outside; steady, no thunder, no music, no voices",
       "loop": true,
       "crossfade": 1.5,
@@ -44,14 +44,14 @@
       "name": "ambient_gallery",
       "out": "audio/ambient_gallery.mp3",
       "seconds": 14,
-      "lufs": -27,
+      "lufs": -23,
       "prompt": "Outside on an iron lighthouse balcony in a violent night gale: roaring wind, rain driven sideways, heavy surf breaking on rocks far below; steady, no thunder, no music, no voices",
       "loop": true,
       "crossfade": 1.5,
       "influence": 0.4,
       "trim": [
         2.0,
-        13.5
+        10.0
       ],
       "steady": 6,
       "mirror": true
