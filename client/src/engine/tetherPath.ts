@@ -29,8 +29,12 @@ export function tetherPath(from: Pt, sag: number, points: Pt[], end: Pt): string
 }
 
 /** Where a resting line meets the floor (screen px): under the clip `x`, or `restBehind` (960x720 units, times `scaleX`)
- *  further behind the figure on a side-on frame (`behind` -1 left, 1 right, 0 none), so it rises up his back. */
-export function restX(x: number, behind: -1 | 0 | 1, restBehind: number | undefined, scaleX: number): number {
+ *  further behind the figure on a side-on frame (`behind` -1 left, 1 right, 0 none), so it rises up his back. On a
+ *  front or back frame (`behind` 0), `restSide` units to the side the line comes from (`toward` -1 left, 1 right), so
+ *  it rises behind his shoulder instead of dropping out between his legs. */
+export function restX(x: number, behind: -1 | 0 | 1, restBehind: number | undefined, scaleX: number,
+  restSide?: number, toward: -1 | 1 = 1): number {
+  if (behind === 0) return x + toward * (restSide ?? 0) * scaleX;
   return x + behind * (restBehind ?? 0) * scaleX;
 }
 
