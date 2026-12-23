@@ -9,7 +9,7 @@ import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../en
 import { TetherLine } from './TetherLine';
 import { lockCssBobs } from '../bobClock';
 import { resolveAsset } from '../engine/assetResolver';
-import { carrySet, placeWearable, tetherAttach, tetherShown } from '../engine/wearables';
+import { carrySet, placeWearable, tetherAttach, tetherFacesSource, tetherShown } from '../engine/wearables';
 import { setHitbox, heroShadow } from '../engine/hitbox';
 
 interface EquippedOverlay {
@@ -284,7 +284,7 @@ export function CharacterSprite({
       {shadowStyle && <div style={shadowStyle} />}
       {placement.tether && tetherShown(placement.tether, spriteSet, row, frame) && (
         <TetherLine tether={placement.tether} scaleX={scaleX}
-          attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height)} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
+          attach={tetherAttach(placement.tether, spriteSet, row, frame, spriteSet.frame_width ?? config.frame_width, spriteSet.frame_height ?? config.frame_height, tetherFacesSource(placement.tether, placement.x, mirrored ? 'left' : (directions[row] ?? facing)))} scaleY={scaleY} frameLeft={screenX - renderW / 2} frameTop={hanging ? screenY : screenY - renderH}
           frameW={renderW} frameH={renderH} mirrored={flipH || mirrorFacing}
           bob={spriteSet.bob ? { amount: spriteSet.bob.amount * scaleY, period: spriteSet.bob.period } : undefined}
           zIndex={Math.max(0, (layerZ ?? 5) - 1)} depth={depthScale} />

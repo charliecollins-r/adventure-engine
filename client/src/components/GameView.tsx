@@ -337,6 +337,7 @@ export function GameView({
   // co-op: the pointer is followed on the whole page, so the other players still see this cursor while an overlay
   // covers the room (a line that locks input, a close-up, the HUD), with the thing under it found through the overlay
   const viewRef = useRef<HTMLDivElement>(null);
+  const heroLightRef = useRef<{ x: number; y: number } | null>(null);
   const pointerRef = useRef(onPointerWorld);
   pointerRef.current = onPointerWorld;
   const following = !!onPointerWorld;
@@ -385,6 +386,8 @@ export function GameView({
   const layered = !!walkArea;
   const basePlacement = engine.getCharacterPlacement();
   const placement = basePlacement ? { ...basePlacement, ...(characterPose ?? {}) } : null;
+  // the hero's feet on the lighting canvas, for a light that follows him (LightSource.follow, AmbientCanvas)
+  heroLightRef.current = placement ? { x: placement.x * SCALE_X, y: placement.y * SCALE_Y } : null;
   const charConfig = engine.getAdventure().character;
   // Clicks pass through the character unless his placement names a real object.
   const charClickable = !!placement?.object_id && engine.getAdventure().objects.some((o) => o.id === placement.object_id);
@@ -564,7 +567,7 @@ export function GameView({
       ))}
 
       {/* Canvas-based ambient lighting */}
-      <AmbientCanvas lighting={engine.getLighting(view)} width={VIEW_WIDTH} height={VIEW_HEIGHT} />
+      <AmbientCanvas lighting={engine.getLighting(view)} width={VIEW_WIDTH} height={VIEW_HEIGHT} heroRef={heroLightRef} />
 
       {/* view.particles: shooting stars, twinkles, drifting motes, sparks, flashes ("back" behind sprites, "front" over them) */}
       {view.particles?.length ? (
