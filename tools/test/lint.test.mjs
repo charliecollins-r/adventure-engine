@@ -2406,6 +2406,8 @@ test('reaction hidden: a tenant whose own reaction plays under the hero standing
   assert.match(ws[0], /^reaction hidden: `crab` in bridge: its reaction plays under the hero, whose idle set at its stand spot \(320, 450\)/);
   sc.metadata.lint.stand_over = { crab: 'he climbs out from under her' };
   assert.deepEqual(check(sc), []);
+});
+
 test('pose before cue: a pose that ends before the sequence beat it stages plays its cue', async () => {
   const { find, firstShow, check } = await import('../lint/pose-before-cue.mjs');
   const clip = (v) => ({ 'audio/l.mp3': 7.4 }[v]);
