@@ -645,7 +645,7 @@
     "capture": "on_expect",
     "expect": {
       "frames": {
-        "snake": [
+        "snake_rear": [
           11,
           12,
           13,

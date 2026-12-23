@@ -88,6 +88,7 @@
       },
       "pop_in": {
         "croc": "swapped back in for croc_glide as the swim back ends on its own spot (round 25)",
+        "snake": "swapped back in for snake_slide as the slide home ends on its own spot (round 26)",
         "capuchin_eat": "swapped in from capuchin_hang at the top of its swing, on his seat",
         "mirror_ground": "where mirror_drop lands"
       },
@@ -124,7 +125,8 @@
       },
       "walk_through": {
         "accept": {
-          "crash_to_swath": "only once the tops are cut"
+          "crash_to_swath": "only once the tops are cut",
+          "launch_look use_item": "the anona is hidden by the flash first"
         }
       },
       "voice_pending": {
@@ -2886,6 +2888,7 @@
       "objects": [
         "snake",
         "snake_slide",
+        "snake_rear",
         "driftwood",
         "signal_fire",
         "cane",
@@ -2957,11 +2960,14 @@
           [765, 526],
           [731, 496],
           [688, 490],
-          [688, 550],
+          [686, 554],
           [673, 564],
           [646, 566],
-          [646, 596],
-          [631, 610],
+          [646, 582],
+          [631, 596],
+          [600, 598],
+          [590, 608],
+          [574, 612],
           [419, 612],
           [403, 608],
           [392, 596],
@@ -18766,7 +18772,7 @@
                           "type": "traverse",
                           "path": [
                             [480, 656],
-                            [590, 628]
+                            [600, 598]
                           ],
                           "sprite_set": "walk",
                           "facing": "right",
@@ -18791,10 +18797,11 @@
                                       "type": "move_object",
                                       "object": "snake_slide",
                                       "path": [
-                                        [668, 540],
-                                        [642, 607]
+                                        [684, 486],
+                                        [680, 554],
+                                        [652, 577]
                                       ],
-                                      "seconds": 0.6,
+                                      "seconds": 0.7,
                                       "facing": "left",
                                       "hide_at_end": true
                                     }
@@ -18829,7 +18836,8 @@
               ],
               "in_view": false
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -19011,6 +19019,41 @@
       "initially_visible": false
     },
     {
+      "id": "snake_rear",
+      "name": "Snake",
+      "description": "Snake.",
+      "position": {
+        "x": 680,
+        "y": 554
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/snake.png",
+        "frame_width": 45,
+        "frame_height": 22,
+        "columns": 15,
+        "rows": 1,
+        "frame_rate": 5,
+        "scale": 2.0,
+        "pass_through": true,
+        "sequence": [
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "driftwood",
       "name": "Driftwood",
       "description": "A heap of bleached driftwood on the bar.",
@@ -19145,7 +19188,7 @@
                   "type": "traverse",
                   "path": [
                     [480, 656],
-                    [590, 628]
+                    [600, 598]
                   ],
                   "sprite_set": "walk",
                   "facing": "right",
@@ -19155,28 +19198,38 @@
                       "steps": [
                         {
                           "sprite_set": "kneel",
-                          "seconds": 0.9
+                          "seconds": 0.9,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "snake"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "snake_slide"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "snake_slide",
+                              "path": [
+                                [684, 486],
+                                [680, 554]
+                              ],
+                              "seconds": 0.6,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "then": [
+                                {
+                                  "type": "show_object",
+                                  "object": "snake_rear"
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "sprite_set": "kneel",
-                          "seconds": 0.6,
-                          "effects": [
-                            {
-                              "type": "play_animation",
-                              "object": "snake",
-                              "frames": [
-                                11,
-                                12,
-                                13,
-                                14,
-                                11,
-                                12,
-                                13,
-                                14
-                              ],
-                              "fps": 5
-                            }
-                          ]
+                          "seconds": 1.2
                         },
                         {
                           "sprite_set": "recoil",
@@ -19189,6 +19242,31 @@
                           "type": "set_character",
                           "sprite_set": "idle",
                           "facing": "right"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "snake_rear"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "snake_slide"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "snake_slide",
+                          "path": [
+                            [680, 554],
+                            [684, 486]
+                          ],
+                          "seconds": 1.1,
+                          "facing": "right",
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "snake"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -19261,7 +19339,7 @@
                           "type": "traverse",
                           "path": [
                             [480, 656],
-                            [590, 628]
+                            [600, 598]
                           ],
                           "sprite_set": "walk",
                           "facing": "right",
@@ -19286,10 +19364,11 @@
                                       "type": "move_object",
                                       "object": "snake_slide",
                                       "path": [
-                                        [668, 540],
-                                        [642, 607]
+                                        [684, 486],
+                                        [680, 554],
+                                        [652, 577]
                                       ],
-                                      "seconds": 0.6,
+                                      "seconds": 0.7,
                                       "facing": "left",
                                       "hide_at_end": true
                                     }
@@ -19324,7 +19403,8 @@
               ],
               "in_view": false
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -19354,7 +19434,7 @@
                   "type": "traverse",
                   "path": [
                     [480, 656],
-                    [590, 628]
+                    [600, 598]
                   ],
                   "sprite_set": "walk",
                   "facing": "right",
@@ -19364,28 +19444,38 @@
                       "steps": [
                         {
                           "sprite_set": "kneel",
-                          "seconds": 0.9
+                          "seconds": 0.9,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "snake"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "snake_slide"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "snake_slide",
+                              "path": [
+                                [684, 486],
+                                [680, 554]
+                              ],
+                              "seconds": 0.6,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "then": [
+                                {
+                                  "type": "show_object",
+                                  "object": "snake_rear"
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "sprite_set": "kneel",
-                          "seconds": 0.6,
-                          "effects": [
-                            {
-                              "type": "play_animation",
-                              "object": "snake",
-                              "frames": [
-                                11,
-                                12,
-                                13,
-                                14,
-                                11,
-                                12,
-                                13,
-                                14
-                              ],
-                              "fps": 5
-                            }
-                          ]
+                          "seconds": 1.2
                         },
                         {
                           "sprite_set": "recoil",
@@ -19405,6 +19495,31 @@
                           "type": "set_character",
                           "sprite_set": "idle",
                           "facing": "right"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "snake_rear"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "snake_slide"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "snake_slide",
+                          "path": [
+                            [680, 554],
+                            [684, 486]
+                          ],
+                          "seconds": 1.1,
+                          "facing": "right",
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "snake"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -19448,7 +19563,7 @@
                   "type": "traverse",
                   "path": [
                     [480, 656],
-                    [590, 628]
+                    [600, 598]
                   ],
                   "sprite_set": "walk",
                   "facing": "right",
@@ -19458,28 +19573,38 @@
                       "steps": [
                         {
                           "sprite_set": "kneel",
-                          "seconds": 0.9
+                          "seconds": 0.9,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "snake"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "snake_slide"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "snake_slide",
+                              "path": [
+                                [684, 486],
+                                [680, 554]
+                              ],
+                              "seconds": 0.6,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "then": [
+                                {
+                                  "type": "show_object",
+                                  "object": "snake_rear"
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "sprite_set": "kneel",
-                          "seconds": 0.6,
-                          "effects": [
-                            {
-                              "type": "play_animation",
-                              "object": "snake",
-                              "frames": [
-                                11,
-                                12,
-                                13,
-                                14,
-                                11,
-                                12,
-                                13,
-                                14
-                              ],
-                              "fps": 5
-                            }
-                          ]
+                          "seconds": 1.2
                         },
                         {
                           "sprite_set": "recoil",
@@ -19499,6 +19624,31 @@
                           "type": "set_character",
                           "sprite_set": "idle",
                           "facing": "right"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "snake_rear"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "snake_slide"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "snake_slide",
+                          "path": [
+                            [680, 554],
+                            [684, 486]
+                          ],
+                          "seconds": 1.1,
+                          "facing": "right",
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "snake"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -19542,7 +19692,7 @@
                   "type": "traverse",
                   "path": [
                     [480, 656],
-                    [590, 628]
+                    [600, 598]
                   ],
                   "sprite_set": "walk",
                   "facing": "right",
@@ -19552,28 +19702,38 @@
                       "steps": [
                         {
                           "sprite_set": "kneel",
-                          "seconds": 0.9
+                          "seconds": 0.9,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "snake"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "snake_slide"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "snake_slide",
+                              "path": [
+                                [684, 486],
+                                [680, 554]
+                              ],
+                              "seconds": 0.6,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "then": [
+                                {
+                                  "type": "show_object",
+                                  "object": "snake_rear"
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "sprite_set": "kneel",
-                          "seconds": 0.6,
-                          "effects": [
-                            {
-                              "type": "play_animation",
-                              "object": "snake",
-                              "frames": [
-                                11,
-                                12,
-                                13,
-                                14,
-                                11,
-                                12,
-                                13,
-                                14
-                              ],
-                              "fps": 5
-                            }
-                          ]
+                          "seconds": 1.2
                         },
                         {
                           "sprite_set": "recoil",
@@ -19593,6 +19753,31 @@
                           "type": "set_character",
                           "sprite_set": "idle",
                           "facing": "right"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "snake_rear"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "snake_slide"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "snake_slide",
+                          "path": [
+                            [680, 554],
+                            [684, 486]
+                          ],
+                          "seconds": 1.1,
+                          "facing": "right",
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "snake"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -19636,7 +19821,7 @@
                   "type": "traverse",
                   "path": [
                     [480, 656],
-                    [590, 628]
+                    [600, 598]
                   ],
                   "sprite_set": "walk",
                   "facing": "right",
@@ -19646,28 +19831,38 @@
                       "steps": [
                         {
                           "sprite_set": "kneel",
-                          "seconds": 0.9
+                          "seconds": 0.9,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "snake"
+                            },
+                            {
+                              "type": "show_object",
+                              "object": "snake_slide"
+                            },
+                            {
+                              "type": "move_object",
+                              "object": "snake_slide",
+                              "path": [
+                                [684, 486],
+                                [680, 554]
+                              ],
+                              "seconds": 0.6,
+                              "facing": "left",
+                              "hide_at_end": true,
+                              "then": [
+                                {
+                                  "type": "show_object",
+                                  "object": "snake_rear"
+                                }
+                              ]
+                            }
+                          ]
                         },
                         {
                           "sprite_set": "kneel",
-                          "seconds": 0.6,
-                          "effects": [
-                            {
-                              "type": "play_animation",
-                              "object": "snake",
-                              "frames": [
-                                11,
-                                12,
-                                13,
-                                14,
-                                11,
-                                12,
-                                13,
-                                14
-                              ],
-                              "fps": 5
-                            }
-                          ]
+                          "seconds": 1.2
                         },
                         {
                           "sprite_set": "recoil",
@@ -19687,6 +19882,31 @@
                           "type": "set_character",
                           "sprite_set": "idle",
                           "facing": "right"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "snake_rear"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "snake_slide"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "snake_slide",
+                          "path": [
+                            [680, 554],
+                            [684, 486]
+                          ],
+                          "seconds": 1.1,
+                          "facing": "right",
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "snake"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -19740,7 +19960,7 @@
                           "type": "traverse",
                           "path": [
                             [480, 656],
-                            [590, 628]
+                            [600, 598]
                           ],
                           "sprite_set": "walk",
                           "facing": "right",
@@ -19765,10 +19985,11 @@
                                       "type": "move_object",
                                       "object": "snake_slide",
                                       "path": [
-                                        [668, 540],
-                                        [642, 607]
+                                        [684, 486],
+                                        [680, 554],
+                                        [652, 577]
                                       ],
-                                      "seconds": 0.6,
+                                      "seconds": 0.7,
                                       "facing": "left",
                                       "hide_at_end": true
                                     }
@@ -19803,7 +20024,8 @@
               ],
               "in_view": false
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -19843,7 +20065,7 @@
                           "type": "traverse",
                           "path": [
                             [480, 656],
-                            [590, 628]
+                            [600, 598]
                           ],
                           "sprite_set": "walk",
                           "facing": "right",
@@ -19868,10 +20090,11 @@
                                       "type": "move_object",
                                       "object": "snake_slide",
                                       "path": [
-                                        [668, 540],
-                                        [642, 607]
+                                        [684, 486],
+                                        [680, 554],
+                                        [652, 577]
                                       ],
-                                      "seconds": 0.6,
+                                      "seconds": 0.7,
                                       "facing": "left",
                                       "hide_at_end": true
                                     }
@@ -19906,7 +20129,8 @@
               ],
               "in_view": false
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -19946,7 +20170,7 @@
                           "type": "traverse",
                           "path": [
                             [480, 656],
-                            [590, 628]
+                            [600, 598]
                           ],
                           "sprite_set": "walk",
                           "facing": "right",
@@ -19971,10 +20195,11 @@
                                       "type": "move_object",
                                       "object": "snake_slide",
                                       "path": [
-                                        [668, 540],
-                                        [642, 607]
+                                        [684, 486],
+                                        [680, 554],
+                                        [652, 577]
                                       ],
-                                      "seconds": 0.6,
+                                      "seconds": 0.7,
                                       "facing": "left",
                                       "hide_at_end": true
                                     }
@@ -20009,7 +20234,8 @@
               ],
               "in_view": false
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -20049,7 +20275,7 @@
                           "type": "traverse",
                           "path": [
                             [480, 656],
-                            [590, 628]
+                            [600, 598]
                           ],
                           "sprite_set": "walk",
                           "facing": "right",
@@ -20074,10 +20300,11 @@
                                       "type": "move_object",
                                       "object": "snake_slide",
                                       "path": [
-                                        [668, 540],
-                                        [642, 607]
+                                        [684, 486],
+                                        [680, 554],
+                                        [652, 577]
                                       ],
-                                      "seconds": 0.6,
+                                      "seconds": 0.7,
                                       "facing": "left",
                                       "hide_at_end": true
                                     }
@@ -20112,7 +20339,8 @@
               ],
               "in_view": false
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "use_item",
@@ -22037,8 +22265,8 @@
       "name": "Green fruit",
       "description": "A scaly green fruit lying on the gravel.",
       "position": {
-        "x": 330,
-        "y": 476
+        "x": 284,
+        "y": 500
       },
       "size": {
         "width": 50,
@@ -22116,8 +22344,8 @@
         }
       ],
       "walk_to": {
-        "x": 370,
-        "y": 505,
+        "x": 342,
+        "y": 515,
         "facing": "left"
       },
       "sprite": {

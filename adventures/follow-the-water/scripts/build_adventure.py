@@ -1328,13 +1328,26 @@ _SN = NELL['poses']['bitten']['snake']
 # below its foot band is all of her that shares its height, so no frame of her crosses it from any start (the
 # arrival, the view spot and every stand spot: tools/lint/walk-through.mjs)
 SNAKE_WAY = (480, 656)
-SNAKE_KNEEL = (590, 628)
+# round 26 (the panel: "I reach for the heap and stop with my hand an inch away" played with her hand on empty gravel,
+# the heap behind her and the reared snake 130 units up and to the right): she kneels flush to the heap's foot, just
+# left of its right-hand tips (the floor comes up to the logs' painted foot there, build_floors.py), so her hand ends
+# under the tips; at the warning the coil pours down off its spot to REAR_AT, just past the tips, and rears at her
+# hand, then slides back home once she is clear (snake_rear, snake_slide). The bite comes the same way.
+SNAKE_KNEEL = (600, 598)
+REAR_AT = (680, 554)
 # the strike: she is bitten where she kneels; the drawn coil of her `bitten` set lies at her right, so the snake
 # first pours down off the heap's end to that spot (snake_slide), then the set plays (it was staged on the coil's far
 # side, which she reached by crossing in front of it)
 BITE_COIL = (round(SNAKE_KNEEL[0] + _SN[0] * 2), round(SNAKE_KNEEL[1] - _SN[1] * 720 / 270))
 SNAKE_STRIKES = [HIDE('snake'), SHOW('snake_slide'),
-                 MOVE_OBJ('snake_slide', [(668, 540), BITE_COIL], 0.6, facing='left', hide_at_end=True)]
+                 MOVE_OBJ('snake_slide', [SNAKE_AT, REAR_AT, BITE_COIL], 0.7, facing='left', hide_at_end=True)]
+# the warning's coil: down off its spot to the heap's end as she kneels, rearing there (snake_rear, the sheet's last
+# four columns), then back home after she recoils (presentation only: snake hidden and shown again, the same as before)
+REAR_COMES = [HIDE('snake'), SHOW('snake_slide'),
+              MOVE_OBJ('snake_slide', [SNAKE_AT, REAR_AT], 0.6, facing='left', hide_at_end=True,
+                       then=[SHOW('snake_rear')])]
+REAR_GOES = [HIDE('snake_rear'), SHOW('snake_slide'),
+             MOVE_OBJ('snake_slide', [REAR_AT, SNAKE_AT], 1.1, facing='right', hide_at_end=True, then=[SHOW('snake')])]
 
 
 def SNAKE_ROUND(then, facing='right'):
@@ -1390,6 +1403,8 @@ river_objs = [
     ], walk_to=(365, 555, 'right'), look_range=False, sprite=S('snake', pass_through=False, sequence=list(range(11))),
         fallbacks={'use_item': ["Not within striking distance, not with the {item}, not with anything."]}),
     prop('snake_slide', 'Snake', 684, 486, S('snake_slide', pass_through=True), visible=False),
+    prop('snake_rear', 'Snake', *REAR_AT, S('snake', pass_through=True, frame_rate=5, sequence=[11, 12, 13, 14]),
+         visible=False),
     obj('driftwood', 'Driftwood', 'A heap of bleached driftwood on the bar.', 420, 415, 220, 170, [
         I('look', SAY("My signal fire, burning high on the open bar."), [drift_lit]),
         I('look', SAY("Termite crumbs under the driftwood, ready for a spark."), [drift_laid]),
@@ -2066,11 +2081,13 @@ for o in swath_objs:
                                               "heart, white and crisp as celery. Palmito: the Cub left me a salad.")]),
         ]
 river_objs += [
-    FOOD('anona', 'Green fruit', 'A scaly green fruit lying on the gravel.', (330, 476),
+    # round 26 (the panel: from the river's way in, (360, 550), the anona at (330, 476) read as in her hand): left on
+    # the gravel, clear of her whole figure as she arrives, and her kneel to it beside it
+    FOOD('anona', 'Green fruit', 'A scaly green fruit lying on the gravel.', (284, 500),
          "A green fruit with skin like a pine cone, fallen off a tree at the edge of the bar: anona, the custard "
          "apple. Fruit I can name.",
          "Soft and white inside, custard with black seeds in it. I eat the whole thing with my fingers.",
-         sprite='food_anona', walk_to=(370, 505, 'left'), box=(50, 34)),
+         sprite='food_anona', walk_to=(342, 515, 'left'), box=(50, 34)),
 ]
 
 LIFE = {
@@ -3035,6 +3052,7 @@ adventure = {
                  # round 18: he is swapped in from the tail-swing sheet, whose top is his seat (the sheet's foot
                  # is his lowest reach, so the two positions are 82 units apart though he never jumps)
                  'pop_in': {'croc': 'swapped back in for croc_glide as the swim back ends on its own spot (round 25)',
+                            'snake': 'swapped back in for snake_slide as the slide home ends on its own spot (round 26)',
                             'capuchin_eat': 'swapped in from capuchin_hang at the top of its swing, on his seat',
                             # round 24: it glints now and then, so it counts as animated
                             'mirror_ground': 'where mirror_drop lands'},
@@ -3067,7 +3085,10 @@ adventure = {
                  'deed_facing': {'driftwood': 'she faces the snake, left of the heap'},
                  # round 24: no scripted walk through or onto a sprite (the snake's second try did both); the walk
                  # out down the lane goes only once it is cut, when the fallen tops are hidden
-                 'walk_through': {'accept': {'crash_to_swath': 'only once the tops are cut'}},
+                 'walk_through': {'accept': {'crash_to_swath': 'only once the tops are cut',
+                                             # round 26: the anona lies left of the river's way in now; the flash
+                                             # hides it (FLASH) beats before she walks out to meet the launch
+                                             'launch_look use_item': 'the anona is hidden by the flash first'}},
                  # fully voiced since Dec 20 2026 (809 of 809 lines; only the four {item}/{object} catch-alls are
                  # captions, by design); the narrator reads nothing else
                  'voice_pending': {'narrator': "David reads the opening, every death card and the win card's close; nothing else is his"}},
@@ -3800,16 +3821,29 @@ def snake_warn_stage(adventure):
             if pose is None or REAR_UP not in [x for st in pose['steps'] for x in st.get('effects', [])]:
                 continue
             deeds = [x for st in pose['steps'] for x in st.get('effects', []) if x != REAR_UP]
-            steps = [{'sprite_set': 'kneel', 'seconds': 0.9},
-                     {'sprite_set': 'kneel', 'seconds': 0.6, 'effects': [REAR_UP]},
+            # round 26: the coil comes down to the heap's end as she kneels and rears at her hand (REAR_COMES), and
+            # goes home once she has recoiled (REAR_GOES)
+            steps = [{'sprite_set': 'kneel', 'seconds': 0.9, 'effects': REAR_COMES},
+                     {'sprite_set': 'kneel', 'seconds': 1.2},
                      {'sprite_set': 'recoil', 'seconds': RECOIL_HOLD, **({'effects': deeds} if deeds else {})}]
             rest = [e for e in then if e is not pose]
             it['in_place'] = True
             it['then'] = [SNAKE_ROUND([{'type': 'play_pose', 'steps': steps, 'facing': 'right',
-                                        'then': [{'type': 'set_character', 'sprite_set': 'idle', 'facing': 'right'}]},
+                                        'then': [{'type': 'set_character', 'sprite_set': 'idle', 'facing': 'right'},
+                                                 *REAR_GOES]},
                                        *rest])]
             n += 1
     assert n >= 5, n
+    # round 26 (the panel: a second try walked her 210 units off to the heap's left stand spot, back to us, and then
+    # back round to the snake while "It isn't slow" played): every try that kills is answered in place, so SNAKE_ROUND
+    # walks her straight round from wherever she stands, as the first try does
+    k = 0
+    for o in adventure['objects']:
+        for it in o.get('interactions', []):
+            if 'Yellow Chin' in json.dumps(it.get('then')):
+                it['in_place'] = True
+                k += 1
+    assert k >= 6, k
 
 
 if __name__ == '__main__':

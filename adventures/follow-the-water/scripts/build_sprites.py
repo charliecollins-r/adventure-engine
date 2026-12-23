@@ -1655,11 +1655,16 @@ def lane_debris(w=96, h=22, seed=20):
     a = np.zeros((h, w, 4), np.uint8)
     leaves = [(58, 96, 34), (80, 122, 42), (104, 146, 52), (46, 76, 28)]
     lit, bark, dark, ink, shade = (150, 134, 104), (112, 98, 76), (76, 64, 50), (26, 20, 14), (34, 27, 18)
-    def log(x, y, n, rise, phase=0, stub=None, thick=0):
+    LIT, BARK, DARK = lit, bark, dark
+    # round 26 (the panel: the lane's two logs were near twins): the right one is an older top, sun-bleached to a
+    # silver grey and shorter
+    BLEACHED = ((198, 192, 174), (160, 154, 138), (112, 106, 94))
+    def log(x, y, n, rise, phase=0, stub=None, thick=0, pale=False):
         """A log n pixels long from (x, y), its top row rising one pixel every `rise` columns (0: level; negative:
         falling). Round 24 (the panel: the two cut logs were one sprite): `phase` moves its furrows and plates along
         it, `thick` adds rows of bark, `stub` puts a snapped branch stub on its top at that column."""
         tops = [y - (k // rise if rise > 0 else -(k // -rise) if rise < 0 else 0) for k in range(n)]
+        lit, bark, dark = BLEACHED if pale else (LIT, BARK, DARK)
         for k, t in enumerate(tops):
             xx = x + k
             kk = k + phase
@@ -1697,13 +1702,13 @@ def lane_debris(w=96, h=22, seed=20):
     log(3, 11, 22, 6)                                   # down the lane's left side, rising toward the clearing
     # round 25 (the panel: the second cut log read as the first): the right one lies at a slant (about 18 degrees,
     # a pixel every three columns), thicker, and forked: a branch splitting off its top and ending in an ochre break
-    log(66, 15, 24, 3, phase=3, thick=1)                # a thicker one along its right, slanting,
+    log(70, 14, 18, 3, phase=3, thick=1, pale=True)     # a thicker one along its right, slanting, bleached, shorter,
     for i in range(7):                                  # its fork: a limb off the top, climbing two for one
-        bx, by = 66 + 9 + i, 15 - 9 // 3 - 2 - (3 * i) // 2
-        for dy, c in ((-1, ink), (0, lit if i % 3 else bark), (1, dark), (2, ink)):
+        bx, by = 70 + 9 + i, 14 - 9 // 3 - 2 - (3 * i) // 2
+        for dy, c in ((-1, ink), (0, BLEACHED[0] if i % 3 else BLEACHED[1]), (1, BLEACHED[2]), (2, ink)):
             if 0 <= by + dy < h:
                 a[by + dy, bx] = (*c, 255)
-    tip = (15 - 3 - 2 - 9, 66 + 9 + 7)
+    tip = (14 - 3 - 2 - 9, 70 + 9 + 7)
     for dy, c in ((-1, ink), (0, OCHRE[1]), (1, OCHRE[0]), (2, ink)):
         if 0 <= tip[0] + dy < h:
             a[tip[0] + dy, tip[1]] = (*c, 255)

@@ -483,6 +483,7 @@ REACT['react_croc_look'] = ([f[0], shift(f[0], 1), shift(f[0], 2), shift(f[0], 1
 # of wake trailing behind the snout only, its arms reaching back past the tail and stepping forward frame by frame,
 # so it reads as moving through the water. A loop; the canvas is centred on the croc, CROC_GLIDE_DOWN rows below it.
 CROC_GLIDE_PAD, CROC_GLIDE_UP, CROC_GLIDE_DOWN = 24, 5, 5
+OUTLINE_K = (24, 20, 30)
 
 
 def croc_glide(cell, phase):
@@ -490,21 +491,27 @@ def croc_glide(cell, phase):
     pad, up, down = CROC_GLIDE_PAD, CROC_GLIDE_UP, CROC_GLIDE_DOWN
     out = np.zeros((up + h + down, w + 2 * pad, 4), np.uint8)
     ripple, foam = (150, 184, 156), (196, 222, 204)
+    knob, lit, eye, slit = (84, 100, 52), (118, 130, 70), (236, 214, 58), (24, 20, 30)
     body = cell.copy()
-    for ex in (11, 16):                              # the eyes, come round to her
-        for yy in (0, 1, 2):
-            for xx in (ex, ex + 1, ex + 2):
-                body[yy, xx] = (*((24, 20, 30) if yy == 0 or xx == ex + 1 else (236, 214, 58)), 255)
+    # round 26 (the panel: the glide's eyes read as four yellow dashes, stripes): two clear eye knobs, each a lit
+    # green dome with ONE yellow eye in it, two cells wide, a black slit at its front, so the pair reads as eyes
+    for ex in (11, 16):
+        knob_rows = [(OUTLINE_K, OUTLINE_K, OUTLINE_K), (lit, eye, eye), (knob, slit, knob)]   # the slit under it
+        for yy, row in enumerate(knob_rows):
+            for k, col in enumerate(row):
+                body[yy, ex + k] = (*col, 255)
     body = S.mirror(body)                            # the snout (drawn at the left) leads to the right
     nx, wl = pad + w, up + 3                         # just past the snout, at the water line
-    for i in range(1, 19):                           # the V: both arms run back from the snout, never ahead of it
-        if (i + phase) % 3 == 0:                     # dashed, the dashes stepping along the arms each frame
-            continue
-        rise = min(up, (i + 1) // 3)
-        x = nx - 1 - 2 * i
-        col = foam if i <= 3 else ripple
+    # round 26 (the panel: the dashed wake didn't read as a V): two unbroken arms from the snout, opening a row every
+    # five cells back, foam at the apex fading to ripple, a brighter cell stepping back along each arm frame by frame
+    for i in range(0, 5 * up + 2):                # the arms end as they reach the canvas's edge, never run flat
+        x = nx - 1 - i
+        if x < 0:
+            break
+        rise = min(up, i // 5)
+        col = foam if i < 6 or (i + 2 * phase) % 6 == 0 else ripple
         for y in (wl - 1 - rise, wl + 2 + rise):
-            if 0 <= y < out.shape[0] and 0 <= x < out.shape[1]:
+            if 0 <= y < out.shape[0]:
                 out[y, x] = (*col, 255)
     for k in range(3):                               # the snout's bow wave, a pixel ahead of it
         y = wl + k - 1

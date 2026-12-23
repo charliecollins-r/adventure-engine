@@ -23,6 +23,13 @@
 // fruit or a butterfly on the way is ordinary depth; crossing the snake she is going to reach for is not. The run she starts in is left out (a stand spot
 // beside the thing is the stand-spot lint's).
 //
+// And a detour (round 26, the Director: the snake's second try walked her 210 units off to the heap's left stand spot,
+// her back to us, then all the way back round while "It isn't slow…" played): an action that is not `in_place` first
+// walks her to its thing's stand spot (walk_to) and only then runs its own `from_here` walk to where the deed happens
+// (the end of its last walk). From a start nearer that end (every start the in_place check tries, and every place an
+// action's walk leaves her in the room), an approach that takes her more than DETOUR figure widths farther from it
+// before coming back is a detour: answer the action in place (`in_place: true`), or move the stand spot.
+//
 // Opt-in: `metadata.lint.walk_through: true`, or `{ accept: { "<object id>[ <verb>]": "why" } }` (Follow the Water
 // opts in). Fix it by routing the path round the thing (in front of it, below its feet; or behind it), or stopping
 // short of it.
@@ -44,6 +51,7 @@ function overlap(a, b) {
   const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
   return w > 0 && h > 0 ? w * h : 0;
 }
+export const DETOUR = 1.5;   // figure widths an approach may take her away from where the deed happens before coming back
 export const ACROSS = 0.5;   // share of a small sprite's box her figure may cover as she walks past it
 
 /** The first sampled point (after the run she starts in) where her figure covers most of a small sprite near her
@@ -169,6 +177,61 @@ export function find(s) {
     }
     return startsCache.get(vid);
   };
+  // the walks an action makes, in order, with the room each is in ([{ room, end, from_here }])
+  const walksIn = (effects, room, out = []) => {
+    for (const e of effects || []) {
+      if (!e || typeof e !== 'object') continue;
+      if (e.type === 'set_view' && e.view) room = e.view;
+      if (e.type === 'traverse' && Array.isArray(e.path) && e.path.length && !e.along && (!e.sprite_set || e.sprite_set === 'walk')) {
+        const end = pt(e.path[e.path.length - 1]);
+        if (end) out.push({ room, end, from_here: !!e.from_here });
+      }
+      for (const k of ['then', 'else', 'chain']) if (Array.isArray(e[k])) walksIn(e[k], room, out);
+      for (const b of e.beats || []) walksIn(b?.effects, room, out);
+      for (const st of e.steps || []) walksIn(st?.effects, room, out);
+      for (const c of e.choices || []) walksIn(c?.then, room, out);
+    }
+    return out;
+  };
+  const has = (effects, types) => JSON.stringify(effects || []).match(new RegExp(`"type":"(${types})"`)) !== null;
+  // the first walk or pose an action plays, in order (beats, steps and thens included)
+  const firstMove = (effects) => {
+    for (const e of effects || []) {
+      if (!e || typeof e !== 'object') continue;
+      if (e.type === 'traverse' || e.type === 'play_pose') return e;
+      for (const k of ['then', 'else', 'chain']) if (Array.isArray(e[k])) { const m = firstMove(e[k]); if (m) return m; }
+      for (const b of e.beats || []) { const m = firstMove(b?.effects); if (m) return m; }
+    }
+    return null;
+  };
+  const leftAt = new Map();   // room → where actions' walks leave her (never a way out or a death)
+  for (const o of s.objects || []) {
+    const room = ownerView.get(o.id);
+    for (const it of o.interactions || []) {
+      if (has(it.then, 'set_view|game_over')) continue;
+      for (const wk of walksIn(it.then, room).slice(-1)) {   // her last walk: where she is left
+        if (!wk.room) continue;
+        if (!leftAt.has(wk.room)) leftAt.set(wk.room, []);
+        leftAt.get(wk.room).push({ it, p: wk.end, label: `where ${o.id} [${it.verb}${it.item ? ` ${it.item}` : ''}] leaves her (${Math.round(wk.end.x)}, ${Math.round(wk.end.y)})` });
+      }
+    }
+  }
+  const detour = (o, it, room, w, where) => {
+    if (it.in_place || !w || !room || has(it.then, 'set_view')) return null;
+    const first = firstMove(it.then);   // the action opens with its own walk "from here", before any deed
+    if (!first || first.type !== 'traverse' || !first.from_here) return null;
+    const walks = walksIn([first], room);
+    const v = views.get(room);
+    const end = walks[walks.length - 1].end;
+    const fw = v ? figureAt(s, v, end).w : 90;
+    const far = Math.hypot(w.x - end.x, w.y - end.y);
+    let worst = null;
+    for (const st of [...startsIn(room), ...(leftAt.get(room) || []).filter((x) => x.it !== it)]) {   // not its own end
+      const away = far - Math.hypot(st.p.x - end.x, st.p.y - end.y);
+      if (away > DETOUR * fw && (!worst || away > worst.away)) worst = { away, st };
+    }
+    return worst ? `${where}: detours from ${worst.st.label} to ${o.id}'s stand spot (${w.x}, ${w.y}), ${Math.round(worst.away)} units farther from where its walk ends (${Math.round(end.x)}, ${Math.round(end.y)}), then back` : null;
+  };
   for (const o of s.objects || []) {
     if (accept[o.id]) continue;
     const w = o.walk_to && typeof o.walk_to.x === 'number' ? { x: o.walk_to.x, y: o.walk_to.y } : null;
@@ -176,6 +239,8 @@ export function find(s) {
       if (accept[`${o.id} ${it.verb}`]) continue;
       const room = ownerView.get(o.id), where = `${o.id} [${it.verb}${it.item ? ` ${it.item}` : ''}]`;
       const starts = it.in_place ? startsIn(room) : [{ p: w, label: '' }];
+      const d = detour(o, it, room, w, where);
+      if (d) found.push(d);
       const before = found.length;
       for (const st of starts.length ? starts : [{ p: null, label: '' }]) {
         walk(it.then, { room, start: st.p, label: st.label, about: named(it.then, new Set([o.id])), shown: new Set(), hidden: new Set() }, where);
@@ -195,5 +260,5 @@ export function find(s) {
 
 export function check(s) {
   const f = find(s);
-  return f.length ? [`walk through a sprite: ${f.length} scripted walk(s) pass through or stop on a sprite standing in the room (route the path round it, in front of its feet or behind it, or stop short; \`metadata.lint.walk_through.accept\` takes an object or "object verb" with a reason): ${f.slice(0, 6).join('; ')}${f.length > 6 ? '; …' : ''}`] : [];
+  return f.length ? [`walk through a sprite: ${f.length} scripted walk(s) pass through or stop on a sprite standing in the room, or detour to a stand spot first (route the path round it, in front of its feet or behind it, or stop short; a detour: answer it in_place; \`metadata.lint.walk_through.accept\` takes an object or "object verb" with a reason): ${f.slice(0, 6).join('; ')}${f.length > 6 ? '; …' : ''}`] : [];
 }

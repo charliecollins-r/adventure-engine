@@ -2534,6 +2534,32 @@ test('walk through a sprite: an in_place walk from every start, and her figure a
   assert.match(wt.find(room(about))[0], /crosses fruit/);
 });
 
+test('walk through a sprite: a detour to the stand spot before an action\'s own walk warns; in place passes (round 26)', async () => {
+  const wt = await import('../lint/walk-through.mjs');
+  const kneel = { type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1 }], then: [{ type: 'game_over', reason: 'Bitten.' }] };
+  const round = [{ type: 'traverse', path: [[480, 656]], sprite_set: 'walk', from_here: true,
+    then: [{ type: 'traverse', path: [[480, 656], [600, 598]], sprite_set: 'walk', then: [kneel] }] }];
+  const room = (inPlace) => ({
+    metadata: { lint: { walk_through: true } },
+    character: { sprite_sets: { idle: { frame_width: 45, frame_height: 89, scale: 2 } } },
+    views: [{ id: 'river', objects: ['heap', 'cane'], character: { x: 220, y: 540, facing: 'right', sprite_set: 'idle' },
+      walk_area: { floor: [[150, 480], [960, 480], [960, 700], [150, 700]] } }],
+    objects: [
+      // the heap's stand spot is its far (left) end; the second try's walk ends at its right end
+      { id: 'heap', position: { x: 420, y: 415 }, size: { width: 220, height: 170 }, walk_to: { x: 365, y: 555, facing: 'right' },
+        interactions: [{ verb: 'hand', ...(inPlace ? { in_place: true } : {}), then: round }] },
+      { id: 'cane', position: { x: 740, y: 30 }, size: { width: 220, height: 520 }, walk_to: { x: 676, y: 560, facing: 'right' },
+        interactions: [{ verb: 'look', then: [{ type: 'message', text: 'Cane.' }] }] },
+    ],
+  });
+  // Follow the Water before round 26: not in place, so from the cane she walked to the heap's left end first
+  const f = wt.find(room(false));
+  assert.equal(f.length, 1);
+  assert.match(f[0], /^heap \[hand\]: detours from cane's stand spot to heap's stand spot \(365, 555\)/);
+  // answered in place: SNAKE_ROUND walks her straight round from wherever she stands
+  assert.deepEqual(wt.find(room(true)), []);
+});
+
 test('showcase walk-out row: the win follows a move, and a dip to black that fades back up before the card fails it', async () => {
   const { winFinale } = await import('../lint/showcase-checklist.mjs');
   const win = { type: 'game_over', result: 'win', title: 'Home' };

@@ -95,7 +95,9 @@ FLOORS = {
                (300, 676), (190, 600), (150, 533)],
               # the driftwood heap, to the foot of its lowest log and past its right-hand tips (round 24: the walk
               # round to the snake ran along the logs' feet and read as walking through the heap)
-              [[417, 400, 205, 196], [622, 400, 42, 150],      # the logs' feet to 596; its right-hand tips end higher
+              # round 26: the right-hand logs' painted foot is 582 from x 577 (measured on a 10-unit grid), so the cut
+              # steps up there and she can kneel flush to it with her hand under the tips (SNAKE_KNEEL, (600, 598))
+              [[417, 400, 160, 196], [577, 400, 45, 182], [622, 400, 42, 150],   # the logs' feet to 596, then 582; the tips higher
                # the rock at the foot (round 24: the cut under the heap was the log's, 590 to 712 from 614, and left
                # no way round below the heap once its foot came down; the rock stands from 652, the log's tip from 632
                # sloping up to 620)
