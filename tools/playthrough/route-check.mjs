@@ -401,6 +401,17 @@ console.log(`route-check: ${adventure.metadata?.id ?? adventureFile}: ${route.le
 if ((adventure.setting?.secrets ?? []).length) {
   const found = e.getSecretsFound();
   console.log(`route-check: secrets found on the route: ${found.length} of ${adventure.setting.secrets.length}${found.length ? ` (${found.join(', ')})` : ''}`);
+  // a secret the winning route finds is found on every first play: not a secret (the Marguerite's round 15). Opt in
+  // with metadata.lint.secrets_off_route: true (every secret off the route: a failure) or a list of the ids that
+  // may stay on it; without it, a warning.
+  const rule = adventure.metadata?.lint?.secrets_off_route;
+  const allowed = new Set(Array.isArray(rule) ? rule : []);
+  const onRoute = found.filter((id) => !allowed.has(id));
+  if (onRoute.length) {
+    const say = `secret${onRoute.length > 1 ? 's' : ''} on the winning route, found on every first play: ${onRoute.join(', ')} (make ${onRoute.length > 1 ? 'them' : 'it'} an off-route deed)`;
+    if (rule) { console.log(`route-check: ${say}`); process.exitCode = 1; }
+    else console.log(`route-check: warning: ${say}`);
+  }
 }
 // a win short of setting.max_score (bonus points are apart): the route skips points, or a winning player can't get
 // them all (a warning, not a failure: the soft-lock search's --goal win says which)

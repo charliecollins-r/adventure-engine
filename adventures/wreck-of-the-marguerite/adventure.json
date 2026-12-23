@@ -24,6 +24,7 @@
     "version": "1.0",
     "lint": {
       "locale": "en-GB",
+      "secrets_off_route": true,
       "pickups": true,
       "edge_copies": {
         "descent|stern": "the open water's plain gradient at the top left, no shared art",
@@ -233,23 +234,38 @@
     "secrets_label": "Wreck secrets",
     "secrets": [
       {
-        "id": "stokers_air",
-        "title": "A breath from 1901",
+        "id": "papers",
+        "title": "Read the ship's last papers",
         "when": [
           {
             "type": "flag_is",
-            "flag": "breathed",
+            "flag": "read_plan",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "read_tag",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "read_spike",
+            "value": "true"
+          },
+          {
+            "type": "flag_is",
+            "flag": "saw_telegraph",
             "value": "true"
           }
         ]
       },
       {
-        "id": "fetch",
-        "title": "Played fetch with Bartholomew",
+        "id": "crane",
+        "title": "Wanting a crane",
         "when": [
           {
             "type": "flag_is",
-            "flag": "spoon_tossed",
+            "flag": "heavy_said",
             "value": "true"
           }
         ]
@@ -302,32 +318,6 @@
             "type": "flag_is",
             "flag": "talked_tenant_lobster",
             "value": "true"
-          }
-        ]
-      },
-      {
-        "id": "keepsakes",
-        "title": "A full net bag",
-        "when": [
-          {
-            "type": "has_item",
-            "item": "pocket_watch"
-          },
-          {
-            "type": "has_item",
-            "item": "locket"
-          },
-          {
-            "type": "has_item",
-            "item": "log_page"
-          },
-          {
-            "type": "has_item",
-            "item": "cap_badge"
-          },
-          {
-            "type": "has_item",
-            "item": "brass_button"
           }
         ]
       }
@@ -16958,6 +16948,7 @@
                             {
                               "type": "message",
                               "text": "STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.",
+                              "lock_input": true,
                               "voice": "audio/voice/ida_2bf7ffe0.mp3"
                             }
                           ]
@@ -16982,6 +16973,7 @@
                             {
                               "type": "message",
                               "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
+                              "lock_input": true,
                               "voice": "audio/voice/ida_bacad57d.mp3"
                             }
                           ]
@@ -17253,6 +17245,7 @@
                                             {
                                               "type": "message",
                                               "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                              "lock_input": true,
                                               "voice": "audio/voice/ida_36a1737b.mp3"
                                             }
                                           ]
@@ -17292,6 +17285,7 @@
                                               "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
                                               "speaker": "teo",
                                               "style": "radio",
+                                              "lock_input": true,
                                               "voice": "audio/voice/teo_3fc7aeb1.mp3"
                                             }
                                           ]
@@ -17303,6 +17297,7 @@
                                             {
                                               "type": "message",
                                               "text": "His name. Teo, I'm coming up. The shot line.",
+                                              "lock_input": true,
                                               "voice": "audio/voice/ida_830cb4ae.mp3"
                                             }
                                           ]
@@ -17315,6 +17310,7 @@
                                 {
                                   "type": "message",
                                   "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                                  "lock_input": true,
                                   "voice": "audio/voice/ida_73dded5e.mp3"
                                 }
                               ],
@@ -17331,6 +17327,7 @@
                                         {
                                           "type": "message",
                                           "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                                          "lock_input": true,
                                           "voice": "audio/voice/ida_73dded5e.mp3"
                                         }
                                       ]
@@ -17342,6 +17339,7 @@
                                         {
                                           "type": "message",
                                           "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                          "lock_input": true,
                                           "voice": "audio/voice/ida_36a1737b.mp3"
                                         }
                                       ]
@@ -17381,6 +17379,7 @@
                                           "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
                                           "speaker": "teo",
                                           "style": "radio",
+                                          "lock_input": true,
                                           "voice": "audio/voice/teo_3fc7aeb1.mp3"
                                         }
                                       ]
@@ -17392,6 +17391,7 @@
                                         {
                                           "type": "message",
                                           "text": "His name. Teo, I'm coming up. The shot line.",
+                                          "lock_input": true,
                                           "voice": "audio/voice/ida_830cb4ae.mp3"
                                         }
                                       ]
@@ -43770,6 +43770,7 @@
                 {
                   "type": "message",
                   "text": "STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.",
+                  "lock_input": true,
                   "voice": "audio/voice/ida_2bf7ffe0.mp3"
                 }
               ]
@@ -43794,6 +43795,7 @@
                 {
                   "type": "message",
                   "text": "Then his own hammer, on the plates: dot dash dash. Four dots. Three dashes. W, H, O.",
+                  "lock_input": true,
                   "voice": "audio/voice/ida_bacad57d.mp3"
                 }
               ]
@@ -44065,6 +44067,7 @@
                                 {
                                   "type": "message",
                                   "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                                  "lock_input": true,
                                   "voice": "audio/voice/ida_36a1737b.mp3"
                                 }
                               ]
@@ -44104,6 +44107,7 @@
                                   "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
                                   "speaker": "teo",
                                   "style": "radio",
+                                  "lock_input": true,
                                   "voice": "audio/voice/teo_3fc7aeb1.mp3"
                                 }
                               ]
@@ -44115,6 +44119,7 @@
                                 {
                                   "type": "message",
                                   "text": "His name. Teo, I'm coming up. The shot line.",
+                                  "lock_input": true,
                                   "voice": "audio/voice/ida_830cb4ae.mp3"
                                 }
                               ]
@@ -44127,6 +44132,7 @@
                     {
                       "type": "message",
                       "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                      "lock_input": true,
                       "voice": "audio/voice/ida_73dded5e.mp3"
                     }
                   ],
@@ -44143,6 +44149,7 @@
                             {
                               "type": "message",
                               "text": "I tap the only answer there is, letter by letter: M-A-R-C-H-A-N-D.",
+                              "lock_input": true,
                               "voice": "audio/voice/ida_73dded5e.mp3"
                             }
                           ]
@@ -44154,6 +44161,7 @@
                             {
                               "type": "message",
                               "text": "A long time, nothing. Then Sully lifts the charge off her plates like something asleep, and points up the line. Go on, girl.",
+                              "lock_input": true,
                               "voice": "audio/voice/ida_36a1737b.mp3"
                             }
                           ]
@@ -44193,6 +44201,7 @@
                               "text": "Ida? The Corbetts are hauling their charge. What did you say to them?",
                               "speaker": "teo",
                               "style": "radio",
+                              "lock_input": true,
                               "voice": "audio/voice/teo_3fc7aeb1.mp3"
                             }
                           ]
@@ -44204,6 +44213,7 @@
                             {
                               "type": "message",
                               "text": "His name. Teo, I'm coming up. The shot line.",
+                              "lock_input": true,
                               "voice": "audio/voice/ida_830cb4ae.mp3"
                             }
                           ]

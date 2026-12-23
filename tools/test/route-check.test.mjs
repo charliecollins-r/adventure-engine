@@ -167,3 +167,21 @@ test('route-check: a rhythm step plays the open rhythm widget right (its on_solv
   assert.equal(r.status, 1);
   assert.match(r.stdout, /no rhythm widget is open/);
 });
+
+test('route-check: a secret the winning route finds is flagged (a failure with metadata.lint.secrets_off_route)', () => {
+  const secrets = (rule) => (s) => {
+    s.setting.secrets = [{ id: 'chatty', title: 'Chatty', when: [{ type: 'has_item', item: 'key' }] },
+      { id: 'rich', title: 'Rich', when: [{ type: 'has_item', item: 'coin' }] }];
+    if (rule !== undefined) s.metadata.lint = { secrets_off_route: rule };
+    return s;
+  };
+  let r = run(WIN, secrets());
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /warning: secret on the winning route, found on every first play: chatty/);
+  r = run(WIN, secrets(true));
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /route-check: secret on the winning route.*chatty/);
+  r = run(WIN, secrets(['chatty']));     // a listed id may stay on the route
+  assert.equal(r.status, 0, r.stdout);
+  assert.doesNotMatch(r.stdout, /on the winning route/);
+});

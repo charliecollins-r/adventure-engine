@@ -8,6 +8,13 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: The Wreck of the Marguerite, round 15's fixes
+
+An independent five-reviewer panel scored round 15 at 9.18, red (critic 9.2, player 9.3, designer 9.2, director 9.0, builder 9.2; none ready at the 9.5 bar). Its fixes:
+
+- **The climax holds the stern.** After the Morse solve the player could walk to the funnel and hear W-H-O, MARCHAND and the lift there. Every line from STOP to "I'm coming up" is `lock_input` (`MORSE_SEQ`, `after_answer()` in `build_adventure.py`), so the climax is a staged moment and a click that would walk her off is held until it ends. `tools/playthrough/play.cjs` waits for rest after a keypad step and fails a step that leaves a room mid-moment (`leftMidMoment`, `tools/test/play-left-mid-moment.test.mjs`); `common.idle()` counts a staged moment as busy (a beat waiting on a voice mark wasn't timed work, so the route walked off in its pauses).
+- **Secrets off the route.** "A breath from 1901" was on the route, "Played fetch with Bartholomew" was the only way to the watch (a counted keepsake) and "A full net bag" repeated the keepsake count. Now three: "Read the ship's last papers" (the deck plan, the luggage tag, the spike and the telegraph, four off-route close-ups), "Wanting a crane" (Teo's line on a bag of nine) and "Neighbourly". `route-check.mjs` warns on a secret the winning route finds, and fails on one with `metadata.lint.secrets_off_route` (the Marguerite opts in; test in `tools/test/route-check.test.mjs`).
+
 ## Dec 23 2026: Follow the Water, round 23's fixes
 
 Round 23's fixes (`reviews/follow-the-water/round-23.json`), the staged moments first:

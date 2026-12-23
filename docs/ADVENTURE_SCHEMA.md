@@ -2416,6 +2416,8 @@ The Harvest's spacewalk (`intro_spacewalk`, declared in `scripts/first_floor/ope
 | `line` | `{text, voice?}` | no | A line said as it is found, queued like an event's line. |
 | `sound` | string | no | The chime (a file or a `setting.sounds` name). Default `setting.sounds.secret`, else a soft harp run. |
 
+**Keep them off the winning route.** A secret the shortest win finds is found on every first play, so it is no secret. `route-check.mjs` replays `route.json` and prints the secrets it finds; with `metadata.lint.secrets_off_route: true` a secret found there fails the check (give a list of ids instead of `true` to let those stay on the route). Nor should a secret be the only way to something the card already counts (a keepsake), or repeat a count the card shows.
+
 **What a player sees.** A quiet toast at the top ("✦ A secret: Ate everything she could", or "✦ Bush lore: …" with `secrets_label`, "(+2)" with points) and the chime. On the win card, under the score and bonus lines: "Secrets: 2 of 5 · +3 points", then a chip per secret: the found ones by title, the rest `???` (with `secrets_reveal: "titles"`, the unfound titles in dashed chips; with `"none"`, nothing at all). Never on a death card.
 
 **Rules.**

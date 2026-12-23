@@ -989,9 +989,10 @@ funnel_objs = [
 # nothing", he stands and points up the line while the crate rises off her plates along the Corbetts' line and out of
 # sight. Each deed is a beat at its mark in the recorded line (`at_voice`, audio/voice/marks.json: the pause before
 # "He turns", "dot dash dash", "Then Sully lifts"), so it lands on its words, never before them. One list, used by
-# both tapping widgets and Teo's counted try, so the three can't drift. The deeds ride the
-# later beats, so the moment follows her if she swims off mid-climax (`in_view` false): the stern is never left with
-# the charge on her plates after it was lifted.
+# both tapping widgets and Teo's counted try, so the three can't drift. Round 15 (the player walked off to the funnel
+# and heard W-H-O, MARCHAND and the lift there): every line from STOP to "I'm coming up" is `lock_input`, so the
+# sequence is a staged moment (engine.isLockedMoment) and a click that would walk her off is held until it is over.
+# The deeds still ride the later beats (`in_view` false), so the stern is never left with the charge on her plates.
 CHARGE_UP = [(700, 470), (520, 440), (372, 380), (372, -60)]
 SULLY_LOOK = ("Sully Corbett, on his knees at the charge with his glove on the wire. Whatever I say to him will have "
               "to go through iron.")
@@ -1048,21 +1049,21 @@ def after_answer(**first):
     same sequence, or a pause after the strike when it is the strike's `then` (round 9: the next line waits for the
     strike to end, so a slow machine's longer pose never runs under Sully's beat)."""
     return [BEAT(SAY("A long time, nothing. Then Sully lifts the charge off her plates like something "
-                     "asleep, and points up the line. Go on, girl."), **first),
+                     "asleep, and points up the line. Go on, girl.", lock=True), **first),
             BEAT(HIDE('sully_charge'), SHOW('sully_point'),
                  MOVE_OBJ('charge', CHARGE_UP, seconds=3.2, hide_at_end=True, fade_out=0.4),
                  at_voice=MARK('ida_36a1737b', 'Then Sully lifts')),
-            BEAT(TEO("Ida? The Corbetts are hauling their charge. What did you say to them?"),
+            BEAT(TEO("Ida? The Corbetts are hauling their charge. What did you say to them?", lock=True),
                  after_voice=True, wait=1.0),
-            BEAT(SAY("His name. Teo, I'm coming up. The shot line."), after_voice=True, wait=0.6)]
+            BEAT(SAY("His name. Teo, I'm coming up. The shot line.", lock=True), after_voice=True, wait=0.6)]
 
 
 MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5),
              IF([INV('stern'), NF('afloat')], [SET_CHAR(facing='right')]),
-             SEQ(BEAT(SAY("STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.")),
+             SEQ(BEAT(SAY("STOP. Sully's hand freezes on the charge. He turns his helmet toward the sound.", lock=True)),
                  BEAT(HIDE('sully_charge'), SHOW('sully_turn'), at_voice=MARK('ida_2bf7ffe0', 'He turns')),
                  BEAT(SAY("Then his own hammer, on the plates: dot dash dash. Four dots. Three "
-                          "dashes. W, H, O."), after_voice=True, wait=0.8),
+                          "dashes. W, H, O.", lock=True), after_voice=True, wait=0.8),
                  BEAT(HIDE('sully_turn'), SHOW('sully_tap'), at_voice=MARK('ida_bacad57d', 'dot dash dash')),
                  BEAT(HIDE('sully_tap'), SHOW('sully_charge'),
                       IF([INV('stern'), NF('afloat')],
@@ -1070,9 +1071,9 @@ MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5),
                          [SET_CHAR(facing='right'),     # toward the plating and Sully, whatever she faced since
                           {'type': 'play_pose', 'steps': strike_steps('MARCHAND'),
                            'then': [SET_CHAR(facing='right'), SEQ(*after_answer(wait=2.5), in_view=False)]},
-                          SAY(ANSWER)],
+                          SAY(ANSWER, lock=True)],
                          # afloat or elsewhere: the taps alone, the rest after her line
-                         [*SFX('tap_name'), SEQ(BEAT(SAY(ANSWER)), *after_answer(after_voice=True, wait=2.0),
+                         [*SFX('tap_name'), SEQ(BEAT(SAY(ANSWER, lock=True)), *after_answer(after_voice=True, wait=2.0),
                                                 in_view=False)]),
                       after_voice=True, wait=0.8),
                  in_view=False)]
@@ -2473,14 +2474,18 @@ def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound
 
 
 KEEPSAKES = KEEP_ITEMS
+# Round 15 (the designer): "A breath from 1901" was on the route (every first play found it), "Played fetch" was the
+# only way to the watch (a counted keepsake) and "A full net bag" repeated the keepsake count. Now every secret is an
+# off-route, inconsequential deed read from flags the game already sets and nothing else reads to decide anything
+# (route-check fails on a secret the winning route finds: metadata.lint.secrets_off_route).
 SECRETS = [
-    {'id': 'stokers_air', 'title': "A breath from 1901", 'when': [F('breathed')]},
-    {'id': 'fetch', 'title': "Played fetch with Bartholomew", 'when': [F('spoon_tossed')]},
+    {'id': 'papers', 'title': "Read the ship's last papers",    # the deck plan, the luggage tag, the spike, the telegraph
+     'when': [F('read_plan'), F('read_tag'), F('read_spike'), F('saw_telegraph')]},
+    {'id': 'crane', 'title': "Wanting a crane", 'when': [F('heavy_said')]},     # Teo's line on a bag of nine
     {'id': 'tenants', 'title': "Neighbourly",     # round 14: named by the deed, not its recipe
      'when': [F('talked_reef_turtle')] + [F(f'talked_{t}') for t in (
          'tenant_teacup', 'tenant_cuttlefish', 'tenant_crab', 'tenant_eel', 'tenant_seahorse', 'tenant_puffer',
          'tenant_octopus', 'tenant_lobster')]},
-    {'id': 'keepsakes', 'title': "A full net bag", 'when': [HAS(k) for k in KEEPSAKES]},
 ]
 
 TENANTS = [
@@ -3074,7 +3079,7 @@ adventure = {
                  'feature: air meter', 'feature: Morse code', 'feature: safe combination',
                  'feature: patrol', 'mystery', 'danger'],
         'version': '1.0',
-        'lint': {'locale': 'en-GB',
+        'lint': {'locale': 'en-GB', 'secrets_off_route': True,
                  # every pickup is seen taken (Dec 22 2026): a kneel for the floor, a reach for the bench, the store's
                  # door and the top bunk, the thing coming away as the hand closes (tools/lint/pickups.mjs)
                  'pickups': True,
