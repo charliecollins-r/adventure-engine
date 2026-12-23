@@ -79,7 +79,11 @@ export function check(s, ctx = {}) {
       // an action that happens to move you, not a door. So is a Hand played as a pose (crawling into a hole).
       // A first line said on the way (a conditional that only sets its own "not yet" flag and says something) is
       // not a story change: the door is still a door.
-      if (it.verb === 'hand' && deep(stripFirstLines(it.then)).some((e) => e.type === 'show_dialogue' || STORY.has(e.type) || POSE.has(e.type))) continue;
+      // A Hand that does exactly what a Move on it does (the same conditions, the same effects: Follow the Water's cave
+      // mouth, where she holds the torch out on the way in either way) is the same door, pose or not.
+      const sameAsMove = it.verb === 'hand' && (o.interactions || []).some((m) => m.verb === 'move'
+        && JSON.stringify(m.when || []) === JSON.stringify(it.when || []) && JSON.stringify(m.then) === JSON.stringify(it.then));
+      if (it.verb === 'hand' && !sameAsMove && deep(stripFirstLines(it.then)).some((e) => e.type === 'show_dialogue' || STORY.has(e.type) || POSE.has(e.type))) continue;
       verbs.add(it.verb);
     }
     if (verbs.size) exits.push({ id: o.id, view: vid, verbs: VERBS.filter((v) => verbs.has(v)).join('+'), always: verbs.has('move') ? moveAlways(o, s, statesOf) : null });

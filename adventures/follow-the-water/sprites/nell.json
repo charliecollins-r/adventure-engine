@@ -19,6 +19,10 @@
       "frame_width": 106,
       "frame_height": 84
     },
+    "chop_high": {
+      "frame_width": 63,
+      "frame_height": 110
+    },
     "reach_high": {
       "frame_width": 45,
       "frame_height": 92
@@ -225,6 +229,38 @@
           51.5
         ]
       ]
+    ],
+    "nell_idle_torch": [
+      [
+        [
+          32.5,
+          38.5
+        ],
+        [
+          32.5,
+          38.5
+        ]
+      ]
+    ],
+    "nell_walk_torch": [
+      [
+        [
+          30.5,
+          39.5
+        ],
+        [
+          32.5,
+          38.5
+        ],
+        [
+          31.5,
+          39.5
+        ],
+        [
+          32.5,
+          38.5
+        ]
+      ]
     ]
   },
   "torch": {
@@ -236,11 +272,11 @@
     ],
     "side": {
       "sprite_file": "sprites/torch_held_side.png",
-      "frame_width": 20,
-      "frame_height": 27,
+      "frame_width": 13,
+      "frame_height": 32,
       "pivot": [
         2.5,
-        23.5
+        28.5
       ]
     },
     "back": {
@@ -259,7 +295,7 @@
   ],
   "capuchin": [
     40,
-    25
+    31
   ],
   "launch": [
     100,

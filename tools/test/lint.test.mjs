@@ -108,6 +108,13 @@ test('exit verbs: a door that answers only Hand, and a Move that answers only so
   const u = clone(BASE);
   u.objects[3].interactions.push({ verb: 'hand', when: [], then: [{ type: 'set_flag', flag: 'slept' }, ...go('yard')] });
   assert.deepEqual(exitVerbs.check(u), []);
+  // a pose on the way through that Move plays too (the torch held out at the cave mouth) is still a door both ways
+  const v = clone(BASE);
+  const through = [{ type: 'play_pose', steps: [{ object: 'lean', seconds: 1 }], then: go('cellar') }];
+  v.objects[2].interactions = [{ verb: 'move', when: [], then: through }, { verb: 'hand', when: [], then: through }];
+  assert.deepEqual(exitVerbs.check(v), []);
+  v.objects[2].interactions = [{ verb: 'move', when: [], then: go('cellar') }, { verb: 'hand', when: [], then: through }];
+  assert.ok(has(exitVerbs.check(v), /take you through on move only/));
 });
 
 test('exit verbs: a first line said on the way through keeps a Hand door a door', () => {
@@ -2182,4 +2189,35 @@ test('stage sprites together: two stages of one thing that can show at once', as
   s.objects[0].visible_when.pop();
   s.metadata = { lint: { stage_sprites: { 'ship_1+ship_2': 'a wake trailing her' } } };
   assert.deepEqual(check(s), []);
+});
+
+test('move near: a run that ends on the hero, or a pose turned from what she acts on (opt-in)', async () => {
+  const { check, find } = await import('../lint/move-near.mjs');
+  const sc = clone(BASE);
+  sc.character = { sprite_sets: { idle: { frame_width: 40, frame_height: 80, scale: 2 } } };
+  sc.objects.push(obj('boat', [], { sprite: { file: 'b.png', frame_width: 100, frame_height: 45, scale: 2, pass_through: true } }));
+  const fire = sc.objects[3];                                                                      // the lamp stands in for the fire
+  fire.walk_to = { x: 360, y: 560, facing: 'right' };
+  fire.position = { x: 420, y: 420 }; fire.size = { width: 200, height: 160 };
+  const run = (end) => ({ type: 'move_object', object: 'boat', path: [[600, 300], end], seconds: 3, size: [0.2, 1.0] });
+  fire.interactions.push({ verb: 'use_item', item: 'leaves', when: [], then: [run([420, 420])] });   // behind her head
+  assert.deepEqual(find(sc), []);                                                                  // opt-in
+  sc.metadata.lint = { move_near: true };
+  assert.equal(find(sc).length, 1);
+  assert.ok(/lamp use_item leaves: boat ends at \(420, 420\) over her at \(360, 560\)/.test(check(sc)[0]), check(sc)[0]);
+  // she walks off to a mark first: the run ends clear of where she stands
+  fire.interactions[1].then = [{ type: 'traverse', path: [[150, 560]], sprite_set: 'walk', from_here: true }, run([420, 420])];
+  assert.deepEqual(find(sc), []);
+  // a pose turned from what she acts on (the thing's box is to her right); a death's own staging is not counted
+  fire.interactions[1].then = [{ type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1 }], facing: 'left' }];
+  assert.ok(/lamp use_item leaves: play_pose faces left with the thing at x 520 the other way/.test(find(sc)[0]), find(sc)[0]);
+  fire.interactions[1].then = [{ type: 'traverse', path: [[700, 500]], sprite_set: 'walk', facing: 'left',
+    then: [{ type: 'play_pose', steps: [{ sprite_set: 'bitten', seconds: 2 }], facing: 'left', then: [{ type: 'game_over', reason: 'Bitten.' }] }] }];
+  assert.deepEqual(find(sc), []);
+  // a way out and an accepted one are skipped
+  fire.interactions[1].then = [run([420, 420]), ...go('yard')];
+  assert.deepEqual(find(sc), []);
+  fire.interactions[1].then = [run([420, 420])];
+  sc.metadata.lint = { move_near: { accept: { 'lamp use_item leaves': 'it docks behind her on purpose' } } };
+  assert.deepEqual(find(sc), []);
 });

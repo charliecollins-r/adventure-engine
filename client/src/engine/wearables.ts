@@ -1,5 +1,19 @@
 import type { SpriteSet, Tether, WearableOverlay } from './types';
 
+/** The sprite set the hero is drawn from: a worn thing's `sprite_sets` maps the placed set to its carry set (the
+ *  first worn thing that names one, and only when that set exists); otherwise the placed set. */
+export function carrySet(name: string, worn: (WearableOverlay | undefined)[] | undefined,
+  sets: Record<string, SpriteSet>, facing?: string): string {
+  // a carry set draws only the facings in its `directions` (left from right, mirrored): facing another way she is
+  // drawn from the placed set, so a carry sheet need hold only the rows that differ (Follow the Water's: side-on)
+  const way = facing === 'left' ? 'right' : facing;
+  for (const o of worn ?? []) {
+    const to = o?.sprite_sets?.[name];
+    if (to && sets[to] && (!way || ((sets[to].directions ?? ['down', 'left', 'right', 'up']) as string[]).includes(way))) return to;
+  }
+  return name;
+}
+
 /** Where an equipped wearable is drawn on the hero's current frame, in screen pixels (or null: not drawn). */
 export interface WearableBox {
   file: string;
