@@ -1913,6 +1913,62 @@ test('traverse off the floor: a scripted walk across water, but not a climb, a d
   assert.ok(lint(sc).some((w) => w.startsWith('traverse off the floor:')));
 });
 
+test('reach out of range: "I reach for" said a body length from the thing, with no pose on him (told deed, opt-in)', async () => {
+  const { check, reachGap } = await import('../lint/told-deed.mjs');
+  assert.equal(reachGap({ x: 480, y: 625 }, [262, 462, 378, 570]), 102);   // the Marguerite's crate, round 12's spot
+  assert.equal(reachGap({ x: 440, y: 657 }, [262, 462, 378, 570]), 62);
+  const sc = clone(BASE);
+  sc.metadata.lint = { told_deed: true };
+  const lamp = sc.objects[3];
+  lamp.position = { x: 100, y: 400 }; lamp.size = { width: 60, height: 60 };
+  lamp.walk_to = { x: 400, y: 600, facing: 'left' };
+  const say = { type: 'message', text: 'I reach for the lamp and it bites.' };
+  lamp.interactions.push({ verb: 'hand', when: [], then: [{ type: 'play_animation', object: 'lamp', frames: [1, 0] }, say] });
+  assert.ok(check(sc).some((w) => /^reach out of range: 1 .*lamp hand \(240 units off\)/.test(w)), check(sc).join('\n'));
+  // a pose only in the branch not taken (the second try's death) shows nothing on this way through
+  lamp.interactions.at(-1).then = [{ type: 'conditional_effect', when: [], then: [say], else: [{ type: 'play_pose', steps: [{ sprite_set: 'die', seconds: 1 }] }] }];
+  assert.equal(check(sc).filter((w) => w.startsWith('reach out of range')).length, 1);
+  lamp.interactions.at(-1).then = [{ type: 'play_pose', steps: [{ sprite_set: 'grab', seconds: 1 }] }, say];
+  assert.deepEqual(check(sc).filter((w) => w.startsWith('reach out of range')), []);
+  lamp.interactions.at(-1).then = [say];
+  lamp.walk_to = { x: 180, y: 560 };                                        // close enough: no pose needed
+  assert.deepEqual(check(sc).filter((w) => w.startsWith('reach out of range')), []);
+  lamp.walk_to = { x: 400, y: 600 };
+  sc.metadata.lint = { told_deed: { lamp: 'its own reasons' } };
+  assert.deepEqual(check(sc), []);
+});
+
+test('path through solid: a swim across the desk, a door walk-in through it, and a floor over it (opt-in)', async () => {
+  const { check, find } = await import('../lint/path-solid.mjs');
+  const sc = clone(BASE);
+  sc.views[0].walk_area = { floor: [[100, 300], [800, 300], [800, 700], [100, 700]] };
+  sc.objects[3].interactions.push({ verb: 'move', when: [], then: [{ type: 'traverse', path: [[150, 690], [500, 690]], seconds: 2 }] });
+  assert.deepEqual(find(sc), []);                                   // no metadata.lint.solid: off
+  sc.metadata.lint = { solid: { hall: [[200, 400, 200, 200]] } };
+  // the floor holds the desk's middle
+  assert.ok(find(sc).some((w) => /hall\.walk_area: the floor runs over solid/.test(w)));
+  sc.views[0].walk_area.blocked = [[[200, 400], [400, 400], [400, 600], [200, 600]]];
+  assert.deepEqual(find(sc), []);                                   // cut out: the path below it is fine
+  // afloat, no set: across the desk's middle on a leg whose ends are both clear
+  sc.objects[3].interactions.push({ verb: 'hand', when: [], then: [{ type: 'traverse', path: [[150, 500], [500, 500]], seconds: 2 }] });
+  assert.ok(/lamp \[hand\]: \(2\d\d, 500\) through something solid in hall/.test(check(sc)[0]), check(sc)[0]);
+  sc.objects[3].interactions.pop();
+  // in at a door, the room set inside a conditional branch: its middle points count
+  sc.objects[3].interactions.push({ verb: 'hand', when: [], then: [
+    { type: 'conditional_effect', when: [], then: [{ type: 'set_view', view: 'hall' }] },
+    { type: 'traverse', path: [[40, 300], [300, 500], [500, 690]], seconds: 2 }] });
+  assert.equal(find(sc).length, 1);
+  // a ladder set is staging: not checked
+  sc.objects[3].interactions.at(-1).then[1].sprite_set = 'ladder';
+  assert.deepEqual(find(sc), []);
+  sc.objects[3].interactions.at(-1).then[1].sprite_set = 'walk';
+  sc.metadata.lint.path_solid = ['lamp'];
+  assert.deepEqual(check(sc), []);
+  const { lint } = await import('../lint/index.mjs');
+  delete sc.metadata.lint.path_solid;
+  assert.ok(lint(sc).some((w) => w.startsWith('path through solid:')));
+});
+
 test('particle count: an emitter asking for more than the engine draws', async () => {
   const { check } = await import('../lint/particle-count.mjs');
   const sc = clone(BASE);

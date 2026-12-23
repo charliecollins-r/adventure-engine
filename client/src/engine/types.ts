@@ -1340,6 +1340,10 @@ export interface Tether {
   /** true: the line's last stretch lies on the ground: it comes down to his feet line, under where it clips on, and
    *  rises to him from there (a diver's hose dragged along the floor), instead of hanging in a curve to him. */
   rest?: boolean;
+  /** With `rest`, on a side-on frame: how far behind him (960x720 units, away from the way he faces) the line comes down
+   *  to the floor, so it rises up his back where it can be seen instead of behind his legs (the Marguerite, round 13:
+   *  standing side-on in the hold the hose seemed to end at her boot). Default 0: straight under the clip. */
+  rest_behind?: number;
   /** [r, g, b]. Default a pale webbing [225, 205, 150]. */
   color?: [number, number, number];
   /** Line width in 960x720 pixels. Default 2. */

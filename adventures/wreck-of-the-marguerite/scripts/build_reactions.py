@@ -155,23 +155,36 @@ save('moray_react', mo + [lunge, duck], list(range(len(mo))), mmeta['frame_rate'
 # ── the scorpionfish: at rest, and flared ────────────────────────────────────────────────────────────────────────
 rock = load('scorpionfish')
 h, w = rock.shape[:2]
-PAD_T, PAD_X = 5, 2
+# round 13 (the director): the flare drawn bigger so it reads from across the hold: seven spines up to eight game
+# pixels, webbed red between, and two pectoral fans spread out of its flank
+PAD_T, PAD_X = 11, 5
 W, H = w + 2 * PAD_X, h + PAD_T
 rest = np.zeros((H, W, 4), np.uint8)
 rest[PAD_T:, PAD_X:PAD_X + w] = rock
 flare = rest.copy()
 SPINE, TIP, WEB, OUT = (232, 214, 184, 255), (60, 22, 26, 255), (170, 64, 60, 255), (46, 18, 22, 255)
 top = PAD_T + 1                              # its back's top row on the new canvas
-for k, x in enumerate(range(PAD_X + 3, PAD_X + 13, 2)):   # five spines, tallest in the middle, webbed between
-    tall = 4 - abs(k - 2)
+xs = list(range(PAD_X + 1, PAD_X + w - 1, 2))
+mid = (len(xs) - 1) / 2
+def back(x):                                 # the back's top row in column x (the spines grow out of it)
+    on = np.where(rest[:, x, 3] > 0)[0]
+    return int(on[0]) if len(on) else top
+for k, x in enumerate(xs):                   # spines, tallest in the middle, webbed between
+    tall, b0 = int(round(7 - 1.6 * abs(k - mid))), back(x)
     for t in range(tall + 1):
-        flare[top - 1 - t, x] = SPINE
-    flare[top - 2 - tall, x] = TIP
-    for t in range(max(0, tall - 1)):
-        if x + 1 < PAD_X + 13:
-            flare[top - 1 - t, x + 1] = WEB
-for t, (dx, dy) in enumerate(((-1, 1), (-2, 2), (-3, 2), (-2, 3))):   # a pectoral fan out of its flank, low left
-    flare[PAD_T + 7 + dy - 1, PAD_X + 5 + dx] = WEB if t % 2 else SPINE
+        flare[b0 - 1 - t, x] = SPINE
+    flare[b0 - 2 - tall, x] = TIP
+    if k + 1 < len(xs):
+        nxt, b1 = int(round(7 - 1.6 * abs(k + 1 - mid))), back(x + 1)
+        for t in range(max(0, min(tall, nxt) - 1 + b1 - b0)):
+            if b1 - 1 - t >= 0:
+                flare[b1 - 1 - t, x + 1] = WEB
+for cx, cy, rays in ((PAD_X + 4, PAD_T + 7, ((-1, 1), (-2, 2), (-3, 2), (-4, 3), (-3, 3), (-2, 3))),
+                     (PAD_X + 10, PAD_T + 8, ((0, 1), (-1, 2), (1, 2), (0, 3), (-1, 3), (1, 3)))):
+    for t, (dx, dy) in enumerate(rays):      # pectoral fans out of its flank, low, rays and web
+        y, x = cy + dy - 1, cx + dx
+        if 0 <= y < H and 0 <= x < W:
+            flare[y, x] = SPINE if t % 2 == 0 else WEB
 mx = PAD_X + w - 1                           # the mouth, open at the front (it faces right)
 flare[PAD_T + 5, mx] = (0, 0, 0, 0)
 flare[PAD_T + 6, mx] = (0, 0, 0, 0)

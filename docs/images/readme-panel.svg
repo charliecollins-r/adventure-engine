@@ -66,20 +66,20 @@
 <text class="ax" x="334" y="159.1" text-anchor="end">9</text>
 <line class="grid" x1="344" x2="570" y1="104.0" y2="104.0"/>
 <text class="ax" x="334" y="108.0" text-anchor="end">10</text>
-<line class="six" x1="487.8" x2="487.8" y1="104" y2="334"/>
-<polygon class="band" points="344.0,196.0 364.5,190.9 385.1,180.7 405.6,175.6 426.2,165.3 446.7,160.2 467.3,150.0 487.8,144.9 508.4,139.8 528.9,147.4 549.5,139.8 570.0,134.7 570.0,165.3 549.5,160.2 528.9,165.3 508.4,150.0 487.8,165.3 467.3,190.9 446.7,196.0 426.2,216.4 405.6,221.6 385.1,226.7 364.5,226.7 344.0,252.2"/>
+<line class="six" x1="475.8" x2="475.8" y1="104" y2="334"/>
+<polygon class="band" points="344.0,196.0 362.8,190.9 381.7,180.7 400.5,175.6 419.3,165.3 438.2,160.2 457.0,150.0 475.8,144.9 494.7,139.8 513.5,147.4 532.3,139.8 551.2,134.7 570.0,144.9 570.0,160.2 551.2,165.3 532.3,160.2 513.5,165.3 494.7,150.0 475.8,165.3 457.0,190.9 438.2,196.0 419.3,216.4 400.5,221.6 381.7,226.7 362.8,226.7 344.0,252.2"/>
 <line class="bar" x1="344" x2="570" y1="155.1" y2="155.1"/>
-<polyline class="avg" points="344.0,217.0 364.5,202.8 385.1,202.8 405.6,196.0 426.2,188.6 446.7,176.0 467.3,167.0 487.8,158.5 508.4,145.7 528.9,152.0 549.5,145.4 570.0,147.4"/>
-<circle class="dot" cx="570.0" cy="147.4" r="5"/>
-<text class="v" x="562.0" y="169.4" text-anchor="end">9.15</text>
+<polyline class="avg" points="344.0,217.0 362.8,202.8 381.7,202.8 400.5,196.0 419.3,188.6 438.2,176.0 457.0,167.0 475.8,158.5 494.7,145.7 513.5,152.0 532.3,145.4 551.2,147.4 570.0,153.1"/>
+<circle class="dot" cx="570.0" cy="153.1" r="5"/>
+<text class="v" x="562.0" y="175.1" text-anchor="end">9.04</text>
 <circle class="dot" cx="344.0" cy="217.0" r="4"/>
 <text class="v" x="352.0" y="237.0">7.79</text>
 <text class="ax" x="344.0" y="352" text-anchor="middle">1</text>
-<text class="ax" x="426.2" y="352" text-anchor="middle">5</text>
-<text class="ax" x="528.9" y="352" text-anchor="middle">10</text>
-<text class="ax" x="570.0" y="352" text-anchor="middle">12</text>
-<text class="s" x="344" y="70">12 rounds · 215 findings raised</text>
-<text class="s" x="344" y="88">lowest reviewer now 8.8</text>
+<text class="ax" x="419.3" y="352" text-anchor="middle">5</text>
+<text class="ax" x="513.5" y="352" text-anchor="middle">10</text>
+<text class="ax" x="570.0" y="352" text-anchor="middle">13</text>
+<text class="s" x="344" y="70">13 rounds · 230 findings raised</text>
+<text class="s" x="344" y="88">lowest reviewer now 8.9</text>
 <text class="t" x="626" y="50">The Light at Halfmoon Ledge</text>
 <line class="grid" x1="626" x2="852" y1="308.4" y2="308.4"/>
 <text class="ax" x="616" y="312.4" text-anchor="end">6</text>

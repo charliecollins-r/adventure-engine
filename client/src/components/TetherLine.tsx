@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { tetherPath } from '../engine/tetherPath';
+import { restX, tetherPath } from '../engine/tetherPath';
 import type { Tether } from '../engine/types';
 import { lockSvgBob } from '../bobClock';
 
@@ -9,7 +9,7 @@ import { lockSvgBob } from '../bobClock';
  * as he moves. With `bob`, the figure's end rises and falls with the same period as the figure's own bob, so the line
  * stays clipped on while he floats.
  */
-export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop, frameW, frameH, mirrored, bob, zIndex, opacity = 1, depth = 1 }: {
+export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop, frameW, frameH, mirrored, bob, zIndex, opacity = 1, depth = 1, behind = 0 }: {
   tether: Tether;
   /** Where it clips on this frame (fractions; engine/wearables.ts tetherAttach: `tether.anchor`'s point), else `attach`. */
   attach?: [number, number];
@@ -22,6 +22,8 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   zIndex: number; opacity?: number;
   /** The figure's depth scale (walk_area.depth_scale): the line thins as he drifts away, at 60% of the rate he shrinks. */
   depth?: number;
+  /** Which way is behind the figure on screen (-1 left, 1 right, 0 front or back on): where `rest_behind` lays the line. */
+  behind?: -1 | 0 | 1;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
   // the end's bob on the same clock as the figure's (bobClock.ts), every render, so it never drifts off him
@@ -37,7 +39,7 @@ export function TetherLine({ tether, attach, scaleX, scaleY, frameLeft, frameTop
   const feetY = frameTop + frameH;
   const d = (y: number) => {
     const pts: [number, number][] = [...via];
-    if (tether.rest) pts.push([x2, Math.max(feetY, y)]);
+    if (tether.rest) pts.push([restX(x2, behind, tether.rest_behind, scaleX), Math.max(feetY, y)]);
     return tetherPath([x1, y1], sag, pts, [x2, y]);
   };
   const [r, g, b] = tether.color ?? [225, 205, 150];

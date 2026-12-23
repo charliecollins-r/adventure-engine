@@ -55,6 +55,7 @@ import { PLAYER_COLOURS } from '../coop/protocol';
 import { adventureHash, stateHash } from '../coop/stateHash';
 import { dialogueKey, snapshotFits, validateCmd } from '../coop/validate';
 import { CoopChip, RemoteCursors, SuggestionMarks, suggestionText, type RemoteCursor, type ShownSuggestion } from '../coop/CoopLayer';
+import { displayName } from '../coop/labels';
 import { CoopWaiting } from '../coop/CoopWaiting';
 import { whenSettled } from '../coop/hostMidGame';
 import { TestStartsPanel } from './TestStartsPanel';
@@ -3420,13 +3421,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [gateWaiting, coopOn]);
   const coopOverlay = coopOn ? (
     <RemoteCursors cursors={Object.values(coopCursors)} players={coopPlayers}
-      itemName={(id) => { const it = adventure.items?.find((i) => i.id === id); return AdventureEngine.inLine(it?.name ?? id, it?.name_in_line); }}
+      itemName={(id) => displayName(id, adventure.items?.find((i) => i.id === id))}
       itemIcon={(id) => { const f = adventure.items?.find((i) => i.id === id)?.icon_file; return f ? resolveAsset(adventure.metadata.id, f) : null; }}
-      thing={(id) => { const o = engine.getVisibleObjects().find((v) => v.id === id); return o ? { name: AdventureEngine.inLine(o.name ?? id, o.name_in_line), smart: engine.smartVerb(o.id) } : null; }} />
+      thing={(id) => { const o = engine.getVisibleObjects().find((v) => v.id === id); return o ? { name: displayName(o.id, o), smart: engine.smartVerb(o.id) } : null; }}
+      suggesting={suggestions.filter((x) => x.cmd.k !== 'wkey' && x.cmd.k !== 'choose').map((x) => x.by)} />
   ) : null;
   const suggestHelp = {
-    itemName: (id: string) => { const it = adventure.items?.find((i) => i.id === id); return AdventureEngine.inLine(it?.name ?? id, it?.name_in_line); },
-    thing: (id: string) => { const o = engineRef.current.getVisibleObjects().find((v) => v.id === id); return o ? { name: AdventureEngine.inLine(o.name ?? id, o.name_in_line), smart: engineRef.current.smartVerb(o.id) } : null; },
+    itemName: (id: string) => displayName(id, adventure.items?.find((i) => i.id === id)),
+    thing: (id: string) => { const o = engineRef.current.getVisibleObjects().find((v) => v.id === id); return o ? { name: displayName(o.id, o), smart: engineRef.current.smartVerb(o.id) } : null; },
     choice: (i: number) => engineRef.current.getDialogue()?.choices[i]?.label ?? null,
     key: (i: number) => { const w = engineRef.current.getActiveWidget(); const k = w?.widget_type === 'keypad' ? keypadKeys(w)[i] : undefined; return k ? (k.label ?? k.value) : null; },
     action: (id: string) => engineRef.current.getActions().find((a) => a.id === id)?.label ?? null,
@@ -3566,6 +3568,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           layerSrcs={engine.getCloseupLayers().map((l) => resolveAsset(adventure.metadata.id, l))}
           onClose={onCloseupDismissUI}
           lineShowing={engine.getMessages().length > 0}
+          pixelArt={adventure.setting.pixel_art}
         />
       )}
 

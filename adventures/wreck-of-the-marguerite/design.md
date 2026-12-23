@@ -211,7 +211,7 @@ first time down, input held; it used to trail the leak's lines at the bow, a roo
 | `cabin14` | Odile's cabin: the bunk high on the wall, Pomme in it; Anton's photograph | The doll |
 | `wireless` | The Marconi set, the spike of last messages, the Morse card | The card |
 | `bridge` | The wheel, the engine-order telegraph still at FULL AHEAD, the log, the Master's cabin door, "7" | The captain's number, the proof |
-| `hold` | Crates, a motor car broken loose | The crowbar |
+| `hold` | Crates, a motor car broken loose | The tyre lever (item `crowbar`) |
 | `engine` | The triple-expansion engine, its wall lamps dead, the engineer's desk, the locked store, the bolted boiler hatch | The store, the hatch |
 | `boiler` | The two Scotch boilers, the silver ceiling of trapped air, the ledge, the fallen grating, the tin | The cylinder |
 | `stokehold` | The firemen's stokehold behind the boiler room: coal bunkers, the furnace doors, shovels, the speaking tube to the engine room (scenic, round 7) | A fireman's cap badge, "S. Corbett, 14", a keepsake that gives Sully one more line at sunset; never on the route |
@@ -255,12 +255,12 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
 9. **The deep needs light.** The galley's provisions hatch is black; Teo sends the electric lamp down in the basket
    (its cable rides with the hose; its battery is the Lamp meter, Teo swaps it when asked). The deep costs Air each
    move (the pump can't keep up at that depth).
-10. **Hold:** the motor car's tool roll has a crowbar. **Engine room:** the store key opens the engineer's store: a
+10. **Hold:** the motor car's tool roll has a tyre lever, as good as a crowbar. **Engine room:** the store key opens the engineer's store: a
     spanner. The boiler-room hatch is seized; lard from the galley's crock on the threads, then the spanner turns
     (boots on: "floating, every push pushes me").
 11. **Boiler room.** The trapped air shines like a silver ceiling. Float up to the ledge in the pocket; crack the
     faceplate for two breaths of twenty-one-year-old air (Air +3). The tin is under a fallen grating: pry it off with
-    the crowbar (out of the water she is heavy again). In the dry she opens the tin: a wax cylinder in a cotton
+    the tyre lever (out of the water she is heavy again). In the dry she opens the tin: a wax cylinder in a cotton
     sleeve, and a note, "For my Odile". Wax that has been dry for 21 years cracks in seawater: she won't carry it out
     bare.
 12. **The safe.** The purser's ledger: "Combination: the Master's own door, then the year the Line was born." The
@@ -295,9 +295,9 @@ graph TD
   NOON --> C14[Cabin 14: Pomme, float]
   C14 -->|basket at the bow| KEY[store key] --> AFT[Afternoon: Sully patrols]
   S --> G[Galley: lard] -->|dark| LAMP[lamp from the basket]
-  LAMP --> H[Hold: crowbar] --> E[Engine: store key -> spanner]
+  LAMP --> H[Hold: tyre lever] --> E[Engine: store key -> spanner]
   E -->|lard + spanner, boots on| BO[Boiler: air pocket]
-  BO -->|crowbar on grating| TIN[tin: cylinder, needs a dry pouch]
+  BO -->|tyre lever on grating| TIN[tin: cylinder, needs a dry pouch]
   S -->|shaft, float| W[Wireless: Morse card] --> BRG[Bridge: door 7]
   B -->|plate| Y[1888]
   BRG & Y --> SAFE[Purser: safe 71888 -> oilskin]
@@ -317,7 +317,7 @@ graph TD
 | Electric lamp | the basket | the deep (Lamp meter; worn on her chest) |
 | Pomme | cabin 14 | sent up to Odile |
 | Engine store key | the basket (from Pomme) | the engineer's store |
-| Crowbar | the hold's motor car | the grating over the tin |
+| Tyre lever (`crowbar`) | the hold's motor car | the grating over the tin |
 | Spanner | the engineer's store | the boiler-room hatch |
 | Crock of lard | the galley | the seized hatch bolts |
 | Ledger page | the purser's office | the safe's riddle |

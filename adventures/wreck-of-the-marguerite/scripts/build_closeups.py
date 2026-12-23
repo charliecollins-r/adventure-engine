@@ -3,7 +3,7 @@
 never left to a picture model).
 
 Each is a 480x270 picture on the game's grid: the room behind it (a crop of backgrounds/source/<room>_low.png, doubled
-with hard pixels and dimmed), with the thing itself in front, its words set in a hard-edged pixel font (no smoothing),
+with hard pixels and dimmed), with the thing itself in front, its words set in advkit's pixel font (`advkit.pixfont`, whole game pixels),
 then drawn 4x as closeups/<id>.webp. closeups/morse_ref.png is the Morse card alone (the hull's tapping puzzle's
 reference); closeups/ledger_ref.png is the purser's note alone, shown above the safe's dials
 once the page is in Ida's bag.
@@ -22,7 +22,9 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCN = os.path.dirname(HERE)
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageEnhance
+from PIL import Image, ImageDraw, ImageEnhance
+sys.path.insert(0, os.path.join(SCN, '..', '..', 'tools'))
+from advkit import pixfont
 
 os.chdir(SCN)
 W, H = 480, 270
@@ -35,10 +37,6 @@ BRASS_D = (110, 76, 30)
 OUTLINE = (20, 22, 34)
 
 
-def font(size):
-    return ImageFont.load_default(size=size)
-
-
 def backdrop(room, box):
     """A crop (x0, y0 in game pixels, 240x135) of the room, doubled and dimmed: where the thing is."""
     src = Image.open(f'backgrounds/source/{room}_low.png').convert('RGB')
@@ -49,8 +47,10 @@ def backdrop(room, box):
 
 
 def text(d, xy, s, size=10, fill=INK, anchor='la'):
-    d.fontmode = '1'
-    d.text(xy, s, font=font(size), fill=fill, anchor=anchor)
+    """Words in advkit's pixel font, one font pixel per game pixel (two for a heading, six for the door's number):
+    the round 13 panel read the old TrueType words as smooth type pasted on the pixel art."""
+    scale = 1 if size <= 13 else 2 if size <= 24 else 6
+    pixfont.draw(d, xy, s, fill=fill, scale=scale, anchor=anchor)
 
 
 def paper(d, box, colour=PAPER, edge=PAPER_D):
@@ -81,11 +81,11 @@ d.ellipse((94, 54, 382, 212), fill=BRASS, outline=BRASS_L)
 d.ellipse((104, 64, 372, 202), outline=BRASS_D)
 for cx, cy in ((112, 133), (364, 133), (238, 58), (238, 208)):
     d.ellipse((cx - 3, cy - 3, cx + 3, cy + 3), fill=BRASS_L, outline=BRASS_D)
-text(d, (238, 92), "THE BELLWEATHER LINE", 14, BRASS_D, 'mm')
-text(d, (238, 112), "S.S. MARGUERITE", 18, OUTLINE, 'mm')
-text(d, (238, 136), "BUILT BY HARLAND & SONS, BELFAST, 1897", 9, BRASS_D, 'mm')
-text(d, (238, 160), "THE LINE ESTABLISHED 1888", 13, OUTLINE, 'mm')
-text(d, (238, 182), "SAINT ILSE  ·  PORT ROYAL  ·  BARBADOS", 9, BRASS_D, 'mm')
+text(d, (238, 90), "THE BELLWEATHER LINE", 12, BRASS_D, 'mm')
+text(d, (238, 110), "S.S. MARGUERITE", 18, OUTLINE, 'mm')
+text(d, (238, 134), "BUILT BY HARLAND & SONS, BELFAST, 1897", 9, BRASS_D, 'mm')
+text(d, (238, 156), "THE LINE ESTABLISHED 1888", 13, OUTLINE, 'mm')
+text(d, (238, 176), "SAINT ILSE · PORT ROYAL · BARBADOS", 9, BRASS_D, 'mm')
 save(im, 'closeup_bow_plate')
 
 # ── the deck plan in the stair hall ─────────────────────────────────────────────────────────────────────────────

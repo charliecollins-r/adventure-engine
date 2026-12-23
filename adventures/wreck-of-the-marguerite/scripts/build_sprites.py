@@ -830,7 +830,16 @@ gr = [read(sl_rgb, sl[i], w(sl[i]) / GROUPER_W) for i in (4, 5, 6)]
 gc, _, _ = S.cells(gr, anchor='feet', pad=1)
 save([gc[0], gc[1]], 'grouper', frame_rate=1.2)
 save([gc[2]], 'grouper_gape', frame_rate=0)
-lamp = read(sl_rgb, sl[7], h(sl[7]) / 11)
+# round 13 (the director): the lamp read off the sea-life sheet at 6x10 came out a muddy checker of brass and shadow
+# on her chest. Drawn here instead, pixel by pixel: a brass bull's-eye lamp, its lens lit, a dark rim round it
+LAMP_ROWS = [".OOOO.", ".O..O.", "OBBBBO", "OlLLlO", "OLHLLO", "OLLLlO", "OlLLlO", "OBbbBO", ".ObbO.", "..OO.."]
+LAMP_PAL = {'O': (40, 26, 14), 'B': (196, 150, 64), 'b': (132, 92, 38), 'L': (255, 236, 160), 'l': (240, 196, 96),
+            'H': (255, 252, 230)}
+lamp = np.zeros((len(LAMP_ROWS), len(LAMP_ROWS[0]), 4), np.uint8)
+for y, row in enumerate(LAMP_ROWS):
+    for x, ch in enumerate(row):
+        if ch != '.':
+            lamp[y, x] = (*LAMP_PAL[ch], 255)
 save([lamp], 'lamp_on', frame_rate=0)
 tt = [read(sl_rgb, sl[i], w(sl[i]) / 30) for i in (8, 9)]
 tcs, _, _ = S.cells(tt, anchor='feet', pad=1)

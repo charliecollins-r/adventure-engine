@@ -67,7 +67,7 @@ def py(script, *args):
 # items/spanner.png, hammer.png, knife.png), the close-ups
 # (they read the rooms and sprites/source/odile_doll.png), the floor masks; last the picture log, from every raw folder.
 ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_talk.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
-       'build_reactions.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
+       'build_reactions.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
 def art():
@@ -347,6 +347,9 @@ TOUR = [
          steps=[I('grouper_roost', 'talk')], capture='on_expect', wait=4000, expect={'frames': {'grouper_roost': 5}}),
     dict(name='react-scorpionfish-flare', at=('after', 'motor_car', 'hand'), steps=[I('hold_crates', 'hand')],
          capture='on_expect', wait=4000, expect={'frames': {'scorpionfish': 1}}),
+    # round 13: her reach played through clicks, so she walks to the stand spot where her glove meets the crate
+    dict(name='pose-scorpionfish-reach', kind='pose', clicks=True, at=('after', 'motor_car', 'hand'),
+         steps=[I('hold_crates', 'hand')], wait=1300, expect={'line': 'weedy lump'}),
     dict(name='react-crab-talk', at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'talk')],
          capture='on_expect', wait=3000, expect={'frames': {'tenant_crab': 2}}),
     dict(name='react-crab-hand', at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'hand')],
@@ -375,6 +378,9 @@ TOUR = [
     dict(name='purser', at=('after', 'music_to_purser', 'move'), wait=1500),
     dict(name='purser-ledger', at=('after', 'music_to_purser', 'move'), steps=[I('ledger', 'look')],
          wait=1500),
+    # round 13: the page seen torn from the ledger as her glove closes on it (ledger_torn)
+    dict(name='pose-ledger-page', kind='pose', clicks=True, at=('after', 'ledger', 'look'), steps=[I('ledger', 'hand')],
+         wait=1500, expect={'visible': ['ledger_torn']}),
     dict(name='purser-safe-lock', at=('after', 'ledger', 'hand'), steps=[I('safe', 'hand')], wait_for='widget', wait=600),
     dict(name='purser-safe-open', at=('after', 'safe_open', 'hand'), wait=1500, expect={'visible': ['safe_open']}),
     # up the ventilator
@@ -406,6 +412,9 @@ TOUR = [
     dict(name='stokehold', at=('after', 'ledge_down', 'move'), go='stokehold', wait=1500),
     dict(name='stokehold-badge', at=('after', 'ledge_down', 'move'), go='stokehold',
          steps=[I('cap_badge_obj', 'hand')], wait=3000, expect={'hidden': ['cap_badge_obj']}),
+    # round 13: each keepsake counts itself in the journal, read from the bag (the route takes none: this is the first)
+    dict(name='keepsake-count', at=('after', 'ledge_down', 'move'), go='stokehold',
+         steps=[I('cap_badge_obj', 'hand')], capture='on_expect', wait=20000, expect={'line': 'One keepsake for Odile'}),
     dict(name='boiler-puffer', at=('after', 'ledge_down', 'move'), steps=[I('tenant_puffer', 'hand')],
          wait=2500),
     dict(name='boiler-tin', at=('after', 'grating', 'use_item', 'crowbar'), wait=2500, expect={'visible': ['tin_obj']}),

@@ -88,6 +88,15 @@ FLOORS = {
 # up out of the water: the catwalk ledge in the boiler room's trapped air (the painting's flat strip of plate between
 # the ladder's head and the handrail's far end), traced with a small inset of its own (LEDGES), being a narrow strip
 LEDGES = {'boiler_ledge': ('boiler', [(372, 310), (906, 310), (906, 340), (372, 340)], (22, 10))}
+# The furniture no figure of hers is ever drawn over, afloat or on foot (round 13, the builder: she swam out of the
+# purser's office across his desk): cut out of the floors below, and written into metadata.lint.solid by
+# build_adventure.py, so the validator's `path through solid` lint (tools/lint/path-solid.mjs) checks every scripted
+# path and every floor variant against it
+SOLID = {
+    'purser': [[115, 330, 330, 305]],            # the purser's desk, its ledger and pigeonholes' foot
+    'music': [[645, 500, 315, 220]],             # the gramophone's table, the stool and the cello
+    'bridge': [[685, 380, 275, 340]],            # the chart table, the charts and the sextant
+}
 # where her feet may be while she floats: the floor and the water over it
 FLOATS = {
     'promenade': ([(275, 250), (785, 250), (785, 690), (275, 690)], []),   # between the lifebuoy's coil and the clam
@@ -99,8 +108,10 @@ FLOATS = {
     'galley': ([(160, 300), (900, 300), (920, 560), (880, 706), (170, 706), (150, 560)],
                [[540, 500, 220, 145], [150, 520, 230, 200], [780, 520, 180, 200], [700, 640, 260, 80]]),   # the hatch and its lid; pot, plates, mugs; the crate; the rolling pin
     'music': ([(470, 330), (900, 330), (920, 706), (262, 706), (250, 600), (400, 562)], [[645, 500, 315, 220]]),
+    # round 13 (the builder): the desk cut out top to foot, so afloat she swims round it (below its front), never
+    # across its top and the ledger
     'purser': ([(150, 330), (860, 330), (880, 706), (160, 706)],
-               [[100, 660, 115, 60], [770, 580, 190, 140]]),   # the tickets, the lamp
+               [[100, 660, 115, 60], [770, 580, 190, 140], *SOLID['purser']]),   # the tickets, the lamp; the desk
     'wireless': ([(45, 330), (880, 330), (915, 706), (45, 706)], []),      # afloat, up to the Morse card too
     'bridge': ([(120, 330), (800, 330), (880, 700), (80, 700)], [[0, 480, 140, 240], [125, 520, 120, 110], [685, 380, 275, 340]]),
     'hold': ([(225, 330), (800, 330), (860, 600), (800, 706), (200, 706), (150, 600)],

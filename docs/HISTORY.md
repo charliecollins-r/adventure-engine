@@ -27,6 +27,42 @@ Round 22's fixes (`reviews/follow-the-water/round-22.json`):
 
 Round 22 (an independent five-reviewer panel): 9.40, red, none ready (critic 9.4, player 9.4, designer 9.45, director 9.3, builder 9.45; `reviews/follow-the-water/round-22.json`). Found: the climax's mirror flash after she lowers the mirror, a hunger collapse on the main route before the second gully crossing with the ridge's nance unreadable, the fig's liana chop at air, the crocodile's warning told and not staged, no lane payoff, props that read as other things (the ocote stumps, Tito's coil, the cut-log ends, the anona), room beds repeating at about 19 s, a 22 s water theme, an early Look answered before her first wake line, and two harness false readings.
 
+## Dec 23 2026: co-op labels name things, not ids
+
+A filmed Marguerite ballroom shot showed "Leo · Use bartholomew" on a cursor tag and "Leo suggests: Use bartholomew"
+on the pill. The cause: co-op built its words with `AdventureEngine.inLine`, which lower-cases a name mid-sentence
+(fine for "the toy chest", wrong for the grouper Bartholomew or Halfmoon's Commodore), and fell back to the raw id when
+an item had no name. Now `client/src/coop/labels.ts` (`displayName`) gives the thing's or item's `name_in_line`, else
+its name as the hover shows it, else its id made readable ("toy_chest" → "Toy chest"), used for the cursor tags and
+the suggestion pills in `AdventurePlayer.tsx`; the protocol still sends ids. And one label at a time: while a
+player's suggestion pill is up, their cursor tag shows only their name (`cursorTagText`, `RemoteCursors suggesting`).
+Tests: `client/src/coop/labels.test.ts`.
+
+## Dec 23 2026: the Marguerite's round 13 fixes
+
+Round 13's panel (9.04, red) found the close-ups' words smudged, the keepsakes undiscoverable, the scorpionfish's reach told from a body length away, the purser's afloat way out over the desk, the boiler room's dry air stopping at the first boiler, the ballroom the brightest interior, the octopus's ink too small to read and Gilt Edge's falling ceiling unseen. Fixed:
+
+- **Close-ups as pixel art**: `tools/advkit/pixfont.py` (a proportional 5x7 bitmap font with descenders, whole pixels at a whole scale, tested) draws every word in `build_closeups.py`; the plate's lines sit inside its ring. The player shows a pixel-art close-up at a whole multiple of its grid (`closeupPixelWidth` in `client/src/pixelArt.ts`, tested; `CloseupOverlay` `pixelArt`), so no close-up is resampled at a fraction.
+- **Secrets**: four `setting.secrets` from flags the game already sets ("A breath from 1901", "Played fetch with Bartholomew", "Said hello to every tenant", "Every keepsake in one bag"); a tenant's Talk sets `talked_<id>`, read only by the secret. The route finds one.
+- **Keepsakes**: Teo names them as she first steps inside ("anything of her papa's. A brass button…"), and each pickup counts in the journal ("Four more down here."), read from the keepsakes in her bag (the soft-lock search refuses a counter flag that a condition reads, and none is ever given away); tour stop `keepsake-count`. Voice batch v10: Teo, Odile and five Ida counts, 7 takes, 458 characters, about 210 credits; 516 of 516 lines voiced. Teo's take is a radio line, mastered as one.
+- **The scorpionfish**: she walks to where her grab set's glove meets the crate (`SCORP_SPOT`, `advkit.anchors.reach_spot`) and plays the reach facing it, the flare on the reach step (afloat, the glide into the reach); the flare drawn bigger (seven webbed spines, two fans). A tour stop with clicks films it (`pose-scorpionfish-reach`).
+- **The purser's office**: afloat she swims out along the floor's foot, not over the desk; the desk, the salon's piano and the bridge's wheel are `SOLID` in `build_floors.py`, cut from the float masks, and the new `path through solid` lint (`tools/lint/path-solid.mjs`, opt-in `metadata.lint.solid`, tested) checks every floor and scripted walk against them.
+- **The reach lint**: `told deed` warns on "I reach for / snatch / grab" said more than 80 units from the thing with no pose on her on that way through (`reach out of range`, tested); the firing wire (Sully's shove) and the cuttlefish (over her head) accepted with why.
+- **The boiler room**: the dry air warms the whole width above the line, the near bulkhead's wall too, and the silver line runs on to the frame's edge with a one-pixel meniscus wobble.
+- **The ballroom**: graded from Lab L 43 to about 28 (and less cyan), its sprite filter with it.
+- **The octopus**: the ink cloud twice as wide with a lamp-lit rim; her Talk a puff that thins.
+- **Gilt Edge**: the rail's fall shakes longer and heavier, with the ceiling's silt across the frame.
+- **The hose standing**: in the deep rooms, standing side-on, the hose came down straight under her helmet's clip and rose behind her legs, so it seemed to end at her boot; a tether's new `rest_behind` (engine: `restX`/`sideBehind` in `engine/tetherPath.ts`, tested) lays it down 14 units behind her, so it rises up her back.
+- **The ledger's page** (routed from Follow the Water's `words-picture` phrase "comes away"): "The page with the purser's note on it comes away in my glove" over a ledger that never changed. She now reaches over the desk's right end (afloat level with the book, booted from the boards; `TWO_SPOTS`) and as her glove closes the right-hand page is torn out: `ledger_torn` (`scripts/build_ledger.py`, the painting's own paper and ink, a ragged stub at the gutter), shown while `page_taken`. Tour stop `pose-ledger-page`.
+- **The funnel** read as new paint twenty-one years under: its buff (gated by hue, saturation and value inside a box round the tube) a shade darker and duller, with rust runs down from its top edge and seams and a few blotches in the hull's own browns, whole game pixels from a fixed pattern (`grade()` in `build_rooms.py`).
+- **Her chest lamp** was read off the sea-life sheet at 6x10 into a muddy checker: drawn in code instead (`LAMP_ROWS` in `build_sprites.py`), a brass bull's-eye with a lit lens.
+- **The stair hall's hose** came out of the porthole's glass: it now comes in over the porthole's lower brass rim (`HOSE_FROM['staircase']`).
+- **Small**: the Boots tip said on the promenade, where the Boots button is (the reef's landing tip is the bag alone); design.md calls the crowbar the tyre lever it is.
+
+## Dec 23 2026: the Marguerite's panel round 13, 9.04 red
+
+An independent five-reviewer panel played the Marguerite after round 12's fixes: 9.04, red (critic 9.0, player 9.1, designer 8.9, director 9.0, builder 9.2; none ready at the 9.5 bar). Its finds: the close-ups (the builder's plate, the door's 7, the cylinder tag, the deck plan, the safe memo) set in smooth type over pixel art, no secrets for replay, the scorpionfish reach told with her facing the camera, the keepsakes found only through an optional question, the purser exit swimming over the desk (the `traverse-floor` lint exempts the floating variant), afloat at floor height reading as crawling, the hose ending at her boot standing in the hold and on the boiler ledge, the boiler waterline short of the bulkhead, the funnel without rust, the ballroom the brightest interior, her chest lamp a muddy patch in the hold, the octopus's ink, Sully's turn and Gilt Edge's ceiling told not shown, the reef landing tip naming a Boots button that isn't there, the hose out of the porthole's glass, and design.md's Crowbar. Recorded in `reviews/wreck-of-the-marguerite/round-13.json`; the README's panel chart redrawn.
+
 ## Dec 23 2026: Follow the Water, round 21's fixes
 
 Round 21 (an independent five-reviewer panel): 9.36, red, the designer alone ready (`reviews/follow-the-water/round-21.json`). Its fixes, no voiced word changed, no Gemini or ElevenLabs spend:

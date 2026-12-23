@@ -34,3 +34,18 @@ describe('tetherPath', () => {
       .toBe(shape(tetherPath([0, 0], 20, [[50, 60], [90, 64]], [90, 44])));
   });
 });
+
+describe('a resting line rises up his back (rest_behind)', () => {
+  it('comes down behind him on a side-on frame, under the clip otherwise', async () => {
+    const { restX, sideBehind } = await import('./tetherPath');
+    expect(sideBehind('right', false)).toBe(-1);   // facing right, his back to the left
+    expect(sideBehind('right', true)).toBe(1);     // the right row flipped to face left
+    expect(sideBehind('left', false)).toBe(1);
+    expect(sideBehind('down', false)).toBe(0);
+    expect(sideBehind('up', true)).toBe(0);
+    expect(restX(100, -1, 20, 2)).toBe(60);
+    expect(restX(100, 1, 20, 2)).toBe(140);
+    expect(restX(100, 0, 20, 2)).toBe(100);
+    expect(restX(100, -1, undefined, 2)).toBe(100);
+  });
+});
