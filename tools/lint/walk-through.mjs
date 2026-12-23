@@ -13,10 +13,20 @@
 // inside a sprite's foot (the middle 70% of its drawn width, within its depth band: a sixth of its drawn height, at
 // least 10 units, above its feet and 8 below) is a walk through it; the end point inside it is a walk onto it.
 //
+// Two more (round 25, the Builder: the snake's first try passed): an `in_place` action starts wherever she stands, so
+// its `from_here` walks are tried from every start a player can have in that room (every arrival into it, the view's
+// own spot and every stand spot there: an object's walk_to); and the walk is also checked against her whole figure,
+// not only her feet: her figure's box (the stand-spot lint's, from her idle set) covering more than half of a small
+// sprite's box (smaller than her figure) whose feet are within half her drawn height of hers is a walk across it (her
+// torso passed over the coiled snake at the floor's neck below it). Only for a sprite the action itself is about (the
+// thing clicked, or one its effects name: a play_animation on it, a pose's instead_of, a hide): walking in front of a
+// fruit or a butterfly on the way is ordinary depth; crossing the snake she is going to reach for is not. The run she starts in is left out (a stand spot
+// beside the thing is the stand-spot lint's).
+//
 // Opt-in: `metadata.lint.walk_through: true`, or `{ accept: { "<object id>[ <verb>]": "why" } }` (Follow the Water
 // opts in). Fix it by routing the path round the thing (in front of it, below its feet; or behind it), or stopping
 // short of it.
-import { visibleSprites, objectBox, walkGeometry } from './stand-spot.mjs';
+import { visibleSprites, objectBox, walkGeometry, figureAt, arrivals } from './stand-spot.mjs';
 
 const STEP = 8;
 const pt = (p) => (Array.isArray(p) ? { x: p[0], y: p[1] } : p && typeof p === 'object' ? { x: p.x, y: p.y } : null);
@@ -29,6 +39,25 @@ export function footOf(o) {
   return { x0: b.x + b.w * 0.15, x1: b.x + b.w * 0.85, y0: o.position.y - band, y1: o.position.y + 8 };
 }
 const inFoot = (f, p) => p.x > f.x0 && p.x < f.x1 && p.y > f.y0 && p.y < f.y1;
+const areaOf = (b) => Math.max(0, b.w) * Math.max(0, b.h);
+function overlap(a, b) {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+export const ACROSS = 0.5;   // share of a small sprite's box her figure may cover as she walks past it
+
+/** The first sampled point (after the run she starts in) where her figure covers most of a small sprite near her
+ *  depth, or -1. */
+export function acrossAt(s, v, pts, o) {
+  const b = objectBox(o);
+  const hit = pts.map((p) => {
+    const fig = figureAt(s, v, p);
+    return areaOf(b) < areaOf(fig) && Math.abs(o.position.y - p.y) <= fig.h / 2 && overlap(fig, b) > ACROSS * areaOf(b);
+  });
+  let i = 0;
+  while (i < hit.length && hit[i]) i++;
+  return hit.indexOf(true, i);
+}
 
 function sample(pts) {
   const out = [];
@@ -57,6 +86,18 @@ export function find(s) {
     return spriteCache.get(vid);
   };
   const found = [];
+  const named = (effects, out = new Set()) => {
+    for (const e of effects || []) {
+      if (!e || typeof e !== 'object') continue;
+      if (typeof e.object === 'string') out.add(e.object);
+      for (const id of e.instead_of || []) out.add(id);
+      for (const k of ['then', 'else', 'chain']) if (Array.isArray(e[k])) named(e[k], out);
+      for (const b of e.beats || []) named(b?.effects, out);
+      for (const st of e.steps || []) named(st?.effects, out);
+      for (const c of e.choices || []) named(c?.then, out);
+    }
+    return out;
+  };
   // ctx: { room, start, shown: Set, hidden: Set }
   const walk = (effects, ctx, where) => {
     let room = ctx.room;
@@ -66,7 +107,7 @@ export function find(s) {
       if (e.type === 'set_view' && e.view) room = e.view;
       if (e.type === 'show_object' && e.object) { shown.add(e.object); hidden.delete(e.object); }
       if (e.type === 'hide_object' && e.object) { hidden.add(e.object); shown.delete(e.object); }
-      const inner = { room, start: ctx.start, shown, hidden };
+      const inner = { ...ctx, room, shown, hidden };
       if (e.type === 'play_pose') for (const id of e.instead_of || []) inner.hidden = new Set([...inner.hidden, id]);
       if (e.type === 'traverse' && Array.isArray(e.path) && e.path.length && room && !e.along
           && (!e.sprite_set || e.sprite_set === 'walk')) {
@@ -84,16 +125,25 @@ export function find(s) {
         const here = [...standing(room).filter((o) => !inner.hidden.has(o.id.replace(/@end$/, ''))),
           ...[...shown].map((id) => objs.get(id)).filter((o) => o?.sprite?.frame_width && o.position && o.layer !== 'floor'
             && !o.sprite.pass_through && (views.get(room)?.objects || []).includes(o.id))];
+        const from = ctx.label ? ` from ${ctx.label}` : '';
         for (const o of here) {
           const f = footOf(o);
           const i = pts.findIndex((p) => inFoot(f, p));
-          if (i < 0) continue;
-          const onto = inFoot(f, end);
-          found.push(`${where}: ${onto ? 'ends on' : 'walks through'} ${o.id.replace(/@end$/, '')} in ${room} at (${Math.round(pts[onto ? pts.length - 1 : i].x)}, ${Math.round(pts[onto ? pts.length - 1 : i].y)})`);
-          break;
+          const id = o.id.replace(/@end$/, '');
+          if (i >= 0) {
+            const onto = inFoot(f, end);
+            found.push(`${where}: ${onto ? 'ends on' : 'walks through'} ${id} in ${room}${from} at (${Math.round(pts[onto ? pts.length - 1 : i].x)}, ${Math.round(pts[onto ? pts.length - 1 : i].y)})`);
+            break;
+          }
+          const j = v && ctx.about?.has(id) ? acrossAt(s, v, pts, o) : -1;
+          if (j >= 0) {
+            found.push(`${where}: her figure crosses ${id} in ${room}${from} at (${Math.round(pts[j].x)}, ${Math.round(pts[j].y)})`);
+            break;
+          }
         }
         inner.start = end;
-        ctx = { ...ctx, start: end };
+        inner.label = '';
+        ctx = { ...ctx, start: end, label: '' };
       }
       for (const k of ['then', 'else', 'chain']) if (Array.isArray(e[k])) walk(e[k], inner, where);
       if (Array.isArray(e.beats)) for (const b of e.beats) walk(b?.effects, inner, where);
@@ -101,13 +151,36 @@ export function find(s) {
       if (Array.isArray(e.choices)) for (const c of e.choices) walk(c?.then, inner, where);
     }
   };
+  // every start a player can have in a room: each arrival into it, its own spot and every stand spot there
+  const arr = arrivals(s);
+  const startsCache = new Map();
+  const startsIn = (vid) => {
+    if (!startsCache.has(vid)) {
+      const v = views.get(vid), out = [], seen = new Set();
+      const add = (p, label) => {
+        if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
+        const k = `${Math.round(p.x)},${Math.round(p.y)}`;
+        if (!seen.has(k)) { seen.add(k); out.push({ p: { x: p.x, y: p.y }, label }); }
+      };
+      for (const a of arr) if (a.view === vid) add(a.at, `the arrival (${Math.round(a.at.x)}, ${Math.round(a.at.y)})`);
+      if (v?.character) add(v.character, `the view's spot (${v.character.x}, ${v.character.y})`);
+      for (const id of v?.objects || []) { const w = objs.get(id)?.walk_to; if (w && typeof w.x === 'number') add(w, `${id}'s stand spot`); }
+      startsCache.set(vid, out);
+    }
+    return startsCache.get(vid);
+  };
   for (const o of s.objects || []) {
     if (accept[o.id]) continue;
     const w = o.walk_to && typeof o.walk_to.x === 'number' ? { x: o.walk_to.x, y: o.walk_to.y } : null;
     for (const it of o.interactions || []) {
       if (accept[`${o.id} ${it.verb}`]) continue;
-      walk(it.then, { room: ownerView.get(o.id), start: it.in_place ? null : w, shown: new Set(), hidden: new Set() },
-        `${o.id} [${it.verb}${it.item ? ` ${it.item}` : ''}]`);
+      const room = ownerView.get(o.id), where = `${o.id} [${it.verb}${it.item ? ` ${it.item}` : ''}]`;
+      const starts = it.in_place ? startsIn(room) : [{ p: w, label: '' }];
+      const before = found.length;
+      for (const st of starts.length ? starts : [{ p: null, label: '' }]) {
+        walk(it.then, { room, start: st.p, label: st.label, about: named(it.then, new Set([o.id])), shown: new Set(), hidden: new Set() }, where);
+        if (found.length > before) break;   // one finding an action
+      }
     }
   }
   for (const ev of s.events || []) {

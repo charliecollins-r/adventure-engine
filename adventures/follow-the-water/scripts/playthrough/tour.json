@@ -1340,7 +1340,6 @@
     "clicks": true,
     "wait": 1200,
     "expect": {
-      "pose": "croc_turn",
       "line": "two knobs turn my way"
     }
   },

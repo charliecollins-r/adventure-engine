@@ -1,0 +1,9 @@
+{
+  "file": "sprites/react_croc_glide.png",
+  "frame_width": 70,
+  "frame_height": 16,
+  "columns": 3,
+  "rows": 1,
+  "frame_rate": 6,
+  "scale": 2.0
+}

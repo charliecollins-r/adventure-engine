@@ -2498,6 +2498,42 @@ test('walk through a sprite: a scripted walk, a walk to a death too, through or 
   assert.deepEqual(wt.check(off), []);
 });
 
+test('walk through a sprite: an in_place walk from every start, and her figure across the thing the action is about (round 25)', async () => {
+  const wt = await import('../lint/walk-through.mjs');
+  const kneel = { type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1, effects: [{ type: 'play_animation', object: 'snake', frames: [11, 12] }] }] };
+  const room = (then, inPlace = true) => ({
+    metadata: { lint: { walk_through: true } },
+    character: { sprite_sets: { idle: { frame_width: 45, frame_height: 89, scale: 2 } } },
+    views: [{ id: 'river', objects: ['heap', 'snake', 'fruit'], character: { x: 220, y: 540, facing: 'right', sprite_set: 'idle' },
+      walk_area: { floor: [[150, 480], [960, 480], [960, 700], [150, 700]] } },
+    { id: 'passage', objects: ['door'] }],
+    objects: [
+      { id: 'snake', position: { x: 684, y: 486 }, sprite: { file: 'sprites/snake.png', frame_width: 45, frame_height: 22, scale: 2 } },
+      { id: 'fruit', position: { x: 330, y: 476 }, sprite: { file: 'sprites/fruit.png', frame_width: 13, frame_height: 12, scale: 2 } },
+      { id: 'heap', position: { x: 420, y: 415 }, size: { width: 220, height: 170 }, walk_to: { x: 900, y: 600, facing: 'left' },
+        interactions: [{ verb: 'hand', ...(inPlace ? { in_place: true } : {}), then }] },
+      { id: 'door', position: { x: 0, y: 0 }, size: { width: 10, height: 10 },
+        interactions: [{ verb: 'move', then: [{ type: 'set_view', view: 'river', at: { x: 220, y: 540 } }] }] },
+    ],
+  });
+  // Follow the Water before round 25: answered in place, a from_here walk to the coil's far side; from the heap's
+  // stand spot it is clear, but from the river's way in her torso crosses the snake she is reaching for
+  const old = [{ type: 'traverse', path: [[748, 517]], sprite_set: 'walk', from_here: true, then: [kneel] }];
+  const f = wt.find(room(old));
+  assert.equal(f.length, 1);
+  assert.match(f[0], /^heap \[hand\]: her figure crosses snake in river from the arrival \(220, 540\)/);
+  assert.deepEqual(wt.find(room(old, false)), []);           // not in place: she starts at the stand spot only
+  // round 25: round in front of the heap to the coil's near side, kneeling short of it: clear from every start
+  const fixed = [{ type: 'traverse', path: [[560, 652]], sprite_set: 'walk', from_here: true,
+    then: [{ type: 'traverse', path: [[560, 652], [590, 628]], sprite_set: 'walk', then: [kneel] }] }];
+  assert.deepEqual(wt.find(room(fixed)), []);
+  // walking in front of something the action isn't about (a fruit on the way) is ordinary depth
+  const past = [{ type: 'traverse', path: [[330, 560]], sprite_set: 'walk', from_here: true }];
+  assert.deepEqual(wt.find(room(past)), []);
+  const about = [{ type: 'traverse', path: [[330, 560]], sprite_set: 'walk', from_here: true }, { type: 'hide_object', object: 'fruit' }];
+  assert.match(wt.find(room(about))[0], /crosses fruit/);
+});
+
 test('showcase walk-out row: the win follows a move, and a dip to black that fades back up before the card fails it', async () => {
   const { winFinale } = await import('../lint/showcase-checklist.mjs');
   const win = { type: 'game_over', result: 'win', title: 'Home' };

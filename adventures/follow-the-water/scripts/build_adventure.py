@@ -1290,8 +1290,10 @@ FLASH_GLINTS = [SHOW('mirror_glint'), MOVE_OBJ('mirror_glint', [GLINT_AT], 1.0, 
                 SHOW('flash_spot'), MOVE_OBJ('flash_spot', [FACE_AT], 1.6, hide_at_end=True, fade_out=0.5)]
 FLASH = [SF('flashed'), SCORE('flash', 2),
          SEQ(BEAT(SAY(FLASH_LINE, 'flash')),
+             # round 25 (the panel: an uneaten anona sat on the launch's hull once it had run in to the bar): the
+             # fruit goes under the flash's white, the game's last deed (nothing reads it after: the win follows)
              BEAT(CUE('flash', seconds=FLASH_CUE, color=[255, 250, 220]), *SFX('horn'), HIDE('launch_look'),
-                  SHOW('launch_wave'), *FLASH_GLINTS, at_voice=FLASH_AT),
+                  HIDE('anona'), SHOW('launch_wave'), *FLASH_GLINTS, at_voice=FLASH_AT),
              # round 23 (the panel: his "Hold on, I'm coming in!" came before her "Here! Over here!", and she stood
              # idle 2.8 s between the aim and the wave): the aim ends as the flash fades and she waves and shouts at
              # once; he answers her, and the launch runs in on his line
@@ -1303,7 +1305,8 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
                   *SFX('engine'), after_voice=True, wait=0.1),
              # round 24 (the panel: the dip to black came back up on the same shot before the card, which read as a
              # bug): once she has met the boat the picture goes to black and the card comes in the black (the fade
-             # back runs behind the card)
+             # back runs behind the card); round 25 (the panel: the room brightened behind the card about 1.5 s
+             # later): a game that ends in the black now keeps it under the card (the player, fadeCue.ts holdsBlack)
              BEAT(CUE('fade_to_black', seconds=1.2, hold=3.0, fade_back=0.8), after_voice=True, wait=FINALE_REST),
              BEAT(WIN_CARD, wait=1.4), in_view=False)]
 # the fer-de-lance asleep at the foot of the heap (owner, Dec 17 2026: danger): seen in the Look, warned on the first
@@ -1317,16 +1320,39 @@ SNAKE_HERE = NF('snake_gone')
 # below the heap (build_floors.py cuts the heap to its painted foot)
 SNAKE_AT = (684, 486)                       # on the pale gravel just past the heap's right end, where its dark back reads
 _SN = NELL['poses']['bitten']['snake']
-BITE_SPOT = (round(SNAKE_AT[0] + _SN[0] * 2), round(SNAKE_AT[1] + _SN[1] * 720 / 270))
-# round 24 (the panel: "my hand an inch away" from the heap's near end, the snake 80 units off at its far end): the
-# first reach is made at the snake's end of the heap, down on her knee on the gravel to its right, facing it, her hand
-# at the coil (SNAKE_KNEEL; snake_warn_stage), and she recoils from it, hands back (nell_recoil, build_reactions.py)
-SNAKE_KNEEL = (BITE_SPOT[0] + 12, BITE_SPOT[1] + 10)
-SNAKE_BITE = DEATH("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
-                   "Yellow Chin", "The barba amarilla doesn't move until it does. Never put a hand where a snake can "
-                                  "reach: rap the heap with the machete from the near end, and let it go.",
-                   cue='shake', go=[BITE_SPOT], facing='left', sets=[('bitten', None)], instead=['snake'],
-                   after=[HIDE('snake')])
+# round 25 (the panel: from the river's way in she still walked along the logs' feet, through the heap, and her
+# torso crossed the coil before she knelt on its far side): every reach at the snake is made from the near side, in
+# front of the heap's right-hand end. She walks round well in front of the heap (SNAKE_WAY, on the open gravel the
+# floor now reaches below it, build_floors.py) and kneels at SNAKE_KNEEL facing right, her hand on the heap's end
+# and the coil just behind it, up the gravel: her head stays left of the coil's left edge (659, or 641 reared) and
+# below its foot band is all of her that shares its height, so no frame of her crosses it from any start (the
+# arrival, the view spot and every stand spot: tools/lint/walk-through.mjs)
+SNAKE_WAY = (480, 656)
+SNAKE_KNEEL = (590, 628)
+# the strike: she is bitten where she kneels; the drawn coil of her `bitten` set lies at her right, so the snake
+# first pours down off the heap's end to that spot (snake_slide), then the set plays (it was staged on the coil's far
+# side, which she reached by crossing in front of it)
+BITE_COIL = (round(SNAKE_KNEEL[0] + _SN[0] * 2), round(SNAKE_KNEEL[1] - _SN[1] * 720 / 270))
+SNAKE_STRIKES = [HIDE('snake'), SHOW('snake_slide'),
+                 MOVE_OBJ('snake_slide', [(668, 540), BITE_COIL], 0.6, facing='left', hide_at_end=True)]
+
+
+def SNAKE_ROUND(then, facing='right'):
+    """From wherever she stands, round in front of the heap to the near side of the snake (round 25)."""
+    return TRAVERSE([SNAKE_WAY], None, 'walk', from_here=True,
+                    then=[TRAVERSE([SNAKE_WAY, SNAKE_KNEEL], None, 'walk', facing=facing, then=then)])
+
+
+SNAKE_BITE = SEQ(BEAT(SAY("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful."),
+                      CUE('shake', seconds=1.2),
+                      SNAKE_ROUND([{'type': 'play_pose', 'facing': 'right',
+                                    'steps': [{'sprite_set': 'kneel', 'seconds': 0.8, 'effects': SNAKE_STRIKES},
+                                              {'sprite_set': 'bitten', 'seconds': max(ANIM('bitten') + 0.6, 5.5)}],
+                                    'then': [HIDE('snake'),
+                                             DIE("Yellow Chin", "The barba amarilla doesn't move until it does. "
+                                                 "Never put a hand where a snake can reach: rap the heap with the "
+                                                 "machete from the near end, and let it go.", **DEATH_SOUND)]}])),
+                in_view=False)
 # round 23 (the panel: a first try with fire on the heap read as a death with only an optional Look before it): the
 # warning is staged: down at the heap, the snake draws back into its S with its tongue going (its sheet's last four
 # columns, a one-shot play_animation: presentation only), and she flinches back from it (pose_props)
@@ -1721,6 +1747,9 @@ def CROC_DEATH(facing):
 # back onto the clay (`croc_warned`; the zone's flag cleared at once so the strike below doesn't fire in the same
 # pass); the second time she comes to rest there, it takes her.
 CROC_BACK = {'west': (440, 600), 'east': (620, 586)}
+# round 25: the swimming croc of the warning (build_reactions.py croc_glide), CROC_GLIDE_DOWN rows of wake below it
+CROC_GLIDE_REST = (CROC_REST[0], CROC_REST[1] + round(5 * 720 / 270))
+CROC_GLIDE = (34, 14)                                # round 25: how far it swims in at her (x toward her, y toward the bank)
 CROC_EVENTS = [
     *[{'id': f'croc_warns_{side}',
        'trigger': {'type': 'all_of', 'conditions': [{'type': 'view_is', 'view': 'aguada'}, F('croc_edge', side),
@@ -1735,9 +1764,15 @@ CROC_EVENTS = [
        'effects': [SF('croc_warned'), SF('croc_edge', 'false'), {'type': 'set_character', 'facing': facing},
                    SAY("The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the "
                        "clay. Two body lengths, Pruitt said."),
-                   {'type': 'play_pose', 'steps': [{'object': 'croc_turn' if side == 'west' else 'croc_turn_e',
-                                                    'seconds': 2.4}], 'hide_player': False,
-                    'instead_of': ['croc'], 'then': [TRAVERSE([CROC_BACK[side]], from_here=True,
+                   # round 25 (the panel: the glide was five game pixels out and back): the croc swims in at her,
+                   # CROC_GLIDE units toward her side of the bank, its V of wake trailing, then backs off to its spot
+                   HIDE('croc'), SHOW('croc_glide'),
+                   MOVE_OBJ('croc_glide', [(CROC_GLIDE_REST[0] + (-1 if side == 'west' else 1) * CROC_GLIDE[0],
+                                            CROC_GLIDE_REST[1] + CROC_GLIDE[1])], 1.3,
+                            facing='left' if side == 'west' else 'right',
+                            then=[MOVE_OBJ('croc_glide', [CROC_GLIDE_REST], 1.6, hide_at_end=True, then=[SHOW('croc')])]),
+                   {'type': 'play_pose', 'steps': [{'sprite_set': 'idle', 'seconds': 2.4}],
+                    'then': [TRAVERSE([CROC_BACK[side]], from_here=True,
                                                               then=[{'type': 'set_character', 'facing': 'down'},
                                  # not once she has it: a click on the tin made on the walk out is played as it
                                  # ends (round 20: it was dropped), and can land before this line
@@ -1859,12 +1894,8 @@ hill_objs = [
 for o in aguada_objs:
     if o['id'] == 'croc':
         o['position'] = {'x': CROC_REST[0], 'y': CROC_REST[1]}      # in the open water between the lily pads
-CROC_TURN_DROP = round(6 * 720 / 270)                # build_reactions.py CROC_TURN_DOWN rows below the croc's foot
-aguada_objs.append(prop('croc_turn', 'Crocodile', CROC_REST[0], CROC_REST[1] + CROC_TURN_DROP,
-                        S('react_croc_turn', pass_through=True), visible=False))
-# round 24: the same turn gliding the other way, for her on the east half of the bank (build_reactions.py)
-aguada_objs.append(prop('croc_turn_e', 'Crocodile', CROC_REST[0], CROC_REST[1] + CROC_TURN_DROP,
-                        S('react_croc_turn_e', pass_through=True), visible=False))
+aguada_objs.append(prop('croc_glide', 'Crocodile', *CROC_GLIDE_REST, S('react_croc_glide', pass_through=True),
+                        visible=False))
 
 # ── the jungle as a larder (owner, Dec 19 2026: "food is available in 75% of the screens ... how rich the jungle is
 # in nutrients. So you can find edible food anywhere. So we never get rid of the meter. And we put some like poisonous
@@ -2565,9 +2596,10 @@ def _mountains_scene():
         'sprites': [{**plane, 'frame_rate': 0, 'frames': [0], 'scale': 0.95, 'at': [-20, 250],
                      'move': {'to': [880, 268], 'seconds': 19}, 'bob': {'amount': 2, 'period': 2.1}}],
         **({'sounds': [{'file': 'audio/intro_cruise.mp3', 'delay': 0, 'volume': 0.6}]} if have('audio/intro_cruise.mp3') else {}),
-        # the valley mist drifting, far below
-        'effects': [{'type': 'particles', 'motion': 'drift', 'area': [0, 470, 960, 110], 'count': 16, 'color': [232, 238, 244],
-                     'size': 12, 'alpha': 0.25, 'speed': 5}],
+        # the valley mist drifting, far below; round 25 (the panel: 12-unit squares at a quarter alpha read as boxes
+        # over the canopy): fine motes of it, one or two game pixels each, more of them
+        'effects': [{'type': 'particles', 'motion': 'drift', 'area': [0, 470, 960, 110], 'count': 30, 'color': [232, 238, 244],
+                     'size': 4, 'alpha': 0.3, 'speed': 5}],
         # Pruitt and his rule here, a breath between (about 17 s from the dissolve in to the dissolve out); "Two hundred
         # miles of trees. One engine." is the valley's, where the engine dies
         'lines': [{**NL[4], 'pause': 0.5}, {**NL[5], 'pause': 0.4}],
@@ -3002,7 +3034,8 @@ adventure = {
                               'lianas_kneel': 'she kneels: the frame is cropped to the kneeling figure'},
                  # round 18: he is swapped in from the tail-swing sheet, whose top is his seat (the sheet's foot
                  # is his lowest reach, so the two positions are 82 units apart though he never jumps)
-                 'pop_in': {'capuchin_eat': 'swapped in from capuchin_hang at the top of its swing, on his seat',
+                 'pop_in': {'croc': 'swapped back in for croc_glide as the swim back ends on its own spot (round 25)',
+                            'capuchin_eat': 'swapped in from capuchin_hang at the top of its swing, on his seat',
                             # round 24: it glints now and then, so it counts as animated
                             'mirror_ground': 'where mirror_drop lands'},
                  'stand_spot': {'launch_look': 'she signals the launch out on the river from her mark on the bar (the mirror, a wave, a shout): across water, never a reach',
@@ -3024,7 +3057,12 @@ adventure = {
                  'design_opening': True,
                  # round 19: a run that ends on her, or a pose turned from what she acts on (the launch at the fire)
                  # round 24: at the finale she walks up to the beached launch on the bar, in front of its stern
-                 'move_near': {'accept': {'launch_look use_item mirror': 'she meets the beached launch'}},
+                 'move_near': {'accept': {'launch_look use_item mirror': 'she meets the beached launch',
+                                          # round 25: the first reach is made at the heap's right-hand end, kneeling
+                                          # in front of it facing right, the snake behind it (the box's middle is left)
+                                          **{f'driftwood {v}': "she reaches for the heap's right-hand end, the snake behind it"
+                                             for v in ('hand', 'use_item torch', 'use_item tinder', 'use_item lighter',
+                                                       'use_item green_leaves')}}},
                  # round 24: at the heap she kneels at the snake's end, facing the snake, the heap's box behind her
                  'deed_facing': {'driftwood': 'she faces the snake, left of the heap'},
                  # round 24: no scripted walk through or onto a sprite (the snake's second try did both); the walk
@@ -3751,7 +3789,8 @@ def food_flags(adventure):
 
 def snake_warn_stage(adventure):
     """Round 24: every first reach at the heap or the snake that shows her the snake (REAR_UP in a pose) is made at the
-    snake's end: answered in place, she walks round below the heap to SNAKE_KNEEL, kneels facing the coil, the snake
+    snake's end: answered in place, she walks round in front of the heap (SNAKE_ROUND) to SNAKE_KNEEL, the near side
+    of the coil, kneels facing it, the snake
     draws back and she recoils (her own sets, so it plays wherever she comes from); its words and flag follow the walk."""
     n = 0
     for o in adventure['objects']:
@@ -3766,10 +3805,9 @@ def snake_warn_stage(adventure):
                      {'sprite_set': 'recoil', 'seconds': RECOIL_HOLD, **({'effects': deeds} if deeds else {})}]
             rest = [e for e in then if e is not pose]
             it['in_place'] = True
-            it['then'] = [TRAVERSE([SNAKE_KNEEL], None, 'walk', from_here=True, facing='left',
-                                   then=[{'type': 'play_pose', 'steps': steps, 'facing': 'left',
-                                          'then': [{'type': 'set_character', 'sprite_set': 'idle', 'facing': 'left'}]},
-                                         *rest])]
+            it['then'] = [SNAKE_ROUND([{'type': 'play_pose', 'steps': steps, 'facing': 'right',
+                                        'then': [{'type': 'set_character', 'sprite_set': 'idle', 'facing': 'right'}]},
+                                       *rest])]
             n += 1
     assert n >= 5, n
 
