@@ -80,7 +80,8 @@
         "driftwood_kneel": "she kneels: the frame is cropped to the kneeling figure",
         "driftwood_kneel_torch": "she kneels: the frame is cropped to the kneeling figure",
         "driftwood_kneel_leaves": "she kneels: the frame is cropped to the kneeling figure",
-        "bananas_plant_chop_high": "the machete raised over her head: her own size, the blade above it"
+        "bananas_plant_chop_high": "the machete raised over her head: her own size, the blade above it",
+        "lianas_chop_high": "the machete raised over her head: her own size, the blade above it"
       },
       "pop_in": {
         "capuchin_eat": "swapped in from capuchin_hang at the top of its swing, on his seat"
@@ -1194,6 +1195,7 @@
         "to_trail",
         "crash_to_swath",
         "crash_path",
+        "crash_path_open",
         "lane_debris",
         "lane_brush",
         "crash_hummingbird",
@@ -1887,11 +1889,14 @@
         "mirror_ground",
         "fig_to_crash",
         "fig_to_ruin",
+        "liana_fall",
         "fallen_figs",
         "fig_sulphur",
         "nell",
         "lianas_chop_up",
-        "lianas_chop_down",
+        "lianas_chop_high",
+        "lianas_rope",
+        "lianas_coil",
         "water_vine_chop_up",
         "water_vine_chop_down",
         "water_vine_drink",
@@ -2409,9 +2414,11 @@
       "objects": [
         "stump",
         "stump_split",
+        "stump_whole",
         "berries",
         "stump_east",
         "stump_east_split",
+        "stump_east_whole",
         "dead_pines",
         "valley",
         "ridge_to_cave",
@@ -6288,9 +6295,10 @@
                 [600, 640],
                 [602, 672],
                 [605, 704],
-                [608, 760]
+                [608, 760],
+                [612, 960]
               ],
-              "seconds": 2.0,
+              "seconds": 5.2,
               "sprite_set": "walk",
               "facing": "down",
               "hide_at_end": true,
@@ -6317,9 +6325,10 @@
                 [600, 640],
                 [602, 672],
                 [605, 704],
-                [608, 760]
+                [608, 760],
+                [612, 960]
               ],
-              "seconds": 2.0,
+              "seconds": 5.2,
               "sprite_set": "walk",
               "facing": "down",
               "hide_at_end": true,
@@ -6372,6 +6381,44 @@
       "initial_state": "default",
       "initially_visible": true,
       "layer": "floor"
+    },
+    {
+      "id": "crash_path_open",
+      "name": "Lane",
+      "description": "Lane.",
+      "position": {
+        "x": 600,
+        "y": 720
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/crash_path_open.png",
+        "frame_width": 74,
+        "frame_height": 46,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "lane_cut",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "lane_debris",
@@ -8036,9 +8083,9 @@
         "facing": "left"
       },
       "sprite": {
-        "file": "sprites/food_plums.png",
-        "frame_width": 15,
-        "frame_height": 8,
+        "file": "sprites/food_nance.png",
+        "frame_width": 23,
+        "frame_height": 14,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -8668,7 +8715,7 @@
                   "seconds": 0.3
                 },
                 {
-                  "object": "lianas_chop_down",
+                  "object": "lianas_chop_high",
                   "seconds": 0.35,
                   "sound": "audio/chop.mp3"
                 },
@@ -8677,9 +8724,35 @@
                   "seconds": 0.3
                 },
                 {
-                  "object": "lianas_chop_down",
+                  "object": "lianas_chop_high",
                   "seconds": 0.45,
-                  "sound": "audio/chop.mp3",
+                  "sound": "audio/chop.mp3"
+                },
+                {
+                  "object": "lianas_rope",
+                  "seconds": 1.3,
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "liana_fall"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "liana_fall",
+                      "path": [
+                        [704, 330],
+                        [700, 470],
+                        [698, 566]
+                      ],
+                      "seconds": 0.8,
+                      "hide_at_end": true,
+                      "fade_out": 0.3
+                    }
+                  ]
+                },
+                {
+                  "object": "lianas_coil",
+                  "seconds": 1.6,
                   "effects": [
                     {
                       "type": "add_item",
@@ -9777,6 +9850,35 @@
         "y": 540,
         "facing": "right"
       }
+    },
+    {
+      "id": "liana_fall",
+      "name": "Liana",
+      "description": "Liana.",
+      "position": {
+        "x": 704,
+        "y": 330
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/liana_fall.png",
+        "frame_width": 14,
+        "frame_height": 66,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
     },
     {
       "id": "fallen_figs",
@@ -15448,6 +15550,42 @@
       ]
     },
     {
+      "id": "stump_whole",
+      "name": "Burnt stump",
+      "description": "Burnt stump.",
+      "position": {
+        "x": 538,
+        "y": 416
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stump_whole.png",
+        "frame_width": 46,
+        "frame_height": 63,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_not",
+          "flag": "stump_split",
+          "value": "true"
+        }
+      ]
+    },
+    {
       "id": "berries",
       "name": "Red berries",
       "description": "A bush hung with shiny red berries.",
@@ -15750,6 +15888,42 @@
       "visible_when": [
         {
           "type": "flag_is",
+          "flag": "stump_east_split",
+          "value": "true"
+        }
+      ]
+    },
+    {
+      "id": "stump_east_whole",
+      "name": "Burnt stump",
+      "description": "Burnt stump.",
+      "position": {
+        "x": 930,
+        "y": 552
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/stump_east_whole.png",
+        "frame_width": 30,
+        "frame_height": 27,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_not",
           "flag": "stump_east_split",
           "value": "true"
         }
@@ -16241,7 +16415,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Little yellow cherries in the grass under the pines: nance, craboo. The pine ridge's own fruit. Those berries over there I can't name; these I can."
+              "text": "Little yellow cherries in the grass under the pines: nance, craboo. The pine ridge's own fruit. Those berries over there I can't name; these I can.",
+              "voice": "audio/voice/nell_45448852.mp3"
             }
           ]
         },
@@ -16287,7 +16462,8 @@
             },
             {
               "type": "message",
-              "text": "Sour, sweet, then that cheesy smell. A handful, and the ridge stops tilting."
+              "text": "Sour, sweet, then that cheesy smell. A handful, and the ridge stops tilting.",
+              "voice": "audio/voice/nell_91cca173.mp3"
             },
             {
               "type": "set_flag",
@@ -16303,9 +16479,9 @@
         "facing": "left"
       },
       "sprite": {
-        "file": "sprites/food_plums.png",
-        "frame_width": 15,
-        "frame_height": 8,
+        "file": "sprites/food_nance.png",
+        "frame_width": 23,
+        "frame_height": 14,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -20269,7 +20445,7 @@
               "steps": [
                 {
                   "object": "launch_look_mirror",
-                  "seconds": 2.6,
+                  "seconds": 8.0,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -20298,7 +20474,7 @@
                   ]
                 },
                 {
-                  "after_voice": true,
+                  "at_voice": 7.0,
                   "effects": [
                     {
                       "type": "visual_cue",
@@ -20826,8 +21002,8 @@
       },
       "sprite": {
         "file": "sprites/food_anona.png",
-        "frame_width": 12,
-        "frame_height": 11,
+        "frame_width": 13,
+        "frame_height": 12,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -26821,7 +26997,7 @@
       "description": "Crocodile.",
       "position": {
         "x": 620,
-        "y": 442
+        "y": 450
       },
       "size": {
         "width": 10,
@@ -26833,9 +27009,9 @@
       },
       "sprite": {
         "file": "sprites/react_croc_turn.png",
-        "frame_width": 38,
-        "frame_height": 12,
-        "columns": 8,
+        "frame_width": 54,
+        "frame_height": 15,
+        "columns": 10,
         "rows": 1,
         "frame_rate": 4,
         "scale": 2.0,
@@ -27883,7 +28059,7 @@
       "initially_visible": false
     },
     {
-      "id": "lianas_chop_down",
+      "id": "lianas_chop_high",
       "name": "Nell",
       "description": "Nell.",
       "position": {
@@ -27899,9 +28075,67 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_chop_down_r.png",
-        "frame_width": 106,
-        "frame_height": 84,
+        "file": "sprites/nell_chop_high_r.png",
+        "frame_width": 63,
+        "frame_height": 110,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "lianas_rope",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 640,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_rope_r.png",
+        "frame_width": 118,
+        "frame_height": 81,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "lianas_coil",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 640,
+        "y": 560
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_coil_r.png",
+        "frame_width": 29,
+        "frame_height": 88,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -31393,17 +31627,8 @@
           "value": "false"
         },
         {
-          "type": "play_pose",
-          "steps": [
-            {
-              "object": "croc_turn",
-              "seconds": 2.2
-            }
-          ],
-          "hide_player": false,
-          "instead_of": [
-            "croc"
-          ]
+          "type": "set_character",
+          "facing": "up"
         },
         {
           "type": "message",
@@ -31411,11 +31636,26 @@
           "voice": "audio/voice/nell_dead34e3.mp3"
         },
         {
-          "type": "traverse",
-          "path": [
-            [440, 600]
+          "type": "play_pose",
+          "steps": [
+            {
+              "object": "croc_turn",
+              "seconds": 2.4
+            }
           ],
-          "from_here": true
+          "hide_player": false,
+          "instead_of": [
+            "croc"
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [440, 600]
+              ],
+              "from_here": true
+            }
+          ]
         }
       ]
     },
@@ -31457,17 +31697,8 @@
           "value": "false"
         },
         {
-          "type": "play_pose",
-          "steps": [
-            {
-              "object": "croc_turn",
-              "seconds": 2.2
-            }
-          ],
-          "hide_player": false,
-          "instead_of": [
-            "croc"
-          ]
+          "type": "set_character",
+          "facing": "up"
         },
         {
           "type": "message",
@@ -31475,11 +31706,26 @@
           "voice": "audio/voice/nell_dead34e3.mp3"
         },
         {
-          "type": "traverse",
-          "path": [
-            [620, 586]
+          "type": "play_pose",
+          "steps": [
+            {
+              "object": "croc_turn",
+              "seconds": 2.4
+            }
           ],
-          "from_here": true
+          "hide_player": false,
+          "instead_of": [
+            "croc"
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [620, 586]
+              ],
+              "from_here": true
+            }
+          ]
         }
       ]
     },
@@ -31705,6 +31951,37 @@
           "type": "message",
           "text": "I'm worn out. I need to eat something.",
           "voice": "audio/voice/nell_32b22f62.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tito_feeds_her",
+      "one_shot": true,
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "trail"
+          },
+          {
+            "type": "meter_below",
+            "meter": "energy",
+            "threshold": 3
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "meter_set",
+          "meter": "energy",
+          "value": "max"
+        },
+        {
+          "type": "message",
+          "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
+          "speaker": "tito",
+          "voice": "audio/voice/tito_c8ba196a.mp3"
         }
       ]
     }

@@ -366,6 +366,68 @@ for name, piece in zip(POSE_NAMES, ps):
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
 
+# round 22 (the panel: at the fig she swung level at air while her line says "I cut one as high as I can reach and
+# pull ... comes down in loops. I coil it over my shoulder"): the cut is the high stroke (chop_high), then the sheet's
+# rope pose hauling the cut vine down (`nell_rope_r`, unused until now), then her standing side frame with the coil
+# over her shoulder (`nell_coil_r`): an open oval of liana two pixels thick from the shoulder to the hip, a dark line
+# between its turns, the lay lit on the top, drawn on the frame pixel by pixel; and the vine itself falling
+# (`liana_fall`, build_adventure.py moves it down beside her)
+LIANA_C = {'hi': (184, 150, 86), 'li': (132, 98, 50), 'mi': (94, 66, 34), 'dk': (60, 40, 22), 'ink': OUTLINE}
+
+
+def coil_on(cell, pad=5):
+    out = np.pad(cell, ((0, 0), (pad, pad), (0, 0)))   # both sides: her feet stay at the frame's middle
+    al = out[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    top, bot = int(ys[0]), int(ys[-1])
+    hgt = bot - top
+    y0, y1 = top + int(hgt * 0.22), top + int(hgt * 0.52)          # shoulder to hip
+    torso = [np.nonzero(al[y])[0] for y in range(y0, y1)]
+    cx = float(np.median([(r.min() + r.max()) / 2 for r in torso if len(r)])) - 3.0   # hung toward her back
+    cy, rx, ry = (y0 + y1) / 2, max(6.5, hgt * 0.085), (y1 - y0) / 2
+    h, w = out.shape[:2]
+    # three turns of the coil, each a loop a pixel off the last, so it reads as rope wound round, not one ring
+    for k, (ox, oy, grow) in enumerate(((-1.5, -1.0, 0.0), (0.0, 0.5, 0.6), (1.5, 1.5, 0.0))):
+        lx, ly, lrx, lry = cx + ox, cy + oy, rx + grow, ry + grow
+        for y in range(h):
+            for x in range(w):
+                r = ((x + 0.5 - lx) / lrx) ** 2 + ((y + 0.5 - ly) / lry) ** 2
+                ang = math.atan2(y + 0.5 - ly, x + 0.5 - lx)
+                if 0.74 <= r <= 1.0:
+                    c = LIANA_C['li'] if ang < -0.5 else LIANA_C['dk'] if ang > 0.9 else LIANA_C['mi']
+                    if (x + 2 * y + k) % 4 == 0:          # the lay of the rope: a lit twist on top, dark below
+                        c = LIANA_C['hi'] if c == LIANA_C['li'] else LIANA_C['dk']
+                    out[y, x] = (*c, 255)
+                elif 1.0 < r <= 1.22 or 0.6 <= r < 0.74:
+                    out[y, x] = (*LIANA_C['ink'], 255)
+    return out
+
+
+def liana_fall(n=64):
+    """The cut liana falling: a woody vine two to three pixels wide, kinked as it drops, lit on its left."""
+    w = 12
+    a = np.zeros((n + 2, w + 2, 4), np.uint8)
+    for y in range(n):
+        x = int(round(w / 2 + 3.2 * math.sin(y / 7.0) + (1 if y > n * 0.7 else 0) * (y - n * 0.7) * 0.3))
+        for dx, c in ((-1, LIANA_C['li']), (0, LIANA_C['mi']), (1, LIANA_C['dk'])):
+            if 0 <= x + dx < w:
+                a[y + 1, x + dx + 1] = (*c, 255)
+        if y % 9 == 4 and 0 <= x + 2 < w:                    # a leaf left on it
+            a[y + 1, x + 3] = (*LIANA_LEAF, 255)
+    filled = a[..., 3] > 0
+    ring = ndimage.binary_dilation(filled) & ~filled
+    a[ring] = (*OUTLINE, 255)
+    return a
+
+
+LIANA_LEAF = (72, 110, 44)
+(_rope,), _, _ = S.cells([POSE_CELLS['rope']], anchor='feet', pad=1)
+save([_rope], 'nell_rope_r', frame_rate=0)
+(_coil,), _, _ = S.cells([coil_on(idle[1][0])], anchor='feet', pad=1)
+save([_coil], 'nell_coil_r', frame_rate=0)
+save([liana_fall()], 'liana_fall')
+
+
 # round 20 (the panel: "Low strokes, away from my legs", and the pose swung the blade up over her head): the lane's
 # strokes are struck low, from the waist. chop_down's blade (every column past her fist, the rightmost skin) is turned
 # about the fist by a whole-pixel shear: `k` rows a column, up for the wind-up and down into the tops for the stroke;
@@ -815,24 +877,40 @@ tc, TW, TH = S.cells(tito_cells, anchor='feet', pad=1)
 # grey moustache, like Nell's
 
 
-def rope_coil(cell, cx=15.5, cy=31.0, rx=5.2, ry=7.0):
+def rope_coil(cell, cx=15.5, cy=31.0, rx=5.4, ry=7.2):
     """round 21 (the panel: his Look says "a coil of rope over his shoulder", voiced, and none was drawn): a coil of
-    rope hung from the strap on his right shoulder at his side, an oval ring two pixels thick with the rope's lay in it
-    and a dark edge each side, drawn on his frame pixel by pixel."""
+    rope hung from the strap on his right shoulder at his side, drawn on his frame pixel by pixel. Round 22 (the
+    panel: it read as a disc): an open ring with his shirt showing through the middle, two turns (a thin dark line
+    between them), the lay of the rope as lit twists along its top, a gap low on the far side where the loose end
+    hangs out and down."""
     out = cell.copy()
     h, w = out.shape[:2]
-    light, mid, dark, ink = (190, 158, 100), (150, 118, 70), (108, 80, 46), (52, 36, 22)
+    hi, light, mid, dark, ink = (226, 200, 146), (190, 158, 100), (150, 118, 70), (108, 80, 46), (52, 36, 22)
+    gap = (0.55, 1.15)                                   # radians: the open stretch, low on his far side
     for y in range(h):
         for x in range(w):
             r = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2
-            if 0.5 <= r <= 1.0:
-                ang = math.atan2(y + 0.5 - cy, x + 0.5 - cx)
+            ang = math.atan2(y + 0.5 - cy, x + 0.5 - cx)
+            if gap[0] < ang < gap[1] and r <= 1.38:
+                continue
+            if 0.58 <= r <= 1.0:
                 c = light if -2.4 < ang < -0.6 else dark if 0.6 < ang < 2.4 else mid
-                if (x + y) % 3 == 0 and c != dark:      # the lay of the rope
-                    c = mid if c == light else dark
+                if 0.76 <= r < 0.84:
+                    c = ink                              # between the two turns
+                elif (x + y) % 3 == 0:                   # the lay of the rope: a lit twist on the top, dark below
+                    c = hi if c == light else dark
                 out[y, x] = (*c, 255)
-            elif 1.0 < r <= 1.38 or 0.33 <= r < 0.5:
+            elif 1.0 < r <= 1.38 or 0.42 <= r < 0.58:
                 out[y, x] = (*ink, 255)
+    # the loose end out of the gap, hanging two pixels wide down his side
+    ex = int(round(cx + rx * math.cos(0.85)))
+    ey = int(round(cy + ry * math.sin(0.85)))
+    for k in range(5):
+        for dx, c in ((-1, ink), (0, mid if k % 2 else light), (1, dark), (2, ink)):
+            if 0 <= ey + k < h and 0 <= ex + dx < w:
+                out[ey + k, ex + dx] = (*c, 255)
+    if 0 <= ey + 5 < h:
+        out[ey + 5, ex - 1:ex + 3] = (*ink, 255)
     return out
 
 
@@ -1234,6 +1312,35 @@ def trodden_path(w=74, h=46, top=40, seed=7):
 save([trodden_path()], 'crash_path')
 
 
+# round 22 (the panel: once cut, the lane showed no payoff for "going on down into daylight"): the same drag with the
+# open sky over the swath falling on it, shown once the tops are cut: from about a third of the way down the earth
+# warms and lightens row by row in whole pixels to sunlit clay at the frame's foot, the edge fronds lit yellow-green
+def sunlit_path():
+    a = trodden_path()
+    h = a.shape[0]
+    suns = [(70, 56, 36), (90, 72, 46), (112, 92, 58), (134, 112, 72)]
+    ferns = [(62, 92, 36), (82, 116, 44), (106, 140, 54)]
+    for y in range(h):
+        k = (y - h * 0.3) / (h * 0.7) * len(suns)
+        for x in range(a.shape[1]):
+            if not a[y, x, 3]:
+                continue
+            band = int(k + (0.5 if (x + y) % 2 else 0))   # a checker between bands, no blur
+            if band < 0:
+                continue
+            c = tuple(int(v) for v in a[y, x, :3])
+            if c[1] > c[0] + 8:                            # a frond
+                a[y, x, :3] = ferns[min(band, 2)]
+            elif sum(c) > 400:                             # a splinter stays pale
+                continue
+            else:
+                a[y, x, :3] = suns[min(band, 3)]
+    return a
+
+
+save([sunlit_path()], 'crash_path_open')
+
+
 # the lane blocked (owner, Dec 19 2026: "make the lane macheteable"): the tops the Cub brought down coming in, lying
 # across the lane's head until she cuts it open.
 # round 18 (the owner: the code-drawn tangle "looks a little too messy ... generate something proper that sticks out
@@ -1326,20 +1433,29 @@ def lane_debris(w=96, h=22, seed=20):
         tops = [y - (k // rise if rise > 0 else 0) for k in range(n)]
         for k, t in enumerate(tops):
             xx = x + k
-            a[t - 1, xx] = (*ink, 255)                  # outline over the bark
-            a[t, xx] = (*lit, 255)
-            a[t + 1, xx] = (*(lit if k % 5 == 2 else bark), 255)   # a lit knot in the bark now and then
-            a[t + 2, xx] = (*bark, 255)
+            # round 22 (the panel: smooth bands with ringed ends read as pipes): furrowed bark, its top edge broken
+            # by a raised plate now and then, dark cracks running across it
+            furrow = k % 4 == 1 or k % 7 == 4
+            if k % 6 == 3:
+                a[t - 2, xx] = (*ink, 255)              # a bark plate standing proud of the line
+                a[t - 1, xx] = (*bark, 255)
+            else:
+                a[t - 1, xx] = (*ink, 255)              # outline over the bark
+            a[t, xx] = (*(bark if furrow else lit), 255)
+            a[t + 1, xx] = (*(dark if furrow else lit if k % 5 == 2 else bark), 255)
+            a[t + 2, xx] = (*(dark if furrow else bark), 255)
             a[t + 3, xx] = (*dark, 255)
             a[t + 4, xx] = (*ink, 255)
             a[t + 5, xx] = (*shade, 255)                # its shadow on the dirt
-        for e, side in ((0, -1), (n - 1, 1)):           # the cut faces: ochre rings round a fresh pale centre
+        for e, side in ((0, -1), (n - 1, 1)):           # the cut ends: a ragged bark rim round a hacked ochre face
             t = tops[e]
-            for dx in (0, side):
+            for i, dx in enumerate((0, side)):
                 xx = x + e + dx
-                for dy, c in ((-1, ink), (0, OCHRE[1]), (1, CUT_FACE), (2, CUT_FACE), (3, OCHRE[0]), (4, ink)):
+                face = ((-1, ink), (0, dark), (1, OCHRE[1]), (2, OCHRE[0]), (3, dark), (4, ink)) if i == 0 else \
+                       ((0, ink), (1, OCHRE[1]), (2, CUT_FACE if side < 0 else OCHRE[1]), (3, ink))
+                for dy, c in face:
                     a[t + dy, xx] = (*c, 255)
-            a[t: t + 4, x + e + 2 * side] = (*ink, 255)
+            a[t + 1: t + 3, x + e + 2 * side] = (*ink, 255)   # the hacked end, narrower than the log
     log(3, 11, 22, 6)                                   # down the lane's left side, rising toward the clearing
     log(70, 15, 20, 0)                                  # and lying along its right
     for _ in range(26):                                 # torn leaves beside the logs, off the lane's middle
@@ -1395,23 +1511,32 @@ STUMP_SPLIT = {'stump_split': ((246, 93, 292, 156), (268, 99), 7, 30),
                'stump_east_split': ((450, 180, 480, 207), (466, 186), 5, 15)}
 
 
-def stump_split(box, notch, nw, depth):
+def stump_split(box, notch, nw, depth, split=True):
+    """round 22 (the panel: the unsplit stumps' glowing orange hearts read as embers): the heart drawn as weathered
+    grey-brown pine (each pixel's brightness rank kept, its colour from four greys) with one thin resin streak down it,
+    amber with a glint; split, the notch shows the fresh resin wood the only bright amber on the stump."""
     a = np.array(Image.open('backgrounds/source/ridge_low.png').convert('RGB')).astype(int)
     x0, y0, x1, y1 = box
     c = a[y0:y1, x0:x1].copy()
     r, g, b = c[..., 0], c[..., 1], c[..., 2]
     heart = (r > 120) & (r > g + 30) & (g >= b)        # the glowing resin
     out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
-    # amber pitch: each resin pixel's brightness rank kept, its colour from three ambers (no orange glow left)
     lum = r + g + b
     lo, hi = np.percentile(lum[heart], 10), np.percentile(lum[heart], 90)
     t = np.clip((lum - lo) / max(1, hi - lo), 0, 1)
-    ambers = np.array([(64, 36, 14), (112, 70, 24), (158, 108, 42)])
-    k = np.minimum((t * 3).astype(int), 2)
-    out[heart, :3] = ambers[k[heart]]
+    woods = np.array([(52, 44, 38), (78, 68, 58), (108, 96, 82), (142, 128, 108)])
+    k = np.minimum((t * 4).astype(int), 3)
+    out[heart, :3] = woods[k[heart]]
     out[heart, 3] = 255
-    nx, ny = notch
+    nx, _ = notch
     ny = y0 + int(np.nonzero(heart[:, nx - x0])[0].min()) + 1   # the notch starts inside the heart's top
+    # the resin streak: a thin amber vein down the heart beside the notch's line, a glint at its top
+    sx = nx + max(2, nw // 2 + 2) - x0
+    rows = [y for y in range(out.shape[0]) if 0 <= sx < out.shape[1] and heart[y, sx]]
+    for i, y in enumerate(rows[1:-2]):
+        out[y, sx, :3] = (236, 196, 120) if i == 0 else (172, 104, 32) if i % 3 else (206, 138, 48)
+    if not split:
+        return out.astype(np.uint8)
     for d in range(depth):                              # the wedge narrows to a point
         half = max(0, round((nw / 2) * (1 - d / depth)))
         y = ny + d - y0
@@ -1419,13 +1544,15 @@ def stump_split(box, notch, nw, depth):
             xx = x - x0
             if not (0 <= y < out.shape[0] and 0 <= xx < out.shape[1]) or not heart[y, xx]:
                 continue
-            col = (204, 168, 110) if x == nx - half else (22, 13, 8) if x == nx + half else (44, 27, 15)
+            col = (250, 196, 92) if x == nx - half else (64, 32, 10) if x == nx + half \
+                else (214, 140, 44) if (x + d) % 2 else (188, 112, 30)
             out[y, xx] = (*col, 255)
     return out.astype(np.uint8)
 
 
 for _nm, (_box, _notch, _w, _d) in STUMP_SPLIT.items():
     save([stump_split(_box, _notch, _w, _d)], _nm)
+    save([stump_split(_box, _notch, _w, _d, split=False)], _nm.replace('_split', '_whole'))
 
 
 # the swath's find: a canvas mail sack thrown out of the Cub when she hit the first trees, lying on its side with the
@@ -1693,7 +1820,76 @@ save([pile(13, 6, [('e', 3, 3, 2.6, 2.6, YEL_C), ('e', 9, 3, 2.6, 2.6, YEL_C), (
 save([pile(14, 6, [('e', 2, 4, 2.2, 2, RAMON_C), ('e', 6, 3, 2.4, 2.4, RAMON_C), ('e', 10, 4, 2.4, 2.2, RAMON_C),
                    ('e', 8, 5, 2, 1.6, RAMON_C), ('e', 12, 5, 1.8, 1.5, RAMON_C)])], 'food_ramon')
 save([pile(18, 7, [('r', 5, 3, 5.4, 3.2, CACAO_C), ('r', 12, 4, 5.4, 3.2, CACAO_C)])], 'food_cacao')
-save([pile(10, 9, [('stem', 5, 1, 0.5, 1, ANONA_C), ('s', 5, 5, 4.4, 4, ANONA_C)])], 'food_anona')
+# round 22 (the panel: the anona's diagonal hatching read as a cut gem): a round fruit covered in rounded scales, each
+# scale a lit cap over a dark crescent, in offset rows; a short brown stalk on top
+def anona():
+    w, h = 11, 10
+    a = np.zeros((h + 2, w + 2, 4), np.uint8)
+    li, ba, da = ANONA_C
+    cx, cy, r = 6, 6.2, 4.6
+    for y in range(h + 2):
+        for x in range(w + 2):
+            dx, dy = (x - cx) / r, (y - cy) / (r * 0.92)
+            if dx * dx + dy * dy > 1:
+                continue
+            row = int(y - 2) // 2                      # scale rows two pixels tall, every other row offset by 1
+            col = (x + (row % 2)) % 3
+            c = ba
+            if (y - 2) % 2 == 1 or col == 0: c = da    # the crescent under each scale and the seam between
+            elif col == 1 and (y - 2) % 2 == 0: c = li # each scale's lit cap
+            if dx + dy > 0.95: c = da                  # the shadow side
+            a[y, x] = (*c, 255)
+    for y, x in ((1, 6), (0, 7)):                      # the stalk
+        a[y, x] = (*STALK_C, 255)
+    filled = a[..., 3] > 0
+    edge = np.zeros_like(filled)
+    edge[1:] |= filled[:-1]; edge[:-1] |= filled[1:]; edge[:, 1:] |= filled[:, :-1]; edge[:, :-1] |= filled[:, 1:]
+    a[edge & ~filled] = (*OUTLINE, 255)
+    return a
+
+
+STALK_C = (96, 70, 40)
+save([anona()], 'food_anona')
+
+
+# round 22 (the panel: the ridge's nance read as a yellow smudge, so the food beside the berries she mustn't eat went
+# unseen and Energy ran out on the main route): a cluster of six round yellow cherries, each with a bright highlight
+# up-left and an amber underside, thin stalks to a green leaf, drawn pixel by pixel on the game grid
+NANCE_C = {'h': (255, 246, 196), 'l': (246, 214, 84), 'b': (224, 178, 40), 'd': (164, 112, 24),
+           's': (110, 84, 44), 'g': (92, 128, 52), 'G': (60, 92, 36)}
+def nance():
+    w, h = 21, 12
+    a = np.zeros((h + 2, w + 2, 4), np.uint8)
+    def put(x, y, k):
+        if 0 <= x < w and 0 <= y < h:
+            a[y + 1, x + 1] = (*(OUTLINE if k == 'o' else NANCE_C[k]), 255)
+    # the leaf at the back, then the stalks down to the back row
+    for x, y in ((8, 0), (9, 0), (10, 0), (11, 0), (7, 1), (8, 1), (9, 1), (10, 1), (11, 1), (12, 1)):
+        put(x, y, 'g' if x < 10 else 'G')
+    for x, y in ((5, 1), (4, 2), (13, 1), (14, 2), (10, 2), (9, 3), (8, 3)):
+        put(x, y, 's')
+    # back row, then front: each cherry ringed in the outline first, so the one in front shows its edge
+    for cx, cy in [(3, 5), (9, 5), (15, 5), (6, 9), (12, 9), (18, 9)]:
+        for y in range(cy - 3, cy + 4):
+            for x in range(cx - 3, cx + 4):
+                d = (x - cx) ** 2 + (y - cy) ** 2
+                if d > 8:
+                    continue
+                if d > 5:
+                    put(x, y, 'o'); continue
+                k = 'b'
+                if (x - cx) + (y - cy) >= 2 or y - cy == 2: k = 'd'
+                elif (x - cx) + (y - cy) <= -2: k = 'l'
+                put(x, y, k)
+        put(cx - 1, cy - 1, 'h')
+    filled = a[..., 3] > 0
+    edge = np.zeros_like(filled)
+    edge[1:] |= filled[:-1]; edge[:-1] |= filled[1:]; edge[:, 1:] |= filled[:, :-1]; edge[:, :-1] |= filled[:, 1:]
+    a[edge & ~filled] = (*OUTLINE, 255)
+    return a
+
+
+save([nance()], 'food_nance')
 # Don Tito's tortillas on the shelter's table (round 17: the main route ran Energy down to one square at the gully with
 # no food in sight): a stack wrapped in a cloth, the top tortilla's pale edge showing; one cell per game pixel
 TORT_PIX = {'w': (232, 226, 206), 'W': (196, 188, 166), 'r': (172, 56, 44), 't': (226, 196, 128), 'T': (186, 150, 84),

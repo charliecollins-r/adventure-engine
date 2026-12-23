@@ -131,6 +131,26 @@
     }
   },
   {
+    "name": "crash-lane-open",
+    "effects": [
+      {
+        "type": "set_flag",
+        "flag": "lane_cut",
+        "value": "true"
+      }
+    ],
+    "wait": 1500,
+    "expect": {
+      "visible": [
+        "crash_path_open",
+        "lane_debris"
+      ],
+      "hidden": [
+        "lane_brush"
+      ]
+    }
+  },
+  {
     "name": "creek-start",
     "effects": [
       {
@@ -268,7 +288,57 @@
     "wait": 3000,
     "capture": "on_expect",
     "expect": {
-      "pose": "lianas_chop_down"
+      "pose": "lianas_chop_high"
+    }
+  },
+  {
+    "name": "fig-liana-falls",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lianas",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 1600,
+    "expect": {
+      "pose": "lianas_rope"
+    }
+  },
+  {
+    "name": "fig-liana-coiled",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "lianas",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 3300,
+    "expect": {
+      "pose": "lianas_coil"
     }
   },
   {
@@ -363,6 +433,24 @@
       }
     ],
     "wait": 1500
+  },
+  {
+    "name": "trail-tito-feeds",
+    "effects": [
+      {
+        "type": "meter_set",
+        "meter": "energy",
+        "amount": 1
+      },
+      {
+        "type": "set_view",
+        "view": "trail"
+      }
+    ],
+    "wait": 7000,
+    "expect": {
+      "line": "take a tortilla"
+    }
   },
   {
     "name": "ridge-chop-ocote",
@@ -495,11 +583,11 @@
         "item": "machete"
       }
     ],
-    "wait": 2600,
-    "capture": "on_expect",
+    "wait": 900,
     "expect": {
       "sprite_set": "chop_down"
-    }
+    },
+    "clicks": true
   },
   {
     "name": "river-signal-fire",
@@ -635,6 +723,63 @@
     ],
     "wait": 3000,
     "capture": "on_expect",
+    "expect": {
+      "pose": "launch_look_mirror"
+    }
+  },
+  {
+    "name": "river-mirror-flash",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "set_state",
+        "object": "driftwood",
+        "state": "lit"
+      },
+      {
+        "type": "show_object",
+        "object": "signal_fire"
+      },
+      {
+        "type": "set_flag",
+        "flag": "smoke",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "launch_here",
+        "value": "true"
+      },
+      {
+        "type": "show_object",
+        "object": "launch_look"
+      },
+      {
+        "type": "add_item",
+        "item": "mirror"
+      },
+      {
+        "type": "hide_object",
+        "object": "snake"
+      },
+      {
+        "type": "set_flag",
+        "flag": "snake_gone",
+        "value": "true"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "launch_look",
+        "verb": "use_item",
+        "item": "mirror"
+      }
+    ],
+    "wait": 6500,
     "expect": {
       "pose": "launch_look_mirror"
     }
@@ -1102,11 +1247,9 @@
       }
     ],
     "clicks": true,
-    "wait": 3500,
+    "wait": 1200,
     "expect": {
-      "visible": [
-        "croc"
-      ],
+      "pose": "croc_turn",
       "line": "two knobs turn my way"
     }
   },

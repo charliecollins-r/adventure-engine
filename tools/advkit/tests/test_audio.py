@@ -256,3 +256,50 @@ def test_regrained_plays_each_piece_forward_in_reverse_order():
     assert y[-1] == 2499                                   # the first piece last
     st = np.stack([x, x], 1)
     assert audio.regrained(st, sr).shape[1] == 2
+
+
+def _calls_bed(seed=1, secs=20, sr=16000, base=600):
+    """A quiet noise bed with a distinct chirp (a rising tone, its own pitch) every two seconds or so."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    x = rng.standard_normal(secs * sr) * 0.01
+    t = np.arange(int(0.3 * sr)) / sr
+    for i, at in enumerate(np.arange(1.0, secs - 1, 2.1)):
+        f0 = base + 220 * (i % 7) + 37 * i              # each chirp its own pitch
+        chirp = np.sin(2 * np.pi * (f0 * t + 900 * t * t)) * np.hanning(len(t)) * 0.3
+        a = int(at * sr) + int(rng.integers(0, sr // 4))
+        x[a:a + len(t)] += chirp
+    return x, sr
+
+
+def test_calls_marks_the_frames_over_the_median():
+    import numpy as np
+    from advkit import audio
+    x, sr = _calls_bed()
+    c = audio.calls(x, sr)
+    assert len(c) == len(x) // int(audio.CALL_HOP * sr)
+    assert 0.02 < c.mean() < 0.3                           # the chirps, not the bed
+
+
+def test_self_correlation_hears_a_bed_whose_calls_come_back():
+    from advkit import audio
+    x, sr = _calls_bed()
+    twice = audio.joined([x, audio.regrained(x, sr)], sr)  # the round-21 re-cut: the same chirps again in a new order
+    assert audio.self_correlation(twice, sr)[0] >= audio.REPEAT_CORR
+    once = audio.joined([x, _calls_bed(seed=9, base=2300)[0]], sr)    # a second, different take: each chirp heard once
+    assert audio.self_correlation(once, sr)[0] < audio.REPEAT_CORR
+    import numpy as np
+    assert audio.self_correlation(np.random.default_rng(0).standard_normal(sr * 20) * 0.01, sr)[0] < audio.REPEAT_CORR
+
+
+def test_regrained_with_jitter_avoids_the_calls_and_keeps_the_length():
+    import numpy as np
+    from advkit import audio
+    x, sr = _calls_bed()
+    c = audio.calls(x, sr)
+    y = audio.regrained(x, sr, grain=0.8, crossfade=0.15, jitter=0.4, seed=3, avoid=c)
+    assert len(y) == len(x)
+    assert np.abs(y).max() < 0.1                           # no chirp drawn into the re-cut
+    assert audio.self_correlation(audio.joined([x, y], sr), sr)[0] < audio.REPEAT_CORR
+    again = audio.regrained(x, sr, grain=0.8, crossfade=0.15, jitter=0.4, seed=3, avoid=c)
+    assert np.array_equal(y, again)                        # seeded: the same bed every build

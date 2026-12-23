@@ -7,8 +7,9 @@
  * A staged moment is held the same way (Follow the Water's panel round 21): a click that would move the hero while a
  * sequence that says a `lock_input` line still has beats to come (an opening's first lines said sitting under the
  * wing; engine.isLockedMoment()) used to walk her off in a pause between lines, and the scene's own pose then played
- * where she had gone. Now it waits for the whole moment (its lines, its pose, its walk), then plays. A Look or a Talk
- * answered where the hero is (no walk) is never held: `holdsForMoment`.
+ * where she had gone. Now it waits for the whole moment (its lines, its pose, its walk), then plays. Since round 22 a
+ * Look or a Talk answered where the hero is is held too: answered at once, its line came before the opening's own first
+ * line (the panel: an early Look on the tin was said before her waking words). `holdsForMoment`.
  */
 
 export interface HeldClick {
@@ -28,11 +29,10 @@ export interface HeldClick {
 export const STAGED_CLICK_MS = 30000;
 
 /** Is a click held for a staged moment now? Only while one plays (`locked`), never in a shared game (the host orders
- *  the clicks), and only if it would move the hero: a Look or Talk answered where he stands is not. */
-export function holdsForMoment(now: { locked: boolean; coop: boolean; verb: string; movesHero: boolean }): boolean {
-  if (!now.locked || now.coop) return false;
-  if ((now.verb === 'look' || now.verb === 'talk') && !now.movesHero) return false;
-  return true;
+ *  the clicks). Every verb is held, a Look or Talk answered where the hero stands too, so nothing the player clicks is
+ *  said ahead of the moment's own lines (Follow the Water's round 22). */
+export function holdsForMoment(now: { locked: boolean; coop: boolean; verb?: string; movesHero?: boolean }): boolean {
+  return now.locked && !now.coop;
 }
 
 /** A held click waits at most this long (a long crossing, then a locked line) before it is let go. */

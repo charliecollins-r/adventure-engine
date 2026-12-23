@@ -37,13 +37,14 @@ describe('a click held through a staged moment (an opening said sitting down)', 
     expect(heldClickTurn(staged, { ...now, staged: true, ms: held.at + HELD_CLICK_MS + 1 })).toBe('wait');
     expect(heldClickTurn(staged, { ...now, staged: true, ms: held.at + STAGED_CLICK_MS + 1 })).toBe('drop');
   });
-  it('holds a click that would move the hero, never a Look or Talk answered where he is, nor in a shared game', () => {
+  it('holds every click while the moment plays, a Look or Talk answered where he is too, never in a shared game', () => {
     const base = { locked: true, coop: false, verb: 'hand', movesHero: true };
     expect(holdsForMoment(base)).toBe(true);
     expect(holdsForMoment({ ...base, verb: 'move' })).toBe(true);
     expect(holdsForMoment({ ...base, verb: 'use_item', movesHero: false })).toBe(true);
-    expect(holdsForMoment({ ...base, verb: 'look', movesHero: false })).toBe(false);
-    expect(holdsForMoment({ ...base, verb: 'talk', movesHero: false })).toBe(false);
+    // round 22: an early Look answered in place used to be said before the opening's own first line
+    expect(holdsForMoment({ ...base, verb: 'look', movesHero: false })).toBe(true);
+    expect(holdsForMoment({ ...base, verb: 'talk', movesHero: false })).toBe(true);
     expect(holdsForMoment({ ...base, verb: 'look', movesHero: true })).toBe(true);
     expect(holdsForMoment({ ...base, locked: false })).toBe(false);
     expect(holdsForMoment({ ...base, coop: true })).toBe(false);

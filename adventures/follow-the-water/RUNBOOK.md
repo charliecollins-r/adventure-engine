@@ -4,37 +4,7 @@
 
 Every picture was made by the agent through the Gemini API (scripts/prompts/pictures.json) and every line was voiced on Dec 19 2026 (scripts/voice_takes.json). What is left is the lines written since, for the agent to record on the owner's go: Don Tito is the old man until he says his name (owner, Dec 19 2026). Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).
 
-## 1. Nell's silent lines (written since the batch)
-
-**2 lines, one take each. Prompt:**
-
-```text
-ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc), Eleven v4, no tag, as in voice_takes.json. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
-
-1. [dry, warm, matter-of-fact] Little yellow cherries in the grass under the pines: nance, craboo. The pine ridge's own fruit. Those berries over there I can't name; these I can.
-2. [dry, warm, matter-of-fact] Sour, sweet, then that cheesy smell. A handful, and the ridge stops tilting.
-```
-
-**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
-
-```json
-[
- {
-  "take": "audio/voice/source/nell_rest/little_yellow_cherries_in.mp3",
-  "clip": "little_yellow_cherries_in",
-  "text": "Little yellow cherries in the grass under the pines: nance, craboo. The pine ridge's own fruit. Those berries over there I can't name; these I can."
- },
- {
-  "take": "audio/voice/source/nell_rest/sour_sweet_then_that.mp3",
-  "clip": "sour_sweet_then_that",
-  "text": "Sour, sweet, then that cheesy smell. A handful, and the ridge stops tilting."
- }
-]
-```
-
-**Then:** Say the budget; the agent records them in takes per room, cuts them at the word timings and installs them with tools/advkit/voice.py.
-
-## 2. David's reworded death card (Pretty as Beads, for a player who never met Tito)
+## 1. David's reworded death card (Pretty as Beads, for a player who never met Tito)
 
 **1 line, one take each. Prompt:**
 

@@ -24,7 +24,9 @@
 // the object with the real mouse there, as an impatient player does, and films the hero until the game is at rest.
 // It fails if the hero is ever drawn twice, if he moves before the moment is over (the click must be held: heldClick.ts),
 // if the opening's own pose comes back after he has moved (Follow the Water's round 21: the seated pose replayed at the
-// tin), or if the held click never plays (he never reaches the object's stand spot). Frames in <out-dir>/shots.
+// tin), or if the held click never plays (he never reaches the object's stand spot). A Look or Talk the hero answers
+// where he sits (within the thing's look or talk range, or in place) needn't move him: it passes once its answer is said
+// after the moment is over, and fails if the answer comes while the moment still plays. Frames in <out-dir>/shots.
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
 //   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional; verb use_item with an item)
 //   {"do": "choose", "label": "words from the choice"}                         a dialogue choice (exact label, else id, else
@@ -138,9 +140,27 @@ async function earlyClick(page, out, spec) {
   }
   if (!at) return { fails: [`the opening never had a pause between locked lines where a real click reaches \`${obj}\` (${pt ? pt.blocked || 'not shown' : 'no staged moment?'})`], log: [] };
   const seat = at.set, home = [at.x, at.y];
+  // a Look or Talk answered where he sits: the answer's first line, read from the first interaction that holds now
+  const answer = (verb === 'look' || verb === 'talk') ? await page.evaluate(([o, v]) => {
+    const e = window.__engine;
+    const ob = (e.getAdventure().objects || []).find((x) => x.id === o);
+    const it = (ob?.interactions || []).find((i) => i.verb === v && e.conditionsHold(i.when));
+    const first = (effs) => {
+      for (const f of [].concat(effs || [])) {
+        if (!f || typeof f !== 'object') continue;
+        if (f.type === 'message' && f.text) return f.text;
+        const k = first(f.beats ? f.beats.map((b) => b.effects).flat() : f.then || f.effects || f.steps?.map((st) => st.effects).flat());
+        if (k) return k;
+      }
+      return null;
+    };
+    const inRange = !e.getLookApproach(o, e.getCharacterPlacement() || undefined, v);
+    return { text: it ? first(it.then) || (typeof it.response === 'string' ? it.response : null) : null, inRange };
+  }, [obj, verb]) : null;
   await page.mouse.click(pt.x, pt.y);
   const log = [`clicked \`${obj}\` with ${verb} at ${Math.round(pt.x)},${Math.round(pt.y)} in a pause of the opening; the hero sat as \`${seat}\` at (${home})`];
-  let moved = false, k = 0, restFor = 0;
+  let moved = false, k = 0, restFor = 0, answeredEarly = false, answered = false;
+  const said = (s) => answer?.text && s.line && answer.text.startsWith(s.line.slice(0, 40));
   for (let t = 0; t < 600; t++) {
     const s = await sample();
     if (t % 4 === 0) {
@@ -153,6 +173,8 @@ async function earlyClick(page, out, spec) {
     if (s.locked && away && !moved) fails.push(`the hero moved to (${s.x}, ${s.y}) while the opening was still playing: the click was not held`);
     if (away) moved = true;
     if (moved && s.set === seat) fails.push(`the opening's pose \`${seat}\` came back at (${s.x}, ${s.y}) after the hero had moved`);
+    if (said(s)) { if (s.locked) answeredEarly = true; else answered = true; }
+    if (answer?.inRange && answered && !s.locked && restFor > 10) break;
     restFor = s.rest && !s.locked ? restFor + 1 : 0;
     if (restFor > 10 && moved) break;
     await page.waitForTimeout(50);
@@ -160,6 +182,12 @@ async function earlyClick(page, out, spec) {
   const end = await sample();
   const stand = await page.evaluate((o) => { const a = window.__engine.getApproach(o); return a ? { x: Math.round(a.x), y: Math.round(a.y) } : null; }, obj);
   log.push(`at rest: ${end.set} at (${end.x}, ${end.y}); items: ${end.items.join(', ') || 'none'}; the stand spot: ${stand ? `(${stand.x}, ${stand.y})` : 'none'}`);
+  if (answer?.text) log.push(`the ${verb} answer: "${answer.text.slice(0, 60)}"${answer.inRange ? ' (answered where he is)' : ''}; said ${answeredEarly ? 'DURING' : answered ? 'after' : 'never in'} the moment`);
+  if (answeredEarly) fails.push(`the ${verb} on \`${obj}\` was answered while the opening was still playing: the click was not held`);
+  if (answer?.inRange) {
+    if (!answered && !answeredEarly) fails.push(`the held ${verb} on \`${obj}\` was never answered`);
+    return { fails: [...new Set(fails)], log };
+  }
   if (!moved) fails.push('the held click never played: the hero never left the opening\'s spot');
   if (stand && Math.hypot(end.x - stand.x, end.y - stand.y) > 40) fails.push(`the hero ended at (${end.x}, ${end.y}), not at \`${obj}\`'s stand spot (${stand.x}, ${stand.y})`);
   return { fails: [...new Set(fails)], log };
