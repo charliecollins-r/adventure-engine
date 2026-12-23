@@ -120,7 +120,19 @@ def grade(low, room):
 BOTTOM_FILL = {'cave': (266, 182, 372)}
 
 
+# round 23 (the panel: "a grey ghost spiral behind Tito"): the end of the rolled mat on his platform was drawn as a pale
+# grey spiral that read as a ghost over his shoulder; the end is filled from the mat's own olive body, whole pixels
+# (advkit.edits.patch_fill), so it reads as a plain bedroll. (y0, y1, x0, x1) of the end and the body it is read from
+PATCHES = {'trail': [((129, 137, 130, 137), (127, 139, 116, 130))]}
+
+
 def fill_bottom(low, room):
+    for (ty0, ty1, tx0, tx1), (sy0, sy1, sx0, sx1) in PATCHES.get(room, []):
+        t = np.zeros(low.shape[:2], bool)
+        t[ty0:ty1, tx0:tx1] = True
+        src = np.zeros_like(t)
+        src[sy0:sy1, sx0:sx1] = True
+        low = E.patch_fill(low, t, src, half=1, row_window=4)
     if room not in BOTTOM_FILL:
         return low
     y0, x0, x1 = BOTTOM_FILL[room]

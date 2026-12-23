@@ -311,9 +311,9 @@
         "item": "machete"
       }
     ],
-    "wait": 1600,
+    "wait": 1700,
     "expect": {
-      "pose": "lianas_rope"
+      "pose": "lianas_kneel"
     }
   },
   {
@@ -340,6 +340,61 @@
     "expect": {
       "pose": "lianas_coil"
     }
+  },
+  {
+    "name": "fig-chop-nest",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "termite_nest",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "pose": "termite_nest_chop_high"
+    }
+  },
+  {
+    "name": "fig-nest-cut",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "fig"
+      },
+      {
+        "type": "add_item",
+        "item": "machete"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "termite_nest",
+        "verb": "use_item",
+        "item": "machete"
+      }
+    ],
+    "wait": 5000,
+    "expect": {
+      "visible": [
+        "nest_cut"
+      ],
+      "pose": "termite_nest_kneel"
+    },
+    "capture": "on_expect"
   },
   {
     "name": "canopy",
@@ -561,6 +616,39 @@
       "visible": [
         "snake"
       ]
+    }
+  },
+  {
+    "name": "river-snake-warns",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "river"
+      },
+      {
+        "type": "add_item",
+        "item": "torch"
+      }
+    ],
+    "steps": [
+      {
+        "do": "interact",
+        "obj": "driftwood",
+        "verb": "use_item",
+        "item": "torch"
+      }
+    ],
+    "wait": 3000,
+    "capture": "on_expect",
+    "expect": {
+      "frames": {
+        "snake": [
+          11,
+          12,
+          13,
+          14
+        ]
+      }
     }
   },
   {

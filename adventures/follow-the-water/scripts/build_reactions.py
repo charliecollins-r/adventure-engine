@@ -491,6 +491,73 @@ def nod(cell, rows=1):
 REACT['react_tito_nod'] = ([f[3], f[3], nod(f[3]), f[3], nod(f[3]), f[3], f[0]], 5)
 REACT['react_tito_look'] = ([f[3], f[3], f[3], f[3], f[0]], 3)
 
+
+# round 23 (the panel: "Tito's tortilla is told, not handed over"): he holds one out to her, his free arm (the right,
+# on his knee) coming out from the shoulder with the tortilla in his hand, half out, then all the way, held while he
+# speaks, and back to his knee; drawn on his sitting frame in whole pixels
+TORT = {'o': (106, 74, 42), 'c': (234, 208, 140), 'd': (200, 160, 92), 'f': (168, 118, 60)}
+SLEEVE = {'o': (58, 61, 77), 'c': (224, 215, 175), 's': (181, 165, 147)}
+SKIN = ((179, 126, 95), (170, 105, 75), (121, 74, 61))
+TORT_CELLS = ['..ooooo..', '.occcdco.', 'occfcccdo', 'ocdcccfco', 'occcdccco', '.ocfcccdo', '..ooooo..']
+TITO_HAND_AT = {1: (40, 28), 2: (44, 25)}     # where his hand ends, by how far out the arm is (frame pixels)
+
+
+def tito_offer(cell, out_by):
+    """His right arm out toward her: 0 at rest, 1 half out, 2 at full stretch with the tortilla held up."""
+    c = cell.copy()
+    if not out_by:
+        return c
+    under = c[38, 33:38].copy()                         # the trousers under his hand, to paint over where it lay
+    for y in range(33, 38):
+        for x in range(33, 38):
+            r, g, b, al = (int(v) for v in c[y, x])
+            if al and r > g + 20 and r > 110:          # skin: the hand on his knee goes
+                c[y, x] = under[x - 33]
+    hx, hy = TITO_HAND_AT[out_by]
+    x0, y0 = 35, 24 if out_by == 2 else 26              # the sleeve from his shoulder seam
+    for x in range(x0, hx - 2):
+        t = (x - x0) / max(1, hx - 3 - x0)
+        yy = round(y0 + (hy - y0) * t)
+        c[yy - 1, x] = (*SLEEVE['o'], 255)
+        c[yy, x] = (*SLEEVE['c'], 255)
+        c[yy + 1, x] = (*SLEEVE['c'], 255)
+        c[yy + 2, x] = (*SLEEVE['s'], 255)
+        c[yy + 3, x] = (*SLEEVE['o'], 255)
+    for i, x in enumerate(range(hx - 2, hx + 1)):        # the hand
+        for j in range(3):
+            c[hy + j, x] = (*SKIN[min(2, j + (i == 2))], 255)
+    tx, ty = hx - 1, hy - 6                             # the tortilla held up in it, its foot in his fingers
+    for j, row in enumerate(TORT_CELLS):
+        for i, ch in enumerate(row):
+            if ch != '.' and 0 <= ty + j < c.shape[0] and 0 <= tx + i < c.shape[1]:
+                c[ty + j, tx + i] = (*TORT[ch], 255)
+    return c
+
+
+def tito_empty(cell, out_by):
+    """The arm out with nothing in the hand: the tortilla has gone to her."""
+    c = tito_offer(cell, out_by)
+    hx, hy = TITO_HAND_AT[out_by]
+    ref = tito_offer(cell, 0)
+    for j, row in enumerate(TORT_CELLS):
+        for i, ch in enumerate(row):
+            y, x = hy - 6 + j, hx - 1 + i
+            if ch != '.' and 0 <= y < c.shape[0] and 0 <= x < c.shape[1] and not (hy <= y <= hy + 2 and x <= hx):
+                c[y, x] = ref[y, x] if (x < 35 or y > hy + 3) else 0
+    return c
+
+
+# 13 frames at 4 fps: out (0-1), held up with the tortilla (2-4), handed over as frame 5 shows (the tortilla_toss
+# sprite takes it to her hand), the empty hand a beat (5-10), back to his knee (11-12)
+REACT['react_tito_offer'] = ([f[0], tito_offer(f[0], 1), *[tito_offer(f[0], 2)] * 3, *[tito_empty(f[0], 2)] * 6,
+                              tito_empty(f[0], 1), f[0]], 4)
+_t = np.zeros((len(TORT_CELLS), len(TORT_CELLS[0]), 4), np.uint8)
+for _j, _row in enumerate(TORT_CELLS):
+    for _i, _ch in enumerate(_row):
+        if _ch != '.':
+            _t[_j, _i] = (*TORT[_ch], 255)
+save([_t], 'tortilla_toss', 0)
+
 # the boatman on the launch (100 x 45): he leans out a row and back, a look along the bar
 f = frames('launch_look')
 REACT['react_boatman'] = ([lift(c, n, 1) for c, n in ((f[0], 0), (f[0], 1), (f[0], 1), (f[0], 0), (f[0], 1),
@@ -520,6 +587,8 @@ mouth('sprites/react_tito_nod.png', 57, 61, 7, [(23, 16), (23, 16), (23, 17), (2
                     width=2, shapes=3, colours=TITO_LIPS, lip_from=2, out='sprites/react_tito_nod_mouth.png')
 mouth('sprites/react_tito_look.png', 57, 61, 5, [(23, 16)] * 4 + [(28, 16)],
                     width=2, shapes=3, colours=TITO_LIPS, lip_from=2, out='sprites/react_tito_look_mouth.png')
+mouth('sprites/react_tito_offer.png', 57, 61, 13, [(28, 16)] * 13,
+                    width=2, shapes=3, colours=TITO_LIPS, lip_from=2, out='sprites/react_tito_offer_mouth.png')
 mouth('sprites/react_boatman.png', 100, 46, 6, [(55, 20 - n) for n in (0, 1, 1, 0, 1, 0)],
                     width=2, shapes=2, out='sprites/react_boatman_mouth.png')
 print(f'{len(REACT)} creature reactions; Nell: reach, hand_out, kneel, eat, flinch, clap (eye at {ex},{ey})')

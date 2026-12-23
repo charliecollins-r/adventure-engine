@@ -421,11 +421,79 @@ def liana_fall(n=64):
 
 
 LIANA_LEAF = (72, 110, 44)
-(_rope,), _, _ = S.cells([POSE_CELLS['rope']], anchor='feet', pad=1)
-save([_rope], 'nell_rope_r', frame_rate=0)
+# (round 23: the rope pose is no longer played: she gathers the fallen vine on her kneel)
 (_coil,), _, _ = S.cells([coil_on(idle[1][0])], anchor='feet', pad=1)
 save([_coil], 'nell_coil_r', frame_rate=0)
 save([liana_fall()], 'liana_fall')
+
+# round 23 (the panel: she gathered the cut liana on a rope pose whose head faced away from the vine): the vine is
+# gathered off the ground on her right-facing kneel instead; and the termite nest is struck from under its right side
+# facing left (build_adventure.py POSED): the high stroke and the kneel she scoops the crumbs up on are her right-facing
+# sheets drawn mirrored (`sprite.flip`, build_adventure.py pose_props), no second file in the package
+for _nm in ('chop_high', 'kneel'):
+    _c = np.array(Image.open(os.path.join(SCN, 'sprites', f'nell_{_nm}_r.png')).convert('RGBA'))
+    POSES.setdefault(_nm, {'frame_width': _c.shape[1], 'frame_height': _c.shape[0]})
+
+# round 23 (the panel: the chop at the termite nest swung into the roots and the nest was whole afterwards): the
+# corner the blade takes off the nest, shown once she has cut it (`nest_cut`), and the crumbs that fall from it to the
+# ground at her feet (`nest_crumbs`, moved by build_adventure.py NEST_CRUMBS). The nest's own pixels are read from the
+# fig's 480x270 painting; the hollow is drawn in whole pixels: an ink rim, the pale cork-dry inside lit on its far
+# edge, a dark heart with crumbs in it.
+NEST_BOX = (262, 55, 302, 100)          # grid box round the nest on fig_low.png
+NEST_BITE = (297, 90, 7.0)              # centre x, y and radius of the cut, on the grid: the nest's lower right edge
+NEST_C = {'pale': [(176, 134, 84), (158, 116, 70)], 'mid': [(118, 82, 48), (104, 72, 42)],
+          'dark': [(66, 44, 26), (56, 36, 22)], 'fleck': (190, 150, 96)}
+
+
+def nest_cut():
+    a = np.array(Image.open(os.path.join(SCN, 'backgrounds', 'source', 'fig_low.png')).convert('RGB')).astype(int)
+    x0, y0, x1, y1 = NEST_BOX
+    c = a[y0:y1, x0:x1]
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    nest = (r > g + 6) & (g >= b - 4) & (r - b > 20)
+    nest = ndimage.binary_fill_holes(ndimage.binary_closing(nest, iterations=1))
+    ring = ndimage.binary_dilation(nest) & ~nest       # the painted outline counts as the nest's own edge
+    body = nest | ring
+    out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    rng = np.random.default_rng(23)
+    bx, by, br = NEST_BITE
+    yy, xx = np.mgrid[0:out.shape[0], 0:out.shape[1]]
+    bite = np.hypot(xx + x0 + 0.5 - bx, (yy + y0 + 0.5 - by) * 1.1) <= br
+    gone = bite & body                                  # the corner taken off: the trunk behind shows through
+    _, (iy, ix) = ndimage.distance_transform_edt(ndimage.binary_dilation(body, iterations=2), return_indices=True)
+    out[gone, :3] = c[iy[gone], ix[gone]]
+    out[gone, 3] = 255
+    near = ndimage.distance_transform_edt(~bite)        # how far each nest pixel is from the cut
+    for y, x in zip(*np.nonzero(body & ~bite & (near <= 3.2))):
+        d = near[y, x]
+        if d <= 1.0:
+            col = OUTLINE
+        elif d <= 2.2:                                  # the fresh cut face: pale, cork-dry
+            col = NEST_C['pale'][int(rng.integers(2))]
+        else:
+            col = NEST_C['mid'][int(rng.integers(2))] if rng.random() < 0.7 else NEST_C['dark'][0]
+        if rng.random() < 0.1 and d > 1.0:
+            col = NEST_C['dark'][1]
+        out[y, x] = (*col, 255)
+    ys, xs = np.nonzero(out[..., 3])
+    return out[ys.min():ys.max() + 1, xs.min():xs.max() + 1], (x0 + xs.min(), y0 + ys.min())
+
+
+def nest_crumbs(w=12, h=9, seed=5):
+    rng = np.random.default_rng(seed)
+    out = np.zeros((h, w, 4), np.uint8)
+    for _ in range(30):
+        x, y = int(rng.integers(w)), int(rng.integers(h))
+        out[y, x] = (*(NEST_C['pale'] + NEST_C['mid'] + NEST_C['dark'])[int(rng.integers(6))], 255)
+    return out
+
+
+_cut, NEST_CUT_AT = nest_cut()
+save([_cut], 'nest_cut')
+save([nest_crumbs()], 'nest_crumbs')
+json.dump({'nest_cut': {'x': int(NEST_CUT_AT[0]), 'y': int(NEST_CUT_AT[1]), 'w': int(_cut.shape[1]),
+                        'h': int(_cut.shape[0])}},
+          open(os.path.join(SCN, 'sprites', 'nest_cut_at.json'), 'w'), indent=1)
 
 
 # round 20 (the panel: "Low strokes, away from my legs", and the pose swung the blade up over her head): the lane's
@@ -1096,6 +1164,42 @@ def launch_foam(frames=4):
 
 save(launch_foam(), 'launch_foam', frame_rate=8)
 
+
+# round 23 (the panel: the climax's flash was a faint warm lift of the whole frame): the sun caught in her mirror, a
+# four-point star that opens and closes over the glass (`mirror_glint`), and the patch of light it throws on the
+# boatman's face (`flash_spot`), both in whole pixels, shown for the flash (build_adventure.py FLASH_GLINTS)
+GLINT_C = {'W': (255, 254, 236), 'Y': (255, 236, 150), 'O': (246, 196, 92)}
+# one frame (a run draws its object's first frame): a long four-point star with a hot middle, 15 x 15
+GLINT = ['.......O.......', '.......Y.......', '.......Y.......', '.......W.......', '......YWY......',
+         '.....YWWWY.....', '...O.YWWWY.O...', 'OYYWWWWWWWWWYYO', '...O.YWWWY.O...', '.....YWWWY.....',
+         '......YWY......', '.......W.......', '.......Y.......', '.......Y.......', '.......O.......']
+
+
+def glint_frames():
+    a = np.zeros((len(GLINT), len(GLINT[0]), 4), np.uint8)
+    for y, row in enumerate(GLINT):
+        for x, ch in enumerate(row):
+            if ch in GLINT_C:
+                a[y, x] = (*GLINT_C[ch], 255)
+    return [a]
+
+
+def flash_spot():
+    """A soft-edged patch of reflected sun, 11 x 8: a hot core, a warm ring half see-through."""
+    rows = ['...yyyyy...', '.yyYYYYYyy.', 'yyYYWWWYYyy', 'yYYWWWWWYYy', 'yYYWWWWWYYy', 'yyYYWWWYYyy',
+            '.yyYYYYYyy.', '...yyyyy...']
+    pal = {'W': (255, 254, 236, 255), 'Y': (255, 240, 170, 235), 'y': (255, 226, 140, 140)}
+    a = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in pal:
+                a[y, x] = pal[ch]
+    return a
+
+
+save(glint_frames(), 'mirror_glint', frame_rate=0)
+save([flash_spot()], 'flash_spot', frame_rate=0)
+
 # ── the Cub in flight, for the intro: propeller blurred, then stopped with smoke at the tail ─────────────────────────
 # Frame 1's piece also holds the first smoke puffs ahead of its propeller disc (they sit between the two planes on the
 # sheet): the columns past its disc are cut off.
@@ -1275,19 +1379,33 @@ def trodden_path(w=74, h=46, top=40, seed=7):
     litter, splinter = (92, 84, 48), (196, 170, 120)
     fern = [(34, 58, 24), (46, 74, 30), (66, 98, 38)]
     a = np.zeros((h, w, 4), np.uint8)
+    # round 23 (the panel: "a checker-dithered gradient with a straight edge"): each edge wanders on its own, a pixel
+    # or two in or out every few rows (a random walk, whole pixels), and the top meets the painted floor on a ragged
+    # line, each column starting a row or three down, instead of a speckled dither
+    def walk(n, step=0.45, lim=3):
+        v, out = 0, []
+        for _ in range(n):
+            if rng.random() < step:
+                v = int(np.clip(v + rng.choice([-1, 1]), -lim, lim))
+            out.append(v)
+        return out
+    left, right = walk(h), walk(h)
+    start = [max(0, 1 + v) for v in walk(w, 0.6, 2)]
     for y in range(h):
         half = (top + (w - top) * y / (h - 1)) / 2
         wob = int(round(np.sin(y * 0.45) * 1.5))
         cx = w / 2 + wob
         for x in range(w):
-            d = abs(x + 0.5 - cx)
-            if d > half + 3:
+            d = x + 0.5 - cx
+            edge = half + (left[y] if d < 0 else right[y])
+            d = abs(d)
+            if d > edge + 3:
                 continue
-            if d > half - 1:                              # a frond pressed flat along the edge
+            if d > edge - 1:                              # a frond pressed flat along the edge
                 if rng.random() < 0.7:
                     a[y, x] = (*fern[rng.integers(3)], 255)
                 continue
-            if y < 5 and rng.random() < (5 - y) / 6:      # dither into the painted floor
+            if y < start[x]:                              # the ragged top: the painted floor until this column's row
                 continue
             c = earth[rng.integers(4)] if rng.random() < 0.35 else earth[0]
             if rng.random() < 0.04:
@@ -1320,12 +1438,19 @@ def sunlit_path():
     h = a.shape[0]
     suns = [(70, 56, 36), (90, 72, 46), (112, 92, 58), (134, 112, 72)]
     ferns = [(62, 92, 36), (82, 116, 44), (106, 140, 54)]
+    # round 23 (the panel: the checker between bands read as code): each column's bands start a little higher or
+    # lower (a slow random walk across the strip), so the light comes on in ragged whole-pixel steps
+    rng = np.random.default_rng(23)
+    off, v = [], 0.0
+    for _ in range(a.shape[1]):
+        v = float(np.clip(v + rng.choice([-0.25, 0, 0.25]), -0.75, 0.75))
+        off.append(v)
     for y in range(h):
         k = (y - h * 0.3) / (h * 0.7) * len(suns)
         for x in range(a.shape[1]):
             if not a[y, x, 3]:
                 continue
-            band = int(k + (0.5 if (x + y) % 2 else 0))   # a checker between bands, no blur
+            band = int(np.floor(k + off[x]))
             if band < 0:
                 continue
             c = tuple(int(v) for v in a[y, x, :3])
@@ -1420,7 +1545,9 @@ def lane_debris(w=96, h=22, seed=20):
     clumps = [brush_clump(b) for b in BRUSH]
     top = max(c.shape[0] for c in clumps) - 6           # the piles stand taller than the logs' strip
     full = np.zeros((h + top, w + 2 * SIDE, 4), np.uint8)
-    for c, x in ((clumps[0], 0), (clumps[1], w + 2 * SIDE - clumps[1].shape[1])):
+    # round 23 (the panel: "a stray green clump" at the lane's head): only the right-hand pile stands; the left log lies
+    # on bare dirt
+    for c, x in ((clumps[1], w + 2 * SIDE - clumps[1].shape[1]),):
         ch, cw = c.shape[:2]
         y = h + top - ch
         on = c[..., 3] > 0
@@ -1632,14 +1759,13 @@ COIL = ['...kkk........................',
         '...kbdbTbdbTbdbTbdbTbdbTbdbTbk',
         '...kkkkkkkkkkkkkkkkkkkkkkkkkkk']
 COIL_TONGUE = ['r' + COIL[0][1:], COIL[1], 'r' + COIL[2][1:], *COIL[3:]]      # the forked tongue out, two frames in 11
-save([pix(COIL, SNAKE_PIX)] * 9 + [pix(COIL_TONGUE, SNAKE_PIX)] * 2, 'snake', frame_rate=4)
+# (round 23: the resting sheet is the strike sheet's own coil now, saved with it below)
 SLITHER = [['..........kkkk..........kkkk......', '.kk.....kkbdTbkk......kkTbdbkk.kk.',
             'kbdkkkkbdbk..kbdkkkkkkbdk..kbdkTTk', '.kTbdbTbk......kTbdbTbk.....kbTyyk',
             '..kkkkkk........kkkkkk.......kkkk.'],
            ['.......kkkk..........kkkk.....kk..', '....kkTbdbkk......kkbdTbkk..kTTk.',
             '.kkkbdk..kbdkkkkkkbdbk..kbdkkTyyk', 'kTbdbk......kTbdbTbk......kbdbkk.',
             '.kkkk........kkkkkk........kkk...']]
-save([pix(f, SNAKE_PIX) for f in SLITHER], 'snake_slide', frame_rate=8)
 
 # ── the crocodile in the old reservoir at rest, drawn here pixel by pixel (a Morelet's crocodile, real in these
 # lowlands; aguada view): its eyes and the snout's knobs above the water, blinking now and then. The rings it leaves
@@ -2142,6 +2268,37 @@ BITE = [
 stage(BITE, 'nell_bitten', 4)
 POSES['bitten']['snake'] = [SNX + COIL.shape[1] / 2, SNY]     # the coil's middle and its ground, from her spot
 
+
+# round 23 (the panel: the snake under the driftwood read as a slug, 11 game pixels of hand-drawn coil): the resting
+# snake is the strike sheet's own coil (22 pixels tall, head up, the yellow chin out), its forked tongue flicking in
+# two frames of eleven; the sheet carries four more columns, the snake drawn back into its S with the tongue going,
+# played once (play_animation `frames`) as it shows itself to her first reach (build_adventure.py SNAKE_REARS); the
+# idle loop is the first eleven (`sprite.sequence`)
+def with_tongue(c, out=2):
+    """The forked tongue out of the head: the leftmost pixel of the head's rows (the top half), two red pixels
+    beyond it and a fork."""
+    a = np.pad(c, ((1, 1), (3, 0), (0, 0)))
+    al = a[..., 3] > 0
+    top = int(a.shape[0] * 0.55)
+    ys, xs = np.nonzero(al[:top])
+    i = int(np.argmin(xs))
+    y, x = int(ys[i]) + 1, int(xs[i])
+    red, dark = (204, 40, 36), (120, 20, 24)
+    if out:
+        for k in range(1, out + 1):
+            a[y, x - k] = (*red, 255)
+        a[y - 1, x - out - 1] = (*dark, 255)
+        a[y + 1, x - out - 1] = (*dark, 255)
+    return a
+
+
+(*_sn_cells,), SNW, SNH = S.cells([with_tongue(COIL, 0), with_tongue(COIL), with_tongue(DRAWBACK, 1),
+                                   with_tongue(DRAWBACK)], anchor='feet', pad=1)
+_rest, _flick, _back, _back_flick = _sn_cells
+save([_rest] * 9 + [_flick] * 2 + [_back, _back_flick, _back, _back_flick], 'snake', frame_rate=4)
+SNAKE_SLIDE = S.cells([read(sn_rgb, sn[4], k_sn)], anchor='feet', pad=1)[0][0]   # stretched out, head to the right
+save([SNAKE_SLIDE], 'snake_slide', frame_rate=0)
+
 # bad air: the torch's flame shrinks to a blue bead, she sways and goes down, the torch on the ground beside her
 def FLAME(c):
     """The torch's flame: bright orange and yellow at the top of the frame, right of her hand (not her face or arm)."""
@@ -2524,3 +2681,13 @@ meta = {'frame_width': W, 'frame_height': H, 'stride_px': stride_px, 'mouth': li
 json.dump(meta, open('sprites/nell.json', 'w'), indent=2)
 print(f'nell {W}x{H} (k {k_md:.2f}/{k_sw:.2f}/{k_fb:.2f}), stride {stride_px}, mouth {MOUTH}; tito {TW}x{TH}; '
       f'capuchin {CW}x{CH}; launch {LW}x{LH}; {len(art)} icons')
+
+# round 23 (the panel, Builder: the liana's rope pose was read as facing away inside a right-facing pose): every pose
+# sheet named for a side (`nell_*_l`/`nell_*_r`) must have its head facing that side on its first frame
+# (advkit.sprites.head_facing; a bowed head it can't read passes)
+for _f in sorted(os.listdir(os.path.join(SCN, 'sprites'))):
+    if _f.startswith('nell_') and _f[-6:] in ('_l.png', '_r.png'):
+        _j = json.load(open(os.path.join(SCN, 'sprites', _f[:-4] + '.json')))
+        _first = np.array(Image.open(os.path.join(SCN, 'sprites', _f)).convert('RGBA'))[:_j['frame_height'], :_j['frame_width']]
+        _bad = S.check_sheet_facing([_first], 'left' if _f.endswith('_l.png') else 'right')
+        assert not _bad, f'{_f}: its first frame faces {_bad[0][1]} (a pose sheet faces the side it is named for)'

@@ -4,7 +4,199 @@
 
 Every picture was made by the agent through the Gemini API (scripts/prompts/pictures.json) and every line was voiced on Dec 19 2026 (scripts/voice_takes.json). What is left is the lines written since, for the agent to record on the owner's go: Don Tito is the old man until he says his name (owner, Dec 19 2026). Built by `python3 scripts/make.py runbook` (tools/advkit/runbook.py).
 
-## 1. David's reworded death card (Pretty as Beads, for a player who never met Tito)
+## 1. Nell's silent lines (written since the batch)
+
+**21 lines, one take each. Prompt:**
+
+```text
+ElevenLabs, Eleven v4. Voice: Nell: "Jessica Anne Bogart" (lxYfHSkYm1EzQzGhdbfc), Eleven v4, no tag, as in voice_takes.json. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
+
+1. [dry, warm, matter-of-fact] A slot of sky that narrow? Nobody's flying over it to see a flash.
+2. [dry, warm, matter-of-fact] Fifty feet up. No vine of mine reaches that far.
+3. [dry, warm, matter-of-fact] Under the canopy the creek never sees the sun. No flash here.
+4. [dry, warm, matter-of-fact] The creek's shallow. It's the gully that needs a line.
+5. [dry, warm, matter-of-fact] Spray and a flame don't mix. I'd lose the torch over the lip.
+6. [dry, warm, matter-of-fact] There's sun on the lip, but nobody down there to see it. The river's where the boats are.
+7. [dry, warm, matter-of-fact] He wants food, not a cup.
+8. [dry, warm, matter-of-fact] He wants food, not a drink. And not my drink, either.
+9. [dry, warm, matter-of-fact] My boiled water, for a thief? Not a drop.
+10. [dry, warm, matter-of-fact] Fat pine's no trade for a monkey. It doesn't even taste good.
+11. [dry, warm, matter-of-fact] Fire under a monkey in a tree is how I lose the tree, and the mirror with it.
+12. [dry, warm, matter-of-fact] Leaves? He's sitting in a whole tree of them.
+13. [dry, warm, matter-of-fact] Airmail for a monkey. He'd post it in the creek.
+14. [dry, warm, matter-of-fact] Burn the one tree that can hold my line? No.
+15. [dry, warm, matter-of-fact] A line to a moving boat from the bank? He's coming in. I just have to show him where.
+16. [dry, warm, matter-of-fact] Two weeks of letters. He gets them when I'm aboard, not a sack at his head.
+17. [dry, warm, matter-of-fact] Waving a blade at the one man who's come to fetch me. Better not.
+18. [dry, warm, matter-of-fact] The smoke's done its work. Now it's the mirror's turn.
+19. [dry, warm, matter-of-fact] Fire at a crocodile in its own water. It would only sink and wait.
+20. [dry, warm, matter-of-fact] Lasso a crocodile. That is a sentence I won't finish.
+21. [dry, warm, matter-of-fact] Flash it in the eyes. It doesn't blink. Nothing in that water blinks.
+```
+
+**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
+
+```json
+[
+ {
+  "take": "audio/voice/source/nell_rest/a_slot_of_sky.mp3",
+  "clip": "a_slot_of_sky",
+  "text": "A slot of sky that narrow? Nobody's flying over it to see a flash."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/fifty_feet_up_no.mp3",
+  "clip": "fifty_feet_up_no",
+  "text": "Fifty feet up. No vine of mine reaches that far."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/under_the_canopy_the.mp3",
+  "clip": "under_the_canopy_the",
+  "text": "Under the canopy the creek never sees the sun. No flash here."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/the_creek_s_shallow.mp3",
+  "clip": "the_creek_s_shallow",
+  "text": "The creek's shallow. It's the gully that needs a line."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/spray_and_a_flame.mp3",
+  "clip": "spray_and_a_flame",
+  "text": "Spray and a flame don't mix. I'd lose the torch over the lip."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/there_s_sun_on.mp3",
+  "clip": "there_s_sun_on",
+  "text": "There's sun on the lip, but nobody down there to see it. The river's where the boats are."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/he_wants_food_not.mp3",
+  "clip": "he_wants_food_not",
+  "text": "He wants food, not a cup."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/he_wants_food_not_2.mp3",
+  "clip": "he_wants_food_not_2",
+  "text": "He wants food, not a drink. And not my drink, either."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/my_boiled_water_for.mp3",
+  "clip": "my_boiled_water_for",
+  "text": "My boiled water, for a thief? Not a drop."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/fat_pine_s_no.mp3",
+  "clip": "fat_pine_s_no",
+  "text": "Fat pine's no trade for a monkey. It doesn't even taste good."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/fire_under_a_monkey.mp3",
+  "clip": "fire_under_a_monkey",
+  "text": "Fire under a monkey in a tree is how I lose the tree, and the mirror with it."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/leaves_he_s_sitting.mp3",
+  "clip": "leaves_he_s_sitting",
+  "text": "Leaves? He's sitting in a whole tree of them."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/airmail_for_a_monkey.mp3",
+  "clip": "airmail_for_a_monkey",
+  "text": "Airmail for a monkey. He'd post it in the creek."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/burn_the_one_tree.mp3",
+  "clip": "burn_the_one_tree",
+  "text": "Burn the one tree that can hold my line? No."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/a_line_to_a.mp3",
+  "clip": "a_line_to_a",
+  "text": "A line to a moving boat from the bank? He's coming in. I just have to show him where."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/two_weeks_of_letters.mp3",
+  "clip": "two_weeks_of_letters",
+  "text": "Two weeks of letters. He gets them when I'm aboard, not a sack at his head."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/waving_a_blade_at.mp3",
+  "clip": "waving_a_blade_at",
+  "text": "Waving a blade at the one man who's come to fetch me. Better not."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/the_smoke_s_done.mp3",
+  "clip": "the_smoke_s_done",
+  "text": "The smoke's done its work. Now it's the mirror's turn."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/fire_at_a_crocodile.mp3",
+  "clip": "fire_at_a_crocodile",
+  "text": "Fire at a crocodile in its own water. It would only sink and wait."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/lasso_a_crocodile_that.mp3",
+  "clip": "lasso_a_crocodile_that",
+  "text": "Lasso a crocodile. That is a sentence I won't finish."
+ },
+ {
+  "take": "audio/voice/source/nell_rest/flash_it_in_the.mp3",
+  "clip": "flash_it_in_the",
+  "text": "Flash it in the eyes. It doesn't blink. Nothing in that water blinks."
+ }
+]
+```
+
+**Then:** Say the budget; the agent records them in takes per room, cuts them at the word timings and installs them with tools/advkit/voice.py.
+
+## 2. Don Tito's silent lines (written since the batch)
+
+**5 lines, one take each. Prompt:**
+
+```text
+ElevenLabs, Eleven v4. Voice: Don Tito: "Paul Urbina" (r2goToszgNLUzvFARGqy), Eleven v4, tag [warm, patient], as in voice_takes.json. One take per line, each line its own generation, the cue in square brackets read as direction, not spoken.
+
+1. [warm, slow, amused] Comején. Good. Keep it in your shirt, where the rain can't find it.
+2. [warm, slow, amused] Green bamboo. Fill it at the creek and stand it in the coals.
+3. [warm, slow, amused] Boiled? Then drink, señora. Boiled water does not make you sick.
+4. [warm, slow, amused] Green leaves on a good fire make white smoke. The boats look for white smoke.
+5. [warm, slow, amused] The mail? Keep it dry. Somebody on the coast is waiting for a letter.
+```
+
+**Takes to add to `scripts/voice_takes.json`** (save each take at its `take` path):
+
+```json
+[
+ {
+  "take": "audio/voice/source/tito_rest/comej_n_good_keep.mp3",
+  "clip": "comej_n_good_keep",
+  "text": "Comején. Good. Keep it in your shirt, where the rain can't find it."
+ },
+ {
+  "take": "audio/voice/source/tito_rest/green_bamboo_fill_it.mp3",
+  "clip": "green_bamboo_fill_it",
+  "text": "Green bamboo. Fill it at the creek and stand it in the coals."
+ },
+ {
+  "take": "audio/voice/source/tito_rest/boiled_then_drink_se.mp3",
+  "clip": "boiled_then_drink_se",
+  "text": "Boiled? Then drink, señora. Boiled water does not make you sick."
+ },
+ {
+  "take": "audio/voice/source/tito_rest/green_leaves_on_a.mp3",
+  "clip": "green_leaves_on_a",
+  "text": "Green leaves on a good fire make white smoke. The boats look for white smoke."
+ },
+ {
+  "take": "audio/voice/source/tito_rest/the_mail_keep_it.mp3",
+  "clip": "the_mail_keep_it",
+  "text": "The mail? Keep it dry. Somebody on the coast is waiting for a letter."
+ }
+]
+```
+
+**Then:** Say the budget; the agent records them in one take and installs them.
+
+## 3. David's reworded death card (Pretty as Beads, for a player who never met Tito)
 
 **1 line, one take each. Prompt:**
 

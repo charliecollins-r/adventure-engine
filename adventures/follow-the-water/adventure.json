@@ -81,7 +81,10 @@
         "driftwood_kneel_torch": "she kneels: the frame is cropped to the kneeling figure",
         "driftwood_kneel_leaves": "she kneels: the frame is cropped to the kneeling figure",
         "bananas_plant_chop_high": "the machete raised over her head: her own size, the blade above it",
-        "lianas_chop_high": "the machete raised over her head: her own size, the blade above it"
+        "lianas_chop_high": "the machete raised over her head: her own size, the blade above it",
+        "termite_nest_chop_high": "the machete raised over her head: her own size, the blade above it",
+        "termite_nest_kneel": "she kneels: the frame is cropped to the kneeling figure",
+        "lianas_kneel": "she kneels: the frame is cropped to the kneeling figure"
       },
       "pop_in": {
         "capuchin_eat": "swapped in from capuchin_hang at the top of its swing, on his seat"
@@ -1890,13 +1893,18 @@
         "fig_to_crash",
         "fig_to_ruin",
         "liana_fall",
+        "nest_cut",
+        "nest_crumbs",
         "fallen_figs",
         "fig_sulphur",
         "nell",
         "lianas_chop_up",
         "lianas_chop_high",
-        "lianas_rope",
+        "lianas_kneel",
         "lianas_coil",
+        "termite_nest_chop_up",
+        "termite_nest_chop_high",
+        "termite_nest_kneel",
         "water_vine_chop_up",
         "water_vine_chop_down",
         "water_vine_drink",
@@ -2153,8 +2161,10 @@
         "trail_to_crash",
         "trail_to_chicle",
         "tortillas",
+        "tortilla_toss",
         "trail_sulphur",
         "nell",
+        "tito_sprite__react_tito_offer",
         "tito_sprite__react_tito_look",
         "tito_sprite__react_tito_nod",
         "trail_sulphur__react_sulphur_look",
@@ -2863,6 +2873,8 @@
         "launch",
         "launch_look",
         "launch_wave",
+        "mirror_glint",
+        "flash_spot",
         "launch_foam",
         "overhang",
         "anona",
@@ -5993,6 +6005,28 @@
               "voice": "audio/voice/nell_8a2f963d.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "mirror",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A slot of sky that narrow? Nobody's flying over it to see a flash."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "liana",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Fifty feet up. No vine of mine reaches that far."
+            }
+          ]
         }
       ],
       "look_range": false
@@ -6886,6 +6920,28 @@
               "type": "message",
               "text": "Sparks over water. Useful as a joke.",
               "voice": "audio/voice/nell_be7d257b.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "mirror",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Under the canopy the creek never sees the sun. No flash here."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "liana",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The creek's shallow. It's the gully that needs a line."
             }
           ]
         }
@@ -7821,6 +7877,28 @@
               "voice": "audio/voice/nell_0c284568.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "torch",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Spray and a flame don't mix. I'd lose the torch over the lip."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "mirror",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "There's sun on the lip, but nobody down there to see it. The river's where the boats are."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -8474,12 +8552,12 @@
       "name": "Termite nest",
       "description": "A big brown termite nest on the trunk.",
       "position": {
-        "x": 525,
-        "y": 150
+        "x": 533,
+        "y": 152
       },
       "size": {
-        "width": 60,
-        "height": 90
+        "width": 66,
+        "height": 106
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -8521,34 +8599,6 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "chop_up",
-                  "seconds": 0.3
-                },
-                {
-                  "sprite_set": "chop_down",
-                  "seconds": 0.35,
-                  "sound": "audio/chop.mp3"
-                },
-                {
-                  "sprite_set": "chop_up",
-                  "seconds": 0.3
-                },
-                {
-                  "sprite_set": "chop_down",
-                  "seconds": 0.45,
-                  "sound": "audio/chop.mp3"
-                },
-                {
-                  "sprite_set": "kneel",
-                  "seconds": 1.0
-                }
-              ],
-              "facing": "left"
-            },
-            {
               "type": "message",
               "text": "I've a pocketful of crumbs already.",
               "voice": "audio/voice/nell_d2e956c0.mp3"
@@ -8564,30 +8614,48 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "chop_up",
+                  "object": "termite_nest_chop_up",
                   "seconds": 0.3
                 },
                 {
-                  "sprite_set": "chop_down",
+                  "object": "termite_nest_chop_high",
                   "seconds": 0.35,
                   "sound": "audio/chop.mp3"
                 },
                 {
-                  "sprite_set": "chop_up",
+                  "object": "termite_nest_chop_up",
                   "seconds": 0.3
                 },
                 {
-                  "sprite_set": "chop_down",
+                  "object": "termite_nest_chop_high",
                   "seconds": 0.45,
-                  "sound": "audio/chop.mp3"
+                  "sound": "audio/chop.mp3",
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "nest_cut"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "nest_crumbs"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "nest_crumbs",
+                      "path": [
+                        [592, 250],
+                        [588, 400],
+                        [584, 524]
+                      ],
+                      "seconds": 0.8,
+                      "hide_at_end": true,
+                      "fade_out": 0.3
+                    }
+                  ]
                 },
                 {
-                  "sprite_set": "kneel",
-                  "seconds": 0.45
-                },
-                {
-                  "sprite_set": "kneel",
-                  "seconds": 0.55,
+                  "object": "termite_nest_kneel",
+                  "seconds": 1.3,
                   "effects": [
                     {
                       "type": "add_item",
@@ -8595,8 +8663,7 @@
                     }
                   ]
                 }
-              ],
-              "facing": "left"
+              ]
             },
             {
               "type": "message",
@@ -8619,9 +8686,9 @@
         }
       ],
       "walk_to": {
-        "x": 540,
-        "y": 520,
-        "facing": "up"
+        "x": 628,
+        "y": 524,
+        "facing": "left"
       }
     },
     {
@@ -8726,11 +8793,7 @@
                 {
                   "object": "lianas_chop_high",
                   "seconds": 0.45,
-                  "sound": "audio/chop.mp3"
-                },
-                {
-                  "object": "lianas_rope",
-                  "seconds": 1.3,
+                  "sound": "audio/chop.mp3",
                   "effects": [
                     {
                       "type": "show_object",
@@ -8740,19 +8803,24 @@
                       "type": "move_object",
                       "object": "liana_fall",
                       "path": [
-                        [704, 330],
+                        [706, 120],
+                        [702, 330],
                         [700, 470],
                         [698, 566]
                       ],
-                      "seconds": 0.8,
+                      "seconds": 1.0,
                       "hide_at_end": true,
                       "fade_out": 0.3
                     }
                   ]
                 },
                 {
+                  "object": "lianas_kneel",
+                  "seconds": 1.3
+                },
+                {
                   "object": "lianas_coil",
-                  "seconds": 1.6,
+                  "seconds": 1.8,
                   "effects": [
                     {
                       "type": "add_item",
@@ -9359,6 +9427,83 @@
               "voice": "audio/voice/nell_f0eb8468.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bamboo_tube",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He wants food, not a cup."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tube_creek",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He wants food, not a drink. And not my drink, either."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tube_boiled",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "My boiled water, for a thief? Not a drop."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "ocote",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Fat pine's no trade for a monkey. It doesn't even taste good."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "torch",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Fire under a monkey in a tree is how I lose the tree, and the mirror with it."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "green_leaves",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Leaves? He's sitting in a whole tree of them."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "mail_sack",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Airmail for a monkey. He'd post it in the creek."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -9871,6 +10016,64 @@
         "file": "sprites/liana_fall.png",
         "frame_width": 14,
         "frame_height": 66,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "nest_cut",
+      "name": "Termite nest",
+      "description": "Termite nest.",
+      "position": {
+        "x": 587,
+        "y": 264
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nest_cut.png",
+        "frame_width": 13,
+        "frame_height": 18,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "nest_crumbs",
+      "name": "Crumbs",
+      "description": "Crumbs.",
+      "position": {
+        "x": 592,
+        "y": 250
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nest_crumbs.png",
+        "frame_width": 12,
+        "frame_height": 9,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -11895,6 +12098,66 @@
               "voice": "audio/voice/tito_ac2624b5.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tinder",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Comején. Good. Keep it in your shirt, where the rain can't find it.",
+              "speaker": "tito"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bamboo_tube",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Green bamboo. Fill it at the creek and stand it in the coals.",
+              "speaker": "tito"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tube_boiled",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Boiled? Then drink, señora. Boiled water does not make you sick.",
+              "speaker": "tito"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "green_leaves",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Green leaves on a good fire make white smoke. The boats look for white smoke.",
+              "speaker": "tito"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "mail_sack",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The mail? Keep it dry. Somebody on the coast is waiting for a letter.",
+              "speaker": "tito"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -13279,6 +13542,66 @@
               "voice": "audio/voice/tito_ac2624b5.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tinder",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Comején. Good. Keep it in your shirt, where the rain can't find it.",
+              "speaker": "tito"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "bamboo_tube",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Green bamboo. Fill it at the creek and stand it in the coals.",
+              "speaker": "tito"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "tube_boiled",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Boiled? Then drink, señora. Boiled water does not make you sick.",
+              "speaker": "tito"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "green_leaves",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Green leaves on a good fire make white smoke. The boats look for white smoke.",
+              "speaker": "tito"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "mail_sack",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The mail? Keep it dry. Somebody on the coast is waiting for a letter.",
+              "speaker": "tito"
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -13600,6 +13923,17 @@
               "type": "message",
               "text": "No. That tree is my anchor.",
               "voice": "audio/voice/nell_559297b1.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "torch",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Burn the one tree that can hold my line? No."
             }
           ]
         }
@@ -15195,17 +15529,51 @@
           "then": [
             {
               "type": "play_pose",
+              "facing": "left",
               "steps": [
                 {
+                  "sprite_set": "idle",
+                  "seconds": 1.0
+                },
+                {
                   "sprite_set": "hand_out",
-                  "seconds": 0.7
+                  "seconds": 0.9
                 },
                 {
                   "sprite_set": "eat",
                   "seconds": 1.4
                 }
+              ]
+            },
+            {
+              "type": "play_pose",
+              "hide_player": false,
+              "instead_of": [
+                "tito_sprite"
               ],
-              "facing": "left"
+              "steps": [
+                {
+                  "object": "tito_sprite__react_tito_offer",
+                  "seconds": 3.4,
+                  "at_frame": 5,
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "tortilla_toss"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "tortilla_toss",
+                      "path": [
+                        [290, 334],
+                        [302, 322]
+                      ],
+                      "seconds": 0.45,
+                      "hide_at_end": true
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "meter_set",
@@ -15227,9 +15595,9 @@
         }
       ],
       "walk_to": {
-        "x": 372,
-        "y": 460,
-        "facing": "up"
+        "x": 362,
+        "y": 468,
+        "facing": "left"
       },
       "sprite": {
         "file": "sprites/food_tortillas.png",
@@ -15242,6 +15610,37 @@
         "pass_through": false
       },
       "look_range": false
+    },
+    {
+      "id": "tortilla_toss",
+      "name": "Tortilla",
+      "description": "Tortilla.",
+      "position": {
+        "x": 277,
+        "y": 380
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tortilla_toss.png",
+        "frame_width": 9,
+        "frame_height": 7,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
     },
     {
       "id": "trail_sulphur",
@@ -18408,13 +18807,26 @@
       },
       "sprite": {
         "file": "sprites/snake.png",
-        "frame_width": 30,
-        "frame_height": 11,
-        "columns": 11,
+        "frame_width": 45,
+        "frame_height": 22,
+        "columns": 15,
         "rows": 1,
         "frame_rate": 4,
         "scale": 2.0,
-        "pass_through": false
+        "pass_through": false,
+        "sequence": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ]
       },
       "fallbacks": {
         "use_item": [
@@ -18441,11 +18853,11 @@
       },
       "sprite": {
         "file": "sprites/snake_slide.png",
-        "frame_width": 34,
-        "frame_height": 5,
-        "columns": 2,
+        "frame_width": 66,
+        "frame_height": 12,
+        "columns": 1,
         "rows": 1,
-        "frame_rate": 8,
+        "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true
       },
@@ -18580,7 +18992,28 @@
               "steps": [
                 {
                   "sprite_set": "kneel",
-                  "seconds": 1.4
+                  "seconds": 0.9,
+                  "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "snake",
+                      "frames": [
+                        11,
+                        12,
+                        13,
+                        14,
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "fps": 5
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "flinch",
+                  "seconds": 1.65
                 }
               ],
               "facing": "right"
@@ -18707,7 +19140,28 @@
                 },
                 {
                   "object": "driftwood_kneel",
-                  "seconds": 1.1,
+                  "seconds": 0.6,
+                  "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "snake",
+                      "frames": [
+                        11,
+                        12,
+                        13,
+                        14,
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "fps": 5
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "flinch",
+                  "seconds": 1.65,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -18750,7 +19204,28 @@
                 },
                 {
                   "object": "driftwood_kneel",
-                  "seconds": 1.1,
+                  "seconds": 0.6,
+                  "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "snake",
+                      "frames": [
+                        11,
+                        12,
+                        13,
+                        14,
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "fps": 5
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "flinch",
+                  "seconds": 1.65,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -18793,7 +19268,28 @@
                 },
                 {
                   "object": "driftwood_kneel",
-                  "seconds": 1.1,
+                  "seconds": 0.6,
+                  "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "snake",
+                      "frames": [
+                        11,
+                        12,
+                        13,
+                        14,
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "fps": 5
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "flinch",
+                  "seconds": 1.65,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -18836,7 +19332,28 @@
                 },
                 {
                   "object": "driftwood_kneel",
-                  "seconds": 1.1,
+                  "seconds": 0.6,
+                  "effects": [
+                    {
+                      "type": "play_animation",
+                      "object": "snake",
+                      "frames": [
+                        11,
+                        12,
+                        13,
+                        14,
+                        11,
+                        12,
+                        13,
+                        14
+                      ],
+                      "fps": 5
+                    }
+                  ]
+                },
+                {
+                  "sprite_set": "flinch",
+                  "seconds": 1.65,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -20445,7 +20962,7 @@
               "steps": [
                 {
                   "object": "launch_look_mirror",
-                  "seconds": 8.0,
+                  "seconds": 7.6,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -20497,23 +21014,39 @@
                     {
                       "type": "show_object",
                       "object": "launch_wave"
-                    }
-                  ]
-                },
-                {
-                  "wait": 1.0,
-                  "effects": [
+                    },
                     {
-                      "type": "message",
-                      "text": "¡Ey! ¡La señora del humo! Hold on, I'm coming in!",
-                      "speaker": "boatman",
-                      "voice": "audio/voice/boatman_10c3b05c.mp3"
+                      "type": "show_object",
+                      "object": "mirror_glint"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "mirror_glint",
+                      "path": [
+                        [219, 389]
+                      ],
+                      "seconds": 1.0,
+                      "hide_at_end": true,
+                      "fade_out": 0.3
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "flash_spot"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "flash_spot",
+                      "path": [
+                        [469, 335]
+                      ],
+                      "seconds": 1.6,
+                      "hide_at_end": true,
+                      "fade_out": 0.5
                     }
                   ]
                 },
                 {
-                  "wait": 0.2,
-                  "after_voice": true,
+                  "wait": 0.7,
                   "effects": [
                     {
                       "type": "play_pose",
@@ -20552,6 +21085,18 @@
                       "type": "message",
                       "text": "Here! Over here!",
                       "voice": "audio/voice/nell_9ad83cab.mp3"
+                    }
+                  ]
+                },
+                {
+                  "wait": 0.1,
+                  "after_voice": true,
+                  "effects": [
+                    {
+                      "type": "message",
+                      "text": "¡Ey! ¡La señora del humo! Hold on, I'm coming in!",
+                      "speaker": "boatman",
+                      "voice": "audio/voice/boatman_10c3b05c.mp3"
                     },
                     {
                       "type": "move_object",
@@ -20723,6 +21268,50 @@
               "voice": "audio/voice/nell_0cc13561.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "liana",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "A line to a moving boat from the bank? He's coming in. I just have to show him where."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "mail_sack",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Two weeks of letters. He gets them when I'm aboard, not a sack at his head."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Waving a blade at the one man who's come to fetch me. Better not."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "green_leaves",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "The smoke's done its work. Now it's the mirror's turn."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -20781,6 +21370,68 @@
       },
       "initial_state": "default",
       "initially_visible": false
+    },
+    {
+      "id": "mirror_glint",
+      "name": "Flash",
+      "description": "Flash.",
+      "position": {
+        "x": 219,
+        "y": 389
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/mirror_glint.png",
+        "frame_width": 15,
+        "frame_height": 15,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
+    },
+    {
+      "id": "flash_spot",
+      "name": "Flash",
+      "description": "Flash.",
+      "position": {
+        "x": 469,
+        "y": 335
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/flash_spot.png",
+        "frame_width": 11,
+        "frame_height": 8,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
     },
     {
       "id": "launch_foam",
@@ -26430,6 +27081,39 @@
               "voice": "audio/voice/nell_a9173434.mp3"
             }
           ]
+        },
+        {
+          "verb": "use_item",
+          "item": "torch",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Fire at a crocodile in its own water. It would only sink and wait."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "liana",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Lasso a crocodile. That is a sentence I won't finish."
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "mirror",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Flash it in the eyes. It doesn't blink. Nothing in that water blinks."
+            }
+          ]
         }
       ],
       "walk_to": {
@@ -28088,7 +28772,7 @@
       "initially_visible": false
     },
     {
-      "id": "lianas_rope",
+      "id": "lianas_kneel",
       "name": "Nell",
       "description": "Nell.",
       "position": {
@@ -28104,9 +28788,9 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_rope_r.png",
-        "frame_width": 118,
-        "frame_height": 81,
+        "file": "sprites/nell_kneel_r.png",
+        "frame_width": 64,
+        "frame_height": 61,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -28141,6 +28825,95 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "termite_nest_chop_up",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 628,
+        "y": 524
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_chop_up_l.png",
+        "frame_width": 73,
+        "frame_height": 90,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "termite_nest_chop_high",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 628,
+        "y": 524
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_chop_high_r.png",
+        "frame_width": 63,
+        "frame_height": 110,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "termite_nest_kneel",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 628,
+        "y": 524
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_kneel_r.png",
+        "frame_width": 64,
+        "frame_height": 61,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "flip": true
       },
       "initial_state": "default",
       "initially_visible": false
@@ -28634,6 +29407,60 @@
         "frame_rate": 8,
         "scale": 2.0,
         "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "tito_sprite__react_tito_offer",
+      "name": "Old man",
+      "description": "Old man.",
+      "position": {
+        "x": 240,
+        "y": 465
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/react_tito_offer.png",
+        "frame_width": 57,
+        "frame_height": 61,
+        "columns": 13,
+        "rows": 1,
+        "frame_rate": 4,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "filter": "brightness(0.7) saturate(0.9)",
+        "talk_overlay": {
+          "file": "sprites/react_tito_offer_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [27, 16],
+            [27, 16],
+            [27, 16],
+            [27, 16],
+            [27, 16],
+            [27, 16],
+            [27, 16],
+            [27, 16],
+            [27, 16],
+            [27, 16],
+            [27, 16],
+            [27, 16],
+            [27, 16]
+          ]
+        },
+        "speaker": "tito"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29686,8 +30513,8 @@
       },
       "sprite": {
         "file": "sprites/react_snake.png",
-        "frame_width": 30,
-        "frame_height": 11,
+        "frame_width": 45,
+        "frame_height": 22,
         "columns": 5,
         "rows": 1,
         "frame_rate": 6,
@@ -31628,7 +32455,7 @@
         },
         {
           "type": "set_character",
-          "facing": "up"
+          "facing": "right"
         },
         {
           "type": "message",
@@ -31653,7 +32480,29 @@
               "path": [
                 [440, 600]
               ],
-              "from_here": true
+              "from_here": true,
+              "then": [
+                {
+                  "type": "set_character",
+                  "facing": "down"
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "not_has_item",
+                      "item": "machete"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "First things first: the machete in the survival tin.",
+                      "voice": "audio/voice/nell_machete_tin.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -31698,7 +32547,7 @@
         },
         {
           "type": "set_character",
-          "facing": "up"
+          "facing": "left"
         },
         {
           "type": "message",
@@ -31723,7 +32572,29 @@
               "path": [
                 [620, 586]
               ],
-              "from_here": true
+              "from_here": true,
+              "then": [
+                {
+                  "type": "set_character",
+                  "facing": "down"
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "not_has_item",
+                      "item": "machete"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "First things first: the machete in the survival tin.",
+                      "voice": "audio/voice/nell_machete_tin.mp3"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -31973,15 +32844,81 @@
       },
       "effects": [
         {
-          "type": "meter_set",
-          "meter": "energy",
-          "value": "max"
-        },
-        {
-          "type": "message",
-          "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
-          "speaker": "tito",
-          "voice": "audio/voice/tito_c8ba196a.mp3"
+          "type": "delay_then",
+          "seconds": 1.6,
+          "effects": [
+            {
+              "type": "traverse",
+              "path": [
+                [362, 468]
+              ],
+              "seconds": 1.0,
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "left",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "idle",
+                      "seconds": 1.0
+                    },
+                    {
+                      "sprite_set": "hand_out",
+                      "seconds": 0.9
+                    },
+                    {
+                      "sprite_set": "eat",
+                      "seconds": 1.4
+                    }
+                  ]
+                },
+                {
+                  "type": "play_pose",
+                  "hide_player": false,
+                  "instead_of": [
+                    "tito_sprite"
+                  ],
+                  "steps": [
+                    {
+                      "object": "tito_sprite__react_tito_offer",
+                      "seconds": 3.4,
+                      "at_frame": 5,
+                      "effects": [
+                        {
+                          "type": "show_object",
+                          "object": "tortilla_toss"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "tortilla_toss",
+                          "path": [
+                            [290, 334],
+                            [302, 322]
+                          ],
+                          "seconds": 0.45,
+                          "hide_at_end": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "meter_set",
+                  "meter": "energy",
+                  "value": "max"
+                },
+                {
+                  "type": "message",
+                  "text": "Here, take a tortilla. And the forest is a market, señora: figs where the monkeys eat, nance at the falls, jobos by the water, ramón under the old stones, palmito in any young palm you cut.",
+                  "speaker": "tito",
+                  "voice": "audio/voice/tito_c8ba196a.mp3"
+                }
+              ]
+            }
+          ]
         }
       ]
     }
@@ -31999,7 +32936,7 @@
           "type": "sequence",
           "beats": [
             {
-              "wait": 2.2,
+              "wait": 1.0,
               "effects": [
                 {
                   "type": "message",
@@ -32010,7 +32947,7 @@
               ]
             },
             {
-              "wait": 0.4,
+              "wait": 0.2,
               "after_voice": true,
               "effects": [
                 {
@@ -32022,7 +32959,7 @@
               ]
             },
             {
-              "wait": 0.4,
+              "wait": 0.2,
               "after_voice": true,
               "effects": [
                 {
@@ -32034,7 +32971,7 @@
               ]
             },
             {
-              "wait": 0.5,
+              "wait": 0.2,
               "after_voice": true,
               "effects": [
                 {

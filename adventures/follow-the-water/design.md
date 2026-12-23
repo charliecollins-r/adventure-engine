@@ -152,7 +152,7 @@ Puzzle graph: `puzzle-graph.md` once built (`node tools/puzzle-graph.mjs`).
   not hungry" when full): bananas at the creek, figs under the fig and on its top branch, nance at the falls, jobo plums
   at the spring, Tito's tortillas (on his shelter table in plain view since round 17, when the panel found Energy at
   one square at the gully on the main route; a Hand, or "What is there to eat out here?", is his own offer, which
-  also names the foods and the two look-alikes),
+  also names the foods and the two look-alikes; since round 23 he holds one out across the fire and hands it to her),
   nance in the ridge's grass across from the berries (round 21, when the panel found Energy at two squares at the
   ridge's chop on the main route: the pine ridge's own fruit, so the berries' lesson has its answer in the room),
   ramón fruit at the ruin, cacao pods by the hill's altar, palm heart cut from a snapped cohune in the swath, sapodillas
@@ -188,7 +188,7 @@ what to do instead (`WARNED()`/`DEATH()` in the generator). Undo or Restore brin
 | Mud Season | trail, the gully without the line | she grabs a root and hauls back | the mud takes her |
 | Dead Air | cave, Move into the crack with the torch | the flame shrinks, her head goes light | she goes in further |
 | Brown Water | river, Hand or Move on the river | the current leans on her shins | she wades in to wave |
-| Yellow Chin | river, a hand or a flame into the driftwood, or Hand on the snake | she sees it an inch from her hand | the bite |
+| Yellow Chin | river, a hand or a flame into the driftwood, or Hand on the snake | she sees it an inch from her hand: it draws back into its S with its tongue going and she flinches back (round 23) | the bite |
 | Ancient History | ruin, Hand or Move on the stair | she climbs three steps; a block rocks under her boot and bounces down past her (shown), she backs down facing the stair and turns to us at its foot | the same climb, the stair goes, she slides to its foot and collapses there |
 | Water Lily | old reservoir, coming to rest anywhere on the grass bank at the water's edge (a walk there, or Move, Hand or the bamboo on the bank or the pond) | her thought on entering ("one of the logs out in the lilies has eyes"), Tito ("a lagarto as long as my canoe"), the eyes in plain sight, the bank's Look, and her first step onto the bank, which only warns (round 16) | played on screen where she stands: a bow wave comes for the bank, the crocodile bursts out with its jaws open, snaps her up, crashes back in a fountain of spray, rings on the water under the card |
 | Pretty as Beads | swath, the split pod of red seeds | the Look names them ("chew one and you're dead"), Tito too; the first try she puts them down | she cracks one |
