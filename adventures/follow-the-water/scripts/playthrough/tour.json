@@ -779,7 +779,7 @@
         "item": "mirror"
       }
     ],
-    "wait": 7300,
+    "wait": 6500,
     "expect": {
       "pose": "launch_look_mirror"
     }
