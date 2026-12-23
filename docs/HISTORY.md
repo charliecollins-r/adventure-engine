@@ -25,6 +25,12 @@ An independent panel of six scored round 17 at 9.34 on the five reviewers (Criti
 
 ---
 
+## Dec 23 2026: the Build gallery's Blackmarsh tiles re-filmed with the smaller Gus
+
+Gus was brought down from 146 to 126 game pixels (7caae3f, the owner approved the size), so every "See it in action" tile filmed in Blackmarsh still showed the old, bigger Gus. Re-filmed with `tools/make-build-clips.mjs --only`: the clips p_16 (sound masking), p_28 (camouflage), show_dialogue and start_hiding, and the stills portraits, pixel_art and passwords (stop_hiding reuses p_16's footage). Same moments and framing; one film setting changed: start_hiding's `settle` 9 → 14, since the cell's wake now ends later and at 9 s Gus was still lying down, so the click came before the prompt and its choice was missed. Every poster is readable (`--check`), index.json unchanged, the gallery 8.85 MB of its 12 MB budget.
+
+---
+
 ## Dec 23 2026: Follow the Water, round 25's fixes
 
 An independent panel scored round 25 at 9.40 (the goal: a 9.5 average). Its fixes, no new pictures and no new takes (0 Gemini, 0 ElevenLabs credits):
@@ -37,6 +43,7 @@ An independent panel scored round 25 at 9.40 (the goal: a 9.5 average). Its fixe
 - **The mountain mist** in the opening: fine motes (size 4, 30 of them) instead of 12-unit squares at a quarter alpha that read as boxes over the canopy.
 - **The `walk-through` lint** (`tools/lint/walk-through.mjs`): an `in_place` action's walk is tried from every start the player can have (each arrival into the room, the view's own spot, every object's stand spot), and her whole figure (the idle frame at her depth) crossing more than half of a smaller sprite the action names is a finding too (`acrossAt`). On the old JSON it flagged every snake try from the river's arrival; on the new one, nothing. Tests in `tools/test/lint.test.mjs` (the old path flagged once, the fixed path and a walk past a fruit passing).
 - **The package budget**: 33.3 MB (`pack.json`, was 32.8; the package measured 32.8 MB after round 24's longer beds; the music loops at 128 kbps and the beds already at 48 leave nothing to trim a player wouldn't hear; measured + 0.5, as before).
+- **Proof** (the anona's hide and the croc's warning changed): segment 2, safe water → the win, re-proved with the meters held (`--ignore-meters --from-dev-skip --dev-skip 0 --goal win`): 3,041,281 states, exhaustive, 0 soft-locked, a 26-action shortest win, 44 min, peak 2.42 GB. Segment 1 (the start → safe water) touches nothing changed and was not re-run.
 - **Not done**: the aguada's bed (self-correlation 0.57). Its take's frogs croak the same croak, so no re-cut of the take gets it under 0.5 (round 22's note); it needs a new take, left for a later round.
 
 ---

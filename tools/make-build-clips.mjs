@@ -200,7 +200,7 @@ const FEATURES = [
   { key: 'start_hiding', family: 'people', keys: ['start_hiding', 'stop_hiding', 'is_hiding', 'not_hiding'], title: 'Lying low',
     what: 'start_hiding plays him getting into the bunk; the game answers differently while he is hidden.',
     doc: 'getting-into-and-out-of-a-hiding-pose', snip: [BM, 'cell', null, (s) => effect(obj(s, 'bunk'), 'start_hiding')],
-    film: { adventure: BM, view: 'cell', pixel: true, settle: 9, crop: [0, 180, 640], click: ['bunk', 'hand'], steps: [{ at: 2.6, choose: 0 }], lead: 0.4, seconds: 8, poster: 5 } },
+    film: { adventure: BM, view: 'cell', pixel: true, settle: 14, crop: [0, 180, 640], click: ['bunk', 'hand'], steps: [{ at: 2.6, choose: 0 }], lead: 0.4, seconds: 8, poster: 5 } },
   { key: 'message', family: 'people', keys: ['message', 'voice', 'spoken', 'lip_sync', 'talk'], title: 'Voiced, with moving lips',
     what: 'message plays the line\'s recording; while it plays her idle set swaps to its talk frames, so her mouth moves with the words.',
     doc: 'character-sprite', snip: [TL, null, 'character', (s) => ({ lip_sync: s.character.lip_sync, sprite_sets: { idle: s.character.sprite_sets.idle, talk: s.character.sprite_sets.talk } })],
