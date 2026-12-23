@@ -2815,8 +2815,12 @@ adventure = {
         'made_prompt': ("You start in one area and can go left, right or up; open-world travel like the desert in a "
                         "classic 1990 adventure, but lively, in a jungle. Survival-based, with real survival methods."),
         'rooms': 15,
-        'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent; voices by ElevenLabs (the narrator is the library voice David); the area "
+        'credits': ("An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every "
+                    "picture. People then spent many rounds playing it, judging the art and the staging, sending back "
+                    "what felt off (Nell waking under her plane's wing, her walk, real danger for grown-up players, five "
+                    "more places off the trail, an opening told like a film), and choosing the voices and the music. "
+                    "Pictures by Google Gemini through the agent. Voices from ElevenLabs, cast by a person: Jessica Anne "
+                    "Bogart (Nell), Paul Urbina (Don Tito), Pedro (the boatman), David (narrator). The area "
                     "themes, the opening's piece, the cave's cue and the finale's made with ElevenLabs Music from a "
                     "direction a person chose; every room bed, the opening's sounds, the chimes and the other effects "
                     "made with ElevenLabs sound generation; only the footsteps on gravel, sand and stone made by code "

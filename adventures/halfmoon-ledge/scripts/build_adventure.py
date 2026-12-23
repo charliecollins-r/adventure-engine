@@ -1703,15 +1703,18 @@ adventure = {
         "made_prompt": ("A super, super small single-room adventure: an old lighthouse keeper on a stormy night on "
                         "the 1890s Maine coast, in 1990 pixel art."),
         "rooms": 4,
-        "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    f"Gemini through the agent ({len(PICTURES)} calls, about ${PICTURES_USD:.2f}). Voices by ElevenLabs through "
-                    f"the agent: Amos (\"Grampa Werthers - Old & Cranky\") in {_n(AMOS_CLIPS)} lines, "
+        "credits": ("An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every "
+                    "picture. People then spent many rounds playing it, judging the art and the staging, sending back "
+                    "what felt off (a finer grid, three more rooms up the stair, stairs cut to a step or two, the "
+                    "schooner set in the sea, a voice without a lisp, one more puzzle in the lamp's clockwork), and "
+                    "choosing the voices and the music. Pictures by Google Gemini through the agent. Voices from "
+                    f"ElevenLabs, cast by a person: Amos (\"Grampa Werthers - Old & Cranky\") in {_n(AMOS_CLIPS)} lines, "
                     + (f"all of his but {_WORDS[len(STILL_SILENT)]} answers to two items tried together"
                        if STILL_SILENT else "every one of his") + f", and David, the platform narrator, in {_n(NARR_CLIPS)} (the opening's back "
                     "story, every death card and the win's last word). Music made for this game with ElevenLabs Music "
                     "(two short pieces for a small band: concertina, upright bass, fiddle and cello), its direction "
                     "chosen by a person; cut into loops by the agent. Sound effects and three rooms' storms by ElevenLabs "
-                    "sound generation through the agent (scripts/recorded_sfx.json); the rest made by code "
+                    "sound generation (scripts/recorded_sfx.json); the rest made by code "
                     "(tools/sfx.py), with the platform's shared death sting."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
         **({'cover_video': ['covers/cover_live.webm', 'covers/cover_live.mp4']} if have('covers/cover_live.webm') else {}),
