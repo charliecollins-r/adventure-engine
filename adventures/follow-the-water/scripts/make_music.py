@@ -32,7 +32,10 @@ MUSIC_LUFS = -20.4          # the area themes' level (the first jungle theme rea
 
 # (raw take, loop file, BPM the take was asked for, beats in the loop)
 CUES = [('cave_v1.mp3', 'cave.mp3', 72, 36), ('finale_v1.mp3', 'finale.mp3', 80, 40),
-        ('jungle_hush_v1.mp3', 'area_jungle.mp3', 72, 36)]
+        ('jungle_hush_v1.mp3', 'area_jungle.mp3', 72, 36),
+        # the water theme, cut by hand before this script (Dec 22 2026: its file clicked at the wrap, a 0.08 step against
+        # 0.035 inside, the limiter's 5 ms delay): the same 21.8 s cut, made here now so it rebuilds
+        ('area_water_v1.mp3', 'area_water.mp3', 88, 32)]
 
 
 def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0):

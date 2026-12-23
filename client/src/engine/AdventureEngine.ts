@@ -2753,6 +2753,13 @@ export class AdventureEngine {
     return (v ? v.lighting : view.ambient_lighting) as View['ambient_lighting'];
   }
 
+  /** The view's sprite filter now: the first lighting_variants entry whose conditions hold, if it has a sprite_filter of
+   *  its own, else the view's sprite_filter (a lamp lit warms the hero and the sprites with the room). */
+  getSpriteFilter(view: { sprite_filter?: string; lighting_variants?: { when: Condition[]; sprite_filter?: string }[] } = this.getCurrentView()): string | undefined {
+    const v = (view.lighting_variants ?? []).find((x) => this.evaluateConditions(x.when));
+    return v?.sprite_filter ?? view.sprite_filter;
+  }
+
   combineItems(itemA: string, itemB: string): InteractionResult {
     if (this._gameOver) {
       return { success: false, messages: ['The game is over.'], noiseGenerated: 0 };

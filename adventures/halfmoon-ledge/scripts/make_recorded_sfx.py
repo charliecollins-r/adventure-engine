@@ -5,6 +5,10 @@ make_audio.py wrote at the same `out`, so a recording always wins and a sound wi
 A one-shot: leading and trailing silence cut (under -50 dB), a 5 ms fade in and a fade out (`fade`, default 0.08 s),
 mono, mastered to its `lufs` by advkit.audio. A room bed (`loop`): kept stereo and whole, its last `crossfade` seconds
 blended into its first so the file wraps without a seam (equal-power), then mastered to its `lufs`. `trim` [start, end] keeps the steady part of a bed's take;
+`steady`: the bed's loudness evened out (a slow gain, each half second toward the take's median level, at most
+`steady` dB either way), so no gust or wave stands out of it as it loops; `mirror`: the take played forward and then
+backward before the loop is closed (round 22, the Director: the 7-8 s beds were heard to repeat; rain, wind and a
+far sea read the same either way, so a bed twice as long costs no new take);
 `out` null: a take fetched but not installed (its `note` says why).
 
 Run from the adventure folder after make_audio.py (make.py audio does): python3 scripts/make_recorded_sfx.py"""
@@ -45,6 +49,18 @@ def bed(s, tmp):
     if s.get('trim'):                                                    # the take's steady part
         a, b = s['trim']
         x = x[int(a * sr):int(b * sr) if b else None]
+    if s.get('steady'):                                                  # even its level out, slowly
+        win = sr // 2
+        n = len(x) // win
+        rms = np.array([np.sqrt(np.mean(x[i * win:(i + 1) * win] ** 2)) + 1e-9 for i in range(n)])
+        db = 20 * np.log10(rms)
+        g = np.clip(np.median(db) - db, -float(s['steady']), float(s['steady']))
+        g = np.convolve(np.pad(g, 2, mode='edge'), np.ones(5) / 5, mode='valid')     # no step between windows
+        t = (np.arange(n) + 0.5) * win
+        gain = 10 ** (np.interp(np.arange(len(x)), t, g) / 20)
+        x = x * gain[:, None]
+    if s.get('mirror'):                                                  # forward, then backward: twice as long
+        x = np.concatenate([x, x[::-1]])
     c = int(s.get('crossfade', 1.5) * sr)
     k = np.linspace(0, np.pi / 2, c)[:, None]
     loop = x[:len(x) - c].copy()

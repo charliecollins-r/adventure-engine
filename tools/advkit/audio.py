@@ -144,13 +144,15 @@ def eq(x, sr, low_shelf=None, bell=None):
 def master(src, dst, lufs_target=-18.0, limit=0.84, channels=1, bitrate="128k", tol=0.4, tries=4, short=None):
     """Level `src` to `lufs_target` LUFS under a limiter (`limit` is linear: 0.84 is about -1.5 dBTP), written to `dst`
     (format by extension; 44.1 kHz, `channels`). Measures, gains, limits and measures again (the limiter shaves a
-    little) until within `tol`. Returns the measured loudness of `dst`."""
+    little) until within `tol`. Returns the measured loudness of `dst`. The limiter runs with its latency compensated
+    (Dec 22 2026): without it, alimiter delays the sound by its 5 ms attack, so every mastered file began with 5 ms of
+    near silence and lost its last 5 ms, and every loop clicked at its wrap (the Marguerite's reef bed: a 0.08 jump)."""
     is_short = short if short is not None else _seconds(src) < SHORT_SECS
     gain = lufs_target - lufs(src, is_short)
     got = None
     for _ in range(tries):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-af",
-                        f"volume={gain:.2f}dB,alimiter=limit={limit}:level=false", "-ar", "44100", "-ac",
+                        f"volume={gain:.2f}dB,alimiter=limit={limit}:level=false:latency=1", "-ar", "44100", "-ac",
                         str(channels), *(["-b:a", bitrate] if dst.endswith(".mp3") else []), dst], check=True)
         got = lufs(dst, is_short)
         if abs(got - lufs_target) <= tol:
@@ -278,6 +280,62 @@ def seamless_loop(src, dst, bpm, beats, crossfade=1.0, lufs_target=-23.0, channe
             w.setnchannels(2), w.setsampwidth(2), w.setframerate(sr)
             w.writeframes((np.clip(loop, -1, 1) * 32767).astype("<i2").tobytes())
         return cut / sr, master(wav, dst, lufs_target, channels=channels, bitrate=bitrate)
+
+
+def steady(x, sr, over_db=4.0, window=0.4, smooth=1.0):
+    """A room bed held steady: wherever its level (RMS over `window` seconds) rises more than `over_db` above its own
+    median, it is turned down to that, the gain eased over `smooth` seconds, so a groan or a gust that comes round once
+    a loop (the Marguerite's hull, 13 dB) sits in the bed instead of over it. Quieter stretches are left alone.
+    `x`: (n,) or (n, channels) float samples; returns the same shape."""
+    import numpy as np
+    m = x.mean(1) if x.ndim > 1 else x
+    hop, w = max(1, int(min(0.05, window / 4) * sr)), max(1, int(window * sr))
+    pad = np.concatenate([m, m[:w]])
+    env = np.array([20 * np.log10(np.sqrt((pad[i:i + w] ** 2).mean()) + 1e-9) for i in range(0, len(m), hop)])
+    cap = np.median(env) + over_db
+    g = np.minimum(0.0, cap - env)
+    k = max(1, int(smooth * sr / hop))
+    ext = np.concatenate([g[-k:], g, g[:k]])
+    ext = np.lib.stride_tricks.sliding_window_view(np.concatenate([ext, ext[:k - 1]]), k).min(1)[:len(ext)]
+    ext = np.roll(ext, k // 2)                       # each cut held across its own window, so the easing can't miss it
+    g = np.convolve(ext, np.ones(k) / k, "same")[k:-k]
+    lin = 10 ** (np.interp(np.arange(len(m)), np.arange(len(g)) * hop + w // 2, g) / 20)
+    return x * (lin[:, None] if x.ndim > 1 else lin)
+
+
+def joined(takes, sr, crossfade=2.0):
+    """Several takes of one bed laid end to end into one longer bed, each levelled to the first's RMS and each join
+    blended equal-power over `crossfade` seconds (a sound generation is at most 30 s; a bed heard for minutes wants
+    40 s or more before it comes round)."""
+    import numpy as np
+    rms = lambda a: float(np.sqrt((a ** 2).mean()) + 1e-12)
+    out = takes[0]
+    for t in takes[1:]:
+        t = t * (rms(takes[0]) / rms(t))
+        n = min(int(crossfade * sr), len(out) // 2, len(t) // 2)
+        a = np.linspace(0, np.pi / 2, n)[:, None] if out.ndim > 1 else np.linspace(0, np.pi / 2, n)
+        out = np.concatenate([out[:-n], out[-n:] * np.cos(a) + t[:n] * np.sin(a), t[n:]])
+    return out
+
+
+def wrap_report(path):
+    """How a finished loop file wraps, read from the file as a player's decoder reads it, played three times:
+    (100 ms round the wrap dB, 4 s round it dB, sample step at the wrap, largest step inside, quietest 100 ms inside
+    dB). A click shows as a step larger than any inside; a hole as the 100 ms reading under the quietest inside."""
+    import numpy as np
+    x, sr = _load_stereo(path)
+    m = x.mean(1)
+    at, near, wide, step = seam_steps(m, sr)[0]
+    n = int(0.1 * sr)
+    rests = float(np.percentile([20 * np.log10(np.sqrt((m[i:i + n] ** 2).mean()) + 1e-9)
+                                 for i in range(0, len(m) - n, n // 2)], 5))
+    return near, wide, step, float(np.abs(np.diff(m)).max()), rests
+
+
+def wraps_cleanly(report):
+    """wrap_report()'s verdict: no step at the wrap past the largest inside, no hole under the piece's own rests."""
+    near, wide, step, body, rests = report
+    return step <= body and not (near < wide - 9 and near < rests)
 
 
 def _in_scope(views, exclude):

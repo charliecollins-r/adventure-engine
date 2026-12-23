@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { resolveAsset } from '../engine/assetResolver';
-import { DIM, DISPLAY, GOLD, INK, UI } from './menuStyle';
+import { DIM, DISPLAY, GOLD, INK, UI, tiltHandlers } from './menuStyle';
+
+const cardTilt = tiltHandlers(7);
 import { secretsEverFound } from '../saves';
 
 /**
@@ -314,6 +316,8 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
   useEffect(() => { if (!open) setSure(false); }, [open]);
   const [hover, setHover] = useState(false);
   const [focused, setFocused] = useState(false);
+  // a touch screen has no hover: the first tap on a cover with a live loop previews it, the next one plays
+  const [preview, setPreview] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { if (open) closeRef.current?.focus(); }, [open]);
@@ -341,7 +345,11 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
   // badge moves to the left column under who suggested it
   const corner = workshop ? <span data-card-badge data-card-workshop style={s.wsBadge} title="From the Steam Workshop">Workshop</span>
     : <Badge showcase={a.showcase && badge} highlight={a.highlight} />;
-  const coverClick = () => { if (action ? !actDisabled : !disabled) primary(); };
+  const coverClick = (e?: { nativeEvent?: Event }) => {
+    const touch = (e?.nativeEvent as PointerEvent | undefined)?.pointerType === 'touch' || (typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches);
+    if (touch && a.coverVideo?.length && !preview && !prefersReducedMotion()) { setPreview(true); return; }
+    if (action ? !actDisabled : !disabled) primary();
+  };
 
   const glance: { key: string; label: string; value: ReactNode; title?: string; hot?: boolean }[] = [
     { key: 'difficulty', label: 'Difficulty', hot: true, title: rating != null ? `Difficulty ${rating} out of 10` : 'Difficulty not rated',
@@ -358,14 +366,15 @@ export function AdventureCard({ a, busy, loading, onPlay, onCode, onContinue, fi
   return (
     <article data-adventure-card={a.id} data-showcase-card={a.showcase ? '' : undefined} data-under-construction={building ? '' : undefined}
       data-selected={selected ? '' : undefined} className="ae-card"
-      data-card-live={hover || focused ? '' : undefined}
-      onPointerEnter={(e) => { if (e.pointerType !== 'touch') setHover(true); }} onPointerLeave={() => setHover(false)}
+      data-card-live={hover || focused || preview ? '' : undefined}
+      onPointerEnter={(e) => { if (e.pointerType !== 'touch') setHover(true); }} onPointerLeave={(e) => { setHover(false); cardTilt.onPointerLeave(e); }}
+      onPointerMove={cardTilt.onPointerMove}
       // only keyboard focus wakes the card: the menu focuses the first Play button for the keyboard, and a mouse
       // visitor must not see that card lifted and lit as if it were special (round 2)
       onFocus={(e) => { if ((e.target as HTMLElement).matches?.(':focus-visible')) setFocused(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false); }}>
       <div data-card-cover className="ae-card-cover" onClick={coverClick} title={a.tagline || undefined}>
         <div data-card-art className="ae-card-art" style={{ backgroundImage: img ? `url("${img}")` : undefined }}>
-          <CoverVideo a={a} live={(hover || focused) && !open} />
+          <CoverVideo a={a} live={(hover || focused || preview) && !open} />
           {!img && <NoCover title={a.title} />}
         </div>
         <div className="ae-card-shade" />
@@ -543,16 +552,24 @@ export const ADVENTURE_CARD_CSS = `
 @keyframes kq-card-push { 0%, 100% { transform: scale(1.04) translate(0, 0); } 50% { transform: scale(1.09) translate(-0.6%, -0.8%); } }
 .ae-card { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 1.05em; overflow: hidden; text-align: left;
   background: #15100b; color: ${INK}; font-family: ${UI};
-  box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 0.8em 2em rgba(0,0,0,0.45);
-  transition: transform 0.3s ease, box-shadow 0.35s ease; }
-.ae-card:hover, .ae-card:has(:focus-visible) { transform: translateY(-0.3em); box-shadow: 0 0 0 1px rgba(255,255,255,0.22), 0 1.3em 2.6em rgba(0,0,0,0.6); }
-.ae-card[data-selected] { transform: translateY(-0.3em); box-shadow: 0 0 0 0.18em ${GOLD}, 0 0 2.4em rgba(242,200,107,0.35), 0 0.8em 2em rgba(0,0,0,0.45); }
+  box-shadow: 0 0 0 1px rgba(255,235,200,0.12), 0 1em 2.4em rgba(0,0,0,0.5);
+  transform: perspective(70em) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.6s cubic-bezier(.2,1.35,.3,1), box-shadow 0.35s ease; }
+/* Lantern Glass: the hovered or focused card lifts off the shelf and tilts toward the cursor (tiltHandlers), on a
+   spring; an inset gold hairline and a sheen sweep catch the light */
+.ae-card::after { content: ""; position: absolute; z-index: 4; inset: 0.55em; border-radius: 0.7em; border: 1px solid rgba(242,200,107,0); pointer-events: none; transition: border-color 0.3s ease; }
+.ae-card:hover, .ae-card:has(:focus-visible) { transform: perspective(70em) translateY(-0.6em) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); z-index: 2;
+  box-shadow: 0 0 0 1px rgba(242,200,107,0.6), 0 2em 3.6em rgba(0,0,0,0.6), 0 0 2.6em rgba(242,180,90,0.2); transition: transform 0.2s ease-out, box-shadow 0.35s ease; }
+.ae-card:hover::after, .ae-card:has(:focus-visible)::after { border-color: rgba(242,200,107,0.5); }
+.ae-card[data-selected] { transform: perspective(70em) translateY(-0.35em) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); box-shadow: 0 0 0 0.16em ${GOLD}, 0 0 2.4em rgba(242,200,107,0.35), 0 1em 2.4em rgba(0,0,0,0.5); }
+.ae-card[data-selected]:hover { transform: perspective(70em) translateY(-0.6em) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); box-shadow: 0 0 0 0.16em ${GOLD}, 0 0 2.8em rgba(242,200,107,0.4), 0 2em 3.6em rgba(0,0,0,0.6); }
+@media (hover: none), (pointer: coarse) { .ae-card, .ae-card:hover, .ae-card[data-selected], .ae-card[data-selected]:hover { transform: none; } }
 .ae-card-cover { position: relative; flex: 1 1 auto; min-height: 9em; overflow: hidden; cursor: pointer; background: #14110b; }
 .ae-card-art { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.02); transition: transform 1.2s ease, filter 0.6s ease; }
 .ae-card:hover .ae-card-art, .ae-card[data-card-live] .ae-card-art { filter: brightness(1.06) saturate(1.08); animation: kq-card-push 8s ease-in-out infinite; }
 .ae-card-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 38%, rgba(12,9,6,0.93) 100%); }
 [data-card-sheen] { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; opacity: 0; background: linear-gradient(90deg, rgba(255,240,190,0) 0%, rgba(255,240,190,0.16) 50%, rgba(255,240,190,0) 100%); mix-blend-mode: screen; }
-.ae-card:hover [data-card-sheen] { animation: kq-card-sheen 1.4s ease-out 0.05s 1 both; }
+.ae-card:hover [data-card-sheen], .ae-card:has(:focus-visible) [data-card-sheen] { animation: kq-card-sheen 1.3s ease-out 0.05s 1 both; }
 .ae-card-top { position: absolute; z-index: 2; top: 0.75em; left: 0.75em; right: 0.75em; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.4em; pointer-events: none; }
 .ae-card-top > * { pointer-events: auto; max-width: 100%; }
 .ae-card-top-left { flex: 1 1 13em; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4em; pointer-events: none; }
@@ -583,7 +600,7 @@ export const ADVENTURE_CARD_CSS = `
 .ae-uc-band::before, .ae-uc-band::after { content: ""; position: absolute; left: 0; right: 0; height: 0; border-top: 0.07em dashed rgba(60,38,10,0.55); }
 .ae-uc-band::before { top: 0.2em; } .ae-uc-band::after { bottom: 0.2em; }
 [data-construction-play]:hover, [data-construction-play]:focus-visible { filter: brightness(1.08); outline: none; }
-@media (prefers-reduced-motion: reduce) { .ae-card, .ae-card-art, [data-card-sheen] { animation: none !important; transition: none !important; } .ae-card:hover, .ae-card[data-selected] { transform: none; } [data-card-video] { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .ae-card, .ae-card-art, [data-card-sheen] { animation: none !important; transition: none !important; } .ae-card, .ae-card:hover, .ae-card:has(:focus-visible), .ae-card[data-selected], .ae-card[data-selected]:hover { transform: none; } [data-card-video] { display: none !important; } }
 `;
 
 const s: Record<string, CSSProperties> = {

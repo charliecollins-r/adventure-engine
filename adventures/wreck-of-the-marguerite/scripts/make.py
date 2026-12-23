@@ -565,7 +565,7 @@ def pack():
     if os.path.exists(os.path.join(SCN, 'pack.json')):
         run(['node', 'tools/pack-adventure.mjs', SCN])
     else:
-        run(['node', 'tools/pack-adventure.mjs', SCN, '--compact-audio', '--budget', '30.6'])   # 30.4 MB measured on Dec 22 2026 (round 11: three takes, the redrawn rooms), + 0.2; first measured 29.2 MB + 1 (Dec 20 2026: the voices, the recorded score, then batch v5's first 82 takes, about 3.1 MB; 29.7 with all 96; it was 9 before any)
+        run(['node', 'tools/pack-adventure.mjs', SCN, '--compact-audio', '--budget', '31.5'])   # measured 29.2 MB + 1 (Dec 20 2026: the voices, the recorded score, then batch v5's first 82 takes, about 3.1 MB; 29.7 with all 96; it was 9 before any); 31.5 since Dec 22 2026: the package was already about 30.4 with batches v6-v7, and the recorded dusk cue (0.47 MB in place of a chiptune file) and beds of 40 s and more (the panel heard the 13-18 s ones repeat) add 0.6 after the hull and reef went mono 64 kbps; measured 31.0 + 0.5
 
 
 ORDER = ['art', 'audio', 'adventure', 'cover', 'check', 'prove', 'tourjson', 'play', 'tour', 'pack']

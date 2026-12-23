@@ -85,9 +85,9 @@
     "generated_by": "scripts/build_adventure.py",
     "audience": "all",
     "made_by": "an AI agent, plus some human love",
-    "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to the bottom, how a fall looks. The agent fixed each one, round after round. A person chose every voice from casting pages, one character at a time, and the three pieces of music, made for this game with ElevenLabs Music.",
+    "made_note": "An AI agent laid the foundation: the story, the puzzles, the code, the prompts for every picture (made through the Gemini API), and the sounds in code. Then a person played it and sent back notes on what felt off: where Ida stands and walks, how she climbs down to the bottom, how a fall looks. The agent fixed each one, round after round. A person chose every voice from casting pages, one character at a time, and the three pieces of music, made for this game with ElevenLabs Music; the agent added a dusk cue in their key.",
     "rooms": 19,
-    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every picture. People then spent many rounds playing it, judging the art and the staging, sending back what felt off (she sank upright, the outside reads as one ship, her mouth moves, every character answers on screen), and choosing the voices and the music. Pictures by Google Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its directions chosen by a person and cut into loops by the agent. Sound effects and the room beds from ElevenLabs sound generation; the chimes, a few small sounds and the dusk pulse made by code (tools/sfx.py, tools/chiptune.py). Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), from ElevenLabs, cast by a person.",
+    "credits": "An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every picture. People then spent many rounds playing it, judging the art and the staging, sending back what felt off (she sank upright, the outside reads as one ship, her mouth moves, every character answers on screen), and choosing the voices and the music. Pictures by Google Gemini through the agent. Music made for this game with ElevenLabs Music (three short pieces in A minor: a folk band topside, a ghost waltz on piano inside the wreck, and deep water), its directions chosen by a person and cut into loops by the agent, and the dusk cue in the same key and world. Every sound effect, chime and room bed from ElevenLabs sound generation (the hull's Morse laid out from its recorded taps). Voices: Emese (Ida), Géza (Teo), Nathalie (Odile), Cyril (Anton), Steve (Sully), David (narrator), from ElevenLabs, cast by a person.",
     "cover": "covers/cover.webp",
     "cover_video": [
       "covers/cover_live.webm",
@@ -1458,7 +1458,7 @@
             "phase": "dusk"
           }
         ],
-        "music": "audio/music_dusk.mp3"
+        "music": "audio/music/dusk.mp3"
       },
       {
         "when": [
@@ -1572,7 +1572,16 @@
           [613, 589],
           [599, 488],
           [552, 469]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/boot_1.mp3",
+            "audio/steps/boot_2.mp3",
+            "audio/steps/boot_3.mp3",
+            "audio/steps/boot_4.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "particles": [
         {
@@ -1752,7 +1761,16 @@
           [502, 674],
           [770, 674],
           [838, 634]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/sand_1.mp3",
+            "audio/steps/sand_2.mp3",
+            "audio/steps/sand_3.mp3",
+            "audio/steps/sand_4.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "particles": [
         {
@@ -2048,7 +2066,16 @@
           [407, 684],
           [663, 684],
           [663, 599]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/sand_1.mp3",
+            "audio/steps/sand_2.mp3",
+            "audio/steps/sand_3.mp3",
+            "audio/steps/sand_4.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "particles": [
         {
@@ -2389,7 +2416,16 @@
               [296, 674],
               [759, 674],
               [759, 618]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/sand_1.mp3",
+                "audio/steps/sand_2.mp3",
+                "audio/steps/sand_3.mp3",
+                "audio/steps/sand_4.mp3"
+              ],
+              "volume": 0.5
+            }
           }
         }
       ],
@@ -2714,7 +2750,16 @@
           [729, 622],
           [611, 627],
           [549, 591]
-        ]
+        ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/sand_1.mp3",
+            "audio/steps/sand_2.mp3",
+            "audio/steps/sand_3.mp3",
+            "audio/steps/sand_4.mp3"
+          ],
+          "volume": 0.5
+        }
       },
       "particles": [
         {
@@ -3068,6 +3113,15 @@
           [301, 543],
           [296, 536]
         ],
+        "footsteps": {
+          "sounds": [
+            "audio/steps/sand_1.mp3",
+            "audio/steps/sand_2.mp3",
+            "audio/steps/sand_3.mp3",
+            "audio/steps/sand_4.mp3"
+          ],
+          "volume": 0.5
+        },
         "zones": [
           {
             "flag": "moray_door",
@@ -37860,12 +37914,12 @@
     "walk_in": 100,
     "footsteps": {
       "sounds": [
-        "audio/steps/boot_1.mp3",
-        "audio/steps/boot_2.mp3",
-        "audio/steps/boot_3.mp3",
-        "audio/steps/boot_4.mp3"
+        "audio/steps/iron_1.mp3",
+        "audio/steps/iron_2.mp3",
+        "audio/steps/iron_3.mp3",
+        "audio/steps/iron_4.mp3"
       ],
-      "volume": 0.4
+      "volume": 0.5
     }
   },
   "meters": [

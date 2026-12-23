@@ -168,7 +168,7 @@ character = {
         'blast': S('keeper_blast'),
         # his hands forward at chin height (the strike frame without its match, build_clockwork.py): taking the hook
         # off its post, the twine off its nail, opening the tube's door and fishing in it; `wind` turns the crank
-        'reach': S('keeper_reach'), 'wind': S('keeper_wind'),
+        'reach': S('keeper_reach'), 'wind': S('keeper_wind'), 'fish_up': S('keeper_fish_up'),
         # fishing the crank up the weight tube: his hands over its open door with the twine into the dark, paying out
         # and drawing up hand over hand; then the crank hanging from his fist (round 21: the fishing was told)
         'fish': S('keeper_fish'), 'crank': S('keeper_crank'),
@@ -369,7 +369,10 @@ def RUN_OFF():
         return [SHOW(oid), MOVE_OBJ(oid, [(x - dx, y - dy)], secs, hide_at_end=True, fade_out=1.4)]
     # round 21 (the Director: early on only her lantern slid off, and the beam read as a buoy): at every stage the
     # beam finds the ship herself, gilt masts over her hull, and she goes about; her far lantern goes as the lamp lights
-    return IF([F('schooner_3')], run('up_ship_away_3', 18, 8), run('up_ship_away_2', 16, 6))
+    # round 22: one ship at a time (the stage sprites hide as lamp_lit is set, before this shows the turned one), and
+    # at stage 4 the run off starts from her in the broken water, the size she is drawn there
+    return IF([F('schooner_4')], run('up_ship_away_4', 22, 10),
+              [IF([F('schooner_3')], run('up_ship_away_3', 18, 8), run('up_ship_away_2', 16, 6))])
 # the climax: the match to the wick (his strike pose), the lamp catches (the flame, the lens gold and turning, the
 # beam on the sea, the room lit), the schooner goes about in the pane; then the opening's own shot answered
 # (setting.cutscenes.lamp_lit), then the card. No line over it: the picture says it, and the card tells it.
@@ -404,24 +407,28 @@ WIND = [REM('winding_crank'), SF('clock_seen'),
              also=['clock_turning'], instead_of=['clock_bare'],
              then=[SF('clock_wound'), SCORE('wound', 1), IF([F('flame_lit')], PAYOFF, [SAY(WIND_LINE)])])]
 FISH_HOLD = 1.6                                  # the crank held up in his fist at the end of the fishing
+FISH_UP = 0.9                                     # the crank on the hook, coming out of the tube door
 def fishing():
     total = clip_seconds(FISHED, fallback=5.0)
     return {'type': 'play_pose', 'facing': 'right', 'ends_with_line': True, 'steps': [
-        {'sprite_set': 'fish', 'seconds': round(total - FISH_HOLD, 2)},
+        {'sprite_set': 'fish', 'seconds': round(total - FISH_HOLD - FISH_UP, 2)},
+        {'sprite_set': 'fish_up', 'seconds': FISH_UP},       # the crank on the hook, out of the door (round 22)
         {'sprite_set': 'crank', 'seconds': FISH_HOLD, 'sound': 'audio/chain.mp3',
          'effects': [ADD('winding_crank'), SF('crank_found'), SCORE('crank', 1)]}]}
 
-def REACH(facing, deed, then=(), seconds=1.0, sound=None):
+def REACH(facing, deed, then=(), seconds=1.0, sound=None, with_line=False):
     """His hands forward on the thing (his `reach` frame, where he stands); `deed` lands as they get there: the reach is
     one still frame, so it is held a beat first and the deed is on a second step of the same set (an at_frame on a
     still sheet lands at once, and the thing was gone as his arm came up; Dec 22 2026, the pickups lint)."""
-    hold = round(seconds * 0.45, 2)
+    hold = round(min(seconds * 0.45, 0.6), 2)
     st = [{'sprite_set': 'reach', 'seconds': hold}, {'sprite_set': 'reach', 'seconds': round(seconds - hold, 2)}]
     if sound:
         st[0]['sound'] = sound
     if deed:
         st[1]['effects'] = list(deed)
     e = {'type': 'play_pose', 'steps': st, 'facing': facing}
+    if with_line:                  # held for the line said beside it (round 22: his hands went back before the words)
+        e['ends_with_line'] = True
     if then:
         e['then'] = list(then)
     return e
@@ -433,6 +440,7 @@ THUMB_BOOK = ("I take it down and thumb it. The Board sent it uncut, the leaves 
               "hard. I'd want a blade to open it clean.")
 COLD_KIPPER = ("I hold it over his dish and wait. He opens one eye, smells cold herring, and shuts it again. On "
                "the Mary Pell the cook warmed his.")
+FONT_FULL = "The font takes the whole can and asks for nothing more."
 def clip_seconds(text, fallback=3.0, hold=1.0):
     """How long a pose held through a recorded line lasts: its clip, plus `hold` (the caption stays half a second past
     the voice, so the pose outlasts the words and he is never seen empty-handed under them)."""
@@ -813,9 +821,15 @@ up = [
           [NF('wick_trimmed')]),
         U('lamp_wick', [REM('lamp_wick'), SF('wick_fitted'), SCORE('fit', 1),
                         SAY("I feed the new wick up through the burner and square it off. Cat-warm, and dry.")]),
+        # round 22: the pour is held for its line (it was 2 s, then the words over him standing idle), and the
+        # font is full on the pose's second beat, as the oil goes in
         U('oil_can_full', [REM('oil_can_full'), SCORE('fill', 1),
-                           POSE('pour', 2.0, facing='left', sound='audio/pour.mp3' if have('audio/pour.mp3') else None,
-                                then=[SF('lamp_filled'), SAY("The font takes the whole can and asks for nothing more.")])]),
+                           {'type': 'play_pose', 'facing': 'left', 'ends_with_line': True, 'steps': [
+                               {'sprite_set': 'pour', 'seconds': 0.8,
+                                **({'sound': 'audio/pour.mp3'} if have('audio/pour.mp3') else {})},
+                               {'sprite_set': 'pour', 'seconds': round(clip_seconds(FONT_FULL, fallback=3.5) - 0.8, 1),
+                                'effects': [SF('lamp_filled')]}]},
+                           SAY(FONT_FULL)]),
         U('oil_can', SAY("Empty. The oil's down in the butt, behind Haskell's padlock.")),
         U('wet_matches', SAY("Wet matches. They'd smear on the box and I'd be striking till Easter.")),
         U('dry_matches', SAY("Light a burnt stub? It'd smoke the lens black and go out.") , [NF('wick_trimmed')]),
@@ -982,7 +996,9 @@ mid = [
         I('look', SAY(TUBE_LOOK)),
         I('hand', SAY(TUBE_EMPTY), [F('crank_found')]),
         I('hand', SAY(CRANK_DOWN), [F('tube_open')]),
-        I('hand', REACH('right', [SF('tube_open'), *SFX('tube_door')], [SAY(TUBE_OPENS)])),
+        # round 22 (the Director): his hand stays on the door through the line, not back at his side before it
+        I('hand', [REACH('right', [SF('tube_open'), *SFX('tube_door')], seconds=clip_seconds(TUBE_OPENS),
+                         with_line=True), SAY(TUBE_OPENS)]),
         # fishing (round 21, the Director: he lifted his hands a second, then stood idle through the line): the hook
         # lowered down the tube on its twine and drawn up hand over hand for the whole line, the crank landing in his
         # fist on its last words; a skip of the line ends it there with the crank his (ends_with_line)
@@ -1033,8 +1049,11 @@ out = [
     obj('rail', 'Rail', 'The gallery rail, waist-high and wet.', *U2(330, 170), 300, 266, [
         I('look', SAY("The gallery rail. Waist-high, iron, wet, and on the far side of it a hundred feet of air and "
                       "then the ledge.")),
-        *WARNED('rail_warned', GALLERY_WARNING, GALLERY_DEATH, verb='hand'),
-        *WARNED('rail_warned', GALLERY_WARNING, GALLERY_DEATH, verb='move'),
+        # the warning is said with both his hands on the rail (round 22, the Director: "I get both hands on the rail"
+        # was said standing idle): his reach frame held through the line
+        *[I(v, [SF('rail_warned'), REACH('right', [], seconds=clip_seconds(GALLERY_WARNING), with_line=True),
+                SAY(GALLERY_WARNING)], [NF('rail_warned')]) for v in ('hand', 'move')],
+        *[I(v, GALLERY_DEATH, [F('rail_warned')]) for v in ('hand', 'move')],
     ], walk_to=(*RAIL_SPOT, 'right'), look_range=False),
     obj('g_sky', 'Sky', 'The storm.', *U2(200, 0), 560, 264, [
         I('look', ASIDE("The storm's coming over in rolls, like a quilt being shaken out. My mother had one that "
@@ -1167,7 +1186,9 @@ life = {k: prop(k, v['name'], *v['position'], {**v['sprite'], 'filter': 'none',
 STAGES = {'schooner_light': [NF('schooner_1'), NF('lamp_lit')],
           'schooner_light_1': [F('schooner_1'), NF('schooner_2'), NF('lamp_lit')],
           'schooner_light_2': [F('schooner_2'), NF('schooner_3'), NF('lamp_lit')],
-          'schooner_light_3': [F('schooner_3'), NF('lamp_lit')]}
+          'schooner_light_3': [F('schooner_3'), NF('schooner_4'), NF('lamp_lit')],
+          # round 22: stage 4 drawn in the broken water, bigger, white foam round her hull (build_idle_life.py)
+          'schooner_light_4': [F('schooner_4'), NF('lamp_lit')]}
 WHEN = {**STAGES, **{f'{p}{k}': v for p in ('up_', 'w_', 'g_') for k, v in STAGES.items()},
         'up_beam': [F('lamp_lit')], 'lens_lit': [F('lamp_lit')], 'lamp_fire': [F('flame_lit')],
         'burner_clean': [F('wick_trimmed')], 'wick_new': [F('wick_fitted')]}
@@ -1229,7 +1250,7 @@ UP_LIGHTS = [light(0.28, 0.88, 0.18, [255, 150, 70], 0.8, 0.2, 0.2, 0),        #
              light(0.10, 0.42, 0.20, [110, 160, 170], 0.3, 0.2, 0.12, 1.1)]     # the sea through the glass
 # the lamp out ("Black as a boot", round 21: the painting read as dusk): a dark wash over the painting under every
 # sprite, deepest round the lens, so only the hatch's orange and the sea's grey come through; gone once it burns
-DARK = [light(0.5, 0.42, 1.4, [4, 6, 14], 0.0, 0.0, 0.6, 0)]
+DARK = [light(0.5, 0.42, 1.4, [4, 6, 14], 0.0, 0.0, 0.72, 0)]   # round 22: 0.6 still read as dusk
 # the lamp, lit (round 13: the payoff frame read almost as dark as the unlit room): a strong warm pool from the lens,
 # warm light on the near window frames either side of it and on the deck at his feet, and the lens's beam crossing the
 # glazing: a row of lights along the windows whose pulses are staggered left to right (each a step of the phase later),
@@ -1251,7 +1272,11 @@ MID_LIGHTS = [light(0.80, 0.87, 0.18, [255, 150, 70], 0.8, 0.2, 0.2, 0),       #
 OUT_LIGHTS = [light(0.62, 0.55, 0.30, [190, 220, 235], 0.3, 0.2, 0.12, 0.6)]   # the white water on the ledge
 # rooms lit by a stove and one small lamp on a night of rain: the sprites are drawn darker and a little cooler
 SPRITE_FILTER = 'brightness(0.72) saturate(0.9) sepia(0.18)'   # warm: the stove and the reading lamp
-UP_FILTER = 'brightness(0.68) saturate(0.85)'
+UP_FILTER = 'brightness(0.6) saturate(0.85)'   # round 22: a step darker with the wash
+# the lamp room once the lamp burns (round 22, the Director: the walls turned gold and he kept the dark navy filter):
+# warm and near full brightness in the lamp's own light (the lighting variant's sprite_filter); a fixed light, a step less
+LIT_FILTER = 'brightness(1.04) saturate(1.1) sepia(0.4)'
+FIXED_FILTER = 'brightness(0.9) saturate(1.0) sepia(0.22)'
 MID_FILTER = 'brightness(0.7) saturate(0.88)'
 OUT_FILTER = 'brightness(0.64) saturate(0.8)'      # outside in the storm: cold, wet, the colour washed out
 
@@ -1398,16 +1423,10 @@ events = [
                                      [IF([NHAS('dry_matches')], [SAY("Near enough to hit the ledge before I've a dry match to strike.")],
                                          [SAY("She's right on the ledge's edge. Up to the lamp, Amos, and strike.")])])])])]),
     # the fourth stage (round 10: the clock stopped rising after the third): her bell heard over the gale in every
-    # room, spray round her in each window (SPRAY_4), the Looks gone late. Still no timed death: a fair game.
+    # room, drawn in the white water in each window (schooner_light_4), the Looks gone late. Still no timed death: a fair game.
     SCHOONER('schooner_4', 720, [*SFX('ship_bell'),
                                  SAY("That's her bell. She's in the broken water now, one more sea from the ledge.")]),
 ]
-# white water round her at the fourth stage, in each window's glass (her third-stage sprite stays): 960x720 units
-def SPRAY_4(x, y):
-    return {'kind': 'drift', 'region': {'x': x - 26, 'y': y - 18, 'width': 52, 'height': 22}, 'count': 7,
-            'angle': -80, 'spread': 40, 'speed': 14, 'sway': 4, 'period': [0.7, 1.3], 'size': 1, 'opacity': 0.7,
-            'color': [226, 240, 246], 'when': [F('schooner_4'), NF('lamp_lit')]}
-
 # ── the opening cinematic (setting.intro_scenes, about 24 s): three scenes that blend, read by the narrator ──────
 # The platform standard (owner, Dec 19 2026: "a good 20 to 30 second narrated intro, multi-scene", Follow the Water's
 # the model): back story first, then what happened, then the first room. No new picture:
@@ -1745,7 +1764,6 @@ adventure = {
             {'kind': 'drift', 'region': {'x': MATCHBOX_AT[0] - 14, 'y': MATCHBOX_AT[1] - 56, 'width': 34, 'height': 62}, 'count': 6, 'angle': -90,
              'spread': 12, 'speed': 12, 'sway': 3, 'period': [2.0, 3.2], 'size': 2, 'opacity': 0.55,
              'color': [220, 220, 230], 'when': [F('matches_drying'), NF('matches_dry')]},
-            SPRAY_4(293, 314.7),
         ],
         'hints': DOWN_HINTS,
     }, {
@@ -1766,7 +1784,6 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 660, 'y': 420, 'width': 220, 'height': 200}, 'count': 8, 'angle': -90,
              'spread': 30, 'speed': 10, 'sway': 6, 'period': [3.0, 5.0], 'size': 1, 'opacity': 0.4,
              'color': [255, 200, 140]},
-            SPRAY_4(293, 333.3),
         ],
         'hints': MID_HINTS,
     }, {
@@ -1777,8 +1794,11 @@ adventure = {
         'walk_area': walk_up,
         'ambient_lighting': {'flicker': False, 'lights': DARK + UP_LIGHTS},
         'sprite_filter': UP_FILTER,
-        'lighting_variants': [{'when': [F('lamp_lit')], 'lighting': {'flicker': False, 'lights': LIT_LIGHTS}},
-                              {'when': [F('flame_lit')], 'lighting': {'flicker': False, 'lights': FIXED_LIGHTS}}],
+        # round 22 (the Director: the walls turned gold and he stayed navy): each lit variant lights him too
+        'lighting_variants': [{'when': [F('lamp_lit')], 'lighting': {'flicker': False, 'lights': LIT_LIGHTS},
+                               'sprite_filter': LIT_FILTER},
+                              {'when': [F('flame_lit')], 'lighting': {'flicker': False, 'lights': FIXED_LIGHTS},
+                               'sprite_filter': FIXED_FILTER}],
         'particles': [
             # lightning over the whole glazing, now and then
             {'kind': 'flash', 'region': {'x': 40, 'y': 60, 'width': 880, 'height': 300}, 'first': 4,
@@ -1790,7 +1810,6 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 600, 'y': 60, 'width': 360, 'height': 300}, 'count': 12, 'angle': 106,
              'spread': 6, 'speed': 200, 'sway': 0, 'period': [0.8, 1.4], 'size': 1, 'opacity': 0.35,
              'color': [170, 200, 220]},
-            SPRAY_4(105, 314.7),
         ],
         'hints': UP_HINTS,
     }, {
@@ -1814,7 +1833,6 @@ adventure = {
             {'kind': 'drift', 'region': {'x': 680, 'y': 360, 'width': 280, 'height': 100}, 'count': 14, 'angle': -70,
              'spread': 30, 'speed': 40, 'sway': 8, 'period': [0.8, 1.6], 'size': 2, 'opacity': 0.55,
              'color': [230, 244, 250]},
-            SPRAY_4(461, 368.0),
             # a sea bursting up over the rail's far end every 6-9 s (round 10: the stormiest screen showed little gale)
             {'kind': 'sparks', 'region': {'x': 820, 'y': 470, 'width': 120, 'height': 60}, 'count': 18,
              'every': [6, 9], 'first': 2.5, 'angle': -75, 'spread': 35, 'speed': 170, 'gravity': 300,

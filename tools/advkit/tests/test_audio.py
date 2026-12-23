@@ -188,3 +188,42 @@ class SmallSpeaker(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_steady_turns_down_a_bump_and_leaves_the_rest():
+    import numpy as np
+    from advkit import audio
+    sr = 8000
+    x = np.random.default_rng(0).standard_normal(sr * 10) * 0.05
+    x[sr * 4:sr * 5] *= 5                                  # a 14 dB groan for one second
+    y = audio.steady(x, sr, over_db=4)
+    lvl = lambda a: 20 * np.log10(np.sqrt((a ** 2).mean()))
+    assert lvl(y[sr * 4 + 2000:sr * 5 - 2000]) - lvl(y[:sr * 3]) < 7
+    assert abs(lvl(y[:sr * 2]) - lvl(x[:sr * 2])) < 0.5
+
+
+def test_joined_lays_takes_end_to_end_at_one_level():
+    import numpy as np
+    from advkit import audio
+    sr = 8000
+    a = np.ones(sr * 3) * 0.1
+    b = np.ones(sr * 3) * 0.4
+    y = audio.joined([a, b], sr, crossfade=1.0)
+    assert len(y) == sr * 5
+    assert abs(y[-10:].mean() - 0.1) < 1e-6
+
+
+def test_master_keeps_a_loop_starting_on_its_first_sample(tmp_path):
+    import numpy as np, wave
+    from advkit import audio
+    sr = 44100
+    t = np.arange(sr * 2) / sr
+    x = np.sin(2 * np.pi * 220 * t) * 0.3
+    src = tmp_path / "s.wav"
+    with wave.open(str(src), "wb") as w:
+        w.setnchannels(1), w.setsampwidth(2), w.setframerate(sr)
+        w.writeframes((x * 32767).astype("<i2").tobytes())
+    dst = tmp_path / "d.wav"
+    audio.master(str(src), str(dst), -20, channels=2)
+    y, _ = audio._load_stereo(str(dst))
+    assert int(np.argmax(np.abs(y.mean(1)) > 0.01)) < 20       # no 5 ms (220 samples) of the limiter's delay

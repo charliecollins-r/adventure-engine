@@ -7,7 +7,7 @@ import { AdventureCarousel } from './AdventureCarousel';
 import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 import type { LobbyView } from './lobbyView';
 import { lobbyTogether } from './lobbyView';
-import { MENU_CSS, UI } from './menuStyle';
+import { MENU_CSS, UI, lowFx, stillPointer, tiltHandlers } from './menuStyle';
 import { LobbySeats, LOBBY_SEATS_CSS, seatColour, initialOf } from './LobbySeats';
 import { LobbyDock, LOBBY_DOCK_CSS } from './LobbyDock';
 import { LobbyChat, LOBBY_CHAT_CSS } from './LobbyChat';
@@ -57,6 +57,13 @@ const ART = {
   build: { file: '/menu/build.webp', fallback: 'radial-gradient(ellipse at 60% 40%, #6a5230 0%, #2e2416 45%, #0d0a06 100%)' },
   // the splash's own 16:9 painting (the owner's; source in client/public/menu/source/): a gallery of adventure paintings
   splash: { file: '/menu/splash.webp', fallback: 'radial-gradient(ellipse at 50% 45%, #4a3a22 0%, #241b10 50%, #0b0906 100%)' },
+  // the splash's two parallax layers, cut from it by tools/make-menu-layers.py: the room with the telescope and books
+  // painted out (plate), and the telescope and books alone (front)
+  splashPlate: { file: '/menu/splash_plate.webp', fallback: 'radial-gradient(ellipse at 50% 45%, #4a3a22 0%, #241b10 50%, #0b0906 100%)' },
+  splashFront: { file: '/menu/splash_front.webp', fallback: 'none' },
+  // the menu's and the Play page's backdrops, blurred once by that script (the cheap path: no live blur filter)
+  splashBlur: { file: '/menu/splash_blur.webp', fallback: 'radial-gradient(ellipse at 50% 45%, #4a3a22 0%, #241b10 50%, #0b0906 100%)' },
+  communityBlur: { file: '/menu/community_blur.webp', fallback: 'radial-gradient(ellipse at 50% 45%, #3a2d18 0%, #1a140b 60%, #0c0a07 100%)' },
 };
 
 /** The menu's title theme (the owner's "Invitation to Adventure"), mastered by tools/make-menu-music.py to -20 LUFS
@@ -134,6 +141,7 @@ function metaFrom(m: AdventureMeta, data: unknown): AdventureMeta {
 const MENU_SUBTITLE = 'Point-and-click adventures by yourself or with your friends - plus some modern conveniences!';
 
 /** Golden motes that rise through a door while it is hovered: left %, size px, seconds, delay, sideways drift px. */
+const doorTilt = tiltHandlers(5);
 const MOTES = Array.from({ length: 18 }, (_, i) => {
   const r = (k: number) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
   return { x: 6 + r(1) * 88, s: 2.5 + r(2) * 4, d: 4.5 + r(3) * 4, delay: -r(4) * 8, dx: (r(5) - 0.5) * 60 };
@@ -142,6 +150,7 @@ function DoorLife() {
   return (
     <>
       <div data-door-sheen aria-hidden="true" />
+      <div data-door-glare aria-hidden="true" />
       <div data-door-motes aria-hidden="true">
         {MOTES.map((m, i) => (
           <span key={i} style={{ ['--x' as string]: `${m.x}%`, ['--s' as string]: `${m.s}px`, ['--d' as string]: `${m.d}s`, ['--delay' as string]: `${m.delay}s`, ['--dx' as string]: `${m.dx}px` } as CSSProperties} />
@@ -285,7 +294,11 @@ const SPLASH_CSS = `
 @keyframes kq-vga-in { 0% { filter: brightness(0) saturate(0); } 45% { filter: brightness(0.38) saturate(0.3); } 100% { filter: brightness(0.78) saturate(0.95); } }
 @keyframes kq-step-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes kq-go-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes kq-go-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+/* "Click anywhere to begin" breathes in its glow, never in its opacity (it stays fully readable) */
+@keyframes kq-go-breathe { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 0.3em rgba(242,200,107,0.04), 0 0.5em 2em rgba(0,0,0,0.4); }
+  50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 0.55em rgba(242,200,107,0.1), 0 0 2.6em rgba(242,200,107,0.28); } }
+/* Lantern Glass: the slow gold light sweep across the title (a gradient clipped to the letters) */
+@keyframes kq-title-sweep { 0% { background-position: 110% 0; } 55%, 100% { background-position: -10% 0; } }
 @keyframes kq-wipe { from { --kq-wipe: 0%; } to { --kq-wipe: 104%; } }
 @keyframes kq-scan-out { 0% { opacity: 1; } 60% { opacity: 0.55; } 100% { opacity: 0; } }
 @keyframes kq-palette-in { 0% { filter: brightness(0) saturate(0); } 40% { filter: brightness(0.35) saturate(0.3); } 100% { filter: brightness(1) saturate(1); } }
@@ -294,7 +307,7 @@ const SPLASH_CSS = `
    hence !important */
 [data-splash-scan], [data-splash-dissolve] { display: none; }
 [data-reveal="playing"] [data-splash-scan], [data-reveal="playing"] [data-splash-dissolve] { display: block; }
-[data-reveal="playing"] [data-splash-art] { animation: kq-vga-in 1.5s steps(8, end) both, kq-door-breathe 16s ease-in-out infinite !important; }
+[data-reveal="playing"] [data-splash-stage] { animation: kq-vga-in 1.5s steps(8, end) both, kq-door-breathe 16s ease-in-out infinite !important; }
 [data-reveal="playing"] [data-splash-box] { animation: kq-step-in 0.25s steps(4, end) 0.25s both; }
 /* the name is unveiled left to right, in steps, then glows on the painting */
 [data-reveal="playing"] [data-title-name] { -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); mask-image: linear-gradient(90deg, #000 calc(var(--kq-wipe) - 4%), transparent var(--kq-wipe)); animation: kq-wipe 0.6s steps(12, end) 0.4s both; }
@@ -302,8 +315,8 @@ const SPLASH_CSS = `
    nothing and starts its pulse; a click that finishes the reveal early shows it with a quick fade. data-go is set once
    and stays, so the reveal ending never restarts the fade. */
 [data-splash-go] { opacity: 0; }
-[data-go] [data-splash-go] { opacity: 1; animation: kq-go-in 0.9s ease-out both, kq-go-breathe 3.2s ease-in-out 2.9s infinite; }
-[data-go][data-skipped] [data-splash-go] { animation: kq-go-in 0.3s ease-out both, kq-go-breathe 3.2s ease-in-out 1.6s infinite; }
+[data-go] [data-splash-go] { opacity: 1; animation: kq-go-in 0.9s ease-out both, kq-go-breathe 2.8s ease-in-out 0.9s infinite; }
+[data-go][data-skipped] [data-splash-go] { animation: kq-go-in 0.3s ease-out both, kq-go-breathe 2.8s ease-in-out 0.3s infinite; }
 [data-splash-scan] { position: absolute; inset: 0; pointer-events: none; z-index: 3; background: repeating-linear-gradient(0deg, rgba(0,0,0,0.32) 0 1px, rgba(0,0,0,0) 1px 3px); box-shadow: inset 0 0 160px rgba(0,0,0,0.6); animation: kq-scan-out 3s ease-out both; }
 [data-splash-dissolve] { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
 [data-splash-cursor] { color: #f2c86b; font-style: normal; animation: kq-splash-blink 0.5s steps(2, end) infinite; }
@@ -311,6 +324,36 @@ const SPLASH_CSS = `
 [data-palette-in] { animation: kq-palette-in 0.45s steps(5, end) backwards; }
 [data-palette-in="late"] { animation-delay: 0.3s; }
 @media (prefers-reduced-motion: reduce) { [data-splash="leaving"], [data-palette-in] { animation: none !important; } }
+
+/* Lantern Glass (Dec 22 2026): the painting as a two-layer stage. The back (the room, with the telescope and books
+   painted out) and the front (the telescope and books) share one cover crop; SplashParallax moves them by --px/--py
+   (-1..1: the mouse, or a slow idle drift), the front about three times as far, so the room has depth. The stage holds
+   the reveal's palette fade and the slow breathing; GalleryLife's canvas rides on the back layer. */
+[data-splash-stage] { position: absolute; inset: -2%; filter: brightness(0.8) saturate(0.97); animation: kq-door-breathe 16s ease-in-out infinite; }
+/* the cheap path (lowFx: a software renderer or a weak machine): the painting holds still, no layer moves */
+[data-lowfx] [data-splash-stage], [data-lowfx][data-reveal="playing"] [data-splash-stage] { animation: none !important; transform: scale(1.03); }
+[data-lowfx][data-reveal="playing"] [data-splash-stage] { animation: kq-vga-in 1.5s steps(8, end) both !important; }
+[data-lowfx] [data-title-name] { animation: none !important; background-position: 50% 0 !important; }
+[data-lowfx][data-reveal="playing"] [data-title-name] { animation: kq-wipe 0.6s steps(12, end) 0.4s both !important; }
+[data-splash-art], [data-splash-front] { position: absolute; inset: 0; background-size: cover; will-change: transform; }
+[data-splash-art] { transform: translate3d(calc(var(--px, 0) * -0.5vw), calc(var(--py, 0) * -0.35vh), 0) scale(1.04); }
+[data-splash-front] { pointer-events: none; transform: translate3d(calc(var(--px, 0) * -1.6vw), calc(var(--py, 0) * -0.9vh), 0) scale(1.06); }
+/* the fine gold rules above and below the title, each with a small diamond, and four corner marks on the frame */
+[data-splash-hair] { display: flex; align-items: center; justify-content: center; gap: 1.1em; width: min(36em, 70vw); color: #f2c86b; font-size: clamp(10px, 1.1vw, 18px); }
+[data-splash-hair]::before, [data-splash-hair]::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(242,200,107,0.55) 30%, rgba(242,200,107,0.55) 70%, transparent); }
+[data-splash-hair] b { width: 0.5em; height: 0.5em; transform: rotate(45deg); border: 1px solid #f2c86b; box-shadow: 0 0 0.6em rgba(242,200,107,0.6); }
+[data-splash-corner] { position: absolute; width: clamp(28px, 3.4vw, 64px); height: clamp(28px, 3.4vw, 64px); border: 0 solid rgba(242,200,107,0.5); pointer-events: none; }
+[data-splash-corner="tl"] { left: clamp(14px, 2.1vw, 40px); top: clamp(14px, 2.1vw, 40px); border-width: 1px 0 0 1px; }
+[data-splash-corner="tr"] { right: clamp(14px, 2.1vw, 40px); top: clamp(14px, 2.1vw, 40px); border-width: 1px 1px 0 0; }
+[data-splash-corner="bl"] { left: clamp(14px, 2.1vw, 40px); bottom: clamp(14px, 2.1vw, 40px); border-width: 0 0 1px 1px; }
+[data-splash-corner="br"] { right: clamp(14px, 2.1vw, 40px); bottom: clamp(14px, 2.1vw, 40px); border-width: 0 1px 1px 0; }
+/* the title: gold letters with a slow light sweeping across them (the shadow is a drop-shadow filter: a text-shadow
+   would show through letters filled by background-clip) */
+[data-title-name] { background: linear-gradient(100deg, #d9a24a 0%, #f6d58e 30%, #fff8e4 47%, #fffdf5 50%, #fff8e4 53%, #f6d58e 70%, #c8903d 100%);
+  background-size: 260% 100%; background-position: -10% 0; -webkit-background-clip: text; background-clip: text; color: transparent !important; text-shadow: none !important;
+  filter: drop-shadow(0 0.04em 0.18em rgba(0,0,0,0.7)) drop-shadow(0 0 0.3em rgba(255,190,90,0.16)); animation: kq-title-sweep 7s cubic-bezier(.45,0,.2,1) 1.2s infinite; padding: 0.04em 0.06em 0.24em; margin-bottom: -0.2em !important; }
+[data-reveal="playing"] [data-title-name] { animation: kq-wipe 0.6s steps(12, end) 0.4s both, kq-title-sweep 7s cubic-bezier(.45,0,.2,1) 1.2s infinite; }
+@media (prefers-reduced-motion: reduce) { [data-title-name] { animation: none !important; background-position: 50% 0; } [data-splash-stage] { animation: none !important; } }
 `;
 
 /**
@@ -325,23 +368,40 @@ const MENU_SHELL_CSS = `
 @keyframes kq-mote { 0% { transform: translate(0, 0) scale(0.5); opacity: 0; } 12% { opacity: 1; } 70% { opacity: 0.85; } 100% { transform: translate(var(--dx), -78vh) scale(1.1); opacity: 0; } }
 @keyframes kq-mote-twinkle { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.8); } }
 @keyframes kq-splash-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-.ae-menu-bg { position: absolute; inset: -5%; background-size: cover; background-position: center; filter: blur(22px) saturate(1.15) brightness(0.55); transform: scale(1.04); pointer-events: none; }
+/* the living gallery behind the doors: a picture blurred once (tools/make-menu-layers.py), never a live blur filter,
+   drifting very slowly (still under reduced motion and on the cheap path) */
+@keyframes kq-bg-drift { 0%, 100% { transform: scale(1.08) translate3d(-1%, -0.6%, 0); } 50% { transform: scale(1.12) translate3d(1%, 0.6%, 0); } }
+.ae-menu-bg { position: absolute; inset: -5%; background-size: cover; background-position: center; filter: saturate(1.15) brightness(0.5); transform: scale(1.08); pointer-events: none; animation: kq-bg-drift 48s ease-in-out infinite; }
+[data-lowfx] .ae-menu-bg { animation: none; }
 .ae-menu-shade { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 20%, rgba(8,6,4,0.15), rgba(8,6,4,0.86)); }
 .ae-menu-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: clamp(14px, 3vh, 36px) clamp(16px, 3.4vw, 64px) 0; }
-.ae-brand { flex: 1; font-size: clamp(20px, min(2vw, 3.6vh), 40px); line-height: 1; text-shadow: 0 2px 16px rgba(0,0,0,0.5); }
+.ae-brand { flex: 1; display: flex; align-items: center; gap: 0.5em; font-size: clamp(20px, min(2vw, 3.6vh), 40px); line-height: 1.25; padding-bottom: 0.08em; text-shadow: 0 2px 16px rgba(0,0,0,0.5); }
+.ae-brand::after { content: ""; width: 2.6em; height: 1px; background: linear-gradient(90deg, rgba(242,200,107,0.6), transparent); }
 .ae-menu-pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .ae-menu-pills .ae-pill { font-size: clamp(13px, min(0.95vw, 1.7vh), 17px); }
-[data-doors] { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2.2vw, 40px);
+[data-doors] { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2.6vw, 56px); perspective: 1600px;
   padding: clamp(14px, 3vh, 36px) clamp(16px, 3.4vw, 64px) clamp(18px, 4vh, 52px); }
+/* a door: a rounded glass panel with an inset gold hairline, tilting toward the cursor (tiltHandlers: --rx/--ry) on a
+   spring, with a sheen across it and a soft glare that follows the pointer (--mx) */
 .ae-door { position: relative; min-width: 0; border: 0; padding: 0; margin: 0; cursor: pointer; text-align: left; color: #f6efe1; font-family: inherit; background: #0b0a08; overflow: hidden;
-  border-radius: clamp(16px, 1.7vw, 30px); box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 1.4vw 3.4vw rgba(0,0,0,0.55); transition: transform 0.35s ease, box-shadow 0.35s ease; }
-.ae-door:hover, .ae-door:focus-visible { transform: translateY(-6px); outline: none; box-shadow: 0 0 0 3px #f2c86b, 0 26px 60px rgba(0,0,0,0.6), 0 0 60px rgba(242,200,107,0.18); }
+  border-radius: clamp(16px, 1.5vw, 28px); box-shadow: 0 0 0 1px rgba(255,235,200,0.14), 0 1.6vw 4.2vw rgba(0,0,0,0.55);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(.2,1.25,.3,1), box-shadow 0.35s ease, filter 0.35s ease; }
+.ae-door::after { content: ""; position: absolute; z-index: 2; inset: clamp(8px, 0.75vw, 14px); border-radius: clamp(10px, 1vw, 18px); border: 1px solid rgba(242,200,107,0.32); pointer-events: none; transition: border-color 0.35s ease; }
+.ae-door:hover, .ae-door:focus-visible { transform: translateY(-6px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(16px); outline: none;
+  box-shadow: 0 0 0 1px rgba(242,200,107,0.7), 0 2.4vw 6vw rgba(0,0,0,0.6), 0 0 4vw rgba(242,180,90,0.22); transition: transform 0.18s ease-out, box-shadow 0.35s ease; }
+.ae-door:focus-visible { box-shadow: 0 0 0 3px #fff1c8, 0 2.4vw 6vw rgba(0,0,0,0.6), 0 0 4vw rgba(242,180,90,0.22); }
+.ae-door:hover::after, .ae-door:focus-visible::after { border-color: rgba(242,200,107,0.75); }
+[data-doors]:has(.ae-door:hover) .ae-door:not(:hover) { filter: brightness(0.86); }
+[data-door-glare] { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.4s ease;
+  background: radial-gradient(60% 50% at var(--mx, 50%) 20%, rgba(255,240,205,0.12), rgba(255,240,205,0) 70%); mix-blend-mode: screen; }
+.ae-door:hover [data-door-glare] { opacity: 1; }
 [data-door-art] { position: absolute; inset: -3%; background-size: cover; background-position: center; filter: brightness(0.86); transform: scale(1.02); transition: transform 1.2s ease, filter 0.6s ease; }
 [data-door="community"] [data-door-art] { animation: kq-door-breathe 12s ease-in-out infinite; }
 .ae-door:hover [data-door-art], .ae-door:focus-visible [data-door-art] { filter: brightness(1.02) saturate(1.06); animation: kq-door-hover 7s ease-in-out infinite; }
 .ae-door-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(10,7,4,0.9) 100%); }
-[data-door-text] { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(6px, 1vh, 14px);
-  padding: clamp(40px, 10vh, 140px) clamp(18px, 2.4vw, 44px) clamp(18px, 2.4vw, 42px); background: linear-gradient(0deg, rgba(10,7,4,0.55), rgba(10,7,4,0)); }
+[data-door-text] { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(6px, 1vh, 14px);
+  padding: clamp(40px, 10vh, 140px) clamp(22px, 2.9vw, 56px) clamp(22px, 2.7vw, 52px); background: linear-gradient(0deg, rgba(10,7,4,0.62), rgba(10,7,4,0)); }
 [data-door-name] { font-size: clamp(30px, min(3.6vw, 6.6vh), 76px); line-height: 1; text-shadow: 0 2px 22px rgba(0,0,0,0.6); }
 [data-door-line] { font-size: clamp(14px, min(1.4vw, 2.5vh), 25px); color: #e9dec8; text-shadow: 0 1px 8px rgba(0,0,0,0.8); }
 [data-door-go] { margin-top: 0.45em; font-size: clamp(14px, min(1.3vw, 2.3vh), 23px); pointer-events: none; }
@@ -364,14 +424,21 @@ const MENU_SHELL_CSS = `
 @media (max-width: 600px) { .ae-lobby-top-mid { order: 3; flex-basis: 100%; } .ae-lobby-top-mid:empty { display: none; } }
 .ae-lobby-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.9em; row-gap: 0.1em; }
 .ae-lobby-title { margin: 0; font-size: 2.5em; line-height: 1.02; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
-.ae-lobby-cards { flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
+.ae-lobby-cards { position: relative; flex: 1 1 auto; min-height: 24em; max-height: 46em; display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); grid-auto-rows: minmax(24em, 1fr); gap: 1.3em; padding-top: 0.35em; }
+/* the lit shelf the cards stand on: a warm pool of light along their feet and a thin gold edge */
+.ae-lobby-cards::after { content: ""; position: absolute; z-index: 0; left: -1em; right: -1em; bottom: -1.6em; height: 2.4em; pointer-events: none;
+  background: radial-gradient(50% 100% at 50% 0, rgba(242,190,110,0.2), rgba(242,190,110,0) 70%), linear-gradient(90deg, transparent, rgba(242,200,107,0.28) 25%, rgba(242,200,107,0.28) 75%, transparent) top / 100% 1px no-repeat; }
+.ae-lobby-cards > * { position: relative; z-index: 1; }
 @media (min-width: 761px) and (min-height: 521px) { .ae-lobby-cards[data-carousel-on] { grid-template-columns: minmax(0, 3.4fr) minmax(0, 1fr); } }
 /* the carousel: three cards in view, the next faded at the right edge (AdventureCarousel.tsx) */
-.ae-carousel { position: relative; min-width: 0; --g: 1.3em; --w: calc((100% - 3 * var(--g)) / (3 + var(--peek))); }
-.ae-carousel-view { position: absolute; inset: -0.6em 0 0 0; padding-top: 0.6em; overflow: hidden;
+/* the view reaches past the row (--ox to the left, 2em above, 2.6em below) so a lifted card's shadow and the chosen
+   card's gold glow are never cut off by its clip; --w (resolved in the view, whose width is the row's plus --ox) stays
+   the row's card width */
+.ae-carousel { position: relative; min-width: 0; --g: 1.3em; --ox: 1.6em; --w: calc((100% - var(--ox) - 3 * var(--g)) / (3 + var(--peek))); }
+.ae-carousel-view { position: absolute; inset: -2em 0 -2.6em calc(-1 * var(--ox)); overflow: hidden;
   -webkit-mask-image: linear-gradient(to right, #000 calc(100% - var(--w) * var(--peek) - var(--g) * 0.5), rgba(0,0,0,0.15));
   mask-image: linear-gradient(to right, #000 calc(100% - var(--w) * var(--peek) - var(--g) * 0.5), rgba(0,0,0,0.15)); }
-.ae-carousel-slot { position: absolute; top: 0.6em; bottom: 0; width: var(--w); left: calc(var(--slot) * (var(--w) + var(--g)));
+.ae-carousel-slot { position: absolute; top: 2em; bottom: 2.6em; width: var(--w); left: calc(var(--ox) + var(--slot) * (var(--w) + var(--g)));
   display: grid; transition: left var(--turn) cubic-bezier(.3,.7,.2,1), opacity var(--turn) ease; }
 .ae-carousel-slot > * { min-width: 0; min-height: 0; }
 .ae-carousel-arrow { position: absolute; top: 42%; z-index: 3; width: 4em; height: 4em; margin-top: -2em; padding: 0; border-radius: 50%; display: grid; place-items: center;
@@ -394,22 +461,30 @@ const MENU_SHELL_CSS = `
 .ae-load:hover, .ae-load:focus-visible { border-color: rgba(242,200,107,0.6); outline: none; }
 .ae-load-icon { display: grid; place-items: center; width: 1.9em; height: 1.9em; flex: none; border-radius: 50%; border: 0.12em dashed rgba(242,200,107,0.7); color: #f2c86b; font-size: 1.1em; }
 @media (max-width: 760px), (max-height: 520px) {
-  .ae-lobby-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(80%, 19em); grid-auto-rows: auto; min-height: min(30em, 64vh); max-height: none;
+  .ae-lobby-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(62%, 19em); grid-auto-rows: auto; min-height: min(30em, 64vh); max-height: none;
     overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: clamp(16px, 3.4vw, 64px);
     margin-inline: calc(-1 * clamp(16px, 3.4vw, 64px)); padding: 0.35em clamp(16px, 3.4vw, 64px) 0.8em; scrollbar-width: none; }
   .ae-lobby-cards::-webkit-scrollbar { display: none; }
   .ae-lobby-cards > *, .ae-lobby-cards > [data-adventure-carousel] > * { scroll-snap-align: start; }
   .ae-lobby-title { font-size: 2em; }
   .ae-load .ae-dim { display: none; }
+  .ae-lobby-cards::after { display: none; }
+}
+/* a portrait phone: the dock stays at the foot while the page scrolls (a landscape phone is too short to give it up) */
+@media (max-width: 760px) {
+  .ae-lobby-bottom { position: sticky; bottom: 0; z-index: 3; margin-inline: calc(-1 * clamp(16px, 3.4vw, 64px)); padding: 0.6em clamp(16px, 3.4vw, 64px) 0;
+    background: linear-gradient(180deg, rgba(8,6,4,0), rgba(8,6,4,0.92) 30%); }
 }
 @media (max-width: 760px) {
-  [data-doors] { grid-template-columns: 1fr; grid-auto-rows: minmax(300px, 1fr); overflow-y: auto; }
-  .ae-door:hover { transform: none; }
+  [data-doors] { grid-template-columns: 1fr; grid-auto-rows: minmax(300px, 1fr); overflow-y: auto; perspective: none; }
+  .ae-door, .ae-door:hover { transform: none; }
 }
+@media (hover: none), (pointer: coarse) { .ae-door:hover { transform: none; } }
 @media (max-height: 520px) and (min-width: 761px) { [data-doors] { gap: 14px; } [data-door-text] { padding-top: 30px; } }
 @media (prefers-reduced-motion: reduce) {
   [data-door-art], [data-title-name], [data-door-sheen], [data-door-motes] span, [data-door-go], [data-splash-go], .ae-door { animation: none !important; transition: none !important; }
   .ae-door:hover, .ae-door:focus-visible { transform: none; }
+  .ae-menu-bg { animation: none; }
 }
 `;
 
@@ -458,8 +533,43 @@ function usePortrait(): boolean {
   return p;
 }
 
+/**
+ * The splash's parallax (Lantern Glass): writes --px/--py (-1..1) on the splash as the mouse moves, eased, and a slow
+ * idle drift when it hasn't moved for a few seconds. Off (both layers at rest) on touch or coarse pointers, a phone's
+ * width and under reduced motion. One rAF loop, paused while the tab is hidden.
+ */
+function useSplashParallax(ref: React.RefObject<HTMLDivElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || stillPointer() || lowFx() || window.innerWidth <= 760) return;
+    let tx = 0, ty = 0, x = 0, y = 0, lastMove = -1e9, raf = 0;
+    const t0 = performance.now();
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+      tx = (e.clientX / window.innerWidth) * 2 - 1; ty = (e.clientY / window.innerHeight) * 2 - 1; lastMove = performance.now();
+    };
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      // idle: a slow figure of eight, about 14 s round; the mouse takes over at once and hands back after 4 s
+      const idle = now - lastMove > 4000, t = (now - t0) / 1000;
+      const gx = idle ? 0.55 * Math.sin(t * 0.45) : tx, gy = idle ? 0.4 * Math.sin(t * 0.9 + 0.6) : ty;
+      x += (gx - x) * (idle ? 0.02 : 0.06); y += (gy - y) * (idle ? 0.02 : 0.06);
+      el.style.setProperty('--px', x.toFixed(4)); el.style.setProperty('--py', y.toFixed(4));
+    };
+    const start = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(tick); };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+    const onVis = () => (document.hidden ? stop() : start());
+    window.addEventListener('pointermove', onMove);
+    document.addEventListener('visibilitychange', onVis);
+    start();
+    return () => { stop(); window.removeEventListener('pointermove', onMove); document.removeEventListener('visibilitychange', onVis); };
+  }, [ref]);
+}
+
 /** The splash (see SPLASH_CSS). `reveal` "playing" runs the reveal; "done" shows it finished. */
-function Splash({ reveal, skipped, leaving, art, onClick, onTyped }: { reveal: 'playing' | 'done'; skipped: boolean; leaving: boolean; art: string; onClick: () => void; onTyped: () => void }) {
+function Splash({ reveal, skipped, leaving, art, front, onClick, onTyped }: { reveal: 'playing' | 'done'; skipped: boolean; leaving: boolean; art: string; front: string; onClick: () => void; onTyped: () => void }) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  useSplashParallax(stageRef);
   // the tagline types out, a character at a time, with a block cursor; its layout never moves (the rest is hidden)
   const [typed, setTyped] = useState(reveal === 'done' ? MENU_SUBTITLE.length : 0);
   useEffect(() => {
@@ -478,12 +588,20 @@ function Splash({ reveal, skipped, leaving, art, onClick, onTyped }: { reveal: '
   typedRef.current = onTyped;
   useEffect(() => { if (typedDone) typedRef.current(); }, [typedDone]);
   return (
-    <div data-splash={leaving ? 'leaving' : ''} data-reveal={reveal} data-skipped={skipped ? '' : undefined} data-go={typedDone ? '' : undefined} role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={styles.splash} onClick={onClick}>
-      <div data-splash-art style={{ ...styles.splashArt, backgroundImage: art, backgroundPosition: `${artPos[0] * 100}% ${artPos[1] * 100}%` }}><GalleryLife src={ART.splash.file} position={artPos} /></div>
+    <div ref={stageRef} data-splash={leaving ? 'leaving' : ''} data-lowfx={lowFx() ? '' : undefined} data-reveal={reveal} data-skipped={skipped ? '' : undefined} data-go={typedDone ? '' : undefined} role="button" tabIndex={0} aria-label="Adventure Engine: click to begin" style={styles.splash} onClick={onClick}>
+      <div data-splash-stage aria-hidden="true">
+        {/* the cheap path shows the whole painting as one layer (nothing moves, so the front layer would only cost a
+            full-screen composite) */}
+        <div data-splash-art style={{ backgroundImage: art, backgroundPosition: `${artPos[0] * 100}% ${artPos[1] * 100}%` }}><GalleryLife src={lowFx() ? ART.splash.file : ART.splashPlate.file} position={artPos} bloom={!lowFx()} /></div>
+        {!lowFx() && <div data-splash-front style={{ backgroundImage: front, backgroundPosition: `${artPos[0] * 100}% ${artPos[1] * 100}%` }} />}
+      </div>
       <div data-splash-vignette aria-hidden="true" style={styles.splashVignette} />
+      {(['tl', 'tr', 'bl', 'br'] as const).map((c) => <i key={c} data-splash-corner={c} aria-hidden="true" />)}
       {reveal === 'playing' && <SplashDissolve />}
       <div data-splash-box style={styles.splashBox}>
+        <div data-splash-hair aria-hidden="true"><b /></div>
         <h1 data-title-name className="ae-display" style={styles.title}>Adventure Engine</h1>
+        <div data-splash-hair aria-hidden="true"><b /></div>
         <div data-menu-question style={styles.tagline} aria-label={MENU_SUBTITLE}>
           <span aria-hidden="true">{MENU_SUBTITLE.slice(0, typed)}</span>
           {typing && typed > 0 && <span data-splash-cursor aria-hidden="true">▌</span>}
@@ -557,24 +675,24 @@ const styles: Record<string, CSSProperties> = {
   // focus() (a page's first control) so the whole menu sat 44 px left and 52 px up of the window
   screen: { position: 'fixed', inset: 0, background: '#050504', overflow: 'clip', color: '#e8dcc0', fontFamily: SERIF, display: 'flex', flexDirection: 'column' },
   // the splash title: large Fraunces with a soft glow, straight on the painting; sized by the window's width and height
-  title: { margin: 0, fontSize: 'clamp(40px, min(7.2vw, 13vh), 136px)', lineHeight: 1, color: '#f8f1e3', whiteSpace: 'nowrap', textShadow: '0 0.04em 0.4em rgba(0,0,0,0.65), 0 0 0.9em rgba(255,214,140,0.28)' },
+  title: { margin: 0, fontSize: 'clamp(40px, min(8vw, 14vh), 160px)', fontWeight: 600, letterSpacing: '-0.025em', lineHeight: 1.15, color: '#f8f1e3', whiteSpace: 'nowrap' },
   tagline: { fontFamily: UI, fontSize: 'clamp(15px, min(1.55vw, 2.6vh), 26px)', fontWeight: 500, color: '#efe4cc', textShadow: '0 1px 12px rgba(0,0,0,0.85)', maxWidth: '62ch', textWrap: 'balance', lineHeight: 1.45 } as CSSProperties,
   // the splash: the name over the gallery painting, until the first click or key
   splash: { position: 'absolute', inset: 0, zIndex: 20, display: 'grid', placeItems: 'center', cursor: 'pointer', background: '#050504', padding: '16px', overflow: 'hidden', boxSizing: 'border-box' },
   // the splash painting fills the screen (cover), sharp; a phone's tall crop is centred a little right of the middle,
   // on the panelled wall, the arched painting and the telescope
-  splashArt: { position: 'absolute', inset: '-2%', backgroundSize: 'cover', backgroundPosition: `${SPLASH_ART_POSITION[0] * 100}% ${SPLASH_ART_POSITION[1] * 100}%`, filter: 'brightness(0.78) saturate(0.95)', animation: 'kq-door-breathe 16s ease-in-out infinite' },
   // a soft darkening behind the name (and a vignette at the edges), so it reads over the painting's bright lamps
   splashVignette: { position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(ellipse 52% 42% at 50% 50%, rgba(6,4,2,0.42) 0%, rgba(6,4,2,0.18) 60%, rgba(6,4,2,0) 100%), radial-gradient(70% 60% at 50% 45%, rgba(0,0,0,0.05), rgba(6,4,2,0.75))' },
   splashBox: { position: 'relative', display: 'grid', justifyItems: 'center', gap: 'clamp(12px, 2.4vh, 26px)', textAlign: 'center', width: 'min(1200px, 100%)', boxSizing: 'border-box', padding: '0 clamp(8px, 3vw, 40px)' },
   key: { display: 'inline-grid', placeItems: 'center', minWidth: '1.7em', height: '1.7em', padding: '0 0.4em', borderRadius: '0.4em', background: 'rgba(255,255,255,0.14)', fontSize: '0.85em', fontWeight: 700 },
-  splashGo: { marginTop: 'clamp(10px, 3vh, 34px)', display: 'inline-flex', alignItems: 'center', gap: '12px', borderRadius: '999px', padding: 'clamp(9px, 1.2vh, 14px) clamp(18px, 1.8vw, 28px)', fontFamily: UI, fontSize: 'clamp(14px, min(1.25vw, 2.2vh), 21px)', fontWeight: 600, color: '#f6efe1' },
+  splashGo: { marginTop: 'clamp(10px, 3.4vh, 40px)', display: 'inline-flex', alignItems: 'center', gap: '14px', borderRadius: '999px', padding: 'clamp(9px, 1.3vh, 16px) clamp(16px, 1.4vw, 24px) clamp(9px, 1.3vh, 16px) clamp(20px, 1.9vw, 32px)', fontFamily: UI, fontSize: 'clamp(14px, min(1.15vw, 2.1vh), 20px)', fontWeight: 600, color: '#f6efe1', border: '1px solid rgba(242,200,107,0.45)' },
   // a door opened: its page over the menu
   page: { position: 'absolute', inset: 0, zIndex: 5, overflow: 'hidden', background: '#050504' },
   // a page is one screen: a header, maybe tabs, and content that FitBox scales to fit (never a scrollbar)
   frame: { position: 'relative', height: '100%', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 'clamp(10px, 1.8vh, 18px)', padding: 'clamp(14px, 3vh, 32px) max(16px, 3.5vw)' },
   frameHead: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 22px' },
-  frameTitle: { fontSize: 'clamp(22px, 2.4vw, 36px)', letterSpacing: '4px', color: '#d9b54a', textTransform: 'uppercase', lineHeight: 1.05 },
+  // Lantern Glass: the page's name in the menu's Fraunces and gold (the Build page keeps its own layout)
+  frameTitle: { fontSize: 'clamp(26px, 2.8vw, 44px)', color: '#f2c86b', lineHeight: 1.05, textShadow: '0 2px 16px rgba(0,0,0,0.5)' },
   frameLead: { fontSize: 'clamp(14px, 1.15vw, 17px)', color: '#d8ccae', lineHeight: 1.5, flex: '1 1 380px', maxWidth: '80ch' },
   headFormula: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', fontFamily: MONO, fontSize: 'clamp(12px, 1.1vw, 15px)', color: '#cfc3a6' },
   headNumbers: { display: 'flex', gap: '18px', marginLeft: 'auto', alignItems: 'flex-end', paddingBottom: '6px' },
@@ -1106,6 +1224,13 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
   // UI sounds (uiSound.ts): a tick on hovering or keyboard-focusing a control, a sound on choosing one. Delegated from
   // here, so every button, door, card, tab and link in the menu gets them without wiring each one.
   useEffect(() => { preloadUiSounds(); holdUiHover(500); }, []);
+  // a hidden tab pauses the menu's CSS animations (menuStyle.ts: [data-ae-hidden]); the canvases stop their own loops
+  useEffect(() => {
+    const root = document.documentElement;
+    const on = () => { if (document.hidden) root.setAttribute('data-ae-hidden', ''); else root.removeAttribute('data-ae-hidden'); };
+    document.addEventListener('visibilitychange', on);
+    return () => { document.removeEventListener('visibilitychange', on); root.removeAttribute('data-ae-hidden'); };
+  }, []);
   const hovered = useRef<Element | null>(null);
   const lastMove = useRef('');
   const control = (t: EventTarget | null) => (t instanceof Element ? t.closest(UI_CONTROL) : null);
@@ -1139,8 +1264,9 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
     ? { ...styles.threeCol, gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', alignItems: 'stretch', flex: 1 }
     : { ...styles.threeCol, alignItems: 'stretch' };
   const bg = (art: { file: string; fallback: string }) => `url(${art.file}), ${art.fallback}`;
+  const fxLow = lowFx();
   return (
-    <div style={styles.screen} data-title-screen {...uiHandlers}>
+    <div style={styles.screen} data-title-screen data-lowfx={fxLow ? '' : undefined} {...uiHandlers}>
       <style>{MENU_CSS + MENU_SHELL_CSS + ADVENTURE_CARD_CSS + LOBBY_SEATS_CSS + LOBBY_DOCK_CSS + LOBBY_CHAT_CSS + WORKSHOP_CSS + SUPPORTER_CSS}</style>
       <style>{SPLASH_CSS}</style>
       <input ref={fileRef} data-adventure-file type="file" accept=".zip,.json,application/zip,application/json" style={{ display: 'none' }} onChange={handleFileUpload} />
@@ -1155,7 +1281,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       )}
 
       {/* The menu: the gallery painting, blurred, behind the name, the small glass pills and the two painted doors */}
-      <div className="ae-menu-bg" aria-hidden="true" style={{ backgroundImage: bg(ART.splash) }} /><div className="ae-menu-shade" aria-hidden="true" />
+      <div className="ae-menu-bg" aria-hidden="true" style={{ backgroundImage: bg(ART.splashBlur) }} /><div className="ae-menu-shade" aria-hidden="true" />
       <div className="ae-ui ae-menu-head" data-palette-in={doorsIn ? 'late' : undefined} inert={menuCovered} aria-hidden={menuCovered || undefined}>
         <div className="ae-display ae-brand">Adventure Engine</div>
         <div data-menu-foot className="ae-menu-pills">
@@ -1166,7 +1292,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
         </div>
       </div>
       <div data-doors className="ae-ui" data-palette-in={doorsIn ? 'late' : undefined} inert={menuCovered} aria-hidden={menuCovered || undefined}>
-        <button data-door="community" className="ae-door" onClick={() => openSection('community')}>
+        <button data-door="community" className="ae-door" onClick={() => openSection('community')} {...doorTilt}>
           <div data-door-art style={{ backgroundImage: bg(ART.community) }} />
           <div className="ae-door-shade" />
           <DoorLife />
@@ -1176,7 +1302,7 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
             <span data-door-go className="ae-cta">Play →</span>
           </div>
         </button>
-        <button data-door="build" className="ae-door" onClick={() => openSection('build')}>
+        <button data-door="build" className="ae-door" onClick={() => openSection('build')} {...doorTilt}>
           <div data-door-art style={{ backgroundImage: bg(ART.build) }} />
           <div className="ae-door-shade" />
           <DoorLife />
@@ -1190,11 +1316,11 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
       {creditsOpen && <MenuCredits onClose={closeCredits} />}
       {cursorsOpen && <CursorPanel onClose={closeCursors} />}
 
-      {splash !== 'gone' && <Splash reveal={reveal} skipped={skipped} leaving={splash === 'leaving'} art={bg(ART.splash)} onClick={leaveSplash} onTyped={onTyped} />}
+      {splash !== 'gone' && <Splash reveal={reveal} skipped={skipped} leaving={splash === 'leaving'} art={bg(lowFx() ? ART.splash : ART.splashPlate)} front={`url(${ART.splashFront.file})`} onClick={leaveSplash} onTyped={onTyped} />}
 
       {section === 'community' && (
         <div data-menu-page="community" data-palette-in className="ae-ui ae-lobby" data-lobby-role={lobby.role} data-together={together ? '' : undefined} style={styles.page} {...dropHandlers}>
-          <div className="ae-menu-bg" aria-hidden="true" style={{ backgroundImage: bg(ART.community) }} /><div className="ae-menu-shade" aria-hidden="true" />
+          <div className="ae-menu-bg" aria-hidden="true" style={{ backgroundImage: bg(ART.communityBlur) }} /><div className="ae-menu-shade" aria-hidden="true" />
           <div data-community className="ae-lobby-frame">
             <div className="ae-lobby-top">
               <button data-menu-back className="ae-ghost" onClick={goBack}>{together ? 'Leave' : '‹ Menu'}</button>
@@ -1269,8 +1395,8 @@ export function AdventureLoader({ onLoad, autoLaunch, lobby: lobbyProp, openPlay
           <div style={{ ...styles.pageArt, backgroundImage: bg(ART.build) }} /><div style={styles.pageShade} />
           <div style={styles.frame}>
             <div style={{ ...styles.frameHead, zoom: headZoom }}>
-              <button data-menu-back style={styles.back} onClick={() => setSection(null)}>‹ Back</button>
-              <div style={styles.frameTitle}>Build your own</div>
+              <button data-menu-back className="ae-ghost ae-ui" onClick={() => setSection(null)}>‹ Back</button>
+              <div className="ae-display" style={styles.frameTitle}>Build your own</div>
               <div data-build-formula style={styles.headFormula} aria-label="adventure.json plus images plus audio equals a whole adventure">
                 <span style={styles.bigChip}>adventure.json</span><span style={styles.plus}>+</span>
                 <span style={styles.bigChip}>images</span><span style={styles.plus}>+</span>
