@@ -211,10 +211,26 @@ def hose_back(cell):
     return [int(round(hx - 0.25 * w)), int(ys.min() + 2)]
 
 
-def hoses_prone(rows, upright=0):
+def hose_front(cell):
+    """Where the hose meets a prone frame (side-on facing right) while she swims toward where it comes from: her
+    underside at the waist, 42% of the figure's length in from her boots, two pixels up from its lowest drawn pixel
+    there. From the back of the helmet (hose_back) the line, coming in from in front of her, ran behind her
+    outstretched arm and seemed to end at her glove (round 12, swimming left); the engine uses this point then
+    (tether `front_anchor`), and hose_back while the line trails behind her."""
+    a = cell[..., 3] > 0
+    ys, xs = np.nonzero(a)
+    col = int(round(xs.min() + 0.42 * (xs.max() - xs.min())))
+    rows = np.nonzero(a[:, col])[0]
+    return [col, int(rows.max()) - 2]
+
+
+def hoses_prone(rows, upright=0, front=False):
     """hoses() for prone rows: the back of the helmet (hose_back), the first `upright` frames of each row by hose()."""
     rows = [list(r) for r in rows] if isinstance(rows[0], (list, tuple)) else [list(rows)]
-    return {'hose': [[hose(c) if i < upright else hose_back(c) for i, c in enumerate(r)] for r in rows]}
+    d = {'hose': [[hose(c) if i < upright else hose_back(c) for i, c in enumerate(r)] for r in rows]}
+    if front:       # the swim and the float: the underside point for a line in front of her (hose_front)
+        d['hose_front'] = [[hose_front(c) for c in r] for r in rows]
+    return d
 
 
 def chest(cell):
@@ -455,9 +471,9 @@ FLOAT = [[S1, S1]]
 SWIM = [[S1, S1, S1, S2, S3, S4]]
 SWIM_FPS = 5
 fb, sb = body_box(FLOAT[0]), body_box(SWIM[0])
-save(FLOAT, 'ida_float', frame_rate=1, directions=['right'], anchors=hoses_prone(FLOAT), hitbox=fb,
+save(FLOAT, 'ida_float', frame_rate=1, directions=['right'], anchors=hoses_prone(FLOAT, front=True), hitbox=fb,
      shadow=body_shadow(fb))
-save(SWIM, 'ida_swim', frame_rate=SWIM_FPS, directions=['right'], anchors=hoses_prone(SWIM), hitbox=sb,
+save(SWIM, 'ida_swim', frame_rate=SWIM_FPS, directions=['right'], anchors=hoses_prone(SWIM, front=True), hitbox=sb,
      shadow=body_shadow(sb))
 # the prone moments afloat, each from the glide: the leak clamp (hands to the coupling, held) and her two deaths
 # afloat (fouled in the net, yanked ahead), in one cell padded round the float's so the net's cords fit

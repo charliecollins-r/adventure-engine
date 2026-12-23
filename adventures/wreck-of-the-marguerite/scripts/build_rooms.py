@@ -181,17 +181,50 @@ def grade(low, room):
     rooms, where no daylight reaches (a reviewer, Dec 22 2026): its blues turned toward the boiler room's teal and a
     step darker, and the portholes' glass dimmed to a faint far glow."""
     import numpy as np, cv2
-    if room not in ('stokehold', 'purser', 'hold'):
+    if room == 'boiler':
+        # round 12 (the designer): above the silver line the air is dry, and it read as more of the same sea. The
+        # pocket (right of the first boiler's flank, x 118 on, where the surface line runs; above row 128) is warmed
+        # and lifted toward the lamp-lit brown of dry iron, fading in over a few rows above the line and a few
+        # columns from the boiler's flank, so the line stays the one hard edge. Below it the teal is untouched.
+        rgb = low.astype(np.float32)
+        yy, xx = np.mgrid[0:low.shape[0], 0:low.shape[1]]
+        k = _ramp(127 - yy, 0, 4) * _ramp(xx - 116, 0, 6)
+        lum = rgb.mean(axis=2, keepdims=True)
+        warm = (lum * 0.35 + rgb * 0.65) * np.array([1.22, 1.06, 0.8], np.float32) + np.array([10, 6, 0], np.float32)
+        out = rgb * (1 - k[..., None]) + warm * k[..., None]
+        return np.clip(out, 0, 255).astype(np.uint8)
+    if room not in ('stokehold', 'purser', 'hold', 'dining', 'music'):
         return low
     hsv = cv2.cvtColor(low, cv2.COLOR_RGB2HSV).astype(np.float32)        # H 0-180, S and V 0-255
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
     yy, xx = np.mgrid[0:low.shape[0], 0:low.shape[1]]
+    if room in ('dining', 'music'):
+        # round 12 (the critic and the director): the dining saloon and the music salon read brighter and flatter than
+        # every other interior (Lab L 35.5 and 39.8 against the galley's 27 and the wireless room's 33), lit as if from
+        # nowhere fifteen fathoms down. Each is graded into that range: a step darker overall, the pale flat cells
+        # (the saloon's cloth-grey floor and ceiling, the salon's pale boards) a further step, and the ceiling and the
+        # near floor falling into shadow toward the frame's top and foot, so the light gathers in the middle of the
+        # room. The salon's back wall, glowing cyan behind the piano, is brought down too. Brass, wood and the
+        # portholes' glass are saturated, so the pale term leaves them.
+        base, edge, band = (1.0, 0.35, 0.38) if room == 'dining' else (0.97, 0.35, 0.30)
+        r = np.hypot((xx - 240) / 270.0, (yy - 140) / 150.0)
+        k = base * (1 - edge * _ramp(r, 0.5, 1.25)) * (1 - band * np.maximum(_ramp(70 - yy, 0, 70), _ramp(yy - 170, 0, 100)))
+        pale = _ramp(v, 130, 200) * _ramp(150 - s, 0, 70)
+        v = v * k * (1 - 0.22 * pale)
+        if room == 'music':
+            v = v * (1 - 0.18 * _ramp(v, 140, 200) * _ramp(h, 82, 88) * (1 - _ramp(h, 100, 106)))
+        s = s * 1.08
+        hsv = np.dstack([h, np.clip(s, 0, 255), np.clip(v, 0, 255)]).astype(np.uint8)
+        return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
     if room == 'hold':
         # "My lamp makes a white room in the dark" (round 10: the hold was lit evenly, ceiling to corners): the hold
         # falls away into the dark round the lamp's reach, its ceiling and its far corners a step or two darker, the
         # middle where she stands untouched (the game's white lamp pool, lighting_variants, sits on it)
         r = np.hypot((xx - 225) / 250.0, (yy - 190) / 150.0)
         v = v * (1 - 0.5 * _ramp(r, 0.45, 1.25))
+        # round 12 (the designer): still lit evenly enough that the lamp made no "white room". The whole hold goes
+        # down to about 60%, so her lamp's pool (a light that follows her, screen-blended) is the light in it
+        v = v * 0.6
         hsv = np.dstack([h, s, np.clip(v, 0, 255)]).astype(np.uint8)
         return cv2.cvtColor(hsv, cv2.COLOR_HSV2RGB)
     if room == 'purser':

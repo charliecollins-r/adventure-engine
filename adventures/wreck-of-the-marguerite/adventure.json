@@ -30,6 +30,7 @@
         "bow|descent": "the open water's plain gradient at the top right, no shared art",
         "bow|stern": "the plain rippled sand along the foot, no shared art"
       },
+      "stand_spot_over": true,
       "stand_spot": {
         "tenant_lobster": "up on the pigeonholes, out of reach: a reach from the floor below startles him back, it never takes him",
         "screws": "a hiding spot from Sully's patrol in the afternoon; at dusk Sully kneels at the charge there, and she hides from no one"
@@ -50,8 +51,8 @@
       ],
       "accept": {
         "sprite-not-lit-like-its-room": {
-          "count": 2,
-          "why": "Ida's copper helmet is warm in cool water on purpose (a hue filter turns the copper teal; the interiors dim and desaturate her instead); the moray's lunge bursts out of the stern's black hollow (Dec 22 2026) into the light, so it is brighter than the hole"
+          "count": 3,
+          "why": "Ida's copper helmet is warm in cool water on purpose (a hue filter turns the copper teal; the interiors dim and desaturate her instead); the moray's lunge bursts out of the stern's black hollow (Dec 22 2026) into the light, so it is brighter than the hole; in the hold (round 12) she carries the only light: her lamp's pool follows her and lightens the dark painting round her, which the check reads without the pool"
         },
         "showcase": {
           "count": 1,
@@ -685,137 +686,6 @@
                 "type": "message",
                 "text": "I unclip the boots. Forty pounds of lead let go of me and I lift, slow as a soap bubble. Floating, I can reach anything. I just can't push anything.",
                 "voice": "audio/voice/ida_8aa7c1c9.mp3"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "id": "boots_off_open",
-        "label": "Boots off",
-        "prominent": true,
-        "key": "B",
-        "title": "Unclip the weighted boots and float",
-        "when": [
-          {
-            "type": "flag_not",
-            "flag": "afloat",
-            "value": "true"
-          },
-          {
-            "type": "any_of",
-            "conditions": [
-              {
-                "type": "view_is",
-                "view": "descent"
-              },
-              {
-                "type": "view_is",
-                "view": "bow"
-              },
-              {
-                "type": "view_is",
-                "view": "funnel"
-              },
-              {
-                "type": "view_is",
-                "view": "stern"
-              }
-            ]
-          },
-          {
-            "type": "flag_not",
-            "flag": "climax",
-            "value": "true"
-          }
-        ],
-        "effects": [
-          {
-            "type": "conditional_effect",
-            "when": [
-              {
-                "type": "flag_not",
-                "flag": "corked",
-                "value": "true"
-              }
-            ],
-            "then": [
-              {
-                "type": "sequence",
-                "beats": [
-                  {
-                    "effects": [
-                      {
-                        "type": "set_flag",
-                        "flag": "corked",
-                        "value": "true"
-                      },
-                      {
-                        "type": "play_sound",
-                        "sound": "audio/boots_off.mp3"
-                      },
-                      {
-                        "type": "message",
-                        "text": "I unclip one boot, and both feet float up past my knees. The whole sea wants me on the surface, and fast.",
-                        "voice": "audio/voice/ida_aaa679a6.mp3"
-                      }
-                    ]
-                  },
-                  {
-                    "wait": 0.5,
-                    "after_voice": true,
-                    "effects": [
-                      {
-                        "type": "message",
-                        "text": "Ida, BOOTS! Out in the open a diver without her weights goes up like a cork, and a diver who comes up that fast comes up dead.",
-                        "speaker": "teo",
-                        "style": "radio",
-                        "voice": "audio/voice/teo_2c7e002c.mp3"
-                      }
-                    ]
-                  },
-                  {
-                    "wait": 0.5,
-                    "after_voice": true,
-                    "effects": [
-                      {
-                        "type": "message",
-                        "text": "I clip it back with my heart banging. Under the ship's iron, floating is safe. Not out here.",
-                        "voice": "audio/voice/ida_6bcccc0a.mp3"
-                      }
-                    ]
-                  }
-                ],
-                "in_view": true
-              }
-            ],
-            "else": [
-              {
-                "type": "play_sound",
-                "sound": "audio/boots_off.mp3"
-              },
-              {
-                "type": "play_sound",
-                "sound": "audio/whoosh.mp3"
-              },
-              {
-                "type": "traverse",
-                "path": [
-                  [480, -120]
-                ],
-                "seconds": 1.6,
-                "sprite_set": "cork",
-                "hide_at_end": true,
-                "then": [
-                  {
-                    "type": "game_over",
-                    "result": "lose",
-                    "title": "Up Like a Cork",
-                    "reason": "Fifteen fathoms in fifteen seconds. You break the surface beside the Corbetts' launch, and the air in your own blood comes up with you. Teo did warn you. In open water the boots stay on: float only under the ship's iron.",
-                    "sound": "audio/death.mp3",
-                    "voice": "audio/voice/narrator_7187c8fb.mp3"
-                  }
-                ]
               }
             ]
           }
@@ -1737,6 +1607,7 @@
           "from": [490, 0],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
             30,
@@ -2044,6 +1915,7 @@
           "from": [0, 520],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
             30,
@@ -2375,6 +2247,7 @@
           "from": [0, 520],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
             30,
@@ -2725,6 +2598,7 @@
           "from": [0, 520],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
             30,
@@ -2845,8 +2719,8 @@
           "speed": 40,
           "sway": 6,
           "period": [1, 2],
-          "size": [1, 2],
-          "opacity": 0.8,
+          "size": [2, 4],
+          "opacity": 0.9,
           "color": [
             196,
             120,
@@ -3083,6 +2957,7 @@
           "from": [0, 520],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
             30,
@@ -3407,6 +3282,7 @@
           "from": [334, 352],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
             30,
@@ -3895,6 +3771,7 @@
           "from": [40, 690],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
             30,
@@ -4357,6 +4234,7 @@
           "from": [85, 470],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 120,
           "color": [
             30,
@@ -4777,6 +4655,7 @@
           "from": [55, 482],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 120,
           "color": [
             30,
@@ -5167,6 +5046,7 @@
           }
         }
       ],
+      "sprite_filter": "brightness(0.72) saturate(0.85)",
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -5195,6 +5075,7 @@
           "from": [280, 500],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 120,
           "color": [
             30,
@@ -5633,6 +5514,7 @@
           "from": [70, 402],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 120,
           "color": [
             30,
@@ -6030,6 +5912,7 @@
           }
         }
       ],
+      "sprite_filter": "brightness(0.76) saturate(0.85)",
       "ambient_audio": "audio/ambient_hull.mp3"
     },
     {
@@ -6057,6 +5940,7 @@
           "from": [25, 600],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 120,
           "color": [
             30,
@@ -6479,6 +6363,7 @@
           "from": [215, 655],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
             30,
@@ -6909,6 +6794,7 @@
           "from": [35, 482],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 120,
           "color": [
             30,
@@ -7342,15 +7228,16 @@
         "motor_car_kneel"
       ],
       "character": {
-        "x": 340,
-        "y": 612,
+        "x": 500,
+        "y": 650,
         "facing": "right",
         "sprite_set": "idle",
         "object_id": "ida",
         "tether": {
-          "from": [280, 585],
+          "from": [128, 20],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 6,
           "color": [
             30,
@@ -7359,7 +7246,10 @@
           ],
           "width": 3,
           "via": [
-            [290, 610]
+            [150, 200],
+            [180, 400],
+            [206, 588],
+            [300, 640]
           ],
           "rest": true
         }
@@ -7699,19 +7589,21 @@
           ],
           "lighting": {
             "flicker": false,
+            "blend": "screen",
             "lights": [
               {
-                "x": 0.46,
-                "y": 0.7,
-                "radius": 0.36,
+                "x": 0,
+                "y": -0.13,
+                "radius": 0.2,
                 "color": [
-                  240,
-                  248,
-                  255
+                  215,
+                  232,
+                  245
                 ],
                 "pulse_speed": 0.12,
-                "pulse_amount": 0.06,
-                "alpha": 0.26
+                "pulse_amount": 0.05,
+                "alpha": 0.42,
+                "follow": "hero"
               },
               {
                 "x": 0.15,
@@ -7724,10 +7616,11 @@
                 ],
                 "pulse_speed": 0.2,
                 "pulse_amount": 0.1,
-                "alpha": 0.07
+                "alpha": 0.1
               }
             ]
-          }
+          },
+          "sprite_filter": "brightness(0.7) saturate(0.9)"
         }
       ],
       "sprite_filter": "brightness(0.58) saturate(0.85)",
@@ -7763,6 +7656,7 @@
           "from": [100, 545],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 6,
           "color": [
             30,
@@ -8119,6 +8013,7 @@
           "from": [100, 512],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 6,
           "color": [
             30,
@@ -8215,23 +8110,23 @@
         {
           "kind": "drift",
           "region": {
-            "x": 220,
+            "x": 240,
             "y": 40,
-            "width": 640,
-            "height": 300
+            "width": 620,
+            "height": 210
           },
-          "count": 7,
+          "count": 14,
           "angle": 90,
           "spread": 2,
-          "speed": 90,
+          "speed": 110,
           "sway": 0,
-          "period": [2, 5],
-          "size": [1, 2],
-          "opacity": 0.7,
+          "period": [1.5, 4],
+          "size": [2, 3],
+          "opacity": 0.85,
           "color": [
-            200,
-            230,
-            240
+            215,
+            238,
+            248
           ]
         }
       ],
@@ -8555,7 +8450,16 @@
               [396, 328],
               [882, 328],
               [882, 322]
-            ]
+            ],
+            "footsteps": {
+              "sounds": [
+                "audio/steps/grating_1.mp3",
+                "audio/steps/grating_2.mp3",
+                "audio/steps/grating_3.mp3",
+                "audio/steps/grating_4.mp3"
+              ],
+              "volume": 0.5
+            }
           }
         }
       ],
@@ -8590,6 +8494,7 @@
           "from": [110, 525],
           "attach": [0.5, 0.18],
           "anchor": "hose",
+          "front_anchor": "hose_front",
           "sag": 6,
           "color": [
             30,
@@ -11368,6 +11273,11 @@
                               "text": "If you see anything of his down there, anything at all, I'd treasure it. Or of anyone's. They all had someone waiting.",
                               "speaker": "odile",
                               "voice": "audio/voice/odile_3bd082d8.mp3"
+                            },
+                            {
+                              "type": "message",
+                              "text": "His jacket had brass buttons with the line's anchor on them. And the boys who fed the fires wore caps with a badge. Little things like that.",
+                              "speaker": "odile"
                             }
                           ]
                         }
@@ -14888,6 +14798,152 @@
           "verb": "hand",
           "when": [
             {
+              "type": "flag_is",
+              "flag": "porthole_known",
+              "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "ghost_net",
+              "state": "cut"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "afloat",
+                  "value": "true"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "floated_once",
+                  "value": "true"
+                },
+                {
+                  "type": "set_character",
+                  "sprite_set": "float"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/boots_off.mp3"
+                }
+              ]
+            },
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.35,
+              "fade_back": 0.7
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "staircase",
+                  "at": {
+                    "x": 350,
+                    "y": 640
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "set_character",
+                  "facing": "down"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "porthole_known",
+              "value": "true"
+            },
+            {
+              "type": "object_state",
+              "object": "ghost_net",
+              "state": "cut"
+            }
+          ],
+          "then": [
+            {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "afloat",
+                  "value": "true"
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "floated_once",
+                  "value": "true"
+                },
+                {
+                  "type": "set_character",
+                  "sprite_set": "float"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/boots_off.mp3"
+                }
+              ]
+            },
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.35,
+              "fade_back": 0.7
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_view",
+                  "view": "staircase",
+                  "at": {
+                    "x": 350,
+                    "y": 640
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "set_character",
+                  "facing": "down"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
               "type": "flag_not",
               "flag": "afloat",
               "value": "true"
@@ -16007,7 +16063,13 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "seconds": 0.7
+                      "seconds": 0.7,
+                      "shake": 1.5,
+                      "color": [
+                        215,
+                        235,
+                        245
+                      ]
                     },
                     {
                       "type": "set_flag",
@@ -16074,7 +16136,13 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "seconds": 0.7
+                      "seconds": 0.7,
+                      "shake": 1.5,
+                      "color": [
+                        215,
+                        235,
+                        245
+                      ]
                     },
                     {
                       "type": "set_flag",
@@ -16202,7 +16270,13 @@
                     {
                       "type": "visual_cue",
                       "cue": "shake",
-                      "seconds": 0.7
+                      "seconds": 0.7,
+                      "shake": 1.5,
+                      "color": [
+                        215,
+                        235,
+                        245
+                      ]
                     },
                     {
                       "type": "set_flag",
@@ -19430,6 +19504,102 @@
           "verb": "move",
           "when": [
             {
+              "type": "flag_is",
+              "flag": "porthole_known",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.35,
+              "fade_back": 0.7
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "afloat",
+                  "value": "false"
+                },
+                {
+                  "type": "set_view",
+                  "view": "promenade",
+                  "at": {
+                    "x": 470,
+                    "y": 630
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "set_character",
+                  "sprite_set": "idle",
+                  "facing": "down"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/boots_on.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "porthole_known",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "visual_cue",
+              "cue": "fade_to_black",
+              "seconds": 0.45,
+              "hold": 0.35,
+              "fade_back": 0.7
+            },
+            {
+              "type": "delay_then",
+              "seconds": 0.55,
+              "effects": [
+                {
+                  "type": "set_flag",
+                  "flag": "afloat",
+                  "value": "false"
+                },
+                {
+                  "type": "set_view",
+                  "view": "promenade",
+                  "at": {
+                    "x": 470,
+                    "y": 630
+                  },
+                  "walk_in": false
+                },
+                {
+                  "type": "set_character",
+                  "sprite_set": "idle",
+                  "facing": "down"
+                },
+                {
+                  "type": "play_sound",
+                  "sound": "audio/boots_on.mp3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "verb": "move",
+          "when": [
+            {
               "type": "flag_not",
               "flag": "afloat",
               "value": "true"
@@ -19511,6 +19681,11 @@
                       "seconds": 1.6,
                       "facing": "down",
                       "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "porthole_known",
+                          "value": "true"
+                        },
                         {
                           "type": "set_flag",
                           "flag": "afloat",
@@ -19637,6 +19812,11 @@
                       "then": [
                         {
                           "type": "set_flag",
+                          "flag": "porthole_known",
+                          "value": "true"
+                        },
+                        {
+                          "type": "set_flag",
                           "flag": "afloat",
                           "value": "false"
                         },
@@ -19706,6 +19886,11 @@
                   "then": [
                     {
                       "type": "set_flag",
+                      "flag": "porthole_known",
+                      "value": "true"
+                    },
+                    {
+                      "type": "set_flag",
                       "flag": "afloat",
                       "value": "false"
                     },
@@ -19771,6 +19956,11 @@
                   "seconds": 1.6,
                   "facing": "down",
                   "then": [
+                    {
+                      "type": "set_flag",
+                      "flag": "porthole_known",
+                      "value": "true"
+                    },
                     {
                       "type": "set_flag",
                       "flag": "afloat",
@@ -19904,13 +20094,101 @@
                   "value": "true"
                 },
                 {
-                  "type": "play_sound",
-                  "sound": "audio/clang.mp3"
-                },
-                {
-                  "type": "message",
-                  "text": "I give the rail a tug. It drops a foot with a shriek of brass, and a cloud of silt comes down on my helmet. I let go and back off.",
-                  "voice": "audio/voice/ida_0bdd52d1.mp3"
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_is",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [640, 300]
+                      ],
+                      "seconds": 1.2,
+                      "from_here": true,
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "rail_gap"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "rail_fall"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "rail_fall",
+                          "path": [
+                            [646.0, 227.0]
+                          ],
+                          "seconds": 0.3
+                        },
+                        {
+                          "type": "visual_cue",
+                          "cue": "shake",
+                          "seconds": 0.5,
+                          "shake": 1.5,
+                          "color": [
+                            170,
+                            150,
+                            110
+                          ]
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/clang.mp3"
+                        },
+                        {
+                          "type": "message",
+                          "text": "I give the rail a tug. It drops a foot with a shriek of brass, and a cloud of silt comes down on my helmet. I let go and back off.",
+                          "voice": "audio/voice/ida_0bdd52d1.mp3"
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "show_object",
+                      "object": "rail_gap"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "rail_fall"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "rail_fall",
+                      "path": [
+                        [646.0, 227.0]
+                      ],
+                      "seconds": 0.3
+                    },
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 0.5,
+                      "shake": 1.5,
+                      "color": [
+                        170,
+                        150,
+                        110
+                      ]
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/clang.mp3"
+                    },
+                    {
+                      "type": "message",
+                      "text": "I give the rail a tug. It drops a foot with a shriek of brass, and a cloud of silt comes down on my helmet. I let go and back off.",
+                      "voice": "audio/voice/ida_0bdd52d1.mp3"
+                    }
+                  ]
                 }
               ],
               "else": [
@@ -21253,6 +21531,28 @@
                       "id": "watch",
                       "points": 1,
                       "bonus": true
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "keepsake_noted",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "keepsake_noted",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "Keepsakes for Odile: one in my bag. The ship must be full of things people left behind.",
+                          "journal": true
+                        }
+                      ]
                     }
                   ]
                 }
@@ -22692,8 +22992,8 @@
                       "type": "set_view",
                       "view": "hold",
                       "at": {
-                        "x": 316,
-                        "y": 606
+                        "x": 500,
+                        "y": 650
                       },
                       "walk_in": false
                     },
@@ -22711,9 +23011,9 @@
                           "type": "traverse",
                           "path": [
                             [178, 590],
-                            [300, 606]
+                            [500, 650]
                           ],
-                          "seconds": 0.8,
+                          "seconds": 1.7,
                           "facing": "right"
                         }
                       ]
@@ -22752,8 +23052,8 @@
                       "type": "set_view",
                       "view": "hold",
                       "at": {
-                        "x": 316,
-                        "y": 606
+                        "x": 500,
+                        "y": 650
                       },
                       "walk_in": false
                     },
@@ -22771,9 +23071,9 @@
                           "type": "traverse",
                           "path": [
                             [178, 590],
-                            [300, 606]
+                            [500, 650]
                           ],
-                          "seconds": 0.8,
+                          "seconds": 1.7,
                           "facing": "right"
                         }
                       ]
@@ -23652,6 +23952,28 @@
               "bonus": true
             },
             {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "keepsake_noted",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "keepsake_noted",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "Keepsakes for Odile: one in my bag. The ship must be full of things people left behind.",
+                  "journal": true
+                }
+              ]
+            },
+            {
               "type": "play_sound",
               "sound": "audio/item_pickup.mp3"
             },
@@ -23731,34 +24053,17 @@
           "when": [],
           "then": [
             {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_view",
-                  "view": "music",
-                  "at": {
-                    "x": 606,
-                    "y": 424
-                  }
-                }
-              ],
-              "else": [
-                {
-                  "type": "set_view",
-                  "view": "music",
-                  "at": {
-                    "x": 606,
-                    "y": 582
-                  }
-                }
-              ]
+              "type": "set_view",
+              "view": "music",
+              "at": {
+                "x": 600,
+                "y": 655
+              },
+              "walk_in": false
+            },
+            {
+              "type": "set_character",
+              "facing": "left"
             }
           ]
         },
@@ -23767,34 +24072,17 @@
           "when": [],
           "then": [
             {
-              "type": "conditional_effect",
-              "when": [
-                {
-                  "type": "flag_is",
-                  "flag": "afloat",
-                  "value": "true"
-                }
-              ],
-              "then": [
-                {
-                  "type": "set_view",
-                  "view": "music",
-                  "at": {
-                    "x": 606,
-                    "y": 424
-                  }
-                }
-              ],
-              "else": [
-                {
-                  "type": "set_view",
-                  "view": "music",
-                  "at": {
-                    "x": 606,
-                    "y": 582
-                  }
-                }
-              ]
+              "type": "set_view",
+              "view": "music",
+              "at": {
+                "x": 600,
+                "y": 655
+              },
+              "walk_in": false
+            },
+            {
+              "type": "set_character",
+              "facing": "left"
             }
           ]
         }
@@ -24430,6 +24718,28 @@
               "bonus": true
             },
             {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "keepsake_noted",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "set_flag",
+                  "flag": "keepsake_noted",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "Keepsakes for Odile: one in my bag. The ship must be full of things people left behind.",
+                  "journal": true
+                }
+              ]
+            },
+            {
               "type": "play_sound",
               "sound": "audio/paper.mp3"
             },
@@ -25057,8 +25367,8 @@
         }
       ],
       "walk_to": {
-        "x": 430,
-        "y": 604,
+        "x": 480,
+        "y": 625,
         "facing": "left"
       },
       "look_range": false
@@ -25132,10 +25442,10 @@
             {
               "type": "traverse",
               "path": [
-                [300, 606],
+                [500, 650],
                 [178, 590]
               ],
-              "seconds": 0.8,
+              "seconds": 1.7,
               "facing": "left",
               "then": [
                 {
@@ -25216,10 +25526,10 @@
             {
               "type": "traverse",
               "path": [
-                [300, 606],
+                [500, 650],
                 [178, 590]
               ],
-              "seconds": 0.8,
+              "seconds": 1.7,
               "facing": "left",
               "then": [
                 {
@@ -25295,8 +25605,8 @@
         }
       ],
       "walk_to": {
-        "x": 316,
-        "y": 606,
+        "x": 500,
+        "y": 650,
         "facing": "left"
       },
       "look_range": false
@@ -27585,6 +27895,28 @@
                       "id": "cap_badge",
                       "points": 1,
                       "bonus": true
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "keepsake_noted",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "keepsake_noted",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "Keepsakes for Odile: one in my bag. The ship must be full of things people left behind.",
+                          "journal": true
+                        }
+                      ]
                     }
                   ]
                 }
@@ -36509,6 +36841,28 @@
                       "id": "brass_button",
                       "points": 1,
                       "bonus": true
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "keepsake_noted",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "set_flag",
+                          "flag": "keepsake_noted",
+                          "value": "true"
+                        },
+                        {
+                          "type": "message",
+                          "text": "Keepsakes for Odile: one in my bag. The ship must be full of things people left behind.",
+                          "journal": true
+                        }
+                      ]
                     }
                   ]
                 }
@@ -36565,6 +36919,7 @@
         "pass_through": true,
         "tether": {
           "from": [0, 520],
+          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
             30,
@@ -36605,6 +36960,7 @@
         "pass_through": true,
         "tether": {
           "from": [100, 545],
+          "front_anchor": "hose_front",
           "sag": 6,
           "color": [
             30,
@@ -36649,6 +37005,7 @@
         "pass_through": true,
         "tether": {
           "from": [100, 545],
+          "front_anchor": "hose_front",
           "sag": 6,
           "color": [
             30,
@@ -36693,6 +37050,7 @@
         "pass_through": true,
         "tether": {
           "from": [100, 545],
+          "front_anchor": "hose_front",
           "sag": 6,
           "color": [
             30,
@@ -36736,7 +37094,8 @@
         "scale": 2.0,
         "pass_through": true,
         "tether": {
-          "from": [280, 585],
+          "from": [128, 20],
+          "front_anchor": "hose_front",
           "sag": 6,
           "color": [
             30,
@@ -36745,7 +37104,10 @@
           ],
           "width": 3,
           "via": [
-            [290, 610]
+            [150, 200],
+            [180, 400],
+            [206, 588],
+            [300, 640]
           ],
           "rest": true,
           "attach": [0.8103, 0.1268]
@@ -36782,6 +37144,7 @@
         "filter": "brightness(0.5) saturate(0.85)",
         "tether": {
           "from": [100, 512],
+          "front_anchor": "hose_front",
           "sag": 6,
           "color": [
             30,
@@ -36846,6 +37209,7 @@
         "pass_through": true,
         "tether": {
           "from": [40, 690],
+          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
             30,
@@ -36886,6 +37250,7 @@
         "pass_through": true,
         "tether": {
           "from": [110, 525],
+          "front_anchor": "hose_front",
           "sag": 6,
           "color": [
             30,
@@ -36930,6 +37295,7 @@
         "pass_through": true,
         "tether": {
           "from": [0, 520],
+          "front_anchor": "hose_front",
           "sag": 60,
           "color": [
             30,
@@ -37130,6 +37496,12 @@
               [77, 6]
             ]
           ],
+          "hose_front": [
+            [
+              [46, 47],
+              [46, 47]
+            ]
+          ],
           "chest": [
             [
               [79, 25],
@@ -37194,6 +37566,16 @@
               [76, 6],
               [76, 6],
               [77, 6]
+            ]
+          ],
+          "hose_front": [
+            [
+              [46, 47],
+              [46, 47],
+              [46, 47],
+              [44, 50],
+              [48, 58],
+              [46, 54]
             ]
           ],
           "chest": [

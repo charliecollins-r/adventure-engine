@@ -1,7 +1,7 @@
 {
  "about": "Every picture in this game, in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 9.50",
- "total_usd_est": 9.357,
- "count": 143,
+ "total_usd_est": 9.491,
+ "count": 145,
  "pictures": [
   {
    "at": "2026-12-16T21:03:18Z",
@@ -406,8 +406,8 @@
   },
   {
    "at": "2026-12-17T19:12:49Z",
-   "out": "backgrounds/raw/death_grouper.png",
-   "prompt": "scripts/prompts/death_grouper.txt",
+   "out": "backgrounds/raw/v1/death_grouper.png",
+   "prompt": "scripts/prompts/v1/death_grouper.txt",
    "refs": [
     "backgrounds/raw/ballroom.png",
     "sprites/grouper.png"
@@ -415,7 +415,7 @@
    "model": "gemini-2.5-flash-image",
    "aspect": "16:9",
    "usd_est": 0.039,
-   "use": "death_grouper"
+   "use": "the grouper's death card: Bartholomew with a helmet in his lips, in the ballroom (Dec 23 2026, round 12: drawn again with the redrawn ballroom and his own sheet attached, so the card is the room the player was in; v1/ is the first, drawn on the ballroom as it was)"
   },
   {
    "at": "2026-12-18T03:18:02Z",
@@ -1816,6 +1816,31 @@
    "aspect": "16:9",
    "usd_est": 0.067,
    "use": "edit: the wireless room wall without its Morse card (card_gone); redone Dec 22 2026 on the redrawn room (the first in edit_raw/v7/), its pin drawn a little above the card and cut with it; made again on Dec 22 2026 on the wireless room's fifth drawing (v1/ the first); and again on the sixth drawing (v5/ the second)"
+  },
+  {
+   "at": "2026-12-23T03:04:04Z",
+   "out": "backgrounds/raw/tries/death_grouper_try1.png",
+   "prompt": "scripts/prompts/tries/death_grouper_try1.txt",
+   "refs": [
+    "backgrounds/raw/ballroom.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "a try at the grouper's card, not used: a green fish, the helmet floating outside its mouth and a second glove adrift (re-prompted with his own sheet attached)"
+  },
+  {
+   "at": "2026-12-23T03:04:40Z",
+   "out": "backgrounds/raw/death_grouper.png",
+   "prompt": "scripts/prompts/death_grouper.txt",
+   "refs": [
+    "backgrounds/raw/ballroom.png",
+    "backgrounds/raw/refs/grouper_card_ref.png"
+   ],
+   "model": "gemini-3.1-flash-image",
+   "aspect": "16:9",
+   "usd_est": 0.067,
+   "use": "the grouper's death card: Bartholomew with a helmet in his lips, in the ballroom (Dec 23 2026, round 12: drawn again with the redrawn ballroom and his own sheet attached, so the card is the room the player was in; v1/ is the first, drawn on the ballroom as it was)"
   }
  ]
 }

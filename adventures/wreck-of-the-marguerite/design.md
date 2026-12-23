@@ -62,12 +62,23 @@ Boots come off and on with one big button bottom left, key **B** (`setting.actio
 `key: "B"`: **Boots off**, **Boots on**; Dec 19 2026, it used to hide in the top corner), which run
 `unequip_item`/`equip_item` on the `boots` item, set the `afloat` flag and swap the sprite set (`set_character`).
 Teo forbids boots off in open water (a diver who "blows up" rises like a cork): outside, the button only shows on the
-promenade (Amidships), right up against her side under the open porthole. Exits that need one mode say so in the other: "I'd bob straight back up:
+promenade (Amidships), right up against her side under the open porthole; on the open-water screens (the descent, the
+bow, the funnel, the stern) there is no button at all (round 12: a button offered there, whose second press killed,
+read as a trap). Up Like a Cork is only for a diver who unclips her own boots there on purpose (a Hand on herself),
+warned by Teo the first time. Exits that need one mode say so in the other: "I'd bob straight back up:
 boots on to go down", "Boots off to rise up the shaft". The rule the player learns: **floating reaches, standing
 pushes.** Inside the boiler room's air pocket she is out of the water and heavy again, so she can pry there afloat.
 
 Her lamp is a wearable on a `chest` anchor (`wearable.anchor`, points per frame in every set), drawn on her
-breastplate, lit (a glow light in the dark rooms' `lighting_variants`).
+breastplate, lit (a glow light in the dark rooms' `lighting_variants`). In the hold (round 12) the lamp's light is
+real: the room is graded dark and her lamp is a tight white pool that goes where she goes (a light with
+`follow: "hero"`, `ambient_lighting.blend: "screen"`), so "My lamp makes a white room in the dark" is what the
+screen shows. The hold's hose comes down the ladder from the galley's hatch and along the plates, and she steps off
+the ladder onto the plates in front of the motor car, clear of the scorpionfish's crates.
+
+Her hose clips to the back of her helmet; swimming toward where it comes from it clips under her waist instead
+(tether `front_anchor`, her swim and float sets' `hose_front` points), so it never seems to end at her outstretched
+glove (round 12).
 
 ## The map (19 screens)
 
@@ -223,7 +234,9 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
    know?", and on her first arrival here: "Right up against her side there, you can unclip your boots and float up"). She comes into the stair
    hall through the one open brass porthole in its back wall (the same porthole seen from inside, open onto lit
    water, its light across the panelling), drifting down to the floor; going out, she floats up and through it. Her air hose
-   runs out of that porthole, as in every room it runs from the opening she came in by.
+   runs out of that porthole, as in every room it runs from the opening she came in by. Once she has been through it
+   both ways (`porthole_known`), each later crossing is one click and a quick dip to black that leaves her where the
+   long one would (round 12: the route crosses six times).
 4. **Staircase hub.** The deck plan (close-up) says where things are: cabins forward past the ballroom, the purser off
    the music salon, wireless and bridge up the shaft, the engine and boiler rooms below, reached from the galley's
    provisions hatch. "Where the fire lives" = the boiler room.
@@ -266,6 +279,8 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
 
 **Bonus keepsakes** (`add_score bonus`, `max_bonus` 3): Anton's pocket watch from Bartholomew's hoard (toss him the
 dining-room spoon: he lunges for the brighter thing), the locket from the safe, the false log page from the bridge.
+Odile names the kind of thing before the dive (his jacket's brass buttons, the stokers' boys' cap badges), and the
+first keepsake she picks up pins a note in the journal (`keepsake_noted`, round 12).
 
 ## Puzzle graph
 
@@ -455,6 +470,11 @@ screen, not only in words (the reaction audit had 45 of 144 answers with the cha
   snaps with its gills flared red on the poke's warning and on the bite, gulps on Talk and turns away at the roost;
   the stern's moray lunges on a Hand, gapes on Talk and ducks into its hole at the hammer; the hold's scorpionfish
   raises its spines on the warning and before the sting.
+- **Round 12: the warnings and blows read as what they are.** The gilt rail's warning tug drops the rail a foot on
+  screen (afloat she rises to it first), the funnel's ring is a pale flash with bigger rust flakes (a red edge read
+  as damage to her), and her stand spot at the hold's crates is a step right and forward, so the flared fish shows
+  beside her helmet. In the boiler room the air above the silver line is warmer and lighter than the water below,
+  with bigger drips, and her boots ring on the ledge's iron grating.
 - **Sully is a character at the stern**, not scenery: Look, Talk, Hand and the hammer each have Ida's own line
   (batch v7, five takes), and every item gets his turn.
 - **Teo and Odile react**: Teo nods on Talk and the photograph and looks round at the cylinder and Pomme; Odile

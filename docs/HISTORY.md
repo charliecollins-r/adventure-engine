@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: the Marguerite's round 12 fixes
+
+The independent panel's round 12 (9.15, red) asked for fourteen things; these landed (`adventures/wreck-of-the-marguerite/`, the engine and the tools):
+- **Interiors in one light.** The dining saloon and the music salon graded into the galley's and the wireless room's range in code (`build_rooms.py` `grade()`: Lab L 35.5 → 25.7 and 39.8 → 29.4, shadow toward the ceiling and the floor's foot); no picture, and Ida dimmed in both as in the galley (`sprite_filter`, brightness 0.72 and 0.76).
+- **Bartholomew's card in his own room.** `death_grouper` redrawn with the redrawn ballroom attached as the room and one grouper frame as the fish (two Gemini calls, $0.134; the first came back green with the helmet beside his mouth, kept in `raw/tries/`).
+- **The hose meets her body.** New engine field `tether.front_anchor` (`tetherFacesSource()` in `engine/wearables.ts`, tested): swimming toward where the hose comes from, it clips under her waist (`hose_front` points on the swim and float sheets, `build_sprites.py`) instead of the back of her helmet, where it ran behind her arm to her glove.
+- **The hold.** Graded to about 60%, and her lamp is a pool that follows her (new: an ambient light's `follow: "hero"` and `ambient_lighting.blend: "screen"`, `engine/lightCentre.ts`, tested); the hose comes down the ladder from the hatch; she steps off onto the plates in front of the car, clear of the scorpionfish's crate; her spot at the crates is a step right and forward so the flared fish shows beside her.
+- **No trap button.** Boots off shows only where it is safe (the promenade); Up Like a Cork stays for a diver who unclips her own boots in open water on purpose (a Hand on herself), warned first.
+- **The porthole.** After she has crossed both ways (`porthole_known`), each crossing is one click and a dip to black ending in the same state (the route still 103 steps).
+- **Keepsakes.** Odile names two (his brass buttons, the stokers' boys' cap badges; a caption), and the first keepsake pins a journal note.
+- **Blows and warnings.** The funnel's ring a pale flash and bigger rust; the gilt rail's warning tug drops it a foot on screen (afloat she rises to it first); the music salon's way back from the purser lands her on open boards below the gramophone's table, afloat too, with no walk in (from the door the only water at her height runs over the table); the boiler room's dry air warmer and lighter, with bigger drips, and grating steps on its ledge (`sfx.footstep('grating')`).
+- **The waltz.** 40.7 s instead of 21.7: the take plays on to its tenth bar and jumps back to its fourth where they sound most alike (`make_audio.py` `jump_point()`); no new credits.
+- **A lint for it.** `stand-spot.mjs` check (g), opt-in `metadata.lint.stand_spot_over`: a Hand/use spot in front of the sprite the click plays on, and an arrival off every floor the view can have (tests in `tools/test/lint.test.mjs`).
+
 ## Dec 23 2026: the Marguerite's panel round 12, 9.15 red
 
 An independent five-reviewer panel played the Marguerite after round 11's fixes: 9.15, red (critic 9.30, player 9.10, designer 9.15, director 8.80, builder 9.40; none ready at the 9.5 bar). Its finds: the dining saloon and music salon graded brighter and flatter than every other interior, the grouper's death card set in another room, the hose running to her glove as she swims left, the hold's promised lamp pool never shown (and its arrival beside the scorpionfish crate), the Boots off button deadly on every outside screen, six porthole crossings on the route, keepsakes no one names, the funnel's red pulse reading as damage, the scorpionfish behind her, her arrival lying on the music salon's desk, the boiler room's wet-looking air, the Gilt Edge warning showing nothing drop, a 6 dB step at ghost_waltz's seam, and a stand-spot lint that missed the desk and the fish. Recorded in `reviews/wreck-of-the-marguerite/round-12.json`; the README's panel chart redrawn.
