@@ -35,6 +35,15 @@ export function holdsForMoment(now: { locked: boolean; coop: boolean; verb?: str
   return now.locked && !now.coop;
 }
 
+/** Does a staged moment hold a click that isn't on a thing (the floor, the water, the hero himself, an item's Look in
+ *  the panel, a hint, a HUD action)? Then it only skips the line being said: it never walks him off and never answers
+ *  with a line of its own between the moment's lines (the Marguerite's round 17: "Water, and the light moving in it."
+ *  six times over a climax). A click on a thing is held and played after (`holdsForMoment`). Never in a shared game:
+ *  the host orders the clicks. A locked moment holds every click, not only those that would move the hero. */
+export function momentHoldsClick(now: { locked: boolean; coop: boolean }): boolean {
+  return now.locked && !now.coop;
+}
+
 /** A held click waits at most this long (a long crossing, then a locked line) before it is let go. */
 export const HELD_CLICK_MS = 8000;
 
