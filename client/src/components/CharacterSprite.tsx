@@ -9,7 +9,7 @@ import type { CharacterConfig, CharacterPlacement, WearableOverlay } from '../en
 import { TetherLine } from './TetherLine';
 import { lockCssBobs } from '../bobClock';
 import { resolveAsset } from '../engine/assetResolver';
-import { placeWearable, tetherAttach, tetherShown } from '../engine/wearables';
+import { carrySet, placeWearable, tetherAttach, tetherShown } from '../engine/wearables';
 import { setHitbox, heroShadow } from '../engine/hitbox';
 
 interface EquippedOverlay {
@@ -91,7 +91,8 @@ export function CharacterSprite({
   // While his voice plays, the current set's `talk` set takes over, its column following how open his mouth is.
   const mouth = useSyncExternalStore(talkSignal.subscribe, talkSignal.get);
 
-  const baseSet = config.sprite_sets[placement.sprite_set];
+  // wearable.sprite_sets: a worn thing that has her drawn from a carry set (engine/wearables.ts carrySet)
+  const baseSet = config.sprite_sets[carrySet(placement.sprite_set, equippedOverlays?.map((e) => e.overlay), config.sprite_sets, placement.facing ?? 'down')];
   // Size and perspective: the sheet that draws him at this size (engine/sizes.ts). Mouths, talking frames and worn
   // things belong to the set's own sheet, so they show only while he is drawn at its own size.
   const pixelArt = useContext(PixelGrid) !== null;

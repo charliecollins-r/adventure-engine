@@ -89,6 +89,10 @@
           "count": 5,
           "why": "voiced lines that say 'aluminium', 'jewellery' and 'maths' the British way: respelling them would not match the take (owner's voice batch 6)"
         },
+        "exits-answer-different-verbs": {
+          "count": 2,
+          "why": "two ways out take you through on Move only on purpose (exit-verbs.mjs counts a Hand that matches the Move since Dec 22 2026): a Hand on the hole back into the cell is Gus's voiced 'Not yet.' (going back is a choice, never a slip of the hand), and Kroll at the shower bars answers Hand as he answers Talk, with the voiced 'Done, Mulvaney?' prompt, the way out among its choices"
+        },
         "end-card": {
           "count": 3,
           "why": "two voiced death cards say a word three times (tools/lint/end-cards.mjs, Dec 20 2026): 'Extended Stay' repeats 'thought' as its refrain and 'Food Fight' names the cornbread and Tank three times each; rewording them loses the narrator's takes, so they wait for the next voice batch"

@@ -212,10 +212,36 @@ async function desktop(browser) {
     `the reveal is in order: title box (${seq.titleAt} ms), the line typed (${seq.typedAt} ms), then the prompt fades in (${seq.goAt} ms, full by ${seq.end} ms)`, seq.bad.slice(0, 3).join('; '));
   check(seq.titleAt !== null && seq.titleAt <= 1000, 'the title is up within a second', `${seq.titleAt} ms`);
   await shot(page, '01_splash_done');
-  const art = await page.$eval('[data-splash-art]', (e) => getComputedStyle(e).backgroundImage);
-  check(/\/menu\/splash\.webp/.test(art), 'the splash shows its own 16:9 painting', art.slice(0, 80));
-  const blur = await page.$eval('[data-splash-art]', (e) => getComputedStyle(e).filter);
-  check(!/blur/.test(blur), 'the splash painting is sharp (no blur)', blur);
+  // the cheap path (a headless browser's software renderer takes it: lowFx) shows the painting as one sharp layer
+  const one = await page.evaluate(() => { const e = document.querySelector('[data-splash-art]'); const cs = getComputedStyle(e);
+    return { low: !!document.querySelector('[data-splash][data-lowfx]'), img: cs.backgroundImage, filter: cs.filter, front: !!document.querySelector('[data-splash-front]') }; });
+  check(one.low ? /\/menu\/splash\.webp/.test(one.img) && !one.front : /\/menu\/splash_plate\.webp/.test(one.img),
+    `the splash shows its own 16:9 painting (${one.low ? 'the cheap path: whole, one layer' : 'the plate layer'})`, one.img.slice(0, 80));
+  check(!/blur/.test(one.filter), 'the splash painting is sharp (no blur)', one.filter);
+  // Lantern Glass (?fullfx): the painting in two layers, the plate behind (the gallery without the telescope and books)
+  // and the telescope and books in front, both sharp and framed the same way (so the layer edge can't show at rest),
+  // drifting with the mouse, the front more
+  const fx = await newPage(browser, 1920, 1080);
+  await fx.page.goto(`${base}/?framed&fullfx`);
+  await fx.page.waitForSelector('[data-splash-front]');
+  const layers = await fx.page.evaluate(() => ['[data-splash-art]', '[data-splash-front]'].map((q) => {
+    const e = document.querySelector(q); const cs = e && getComputedStyle(e);
+    return cs ? { img: cs.backgroundImage, pos: cs.backgroundPosition, filter: cs.filter } : null;
+  }));
+  check(/\/menu\/splash_plate\.webp/.test(layers[0]?.img || ''), 'the full look: the plate layer behind', (layers[0]?.img || '').slice(0, 80));
+  check(/\/menu\/splash_front\.webp/.test(layers[1]?.img || ''), 'the full look: the front layer (telescope and books) over the plate', (layers[1]?.img || '').slice(0, 80));
+  const firstPos = (l) => (l?.pos || '').split(',')[0].trim();
+  check(layers[0] && layers[1] && firstPos(layers[0]) === firstPos(layers[1]), 'both layers are framed the same way', `${layers[0]?.pos} / ${layers[1]?.pos}`);
+  check(layers.every((l) => l && !/blur/.test(l.filter)), 'both layers are sharp (no blur)', layers.map((l) => l?.filter).join(', '));
+  await fx.page.mouse.move(960, 540); await fx.page.waitForTimeout(300);
+  await fx.page.mouse.move(1800, 900); await fx.page.waitForTimeout(2500);
+  const par = await fx.page.evaluate(() => ({ px: Number(getComputedStyle(document.querySelector('[data-splash]')).getPropertyValue('--px')),
+    front: getComputedStyle(document.querySelector('[data-splash-front]')).transform, back: getComputedStyle(document.querySelector('[data-splash-art]')).transform }));
+  const tx = (m) => { const v = /matrix\(([^)]+)\)/.exec(m || ''); return v ? Number(v[1].split(',')[4]) : 0; };
+  check(par.px > 0.05 && tx(par.front) < tx(par.back) && tx(par.back) < -0.2,
+    'the splash drifts with the mouse, the front layer more than the back', JSON.stringify({ px: par.px, front: tx(par.front), back: tx(par.back) }));
+  check(!fx.errors.length, 'no console errors (the full look)', fx.errors.slice(0, 3).join(' | '));
+  await fx.ctx.close();
   check((await page.$$('[data-doors][inert]')).length === 1, 'the doors are inert under the splash');
   // a key during a fresh reveal finishes it at once, the prompt included
   await page.reload();
@@ -626,6 +652,10 @@ async function reducedMotion(browser) {
     go: Number(getComputedStyle(document.querySelector('[data-splash-go]')).opacity),
     typed: document.querySelector('[data-menu-question] > span').textContent === document.querySelector('[data-menu-question]').getAttribute('aria-label') }));
   check(st.reveal === 'done' && st.typed && st.go > 0.99, 'with reduced motion, title, line and prompt show at once', JSON.stringify(st));
+  await page.mouse.move(1200, 700); await page.waitForTimeout(600);
+  const still = await page.evaluate(() => ({ px: getComputedStyle(document.querySelector('[data-splash]')).getPropertyValue('--px'),
+    title: getComputedStyle(document.querySelector('[data-title-name]')).animationName }));
+  check(!still.px.trim() && /^(none|)$/.test(still.title), 'with reduced motion, no parallax and no light sweep on the title', JSON.stringify(still));
   await page.mouse.click(640, 400); await page.waitForTimeout(150);
   await page.mouse.click(640, 400); await page.waitForTimeout(600);
   await page.click('[data-door="build"]');
@@ -696,6 +726,49 @@ async function backFromGame(browser) {
   } finally { await b.close(); }
 }
 
+/**
+ * The dither wipe (DitherWipe.tsx): a game started from the menu, played alone, is covered by the wipe before it
+ * opens, and the wipe clears off it; the way back to the menu is wiped too. Never under reduced motion (a cut).
+ */
+async function ditherWipe(browser) {
+  console.log('\nThe dither wipe: a game started alone from the menu, and back');
+  // the first card (always in view, the carousel never turned)
+  const watch = () => { window.__wipes = []; new MutationObserver(() => { const w = document.querySelector('[data-dither-wipe]');
+    const v = w ? w.getAttribute('data-dither-wipe') : null; if (window.__wipes[window.__wipes.length - 1] !== v) window.__wipes.push(v); })
+    .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-dither-wipe'] }); };
+  for (const reduced of [false, true]) {
+    const { ctx, page, errors } = await newPage(browser, 1280, 720, reduced ? { reducedMotion: 'reduce' } : {});
+    await page.goto(`${base}/?menu`);   // the full-screen player (its ☰ menu)
+    await page.click('[data-door="community"]');
+    await page.waitForSelector('[data-adventure-card="follow-the-water"]');
+    await page.waitForTimeout(500);
+    await page.evaluate(watch);
+    await page.click('[data-adventure-card="follow-the-water"] [data-play-community]');
+    await page.waitForFunction(() => window.__engine, null, { timeout: 20000 });
+    await page.waitForTimeout(1200);
+    const opened = await page.evaluate(() => ({ wipes: window.__wipes, left: !!document.querySelector('[data-dither-wipe]') }));
+    if (!reduced) check(opened.wipes.includes('cover') && opened.wipes.includes('reveal') && !opened.left, 'a game started alone opens through the dither wipe (cover, then reveal, then gone)', JSON.stringify(opened));
+    else check(!opened.wipes.some(Boolean) && !opened.left, 'with reduced motion, the game opens with a cut (no wipe)', JSON.stringify(opened));
+    // past the opening (Skip intro), to the ☰ menu's Menu button
+    for (let k = 0; k < 60 && !(await page.isVisible('[data-hud-menu]').catch(() => false)); k++) {
+      const skip = await page.$('[data-skip-intro]'); if (skip) await skip.click({ timeout: 1000 }).catch(() => {});
+      await page.mouse.move(600 + (k % 2) * 40, 300);
+      await page.waitForTimeout(500);
+    }
+    await page.evaluate(watch);
+    await page.click('[data-hud-menu]');
+    await page.waitForTimeout(300);
+    await page.locator('[data-hud-menu-panel] button', { hasText: /^Menu$/ }).click();
+    await page.waitForSelector('[data-doors]', { timeout: 10000 });
+    await page.waitForTimeout(1000);
+    const back = await page.evaluate(() => ({ wipes: window.__wipes, left: !!document.querySelector('[data-dither-wipe]') }));
+    if (!reduced) check(back.wipes.includes('cover') && back.wipes.includes('reveal') && !back.left, 'the way back to the menu is wiped too, and the wipe clears', JSON.stringify(back));
+    else check(!back.wipes.some(Boolean) && !back.left, 'with reduced motion, the way back is a cut', JSON.stringify(back));
+    check(!errors.length, `no console errors (dither wipe${reduced ? ', reduced motion' : ''})`, errors.slice(0, 3).join(' | '));
+    await ctx.close();
+  }
+}
+
 async function reader(browser) {
   console.log('\nThe guide reader: desktop list, phone top bar, the way back');
   for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -746,6 +819,7 @@ async function reader(browser) {
     await supporter(browser);
     await reducedMotion(browser);
     await reader(browser);
+    await ditherWipe(browser);
     await backFromGame(browser);
   } finally { await browser.close(); }
   console.log(`\n${passes} passed, ${fails.length} failed`);

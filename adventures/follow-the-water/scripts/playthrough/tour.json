@@ -432,6 +432,25 @@
     "wait": 1500
   },
   {
+    "name": "cave-torch-side",
+    "effects": [
+      {
+        "type": "set_view",
+        "view": "cave"
+      },
+      {
+        "type": "add_item",
+        "item": "torch"
+      },
+      {
+        "type": "set_character",
+        "sprite_set": "idle",
+        "facing": "right"
+      }
+    ],
+    "wait": 1500
+  },
+  {
     "name": "river-start",
     "effects": [
       {
