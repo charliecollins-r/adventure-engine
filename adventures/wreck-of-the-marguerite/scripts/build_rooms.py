@@ -196,11 +196,27 @@ def grade(low, room):
         warm = (lum * 0.35 + rgb * 0.65) * np.array([1.22, 1.06, 0.8], np.float32) + np.array([10, 6, 0], np.float32)
         out = np.clip(rgb * (1 - k[..., None]) + warm * k[..., None], 0, 255).astype(np.uint8)
         wobble = [0] * 7 + [-1] * 5 + [0] * 9 + [1] * 4 + [0] * 6 + [-1] * 6 + [0] * 8 + [1] * 3
+        # round 14 (the director: a dead-straight band laid over everything): the line catches the light unevenly,
+        # bright where the lamp finds it and a step duller in runs between (a fixed pattern), dim where it crosses the
+        # doorway's dark (the wall above it near black), with a dull cell here and there where a ripple turns away
+        shine = [1.0] * 5 + [0.8] * 3 + [1.0] * 2 + [0.62] * 2 + [0.9] * 6 + [1.0] * 3 + [0.7] * 4 + [1.0] * 4 + [0.85] * 3
         for x in range(0, 118):
             r = 127 + wobble[x % len(wobble)]
+            wall = float(low[r - 5:r - 1, x].mean())
+            k = shine[x % len(shine)] * (0.55 if wall < 40 else 1.0)
             out[r - 1, x] = (54, 66, 66)                   # the meniscus's shadow on the wall
-            out[r, x] = (240, 252, 250)                    # the silver line
-            out[r + 1, x] = (196, 220, 220)
+            out[r, x] = tuple(int(70 + (c - 70) * k) for c in (240, 252, 250))     # the silver line
+            out[r + 1, x] = tuple(int(60 + (c - 60) * k) for c in (196, 220, 220))
+        # the ladder's two rails go down through the surface: the painted line breaks at each (the rail's own iron
+        # carried down through it), with a brighter cell either side where the water rides up the rail
+        for c in (229, 254):
+            iron = low[125, c].copy()
+            for r in range(126, 134):
+                if out[r, c].astype(int).mean() > 150:
+                    out[r, c] = iron
+                    for d in (-1, 1):
+                        if out[r, c + d].astype(int).mean() > 150:
+                            out[r, c + d] = (250, 255, 255)
         return out
     if room == 'funnel':
         # round 13 (the director): the fallen funnel read as new: clean buff paint, twenty-one years under. Its buff

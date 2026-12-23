@@ -247,16 +247,25 @@ def ink(radius, density, seed=7):
     c = put(canvas(W, H), octo, PX, H - OH)
     rng = np.random.default_rng(seed)
     cx, cy = W / 2, H - OH * 0.75
-    d = ((xx - cx) / radius) ** 2 + ((yy - cy) / (radius * 0.75)) ** 2
-    dither = rng.random((H, W)) < density
-    blot = (d <= 1) & dither
+    # a billow of five puffs, not one ellipse (one read as a dark hole in the wall)
+    puffs = ((0, 0, 0.78), (-0.5, 0.12, 0.55), (0.52, 0.08, 0.58), (-0.22, -0.4, 0.5), (0.3, -0.34, 0.46))
+    d = np.min([((xx - cx - ox * radius) / (r * radius)) ** 2 + ((yy - cy - oy * radius) / (r * radius * 0.8)) ** 2
+                for ox, oy, r in puffs], axis=0)
+    # round 14 (the polish lead: the cloud's edge read as soft alpha): no random speckle; the cloud is whole game
+    # pixels in an ordered pattern (solid, then a checker, then one cell in four as it thins), its edge a clean
+    # stepped ring of the lamp-lit rim colour one cell wide, so it reads as pixel art at every frame
+    bayer = np.array([[0, 2], [3, 1]])[yy % 2, xx % 2] / 4
+    inside = d <= 1
+    blot = inside & (bayer < density)
     c[blot] = (40, 30, 54, 255)
     c[(d <= 0.5) & blot] = (14, 10, 22, 255)
-    c[(d > 0.72) & blot] = (96, 84, 112, 255)        # the rim, lit by her lamp
+    pad = np.pad(inside, 1)
+    edge = inside & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+    c[edge & ((bayer < density + 0.25) | (density > 0.8))] = (96, 84, 112, 255)        # the rim, lit by her lamp
     return c
 
 
-ink_fr = [ink(20, 0.9), ink(22, 0.62), ink(24, 0.32, 11), put(canvas(W, H), octo, PX, H - OH)]
+ink_fr = [ink(20, 1.0), ink(22, 0.5), ink(24, 0.25, 11), put(canvas(W, H), octo, PX, H - OH)]
 save('tenant_octopus', ink_fr, rest_loop([3]))
 react('tenant_octopus', [0, 0, 0, 1, 1, 2, 2], [1, 1, 2, 2, 3, 2])   # Talk: a puff, thinning, not the whole cloud
 

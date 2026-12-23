@@ -457,11 +457,16 @@ def body_box(row):
 
 
 def body_shadow(box):
-    """A faint shadow tucked just under the prone body (screen pixels from the feet point, the set's scale): afloat
-    there is no floor point under her body, and the old shadow sat a body length below it."""
-    return {'width': 150, 'height': 10, 'offset_x': round((box['x'] + box['width'] / 2 - FW / 2) * SCALE),
-            'offset_y': -round((FH - (box['y'] + box['height'])) * SCALE) + 6,
-            'color': 'rgba(10,30,50,0.55)', 'opacity': 0.35}
+    """A faint shadow on the floor a little under the prone body (screen pixels from the feet point, the set's
+    scale): afloat there is no floor point under her body, and the old shadow sat a body length below it. It lies
+    FLOAT_GAP under her belly, not against it (round 14: tucked right under her, the glide read as crawling on the
+    boards in the galley, bridge, dining saloon and music salon); the gap is what says she is off the floor."""
+    return {'width': 132, 'height': 12, 'offset_x': round((box['x'] + box['width'] / 2 - FW / 2) * SCALE),
+            'offset_y': -round((FH - (box['y'] + box['height'])) * SCALE) + FLOAT_GAP,
+            'color': 'rgba(10,30,50,0.6)', 'opacity': 0.62}
+
+
+FLOAT_GAP = 30          # screen pixels from the bottom of her body to the shadow's middle: about 25 of clear water
 
 
 # afloat and still she holds the glide (the stroke the swim starts from, so a start or stop never pops); six frames,

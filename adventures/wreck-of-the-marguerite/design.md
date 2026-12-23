@@ -15,10 +15,9 @@ grid, `setting.pixel_art` 480x270, sprites at `scale: 2.0`, every picture made b
 (`tools/advkit/imagegen.py`, cap US$9.50 for the whole game (raised from US$5.00 on Dec 22 2026, the owner's go, for the reef screens drawn afresh, then to US$5.60 and US$6.20 for the interiors' two passes, US$6.30 for her reach sheet, US$6.95 for the interiors' third pass, US$7.05 for three rooms' fourth, US$7.90 for the interiors' fifth and US$8.80 for their sixth), every call in `scripts/prompts/pictures.json`).
 **Spelling:** en-GB (a Hungarian-born diver trained on English salvage boats, 1922). **Length:** 45-60 minutes.
 **Voice:** cast on Dec 19 2026 (Ida "Emese", Teo "Géza", Odile "Nathalie", Anton "Cyril", Sully "Steve", the narrator
-"David" on the opening, the death cards and the win's close; ElevenLabs Eleven v4). 962 of 1,050 lines voiced
-(`python3 tools/advkit/voice.py --report adventure.json`): every line on the winning route and the catch-alls. What
-waits for a batch: the two keepsakes' pickups (accepted as `payoff-voice` 2), the round 7 tenants and the round 8
-lines (Odile's keepsake answer, the tenants' jobs, the conger at the padlock, the coal chute), all captions until then.
+"David" on the opening, the death cards and the win's close; ElevenLabs Eleven v4). Every line is voiced:
+1,326 of 1,326 (516 different lines; `python3 tools/advkit/voice.py --report adventure.json`, round 14), the last
+re-take Teo's keepsake line naming all five (batch v11, one take, 74 credits).
 
 ## The owner's brief (condensed)
 
@@ -277,10 +276,13 @@ builder's plate, the bridge door's plate, the message spike, the telegraph (`cam
     Sully's boat drifts close with its engine off. The card: the inquiry reopened, the wreck a protected reef;
     keepsakes change the epilogue.
 
-**Bonus keepsakes** (`add_score bonus`, `max_bonus` 3): Anton's pocket watch from Bartholomew's hoard (toss him the
-dining-room spoon: he lunges for the brighter thing), the locket from the safe, the false log page from the bridge.
-Odile names the kind of thing before the dive (his jacket's brass buttons, the stokers' boys' cap badges), and the
-first keepsake she picks up pins a note in the journal (`keepsake_noted`, round 12).
+**Bonus keepsakes** (`add_score bonus`, `max_bonus` 5): Anton's pocket watch from Bartholomew's hoard (toss him the
+dining-room spoon: he lunges for the brighter thing), the locket from the safe, the false log page from the bridge,
+the brass button the hawksbill turns up on the funnel, and the fireman's cap badge in the stokehold. Odile names the
+kind of thing before the dive (his jacket's brass buttons, the stokers' boys' cap badges), and Teo's first line
+inside says there are five (round 14). Every keepsake she picks up pins how many are left in the journal ("One
+keepsake for Odile. Four more down here.", `KEEP_LINES`, read from the keepsakes in her bag, never a counter; round
+13, replacing round 12's one-off `keepsake_noted` note).
 
 ## Puzzle graph
 
@@ -305,7 +307,7 @@ graph TD
   DUSK -->|Morse card + hammer at stern| STOP[S-T-O-P] --> UP[up the line] --> WIN[sunset: the cylinder plays]
 ```
 
-## Items (20, each with one job)
+## Items (21, each with one job)
 
 | Item | From | For |
 | --- | --- | --- |
@@ -328,7 +330,8 @@ graph TD
 | Anton's pocket watch (bonus) | Bartholomew's hoard | the epilogue |
 | The locket (bonus) | the safe | the epilogue |
 | The false log page (bonus) | the bridge | the epilogue |
-| Teo's note | with the key | what Odile said (a Look clue) |
+| Brass button (bonus) | the hawksbill on the funnel | the epilogue |
+| Fireman's cap badge (bonus) | the stokehold | the epilogue; Sully's one more line at sunset |
 
 Teo grumbles when her net bag gets heavy (`item_count`).
 
@@ -415,8 +418,11 @@ pulse -34).
 playing (the same file as the launch's variant, so it does not restart).
 
 **Loops as measured** (`recorded_loop()` prints them and exits on a click, a hole, or a small-speaker reading more
-than 8 dB under the whole): salvage_folk 25.0 s, -23.4 LUFS (-26.2 through a 200 Hz high-pass), peak -11.8 dB;
-ghost_waltz 21.7 s, -23.0 (-26.7), peak -10.7 dB; deep_water 32.0 s, -23.0 (-26.0), peak -11.4 dB. Every wrap's
+than 8 dB under the whole; round 14: each plays on, jumps back where two bars sound most alike and plays to the wrap,
+so none repeats inside 40 s): salvage_folk 42.5 s, -23.4 LUFS (-26.2 through a 200 Hz high-pass), peak -10.8 dB;
+ghost_waltz 40.7 s, -23.4 (-27.0), peak -9.9 dB; deep_water 54.0 s, -23.0 (-26.0), peak -11.4 dB; dusk 50.0 s,
+-23.4 (-28.1), peak -6.9 dB. The melodic two at 96 kbps, the deep water and the dusk at 80, so the score costs the
+package what it did. Every wrap's
 sample step is under the largest inside its piece. No EQ was needed: all three carry their tune above the bass.
 
 ## Going down and coming up (owner, Dec 19 2026)

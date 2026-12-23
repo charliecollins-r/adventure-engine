@@ -319,13 +319,14 @@ def jump_point(x, sr, bpm, at, to, match_secs=2.0, hop=512):
     return s0 + d, s1
 
 
-def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0, jump=None):
+def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0, jump=None, bitrate='128k'):
     """audio/music/source/`src` cut to a seamless loop of about `beats` beats at `bpm`, mastered to `lufs` into
     audio/music/`dst`. Prints the length, the loudness and how the wrap reads; exits on a click or a hole.
     `jump` (beat, beat): the take plays on past the loop's end to the first beat, jumps back to the second (an
     equal-power blend over `crossfade` seconds where the two sound most alike) and plays on to the loop's end before
     it wraps: a longer loop out of one take, with no bar heard twice in a row (round 12: the waltz came round every
-    21.7 s)."""
+    21.7 s). `bitrate`: the loop's MP3 rate (round 14: the longer loops at 96 or 80 kbps keep the package where it
+    was)."""
     import wave, tempfile
     x, sr = AU._load_stereo(os.path.join(A, 'music', 'source', src))
     cut = AU.loop_point(x, sr, bpm, beats)
@@ -343,7 +344,7 @@ def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0, jump=Non
         with wave.open(wav, 'wb') as w:
             w.setnchannels(2), w.setsampwidth(2), w.setframerate(sr)
             w.writeframes((np.clip(loop, -1, 1) * 32767).astype('<i2').tobytes())
-        got = AU.master(wav, os.path.join(A, 'music', dst), lufs, channels=2)
+        got = AU.master(wav, os.path.join(A, 'music', dst), lufs, channels=2, bitrate=bitrate)
     seams = AU.seam_steps(loop, sr)
     body = np.abs(np.diff(loop.mean(1))).max()
     # the piece's own quietest 100 ms (its 5th percentile): a cue played in short notes with rests between them (the
@@ -381,12 +382,16 @@ def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0, jump=Non
 
 # the beat counts were chosen where each take wraps cleanly: the surface's ten bars before its fade-out, the waltz's
 # first eight (at twelve its 100 ms round the wrap fell 11 dB under the bars round it), the deep water's eight
-s1 = recorded_loop('salvage_folk.mp3', 'salvage_folk.mp3', 72, 30)
+# round 14 (the panel: the loops are short, the folk band came round every 25 s): each take is about 36 s, so every
+# loop now plays on past its old end, jumps back where two bars sound most alike (jump_point) and plays to the wrap
+# again: the folk band about 42 s, the deep water about 54, the dusk about 50, none past its take's fade-out; the
+# melodic two at 96 kbps, the two beds of sound at 80, so the score costs the package what it did
+s1 = recorded_loop('salvage_folk.mp3', 'salvage_folk.mp3', 72, 30, crossfade=1.5, jump=(27, 6), bitrate='96k')
 # round 12 (the director): the waltz came round every 21.7 s with a lift at the wrap. One take is all there is (36 s),
 # so the loop now plays on to its tenth bar, jumps back to its fourth bar where the two sound most alike, and plays
 # the eighth bar's end into the wrap again: about 41 s before it repeats, the wrap blended over 2 s
-s2 = recorded_loop('ghost_waltz.mp3', 'ghost_waltz.mp3', 66, 24, crossfade=2.0, jump=(30, 9))
-s4 = recorded_loop('deep_water.mp3', 'deep_water.mp3', 60, 32)
+s2 = recorded_loop('ghost_waltz.mp3', 'ghost_waltz.mp3', 66, 24, crossfade=2.0, jump=(30, 9), bitrate='96k')
+s4 = recorded_loop('deep_water.mp3', 'deep_water.mp3', 60, 32, crossfade=1.5, jump=(28, 6), bitrate='80k')
 for old in ('music_reef.mp3', 'music_deep.mp3', 'music_launch.mp3'):   # the chiptune stand-ins the recordings replace
     if os.path.exists(os.path.join(A, old)):
         os.remove(os.path.join(A, old))
@@ -395,7 +400,7 @@ for old in ('music_reef.mp3', 'music_deep.mp3', 'music_launch.mp3'):   # the chi
 # heartbeat drum, woodblock ticks, the ship's bell, glass harmonica and bowed vibraphone, a far muted horn), cut on
 # twelve bars; the chiptune is written only while the take is missing
 if os.path.exists(os.path.join(A, 'music', 'source', 'dusk.mp3')):
-    s3 = recorded_loop('dusk.mp3', 'dusk.mp3', 96, 48)
+    s3 = recorded_loop('dusk.mp3', 'dusk.mp3', 96, 48, crossfade=1.5, jump=(44, 12), bitrate='80k')
     if os.path.exists(os.path.join(A, 'music_dusk.mp3')):
         os.remove(os.path.join(A, 'music_dusk.mp3'))
 else:

@@ -31,6 +31,9 @@
         "bow|stern": "the plain rippled sand along the foot, no shared art"
       },
       "stand_spot_over": true,
+      "stand_over": {
+        "tenant_octopus": "the base spot is her afloat one, glove at the octopus (the lint reads it standing); booted she stands on the boards below"
+      },
       "stand_spot": {
         "tenant_lobster": "up on the pigeonholes, out of reach: a reach from the floor below startles him back, it never takes him",
         "screws": "a hiding spot from Sully's patrol in the afternoon; at dusk Sully kneels at the charge there, and she hides from no one"
@@ -253,7 +256,7 @@
       },
       {
         "id": "tenants",
-        "title": "Said hello to every tenant",
+        "title": "Neighbourly",
         "when": [
           {
             "type": "flag_is",
@@ -304,7 +307,7 @@
       },
       {
         "id": "keepsakes",
-        "title": "Every keepsake in one bag",
+        "title": "A full net bag",
         "when": [
           {
             "type": "has_item",
@@ -887,10 +890,6 @@
             "item": "knife"
           },
           {
-            "type": "add_item",
-            "item": "photograph"
-          },
-          {
             "type": "set_flag",
             "flag": "tools",
             "value": "true"
@@ -898,11 +897,6 @@
           {
             "type": "set_flag",
             "flag": "riddle",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "has_photo",
             "value": "true"
           },
           {
@@ -961,10 +955,6 @@
             "item": "knife"
           },
           {
-            "type": "add_item",
-            "item": "photograph"
-          },
-          {
             "type": "set_flag",
             "flag": "tools",
             "value": "true"
@@ -972,11 +962,6 @@
           {
             "type": "set_flag",
             "flag": "riddle",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "has_photo",
             "value": "true"
           },
           {
@@ -1094,10 +1079,6 @@
             "item": "knife"
           },
           {
-            "type": "add_item",
-            "item": "photograph"
-          },
-          {
             "type": "set_flag",
             "flag": "tools",
             "value": "true"
@@ -1105,11 +1086,6 @@
           {
             "type": "set_flag",
             "flag": "riddle",
-            "value": "true"
-          },
-          {
-            "type": "set_flag",
-            "flag": "has_photo",
             "value": "true"
           },
           {
@@ -1383,6 +1359,17 @@
         "title": "Inside the Marguerite, through the porthole",
         "code": "PORTHOLE",
         "from_dev_skip": 0,
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "photograph"
+          },
+          {
+            "type": "set_flag",
+            "flag": "has_photo",
+            "value": "true"
+          }
+        ],
         "reveal_when": [
           {
             "type": "flag_is",
@@ -1396,6 +1383,17 @@
         "title": "Pomme's secret: the engine store key",
         "code": "POMME",
         "from_dev_skip": 1,
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "photograph"
+          },
+          {
+            "type": "set_flag",
+            "flag": "has_photo",
+            "value": "true"
+          }
+        ],
         "reveal_when": [
           {
             "type": "flag_is",
@@ -1409,6 +1407,17 @@
         "title": "The cylinder, sealed dry, at dusk",
         "code": "SLACK WATER",
         "from_dev_skip": 2,
+        "effects": [
+          {
+            "type": "add_item",
+            "item": "photograph"
+          },
+          {
+            "type": "set_flag",
+            "flag": "has_photo",
+            "value": "true"
+          }
+        ],
         "reveal_when": [
           {
             "type": "flag_is",
@@ -7387,7 +7396,8 @@
             [300, 640]
           ],
           "rest": true,
-          "rest_behind": 14
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -7804,7 +7814,8 @@
             [245, 662]
           ],
           "rest": true,
-          "rest_behind": 14
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -8182,7 +8193,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 14
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -8644,7 +8656,8 @@
             [360, 600]
           ],
           "rest": true,
-          "rest_behind": 14
+          "rest_behind": 26,
+          "rest_side": 36
         }
       },
       "walk_area": {
@@ -19227,20 +19240,83 @@
           "when": [],
           "then": [
             {
-              "type": "play_animation",
-              "object": "moray",
-              "frames": [
-                4,
-                4,
-                4,
-                2,
-                0
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
               ],
-              "fps": 6
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/whoosh.mp3"
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "right",
+                  "steps": [
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 1.3
+                    },
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 0.5,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "moray",
+                          "frames": [
+                            4,
+                            4,
+                            4,
+                            2,
+                            0
+                          ],
+                          "fps": 6
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/whoosh.mp3"
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "idle",
+                      "seconds": 0.4
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "facing": "right",
+                  "steps": [
+                    {
+                      "sprite_set": "grab_float",
+                      "seconds": 1.8,
+                      "at_frame": 1,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "moray",
+                          "frames": [
+                            4,
+                            4,
+                            4,
+                            2,
+                            0
+                          ],
+                          "fps": 6
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/whoosh.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -28115,7 +28191,7 @@
                         },
                         {
                           "sprite_set": "grab_high",
-                          "seconds": 0.9,
+                          "seconds": 10.84,
                           "effects": [
                             {
                               "type": "play_animation",
@@ -28151,7 +28227,7 @@
                       "steps": [
                         {
                           "sprite_set": "grab_float",
-                          "seconds": 1.4,
+                          "seconds": 11.34,
                           "at_frame": 1,
                           "effects": [
                             {
@@ -28314,7 +28390,7 @@
         }
       ],
       "walk_to": {
-        "x": 428,
+        "x": 420,
         "y": 656,
         "facing": "left"
       },
@@ -29266,7 +29342,29 @@
               "steps": [
                 {
                   "object": "boiler_hatch_spanner",
-                  "seconds": 0.6
+                  "seconds": 2.4
+                },
+                {
+                  "object": "boiler_hatch_spanner",
+                  "seconds": 3.8,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 0.3
+                    }
+                  ]
+                },
+                {
+                  "object": "boiler_hatch_spanner",
+                  "seconds": 2.36,
+                  "effects": [
+                    {
+                      "type": "visual_cue",
+                      "cue": "shake",
+                      "seconds": 0.3
+                    }
+                  ]
                 },
                 {
                   "object": "boiler_hatch_spanner",
@@ -29977,7 +30075,7 @@
         }
       ],
       "walk_to": {
-        "x": 570,
+        "x": 538,
         "y": 326,
         "facing": "right"
       },
@@ -32345,8 +32443,8 @@
       },
       "sprite": {
         "file": "sprites/angelfish.png",
-        "frame_width": 75,
-        "frame_height": 10,
+        "frame_width": 83,
+        "frame_height": 18,
         "columns": 66,
         "rows": 1,
         "frame_rate": 5,
@@ -32551,8 +32649,8 @@
       },
       "sprite": {
         "file": "sprites/angelfish.png",
-        "frame_width": 75,
-        "frame_height": 10,
+        "frame_width": 83,
+        "frame_height": 18,
         "columns": 66,
         "rows": 1,
         "frame_rate": 5,
@@ -32698,8 +32796,8 @@
       },
       "sprite": {
         "file": "sprites/angelfish.png",
-        "frame_width": 75,
-        "frame_height": 10,
+        "frame_width": 83,
+        "frame_height": 18,
         "columns": 66,
         "rows": 1,
         "frame_rate": 5,
@@ -36369,9 +36467,9 @@
         }
       ],
       "walk_to": {
-        "x": 430,
+        "x": 484,
         "y": 654,
-        "facing": "up"
+        "facing": "left"
       },
       "sprite": {
         "file": "sprites/tenant_eel.png",
@@ -41741,7 +41839,8 @@
             [245, 662]
           ],
           "rest": true,
-          "rest_behind": 14,
+          "rest_behind": 26,
+          "rest_side": 36,
           "attach": [0.4561, 0.0889]
         }
       },
@@ -41787,7 +41886,8 @@
             [245, 662]
           ],
           "rest": true,
-          "rest_behind": 14,
+          "rest_behind": 26,
+          "rest_side": 36,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -41833,7 +41933,8 @@
             [245, 662]
           ],
           "rest": true,
-          "rest_behind": 14,
+          "rest_behind": 26,
+          "rest_side": 36,
           "attach": [0.6786, 0.3125]
         }
       },
@@ -41882,7 +41983,8 @@
             [300, 640]
           ],
           "rest": true,
-          "rest_behind": 14,
+          "rest_behind": 26,
+          "rest_side": 36,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -41949,7 +42051,8 @@
             }
           ],
           "rest": true,
-          "rest_behind": 14,
+          "rest_behind": 26,
+          "rest_side": 36,
           "attach": [0.6667, 0.1163]
         }
       },
@@ -42036,7 +42139,8 @@
             [360, 600]
           ],
           "rest": true,
-          "rest_behind": 14,
+          "rest_behind": 26,
+          "rest_side": 36,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -42297,12 +42401,12 @@
           "height": 49
         },
         "shadow": {
-          "width": 150,
-          "height": 10,
+          "width": 132,
+          "height": 12,
           "offset_x": -52,
-          "offset_y": -86,
-          "color": "rgba(10,30,50,0.55)",
-          "opacity": 0.35
+          "offset_y": -62,
+          "color": "rgba(10,30,50,0.6)",
+          "opacity": 0.62
         },
         "walk": "swim",
         "bob": {
@@ -42381,12 +42485,12 @@
           "height": 59
         },
         "shadow": {
-          "width": 150,
-          "height": 10,
+          "width": 132,
+          "height": 12,
           "offset_x": -52,
-          "offset_y": -66,
-          "color": "rgba(10,30,50,0.55)",
-          "opacity": 0.35
+          "offset_y": -42,
+          "color": "rgba(10,30,50,0.6)",
+          "opacity": 0.62
         },
         "bob": {
           "amount": 2,
@@ -44304,11 +44408,11 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "And Ida: Odile asks, anything of her papa's. A brass button with the Line's anchor, anything small. Bring it up.",
+                  "text": "And Ida: Odile asks for anything of her papa's. Five little keepsakes down there, a brass button with the Line's anchor, anything small. Bring them up.",
                   "speaker": "teo",
                   "style": "radio",
                   "journal": true,
-                  "voice": "audio/voice/teo_e22f3f89.mp3"
+                  "voice": "audio/voice/teo_65a945c8.mp3"
                 }
               ]
             },

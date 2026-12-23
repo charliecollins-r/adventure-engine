@@ -8,6 +8,24 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: the Marguerite's round 14 fixes
+
+Panel round 14 (an independent five-reviewer panel, `reviews/wreck-of-the-marguerite/round-14.json`): 9.04, red (critic 9.1, player 9.1, designer 9.1, director 8.9, builder 9.0; none ready at the 9.5 bar). Its fixes:
+
+- **The proof**: the first segment never stopped at its milestone. Its goal held `has_photo` and the photograph, which one route skips (`--emit-skip` lists both as route-specific), so a player who reached the stair hall without it never met the goal and the search ran the whole ship. The three `dev_skip` shortcuts no longer give the photograph; each password gives it through its own `effects` (`PHOTO`), so a code still starts with it. The first segment now stops at its milestone: 83 states, exhaustive. The full `make.py prove` is below.
+- **Afloat off the floor**: the prone swim drawn with its belly at floor height read as crawling in the galley, bridge, dining saloon and music salon. Her float and swim shadows now lie 30 units below her (`build_sprites.py` `body_shadow()`, `FLOAT_GAP`), darker and wider, so the gap shows.
+- **The tin under her**: on the boiler ledge her figure covered the tin at its own stand spot, so play.cjs --mouse couldn't click it a second time. The stand spot is beside it (538, was 570), and `play.cjs --mouse` plays the route with no warning. A new opt-in lint, `tools/lint/stand-over.mjs` (`metadata.lint.stand_over`), finds a thing used twice under the hero at its stand spot (`stand over`), and a sprite whose own reaction plays under the hero standing at its stand spot (`reaction hidden`); the conger's stand spot moved off it, the octopus is accepted (her afloat spot puts her glove on it).
+- **The hose**: facing us it came out between her legs (boiler ledge) or at her front hip (engine room). A tether's new `rest_side` (engine: `restX` in `engine/tetherPath.ts`, tested) lays it down at her side, the side it comes from; side-on it now comes down 26 units behind her (was 14, which rose hidden behind her body).
+- **Reactions seen where she stands**: the tour's reaction stops (the scorpionfish, the crab, the octopus) acted on the engine directly, so she reacted from the room's arrival spot; they now play through clicks, and the crab shows on the wheel above her.
+- **Teo's keepsakes**: his first line inside says there are five (re-recorded in his voice, batch v11, one take, 74 credits).
+- **Held to their words**: the scorpionfish reach holds until "I snatch my glove back" (a mark in the recorded line), her glove over the crate's edge; the spanner pose at the boiler hatch holds through "I brace my boots and lean", a jolt as each bolt gives, the hatch swinging in on "The hatch swings"; at the moray her glove goes out and the eel snaps at it.
+- **The ledger**: the next page has writing of its own, the stub keeps the torn page's paper and line ends, edged in the book's ink (it read as a blank page swap).
+- **Secrets named by the deed**: "Neighbourly" (every tenant greeted) and "A full net bag" (every keepsake).
+- **Music**: every loop plays on and jumps back once inside its own take (`recorded_loop(jump=)`): salvage_folk 42.5 s (was 25.0), deep_water 54.0 (32.0), dusk 50.0 (30.1), ghost_waltz 40.7; no new music. The melodic two at 96 kbps and the other two at 80, so the package stays at 31.4 MB.
+- **Polish**: the boiler's silver line catches the light unevenly, dims across the doorway's dark and breaks at the ladder's rails; the octopus's ink a billow of five puffs in whole pixels with a one-cell rim (no random speckle); a foxing fleck beside a close-up's letter goes back to its paper (BRIDGE's stray cell); the dining saloon's "dark spotted ball" was the French angelfish read at 12 cells, now 16 with its tail, filaments and eye ring drawn on in code.
+- **design.md** in step: `max_bonus` 5, the brass button and cap badge in the Items table, the count lines, 1,326 of 1,326 voiced, the loops as measured.
+- **Not done**: the knife's "A Second Sinking" card is voiced (David), so its words can't change without a re-take, and one would pass the round's 150-credit cap; the close-ups' font stays at one font pixel per game pixel (the deck plan and ledger don't fit at two).
+
 ## Dec 23 2026: co-op labels name things, not ids
 
 A filmed Marguerite ballroom shot showed "Leo · Use bartholomew" on a cursor tag and "Leo suggests: Use bartholomew"
