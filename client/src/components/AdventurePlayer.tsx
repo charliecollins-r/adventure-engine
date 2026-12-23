@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
-import { cueShows, fadeStops } from '../fadeCue';
+import { cueShows, fadeStops, holdsBlack } from '../fadeCue';
 import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
 import type { CharacterPlacement, Condition, DevSkip, Facing, Password, Adventure, AdventureObject, TutorialTrigger, WalkArea } from '../engine/types';
@@ -1292,6 +1292,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   // While a fade to black plays, the picture takes no clicks: the player can't see what he would click (asleep in
   // the bunk, a click in the dark walked him to the toilet before the morning came). The host refuses such commands.
   const darkUntilRef = useRef(0);
+  // the last fade to black (when it began) and when this screen first saw the game over: a game ended in the black
+  // keeps the black under its card (fadeCue.ts holdsBlack)
+  const fadeStartRef = useRef<{ at: number; fade: { down: number; hold: number; up: number } } | null>(null);
+  const overSeenRef = useRef<number | null>(null);
   const [screenCue, setScreenCue] = useState<{ shake: number; color: [number, number, number]; seconds: number; seq: number; fade?: { down: number; hold: number; up: number } } | null>(null);
   useEffect(() => {
     if (!screenCue) return;
@@ -1309,7 +1313,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const cue = engine.takeScreenCue();
     if (cue) {
       setScreenCue(cue);
-      if (cue.fade) darkUntilRef.current = performance.now() + (cue.fade.down + cue.fade.hold + cue.fade.up) * 1000;
+      if (cue.fade) {
+        darkUntilRef.current = performance.now() + (cue.fade.down + cue.fade.hold + cue.fade.up) * 1000;
+        fadeStartRef.current = { at: performance.now(), fade: cue.fade };
+      }
     }
   }, [engine, playSound]);
   /** Is anything being said: a voice playing, a line within its reading time, or more lines to come from the
@@ -3917,6 +3924,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
               onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
               onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); }}>
               <style>{`@keyframes kq-fade-black-${screenCue.seq} { 0% { opacity: 0 } ${a.toFixed(2)}% { opacity: 1 } ${b.toFixed(2)}% { opacity: 1 } 100% { opacity: 0 } }`}</style>
+            </div>
+          );
+        })()}
+        {(() => {
+          // a game that ended in a fade's black keeps it under the card (round 25: the room came back up behind it)
+          if (!engine.isGameOver()) { overSeenRef.current = null; return null; }
+          if (overSeenRef.current === null) overSeenRef.current = performance.now();
+          const f = fadeStartRef.current;
+          const held = f ? holdsBlack(f.fade, f.at, overSeenRef.current) : null;
+          if (!held) return null;
+          return (
+            <div data-fade-held aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 30, background: '#000', pointerEvents: 'none',
+              opacity: held.fadeIn > 0 ? 0 : 1, animation: held.fadeIn > 0 ? `kq-fade-held ${held.fadeIn}s linear forwards` : undefined }}>
+              <style>{'@keyframes kq-fade-held { from { opacity: 0 } to { opacity: 1 } }'}</style>
             </div>
           );
         })()}

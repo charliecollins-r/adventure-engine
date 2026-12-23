@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cueShows, fadeStops } from './fadeCue';
+import { cueShows, fadeStops, holdsBlack } from './fadeCue';
 
 describe('screen cues over a game that has ended', () => {
   it('a fade to black plays out under the end card; a pulse or shake stops', () => {
@@ -16,5 +16,13 @@ describe('screen cues over a game that has ended', () => {
     expect(s.a).toBeCloseTo(25);
     expect(s.b).toBeCloseTo(75);
     expect(fadeStops({ down: 0, hold: 0, up: 0 })).toEqual({ total: 0, a: 0, b: 100 });
+  });
+  it('a game that ends in the black keeps the black under its card (round 25)', () => {
+    const f = { down: 1.2, hold: 3, up: 0.8 };
+    expect(holdsBlack(f, 1000, 2400)).toEqual({ fadeIn: 0 });            // ended in the hold: black stays
+    expect(holdsBlack(f, 1000, 1600)!.fadeIn).toBeCloseTo(0.6);          // ended on the way down: black in 0.6 s more
+    expect(holdsBlack(f, 1000, 5300)).toBeNull();                        // already coming back up
+    expect(holdsBlack(f, 1000, 900)).toBeNull();                         // ended before the fade began
+    expect(holdsBlack(undefined, 1000, 1500)).toBeNull();
   });
 });
