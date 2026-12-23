@@ -1,0 +1,185 @@
+{
+ "adventure": "follow-the-water",
+ "title": "Follow the Water",
+ "date": "2026-12-23",
+ "commit": "60b808c",
+ "round": 24,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator, on real play (play.cjs --mouse --film) and the full tour.",
+ "average": 9.28,
+ "why": "Red at 9.28, none ready: the finale fades back to the same shot before the card and she never reaches the launch; on the second snake try she walks through the heap onto the snake; the first try's \"an inch away\" with the snake 80 units off and a flinch that reads as drinking; contact slips (the ceiba wrap, kneeling in the creek); the lane strip's noise band; one log sprite twice; the croc eyes and the dropped mirror too small to read; the win card's boatman shading his eyes.",
+ "next": [
+  "The launch runs in, she walks to it, the card in the black; the wave frame on the win card.",
+  "Walk below the heap, stop short of the snake, strike from her side.",
+  "Kneel at the snake end; a hands-back recoil.",
+  "Stand off the ceiba wrap; kneel on the bank; a whole-pixel lane rim; mirror one log.",
+  "Croc eyes and a V of ripples gliding in.",
+  "A glint on the dropped mirror.",
+  "A lint for a walk through a visible sprite; a stricter walk-out row; the early-click exit fix.",
+  "Item captions: Tito x tube, launch x torch, creatures x bananas."
+ ],
+ "owner_asks": [],
+ "since": "round 23 (9.20); its fixes: the nest chopped from under it, the liana on one side, the snake rearing on the warning, the glint and the face spot, Tito handing the tortilla over, the lane strip, the finale's shout first, the win card's launch, 26 item answers.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.3,
+   "potential": 9.6,
+   "ready": false,
+   "lenses": "Critic, AI Skeptic, Streamer",
+   "verdict": "Not ready: the finale dips to black and comes back up on the same shot before the card, which reads as a bug, and on the second snake try she walks through the driftwood onto the snake.",
+   "improvements": [
+    {
+     "title": "The finale fades back to the same shot",
+     "summary": "The mirror sequence dips to black and fades back up on the frame it left before the win card comes.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, FLASH)",
+     "fix": "Drop the fade back, or put the card in the black.",
+     "gain": 0.08,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "She walks through the heap to the snake",
+     "summary": "On the second try she walks through the driftwood and stands on the snake's spot; it disappears behind her before the strike.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, SNAKE_BITE)",
+     "fix": "Walk below the heap, stop short of the snake, keep it visible, strike from her side.",
+     "gain": 0.06,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.4,
+   "potential": 9.6,
+   "ready": false,
+   "lenses": "Casual Player, Adventure Veteran",
+   "verdict": "Not ready: the rescue ends without her ever reaching the launch, and the snake warning's words do not match where she kneels.",
+   "improvements": [
+    {
+     "title": "She never reaches the launch",
+     "summary": "The launch moves from x 424 to 356 and she never walks to it, though design.md says she does.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, finale)",
+     "fix": "Run the launch visibly in to the bar and walk her down to meet it before the card.",
+     "gain": 0.06,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Obvious item answers missing",
+     "summary": "Tito answers the creek tube generically; the launch the torch; the creatures the bananas.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py",
+     "fix": "Captions for the obvious pairs.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.4,
+   "potential": 9.6,
+   "ready": false,
+   "lenses": "Game Designer, World Builder",
+   "verdict": "Not ready: the payoff of the whole game, getting found, ends on a dip to black rather than on her reaching the boat.",
+   "improvements": [
+    {
+     "title": "The payoff is not played out",
+     "summary": "The launch barely moves and she stands still; the card comes after a fade back to the same shot.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, finale)",
+     "fix": "The launch runs in, she walks to it, the card.",
+     "gain": 0.06,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The first snake try's line and picture disagree",
+     "summary": "\"My hand an inch away\" while she kneels about 80 units from the snake at the heap's far end.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, snake)",
+     "fix": "Kneel at the snake end, or move the snake to where she reaches.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.0,
+   "potential": 9.5,
+   "ready": false,
+   "lenses": "Film Director, Art and Sound Director, Polish Lead",
+   "verdict": "Not ready: contact slips (standing over the ceiba wrap, kneeling in the creek, walking through the heap), the lane strip's noise band, and props that read as specks.",
+   "improvements": [
+    {
+     "title": "Contact",
+     "summary": "She stands over the drawn ceiba wrap after the tie; kneels in the creek water; the snake walk-through.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py",
+     "fix": "Stand spots clear of drawn props; kneel on the bank stones.",
+     "gain": 0.06,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The lane strip",
+     "summary": "Its top edge is a speckled noise band and its sides comb-toothed.",
+     "where": "adventures/follow-the-water/scripts/build_sprites.py (crash_path)",
+     "fix": "A hand-placed whole-pixel rim.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Repeated and tiny props",
+     "summary": "The two cut logs are one sprite; the croc's eyes are 2-pixel dots; the capuchin's dropped mirror a white speck; the snake flinch reads like drinking; the win card's boatman shades his eyes at a beached boat.",
+     "where": "adventures/follow-the-water/scripts/build_sprites.py, build_reactions.py",
+     "fix": "Mirror a log; eyes and ripples that glide toward her; a glint on the dropped mirror; a hands-back recoil; the wave frame on the card.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.3,
+   "potential": 9.6,
+   "ready": false,
+   "lenses": "Builder, AI Agent",
+   "verdict": "Not ready: the tools let a walk through a visible sprite and a fade back before the card pass, and the early-click check fails a real exit.",
+   "improvements": [
+    {
+     "title": "No check for a walk through a sprite",
+     "summary": "traverse-floor exempts the death beat and never reads visible sprites.",
+     "where": "tools/lint/traverse-floor.mjs",
+     "fix": "Flag a walk that crosses or ends on a visible sprite's box, the death beat included.",
+     "gain": 0.05,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The walk-out row is too easy",
+     "summary": "\"The hero walks out at the end\" passes with no motion near her before game_over, and with a fade_to_black that fades back right before it.",
+     "where": "tools/lint/showcase-checklist.mjs",
+     "fix": "Require a traverse or a launch move near her; flag a fade back before the card.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "play.cjs --early-click false fail",
+     "summary": "On an exit target it compares the hero with the stand spot after the room changed (creek exit).",
+     "where": "tools/playthrough/play.cjs",
+     "fix": "Pass when the view changes to the exit's target.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  }
+ ]
+}
