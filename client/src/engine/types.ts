@@ -135,11 +135,17 @@ export interface LightSource {
   pulse_amount: number;
   alpha: number;
   phase?: number;
+  /** "hero": the light goes where the hero goes (a lamp she carries). `x` and `y` are then an offset from his feet,
+   *  in fractions of the viewport (e.g. `y: -0.12` centres it on his chest). See ADVENTURE_SCHEMA → ambient_lighting. */
+  follow?: 'hero';
 }
 
 export interface AmbientLighting {
   lights: LightSource[];
   flicker?: boolean;
+  /** How the lights mix with the painting: "normal" (default: a coloured haze over it) or "screen" (they lighten
+   *  it as light does, never washing a dark room grey): a lamp in a dark hold. */
+  blend?: 'normal' | 'screen';
 }
 
 /** setting.pixel_art: the game is low-resolution pixel art (a VGA-style picture drawn big). See ADVENTURE_SCHEMA → Pixel Art. */
@@ -1316,6 +1322,11 @@ export interface Tether {
    *  shape a wearable's `anchor` reads, e.g. "air_hose"); on a frame of a set that has the point the line clips on
    *  there (so it stays on a helmet through a fall), elsewhere at `attach`. */
   anchor?: string;
+  /** The hero only: the point (sprite set `anchors`, like `anchor`) the line clips on while he faces toward where it
+   *  comes from (the last fixed point it passes, or `from`) on a side-on frame. A line clipped to the back of a prone
+   *  diver's helmet ran, swimming toward its source, behind her outstretched arm and seemed to end at her glove: give
+   *  such a set a point on its underside (the waist) and name it here. A set without the point uses `anchor`. */
+  front_anchor?: string;
   /** Drawn only on frames of a set that gives the `anchor` point, hidden otherwise: a hand line from a tree to her fists
    *  while she lowers herself down a bank on it (the sets she walks in have no such point). Default false. */
   only_with_anchor?: boolean;

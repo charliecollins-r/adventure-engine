@@ -127,6 +127,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -387,7 +392,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -1271,6 +1276,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -1384,6 +1394,11 @@
         "type": "set_flag",
         "flag": "moray_warned",
         "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
       },
       {
         "type": "set_flag",
@@ -1516,6 +1531,11 @@
         "type": "set_flag",
         "flag": "moray_warned",
         "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
       },
       {
         "type": "set_flag",
@@ -1708,6 +1728,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -2010,7 +2035,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -2379,6 +2404,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -2690,7 +2720,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -3088,7 +3118,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -3496,7 +3526,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -3890,7 +3920,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -4798,7 +4828,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -5202,7 +5232,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -5603,7 +5633,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -5980,6 +6010,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -6262,6 +6297,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -6765,6 +6805,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -6972,6 +7017,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -7247,6 +7297,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -7487,6 +7542,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -7689,6 +7749,11 @@
         "type": "set_flag",
         "flag": "moray_warned",
         "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
       },
       {
         "type": "set_flag",
@@ -8286,6 +8351,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -8436,6 +8506,11 @@
         "type": "set_flag",
         "flag": "moray_warned",
         "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
       },
       {
         "type": "set_flag",
@@ -8594,6 +8669,11 @@
         "type": "set_flag",
         "flag": "moray_warned",
         "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
       },
       {
         "type": "set_flag",
@@ -8756,6 +8836,11 @@
         "type": "set_flag",
         "flag": "moray_warned",
         "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
       },
       {
         "type": "set_flag",
@@ -8930,6 +9015,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -9095,6 +9185,11 @@
         "type": "set_flag",
         "flag": "moray_warned",
         "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
       },
       {
         "type": "set_flag",
@@ -9270,6 +9365,11 @@
         "type": "set_flag",
         "flag": "moray_warned",
         "value": "false"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
       },
       {
         "type": "set_flag",
@@ -9472,6 +9572,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -9706,6 +9811,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -9951,6 +10061,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -10181,6 +10296,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -10427,6 +10547,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -10687,6 +10812,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -10941,6 +11071,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -11158,6 +11293,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -11394,6 +11534,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -11619,6 +11764,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -11855,6 +12005,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -12101,6 +12256,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -12360,6 +12520,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -12640,6 +12805,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -12914,6 +13084,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -13205,6 +13380,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -13520,6 +13700,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -13840,6 +14025,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -14154,6 +14344,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -14481,6 +14676,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -14836,6 +15036,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -15219,6 +15424,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -15618,6 +15828,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -16003,6 +16218,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -16331,6 +16551,11 @@
       {
         "type": "set_flag",
         "flag": "pomme_home",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -17168,6 +17393,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -17532,7 +17762,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -17913,6 +18143,11 @@
       },
       {
         "type": "set_flag",
+        "flag": "porthole_known",
+        "value": "true"
+      },
+      {
+        "type": "set_flag",
         "flag": "read_1888",
         "value": "true"
       },
@@ -18222,7 +18457,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {
@@ -18638,7 +18873,7 @@
       },
       {
         "type": "set_flag",
-        "flag": "porthole_said",
+        "flag": "porthole_known",
         "value": "true"
       },
       {

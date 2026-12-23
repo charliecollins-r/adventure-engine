@@ -719,6 +719,32 @@ test('stand spot: every sprite that can show, a run\'s end, and (opt-in) a watch
   assert.deepEqual(check(sc), []);
 });
 
+test('stand spot (g, opt-in): a reaction played behind him, and an arrival off every floor', async () => {
+  const { check } = await import('../lint/stand-spot.mjs');
+  const sc = walkRoom(clone(BASE));
+  const sheet = { file: 'x.png', frame_width: 30, frame_height: 20, columns: 2, rows: 1, scale: 1 };
+  // the crates: a Hand flares the fish on their lid, a sprite farther back right behind where he stands
+  sc.views[0].objects.push('crates', 'fish');
+  sc.objects.push(
+    obj('fish', [], { position: { x: 400, y: 540 }, sprite: sheet }),
+    obj('crates', [hand([{ type: 'play_animation', object: 'fish', frames: [1] }, { type: 'message', text: 'Spines!' }])],
+      { position: { x: 360, y: 540 }, size: { width: 80, height: 60 }, walk_to: { x: 400, y: 620, facing: 'left' } }),
+  );
+  const gate = sc.objects.find((o) => o.id === 'gate');
+  gate.interactions[0].then = [{ type: 'set_view', view: 'hall', at: { x: 480, y: 420 } }];   // above the floor (y 500-700)
+  let ws = check(sc);
+  assert.ok(!has(ws, /the click plays on|off every floor/), 'check (g) is opt-in');
+  sc.metadata.lint = { stand_spot_over: true };
+  ws = check(sc);
+  assert.ok(has(ws, /in front of the sprite the click plays on.*crates \(400,620\) in front of fish/), ws.join('\n'));
+  assert.ok(has(ws, /1 arrival spot\(s\) are off every floor.*\(480,420\)/), ws.join('\n'));
+  // a step aside shows the fish; an "at" on a variant's floor counts as on the floor
+  sc.objects.find((o) => o.id === 'crates').walk_to = { x: 520, y: 620, facing: 'left' };
+  sc.views[0].walk_area_variants = [{ when: [{ type: 'flag_is', flag: 'afloat' }], walk_area: { floor: [[100, 380], [860, 380], [860, 700], [100, 700]] } }];
+  ws = check(sc);
+  assert.ok(!has(ws, /the click plays on|off every floor/), ws.join('\n'));
+});
+
 test('stand spot: an arrival spot (set_view "at", from a choice or a delay too) on top of a person', async () => {
   const { check } = await import('../lint/stand-spot.mjs');
   const sc = walkRoom(clone(BASE));

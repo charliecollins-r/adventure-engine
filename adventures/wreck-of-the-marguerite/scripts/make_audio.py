@@ -250,6 +250,11 @@ sfx.save(sfx.death_sting([440.0, 392.0, 349.2, 293.7]), os.path.join(A, 'death.m
 
 for i in range(1, 5):
     sfx.save_short(boot_step(i), os.path.join(A, 'steps', f'boot_{i}.mp3'), lufs=-24)
+# round 12 (the director): up on the boiler room's catwalk ledge, in the trapped air, her boots ring on an iron
+# grating, dry, heavier than a sailor's (sfx.footstep 'grating', the boots' weight; no water filter: it is air)
+for i in range(1, 5):
+    sfx.save_short(sfx.footstep('grating', variant=i, weight=1.4), os.path.join(A, 'steps', f'grating_{i}.mp3'),
+                   lufs=-24)
 
 # the opening: a liner's band far off over a night sea; the strike; the launch's morning
 L = 9.0
@@ -297,12 +302,41 @@ from advkit import audio as AU
 MUSIC_LUFS = -23.0
 
 
-def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0):
+def jump_point(x, sr, bpm, at, to, match_secs=2.0, hop=512):
+    """Where to jump back inside one take: near beat `at` to near beat `to` (both searched 6 frames of `hop` samples
+    either side), where the 2 s after each sound most alike (log-spectrum bands), then to the samples whose next 50 ms
+    line up best. Returns (from_sample, to_sample)."""
+    m = x.mean(1)
+    B = AU._bands(m, hop)
+    fps = sr / hop
+    W = int(match_secs * fps)
+    z = lambda a: (a - a.mean()) / (a.std() or 1)
+    fa, fb = int(at * 60 / bpm * fps), int(to * 60 / bpm * fps)
+    pairs = [(a, b) for a in range(fa - 6, fa + 7) for b in range(fb - 6, fb + 7) if a + W <= len(B) and b > 0]
+    a, b = max(pairs, key=lambda p: (z(B[p[0]:p[0] + W]) * z(B[p[1]:p[1] + W])).mean())
+    s0, s1, k = a * hop, b * hop, int(0.05 * sr)
+    d = max(range(-hop, hop + 1), key=lambda d: float(np.dot(m[s0 + d:s0 + d + k], m[s1:s1 + k])))
+    return s0 + d, s1
+
+
+def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0, jump=None):
     """audio/music/source/`src` cut to a seamless loop of about `beats` beats at `bpm`, mastered to `lufs` into
-    audio/music/`dst`. Prints the length, the loudness and how the wrap reads; exits on a click or a hole."""
+    audio/music/`dst`. Prints the length, the loudness and how the wrap reads; exits on a click or a hole.
+    `jump` (beat, beat): the take plays on past the loop's end to the first beat, jumps back to the second (an
+    equal-power blend over `crossfade` seconds where the two sound most alike) and plays on to the loop's end before
+    it wraps: a longer loop out of one take, with no bar heard twice in a row (round 12: the waltz came round every
+    21.7 s)."""
     import wave, tempfile
     x, sr = AU._load_stereo(os.path.join(A, 'music', 'source', src))
     cut = AU.loop_point(x, sr, bpm, beats)
+    joins = []
+    if jump:
+        a, b = jump_point(x, sr, bpm, *jump)
+        n = int(crossfade * sr)
+        t = np.linspace(0, np.pi / 2, n)[:, None]
+        x = np.concatenate([x[:a], x[a:a + n] * np.cos(t) + x[b:b + n] * np.sin(t), x[b + n:]])
+        cut += a - b
+        joins.append(a / sr)
     loop = AU.make_loop(x, sr, cut, crossfade)
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, 'loop.wav')
@@ -331,6 +365,14 @@ def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0):
     small = AU.small_speaker(out) if hasattr(AU, 'small_speaker') else got
     if got - small > 8:
         sys.exit(f'{dst}: mostly bass: {small:.1f} LUFS through a 200 Hz high-pass against {got:.1f} whole')
+    for j in joins:          # the jump back reads like a wrap: no step, no hole
+        k, w2 = int(0.05 * sr), 2 * sr
+        jj = int(j * sr)
+        near = 20 * np.log10(np.sqrt((m[jj - k:jj + k] ** 2).mean()) + 1e-9)
+        wide = 20 * np.log10(np.sqrt((m[max(0, jj - w2):jj + w2] ** 2).mean()) + 1e-9)
+        if near < wide - 9 and near < rests:
+            sys.exit(f'{dst}: the jump back at {j:.2f} s leaves a hole ({near:.1f} dB against {wide:.1f})')
+        print(f'  audio/music/{dst}: jumps back at {j:.2f} s (100 ms {near:.1f} dB / 4 s {wide:.1f} dB)')
     print(f'  audio/music/{dst}: {len(loop) / sr:.2f} s, {got:.1f} LUFS ({small:.1f} through a 200 Hz high-pass), '
           f'peak {AU.peak(out):.1f} dB, wrap 100 ms {seams[0][1]:.1f} dB / 4 s {seams[0][2]:.1f} dB, step '
           f'{seams[0][3]:.3f} (largest inside {body:.3f})')
@@ -340,7 +382,10 @@ def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0):
 # the beat counts were chosen where each take wraps cleanly: the surface's ten bars before its fade-out, the waltz's
 # first eight (at twelve its 100 ms round the wrap fell 11 dB under the bars round it), the deep water's eight
 s1 = recorded_loop('salvage_folk.mp3', 'salvage_folk.mp3', 72, 30)
-s2 = recorded_loop('ghost_waltz.mp3', 'ghost_waltz.mp3', 66, 24)
+# round 12 (the director): the waltz came round every 21.7 s with a lift at the wrap. One take is all there is (36 s),
+# so the loop now plays on to its tenth bar, jumps back to its fourth bar where the two sound most alike, and plays
+# the eighth bar's end into the wrap again: about 41 s before it repeats, the wrap blended over 2 s
+s2 = recorded_loop('ghost_waltz.mp3', 'ghost_waltz.mp3', 66, 24, crossfade=2.0, jump=(30, 9))
 s4 = recorded_loop('deep_water.mp3', 'deep_water.mp3', 60, 32)
 for old in ('music_reef.mp3', 'music_deep.mp3', 'music_launch.mp3'):   # the chiptune stand-ins the recordings replace
     if os.path.exists(os.path.join(A, old)):

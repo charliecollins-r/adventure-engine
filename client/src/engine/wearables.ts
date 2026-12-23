@@ -38,10 +38,20 @@ export function anchorPoint(set: SpriteSet | undefined, name: string | undefined
  * own frame pixels, so it holds at every drawn size); otherwise `attach` (default the waist, [0.5, 0.55]).
  */
 export function tetherAttach(tether: Tether, set: SpriteSet | undefined, row: number, column: number,
-  frameWidth: number, frameHeight: number): [number, number] {
-  const pt = anchorPoint(set, tether.anchor, row, column);
+  frameWidth: number, frameHeight: number, facesSource = false): [number, number] {
+  const pt = (facesSource && anchorPoint(set, tether.front_anchor, row, column)) || anchorPoint(set, tether.anchor, row, column);
   if (pt && frameWidth > 0 && frameHeight > 0) return [pt[0] / frameWidth, pt[1] / frameHeight];
   return tether.attach ?? [0.5, 0.55];
+}
+
+/** Whether a side-on figure faces toward where its tether comes from: the last fixed point the line passes (a `via`
+ *  point given as [x, y], those with `when` already resolved away) or else `from`, ahead of his feet on the side he
+ *  faces. Up and down facings never do (no `front_anchor` then). */
+export function tetherFacesSource(tether: Tether, x: number, facing: string | undefined): boolean {
+  if (facing !== 'left' && facing !== 'right') return false;
+  const fixed = (tether.via ?? []).filter((p): p is [number, number] => Array.isArray(p));
+  const src = fixed.length ? fixed[fixed.length - 1] : tether.from;
+  return facing === 'left' ? src[0] < x : src[0] > x;
 }
 
 /** Whether the tether is drawn on this frame: always, unless `only_with_anchor` asks for frames whose set gives the

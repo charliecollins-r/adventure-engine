@@ -105,6 +105,12 @@ USE["ballroom_try6"] = "a try at the ballroom's sixth drawing, not used: pale we
 USE["ballroom_try6b"] = "a second try at the ballroom's sixth drawing, not used: a little coral grew by the left mirror (re-prompted)"
 USE["wireless_card"] += "; and again on the sixth drawing (v5/ the second)"
 pics, total = [], 0.0
+USE["death_grouper"] = ("the grouper's death card: Bartholomew with a helmet in his lips, in the ballroom (Dec 23 2026, round 12: "
+                         "drawn again with the redrawn ballroom and his own sheet attached, so the card is the room the "
+                         "player was in; v1/ is the first, drawn on the ballroom as it was)")
+USE["death_grouper_try1"] = ("a try at the grouper's card, not used: a green fish, the helmet floating outside its mouth and "
+                             "a second glove adrift (re-prompted with his own sheet attached)")
+
 for folder in ["backgrounds/raw", "backgrounds/edit_raw", "sprites/raw", "items/raw", "closeups/raw"]:
     log = SCN / folder / "imagegen-log.jsonl"
     if not log.exists():
