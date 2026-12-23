@@ -6053,6 +6053,7 @@
       "objects": [
         "purser_fish_0",
         "ledger",
+        "ledger_torn",
         "pigeonholes",
         "safe",
         "safe_open",
@@ -23875,17 +23876,73 @@
           ],
           "then": [
             {
-              "type": "add_item",
-              "item": "ledger_page"
-            },
-            {
-              "type": "set_flag",
-              "flag": "page_taken",
-              "value": "true"
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/paper.mp3"
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 0.6
+                    },
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 0.8,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "ledger_page"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "page_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/paper.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "else": [
+                {
+                  "type": "play_pose",
+                  "facing": "left",
+                  "steps": [
+                    {
+                      "sprite_set": "grab_float",
+                      "seconds": 1.4,
+                      "at_frame": 1,
+                      "effects": [
+                        {
+                          "type": "add_item",
+                          "item": "ledger_page"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "page_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/paper.mp3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -23907,10 +23964,69 @@
         }
       ],
       "walk_to": {
-        "x": 476,
-        "y": 616,
-        "facing": "up"
-      }
+        "x": 482,
+        "y": 560,
+        "facing": "left"
+      },
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 476,
+            "y": 618,
+            "facing": "left"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ledger_torn",
+      "name": "Ledger",
+      "description": "Ledger.",
+      "position": {
+        "x": 319,
+        "y": 419
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/ledger_torn.png",
+        "frame_width": 45,
+        "frame_height": 29,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none",
+        "edge_ok": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ]
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "page_taken",
+          "value": "true"
+        }
+      ]
     },
     {
       "id": "pigeonholes",

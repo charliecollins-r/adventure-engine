@@ -23,6 +23,7 @@ Round 13's panel (9.04, red) found the close-ups' words smudged, the keepsakes u
 - **The octopus**: the ink cloud twice as wide with a lamp-lit rim; her Talk a puff that thins.
 - **Gilt Edge**: the rail's fall shakes longer and heavier, with the ceiling's silt across the frame.
 - **The hose standing**: in the deep rooms, standing side-on, the hose came down straight under her helmet's clip and rose behind her legs, so it seemed to end at her boot; a tether's new `rest_behind` (engine: `restX`/`sideBehind` in `engine/tetherPath.ts`, tested) lays it down 14 units behind her, so it rises up her back.
+- **The ledger's page** (routed from Follow the Water's `words-picture` phrase "comes away"): "The page with the purser's note on it comes away in my glove" over a ledger that never changed. She now reaches over the desk's right end (afloat level with the book, booted from the boards; `TWO_SPOTS`) and as her glove closes the right-hand page is torn out: `ledger_torn` (`scripts/build_ledger.py`, the painting's own paper and ink, a ragged stub at the gutter), shown while `page_taken`. Tour stop `pose-ledger-page`.
 - **Small**: the Boots tip said on the promenade, where the Boots button is (the reef's landing tip is the bag alone); design.md calls the crowbar the tyre lever it is.
 
 ## Dec 23 2026: the Marguerite's panel round 13, 9.04 red

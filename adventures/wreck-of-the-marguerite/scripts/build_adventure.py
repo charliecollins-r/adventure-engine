@@ -1485,14 +1485,19 @@ music_objs = [
 
 # ── the purser's office: the ledger, the safe ───────────────────────────────────────────────────────────────────
 SAFE_OPEN = [SS('safe', 'open'), SHOW('safe_open'), SCORE('safe', 3), *SFX('safe_open')]
+PAGE_TAKEN = [ADD('ledger_page'), SF('page_taken'), *SFX('paper')]
 purser_objs = [
     obj('ledger', 'Ledger', "The purser's ledger, open on the desk.", 200, 344, 170, 103, [
         I('look', CLOSE('closeup_ledger')),
-        I('hand', [ADD('ledger_page'), SF('page_taken'), *SFX('paper'),
+        # round 13 (the coordinator, from the words-picture lint): the page is seen to come away: she reaches over
+        # the desk's end from its right (the desk is solid, the floor stops there) and the ledger's right-hand page is
+        # torn out as her glove closes (ledger_torn, build_ledger.py)
+        I('hand', [IF([BOOTED], [GRAB('grab_high', PAGE_TAKEN, 'left')], [GRAB('grab_float', PAGE_TAKEN, 'left')]),
                    SAY("The page with the purser's note on it comes away in my glove, soft as felt. I fold it "
                        "into my bag.")], [NF('page_taken')]),
         I('hand', SAY("The rest is accounts: corkage, laundry, a gentleman's missing hat.")),
-    ], walk_to=(260, 560, 'up')),
+    ], walk_to=(468, 604, 'left')),
+    PATCH('ledger_torn', 'Ledger', 'ledger_torn', visible=True, visible_when=[F('page_taken')]),
     obj('pigeonholes', 'Pigeonholes', 'Pigeonholes stuffed with pulp.', 125, 220, 200, 124, [
         I('look', SAY("Pigeonholes full of what used to be letters. The sea has read them all.")),
     ], look_range=False),
@@ -3254,6 +3259,9 @@ TWO_SPOTS = {
     'crock': ((370, 600, 'right'), (505, 600, 'left')),
     # the octopus on the range: afloat above the crock, glove at her; booted, on the boards below the range
     'tenant_octopus': ((495, 500, 'right'), (520, 640, 'up')),
+    # the ledger (round 13): from the desk's right end (the desk is solid), afloat up level with the book so her glove
+    # comes to its pages; booted on the boards at the desk's end, reaching up over its corner
+    'ledger': ((474, 560, 'left'), (468, 606, 'left')),
 }
 FLOAT_SPOTS |= set(TWO_SPOTS)
 

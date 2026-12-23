@@ -1,0 +1,13 @@
+{
+  "file": "sprites/ledger_torn.png",
+  "frame_width": 45,
+  "frame_height": 29,
+  "columns": 1,
+  "rows": 1,
+  "frame_rate": 0,
+  "scale": 2.0,
+  "anchor": [
+    319.0,
+    419.0
+  ]
+}

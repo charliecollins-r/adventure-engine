@@ -67,7 +67,7 @@ def py(script, *args):
 # items/spanner.png, hammer.png, knife.png), the close-ups
 # (they read the rooms and sprites/source/odile_doll.png), the floor masks; last the picture log, from every raw folder.
 ART = ['build_rooms.py', 'build_gulls.py', 'build_sprites.py', 'build_talk.py', 'build_win.py', 'build_sea_life.py', 'build_tenants.py',
-       'build_reactions.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
+       'build_reactions.py', 'build_intro_reef.py', 'build_overlays.py', 'build_rail_fall.py', 'build_ledger.py', 'build_closeups.py', 'build_floors.py', 'log_pictures.py']
 
 
 def art():
@@ -378,6 +378,9 @@ TOUR = [
     dict(name='purser', at=('after', 'music_to_purser', 'move'), wait=1500),
     dict(name='purser-ledger', at=('after', 'music_to_purser', 'move'), steps=[I('ledger', 'look')],
          wait=1500),
+    # round 13: the page seen torn from the ledger as her glove closes on it (ledger_torn)
+    dict(name='pose-ledger-page', kind='pose', clicks=True, at=('after', 'ledger', 'look'), steps=[I('ledger', 'hand')],
+         wait=1500, expect={'visible': ['ledger_torn']}),
     dict(name='purser-safe-lock', at=('after', 'ledger', 'hand'), steps=[I('safe', 'hand')], wait_for='widget', wait=600),
     dict(name='purser-safe-open', at=('after', 'safe_open', 'hand'), wait=1500, expect={'visible': ['safe_open']}),
     # up the ventilator
