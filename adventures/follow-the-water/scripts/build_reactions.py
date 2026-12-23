@@ -138,6 +138,26 @@ def recoil(cell):
     return out
 
 
+def recoil_back(cell, lean, step):
+    """Side-on, facing right: the body from the waist up `lean` pixels back (a pixel less at the chest's foot), the whole
+    figure `step` pixels back: drawing away from what she faces, her hands down at her sides and nothing in them."""
+    H, W = cell.shape[:2]
+    al = cell[..., 3] > 0
+    ys = np.nonzero(al.any(1))[0]
+    top, foot = ys[0], ys[-1]
+    waist = top + int((foot - top) * 0.45)
+    chest = top + int((foot - top) * 0.25)
+    out = np.zeros_like(cell)
+    for y in range(H):
+        sh = lean if y < chest else (max(0, lean - 1) if y < waist else 0)
+        sh += step
+        if sh:
+            out[y, :W - sh] = cell[y, sh:]
+        else:
+            out[y] = cell[y]
+    return out
+
+
 def eye_of(cell):
     """Her eye on the side idle: two columns in from the face's front edge, a fifth of the way down her head."""
     al = cell[..., 3] > 0
@@ -156,7 +176,11 @@ for name, cells, fps in [
         # the flash: a glint on her eye, bigger, then her hand up to her face, leaning back, the glint fading by it
         ('nell_flinch', [star(side, ex, ey, 1), star(side, ex, ey, 2), star(flinch, ex + 13, ey - 2, 1),
                          *[flinch] * 9], 8),
-        ('nell_clap', [hand_out, side, hand_out, side], 6)]:
+        ('nell_clap', [hand_out, side, hand_out, side], 6),
+        # round 24 (the panel: her flinch from the snake read as drinking, a hand to her face holding something): a
+        # clean recoil: up off her knee leaning away from it, then a half step back, hands down and empty
+        # (two frames, the lean and the step back; the pose step holds the last, build_adventure.py RECOIL_HOLD)
+        ('nell_recoil', [recoil_back(side, 2, 0), recoil_back(side, 3, 2)], 6)]:
     save([c for c in pad_to(cells)], name, fps, directions=['right'])
 
 # ── the torch held up at the cave's opening, its flame streaming into the dark (round 17: "the flame leans into the
@@ -457,21 +481,38 @@ REACT['react_croc_look'] = ([f[0], shift(f[0], 1), shift(f[0], 2), shift(f[0], 1
 # pixels wide and two tall, yellow with a black slit, and rings of ripples spread round the head as it turns; the
 # canvas runs DOWN rows below the croc's foot too, so its prop stands that much lower (build_adventure.py
 # CROC_TURN_DROP), the croc on the water where it always is
-CROC_TURN_DOWN = 3
+# round 24 (the panel: the eyes still read as 2-pixel dots): it also glides a few cells in toward her as it comes
+# round, down the water toward the bank (`glide`: (dx, dy) per frame, dx toward her side), and back out as she backs
+# off, the eyes and the V of ripples going with it, a trail of ripple behind it; one sheet per side of the bank
+# (react_croc_turn: she is west of it, it comes left; react_croc_turn_e: right). The canvas is GLIDE wider each side
+# and GLIDE_DOWN rows deeper, so its foot (CROC_TURN_DOWN) is lower by that.
+GLIDE, GLIDE_DOWN = 6, 3
+CROC_TURN_DOWN = 3 + GLIDE_DOWN
+GLIDE_PATH = [(0, 0), (1, 0), (2, 1), (3, 1), (4, 2), (5, 2), (5, 2), (4, 2), (2, 1), (0, 0)]
 
 
-def croc_turn(cell, arm, pad=16, up=6, down=CROC_TURN_DOWN):
+def croc_turn(cell, arm, pad=16 + GLIDE, up=6, down=CROC_TURN_DOWN, dx=0, dy=0):
     h, w = cell.shape[:2]
     out = np.zeros((h + up + down, w + 2 * pad, 4), np.uint8)
     ripple, foam = (150, 184, 156), (196, 222, 204)
-    ax, ay = pad + 15, up                            # the V's point: between the eyes, at the water line
+    if dx:                                           # the ripple it leaves behind it, from where it lay
+        x0, y0 = pad + w / 2, up + h - 1
+        n = abs(dx) + abs(dy) + 4
+        for k in range(n):
+            t = k / (n - 1)
+            x = int(round(x0 + dx * t - (4 if dx > 0 else -4) * (1 - t)))
+            y = int(round(y0 + dy * t))
+            for yy in ((y - 1) if k % 2 else (y + 1),):
+                if 0 <= yy < out.shape[0] and 0 <= x < out.shape[1]:
+                    out[yy, x] = (*ripple, 255)
+    ax, ay = pad + 15 + dx, up + dy                  # the V's point: between the eyes, at the water line
     for i in range(1, min(arm, 4) + 1):
         for sx in (-1, 1):
             x, y = ax + sx * (i * 2), ay - i
-            for dx in (0, sx):
-                if 0 <= y < out.shape[0] and 0 <= x + dx < out.shape[1]:
-                    out[y, x + dx] = (*(foam if i == arm else ripple), 255)
-    cx, cy = pad + w / 2, up + h - 1.5               # rings round the head, at the water line
+            for ox in (0, sx):
+                if 0 <= y < out.shape[0] and 0 <= x + ox < out.shape[1]:
+                    out[y, x + ox] = (*(foam if i == arm else ripple), 255)
+    cx, cy = pad + w / 2 + dx, up + h - 1.5 + dy     # rings round the head, at the water line
     for k, col in ((arm, foam), (arm - 2, ripple)):
         if k < 1:
             continue
@@ -482,18 +523,21 @@ def croc_turn(cell, arm, pad=16, up=6, down=CROC_TURN_DOWN):
                 if 0.8 <= r <= 1.0 and (x + y) % 2 == 0:
                     out[y, x] = (*col, 255)
     body = np.zeros_like(out)
-    body[up:up + h, pad:pad + w] = cell
+    bx, by = pad + dx, up + dy
+    body[by:by + h, bx:bx + w] = cell
     if arm >= 2:                                     # the eyes come round: wide, yellow, a black slit
         for ex in (11, 16):
             for yy in (0, 1, 2):
                 for xx in (ex, ex + 1, ex + 2):
-                    body[up + yy, pad + xx] = (*((24, 20, 30) if yy == 0 or xx == ex + 1 else (236, 214, 58)), 255)
+                    body[by + yy, bx + xx] = (*((24, 20, 30) if yy == 0 or xx == ex + 1 else (236, 214, 58)), 255)
     on = body[..., 3] > 0
     out[on] = body[on]
     return out
 
 
-REACT['react_croc_turn'] = ([croc_turn(f[0], a) for a in (0, 1, 2, 3, 4, 5, 5, 4, 3, 2)], 4)
+_ARMS = (0, 1, 2, 3, 4, 5, 5, 4, 3, 2)
+REACT['react_croc_turn'] = ([croc_turn(f[0], a, dx=-gx, dy=gy) for a, (gx, gy) in zip(_ARMS, GLIDE_PATH)], 4)
+REACT['react_croc_turn_e'] = ([croc_turn(f[0], a, dx=gx, dy=gy) for a, (gx, gy) in zip(_ARMS, GLIDE_PATH)], 4)
 f = frames('snake')
 REACT['react_snake'] = ([f[i] for i in (9, 10, 9, 10, 0)], 6)
 

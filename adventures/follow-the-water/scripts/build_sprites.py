@@ -71,7 +71,7 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/capuchin.png (with the mirror), capuchin_eat.png
     sprites/launch.png, launch_look.png, launch_wave.png
     sprites/plane.png       the Cub in flight, two frames (the intro cinematic)
-    sprites/prop_mirror.png   the mirror falling and in the leaves, read from its icon's art
+    sprites/mirror_ground.png the mirror falling (its first frame) and glinting in the leaves, read from its icon's art
     items/<item>.png        inventory icons, on their own grid, drawn 5x
     sprites/nell.json       frame size, stride, mouth point and the poses' hand points
 """
@@ -1119,7 +1119,8 @@ def win_card_launch():
     src[115:240, 140:430] = True
     src &= ~cv2.dilate(hole.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
     out = E.patch_fill(low, hole, src, half=3, row_window=6)
-    boat = read(ln_rgb, ln[1], (ln[1][0][1].stop - ln[1][0][1].start) / 150)
+    # round 24 (the panel: he shaded his eyes at a boat already beached): his wave, as in the game's last shot
+    boat = read(ln_rgb, ln[2], (ln[2][0][1].stop - ln[2][0][1].start) / 150)
     ys, xs = np.nonzero(boat[..., 3])
     boat = boat[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     bh, bw = boat.shape[:2]
@@ -1284,7 +1285,45 @@ def small(name, cells_wide):
     return fringe(S.crop_to_content(P.cells(crop, g)))
 
 
-save([small('mirror', 9)], 'prop_mirror', frame_rate=0)
+
+
+# round 24 (the panel: the mirror the capuchin drops read as a white speck in the leaves): on the ground it catches the
+# sun, a little four-point star opening over its glass and closing again now and then (build_adventure.py plays it as
+# a slow `sprite.sequence`: mostly still, then the glint), on a canvas tall and wide enough for the star, the mirror at
+# its foot so it lies where it did
+def mirror_ground():
+    m = small('mirror', 9)
+    mh, mw = m.shape[:2]
+    W, H = 19, mh + 7
+    x0 = (W - mw) // 2
+    base = np.zeros((H, W, 4), np.uint8)
+    al = m[..., 3] > 0
+    for y in range(mh):                                  # a pixel of shadow under its lower edge, on the leaves
+        for x in range(mw):
+            if al[y, x] and (y + 1 == mh or not al[y + 1, x]):
+                base[H - mh + y + 1 if H - mh + y + 1 < H else H - 1, x0 + x] = (28, 22, 14, 255)
+    base[H - mh:, x0:x0 + mw][al] = m[al]
+    lum = np.where(al, m[..., :3].astype(int).sum(2), -1)
+    gy, gx = np.unravel_index(np.argmax(lum), lum.shape)          # the brightest pixel of the glass
+    cy, cx = H - mh + gy, x0 + gx
+    out = [base]
+    # the star opens (arms 2, then 5 with a diagonal spark) and closes: the sun caught once
+    for arm in (2, 5):
+        f = base.copy()
+        f[cy, cx] = (*GLINT_C['W'], 255)
+        for d in range(1, arm + 1):
+            c = GLINT_C['W' if d <= arm // 2 else ('Y' if d < arm else 'O')]
+            for yy, xx in ((cy - d, cx), (cy + d, cx), (cy, cx - d), (cy, cx + d)):
+                if 0 <= yy < H and 0 <= xx < W:
+                    f[yy, xx] = (*c, 255)
+        if arm == 5:
+            for sy, sx in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
+                f[cy + sy, cx + sx] = (*GLINT_C['Y'], 255)
+        out.append(f)
+    return out
+
+
+save(mirror_ground(), 'mirror_ground', frame_rate=6)
 
 # ── fire, drawn here one cell per game pixel (round 12: the old 9x8 drawing was scaled up 2x and 3x, a blob at three
 # times the game's pixel size beside the rooms' own pixels) ────────────────────────────────────────────────────────
@@ -1426,27 +1465,49 @@ def trodden_path(w=74, h=46, top=40, seed=7):
             out.append(v)
         return out
     left, right = walk(h), walk(h)
-    start = [max(0, 1 + v) for v in walk(w, 0.6, 2)]
+    # round 24 (the panel: the top a speckled noise band, the sides comb-toothed): a hand-placed rim. The top line
+    # steps at most a pixel from column to column and is drawn as a solid row of dark earth with a mid row under it;
+    # each side is an unbroken band of pressed fronds two pixels wide (its shade changing every few rows, not every
+    # pixel) with a dark earth line inside it; the earth between is laid in short runs of one colour, not speckle
+    start, v = [], 1
+    for _ in range(w):
+        if rng.random() < 0.35:
+            v = int(np.clip(v + rng.choice([-1, 1]), 0, 3))
+        start.append(v)
+    run_c, run_n = earth[0], 0
     for y in range(h):
         half = (top + (w - top) * y / (h - 1)) / 2
         wob = int(round(np.sin(y * 0.45) * 1.5))
         cx = w / 2 + wob
+        band = fern[(y // 3) % 3] if (y // 3) % 3 != 2 else fern[0]
         for x in range(w):
             d = x + 0.5 - cx
             edge = half + (left[y] if d < 0 else right[y])
             d = abs(d)
-            if d > edge + 3:
+            if d > edge + 1:
+                run_n = 0
                 continue
-            if d > edge - 1:                              # a frond pressed flat along the edge
-                if rng.random() < 0.7:
-                    a[y, x] = (*fern[rng.integers(3)], 255)
+            if y < start[x]:                              # the painted floor above the strip's top line
                 continue
-            if y < start[x]:                              # the ragged top: the painted floor until this column's row
+            if d > edge - 1:                              # the pressed fronds along the edge, unbroken
+                a[y, x] = (*band, 255)
                 continue
-            c = earth[rng.integers(4)] if rng.random() < 0.35 else earth[0]
-            if rng.random() < 0.04:
-                c = litter
-            a[y, x] = (*c, 255)
+            if d > edge - 2:                              # a dark line of earth inside them
+                a[y, x] = (*earth[3], 255)
+                continue
+            if y == start[x]:                             # the top line: dark earth, then a mid row
+                a[y, x] = (*earth[3], 255)
+                continue
+            if y == start[x] + 1:
+                a[y, x] = (*earth[1], 255)
+                continue
+            if run_n <= 0:
+                run_c = earth[0] if rng.random() < 0.6 else earth[int(rng.integers(1, 3))]
+                if rng.random() < 0.04:
+                    run_c = litter
+                run_n = int(rng.integers(2, 5))
+            run_n -= 1
+            a[y, x] = (*run_c, 255)
     for _ in range(9):                                      # splinters off the spar, lying along the drag
         y, x = int(rng.integers(6, h - 3)), int(w / 2 + rng.integers(-14, 14))
         for k in range(int(rng.integers(2, 5))):
@@ -1476,11 +1537,14 @@ def sunlit_path():
     ferns = [(62, 92, 36), (82, 116, 44), (106, 140, 54)]
     # round 23 (the panel: the checker between bands read as code): each column's bands start a little higher or
     # lower (a slow random walk across the strip), so the light comes on in ragged whole-pixel steps
+    # round 24 (the panel: the band edges read as a comb): the offset holds for a run of 4-8 columns before it steps,
+    # so each band's edge is a few long flat steps, not a tooth every column
     rng = np.random.default_rng(23)
     off, v = [], 0.0
-    for _ in range(a.shape[1]):
-        v = float(np.clip(v + rng.choice([-0.25, 0, 0.25]), -0.75, 0.75))
-        off.append(v)
+    while len(off) < a.shape[1]:
+        v = float(np.clip(v + rng.choice([-0.34, 0.34]), -0.7, 0.7))
+        off += [v] * int(rng.integers(4, 9))
+    off = off[:a.shape[1]]
     for y in range(h):
         k = (y - h * 0.3) / (h * 0.7) * len(suns)
         for x in range(a.shape[1]):
@@ -1591,25 +1655,36 @@ def lane_debris(w=96, h=22, seed=20):
     a = np.zeros((h, w, 4), np.uint8)
     leaves = [(58, 96, 34), (80, 122, 42), (104, 146, 52), (46, 76, 28)]
     lit, bark, dark, ink, shade = (150, 134, 104), (112, 98, 76), (76, 64, 50), (26, 20, 14), (34, 27, 18)
-    def log(x, y, n, rise):
-        """A log n pixels long from (x, y), its top row rising one pixel every `rise` columns (0: level)."""
-        tops = [y - (k // rise if rise > 0 else 0) for k in range(n)]
+    def log(x, y, n, rise, phase=0, stub=None, thick=0):
+        """A log n pixels long from (x, y), its top row rising one pixel every `rise` columns (0: level; negative:
+        falling). Round 24 (the panel: the two cut logs were one sprite): `phase` moves its furrows and plates along
+        it, `thick` adds rows of bark, `stub` puts a snapped branch stub on its top at that column."""
+        tops = [y - (k // rise if rise > 0 else -(k // -rise) if rise < 0 else 0) for k in range(n)]
         for k, t in enumerate(tops):
             xx = x + k
+            kk = k + phase
             # round 22 (the panel: smooth bands with ringed ends read as pipes): furrowed bark, its top edge broken
             # by a raised plate now and then, dark cracks running across it
-            furrow = k % 4 == 1 or k % 7 == 4
-            if k % 6 == 3:
+            furrow = kk % 4 == 1 or kk % 7 == 4
+            for extra in range(thick):                  # a thicker trunk: more bark below the lit top
+                a[t + 3 + extra, xx] = (*(dark if furrow else bark), 255)
+            t2 = t + thick
+            if kk % 6 == 3:
                 a[t - 2, xx] = (*ink, 255)              # a bark plate standing proud of the line
                 a[t - 1, xx] = (*bark, 255)
             else:
                 a[t - 1, xx] = (*ink, 255)              # outline over the bark
             a[t, xx] = (*(bark if furrow else lit), 255)
-            a[t + 1, xx] = (*(dark if furrow else lit if k % 5 == 2 else bark), 255)
+            a[t + 1, xx] = (*(dark if furrow else lit if kk % 5 == 2 else bark), 255)
             a[t + 2, xx] = (*(dark if furrow else bark), 255)
-            a[t + 3, xx] = (*dark, 255)
-            a[t + 4, xx] = (*ink, 255)
-            a[t + 5, xx] = (*shade, 255)                # its shadow on the dirt
+            a[t2 + 3, xx] = (*dark, 255)
+            a[t2 + 4, xx] = (*ink, 255)
+            a[t2 + 5, xx] = (*shade, 255)               # its shadow on the dirt
+        if stub is not None:                            # a snapped branch stub standing off its top, an ochre break
+            t = tops[stub]
+            for dy, dx, c in ((-1, 0, bark), (-2, 0, bark), (-2, 1, ink), (-3, 1, OCHRE[1]), (-3, 0, ink),
+                              (-1, 1, ink), (-1, -1, ink), (-2, -1, ink), (-4, 1, ink)):
+                a[t + dy, x + stub + dx] = (*c, 255)
         for e, side in ((0, -1), (n - 1, 1)):           # the cut ends: a ragged bark rim round a hacked ochre face
             t = tops[e]
             for i, dx in enumerate((0, side)):
@@ -1620,7 +1695,8 @@ def lane_debris(w=96, h=22, seed=20):
                     a[t + dy, xx] = (*c, 255)
             a[t + 1: t + 3, x + e + 2 * side] = (*ink, 255)   # the hacked end, narrower than the log
     log(3, 11, 22, 6)                                   # down the lane's left side, rising toward the clearing
-    log(70, 15, 20, 0)                                  # and lying along its right
+    log(68, 13, 24, -8, phase=3, stub=9, thick=1)       # and a thicker one along its right, a stub on it,
+    a[:, 64:] = a[:, 64:][:, ::-1].copy()               # turned end for end, its hacked end toward the lane
     for _ in range(26):                                 # torn leaves beside the logs, off the lane's middle
         x = int(rng.integers(1, w - 6)); y = int(rng.integers(3, h - 2))
         if 24 < x < 70:

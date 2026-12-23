@@ -88,10 +88,16 @@ FLOORS = {
                F(100, 170, 520), F(170, 262, 585), F(255, 320, 646), F(880, 960, 640)]),   # the ferns
     'cave': ([(280, 513), (360, 493), (480, 487), (595, 500), (626, 527), (606, 568), (555, 600), (470, 618),
               (350, 612), (290, 583), (260, 547)], []),
-    'river': ([(150, 487), (300, 467), (420, 460), (640, 467), (740, 493), (790, 533), (780, 600), (600, 640),
+    # round 24: the gravel past the heap's right end runs up to the cane (745, 482), where she kneels by the snake
+    'river': ([(150, 487), (300, 467), (420, 460), (640, 467), (745, 482), (790, 520), (780, 600), (600, 640),
                (300, 640), (190, 600), (150, 533)],
-              [[425, 400, 215, 178],             # the driftwood heap
-               HELICONIA_L, F(170, 282, 578), F(590, 712, 614), F(712, 790, 553), F(785, 960, 535)]),
+              # the driftwood heap, to the foot of its lowest log and past its right-hand tips (round 24: the walk
+              # round to the snake ran along the logs' feet and read as walking through the heap)
+              [[417, 400, 205, 196], [622, 400, 42, 150],      # the logs' feet to 596; its right-hand tips end higher
+               # the rock at the foot (round 24: the cut under the heap was the log's, 590 to 712 from 614, and left
+               # no way round below the heap once its foot came down; the rock stands from 652, the log's tip from 632
+               # sloping up to 620)
+               HELICONIA_L, F(170, 282, 578), F(604, 650, 652), F(650, 690, 632), F(690, 712, 620), F(712, 790, 553), F(785, 960, 535)]),
     # the five side views (Dec 18 2026): the open sand, plaza, bank and lane each painting shows, kept off the water
     'pool': ([(350, 598), (420, 566), (560, 556), (660, 550), (695, 556), (700, 584), (680, 604),
               (600, 612), (470, 620), (430, 680), (340, 680), (338, 630)],

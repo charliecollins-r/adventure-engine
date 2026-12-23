@@ -171,7 +171,7 @@ character = {
         'wave': S('nell_wave'),                  # the finale: her arm up, waving to the boatman (FLASH below)
         # her gestures for the deeds she describes, played on her where she stands so she isn't turned to the camera
         # to tell them (owner, Dec 21 2026; build_reactions.py: drawn from her pose sheets in whole pixels)
-        **{n: S(f'nell_{n}') for n in ('reach', 'hand_out', 'kneel', 'eat', 'flinch', 'clap')},
+        **{n: S(f'nell_{n}') for n in ('reach', 'hand_out', 'kneel', 'eat', 'flinch', 'clap', 'recoil')},
         **{n: S(f'nell_{n}_r', directions=['right']) for n in ('chop_up', 'chop_down', 'mirror', 'torch')},
     },
     'frame_width': IDLE['frame_width'], 'frame_height': IDLE['frame_height'], 'scale': IDLE['scale'],
@@ -637,7 +637,7 @@ creek_objs = [
         U('tube_creek', SAY("It's full.")),
         U('tube_boiled', SAY("That's boiled. I'm not mixing it with raw.")),
         U('lighter', SAY("Sparks over water. Useful as a joke.")),
-    ], walk_to=(470, 550, 'right')),
+    ], walk_to=(470, 562, 'right')),
     obj('bamboo', 'Green bamboo', 'A clump of thick green bamboo.', 400, 0, 170, 390, [
         I('look', SAY("Green bamboo, thick as my arm. Each joint is closed at the node: cut one below the node and "
                       "it's a pot. Green, it won't burn through while the water in it boils.")),
@@ -798,7 +798,7 @@ fig_objs = [
         U('bananas', SAY("He's got one. Greedy, but not that greedy.")),
     ], walk_to=(420, 560, 'left'), look_range=False, visible=False, sprite=S('capuchin_eat', pass_through=False)),
      'position': {'x': 345, 'y': 270 + CAP_TAIL_DY}},
-    prop('mirror_drop', 'Mirror', 340, 262, S('prop_mirror', pass_through=True), visible=False),
+    prop('mirror_drop', 'Mirror', 340, 262, S('mirror_ground', pass_through=True), visible=False),   # its first frame
     # the swing's sheet stands at the foot of his reach: its top is his seat on the branch (345, 270)
     prop('capuchin_hang', 'Capuchin', 353, 353, S('capuchin_hang', pass_through=True), visible=False),
     prop('capuchin_offer', 'Nell', 420, 560, S('nell_offer_l', pass_through=True), visible=False),
@@ -808,7 +808,9 @@ fig_objs = [
         I('hand', [ADD('mirror'), SF('mirror_taken'), HIDE('mirror_ground'), SCORE('mirror', 3),
                    SAY("My signal mirror. Polished steel with a sighting hole in the middle. On a sunny day it can be "
                        "seen ten miles off.")]),
-    ], walk_to=KNEEL_SPOT((330, 581)), visible=False, look_range=False, sprite=S('prop_mirror')),
+    ], walk_to=KNEEL_SPOT((330, 581)), visible=False, look_range=False,
+        # round 24: it glints in the leaves now and then (build_sprites.py mirror_ground)
+        sprite=S('mirror_ground', sequence=[0] * 14 + [1, 2, 2, 1])),
     exit_obj('fig_to_crash', 'Back to the crash', 'The path back to the Cub.', (0, 470, 80, 230),
              (80, 520, 'left'), [VIEW('crash', at=(672, 564))]),   # she walks out on the trodden path
     exit_obj('fig_to_ruin', 'Path east', 'A path going on east past the fig.', (880, 400, 80, 220),
@@ -1015,7 +1017,11 @@ trail_objs = [
                         {'sprite_set': 'reach', 'seconds': 1.0},
                         {'sprite_set': 'kneel', 'seconds': 0.8},
                         {'sprite_set': 'kneel', 'seconds': 0.9,
-                         'effects': [REM('liana'), SF('line_tied'), SHOW('hand_line'), SCORE('line', 2)]}]},
+                         'effects': [REM('liana'), SF('line_tied'), SHOW('hand_line'), SCORE('line', 2)]}],
+                     # round 24 (the panel: she stood over the drawn wrap once it was tied): a step back off the
+                     # trunk to look at her knot
+                     'then': [TRAVERSE([(388, 472)], None, 'walk', facing='right',
+                                       then=[{'type': 'set_character', 'facing': 'right'}])]},
                     SAY("Two turns round the ceiba and a bowline, the way Pruitt drilled it into us at Albrook. I throw "
                         "the coil down the bank. A hand line, down the mud and across.")]),
         U('machete', SAY("No. That tree is my anchor.")),
@@ -1236,22 +1242,32 @@ HAIL_LINE = "Here! Over here!"
 # round 21: from its idle out in the river (LAUNCH_AT) it runs in along the near water to a hull's length off her bar,
 # its bow clear of her (x 345 and on), throwing a bow wave and a wake (build_sprites.py launch_foam: a floor-layer
 # sprite run along the same path, FOAM_DROP game pixels lower, under the hull)
-LAUNCH_WAVE_PATH = [(424, 416), (382, 428), (356, 432)]
-LAUNCH_RUN = 3.4
+# round 24 (the panel: it moved only from x 424 to 356 and she never went to it, though design.md says she does): it
+# runs all the way in, its bow nosing onto the gravel at the bar's near end (LAUNCH_BEACH, the bar's edge about y 455
+# there), and she walks down from her mark to meet it at the water's edge (MEET_AT), in front of its bow
+LAUNCH_BEACH = (322, 454)
+LAUNCH_WAVE_PATH = [(430, 414), (392, 430), (352, 444), LAUNCH_BEACH]
+LAUNCH_RUN = 3.6
+MEET_AT = (262, 500, 'right')
 FOAM_DY = 8                                    # build_sprites.py FOAM_DROP: 3 game pixels under the hull's foot
 # round 20 (the panel: on "Here! Over here!" she stood idle, arms down, while the launch ran in): she waves through her
 # call, the launch's run and the dip to black, until the card covers her (five waves of the arm, about 7.5 s: the call
 # about 1.9 s, the run 3 s, the fade 1.4 s and its hold)
-WAVE_TIMES = 5
+# round 24: three waves (about 4.5 s: her call and most of his line), then she walks down to the boat as it comes in
+WAVE_TIMES = 3
 WAVE = {'type': 'play_pose', 'steps': [{'sprite_set': 'wave', 'seconds': ANIM('wave')}] * WAVE_TIMES, 'facing': 'right',
-        'then': [{'type': 'set_character', 'sprite_set': 'idle', 'facing': 'right'}]}
+        'then': [TRAVERSE([MEET_AT[:2]], None, 'walk', from_here=True, facing=MEET_AT[2],
+                          then=[{'type': 'set_character', 'sprite_set': 'idle', 'facing': MEET_AT[2]}])]}
 # round 22 (the panel, REAL film 088: the flash came after she had lowered the mirror, a 2.6 s aim under a 7.4 s
 # line): the flash lands on "him", the line's last word (a mark in the take, audio/voice/marks.json), and the aim is
 # held until the flash has faded (MIRROR_HOLD, read by pose_props for the launch)
 FLASH_AT = voicekit.marks(os.path.join(SCN, 'audio', 'voice'))('nell_5f693825', 'him')
 FLASH_CUE = 0.6
 MIRROR_HOLD = round(FLASH_AT + FLASH_CUE, 2)
-HAIL_AFTER = round(FLASH_CUE + 0.1, 2)   # the wave starts as the aim is put away (MIRROR_HOLD)
+HAIL_AFTER = round(FLASH_CUE + 0.1, 2)
+# round 24: the dip to black waits, after his line, until she has walked down to the boat: three waves from her call
+# (BEAT wait HAIL_AFTER), then the walk; his line starts after her 1.9 s call and runs about 4.1 s
+FINALE_REST = 1.0   # the wave starts as the aim is put away (MIRROR_HOLD)
 # round 23 (the panel: the flash was a faint warm lift of the whole frame): a star of sun opens on her mirror's glass
 # and a patch of light sits on the boatman's face (build_sprites.py mirror_glint, flash_spot), each held a moment and
 # gone (a run on the spot with hide_at_end: the object is hidden again as the run ends). The mirror's glass is read
@@ -1285,15 +1301,27 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
                   MOVE_OBJ('launch_foam', [(x, y + FOAM_DY) for x, y in LAUNCH_WAVE_PATH], LAUNCH_RUN,
                            hide_at_end=True, fade_out=0.6),
                   *SFX('engine'), after_voice=True, wait=0.1),
-             BEAT(CUE('fade_to_black', seconds=1.4, hold=1.6, fade_back=0.8), wait=3.6),
-             BEAT(WIN_CARD, wait=1.5), in_view=False)]
+             # round 24 (the panel: the dip to black came back up on the same shot before the card, which read as a
+             # bug): once she has met the boat the picture goes to black and the card comes in the black (the fade
+             # back runs behind the card)
+             BEAT(CUE('fade_to_black', seconds=1.2, hold=3.0, fade_back=0.8), after_voice=True, wait=FINALE_REST),
+             BEAT(WIN_CARD, wait=1.4), in_view=False)]
 # the fer-de-lance asleep at the foot of the heap (owner, Dec 17 2026: danger): seen in the Look, warned on the first
 # reach, a bite on the second. Rapping the heap with the machete from the near end sends it off to the river.
 SNAKE_HERE = NF('snake_gone')
 # the bite is staged on her own `bitten` set (the snake composed at her side, build_sprites.py): she walks round to
 # stand just right of where it lies, facing it, so the drawn snake lands on the real one's spot (660, 470)
+# round 24 (the panel: she walked through the heap and stood on the snake's spot, the snake gone behind her): the spot
+# is worked out from where the snake really lies (SNAKE_AT; it was still read from an older place, 24 units off), so she
+# stops at its right, facing it, the drawn coil exactly on the real one and none of her over it; the walk there runs
+# below the heap (build_floors.py cuts the heap to its painted foot)
+SNAKE_AT = (684, 486)                       # on the pale gravel just past the heap's right end, where its dark back reads
 _SN = NELL['poses']['bitten']['snake']
-BITE_SPOT = (round(660 + _SN[0] * 2), round(470 + _SN[1] * 720 / 270))
+BITE_SPOT = (round(SNAKE_AT[0] + _SN[0] * 2), round(SNAKE_AT[1] + _SN[1] * 720 / 270))
+# round 24 (the panel: "my hand an inch away" from the heap's near end, the snake 80 units off at its far end): the
+# first reach is made at the snake's end of the heap, down on her knee on the gravel to its right, facing it, her hand
+# at the coil (SNAKE_KNEEL; snake_warn_stage), and she recoils from it, hands back (nell_recoil, build_reactions.py)
+SNAKE_KNEEL = (BITE_SPOT[0] + 12, BITE_SPOT[1] + 10)
 SNAKE_BITE = DEATH("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
                    "Yellow Chin", "The barba amarilla doesn't move until it does. Never put a hand where a snake can "
                                   "reach: rap the heap with the machete from the near end, and let it go.",
@@ -1419,7 +1447,7 @@ river_objs = [
 ]
 for o in river_objs:
     if o['id'] == 'snake':
-        o['position'] = {'x': 684, 'y': 486}     # on the pale gravel, where its dark back reads
+        o['position'] = {'x': SNAKE_AT[0], 'y': SNAKE_AT[1]}
     # round 17 (the panel): idling on the water left of the smoke column, the boatman shading his eyes in the clear
     # (at (505, 435) its hull sat on the gravel's edge and the smoke hid him)
     if o['id'] in ('launch', 'launch_look', 'launch_wave'):
@@ -1707,7 +1735,8 @@ CROC_EVENTS = [
        'effects': [SF('croc_warned'), SF('croc_edge', 'false'), {'type': 'set_character', 'facing': facing},
                    SAY("The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the "
                        "clay. Two body lengths, Pruitt said."),
-                   {'type': 'play_pose', 'steps': [{'object': 'croc_turn', 'seconds': 2.4}], 'hide_player': False,
+                   {'type': 'play_pose', 'steps': [{'object': 'croc_turn' if side == 'west' else 'croc_turn_e',
+                                                    'seconds': 2.4}], 'hide_player': False,
                     'instead_of': ['croc'], 'then': [TRAVERSE([CROC_BACK[side]], from_here=True,
                                                               then=[{'type': 'set_character', 'facing': 'down'},
                                  # not once she has it: a click on the tin made on the walk out is played as it
@@ -1830,9 +1859,12 @@ hill_objs = [
 for o in aguada_objs:
     if o['id'] == 'croc':
         o['position'] = {'x': CROC_REST[0], 'y': CROC_REST[1]}      # in the open water between the lily pads
-CROC_TURN_DROP = round(3 * 720 / 270)                # build_reactions.py CROC_TURN_DOWN rows below the croc's foot
+CROC_TURN_DROP = round(6 * 720 / 270)                # build_reactions.py CROC_TURN_DOWN rows below the croc's foot
 aguada_objs.append(prop('croc_turn', 'Crocodile', CROC_REST[0], CROC_REST[1] + CROC_TURN_DROP,
                         S('react_croc_turn', pass_through=True), visible=False))
+# round 24: the same turn gliding the other way, for her on the east half of the bank (build_reactions.py)
+aguada_objs.append(prop('croc_turn_e', 'Crocodile', CROC_REST[0], CROC_REST[1] + CROC_TURN_DROP,
+                        S('react_croc_turn_e', pass_through=True), visible=False))
 
 # ── the jungle as a larder (owner, Dec 19 2026: "food is available in 75% of the screens ... how rich the jungle is
 # in nutrients. So you can find edible food anywhere. So we never get rid of the meter. And we put some like poisonous
@@ -1904,9 +1936,11 @@ trail_objs += [
     ], walk_to=TAKE_SPOT, look_range=False, sprite=S('food_tortillas', pass_through=False)),
     prop('tortilla_toss', 'Tortilla', *TOSS_PATH[0], S('tortilla_toss', pass_through=True), visible=False, layer='front'),
 ]
+CREEK_KNEEL = (470, 562, 'right')                    # round 24: on the bank's edge, not in the creek
 # the tube in her fist at the creek (HELD_PROP): placed from her kneel's spot by the offset build_reactions.py measured
 _TUBE_AT = json.load(open(os.path.join(SCN, 'sprites', 'tube_in_hand_at.json')))['at']
-creek_objs += [prop('creek_tube', 'Bamboo', round(470 + 2 * _TUBE_AT[0]), round(550 - _TUBE_AT[1] * 720 / 270),
+creek_objs += [prop('creek_tube', 'Bamboo', round(CREEK_KNEEL[0] + 2 * _TUBE_AT[0]),
+                     round(CREEK_KNEEL[1] - _TUBE_AT[1] * 720 / 270),
                     S('tube_in_hand', pass_through=True), visible=False, layer='front')]
 
 
@@ -2968,7 +3002,9 @@ adventure = {
                               'lianas_kneel': 'she kneels: the frame is cropped to the kneeling figure'},
                  # round 18: he is swapped in from the tail-swing sheet, whose top is his seat (the sheet's foot
                  # is his lowest reach, so the two positions are 82 units apart though he never jumps)
-                 'pop_in': {'capuchin_eat': 'swapped in from capuchin_hang at the top of its swing, on his seat'},
+                 'pop_in': {'capuchin_eat': 'swapped in from capuchin_hang at the top of its swing, on his seat',
+                            # round 24: it glints now and then, so it counts as animated
+                            'mirror_ground': 'where mirror_drop lands'},
                  'stand_spot': {'launch_look': 'she signals the launch out on the river from her mark on the bar (the mirror, a wave, a shout): across water, never a reach',
                                 'far_river': 'a view across the valley from the lip of the plateau: she looks, she does not reach',
                                 'orchids': 'high on the tree past the boulder: her Hand declines to pick them, from the path',
@@ -2987,7 +3023,13 @@ adventure = {
                  # round 13: design.md's opening section is checked against setting.intro_scenes (tools/lint/design-opening.mjs)
                  'design_opening': True,
                  # round 19: a run that ends on her, or a pose turned from what she acts on (the launch at the fire)
-                 'move_near': True,
+                 # round 24: at the finale she walks up to the beached launch on the bar, in front of its stern
+                 'move_near': {'accept': {'launch_look use_item mirror': 'she meets the beached launch'}},
+                 # round 24: at the heap she kneels at the snake's end, facing the snake, the heap's box behind her
+                 'deed_facing': {'driftwood': 'she faces the snake, left of the heap'},
+                 # round 24: no scripted walk through or onto a sprite (the snake's second try did both); the walk
+                 # out down the lane goes only once it is cut, when the fallen tops are hidden
+                 'walk_through': {'accept': {'crash_to_swath': 'only once the tops are cut'}},
                  # fully voiced since Dec 20 2026 (809 of 809 lines; only the four {item}/{object} catch-alls are
                  # captions, by design); the narrator reads nothing else
                  'voice_pending': {'narrator': "David reads the opening, every death card and the win card's close; nothing else is his"}},
@@ -3189,7 +3231,8 @@ def snap_to_floors(adventure):
 # state changes ride the pose's last step (they land as the blade comes down); the words are said beside it.
 POSED = {
     'fire_pit': ('kneel', (575, 495, 'right')),
-    'creek_water': ('kneel', (470, 550, 'right')),
+    # round 24 (the panel: she knelt in the water): her knees on the bank's dry edge, her hand at the water
+    'creek_water': ('kneel', CREEK_KNEEL),
     'bamboo': ('chop', (390, 550, 'right')),
     'bananas_plant': ('chop', BANANA_SPOT),
     'lianas': ('chop', (640, 560, 'right')),
@@ -3381,6 +3424,9 @@ def voice_catch_alls(adventure):
 # on her where she stands (play_pose with her sprite_set: a reach, a hand held out, a kneel, a hand to her mouth, a
 # clap), the line said over it (a line said over one of her sets doesn't turn her to the camera). Presentation only:
 # nothing here sets a flag, state or item, and every pose puts back what it stood in for, so the proof is unchanged.
+RECOIL_HOLD = 1.15   # the recoil's two frames, then its last held (it was eight frames, five the same)
+
+
 def _anim_secs(name):
     d = json.load(open(os.path.join(SCN, 'sprites', f'{name}.json')))
     return round(d['columns'] / max(1, d['frame_rate'] or 1) + 0.15, 2) if d.get('frame_rate') else 1.0
@@ -3703,6 +3749,31 @@ def food_flags(adventure):
                 it['then'] = then + [SF(f'ate_{food}')]
 
 
+def snake_warn_stage(adventure):
+    """Round 24: every first reach at the heap or the snake that shows her the snake (REAR_UP in a pose) is made at the
+    snake's end: answered in place, she walks round below the heap to SNAKE_KNEEL, kneels facing the coil, the snake
+    draws back and she recoils (her own sets, so it plays wherever she comes from); its words and flag follow the walk."""
+    n = 0
+    for o in adventure['objects']:
+        for it in o.get('interactions', []):
+            then = it['then'] if isinstance(it['then'], list) else [it['then']]
+            pose = next((e for e in then if e.get('type') == 'play_pose'), None)
+            if pose is None or REAR_UP not in [x for st in pose['steps'] for x in st.get('effects', [])]:
+                continue
+            deeds = [x for st in pose['steps'] for x in st.get('effects', []) if x != REAR_UP]
+            steps = [{'sprite_set': 'kneel', 'seconds': 0.9},
+                     {'sprite_set': 'kneel', 'seconds': 0.6, 'effects': [REAR_UP]},
+                     {'sprite_set': 'recoil', 'seconds': RECOIL_HOLD, **({'effects': deeds} if deeds else {})}]
+            rest = [e for e in then if e is not pose]
+            it['in_place'] = True
+            it['then'] = [TRAVERSE([SNAKE_KNEEL], None, 'walk', from_here=True, facing='left',
+                                   then=[{'type': 'play_pose', 'steps': steps, 'facing': 'left',
+                                          'then': [{'type': 'set_character', 'sprite_set': 'idle', 'facing': 'left'}]},
+                                         *rest])]
+            n += 1
+    assert n >= 5, n
+
+
 if __name__ == '__main__':
     # one source for a posed thing's spot: its own walk_to must be the pose's (POSED once silently overrode it, which
     # undid a stand-spot fix; panel round 2, Builder)
@@ -3713,6 +3784,7 @@ if __name__ == '__main__':
     pose_props(adventure)
     item_lines(adventure)
     REACTED = react_pass(adventure)
+    snake_warn_stage(adventure)
     food_flags(adventure)
     named_swap(adventure, 'tito', 'Don Tito', 'met_tito')
     check_score(adventure)
