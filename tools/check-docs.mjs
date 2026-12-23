@@ -28,7 +28,9 @@
  * card's `metadata.play_time` as written (plain hyphen), and every panel average it gives beside a game's name in "How
  * they are reviewed", and in the chart's alt text, is the one in reviews/<id>/latest.json.
  *
- * And the framing (oneShotClaims): no public copy or card words claim a finished game from one prompt (owner, Dec 19 2026).
+ * And the framing (oneShotClaims): no public copy or card words claim a finished game from one prompt (owner, Dec 19 2026),
+ * and no card words (an adventure's `metadata` strings: credits, made_note, …) open with "Made by an AI agent"
+ * (AI_BOAST_OPENING; owner, Dec 18-19 2026: an agent lays the foundation, people make it lovable).
  */
 import { readFileSync, readdirSync, existsSync, statSync } from 'fs';
 import { join, relative, dirname } from 'path';
@@ -308,6 +310,9 @@ export const ONE_SHOT = [
 ];
 export const ONE_SHOT_FILES = ['README.md', 'ADVENTURE_BUILDER.md', 'CONTRIBUTING.md', 'docs/STEAM.md',
   'client/src/components/AdventureLoader.tsx', 'client/src/components/AdventureCard.tsx', 'client/src/components/BuildClips.tsx'];
+/** Card words that open by crediting the AI alone ("Made by an AI agent: story, puzzles, code …"). Narrow on purpose:
+ *  only the opening of a card string; say "An AI agent laid the foundation: …" and what people added instead. */
+export const AI_BOAST_OPENING = /^\s*Made\s+(?:entirely\s+)?by\s+(?:an?\s+)?AI\b/i;
 export function oneShotClaims({ root = ROOT, texts } = {}) {
   const out = [];
   const check = (where, text) => { for (const re of ONE_SHOT) { const m = text.match(re); if (m) { out.push(`${where}: claims a game from one prompt ("${m[0]}"): call the prompt the foundation, and say what people added`); return; } } };
@@ -320,7 +325,10 @@ export function oneShotClaims({ root = ROOT, texts } = {}) {
     let md;
     try { md = JSON.parse(readFileSync(f, 'utf8')).metadata || {}; } catch { continue; }
     const walk = (x, path) => {
-      if (typeof x === 'string') check(`adventures/${id}: metadata.${path}`, x);
+      if (typeof x === 'string') {
+        check(`adventures/${id}: metadata.${path}`, x);
+        if (AI_BOAST_OPENING.test(x)) out.push(`adventures/${id}: metadata.${path} opens with "${x.match(AI_BOAST_OPENING)[0].trim()}": say "An AI agent laid the foundation" and what people added (the Marguerite's credits are the model)`);
+      }
       else if (Array.isArray(x)) x.forEach((y, i) => walk(y, `${path}[${i}]`));
       else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) if (k !== 'lint' && k !== 'made_prompt') walk(v, path ? `${path}.${k}` : k);
     };

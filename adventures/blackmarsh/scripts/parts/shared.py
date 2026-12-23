@@ -17,12 +17,22 @@ def CAUGHT(die, *steps, facing=None):
 
 # ── taking a thing: his own take sets (build_take.py), placed from the hand point measured on each sheet ──
 from advkit import anchors as _anchors  # noqa: E402
-_TAKE_SHEETS = {"take_up": ("gus_take_up", 80, False), "take": ("gus_take", 112, True)}   # set: sheet, frame width, low hand
+_TAKE_SHEETS = {"take_up": ("gus_take_up", False), "take": ("gus_take", True)}   # set: sheet, low hand
 _SPRITES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sprites")
+
+
+def _frame(sheet):
+    """A sheet's frame size, from its sidecar (advkit.sprites.save_sheet)."""
+    with open(os.path.join(_SPRITES, f"{sheet}.json")) as f:
+        d = json.load(f)
+    return d["frame_width"], d["frame_height"]
+
+
 TAKE_OFFSET = {}
-for _set, (_sheet, _fw, _low) in _TAKE_SHEETS.items():
-    _pt = _anchors.hand_point(os.path.join(_SPRITES, f"{_sheet}.png"), _fw, 136, frame=(0, 0), toward="right", low=_low)
-    TAKE_OFFSET[_set] = _anchors.grab_offset(_pt, _fw, 136)
+for _set, (_sheet, _low) in _TAKE_SHEETS.items():
+    _fw, _fh = _frame(_sheet)
+    _pt = _anchors.hand_point(os.path.join(_SPRITES, f"{_sheet}.png"), _fw, _fh, frame=(0, 0), toward="right", low=_low)
+    TAKE_OFFSET[_set] = _anchors.grab_offset(_pt, _fw, _fh)
 
 
 def _fist_up():
@@ -32,18 +42,19 @@ def _fist_up():
     them, since the hand closes a step lower than it opened)."""
     import numpy as _np
     from PIL import Image as _Image
-    a = _np.asarray(_Image.open(os.path.join(_SPRITES, "gus_take_up.png")).convert("RGBA"))[:, 80:160, 3] > 40
+    fw, _ = _frame("gus_take_up")
+    a = _np.asarray(_Image.open(os.path.join(_SPRITES, "gus_take_up.png")).convert("RGBA"))[:, fw:2 * fw, 3] > 40
     top = next(y for y in range(a.shape[0]) if a[y].any())
-    head = max(_np.nonzero(a[y])[0].max() for y in range(top, top + 8))       # his head's right edge
+    head = max(_np.nonzero(a[y])[0].max() for y in range(top, top + 5))       # his crown's right edge
     fist = [y for y in range(top, top + 30) if _np.nonzero(a[y])[0].max() > head + 8][:8]   # the fist, right of it
     x = float(_np.median([_np.nonzero(a[y])[0].max() for y in fist])) - 3.0
     return (x + 0.5, float(sum(fist) / len(fist)) + 0.5)
 
 
-TAKE_OFFSET["take_up_fist"] = _anchors.grab_offset(_fist_up(), 80, 136)
+TAKE_OFFSET["take_up_fist"] = _anchors.grab_offset(_fist_up(), *_frame("gus_take_up"))
 # the crouch over a drain (build_deeds.py gus_crouch_down, drawn facing right): his hands between his knees, as drawn
-CROUCH_HAND = (47.0, 86.0)
-TAKE_OFFSET["crouch_down"] = _anchors.grab_offset(CROUCH_HAND, 75, 122)
+CROUCH_HAND = (67.0, 116.0)
+TAKE_OFFSET["crouch_down"] = _anchors.grab_offset(CROUCH_HAND, *_frame("gus_crouch_down"))
 # the padlock sawn with his back to us (build_deeds.py gus_saw_up): take_up's closed fist, the blade across it
 TAKE_OFFSET["saw_up"] = TAKE_OFFSET["take_up_fist"]
 
@@ -54,7 +65,13 @@ def take_spot(set_, grab, facing):
     closed fist on it (a thing he picks off a shelf: the fist is where it is taken), `take` side-on for a bunk or a
     table (facing left mirrors it), `crouch_down` for the floor, `saw_up` for the padlock."""
     x, y = _anchors.reach_spot(grab, TAKE_OFFSET[set_], facing)
-    return (x, y, facing)
+    # never off the floor's foot (every room's floor ends at y 719): since his second drawing (20% taller, Dec 22 2026)
+    # a thing at a short man's hand height (the bunk's blanket, the table's spoon, the shower mirror, the chain's
+    # foot) would put his feet below the frame; there his hand meets it a little above the point, on the thing still
+    return (x, min(y, FLOOR_FOOT), facing)
+
+
+FLOOR_FOOT = 714
 
 
 def TAKE(set_, facing, *deed, times=1, sound=None):
@@ -137,20 +154,21 @@ FACE_US = {"type": "set_character", "facing": "down"}   # turn to the camera whe
 # He sits on the bunk's edge with his feet here, and stands up here: the bunk's walk_to, every bunk pose's `at` (so a
 # click to walk gets him up from where he sat), facing us, his back to the bunk.
 BED_SPOT = {"x": 350, "y": 660, "facing": "down"}
-# The in-between poses are the owner's Gemini edits, cut out by build_bed_poses.py, which lists them in
-# sprites/bed_poses.json (a pose not listed is skipped). The set is closed (Dec 7 2026, the owner: "no more images
-# from me"): the sit-up with his legs still on the bunk was dropped, elbow → legs over the edge is one step.
-BED_POSES = json.load(open(os.path.join(HERE, "..", "sprites", "bed_poses.json"))) if have("sprites/bed_poses.json") else {}
+# The bunk poses are Gemini edits of the bunk painting, cut out by build_bed_poses.py, which lists them in
+# sprites/bed_poses.json (a pose not listed is skipped). Redrawn with Gus's second drawing (Dec 22 2026, 20% bigger):
+# lying, elbow, legs over the edge, sitting, pushing up, nearly up (the hips-lifting step dropped: push → rise reads).
+_BED = json.load(open(os.path.join(HERE, "..", "sprites", "bed_poses.json"))) if have("sprites/bed_poses.json") else {}
+BED_LIE, BED_SIT = _BED.get("gus_lie_back"), _BED.get("gus_sit_edge")   # lying and sitting: their own objects (art.py)
+BED_POSES = {k: v for k, v in _BED.items() if k not in ("gus_lie_back", "gus_sit_edge")}   # the in-betweens
 # (pose, seconds it is held, sound as it starts). Getting up, in order; lying down plays the same poses backwards
 # with its own timings. A sound whose pose is skipped moves on to the next pose that shows (or the end). Silent by the
 # owner's call (Dec 5 2026: the stand-in creaks "didn't sound right"); only the room's bed plays under it.
 BED_UP = [("gus_bunk_elbow", 0.5, None),           # up on one elbow
           ("gus_bunk_swing", 0.45, None),          # legs swing off the edge
           ("gus_sit_edge", 1.4, None),             # sits on the edge a moment: tired, in a cell, nowhere to be
-          ("gus_bunk_push", 0.4, None),            # leans forward and pushes up off the mattress
-          ("gus_bunk_lift", 0.25, None),           # weight onto his feet, hips lifting
-          ("gus_bunk_rise", 0.3, None)]            # nearly up
-BED_DOWN = [("gus_bunk_rise", 0.3, None), ("gus_bunk_lift", 0.25, None), ("gus_bunk_push", 0.35, None),
+          ("gus_bunk_push", 0.45, None),           # leans forward and pushes up off the mattress
+          ("gus_bunk_rise", 0.35, None)]           # nearly up
+BED_DOWN = [("gus_bunk_rise", 0.35, None), ("gus_bunk_push", 0.4, None),
             ("gus_sit_edge", 1.2, None),            # the weight going down onto a two-inch mattress on steel
             ("gus_bunk_swing", 0.4, None), ("gus_bunk_elbow", 0.45, None)]
 STAND_HOLD = 0.6        # standing where he sat, facing us, before he walks off (no pop from sitting into a stride)

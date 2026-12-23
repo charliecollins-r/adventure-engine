@@ -1,7 +1,7 @@
 {
   "file": "sprites/gus_crouch_down.png",
-  "frame_width": 75,
-  "frame_height": 122,
+  "frame_width": 106,
+  "frame_height": 148,
   "columns": 2,
   "rows": 1,
   "frame_rate": 2,

@@ -14,12 +14,20 @@ Round 20 (an independent five-reviewer panel, real play and the full tour): 9.45
 
 - **The fallen tops** at the crash room's foot: one new Gemini sprite (`sprites/raw/fallen_tops.png`, `scripts/prompts/fallen_tops_v2.txt`, the crash room and Nell's model sheet attached, first try, $0.067; $5.56 in all, `pictures.json`): four uneven treetops at angles, mostly leaf masses, pale splintered ends, read 84 game pixels wide and seated in the lane's shade (`build_sprites.py` `seat_tops`); the floor's exclusions follow the pile's tops (`build_floors.py`), and she chops from its back-left edge (544, 600). After the chop two cut log sections lie at the lane's sides (`lane_debris()`). The first pile's raw is kept as `sprites/raw/source/fallen_tops_v1.png`.
 - **The lane chop** in low strokes: the overhead chop's blade sheared down about her fist (`low_stroke()`, `nell_chop_low_up_r.png`, `nell_chop_low_r.png`; `CHOP_UP`/`CHOP_HIT` in the generator).
-- **The machete** lies wholly inside the tin, the rims measured on the painting (`TIN_RIM`, `TIN_BACK`, `TIN_AT`); she kneels at the floor's corner nearest it (454, 617).
+- **The machete** lies wholly inside the tin, the rims measured on the painting (`TIN_RIM`, `TIN_BACK`, `TIN_AT`); she kneels at the floor's corner nearest it (454, 617), the tin's floor exclusion cut back to its painted right edge (422) so her hand lands on the grip.
 - **The climax**: she waves through "Here! Over here!", the launch's run and the dip to black until the card covers her (`WAVE`, five waves), and the launch stops about 20 game pixels out with water under its hull (`LAUNCH_WAVE_PATH`). Filmed by the tour (`film`).
 - **The opening's crash**: the camera pushes in to 1.3x on the dive and lands on the impact, the dive grows from 0.7 to 0.95, then a white flash (an intro `shade`), a shake of 16 and a burst of pale lime leaves and pale splinters (two `sparks` emitters; canopy green on the canopy was invisible). The opening's length is unchanged.
 - **A dropped click**, for every game: a click on a thing during a scripted walk (a `traverse`) was ignored without a word (a click on the machete as she walked out from under the wing). Now it is held on the walk job and played as the walk ends (`client/src/heldClick.ts` + test; ADVENTURE_SCHEMA → click rules); the opening's "First things first: the machete" is said only if she hasn't taken it.
 - **Sound**, from the existing takes: the fig theme made from its kept loop (`audio/music/source/jungle_fig_loop_v1.mp3`) with its last 2 ms blended into its first (`make_music.py` `WRAP_FIXES`; step at the wrap 0.064 → 0.009); the jungle theme 42 beats, about 35 s (43 or more lands in the take's fade, a hole); the creek's, the river's and the falls' beds each their take and the take backwards (`mirror`: 13 → 26 s, 20 → 40 s); every bed 3 dB up (-27 LUFS, the falls -25), the cave's, the chicle grove's and the ruin's held steady and their peaks near -12 dBFS (`peak_db`; were -2 to -5); beds at 64 kbps to stay inside the package's budget.
 - **Don Tito's pupils**: one dark pixel in each eye white (`pupils()`).
+
+## Dec 23 2026: card credits say the agent laid the foundation
+
+Four cards still opened their credits with "Made by an AI agent: story, puzzles, code and the prompts for every picture", against the owner's rules (no AI boasting in player-facing copy; an agent lays the foundation, people make it lovable). Follow the Water, Halfmoon Ledge, the Millpond and As Big as It Looks now open as the Marguerite's do: "An AI agent laid the foundation: …", then the rounds people spent playing it and what they sent back (each game's own, from its CLAUDE.md row), then the factual credits (Gemini, ElevenLabs voices by name, music). Follow the Water's names its cast (Jessica Anne Bogart, Paul Urbina, Pedro, David); the spend figures and "through the agent" on the voices are gone from Halfmoon's and the Millpond's. Changed in each `scripts/build_adventure.py`, rebuilt, no voiced line touched. Blackmarsh, Tilly and Wren never opened that way. `tools/check-docs.mjs` now fails on any adventure's `metadata` string that opens with "Made by an AI …" (`AI_BOAST_OPENING`, with a test). Not changed: the `made_note` texts (not shown on the card since Dec 20 2026).
+
+## Dec 23 2026: co-op facing after a line over a pose
+
+Co-op guests took the host's state with the hero facing another way after talk lines (Blackmarsh step 28 in driver mode, "down" vs "right"; the Marguerite after the stern climax, "down" vs "left"; Halfmoon under `coop-drift.cjs`, facing apart for over 4 s). The cause: `character.talk_facing` turns him when a line of his is shown (`deliverLine` → `turnToTalk`), and when a timed line is shown hangs on each screen's own voice (a guest whose clip has ended says it at once, the host queues it behind its own). Since 1797ef7 a line said over his pose turns him when the pose ends (`_turnAfterPose`), so a guest that said it inside the pose turned, while the host, saying it after the pose and its `then`, did not (or the other way). Facing is in the fingerprint, so the guest asked for the host's state. The fix keeps line timing local and makes only the turn host-timed: a following game keeps each timed line's effect under its gate id (`lineTurns`), skips the turn when it shows the line by its own timing, and turns him when the host's word for that line comes (`hostRan`). The host and a game played alone are unchanged. Test: `client/src/engine/AdventureEngine.coopfacing.test.ts` (fails without the fix).
 
 ## Dec 23 2026: The Light at Halfmoon Ledge, round 23's fixes
 
@@ -33,6 +41,35 @@ Round 23's list, all drawn and mixed in code: no Gemini, no ElevenLabs, no self-
 - **Smaller**: the pour's spout drawn to the open lens door at the font's height (`spout_to_font`, `build_sprites.py`); the unlit dial graded down; the crank fished up readable (a pale hook, a brass boss with a glint, the arm lit on one edge, the handle out over the sill); the twine tarred black-brown in three coiled turns; the matchbox's steam darker and cooler.
 - **The beds** (`make_recorded_sfx.py`, `recorded_sfx.json`): every bed through `advkit.audio.steady` and `make_loop`, read back with `wrap_report` (the build stops on a bad wrap); the gallery's take cut at 10 s, before it dies away (the 17 dB, 3 s hole the mirror doubled); the three beds 4-5 dB up, -32.5 to -34.5 heard. From the raw takes, no credits.
 - **Also**: `client/public/menu/clips/index.json` refreshed (`make-build-clips.mjs --index`): it was already stale at the base (the pour's snippet).
+
+## Dec 22 2026: Blackmarsh, Gus redrawn 20% bigger
+
+The owner asked for a height check across Blackmarsh ("Shoes is like twice his height"), then "Yes, 20% bigger", then
+"go ahead and spin it on Gus. Just make sure his eyes are well animated and just everything looks really good."
+
+- **The drawing:** Gus stands 146 game pixels (was 119). Gemini keeps the cell count of an attached figure, so his first
+  drawing's walk sheet was attached as the model with a true-size reference of the new height, and every sheet read one
+  cell a game pixel (`scripts/gus_v2.py`): idle, walk (side, up, the down row kept), kneel, slot and crouch, mirror and
+  hook, crawl, caught, take, and the marsh's king (`build_marsh.py`). Never resampled.
+- **The bunk:** lie, elbow, swing, sit, push and rise as Gemini edits of the cell painting, each made on the one
+  before, cut out on the room's grid by `build_bed_poses.py` (which now makes the lie and the sit too:
+  `build_lie_bunk.py` and `build_bunk_sit.py` removed, `gus_lie_side` and `gus_bunk_lift` dropped). Getting up plays
+  lie → elbow → swing → sit → push → rise → standing; checked in play in the cell by day and at night.
+- **The saw:** a sheet drew him sawing at shoulder height over the grille, so it was redone as an edit of the cell (the
+  bare wrapped blade, as the item is), cut by `build_deeds.py` `grille_saw()`.
+- **Eyes:** drawn in code on the game grid, whites and pupils readable at 1x: a 105-frame idle at 6 fps with blinks at
+  uneven gaps (one double), a glance each way, a weight shift and a hand to his chin; the lie's second frame shuts them.
+- **Re-fitted:** every pose's size and anchor from its sidecar (`art.py`, `parts/reactions.py`), the take offsets read
+  from the sheets, `take_spot` kept on the floor (`FLOOR_FOOT`), the grille's stand spot a step back (`AT_GRILLE`), the
+  basketball's stand spot beside it, the mouths (`build_gus_talk.py`), the shadow (62 wide), the crawl's outline
+  (the key had left it blue-violet), the stand-spot and pose-fit accepts. Footsteps: cell 23/24 on a plant frame
+  (one off), yard 36/36, showers 18/18, chow hall 15/15; every floor clean with `--ghosts --walks`.
+- **The card:** Gus on the chow hall's red floor near the centre (the owner's ask, an exception to the cover rule),
+  still and hover loop; `tools/cover-video.mjs` stops a hiding pose when a panel names the hero (he starts the game
+  in the bunk, so the loop had filmed the hall without him).
+- **Spend:** 26 Gemini calls, 7 discarded and kept out of git, about $1.70; the owner's first drawing in
+  `sprites/raw/source/v1/`. No voices. The six-segment proof is stale (logic moved with the stand spots); it waits
+  for 9.5 as agreed.
 
 ## Dec 22 2026: the Marguerite, panel round 11 (five reviewers): 9.19, and its fixes
 

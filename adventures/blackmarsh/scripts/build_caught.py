@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Gus caught: his own frames for the deaths (round 21's ask, the owner's go in the round-22 brief). One Gemini sheet
-(sprites/raw/gus_caught_raw.png, scripts/prompts/gus_caught.txt, $0.067) read on its own pixel grid at his standing
-height (120 game pixels, build_gus.py TARGET), never resampled:
+"""Gus caught: his own frames for the deaths (round 21's ask, the owner's go in the round-22 brief). Redrawn with Gus's
+second drawing (Dec 22 2026, 20% bigger): sprites/raw/gus_v2_caught_raw.png (scripts/prompts/gus_v2_caught.txt,
+$0.067), read one cell to a game pixel on its own grid (gus_v2.py), never resampled:
 
 - sprites/gus_caught.png  two frames: hands up, startled; then cuffed, turned three-quarters, head down (facing down;
   the generator's CAUGHT() plays it where he stands before the card, held under it);
@@ -24,9 +24,11 @@ from advkit import sprites as S  # noqa: E402
 from advkit.pixgrid import grid_of, sample  # noqa: E402
 
 os.chdir(os.path.join(HERE, ".."))
-RAW = "sprites/raw/gus_caught_raw.png"
-TARGET = 120   # his standing height in game pixels (build_gus.py)
-W, H = 80, 124  # his idle frame
+sys.path.insert(0, HERE)
+from gus_v2 import sheet as v2  # noqa: E402
+RAW = "sprites/raw/gus_v2_caught_raw.png"
+USE = [0, 2, 3, 4]   # hands up, cuffed (head down), knees buckling, flat on his back (figure 1 is him standing, unused)
+W, H = 78, 148  # his idle frame (build_gus.py)
 
 
 def figures(a):
@@ -72,19 +74,15 @@ def place(f, w, h):
 
 
 def main():
-    a = np.asarray(Image.open(RAW).convert("RGB"))
-    figs = figures(a)
-    assert len(figs) == 4, f"{RAW}: {len(figs)} figures, expected 4"
-    up = figs[0]
-    k = TARGET / (up[2][0].stop - up[2][0].start)
-    grid = grid_of(a, 1 / k)
-    read = [shrink(c, k, grid, off) for c, off, _ in figs]
+    figs = v2(RAW)
+    assert len(figs) == 5, f"{RAW}: {len(figs)} figures, expected 5"
+    read = [figs[i] for i in USE]
     lie_w = max(W, read[3].shape[1] + 4)
     S.save_sheet([place(read[0], W, H), place(read[1], W, H)], "sprites/gus_caught.png", frame_rate=2, scale=2.0, loop=False)
     S.save_sheet([place(read[2], lie_w, H), place(read[3], lie_w, H)], "sprites/gus_collapse.png", frame_rate=2, scale=2.0,
                  loop=False)
     S.save_sheet([place(read[3], lie_w, H)], "sprites/gus_flat.png", frame_rate=0, scale=2.0)
-    print(f"gus_caught.png 2 x {W}x{H}; gus_collapse.png 2 x {lie_w}x{H} (read at {1 / k:.2f} raw px a game pixel)")
+    print(f"gus_caught.png 2 x {W}x{H}; gus_collapse.png 2 x {lie_w}x{H} (one cell a game pixel)")
 
 
 if __name__ == "__main__":

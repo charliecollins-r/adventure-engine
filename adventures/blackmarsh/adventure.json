@@ -38,8 +38,8 @@
         "label": "rooms, and a night run"
       },
       {
-        "n": "74",
-        "label": "pictures made in Gemini (14 by an agent)"
+        "n": "96",
+        "label": "pictures made in Gemini (36 by an agent)"
       },
       {
         "n": "9",
@@ -72,12 +72,14 @@
         "gus_kneel_talk": "kneeling at the bowl: shorter by design",
         "gus_kneel_bail": "kneeling at the bowl: shorter by design",
         "gus_kneel_reach": "kneeling at the bowl, reaching behind it (the mirror's stash): shorter by design",
-        "gus_lift": "kneeling at the grille, lifting it out: shorter by design"
+        "gus_lift": "kneeling at the grille, lifting it out: shorter by design",
+        "gus_hook": "his arm raised with the line above his head: the frame is tall, the figure his own height (Gus's second drawing)",
+        "gus_mirror": "his arm raised with the mirror above his head: the frame is tall, the figure his own height (Gus's second drawing)"
       },
       "accept": {
         "sprite-not-lit-like-its-room": {
           "count": 6,
-          "why": "Gus lying on the bunk (gus_lie_back, gus_lie_side, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"
+          "why": "Gus lying on the bunk (gus_lie_back, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"
         },
         "choice-voice": {
           "count": 2,
@@ -86,6 +88,10 @@
         "locale": {
           "count": 5,
           "why": "voiced lines that say 'aluminium', 'jewellery' and 'maths' the British way: respelling them would not match the take (owner's voice batch 6)"
+        },
+        "exits-answer-different-verbs": {
+          "count": 2,
+          "why": "two ways out take you through on Move only on purpose (exit-verbs.mjs counts a Hand that matches the Move since Dec 22 2026): a Hand on the hole back into the cell is Gus's voiced 'Not yet.' (going back is a choice, never a slip of the hand), and Kroll at the shower bars answers Hand as he answers Talk, with the voiced 'Done, Mulvaney?' prompt, the way out among its choices"
         },
         "end-card": {
           "count": 3,
@@ -129,7 +135,14 @@
         "sink": "at the sink, his fist on the tap (take_up_fist); the cut grille hole is in the wall behind him",
         "toilet_paper_roll": "under the shelf, his fist on the roll (take_up_fist); the cut grille hole is in the wall behind him",
         "chess_set": "under the shelf; the cut grille hole is in the wall behind him",
-        "shower_head": "under the shower: the drip falls from the head to the wall's foot behind him, as a shower's should"
+        "shower_head": "under the shower: the drip falls from the head to the wall's foot behind him, as a shower's should",
+        "blanket": "the window's bar of sun lies across the floor by the bunk: he stands in the light, as anyone would",
+        "kitchen_door": "the floor's corner by the left table: the spoon lies on the table's near end, drawn in front of him",
+        "dish_cart": "the floor's corner by the left table: the spoon lies on the table's near end, drawn in front of him",
+        "tank": "level with Tank's end of the table: the spoon lies on its near end, drawn in front of him",
+        "tank_stand": "the same spot, Tank standing",
+        "tank_legs": "the same spot, Tank's legs under the table",
+        "tank_stand_legs": "the same spot, Tank standing"
       }
     }
   },
@@ -10227,12 +10240,12 @@
           },
           {
             "file": "sprites/gus_lie_back.png",
-            "frame_width": 113,
-            "frame_height": 70,
+            "frame_width": 126,
+            "frame_height": 63,
             "columns": 2,
             "scale": 2.0,
             "frame_rate": 0,
-            "at": [197, 570.7],
+            "at": [226.0, 538.7],
             "fade": 0,
             "frames": [
               0
@@ -10294,9 +10307,9 @@
     "sprite_sets": {
       "idle": {
         "file": "sprites/gus_idle.png",
-        "columns": 12,
+        "columns": 105,
         "rows": 3,
-        "frame_rate": 2,
+        "frame_rate": 6,
         "directions": [
           "down",
           "right",
@@ -10307,20 +10320,113 @@
           "frame_width": 3,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 12,
+          "columns": 105,
           "anchor": [
-            [40, 22],
-            [40, 22],
-            [40, 22],
-            [41, 22],
-            [40, 22],
-            [40, 22],
-            [45, 22],
-            [40, 22],
-            [40, 22],
-            [40, 22],
-            [41, 22],
-            [41, 22]
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [38, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [38, 25],
+            [38, 25],
+            [38, 25],
+            [38, 25],
+            [38, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [42, 25],
+            [42, 25],
+            [42, 25],
+            [42, 25],
+            [42, 25],
+            [42, 25],
+            [42, 25],
+            [42, 25],
+            [42, 25],
+            [42, 25],
+            [42, 25],
+            [42, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25],
+            [37, 25]
           ],
           "directions": [
             "down"
@@ -10344,12 +10450,12 @@
           "shapes": 3,
           "columns": 6,
           "anchor": [
-            [39, 23],
-            [40, 23],
-            [40, 23],
-            [40, 23],
-            [39, 23],
-            [40, 23]
+            [38, 25],
+            [37, 25],
+            [37, 25],
+            [38, 25],
+            [37, 25],
+            [38, 25]
           ],
           "directions": [
             "down"
@@ -10358,8 +10464,8 @@
       },
       "scratch": {
         "file": "sprites/gus_scratch.png",
-        "frame_width": 80,
-        "frame_height": 124,
+        "frame_width": 78,
+        "frame_height": 148,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10370,8 +10476,8 @@
       },
       "reach": {
         "file": "sprites/gus_reach.png",
-        "frame_width": 75,
-        "frame_height": 122,
+        "frame_width": 106,
+        "frame_height": 148,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -10381,8 +10487,8 @@
       },
       "caught": {
         "file": "sprites/gus_caught.png",
-        "frame_width": 80,
-        "frame_height": 124,
+        "frame_width": 78,
+        "frame_height": 148,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10393,8 +10499,8 @@
       },
       "collapse": {
         "file": "sprites/gus_collapse.png",
-        "frame_width": 113,
-        "frame_height": 124,
+        "frame_width": 144,
+        "frame_height": 148,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10405,8 +10511,8 @@
       },
       "flat": {
         "file": "sprites/gus_flat.png",
-        "frame_width": 113,
-        "frame_height": 124,
+        "frame_width": 144,
+        "frame_height": 148,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -10416,8 +10522,8 @@
       },
       "take": {
         "file": "sprites/gus_take.png",
-        "frame_width": 112,
-        "frame_height": 136,
+        "frame_width": 113,
+        "frame_height": 174,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10428,8 +10534,8 @@
       },
       "take_up": {
         "file": "sprites/gus_take_up.png",
-        "frame_width": 80,
-        "frame_height": 136,
+        "frame_width": 85,
+        "frame_height": 174,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10440,8 +10546,8 @@
       },
       "crouch_down": {
         "file": "sprites/gus_crouch_down.png",
-        "frame_width": 75,
-        "frame_height": 122,
+        "frame_width": 106,
+        "frame_height": 148,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -10452,8 +10558,8 @@
       },
       "saw_up": {
         "file": "sprites/gus_saw_up.png",
-        "frame_width": 80,
-        "frame_height": 136,
+        "frame_width": 85,
+        "frame_height": 174,
         "columns": 4,
         "rows": 1,
         "frame_rate": 4,
@@ -10464,14 +10570,14 @@
       }
     },
     "lip_sync": "always",
-    "frame_width": 80,
-    "frame_height": 124,
+    "frame_width": 78,
+    "frame_height": 148,
     "scale": 2.0,
     "walk_speed": 130,
     "walk_in": true,
     "shadow": {
-      "width": 52,
-      "height": 10,
+      "width": 62,
+      "height": 12,
       "opacity": 0.55,
       "offset_y": -2
     },
@@ -10552,10 +10658,10 @@
         "gus_lift",
         "gus_kneel_reach",
         "gus_lie_back",
-        "gus_lie_side",
         "gus_sit_edge",
         "gus_bunk_elbow",
         "gus_bunk_swing",
+        "gus_bunk_push",
         "door_waiting",
         "tray_slot",
         "shoes_body",
@@ -10565,9 +10671,7 @@
         "shoes_face",
         "dunleavy_waiting",
         "cup_glint",
-        "gus_bunk_push",
         "gus_bunk_rise",
-        "gus_bunk_lift",
         "wall_shelf",
         "cell_door",
         "door_window",
@@ -11694,13 +11798,11 @@
         "gus_lift",
         "gus_kneel_reach",
         "gus_lie_back",
-        "gus_lie_side",
         "gus_sit_edge",
         "gus_bunk_elbow",
         "gus_bunk_swing",
         "gus_bunk_push",
         "gus_bunk_rise",
-        "gus_bunk_lift",
         "wall_shelf",
         "cell_door",
         "door_window",
@@ -15133,15 +15235,11 @@
                             },
                             {
                               "object": "gus_bunk_push",
-                              "seconds": 0.4
-                            },
-                            {
-                              "object": "gus_bunk_lift",
-                              "seconds": 0.25
+                              "seconds": 0.45
                             },
                             {
                               "object": "gus_bunk_rise",
-                              "seconds": 0.3
+                              "seconds": 0.35
                             }
                           ],
                           "then": [
@@ -15415,15 +15513,11 @@
                             },
                             {
                               "object": "gus_bunk_push",
-                              "seconds": 0.4
-                            },
-                            {
-                              "object": "gus_bunk_lift",
-                              "seconds": 0.25
+                              "seconds": 0.45
                             },
                             {
                               "object": "gus_bunk_rise",
-                              "seconds": 0.3
+                              "seconds": 0.35
                             }
                           ],
                           "then": [
@@ -15697,15 +15791,11 @@
                             },
                             {
                               "object": "gus_bunk_push",
-                              "seconds": 0.4
-                            },
-                            {
-                              "object": "gus_bunk_lift",
-                              "seconds": 0.25
+                              "seconds": 0.45
                             },
                             {
                               "object": "gus_bunk_rise",
-                              "seconds": 0.3
+                              "seconds": 0.35
                             }
                           ],
                           "then": [
@@ -15983,15 +16073,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -16283,15 +16369,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -16583,15 +16665,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -17104,15 +17182,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -17434,15 +17508,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -17837,15 +17907,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -18167,15 +18233,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -18570,15 +18632,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -18900,15 +18958,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -19107,15 +19161,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -19460,15 +19510,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -19813,15 +19859,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -21785,15 +21827,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -24858,15 +24896,11 @@
                             },
                             {
                               "object": "gus_bunk_push",
-                              "seconds": 0.4
-                            },
-                            {
-                              "object": "gus_bunk_lift",
-                              "seconds": 0.25
+                              "seconds": 0.45
                             },
                             {
                               "object": "gus_bunk_rise",
-                              "seconds": 0.3
+                              "seconds": 0.35
                             }
                           ],
                           "then": [
@@ -25144,15 +25178,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -25469,15 +25499,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -26494,7 +26520,7 @@
                       "type": "traverse",
                       "from_here": true,
                       "path": [
-                        [694, 587]
+                        [669, 622]
                       ],
                       "sprite_set": "walk",
                       "facing": "right",
@@ -26578,7 +26604,7 @@
                       "type": "traverse",
                       "from_here": true,
                       "path": [
-                        [694, 587]
+                        [669, 622]
                       ],
                       "sprite_set": "walk",
                       "facing": "right",
@@ -28155,15 +28181,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -28847,15 +28869,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -28955,15 +28973,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -29186,15 +29200,11 @@
                             },
                             {
                               "object": "gus_bunk_push",
-                              "seconds": 0.4
-                            },
-                            {
-                              "object": "gus_bunk_lift",
-                              "seconds": 0.25
+                              "seconds": 0.45
                             },
                             {
                               "object": "gus_bunk_rise",
-                              "seconds": 0.3
+                              "seconds": 0.35
                             }
                           ],
                           "then": [
@@ -29444,15 +29454,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -29863,15 +29869,11 @@
                                                         },
                                                         {
                                                           "object": "gus_bunk_push",
-                                                          "seconds": 0.4
-                                                        },
-                                                        {
-                                                          "object": "gus_bunk_lift",
-                                                          "seconds": 0.25
+                                                          "seconds": 0.45
                                                         },
                                                         {
                                                           "object": "gus_bunk_rise",
-                                                          "seconds": 0.3
+                                                          "seconds": 0.35
                                                         }
                                                       ],
                                                       "then": [
@@ -30193,15 +30195,11 @@
                                                         },
                                                         {
                                                           "object": "gus_bunk_push",
-                                                          "seconds": 0.4
-                                                        },
-                                                        {
-                                                          "object": "gus_bunk_lift",
-                                                          "seconds": 0.25
+                                                          "seconds": 0.45
                                                         },
                                                         {
                                                           "object": "gus_bunk_rise",
-                                                          "seconds": 0.3
+                                                          "seconds": 0.35
                                                         }
                                                       ],
                                                       "then": [
@@ -30637,15 +30635,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -30967,15 +30961,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -31094,15 +31084,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -31432,15 +31418,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -32036,15 +32018,11 @@
                                         },
                                         {
                                           "object": "gus_bunk_push",
-                                          "seconds": 0.4
-                                        },
-                                        {
-                                          "object": "gus_bunk_lift",
-                                          "seconds": 0.25
+                                          "seconds": 0.45
                                         },
                                         {
                                           "object": "gus_bunk_rise",
-                                          "seconds": 0.3
+                                          "seconds": 0.35
                                         }
                                       ],
                                       "then": [
@@ -32139,7 +32117,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [378, 627]
+                [403, 662]
               ],
               "sprite_set": "walk",
               "facing": "left",
@@ -32253,15 +32231,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -32351,15 +32325,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -32917,15 +32887,11 @@
                                         },
                                         {
                                           "object": "gus_bunk_push",
-                                          "seconds": 0.4
-                                        },
-                                        {
-                                          "object": "gus_bunk_lift",
-                                          "seconds": 0.25
+                                          "seconds": 0.45
                                         },
                                         {
                                           "object": "gus_bunk_rise",
-                                          "seconds": 0.3
+                                          "seconds": 0.35
                                         }
                                       ],
                                       "then": [
@@ -33007,15 +32973,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -33105,15 +33067,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -33671,15 +33629,11 @@
                                         },
                                         {
                                           "object": "gus_bunk_push",
-                                          "seconds": 0.4
-                                        },
-                                        {
-                                          "object": "gus_bunk_lift",
-                                          "seconds": 0.25
+                                          "seconds": 0.45
                                         },
                                         {
                                           "object": "gus_bunk_rise",
-                                          "seconds": 0.3
+                                          "seconds": 0.35
                                         }
                                       ],
                                       "then": [
@@ -33784,7 +33738,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [378, 627]
+                [403, 662]
               ],
               "sprite_set": "walk",
               "facing": "left",
@@ -33902,7 +33856,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [378, 627]
+                [403, 662]
               ],
               "sprite_set": "walk",
               "facing": "left",
@@ -33950,8 +33904,8 @@
         }
       ],
       "walk_to": {
-        "x": 378,
-        "y": 627,
+        "x": 403,
+        "y": 662,
         "facing": "left"
       },
       "sprite": {
@@ -34632,15 +34586,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -35324,15 +35274,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -35482,15 +35428,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -35648,15 +35590,11 @@
                             },
                             {
                               "object": "gus_bunk_push",
-                              "seconds": 0.4
-                            },
-                            {
-                              "object": "gus_bunk_lift",
-                              "seconds": 0.25
+                              "seconds": 0.45
                             },
                             {
                               "object": "gus_bunk_rise",
-                              "seconds": 0.3
+                              "seconds": 0.35
                             }
                           ],
                           "then": [
@@ -35906,15 +35844,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -36325,15 +36259,11 @@
                                                         },
                                                         {
                                                           "object": "gus_bunk_push",
-                                                          "seconds": 0.4
-                                                        },
-                                                        {
-                                                          "object": "gus_bunk_lift",
-                                                          "seconds": 0.25
+                                                          "seconds": 0.45
                                                         },
                                                         {
                                                           "object": "gus_bunk_rise",
-                                                          "seconds": 0.3
+                                                          "seconds": 0.35
                                                         }
                                                       ],
                                                       "then": [
@@ -36655,15 +36585,11 @@
                                                         },
                                                         {
                                                           "object": "gus_bunk_push",
-                                                          "seconds": 0.4
-                                                        },
-                                                        {
-                                                          "object": "gus_bunk_lift",
-                                                          "seconds": 0.25
+                                                          "seconds": 0.45
                                                         },
                                                         {
                                                           "object": "gus_bunk_rise",
-                                                          "seconds": 0.3
+                                                          "seconds": 0.35
                                                         }
                                                       ],
                                                       "then": [
@@ -37099,15 +37025,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -37429,15 +37351,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -37556,15 +37474,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -37894,15 +37808,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -38498,15 +38408,11 @@
                                         },
                                         {
                                           "object": "gus_bunk_push",
-                                          "seconds": 0.4
-                                        },
-                                        {
-                                          "object": "gus_bunk_lift",
-                                          "seconds": 0.25
+                                          "seconds": 0.45
                                         },
                                         {
                                           "object": "gus_bunk_rise",
-                                          "seconds": 0.3
+                                          "seconds": 0.35
                                         }
                                       ],
                                       "then": [
@@ -38601,7 +38507,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [378, 627]
+                [403, 662]
               ],
               "sprite_set": "walk",
               "facing": "left",
@@ -38715,15 +38621,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -38813,15 +38715,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -39379,15 +39277,11 @@
                                         },
                                         {
                                           "object": "gus_bunk_push",
-                                          "seconds": 0.4
-                                        },
-                                        {
-                                          "object": "gus_bunk_lift",
-                                          "seconds": 0.25
+                                          "seconds": 0.45
                                         },
                                         {
                                           "object": "gus_bunk_rise",
-                                          "seconds": 0.3
+                                          "seconds": 0.35
                                         }
                                       ],
                                       "then": [
@@ -39469,15 +39363,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -39567,15 +39457,11 @@
                       "steps": [
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.35
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.35
+                          "seconds": 0.4
                         },
                         {
                           "object": "gus_sit_edge",
@@ -40133,15 +40019,11 @@
                                         },
                                         {
                                           "object": "gus_bunk_push",
-                                          "seconds": 0.4
-                                        },
-                                        {
-                                          "object": "gus_bunk_lift",
-                                          "seconds": 0.25
+                                          "seconds": 0.45
                                         },
                                         {
                                           "object": "gus_bunk_rise",
-                                          "seconds": 0.3
+                                          "seconds": 0.35
                                         }
                                       ],
                                       "then": [
@@ -40209,8 +40091,8 @@
         }
       ],
       "walk_to": {
-        "x": 357,
-        "y": 685,
+        "x": 382,
+        "y": 714,
         "facing": "left"
       },
       "look_range": 160
@@ -40264,7 +40146,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [378, 627]
+                [403, 662]
               ],
               "sprite_set": "walk",
               "facing": "left",
@@ -41473,8 +41355,8 @@
         }
       ],
       "walk_to": {
-        "x": 439,
-        "y": 579,
+        "x": 411,
+        "y": 656,
         "facing": "up"
       },
       "look_range": 170,
@@ -43473,8 +43355,8 @@
         }
       ],
       "walk_to": {
-        "x": 520,
-        "y": 583,
+        "x": 492,
+        "y": 660,
         "facing": "up"
       },
       "look_range": 150
@@ -43593,8 +43475,8 @@
         }
       ],
       "walk_to": {
-        "x": 579,
-        "y": 612,
+        "x": 551,
+        "y": 689,
         "facing": "up"
       },
       "look_range": 160
@@ -44882,8 +44764,8 @@
         }
       ],
       "walk_to": {
-        "x": 482,
-        "y": 600,
+        "x": 484,
+        "y": 660,
         "facing": "up"
       }
     },
@@ -45248,8 +45130,8 @@
         }
       ],
       "walk_to": {
-        "x": 482,
-        "y": 600,
+        "x": 484,
+        "y": 660,
         "facing": "up"
       },
       "sprite": {
@@ -47714,8 +47596,8 @@
         }
       ],
       "walk_to": {
-        "x": 579,
-        "y": 612,
+        "x": 551,
+        "y": 689,
         "facing": "up"
       }
     },
@@ -51104,7 +50986,12 @@
             }
           ]
         }
-      ]
+      ],
+      "walk_to": {
+        "x": 730,
+        "y": 600,
+        "facing": "right"
+      }
     },
     {
       "id": "shower_bars",
@@ -52213,8 +52100,8 @@
         }
       ],
       "walk_to": {
-        "x": 464,
-        "y": 714,
+        "x": 455,
+        "y": 703,
         "facing": "right"
       },
       "look_range": 130
@@ -52316,8 +52203,8 @@
         }
       ],
       "walk_to": {
-        "x": 553,
-        "y": 618,
+        "x": 525,
+        "y": 695,
         "facing": "up"
       },
       "sprite": {
@@ -52467,8 +52354,8 @@
         }
       ],
       "walk_to": {
-        "x": 553,
-        "y": 618,
+        "x": 525,
+        "y": 695,
         "facing": "up"
       },
       "look_range": 140
@@ -52767,8 +52654,8 @@
         }
       ],
       "walk_to": {
-        "x": 688,
-        "y": 665,
+        "x": 661,
+        "y": 714,
         "facing": "up"
       },
       "look_range": 150
@@ -55089,8 +54976,8 @@
         }
       ],
       "walk_to": {
-        "x": 363,
-        "y": 695,
+        "x": 335,
+        "y": 714,
         "facing": "up"
       }
     },
@@ -55242,8 +55129,8 @@
         }
       ],
       "walk_to": {
-        "x": 195,
-        "y": 649,
+        "x": 220,
+        "y": 684,
         "facing": "left"
       },
       "look_range": 160
@@ -57497,8 +57384,8 @@
         }
       ],
       "walk_to": {
-        "x": 374,
-        "y": 695,
+        "x": 399,
+        "y": 714,
         "facing": "left"
       },
       "look_range": 140
@@ -62117,12 +62004,12 @@
       "name": "Gus",
       "description": "Me, knee-deep in the marsh.",
       "position": {
-        "x": 796,
+        "x": 782,
         "y": 610
       },
       "size": {
-        "width": 102,
-        "height": 240
+        "width": 134,
+        "height": 229
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62133,8 +62020,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_king.png",
-        "frame_width": 51,
-        "frame_height": 90,
+        "frame_width": 67,
+        "frame_height": 86,
         "columns": 4,
         "rows": 1,
         "frame_rate": 2.5,
@@ -62197,8 +62084,8 @@
         "y": 612
       },
       "size": {
-        "width": 130,
-        "height": 253
+        "width": 226,
+        "height": 381
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62209,8 +62096,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_kneel_bail.png",
-        "frame_width": 65,
-        "frame_height": 95,
+        "frame_width": 113,
+        "frame_height": 143,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -62227,8 +62114,8 @@
         "y": 612
       },
       "size": {
-        "width": 130,
-        "height": 253
+        "width": 226,
+        "height": 381
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62239,8 +62126,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_kneel_talk.png",
-        "frame_width": 65,
-        "frame_height": 95,
+        "frame_width": 113,
+        "frame_height": 143,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62253,7 +62140,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [51, 34]
+            [94, 64]
           ]
         }
       }
@@ -62263,12 +62150,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 482,
-        "y": 600
+        "x": 485.0,
+        "y": 653.3
       },
       "size": {
-        "width": 140,
-        "height": 240
+        "width": 214,
+        "height": 309
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62279,8 +62166,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_saw.png",
-        "frame_width": 70,
-        "frame_height": 90,
+        "frame_width": 107,
+        "frame_height": 116,
         "columns": 4,
         "rows": 1,
         "frame_rate": 4,
@@ -62293,12 +62180,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 482,
-        "y": 600
+        "x": 485.0,
+        "y": 653.3
       },
       "size": {
-        "width": 140,
-        "height": 240
+        "width": 214,
+        "height": 309
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62309,8 +62196,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_lift.png",
-        "frame_width": 70,
-        "frame_height": 90,
+        "frame_width": 107,
+        "frame_height": 116,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -62328,8 +62215,8 @@
         "y": 612
       },
       "size": {
-        "width": 130,
-        "height": 253
+        "width": 226,
+        "height": 381
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62340,8 +62227,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_kneel_reach.png",
-        "frame_width": 65,
-        "frame_height": 95,
+        "frame_width": 113,
+        "frame_height": 143,
         "columns": 3,
         "rows": 1,
         "frame_rate": 2,
@@ -62355,12 +62242,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 197,
-        "y": 570.7
+        "x": 226.0,
+        "y": 538.7
       },
       "size": {
-        "width": 226,
-        "height": 186
+        "width": 252,
+        "height": 168
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62371,8 +62258,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_lie_back.png",
-        "frame_width": 113,
-        "frame_height": 70,
+        "frame_width": 126,
+        "frame_height": 63,
         "columns": 2,
         "rows": 1,
         "frame_rate": 0,
@@ -62395,10 +62282,10 @@
           "frame_width": 2,
           "frame_height": 2,
           "shapes": 3,
-          "columns": 2,
+          "columns": 1,
           "anchor": [
-            [92, 12],
-            [92, 12]
+            [99, 9],
+            [99, 9]
           ]
         }
       },
@@ -62420,56 +62307,22 @@
           "seconds": 0.4
         },
         {
-          "object": "gus_bunk_lift",
-          "seconds": 0.25
-        },
-        {
           "object": "gus_bunk_rise",
-          "seconds": 0.3
+          "seconds": 0.35
         }
       ]
-    },
-    {
-      "id": "gus_lie_side",
-      "name": "Gus",
-      "description": "Me.",
-      "position": {
-        "x": 218,
-        "y": 530
-      },
-      "size": {
-        "width": 242,
-        "height": 120
-      },
-      "visual": {
-        "color": "rgba(230,140,90,0.40)",
-        "label": "Gus"
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "interactions": [],
-      "sprite": {
-        "file": "sprites/gus_lie_side.png",
-        "frame_width": 121,
-        "frame_height": 45,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      }
     },
     {
       "id": "gus_sit_edge",
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 319,
-        "y": 661.3
+        "x": 343.0,
+        "y": 656.0
       },
       "size": {
-        "width": 134,
-        "height": 325
+        "width": 154,
+        "height": 346
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62480,8 +62333,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_sit_edge.png",
-        "frame_width": 67,
-        "frame_height": 122,
+        "frame_width": 77,
+        "frame_height": 130,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62494,7 +62347,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [32, 21]
+            [36, 26]
           ]
         },
         "edge_ok": [
@@ -62507,12 +62360,8 @@
           "seconds": 0.4
         },
         {
-          "object": "gus_bunk_lift",
-          "seconds": 0.25
-        },
-        {
           "object": "gus_bunk_rise",
-          "seconds": 0.3
+          "seconds": 0.35
         }
       ]
     },
@@ -62525,8 +62374,8 @@
         "y": 640
       },
       "size": {
-        "width": 150,
-        "height": 325
+        "width": 212,
+        "height": 394
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62537,8 +62386,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_slot.png",
-        "frame_width": 75,
-        "frame_height": 122,
+        "frame_width": 106,
+        "frame_height": 148,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62551,7 +62400,7 @@
           "shapes": 3,
           "columns": 1,
           "anchor": [
-            [52, 35]
+            [61, 41]
           ]
         }
       }
@@ -62565,8 +62414,8 @@
         "y": 640
       },
       "size": {
-        "width": 150,
-        "height": 325
+        "width": 212,
+        "height": 394
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62577,8 +62426,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_crouch.png",
-        "frame_width": 75,
-        "frame_height": 122,
+        "frame_width": 106,
+        "frame_height": 148,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62591,12 +62440,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 486.5,
-        "y": 596
+        "x": 482.5,
+        "y": 687.3
       },
       "size": {
-        "width": 160,
-        "height": 290
+        "width": 230,
+        "height": 400
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62607,8 +62456,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_crawl.png",
-        "frame_width": 80,
-        "frame_height": 109,
+        "frame_width": 115,
+        "frame_height": 150,
         "columns": 4,
         "rows": 1,
         "frame_rate": 2,
@@ -62627,8 +62476,8 @@
         "y": 652
       },
       "size": {
-        "width": 126,
-        "height": 386
+        "width": 174,
+        "height": 480
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62639,8 +62488,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_mirror.png",
-        "frame_width": 63,
-        "frame_height": 145,
+        "frame_width": 87,
+        "frame_height": 180,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -62657,8 +62506,8 @@
         "y": 600
       },
       "size": {
-        "width": 120,
-        "height": 368
+        "width": 168,
+        "height": 557
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62669,8 +62518,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_hook.png",
-        "frame_width": 60,
-        "frame_height": 138,
+        "frame_width": 84,
+        "frame_height": 209,
         "columns": 2,
         "rows": 1,
         "frame_rate": 2,
@@ -62683,12 +62532,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 208.0,
-        "y": 570.7
+        "x": 215.0,
+        "y": 538.7
       },
       "size": {
-        "width": 232,
-        "height": 216
+        "width": 230,
+        "height": 205
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62699,8 +62548,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_elbow.png",
-        "frame_width": 116,
-        "frame_height": 81,
+        "frame_width": 115,
+        "frame_height": 77,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62721,12 +62570,8 @@
           "seconds": 0.4
         },
         {
-          "object": "gus_bunk_lift",
-          "seconds": 0.25
-        },
-        {
           "object": "gus_bunk_rise",
-          "seconds": 0.3
+          "seconds": 0.35
         }
       ]
     },
@@ -62735,12 +62580,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 298.0,
-        "y": 653.3
+        "x": 275.0,
+        "y": 634.7
       },
       "size": {
-        "width": 148,
-        "height": 317
+        "width": 178,
+        "height": 322
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62751,8 +62596,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_swing.png",
-        "frame_width": 74,
-        "frame_height": 119,
+        "frame_width": 89,
+        "frame_height": 121,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62769,12 +62614,8 @@
           "seconds": 0.4
         },
         {
-          "object": "gus_bunk_lift",
-          "seconds": 0.25
-        },
-        {
           "object": "gus_bunk_rise",
-          "seconds": 0.3
+          "seconds": 0.35
         }
       ]
     },
@@ -62783,12 +62624,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 315.0,
-        "y": 672.0
+        "x": 342.0,
+        "y": 656.0
       },
       "size": {
-        "width": 134,
-        "height": 328
+        "width": 156,
+        "height": 344
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62799,8 +62640,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_push.png",
-        "frame_width": 67,
-        "frame_height": 123,
+        "frame_width": 78,
+        "frame_height": 129,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -62809,12 +62650,8 @@
       },
       "exit_steps": [
         {
-          "object": "gus_bunk_lift",
-          "seconds": 0.25
-        },
-        {
           "object": "gus_bunk_rise",
-          "seconds": 0.3
+          "seconds": 0.35
         }
       ]
     },
@@ -62823,12 +62660,12 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 356.0,
-        "y": 661.3
+        "x": 342.0,
+        "y": 656.0
       },
       "size": {
-        "width": 116,
-        "height": 306
+        "width": 156,
+        "height": 368
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -62839,50 +62676,14 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_rise.png",
-        "frame_width": 58,
-        "frame_height": 115,
+        "frame_width": 78,
+        "frame_height": 138,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true
       }
-    },
-    {
-      "id": "gus_bunk_lift",
-      "name": "Gus",
-      "description": "Me.",
-      "position": {
-        "x": 355.0,
-        "y": 674.7
-      },
-      "size": {
-        "width": 134,
-        "height": 314
-      },
-      "visual": {
-        "color": "rgba(230,140,90,0.40)",
-        "label": "Gus"
-      },
-      "initial_state": "default",
-      "initially_visible": false,
-      "interactions": [],
-      "sprite": {
-        "file": "sprites/gus_bunk_lift.png",
-        "frame_width": 67,
-        "frame_height": 118,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "exit_steps": [
-        {
-          "object": "gus_bunk_rise",
-          "seconds": 0.3
-        }
-      ]
     },
     {
       "id": "dunleavy_face",
@@ -63675,15 +63476,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -63911,15 +63708,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -64195,15 +63988,11 @@
                                     },
                                     {
                                       "object": "gus_bunk_push",
-                                      "seconds": 0.4
-                                    },
-                                    {
-                                      "object": "gus_bunk_lift",
-                                      "seconds": 0.25
+                                      "seconds": 0.45
                                     },
                                     {
                                       "object": "gus_bunk_rise",
-                                      "seconds": 0.3
+                                      "seconds": 0.35
                                     }
                                   ],
                                   "then": [
@@ -70949,15 +70738,11 @@
                             },
                             {
                               "object": "gus_bunk_push",
-                              "seconds": 0.4
-                            },
-                            {
-                              "object": "gus_bunk_lift",
-                              "seconds": 0.25
+                              "seconds": 0.45
                             },
                             {
                               "object": "gus_bunk_rise",
-                              "seconds": 0.3
+                              "seconds": 0.35
                             }
                           ],
                           "then": [
@@ -71279,15 +71064,11 @@
                             },
                             {
                               "object": "gus_bunk_push",
-                              "seconds": 0.4
-                            },
-                            {
-                              "object": "gus_bunk_lift",
-                              "seconds": 0.25
+                              "seconds": 0.45
                             },
                             {
                               "object": "gus_bunk_rise",
-                              "seconds": 0.3
+                              "seconds": 0.35
                             }
                           ],
                           "then": [
@@ -71423,15 +71204,11 @@
                         },
                         {
                           "object": "gus_bunk_push",
-                          "seconds": 0.4
-                        },
-                        {
-                          "object": "gus_bunk_lift",
-                          "seconds": 0.25
+                          "seconds": 0.45
                         },
                         {
                           "object": "gus_bunk_rise",
-                          "seconds": 0.3
+                          "seconds": 0.35
                         }
                       ],
                       "then": [

@@ -27,7 +27,8 @@ with open(os.path.join(HERE, "prompts", "pictures.json")) as _f:
     _AGENT_MADE = {os.path.basename(_p["out"]) for _p in json.load(_f)["pictures"] if "(discarded)" not in _p["out"]}
 _AGENT_PICTURES = len(_AGENT_MADE)
 _PICTURES = (_count_files('backgrounds/raw', lambda n: n in _AGENT_MADE) + _count_files('backgrounds/edits', lambda n: n in _AGENT_MADE)
-             + _count_files('sprites/raw', lambda n: n.startswith('ref_') or n in _AGENT_MADE))
+             + _count_files('sprites/raw', lambda n: n.startswith('ref_') or n in _AGENT_MADE)
+             + _count_files('sprites/raw/source/v1', lambda n: n in _AGENT_MADE))   # Gus's first sheets, kept beside his second drawing
 # voices cast = the distinct ElevenLabs voices in scripts/voice_cues.json (Preacher up the pipe and in the yard are one)
 with open(os.path.join(HERE, "voice_cues.json")) as _f:
     _CAST = len({_v["voice_id"] for _v in json.load(_f)["voices"].values()})
@@ -244,15 +245,18 @@ adventure = {
         # loud ... he's using his mouth"; it reverses the Dec 8 2026 call): a mouth drawn by code on the row that faces
         # us (build_gus_talk.py), and talk_facing "camera" (parts/sound.py) turns him to us for his lines
         "sprite_sets": {
-            "idle": {"file": "sprites/gus_idle.png", "columns": 12, "rows": 3, "frame_rate": 2, "directions": ["down", "right", "up"], **gus_talk("idle")},
+            # the idle loop: 105 frames at 6 fps (17.5 s), his eyes drawn by code (build_gus.py): a blink every few
+            # seconds at uneven gaps, a glance aside now and then, the weight shifted, a hand to his chin
+            "idle": {"file": "sprites/gus_idle.png", "columns": 105, "rows": 3, "frame_rate": 6, "directions": ["down", "right", "up"], **gus_talk("idle")},
             "walk": {"file": "sprites/gus_walk.png", "columns": 6, "rows": 3, "frame_rate": 6.5, "directions": ["right", "down", "up"], **gus_talk("walk")},
         },
         "lip_sync": "always",   # every voiced line of his moves it, the asides to us as well as the quoted words
-        "frame_width": 80, "frame_height": 124, "scale": 2.0, "walk_speed": 130,
+        # Gus's second drawing (Dec 22 2026, the owner: 20% bigger): 146 game px standing (was 119)
+        "frame_width": 78, "frame_height": 148, "scale": 2.0, "walk_speed": 130,
         # he walks in from the door he came through (the set_view's "at", IN_* in _kit.py) instead of appearing mid-room
         # (owner, Dec 17 2026: "render the character as if he's coming from that direction")
         "walk_in": True,
-        "shadow": {"width": 52, "height": 10, "opacity": 0.55, "offset_y": -2},
+        "shadow": {"width": 62, "height": 12, "opacity": 0.55, "offset_y": -2},
     },
     # No phase messages: a cycle's message replaces whatever line is showing (it wiped Gus's sock line in the
     # playthrough). The camera sprite turns on screen and its motor whirs (camera_servo) on every turn instead.

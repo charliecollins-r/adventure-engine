@@ -1,6 +1,6 @@
 {
   "about": "Every picture the agent made for Blackmarsh through the Gemini API (tools/advkit/imagegen.py), in the order it was made: the prompt, the reference pictures attached (in order), the model and aspect, the estimated cost and what it is for. The owner's own pictures (backgrounds/raw/, backgrounds/edits/, sprites/raw/ before Dec 19 2026; a redrawn one kept beside it as <name>_original) are not listed. Re-make one with: python3 tools/advkit/imagegen.py make @<prompt> <out> --ref <refs...> --model <model> --aspect <aspect> --budget 2.5",
-  "total_usd_est": 1.044,
+  "total_usd_est": 2.719,
   "pictures": [
     {
       "out": "sprites/raw/chow_tank_v3_raw.png",
@@ -190,6 +190,281 @@
       "aspect": "16:9",
       "usd_est": 0.067,
       "use": "Gus taking things: from behind, a hand up to a shelf then closed; side-on, a hand out then closed (build_take.py), first try"
+    },
+    {
+      "out": "sprites/raw/gus_v2_model_raw.png (discarded: first try, re-prompted)",
+      "prompt": "scripts/prompts/gus_v2_model.txt",
+      "refs": [
+        "sprites/raw/ref_gus_v2_model.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger, the anchor model sheet, try 1 (Dec 22 2026): failed, drawn on a coarser 5.7-pixel grid at 118 cells tall (asked for about 150); not installed"
+    },
+    {
+      "out": "sprites/raw/gus_v2_model_raw2.png (discarded: second try, re-prompted)",
+      "prompt": "scripts/prompts/gus_v2_model.txt",
+      "refs": [
+        "sprites/raw/gus_model_raw.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "4:3",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger, the anchor model sheet, try 2 (Dec 22 2026): failed, the taller frame filled with bigger pixels (6.6-pixel grid, 129 cells tall); Gemini keeps the attached figure's cell count, not its pixel size; not installed"
+    },
+    {
+      "out": "sprites/raw/gus_v2_model_raw.png",
+      "prompt": "scripts/prompts/gus_v2_model.txt",
+      "refs": [
+        "sprites/raw/gus_walk_down_raw.webp"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger, the anchor model sheet, try 3 (Dec 22 2026): seeded with the one raw Gus sheet already drawn finer (walk_down, 147 cells on the rooms' 2.86 grid); came back 146 cells on 2.86, front, three-quarter right and back, two of each; every later Gus sheet is drawn with it attached (tries 1 and 2, $0.134, kept the attached figure's 120-130 cells with bigger pixels and are not kept)"
+    },
+    {
+      "out": "sprites/raw/gus_v2_idle_raw.png",
+      "prompt": "scripts/prompts/gus_v2_idle.txt",
+      "refs": [
+        "sprites/raw/gus_v2_model_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: idle frames (front, weight shifted, three-quarter, a hand to his chin, front, strict right profile), 149 cells on the 2.86 grid, first try (a light blue ground, keyed by the same test)"
+    },
+    {
+      "out": "sprites/raw/gus_v2_walk_side_raw.png (discarded: first try, re-prompted)",
+      "prompt": "scripts/prompts/gus_v2_walk_side.txt",
+      "refs": [
+        "sprites/raw/gus_v2_idle_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: the side walk, try 1 (Dec 22 2026): failed, four of six frames turned three-quarter toward us; not installed"
+    },
+    {
+      "out": "sprites/raw/gus_v2_walk_side_raw.png",
+      "prompt": "scripts/prompts/gus_v2_walk_side.txt",
+      "refs": [
+        "sprites/raw/ref_gus_v2_profile.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: the side walk, try 2 (Dec 22 2026): every frame in strict profile (the reference is his profile from the idle sheet, three times, alone), 146 cells; a short heavy gait: a stance on each leg (frames 2 and 5) and a pass between"
+    },
+    {
+      "out": "sprites/raw/gus_v2_walk_up_raw.png",
+      "prompt": "scripts/prompts/gus_v2_walk_up.txt",
+      "refs": [
+        "sprites/raw/gus_v2_model_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: the walk away from us, six frames, a sandal sole up on each leg in turn, 146 cells, first try"
+    },
+    {
+      "out": "sprites/raw/gus_v2_kneel_raw.png",
+      "prompt": "scripts/prompts/gus_v2_kneel.txt",
+      "refs": [
+        "sprites/raw/ref_gus_v2_profile.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: kneeling at the bowl in profile (reach, the cup, head down to the pipe, upright), on the 2.86 grid at the standing figures' scale, first try"
+    },
+    {
+      "out": "sprites/raw/gus_v2_caught_raw.png",
+      "prompt": "scripts/prompts/gus_v2_caught.txt",
+      "refs": [
+        "sprites/raw/gus_v2_model_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: caught (hands up, cuffed three-quarter with his head down, knees buckling, flat on his back; a fifth, plain standing figure unused), 146 cells, first try"
+    },
+    {
+      "out": "sprites/raw/gus_v2_take_raw.png",
+      "prompt": "scripts/prompts/gus_v2_take.txt",
+      "refs": [
+        "sprites/raw/ref_gus_v2_back_side.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: taking things (from behind a hand up then closed; side-on a hand out then closed), 145 cells, first try"
+    },
+    {
+      "out": "sprites/raw/gus_v2_saw_slot_raw.png (discarded: came back on two rows, split into the saw and slot sheets)",
+      "prompt": "scripts/prompts/gus_v2_saw_slot.txt",
+      "refs": [
+        "sprites/raw/ref_gus_v2_back_side.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: the saw and the slot on one sheet, try 1 (Dec 22 2026): failed, nine figures wrapped onto two rows drew him a fifth smaller (129 cells standing); split into two one-row sheets; not installed"
+    },
+    {
+      "out": "(discarded) not kept: drawn sawing at shoulder height, above the grille; gus_v2_saw_grille_raw.png replaced it",
+      "prompt": "scripts/prompts/gus_v2_saw.txt",
+      "refs": [
+        "sprites/raw/ref_gus_v2_back_side.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: kneeling from behind sawing the grille (the blade left, right, left, right), one row, at the standing scale"
+    },
+    {
+      "out": "sprites/raw/gus_v2_slot_raw.png",
+      "prompt": "scripts/prompts/gus_v2_slot.txt",
+      "refs": [
+        "sprites/raw/ref_gus_v2_back_side.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: at the food slot in profile (pushing something through, crouched to listen, standing), drawn a little large (176 cells standing) and read on its own grid at the standing height; its cell lines and the slot's scrap are left out by size"
+    },
+    {
+      "out": "sprites/raw/gus_v2_mirror_hook_raw.png",
+      "prompt": "scripts/prompts/gus_v2_mirror_hook.txt",
+      "refs": [
+        "sprites/raw/gus_v2_model_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: the mirror held up (three frames, the last a star glint) and the line (reaching up, two pulling it down), 145 cells standing, first try"
+    },
+    {
+      "out": "sprites/raw/gus_v2_bunk_lie_raw.png",
+      "prompt": "scripts/prompts/gus_v2_bunk_lie.txt",
+      "refs": [
+        "sprites/raw/ref_gus_v2_bunk.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "3:2",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: lying on his back along the bunk (an edit of the bunk crop with the new Gus standing beside it at true size), first try"
+    },
+    {
+      "out": "sprites/raw/gus_v2_bunk_sit_raw.png",
+      "prompt": "scripts/prompts/gus_v2_bunk_sit.txt",
+      "refs": [
+        "sprites/raw/ref_gus_v2_bunk.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "3:2",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: sitting on the bunk's front edge facing us (an edit of the bunk crop with the new Gus beside it at true size)"
+    },
+    {
+      "out": "sprites/raw/gus_v2_bunk_elbow_raw.png",
+      "prompt": "scripts/prompts/gus_v2_bunk_elbow.txt",
+      "refs": [
+        "sprites/raw/gus_v2_bunk_lie_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "3:2",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: up on one elbow on the bunk (an edit of the new lying picture: same place and size)"
+    },
+    {
+      "out": "(discarded) failed try, not kept",
+      "prompt": "scripts/prompts/gus_v2_bunk_swing.txt",
+      "refs": [
+        "sprites/raw/gus_v2_bunk_sit_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "3:2",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: the legs-swinging pose, try 1 (failed: drawn as a second sitting pose at the bunk's end, feet on the floor; not installed)"
+    },
+    {
+      "out": "sprites/raw/gus_v2_bunk_swing_raw.png",
+      "prompt": "scripts/prompts/gus_v2_bunk_swing.txt",
+      "refs": [
+        "sprites/raw/gus_v2_bunk_elbow_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "3:2",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: sat up, legs swinging over the bunk's edge, try 2 (an edit of the new elbow picture)"
+    },
+    {
+      "out": "sprites/raw/gus_v2_bunk_push_raw.png",
+      "prompt": "scripts/prompts/gus_v2_bunk_push.txt",
+      "refs": [
+        "sprites/raw/gus_v2_bunk_sit_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "3:2",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: leaning forward over his knees, pushing up off the bunk (an edit of the new sitting picture)"
+    },
+    {
+      "out": "sprites/raw/gus_v2_bunk_rise_raw.png",
+      "prompt": "scripts/prompts/gus_v2_bunk_rise.txt",
+      "refs": [
+        "sprites/raw/gus_v2_bunk_push_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "3:2",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: nearly standing in front of the bunk, knees a little bent (an edit of the new pushing-up picture)"
+    },
+    {
+      "out": "sprites/raw/gus_v2_crawl_raw.png",
+      "prompt": "scripts/prompts/gus_v2_crawl.txt",
+      "refs": [
+        "sprites/raw/gus_v2_saw_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus 20% bigger: crawling into the hole from behind (kneeling, shoulders in, hips in, the soles), the hole a black square"
+    },
+    {
+      "out": "sprites/raw/gus_v2_king_raw.png",
+      "prompt": "scripts/prompts/gus_v2_king.txt",
+      "refs": [
+        "sprites/raw/gus_v2_model_raw.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "16:9",
+      "usd_est": 0.067,
+      "use": "Gus's second drawing: knee-deep in the marsh from behind, the chess king taken out and held high (read at the marsh's own scale)"
+    },
+    {
+      "out": "(discarded) edited in place by the next entry: it drew a framed saw; the item is a bare blade",
+      "prompt": "scripts/prompts/gus_v2_saw_grille.txt",
+      "refs": [
+        "sprites/raw/ref_gus_v2_grille.png"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "1:1",
+      "usd_est": 0.067,
+      "use": "Gus's second drawing: kneeling at the cell's grille, sawing its corner (an edit of the room, cut out on its grid; the sheet's saw was drawn at shoulder height)"
+    },
+    {
+      "out": "sprites/raw/gus_v2_saw_grille_raw.png",
+      "prompt": "scripts/prompts/gus_v2_saw_grille.txt",
+      "refs": [
+        "the previous entry's picture (a framed saw)"
+      ],
+      "model": "gemini-3.1-flash-image",
+      "aspect": "1:1",
+      "usd_est": 0.067,
+      "use": "Gus kneeling at the cell's grille, sawing with the bare wrapped blade (the framed saw of the try before edited out)"
     }
   ]
 }

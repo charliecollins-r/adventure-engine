@@ -137,6 +137,15 @@ test('public copy may not claim a finished game from one prompt (owner, Dec 19 2
   assert.deepEqual(oneShotClaims(), []);
 });
 
+test('card words may not open with "Made by an AI agent"', async () => {
+  const { AI_BOAST_OPENING } = await import('../check-docs.mjs');
+  for (const s of ['Made by an AI agent: story, puzzles, code.', 'made by AI.', 'Made entirely by an AI agent'])
+    assert.ok(AI_BOAST_OPENING.test(s), s);
+  for (const s of ['An AI agent laid the foundation: the story, the puzzles.', 'an AI agent, plus some human love',
+    'Pictures by Google Gemini. Made by a person and an AI agent.', 'Made by hand'])
+    assert.ok(!AI_BOAST_OPENING.test(s), s);
+});
+
 test("the README's blurbs, play times and panel averages are the data's", () => {
   assert.deepEqual(readmeDrift(), []);
 });

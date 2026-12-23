@@ -1043,8 +1043,11 @@ adventure = {
         'made_prompt': ("Play with perspective: a zoomed-out world with a tiny little character, and then one room "
                         "has them really big. Some play on the extremes of that."),
         'rooms': 4,
-        'credits': ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent; music and sound made by code (tools/chiptune.py, tools/sfx.py). "
+        'credits': ("An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every "
+                    "picture. People then spent many rounds playing it, judging the art and the staging, and sending "
+                    "back what felt off (a letterbox you couldn't click, sizes that jumped instead of flowing, danger "
+                    "that needed a warning first, Dot's walk). Pictures by Google Gemini through the agent; music "
+                    "and sound made by code (tools/chiptune.py, tools/sfx.py). "
                     "The opening, the death cards and the win's last word are read by David, the platform narrator "
                     "(ElevenLabs); everyone else speaks in subtitles."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),

@@ -1336,9 +1336,12 @@ adventure = {
         "made_prompt": ("A new two-screen, item-heavy, mystical fantasy adventure with a classic point-and-click spirit and a "
                         "novel premise, using engine features no other game has shown yet, in 1990 pixel art."),
         "rooms": 4,
-        "credits": ("Made by an AI agent: story, puzzles, code and the prompts for every picture. Pictures by Google "
-                    "Gemini through the agent (41 calls, about $2.35); the voices of Tamsin, the Moon and Sir Gideon "
-                    "by ElevenLabs through the agent (five payoff lines, 292 credits; the other lines are subtitles), "
+        "credits": ("An AI agent laid the foundation: the story, the puzzles, the code and the prompts for every "
+                    "picture. People then spent many rounds playing it, judging the art and the staging, sending back "
+                    "what felt off (Tamsin redressed until she belonged in her mill, real danger for grown-up players, "
+                    "sleep-talk that no longer gave the puzzles away, a bee garden and a mill race to explore). "
+                    "Pictures by Google Gemini through the agent. The voices of Tamsin, the Moon and Sir Gideon "
+                    "by ElevenLabs (five payoff lines; the other lines are subtitles), "
                     "and David, the platform narrator, reading the opening, the death cards and the win's last word; "
                     "music and sound made by code (tools/chiptune.py, tools/sfx.py)."),
         **({'cover': 'covers/cover.webp'} if have('covers/cover.webp') else {}),
