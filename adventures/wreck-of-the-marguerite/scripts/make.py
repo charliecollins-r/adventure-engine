@@ -412,6 +412,9 @@ TOUR = [
     dict(name='stokehold', at=('after', 'ledge_down', 'move'), go='stokehold', wait=1500),
     dict(name='stokehold-badge', at=('after', 'ledge_down', 'move'), go='stokehold',
          steps=[I('cap_badge_obj', 'hand')], wait=3000, expect={'hidden': ['cap_badge_obj']}),
+    # round 13: each keepsake counts itself in the journal, read from the bag (the route takes none: this is the first)
+    dict(name='keepsake-count', at=('after', 'ledge_down', 'move'), go='stokehold',
+         steps=[I('cap_badge_obj', 'hand')], capture='on_expect', wait=20000, expect={'line': 'One keepsake for Odile'}),
     dict(name='boiler-puffer', at=('after', 'ledge_down', 'move'), steps=[I('tenant_puffer', 'hand')],
          wait=2500),
     dict(name='boiler-tin', at=('after', 'grating', 'use_item', 'crowbar'), wait=2500, expect={'visible': ['tin_obj']}),

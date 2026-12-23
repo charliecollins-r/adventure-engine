@@ -144,9 +144,18 @@ KEEP_LINES = ["One keepsake for Odile. Four more down here.",
               "Three for Odile. Two more somewhere in her.",
               "Four for Odile. One left down here.",
               "All five keepsakes for Odile."]
-# (the count is said after the pickup's own line: a timed line waits its turn)
-KEEP_NOTE = [{'type': 'set_flag', 'flag': 'keepsakes', 'add': 1},
-             DELAY(0.2, [IF([F('keepsakes', str(n))], [SAY(line, journal=True)]) for n, line in enumerate(KEEP_LINES, 1)])]
+# (the count is said after the pickup's own line: a timed line waits its turn). It is read from the keepsakes in her
+# bag, never a counter flag: the soft-lock search refuses a counter a condition reads, and none is ever given away
+KEEP_ITEMS = ['pocket_watch', 'locket', 'log_page', 'cap_badge', 'brass_button']
+
+
+def _held_exactly(n):
+    from itertools import combinations
+    return [ANY(*[ALL(*[HAS(k) if k in combo else NHAS(k) for k in KEEP_ITEMS])
+                  for combo in combinations(KEEP_ITEMS, n)])]
+
+
+KEEP_NOTE = [DELAY(0.2, [IF(_held_exactly(n), [SAY(line, journal=True)]) for n, line in enumerate(KEEP_LINES, 1)])]
 
 
 def SULLY(text, **kw):
@@ -2441,7 +2450,7 @@ def TENANT(id, name, view_id, at, spr, look, hand, talk, item_line, stand, sound
     return view_id, o
 
 
-KEEPSAKES = ['pocket_watch', 'locket', 'log_page', 'cap_badge', 'brass_button']
+KEEPSAKES = KEEP_ITEMS
 SECRETS = [
     {'id': 'stokers_air', 'title': "A breath from 1901", 'when': [F('breathed')]},
     {'id': 'fetch', 'title': "Played fetch with Bartholomew", 'when': [F('spoon_tossed')]},
