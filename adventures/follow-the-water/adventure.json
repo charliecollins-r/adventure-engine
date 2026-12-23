@@ -87,6 +87,7 @@
         "lianas_kneel": "she kneels: the frame is cropped to the kneeling figure"
       },
       "pop_in": {
+        "croc": "swapped back in for croc_glide as the swim back ends on its own spot (round 25)",
         "capuchin_eat": "swapped in from capuchin_hang at the top of its swing, on his seat",
         "mirror_ground": "where mirror_drop lands"
       },
@@ -110,7 +111,12 @@
       "design_opening": true,
       "move_near": {
         "accept": {
-          "launch_look use_item mirror": "she meets the beached launch"
+          "launch_look use_item mirror": "she meets the beached launch",
+          "driftwood hand": "she reaches for the heap's right-hand end, the snake behind it",
+          "driftwood use_item torch": "she reaches for the heap's right-hand end, the snake behind it",
+          "driftwood use_item tinder": "she reaches for the heap's right-hand end, the snake behind it",
+          "driftwood use_item lighter": "she reaches for the heap's right-hand end, the snake behind it",
+          "driftwood use_item green_leaves": "she reaches for the heap's right-hand end, the snake behind it"
         }
       },
       "deed_facing": {
@@ -433,14 +439,14 @@
               960,
               110
             ],
-            "count": 16,
+            "count": 30,
             "color": [
               232,
               238,
               244
             ],
-            "size": 12,
-            "alpha": 0.25,
+            "size": 4,
+            "alpha": 0.3,
             "speed": 5
           }
         ],
@@ -2930,14 +2936,23 @@
           [201, 534],
           [209, 544],
           [209, 561],
-          [279, 561],
-          [298, 567],
-          [306, 577],
-          [306, 624],
-          [603, 623],
+          [287, 562],
+          [304, 573],
+          [306, 657],
+          [310, 660],
+          [579, 660],
+          [581, 647],
+          [590, 639],
+          [606, 635],
+          [625, 635],
+          [627, 627],
+          [636, 619],
+          [667, 615],
+          [676, 607],
           [687, 604],
-          [689, 548],
-          [706, 537],
+          [687, 552],
+          [695, 542],
+          [714, 536],
           [760, 536],
           [765, 526],
           [731, 496],
@@ -4022,8 +4037,7 @@
         "sky_gap",
         "hill_steps",
         "aguada_to_ruin",
-        "croc_turn",
-        "croc_turn_e",
+        "croc_glide",
         "aguada_morpho",
         "aguada_frog",
         "nell",
@@ -18743,37 +18757,69 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [736, 507]
+                        [480, 656]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "play_pose",
-                          "steps": [
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
-                            }
+                          "type": "traverse",
+                          "path": [
+                            [480, 656],
+                            [590, 628]
                           ],
+                          "sprite_set": "walk",
+                          "facing": "right",
                           "then": [
                             {
-                              "type": "hide_object",
-                              "object": "snake"
-                            },
-                            {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Yellow Chin",
-                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                              "voice": "audio/voice/death_yellow_chin.mp3",
-                              "sound": "audio/death.mp3"
+                              "type": "play_pose",
+                              "facing": "right",
+                              "steps": [
+                                {
+                                  "sprite_set": "kneel",
+                                  "seconds": 0.8,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "snake"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "snake_slide"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "snake_slide",
+                                      "path": [
+                                        [668, 540],
+                                        [642, 607]
+                                      ],
+                                      "seconds": 0.6,
+                                      "facing": "left",
+                                      "hide_at_end": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "sprite_set": "bitten",
+                                  "seconds": 5.5
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "snake"
+                                },
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Yellow Chin",
+                                  "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                                  "voice": "audio/voice/death_yellow_chin.mp3",
+                                  "sound": "audio/death.mp3"
+                                }
+                              ]
                             }
-                          ],
-                          "facing": "left",
-                          "instead_of": [
-                            "snake"
                           ]
                         }
                       ]
@@ -19090,63 +19136,73 @@
             {
               "type": "traverse",
               "path": [
-                [748, 517]
+                [480, 656]
               ],
               "sprite_set": "walk",
               "from_here": true,
-              "facing": "left",
               "then": [
                 {
-                  "type": "play_pose",
-                  "steps": [
+                  "type": "traverse",
+                  "path": [
+                    [480, 656],
+                    [590, 628]
+                  ],
+                  "sprite_set": "walk",
+                  "facing": "right",
+                  "then": [
                     {
-                      "sprite_set": "kneel",
-                      "seconds": 0.9
-                    },
-                    {
-                      "sprite_set": "kneel",
-                      "seconds": 0.6,
-                      "effects": [
+                      "type": "play_pose",
+                      "steps": [
                         {
-                          "type": "play_animation",
-                          "object": "snake",
-                          "frames": [
-                            11,
-                            12,
-                            13,
-                            14,
-                            11,
-                            12,
-                            13,
-                            14
-                          ],
-                          "fps": 5
+                          "sprite_set": "kneel",
+                          "seconds": 0.9
+                        },
+                        {
+                          "sprite_set": "kneel",
+                          "seconds": 0.6,
+                          "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "snake",
+                              "frames": [
+                                11,
+                                12,
+                                13,
+                                14,
+                                11,
+                                12,
+                                13,
+                                14
+                              ],
+                              "fps": 5
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "recoil",
+                          "seconds": 1.15
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "right"
                         }
                       ]
                     },
                     {
-                      "sprite_set": "recoil",
-                      "seconds": 1.15
-                    }
-                  ],
-                  "facing": "left",
-                  "then": [
+                      "type": "set_flag",
+                      "flag": "snake_warned",
+                      "value": "true"
+                    },
                     {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "left"
+                      "type": "message",
+                      "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
+                      "voice": "audio/voice/nell_c67d871a.mp3"
                     }
                   ]
-                },
-                {
-                  "type": "set_flag",
-                  "flag": "snake_warned",
-                  "value": "true"
-                },
-                {
-                  "type": "message",
-                  "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
-                  "voice": "audio/voice/nell_c67d871a.mp3"
                 }
               ]
             }
@@ -19196,37 +19252,69 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [736, 507]
+                        [480, 656]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "play_pose",
-                          "steps": [
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
-                            }
+                          "type": "traverse",
+                          "path": [
+                            [480, 656],
+                            [590, 628]
                           ],
+                          "sprite_set": "walk",
+                          "facing": "right",
                           "then": [
                             {
-                              "type": "hide_object",
-                              "object": "snake"
-                            },
-                            {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Yellow Chin",
-                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                              "voice": "audio/voice/death_yellow_chin.mp3",
-                              "sound": "audio/death.mp3"
+                              "type": "play_pose",
+                              "facing": "right",
+                              "steps": [
+                                {
+                                  "sprite_set": "kneel",
+                                  "seconds": 0.8,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "snake"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "snake_slide"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "snake_slide",
+                                      "path": [
+                                        [668, 540],
+                                        [642, 607]
+                                      ],
+                                      "seconds": 0.6,
+                                      "facing": "left",
+                                      "hide_at_end": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "sprite_set": "bitten",
+                                  "seconds": 5.5
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "snake"
+                                },
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Yellow Chin",
+                                  "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                                  "voice": "audio/voice/death_yellow_chin.mp3",
+                                  "sound": "audio/death.mp3"
+                                }
+                              ]
                             }
-                          ],
-                          "facing": "left",
-                          "instead_of": [
-                            "snake"
                           ]
                         }
                       ]
@@ -19257,65 +19345,75 @@
             {
               "type": "traverse",
               "path": [
-                [748, 517]
+                [480, 656]
               ],
               "sprite_set": "walk",
               "from_here": true,
-              "facing": "left",
               "then": [
                 {
-                  "type": "play_pose",
-                  "steps": [
-                    {
-                      "sprite_set": "kneel",
-                      "seconds": 0.9
-                    },
-                    {
-                      "sprite_set": "kneel",
-                      "seconds": 0.6,
-                      "effects": [
-                        {
-                          "type": "play_animation",
-                          "object": "snake",
-                          "frames": [
-                            11,
-                            12,
-                            13,
-                            14,
-                            11,
-                            12,
-                            13,
-                            14
-                          ],
-                          "fps": 5
-                        }
-                      ]
-                    },
-                    {
-                      "sprite_set": "recoil",
-                      "seconds": 1.15,
-                      "effects": [
-                        {
-                          "type": "set_flag",
-                          "flag": "snake_warned",
-                          "value": "true"
-                        }
-                      ]
-                    }
+                  "type": "traverse",
+                  "path": [
+                    [480, 656],
+                    [590, 628]
                   ],
-                  "facing": "left",
+                  "sprite_set": "walk",
+                  "facing": "right",
                   "then": [
                     {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "left"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "kneel",
+                          "seconds": 0.9
+                        },
+                        {
+                          "sprite_set": "kneel",
+                          "seconds": 0.6,
+                          "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "snake",
+                              "frames": [
+                                11,
+                                12,
+                                13,
+                                14,
+                                11,
+                                12,
+                                13,
+                                14
+                              ],
+                              "fps": 5
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "recoil",
+                          "seconds": 1.15,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "snake_warned",
+                              "value": "true"
+                            }
+                          ]
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "right"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "message",
+                      "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
+                      "voice": "audio/voice/nell_c67d871a.mp3"
                     }
                   ]
-                },
-                {
-                  "type": "message",
-                  "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
-                  "voice": "audio/voice/nell_c67d871a.mp3"
                 }
               ]
             }
@@ -19341,65 +19439,75 @@
             {
               "type": "traverse",
               "path": [
-                [748, 517]
+                [480, 656]
               ],
               "sprite_set": "walk",
               "from_here": true,
-              "facing": "left",
               "then": [
                 {
-                  "type": "play_pose",
-                  "steps": [
-                    {
-                      "sprite_set": "kneel",
-                      "seconds": 0.9
-                    },
-                    {
-                      "sprite_set": "kneel",
-                      "seconds": 0.6,
-                      "effects": [
-                        {
-                          "type": "play_animation",
-                          "object": "snake",
-                          "frames": [
-                            11,
-                            12,
-                            13,
-                            14,
-                            11,
-                            12,
-                            13,
-                            14
-                          ],
-                          "fps": 5
-                        }
-                      ]
-                    },
-                    {
-                      "sprite_set": "recoil",
-                      "seconds": 1.15,
-                      "effects": [
-                        {
-                          "type": "set_flag",
-                          "flag": "snake_warned",
-                          "value": "true"
-                        }
-                      ]
-                    }
+                  "type": "traverse",
+                  "path": [
+                    [480, 656],
+                    [590, 628]
                   ],
-                  "facing": "left",
+                  "sprite_set": "walk",
+                  "facing": "right",
                   "then": [
                     {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "left"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "kneel",
+                          "seconds": 0.9
+                        },
+                        {
+                          "sprite_set": "kneel",
+                          "seconds": 0.6,
+                          "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "snake",
+                              "frames": [
+                                11,
+                                12,
+                                13,
+                                14,
+                                11,
+                                12,
+                                13,
+                                14
+                              ],
+                              "fps": 5
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "recoil",
+                          "seconds": 1.15,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "snake_warned",
+                              "value": "true"
+                            }
+                          ]
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "right"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "message",
+                      "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
+                      "voice": "audio/voice/nell_c67d871a.mp3"
                     }
                   ]
-                },
-                {
-                  "type": "message",
-                  "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
-                  "voice": "audio/voice/nell_c67d871a.mp3"
                 }
               ]
             }
@@ -19425,65 +19533,75 @@
             {
               "type": "traverse",
               "path": [
-                [748, 517]
+                [480, 656]
               ],
               "sprite_set": "walk",
               "from_here": true,
-              "facing": "left",
               "then": [
                 {
-                  "type": "play_pose",
-                  "steps": [
-                    {
-                      "sprite_set": "kneel",
-                      "seconds": 0.9
-                    },
-                    {
-                      "sprite_set": "kneel",
-                      "seconds": 0.6,
-                      "effects": [
-                        {
-                          "type": "play_animation",
-                          "object": "snake",
-                          "frames": [
-                            11,
-                            12,
-                            13,
-                            14,
-                            11,
-                            12,
-                            13,
-                            14
-                          ],
-                          "fps": 5
-                        }
-                      ]
-                    },
-                    {
-                      "sprite_set": "recoil",
-                      "seconds": 1.15,
-                      "effects": [
-                        {
-                          "type": "set_flag",
-                          "flag": "snake_warned",
-                          "value": "true"
-                        }
-                      ]
-                    }
+                  "type": "traverse",
+                  "path": [
+                    [480, 656],
+                    [590, 628]
                   ],
-                  "facing": "left",
+                  "sprite_set": "walk",
+                  "facing": "right",
                   "then": [
                     {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "left"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "kneel",
+                          "seconds": 0.9
+                        },
+                        {
+                          "sprite_set": "kneel",
+                          "seconds": 0.6,
+                          "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "snake",
+                              "frames": [
+                                11,
+                                12,
+                                13,
+                                14,
+                                11,
+                                12,
+                                13,
+                                14
+                              ],
+                              "fps": 5
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "recoil",
+                          "seconds": 1.15,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "snake_warned",
+                              "value": "true"
+                            }
+                          ]
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "right"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "message",
+                      "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
+                      "voice": "audio/voice/nell_c67d871a.mp3"
                     }
                   ]
-                },
-                {
-                  "type": "message",
-                  "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
-                  "voice": "audio/voice/nell_c67d871a.mp3"
                 }
               ]
             }
@@ -19509,65 +19627,75 @@
             {
               "type": "traverse",
               "path": [
-                [748, 517]
+                [480, 656]
               ],
               "sprite_set": "walk",
               "from_here": true,
-              "facing": "left",
               "then": [
                 {
-                  "type": "play_pose",
-                  "steps": [
-                    {
-                      "sprite_set": "kneel",
-                      "seconds": 0.9
-                    },
-                    {
-                      "sprite_set": "kneel",
-                      "seconds": 0.6,
-                      "effects": [
-                        {
-                          "type": "play_animation",
-                          "object": "snake",
-                          "frames": [
-                            11,
-                            12,
-                            13,
-                            14,
-                            11,
-                            12,
-                            13,
-                            14
-                          ],
-                          "fps": 5
-                        }
-                      ]
-                    },
-                    {
-                      "sprite_set": "recoil",
-                      "seconds": 1.15,
-                      "effects": [
-                        {
-                          "type": "set_flag",
-                          "flag": "snake_warned",
-                          "value": "true"
-                        }
-                      ]
-                    }
+                  "type": "traverse",
+                  "path": [
+                    [480, 656],
+                    [590, 628]
                   ],
-                  "facing": "left",
+                  "sprite_set": "walk",
+                  "facing": "right",
                   "then": [
                     {
-                      "type": "set_character",
-                      "sprite_set": "idle",
-                      "facing": "left"
+                      "type": "play_pose",
+                      "steps": [
+                        {
+                          "sprite_set": "kneel",
+                          "seconds": 0.9
+                        },
+                        {
+                          "sprite_set": "kneel",
+                          "seconds": 0.6,
+                          "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "snake",
+                              "frames": [
+                                11,
+                                12,
+                                13,
+                                14,
+                                11,
+                                12,
+                                13,
+                                14
+                              ],
+                              "fps": 5
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "recoil",
+                          "seconds": 1.15,
+                          "effects": [
+                            {
+                              "type": "set_flag",
+                              "flag": "snake_warned",
+                              "value": "true"
+                            }
+                          ]
+                        }
+                      ],
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "right"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "message",
+                      "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
+                      "voice": "audio/voice/nell_c67d871a.mp3"
                     }
                   ]
-                },
-                {
-                  "type": "message",
-                  "text": "I reach for the heap and stop with my hand an inch away. Coiled just behind it, on the warm gravel: a fer-de-lance, yellow chin and all. I take my hand back very, very slowly.",
-                  "voice": "audio/voice/nell_c67d871a.mp3"
                 }
               ]
             }
@@ -19603,37 +19731,69 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [736, 507]
+                        [480, 656]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "play_pose",
-                          "steps": [
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
-                            }
+                          "type": "traverse",
+                          "path": [
+                            [480, 656],
+                            [590, 628]
                           ],
+                          "sprite_set": "walk",
+                          "facing": "right",
                           "then": [
                             {
-                              "type": "hide_object",
-                              "object": "snake"
-                            },
-                            {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Yellow Chin",
-                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                              "voice": "audio/voice/death_yellow_chin.mp3",
-                              "sound": "audio/death.mp3"
+                              "type": "play_pose",
+                              "facing": "right",
+                              "steps": [
+                                {
+                                  "sprite_set": "kneel",
+                                  "seconds": 0.8,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "snake"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "snake_slide"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "snake_slide",
+                                      "path": [
+                                        [668, 540],
+                                        [642, 607]
+                                      ],
+                                      "seconds": 0.6,
+                                      "facing": "left",
+                                      "hide_at_end": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "sprite_set": "bitten",
+                                  "seconds": 5.5
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "snake"
+                                },
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Yellow Chin",
+                                  "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                                  "voice": "audio/voice/death_yellow_chin.mp3",
+                                  "sound": "audio/death.mp3"
+                                }
+                              ]
                             }
-                          ],
-                          "facing": "left",
-                          "instead_of": [
-                            "snake"
                           ]
                         }
                       ]
@@ -19674,37 +19834,69 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [736, 507]
+                        [480, 656]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "play_pose",
-                          "steps": [
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
-                            }
+                          "type": "traverse",
+                          "path": [
+                            [480, 656],
+                            [590, 628]
                           ],
+                          "sprite_set": "walk",
+                          "facing": "right",
                           "then": [
                             {
-                              "type": "hide_object",
-                              "object": "snake"
-                            },
-                            {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Yellow Chin",
-                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                              "voice": "audio/voice/death_yellow_chin.mp3",
-                              "sound": "audio/death.mp3"
+                              "type": "play_pose",
+                              "facing": "right",
+                              "steps": [
+                                {
+                                  "sprite_set": "kneel",
+                                  "seconds": 0.8,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "snake"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "snake_slide"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "snake_slide",
+                                      "path": [
+                                        [668, 540],
+                                        [642, 607]
+                                      ],
+                                      "seconds": 0.6,
+                                      "facing": "left",
+                                      "hide_at_end": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "sprite_set": "bitten",
+                                  "seconds": 5.5
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "snake"
+                                },
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Yellow Chin",
+                                  "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                                  "voice": "audio/voice/death_yellow_chin.mp3",
+                                  "sound": "audio/death.mp3"
+                                }
+                              ]
                             }
-                          ],
-                          "facing": "left",
-                          "instead_of": [
-                            "snake"
                           ]
                         }
                       ]
@@ -19745,37 +19937,69 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [736, 507]
+                        [480, 656]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "play_pose",
-                          "steps": [
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
-                            }
+                          "type": "traverse",
+                          "path": [
+                            [480, 656],
+                            [590, 628]
                           ],
+                          "sprite_set": "walk",
+                          "facing": "right",
                           "then": [
                             {
-                              "type": "hide_object",
-                              "object": "snake"
-                            },
-                            {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Yellow Chin",
-                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                              "voice": "audio/voice/death_yellow_chin.mp3",
-                              "sound": "audio/death.mp3"
+                              "type": "play_pose",
+                              "facing": "right",
+                              "steps": [
+                                {
+                                  "sprite_set": "kneel",
+                                  "seconds": 0.8,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "snake"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "snake_slide"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "snake_slide",
+                                      "path": [
+                                        [668, 540],
+                                        [642, 607]
+                                      ],
+                                      "seconds": 0.6,
+                                      "facing": "left",
+                                      "hide_at_end": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "sprite_set": "bitten",
+                                  "seconds": 5.5
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "snake"
+                                },
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Yellow Chin",
+                                  "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                                  "voice": "audio/voice/death_yellow_chin.mp3",
+                                  "sound": "audio/death.mp3"
+                                }
+                              ]
                             }
-                          ],
-                          "facing": "left",
-                          "instead_of": [
-                            "snake"
                           ]
                         }
                       ]
@@ -19816,37 +20040,69 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [736, 507]
+                        [480, 656]
                       ],
                       "sprite_set": "walk",
                       "from_here": true,
-                      "facing": "left",
                       "then": [
                         {
-                          "type": "play_pose",
-                          "steps": [
-                            {
-                              "sprite_set": "bitten",
-                              "seconds": 5.5
-                            }
+                          "type": "traverse",
+                          "path": [
+                            [480, 656],
+                            [590, 628]
                           ],
+                          "sprite_set": "walk",
+                          "facing": "right",
                           "then": [
                             {
-                              "type": "hide_object",
-                              "object": "snake"
-                            },
-                            {
-                              "type": "game_over",
-                              "result": "lose",
-                              "title": "Yellow Chin",
-                              "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
-                              "voice": "audio/voice/death_yellow_chin.mp3",
-                              "sound": "audio/death.mp3"
+                              "type": "play_pose",
+                              "facing": "right",
+                              "steps": [
+                                {
+                                  "sprite_set": "kneel",
+                                  "seconds": 0.8,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "snake"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "snake_slide"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "snake_slide",
+                                      "path": [
+                                        [668, 540],
+                                        [642, 607]
+                                      ],
+                                      "seconds": 0.6,
+                                      "facing": "left",
+                                      "hide_at_end": true
+                                    }
+                                  ]
+                                },
+                                {
+                                  "sprite_set": "bitten",
+                                  "seconds": 5.5
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "hide_object",
+                                  "object": "snake"
+                                },
+                                {
+                                  "type": "game_over",
+                                  "result": "lose",
+                                  "title": "Yellow Chin",
+                                  "reason": "The barba amarilla doesn't move until it does. Never put a hand where a snake can reach: rap the heap with the machete from the near end, and let it go.",
+                                  "voice": "audio/voice/death_yellow_chin.mp3",
+                                  "sound": "audio/death.mp3"
+                                }
+                              ]
                             }
-                          ],
-                          "facing": "left",
-                          "instead_of": [
-                            "snake"
                           ]
                         }
                       ]
@@ -21213,6 +21469,10 @@
                     {
                       "type": "hide_object",
                       "object": "launch_look"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "anona"
                     },
                     {
                       "type": "show_object",
@@ -27885,12 +28145,12 @@
       }
     },
     {
-      "id": "croc_turn",
+      "id": "croc_glide",
       "name": "Crocodile",
       "description": "Crocodile.",
       "position": {
         "x": 620,
-        "y": 458
+        "y": 455
       },
       "size": {
         "width": 10,
@@ -27901,44 +28161,13 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/react_croc_turn.png",
-        "frame_width": 66,
-        "frame_height": 18,
-        "columns": 10,
+        "file": "sprites/react_croc_glide.png",
+        "frame_width": 70,
+        "frame_height": 16,
+        "columns": 3,
         "rows": 1,
-        "frame_rate": 4,
+        "frame_rate": 6,
         "scale": 2.0,
-        "loop": false,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
-      "id": "croc_turn_e",
-      "name": "Crocodile",
-      "description": "Crocodile.",
-      "position": {
-        "x": 620,
-        "y": 458
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/react_croc_turn_e.png",
-        "frame_width": 66,
-        "frame_height": 18,
-        "columns": 10,
-        "rows": 1,
-        "frame_rate": 4,
-        "scale": 2.0,
-        "loop": false,
         "pass_through": true
       },
       "initial_state": "default",
@@ -32715,16 +32944,46 @@
           "voice": "audio/voice/nell_dead34e3.mp3"
         },
         {
+          "type": "hide_object",
+          "object": "croc"
+        },
+        {
+          "type": "show_object",
+          "object": "croc_glide"
+        },
+        {
+          "type": "move_object",
+          "object": "croc_glide",
+          "path": [
+            [586, 469]
+          ],
+          "seconds": 1.3,
+          "facing": "left",
+          "then": [
+            {
+              "type": "move_object",
+              "object": "croc_glide",
+              "path": [
+                [620, 455]
+              ],
+              "seconds": 1.6,
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "croc"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "type": "play_pose",
           "steps": [
             {
-              "object": "croc_turn",
+              "sprite_set": "idle",
               "seconds": 2.4
             }
-          ],
-          "hide_player": false,
-          "instead_of": [
-            "croc"
           ],
           "then": [
             {
@@ -32807,16 +33066,46 @@
           "voice": "audio/voice/nell_dead34e3.mp3"
         },
         {
+          "type": "hide_object",
+          "object": "croc"
+        },
+        {
+          "type": "show_object",
+          "object": "croc_glide"
+        },
+        {
+          "type": "move_object",
+          "object": "croc_glide",
+          "path": [
+            [654, 469]
+          ],
+          "seconds": 1.3,
+          "facing": "right",
+          "then": [
+            {
+              "type": "move_object",
+              "object": "croc_glide",
+              "path": [
+                [620, 455]
+              ],
+              "seconds": 1.6,
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "show_object",
+                  "object": "croc"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "type": "play_pose",
           "steps": [
             {
-              "object": "croc_turn_e",
+              "sprite_set": "idle",
               "seconds": 2.4
             }
-          ],
-          "hide_player": false,
-          "instead_of": [
-            "croc"
           ],
           "then": [
             {

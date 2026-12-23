@@ -1539,12 +1539,11 @@ def sunlit_path():
     # lower (a slow random walk across the strip), so the light comes on in ragged whole-pixel steps
     # round 24 (the panel: the band edges read as a comb): the offset holds for a run of 4-8 columns before it steps,
     # so each band's edge is a few long flat steps, not a tooth every column
-    rng = np.random.default_rng(23)
-    off, v = [], 0.0
-    while len(off) < a.shape[1]:
-        v = float(np.clip(v + rng.choice([-0.34, 0.34]), -0.7, 0.7))
-        off += [v] * int(rng.integers(4, 9))
-    off = off[:a.shape[1]]
+    # round 25 (the panel: hard stair-steps on the sunlit bands): seven shades instead of four, each band one or two
+    # rows, its edge rising and falling slowly with the column (a long wave, one row at most), so the light warms
+    # down the lane in fine steps instead of four hard ones
+    suns = [(70, 56, 36), (80, 64, 41), (90, 72, 46), (101, 82, 52), (112, 92, 58), (123, 102, 65), (134, 112, 72)]
+    off = [0.5 * np.sin(x / 7.0) + 0.3 * np.sin(x / 3.1 + 1.0) for x in range(a.shape[1])]
     for y in range(h):
         k = (y - h * 0.3) / (h * 0.7) * len(suns)
         for x in range(a.shape[1]):
@@ -1555,11 +1554,11 @@ def sunlit_path():
                 continue
             c = tuple(int(v) for v in a[y, x, :3])
             if c[1] > c[0] + 8:                            # a frond
-                a[y, x, :3] = ferns[min(band, 2)]
+                a[y, x, :3] = ferns[min(band * 3 // len(suns), 2)]
             elif sum(c) > 400:                             # a splinter stays pale
                 continue
             else:
-                a[y, x, :3] = suns[min(band, 3)]
+                a[y, x, :3] = suns[min(band, len(suns) - 1)]
     return a
 
 
@@ -1646,8 +1645,9 @@ def lane_debris(w=96, h=22, seed=20):
     top = max(c.shape[0] for c in clumps) - 6           # the piles stand taller than the logs' strip
     full = np.zeros((h + top, w + 2 * SIDE, 4), np.uint8)
     # round 23 (the panel: "a stray green clump" at the lane's head): only the right-hand pile stands; the left log lies
-    # on bare dirt
-    for c, x in ((clumps[1], w + 2 * SIDE - clumps[1].shape[1]),):
+    # on bare dirt; round 25 (the panel: the pile behind the right log read as a dithered dark patch): no pile either
+    # side, the torn leaves alone
+    for c, x in ():
         ch, cw = c.shape[:2]
         y = h + top - ch
         on = c[..., 3] > 0
@@ -1695,7 +1695,18 @@ def lane_debris(w=96, h=22, seed=20):
                     a[t + dy, xx] = (*c, 255)
             a[t + 1: t + 3, x + e + 2 * side] = (*ink, 255)   # the hacked end, narrower than the log
     log(3, 11, 22, 6)                                   # down the lane's left side, rising toward the clearing
-    log(68, 13, 24, -8, phase=3, stub=9, thick=1)       # and a thicker one along its right, a stub on it,
+    # round 25 (the panel: the second cut log read as the first): the right one lies at a slant (about 18 degrees,
+    # a pixel every three columns), thicker, and forked: a branch splitting off its top and ending in an ochre break
+    log(66, 15, 24, 3, phase=3, thick=1)                # a thicker one along its right, slanting,
+    for i in range(7):                                  # its fork: a limb off the top, climbing two for one
+        bx, by = 66 + 9 + i, 15 - 9 // 3 - 2 - (3 * i) // 2
+        for dy, c in ((-1, ink), (0, lit if i % 3 else bark), (1, dark), (2, ink)):
+            if 0 <= by + dy < h:
+                a[by + dy, bx] = (*c, 255)
+    tip = (15 - 3 - 2 - 9, 66 + 9 + 7)
+    for dy, c in ((-1, ink), (0, OCHRE[1]), (1, OCHRE[0]), (2, ink)):
+        if 0 <= tip[0] + dy < h:
+            a[tip[0] + dy, tip[1]] = (*c, 255)
     a[:, 64:] = a[:, 64:][:, ::-1].copy()               # turned end for end, its hacked end toward the lane
     for _ in range(26):                                 # torn leaves beside the logs, off the lane's middle
         x = int(rng.integers(1, w - 6)); y = int(rng.integers(3, h - 2))

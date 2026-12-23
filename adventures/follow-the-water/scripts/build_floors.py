@@ -89,8 +89,10 @@ FLOORS = {
     'cave': ([(280, 513), (360, 493), (480, 487), (595, 500), (626, 527), (606, 568), (555, 600), (470, 618),
               (350, 612), (290, 583), (260, 547)], []),
     # round 24: the gravel past the heap's right end runs up to the cane (745, 482), where she kneels by the snake
-    'river': ([(150, 487), (300, 467), (420, 460), (640, 467), (745, 482), (790, 520), (780, 600), (600, 640),
-               (300, 640), (190, 600), (150, 533)],
+    # round 25 (the panel: the walk round to the snake still read as walking through the heap): the open gravel under
+    # the heap runs on down to 676 (above the dark band at the frame's foot), so the walk there passes well in front
+    'river': ([(150, 487), (300, 467), (420, 460), (640, 467), (745, 482), (790, 520), (780, 600), (610, 676),
+               (300, 676), (190, 600), (150, 533)],
               # the driftwood heap, to the foot of its lowest log and past its right-hand tips (round 24: the walk
               # round to the snake ran along the logs' feet and read as walking through the heap)
               [[417, 400, 205, 196], [622, 400, 42, 150],      # the logs' feet to 596; its right-hand tips end higher

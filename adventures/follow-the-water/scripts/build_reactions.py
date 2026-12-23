@@ -474,70 +474,50 @@ f = frames('croc')
 REACT['react_croc_look'] = ([f[0], shift(f[0], 1), shift(f[0], 2), shift(f[0], 1), f[0]], 3)   # sinks, rises
 
 
-# round 18 (the panel: "the two knobs turn my way" with nothing shown): it swings toward the bank, a V of ripples
-# opening behind its head as it comes round, wider frame by frame, then settling; the croc on the canvas's foot
-# (its spot unchanged), the canvas widened on both sides by the same and raised for the wake.
-# round 22 (the panel: still too small to read at 100%): its eyes come round to her, each knob's eye drawn three
-# pixels wide and two tall, yellow with a black slit, and rings of ripples spread round the head as it turns; the
-# canvas runs DOWN rows below the croc's foot too, so its prop stands that much lower (build_adventure.py
-# CROC_TURN_DROP), the croc on the water where it always is
-# round 24 (the panel: the eyes still read as 2-pixel dots): it also glides a few cells in toward her as it comes
-# round, down the water toward the bank (`glide`: (dx, dy) per frame, dx toward her side), and back out as she backs
-# off, the eyes and the V of ripples going with it, a trail of ripple behind it; one sheet per side of the bank
-# (react_croc_turn: she is west of it, it comes left; react_croc_turn_e: right). The canvas is GLIDE wider each side
-# and GLIDE_DOWN rows deeper, so its foot (CROC_TURN_DOWN) is lower by that.
-GLIDE, GLIDE_DOWN = 6, 3
-CROC_TURN_DOWN = 3 + GLIDE_DOWN
-GLIDE_PATH = [(0, 0), (1, 0), (2, 1), (3, 1), (4, 2), (5, 2), (5, 2), (4, 2), (2, 1), (0, 0)]
+# rounds 18-24: the croc's turn was a one-shot sheet gliding a few cells (react_croc_turn/_e); round 25 replaces it
+# with the swimming croc below, moved along the water by the warning itself
+# round 25 (the panel: the warning's glide was about five game pixels out and back, under a wake drawn the same on
+# both sides of it): the croc swims in at her. This is the swimming croc, moved along the water by the warning itself
+# (a move_object in build_adventure.py, 30-40 units toward her and back): drawn facing right (the engine's
+# convention; "left" mirrors it), its snout leading, the eyes come round (yellow, a black slit), and a one-sided V
+# of wake trailing behind the snout only, its arms reaching back past the tail and stepping forward frame by frame,
+# so it reads as moving through the water. A loop; the canvas is centred on the croc, CROC_GLIDE_DOWN rows below it.
+CROC_GLIDE_PAD, CROC_GLIDE_UP, CROC_GLIDE_DOWN = 24, 5, 5
 
 
-def croc_turn(cell, arm, pad=16 + GLIDE, up=6, down=CROC_TURN_DOWN, dx=0, dy=0):
+def croc_glide(cell, phase):
     h, w = cell.shape[:2]
-    out = np.zeros((h + up + down, w + 2 * pad, 4), np.uint8)
+    pad, up, down = CROC_GLIDE_PAD, CROC_GLIDE_UP, CROC_GLIDE_DOWN
+    out = np.zeros((up + h + down, w + 2 * pad, 4), np.uint8)
     ripple, foam = (150, 184, 156), (196, 222, 204)
-    if dx:                                           # the ripple it leaves behind it, from where it lay
-        x0, y0 = pad + w / 2, up + h - 1
-        n = abs(dx) + abs(dy) + 4
-        for k in range(n):
-            t = k / (n - 1)
-            x = int(round(x0 + dx * t - (4 if dx > 0 else -4) * (1 - t)))
-            y = int(round(y0 + dy * t))
-            for yy in ((y - 1) if k % 2 else (y + 1),):
-                if 0 <= yy < out.shape[0] and 0 <= x < out.shape[1]:
-                    out[yy, x] = (*ripple, 255)
-    ax, ay = pad + 15 + dx, up + dy                  # the V's point: between the eyes, at the water line
-    for i in range(1, min(arm, 4) + 1):
-        for sx in (-1, 1):
-            x, y = ax + sx * (i * 2), ay - i
-            for ox in (0, sx):
-                if 0 <= y < out.shape[0] and 0 <= x + ox < out.shape[1]:
-                    out[y, x + ox] = (*(foam if i == arm else ripple), 255)
-    cx, cy = pad + w / 2 + dx, up + h - 1.5 + dy     # rings round the head, at the water line
-    for k, col in ((arm, foam), (arm - 2, ripple)):
-        if k < 1:
+    body = cell.copy()
+    for ex in (11, 16):                              # the eyes, come round to her
+        for yy in (0, 1, 2):
+            for xx in (ex, ex + 1, ex + 2):
+                body[yy, xx] = (*((24, 20, 30) if yy == 0 or xx == ex + 1 else (236, 214, 58)), 255)
+    body = S.mirror(body)                            # the snout (drawn at the left) leads to the right
+    nx, wl = pad + w, up + 3                         # just past the snout, at the water line
+    for i in range(1, 19):                           # the V: both arms run back from the snout, never ahead of it
+        if (i + phase) % 3 == 0:                     # dashed, the dashes stepping along the arms each frame
             continue
-        rx, ry = w / 2 + 2 * k, 1.5 + 0.9 * k
-        for y in range(out.shape[0]):
-            for x in range(out.shape[1]):
-                r = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2
-                if 0.8 <= r <= 1.0 and (x + y) % 2 == 0:
-                    out[y, x] = (*col, 255)
-    body = np.zeros_like(out)
-    bx, by = pad + dx, up + dy
-    body[by:by + h, bx:bx + w] = cell
-    if arm >= 2:                                     # the eyes come round: wide, yellow, a black slit
-        for ex in (11, 16):
-            for yy in (0, 1, 2):
-                for xx in (ex, ex + 1, ex + 2):
-                    body[by + yy, bx + xx] = (*((24, 20, 30) if yy == 0 or xx == ex + 1 else (236, 214, 58)), 255)
+        rise = min(up, (i + 1) // 3)
+        x = nx - 1 - 2 * i
+        col = foam if i <= 3 else ripple
+        for y in (wl - 1 - rise, wl + 2 + rise):
+            if 0 <= y < out.shape[0] and 0 <= x < out.shape[1]:
+                out[y, x] = (*col, 255)
+    for k in range(3):                               # the snout's bow wave, a pixel ahead of it
+        y = wl + k - 1
+        if 0 <= nx < out.shape[1]:
+            out[y, nx] = (*foam, 255) if (k + phase) % 2 else out[y, nx]
     on = body[..., 3] > 0
-    out[on] = body[on]
+    sub = out[up:up + h, pad:pad + w]
+    sub[on] = body[on]
     return out
 
 
-_ARMS = (0, 1, 2, 3, 4, 5, 5, 4, 3, 2)
-REACT['react_croc_turn'] = ([croc_turn(f[0], a, dx=-gx, dy=gy) for a, (gx, gy) in zip(_ARMS, GLIDE_PATH)], 4)
-REACT['react_croc_turn_e'] = ([croc_turn(f[0], a, dx=gx, dy=gy) for a, (gx, gy) in zip(_ARMS, GLIDE_PATH)], 4)
+S.save_sheet([croc_glide(frames('croc')[0], k) for k in range(3)], 'sprites/react_croc_glide.png', frame_rate=6,
+             scale=SCALE)
 f = frames('snake')
 REACT['react_snake'] = ([f[i] for i in (9, 10, 9, 10, 0)], 6)
 
