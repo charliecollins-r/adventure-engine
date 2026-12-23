@@ -257,11 +257,13 @@ adventure["metadata"]["lint"]["pose_fit"] = {
     "gus_kneel_bail": "kneeling at the bowl: shorter by design",
     "gus_kneel_reach": "kneeling at the bowl, reaching behind it (the mirror's stash): shorter by design",
     "gus_lift": "kneeling at the grille, lifting it out: shorter by design",
+    "gus_hook": "his arm raised with the line above his head: the frame is tall, the figure his own height (Gus's second drawing)",
+    "gus_mirror": "his arm raised with the mirror above his head: the frame is tall, the figure his own height (Gus's second drawing)",
 }
 # Validator warnings known and accepted, by class and count, each with its reason (tools/lint/accept.mjs): `make.py
 # check --strict` fails on any other class, on a count that rose, and on an entry no warning matches any more
 adventure["metadata"]["lint"]["accept"] = {
-    "sprite-not-lit-like-its-room": {"count": 6, "why": "Gus lying on the bunk (gus_lie_back, gus_lie_side, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"},
+    "sprite-not-lit-like-its-room": {"count": 6, "why": "Gus lying on the bunk (gus_lie_back, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"},
     "choice-voice": {"count": 2, "why": "'Sleep till chow.' on the bunk and the blanket is a deed, not words: he lies down (a narrated line), sleeps, and Dunleavy wakes him for the first chow (forced_chow)"},
     "locale": {"count": 5, "why": "voiced lines that say 'aluminium', 'jewellery' and 'maths' the British way: respelling them would not match the take (owner's voice batch 6)"},
     "end-card": {"count": 3, "why": "two voiced death cards say a word three times (tools/lint/end-cards.mjs, Dec 20 2026): 'Extended Stay' repeats 'thought' as its refrain and 'Food Fight' names the cornbread and Tank three times each; rewording them loses the narrator's takes, so they wait for the next voice batch"},
@@ -299,6 +301,13 @@ adventure["metadata"]["lint"]["stand_spot"] = {
     "toilet_paper_roll": "under the shelf, his fist on the roll (take_up_fist); the cut grille hole is in the wall behind him",
     "chess_set": "under the shelf; the cut grille hole is in the wall behind him",
     "shower_head": "under the shower: the drip falls from the head to the wall's foot behind him, as a shower's should",
+    "blanket": "the window's bar of sun lies across the floor by the bunk: he stands in the light, as anyone would",
+    "kitchen_door": "the floor's corner by the left table: the spoon lies on the table's near end, drawn in front of him",
+    "dish_cart": "the floor's corner by the left table: the spoon lies on the table's near end, drawn in front of him",
+    "tank": "level with Tank's end of the table: the spoon lies on its near end, drawn in front of him",
+    "tank_stand": "the same spot, Tank standing",
+    "tank_legs": "the same spot, Tank's legs under the table",
+    "tank_stand_legs": "the same spot, Tank standing",
 }
 # the card's voiced lines, counted from the adventure itself (advkit.voice's lines, as `voice.py --report` reads them):
 # the distinct lines with a take, so the card can't go stale when lines are voiced or reworded (it said 579 from

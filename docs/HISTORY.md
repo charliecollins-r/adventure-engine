@@ -8,6 +8,35 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 22 2026: Blackmarsh, Gus redrawn 20% bigger
+
+The owner asked for a height check across Blackmarsh ("Shoes is like twice his height"), then "Yes, 20% bigger", then
+"go ahead and spin it on Gus. Just make sure his eyes are well animated and just everything looks really good."
+
+- **The drawing:** Gus stands 146 game pixels (was 119). Gemini keeps the cell count of an attached figure, so his first
+  drawing's walk sheet was attached as the model with a true-size reference of the new height, and every sheet read one
+  cell a game pixel (`scripts/gus_v2.py`): idle, walk (side, up, the down row kept), kneel, slot and crouch, mirror and
+  hook, crawl, caught, take, and the marsh's king (`build_marsh.py`). Never resampled.
+- **The bunk:** lie, elbow, swing, sit, push and rise as Gemini edits of the cell painting, each made on the one
+  before, cut out on the room's grid by `build_bed_poses.py` (which now makes the lie and the sit too:
+  `build_lie_bunk.py` and `build_bunk_sit.py` removed, `gus_lie_side` and `gus_bunk_lift` dropped). Getting up plays
+  lie → elbow → swing → sit → push → rise → standing; checked in play in the cell by day and at night.
+- **The saw:** a sheet drew him sawing at shoulder height over the grille, so it was redone as an edit of the cell (the
+  bare wrapped blade, as the item is), cut by `build_deeds.py` `grille_saw()`.
+- **Eyes:** drawn in code on the game grid, whites and pupils readable at 1x: a 105-frame idle at 6 fps with blinks at
+  uneven gaps (one double), a glance each way, a weight shift and a hand to his chin; the lie's second frame shuts them.
+- **Re-fitted:** every pose's size and anchor from its sidecar (`art.py`, `parts/reactions.py`), the take offsets read
+  from the sheets, `take_spot` kept on the floor (`FLOOR_FOOT`), the grille's stand spot a step back (`AT_GRILLE`), the
+  basketball's stand spot beside it, the mouths (`build_gus_talk.py`), the shadow (62 wide), the crawl's outline
+  (the key had left it blue-violet), the stand-spot and pose-fit accepts. Footsteps: cell 23/24 on a plant frame
+  (one off), yard 36/36, showers 18/18, chow hall 15/15; every floor clean with `--ghosts --walks`.
+- **The card:** Gus on the chow hall's red floor near the centre (the owner's ask, an exception to the cover rule),
+  still and hover loop; `tools/cover-video.mjs` stops a hiding pose when a panel names the hero (he starts the game
+  in the bunk, so the loop had filmed the hall without him).
+- **Spend:** 26 Gemini calls, 7 discarded and kept out of git, about $1.70; the owner's first drawing in
+  `sprites/raw/source/v1/`. No voices. The six-segment proof is stale (logic moved with the stand spots); it waits
+  for 9.5 as agreed.
+
 ## Dec 22 2026: Blackmarsh, panel round 24 (independent): 8.72, and round 25's fixes
 
 - **Panel (independent, five reviewers, at e216194):** critic 8.70, player 8.80, designer 8.80, director 8.50, builder 8.80; average 8.72, red, none ready. The baseline for the push to 9.5 (round 23's 8.88 was partly self-reviewed). Found: with a real mouse a second Talk on Preacher stalled the route at step 36; deeds told over an idle Gus (the climax's valve and padlock, the soak, the mirror's stash, the dummy, the grille, the shower mirror, the tray, the hair, the strip); deaths with their people off stage; a speck of a cockroach; the king raised before it was found; synthesized effects.

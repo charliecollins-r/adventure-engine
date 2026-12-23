@@ -12,9 +12,13 @@ SPEC = {
     "still": "covers/cover_collage.webp",
     "video": "covers/cover_live",
     "layout": "card",               # one room, the Play page card's shape, fading into its dark under the title
-    "panels": [{"view": "chow_hall", "centre": 1300, "hero": False}],
+    "panels": [{"view": "chow_hall", "centre": 1300,
+                "hero": {"at": (662, 664), "facing": "down", "sprite_set": "idle", "frame": 0}}],
     # the chow hall as he first walks in: Shoes behind the steaming counter, the CO with his wand, the red floor under
-    # the green light (owner, Dec 20 2026: a more colourful card than the night cell); no Gus
+    # the green light (owner, Dec 20 2026: a more colourful card than the night cell), and Gus on the red floor near
+    # its centre, facing us on his idle frame at play size with his shadow (owner, Dec 22 2026: "put Gus on the red
+    # floor center or something on there so that we can see it"; the owner's call over the rule that a card never
+    # stands the hero front and centre)
 }
 
 if __name__ == '__main__':

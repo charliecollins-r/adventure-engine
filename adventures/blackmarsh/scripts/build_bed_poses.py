@@ -39,21 +39,33 @@ HEAD_PAD = 10         # cells round his face where head_back looks for the rest 
 STRICT_HEAD = True    # build() fails on a head with hair or outline left off (`test` only reports it)
 FACE_MAX = 20         # his face is at most this many cells tall (the skin it starts from can run on down his neck and arm)
 
-# The poses (BED_UP in build_adventure.py sets the order he gets up in; lying down plays them backwards). `raw`: the owner's edit; `keep`: where in
-# raw-painting px Gus can be (x0, y0, x1, y1), so a re-toned wall or a second figure Gemini adds can't be taken for him.
+# gus_lie_back's eyes, on the cut (game px; his head tilted back on the pillow): per eye the box of its white and
+# pupil (x0, y0, x1, y1, inclusive), the skin cell beside it its lid takes, and the lash's cells along the tilt.
+# build() draws the second frame: each box the lid's skin a shade darker, the lash dark across it.
+LIE_EYES = [((109, 7, 111, 9), (107, 7), [(109, 8), (110, 8), (111, 9)]),
+            ((105, 2, 107, 3), (104, 3), [(105, 3), (106, 3), (107, 3)])]   # the far eye, up by his crown
+LASH = (52, 34, 30, 255)
+
+# The poses, Gus's second drawing (Dec 22 2026, the owner: 20% bigger). Each is ONE Gemini edit of the bunk crop of the
+# raw day painting (CROP), the first two with the new Gus standing beside the bunk at his true size
+# (sprites/raw/ref_gus_v2_bunk.png), the rest edits of those (same place, same size), so getting up reads from lying to
+# his full height: lie (along the bunk) → elbow → swing (sat up, legs over the edge) → sit (on the edge) → push
+# (leaning forward, hips lifting) → rise (nearly up), then he stands at BED_SPOT. `raw`: the edit; `keep`: where in
+# raw-painting px Gus can be (x0, y0, x1, y1). gus_lie_back gets a second frame with his eyes shut, drawn by code
+# (`eyes`: the eye cells on the cut, game px). The owner's first set (Dec 5-7 2026) is kept in sprites/raw/source/v1/.
 POSES = [
-    {"name": "gus_bunk_elbow", "raw": "sprites/raw/gus_bunk_elbow_raw.webp", "keep": (40, 330, 600, 700),
+    {"name": "gus_lie_back", "raw": "sprites/raw/gus_v2_bunk_lie_raw.png", "keep": (40, 330, 640, 700),
+     "pose": "on his back along the bunk, head on the pillow, hands on his stomach", "eyes": LIE_EYES},
+    {"name": "gus_bunk_elbow", "raw": "sprites/raw/gus_v2_bunk_elbow_raw.png", "keep": (40, 300, 640, 700),
      "pose": "up on one elbow, head and shoulders off the pillow, legs still along the bunk"},
-    {"name": "gus_bunk_swing", "raw": "sprites/raw/gus_bunk_swing_raw.webp", "keep": (40, 300, 600, 768),
-     "pose": "sitting up, legs swinging off the edge, feet not yet on the floor"},
-    {"name": "gus_bunk_push", "raw": "sprites/raw/gus_bunk_push_raw.webp", "keep": (60, 290, 620, 768),
+    {"name": "gus_bunk_swing", "raw": "sprites/raw/gus_v2_bunk_swing_raw.png", "keep": (40, 300, 640, 768),
+     "pose": "sat up, legs swinging over the edge, feet not yet on the floor"},
+    {"name": "gus_sit_edge", "raw": "sprites/raw/gus_v2_bunk_sit_raw.png", "keep": (60, 290, 640, 768),
+     "pose": "sitting on the bunk's edge, facing us, feet on the floor"},
+    {"name": "gus_bunk_push", "raw": "sprites/raw/gus_v2_bunk_push_raw.png", "keep": (60, 290, 640, 768),
      "pose": "leaning forward over his knees, pushing up off the mattress"},
-    {"name": "gus_bunk_rise", "raw": "sprites/raw/gus_bunk_rise_raw.webp", "keep": (80, 280, 640, 768),
-     "pose": "nearly standing, knees still bent, one hand leaving his knee"},
-    # the hips-lifting in-between (Dec 7 2026) for pushing up → nearly standing; the sit-up with his legs still on
-    # the bunk was dropped with the rest of the runbook (the owner: "no more images from me")
-    {"name": "gus_bunk_lift", "raw": "sprites/raw/gus_bunk_lift_raw.webp", "keep": (60, 280, 640, 768),
-     "pose": "weight forward onto his feet, hips just lifting off the mattress, hands on his knees"},
+    {"name": "gus_bunk_rise", "raw": "sprites/raw/gus_v2_bunk_rise_raw.png", "keep": (80, 280, 640, 768),
+     "pose": "nearly standing, knees still bent"},
 ]
 
 LIE = ('sprites/gus_lie_back.png', 113, 70)      # the lying pose's frame 0 (eyes open), for `test`
@@ -237,9 +249,20 @@ def build(poses=POSES, out_dir='sprites', index=INDEX):
         print(f'{p["name"]}: {p["raw"]}')
         spr, anchor = extract(raw, np.asarray(Image.open(p['raw']).convert('RGB')), p['keep'])
         out = os.path.join(out_dir, p['name'] + '.png')
-        Image.fromarray(spr).save(out)
         h, w = spr.shape[:2]
-        found[p['name']] = {"file": out, "frame_width": w, "frame_height": h, "anchor": list(anchor)}
+        sheet = spr
+        if p.get('eyes'):            # a second frame, his eyes shut
+            shut = spr.copy()
+            for (x0, y0, x1, y1), (sx, sy), lash in p['eyes']:
+                lid = spr[sy, sx].copy()
+                lid[:3] = (lid[:3].astype(int) * 0.9).astype(np.uint8)
+                shut[y0:y1 + 1, x0:x1 + 1] = lid
+                for x, y in lash:
+                    shut[y, x] = LASH
+            sheet = np.concatenate([spr, shut], axis=1)
+        Image.fromarray(sheet).save(out)
+        found[p['name']] = {"file": out, "frame_width": w, "frame_height": h, "anchor": list(anchor),
+                            "columns": 2 if p.get('eyes') else 1}
         print(f'  wrote {out} {w}x{h}; anchor (bottom centre, 960x720): {anchor[0]}, {anchor[1]}')
     with open(index, 'w') as f:
         json.dump(found, f, indent=2)
@@ -253,7 +276,7 @@ if __name__ == '__main__':
         # the extractor against a pose already in the game: the lying edit must give back gus_lie_back's frame 0
         import tempfile
         tmp = tempfile.mkdtemp(prefix='bed_poses_')
-        build([{"name": "lie_check", "raw": "sprites/raw/gus_lie_bunk_raw.webp", "keep": (0, 380, 560, 768)}],
+        build([{"name": "lie_check", "raw": "sprites/raw/gus_v2_bunk_lie_raw.png", "keep": (40, 330, 640, 700)}],
               tmp, os.path.join(tmp, 'index.json'))
         a = np.asarray(Image.open(os.path.join(tmp, 'lie_check.png')))
         ref = np.asarray(Image.open(LIE[0]))[:, :LIE[1]]

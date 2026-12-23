@@ -150,7 +150,7 @@ add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, 
     I("look", M("A basketball, flat as a pancake. There's no hoop. There's never been a hoop. Somebody's idea of a joke, or of rehabilitation.")),
     I("hand", M("I dribble it. It goes \"fwump\" and stays on the floor.")),
     I("talk", M("\"Nice dribble,\" I tell it. It does not dribble.")),
-], color="rgba(220,120,60,0.40)"))
+], color="rgba(220,120,60,0.40)", walk_to=(730, 600, "right")))   # left of it: Preacher sits right of the ball
 
 V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
     ["dunleavy_smoke", "camera_head", "cage_roof", "yard_gate", "treeline", "yard_camera", "preacher_yard", "yard_drain",

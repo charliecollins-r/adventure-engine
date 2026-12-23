@@ -205,8 +205,8 @@ V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
 
 if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click; Gus (hiding since the pipe) is the gus_king
     # sprite, wading off the mud spit's point (build_marsh.py GUS_AT), arms down until the king goes up (build_marsh.py prints the fields)
-    add(obj("gus_king", "Gus", "Me, knee-deep in the marsh.", 796, 610, 102, 240, [], color=PERSON,
-            sprite=sp("gus_king", 51, 90, 4, 2.5, loop=False, pass_through=True, frame_when=[{"when": [NF("king_up")], "frame": 0}])))
+    add(obj("gus_king", "Gus", "Me, knee-deep in the marsh.", 782, 610, 134, 229, [], color=PERSON,   # build_marsh.py prints it
+            sprite=sp("gus_king", 67, 86, 4, 2.5, loop=False, pass_through=True, frame_when=[{"when": [NF("king_up")], "frame": 0}])))
     add(obj("marsh_drone", "Drone", "The drone.", 690, 160, 84, 35, [], color=PERSON,
             sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
     V["marsh"] = {"id": "marsh", "name": "The Marsh", "background_key": "ending_marsh", "background_file": "backgrounds/ending_marsh.webp",

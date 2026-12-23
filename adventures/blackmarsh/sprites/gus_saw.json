@@ -1,0 +1,9 @@
+{
+  "file": "sprites/gus_saw.png",
+  "frame_width": 107,
+  "frame_height": 116,
+  "columns": 4,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0
+}

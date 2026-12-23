@@ -8,20 +8,21 @@ from .items import *  # noqa: F401,F403  (everything the parts before this one d
 # 4. ART WIRING (sprite-only objects; frame sizes are what the build_*.py scripts print)
 # ═════════════════════════════════════════════════════════════════════════
 # ── Gus's poses: shown in his place while they play (see one_hero_pose()); hotspot = the sprite's screen size ──
+# Gus's second drawing (Dec 22 2026, 20% bigger): the sizes build_gus.py, build_deeds.py and build_bed_poses.py print
+SAW_AT = (485.0, 653.3)   # the saw's feet, from its edit of the cell (build_deeds.py prints it)
 for oid, x, y, w, h, cols, fps, scale, extra in [
-        ("gus_kneel_bail", 590, 612, 65, 95, 2, 2, 2.0, {}),
-        ("gus_kneel_talk", 590, 612, 65, 95, 1, 0, 2.0, {}),
-        ("gus_saw", 482, 600, 70, 90, 4, 4, 2.0, {}),
-        ("gus_lift", 482, 600, 70, 90, 2, 2, 2.0, {"loop": False}),          # the grille out of its hole (build_deeds.py)
-        ("gus_kneel_reach", 590, 612, 65, 95, 3, 2, 2.0, {"loop": False}),   # the mirror behind the bowl (build_deeds.py)
-        ("gus_lie_back", 197, 570.7, 113, 70, 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_lie_bunk.py)
-        ("gus_lie_side", 218, 530, 121, 45, 1, 0, 2.0, {}),
-        ("gus_sit_edge", 319, 661.3, 67, 122, 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bunk_sit.py)
-        ("gus_slot", 760, 640, 75, 122, 1, 0, 2.0, {}),
-        ("gus_crouch", 760, 640, 75, 122, 1, 0, 2.0, {}),
-        ("gus_crawl", 486.5, 596, 80, 109, 4, 2, 2.0, {"loop": False}),
-        ("gus_mirror", AT_PINES[0], AT_PINES[1], 63, 145, 2, 2, 2.0, {}),
-        ("gus_hook", 465, 600, 60, 138, 2, 2, 2.0, {}),
+        ("gus_kneel_bail", 590, 612, 113, 143, 2, 2, 2.0, {}),
+        ("gus_kneel_talk", 590, 612, 113, 143, 1, 0, 2.0, {}),
+        ("gus_saw", *SAW_AT, 107, 116, 4, 4, 2.0, {}),   # cut from its own edit of the cell (build_deeds.py)
+        ("gus_lift", *SAW_AT, 107, 116, 2, 2, 2.0, {"loop": False}),          # the grille out of its hole (build_deeds.py)
+        ("gus_kneel_reach", 590, 612, 113, 143, 3, 2, 2.0, {"loop": False}),   # the mirror behind the bowl (build_deeds.py)
+        ("gus_lie_back", *BED_LIE["anchor"], BED_LIE["frame_width"], BED_LIE["frame_height"], 2, 0, 2.0, {"frame_when": [{"when": [F("eyes_shut")], "frame": 1}]}),   # along the bunk; frame 1 eyes shut (build_bed_poses.py)
+        ("gus_sit_edge", *BED_SIT["anchor"], BED_SIT["frame_width"], BED_SIT["frame_height"], 1, 0, 2.0, {}),   # sitting on the bunk's edge, between lying and standing (build_bed_poses.py)
+        ("gus_slot", 760, 640, 106, 148, 1, 0, 2.0, {}),
+        ("gus_crouch", 760, 640, 106, 148, 1, 0, 2.0, {}),
+        ("gus_crawl", 482.5, 687.3, 115, 150, 4, 2, 2.0, {"loop": False}),   # the hole's black on the painted hole (build_gus.py)
+        ("gus_mirror", AT_PINES[0], AT_PINES[1], 87, 180, 2, 2, 2.0, {}),
+        ("gus_hook", 465, 600, 84, 209, 2, 2, 2.0, {}),
         # the bunk's in-between poses that exist (build_bed_poses.py → sprites/bed_poses.json; BED_UP, BED_DOWN)
         *[(oid, *b["anchor"], b["frame_width"], b["frame_height"], 1, 0, 2.0, {}) for oid, b in BED_POSES.items()]]:
     o = add(obj(oid, "Gus", "Me.", x, y, int(w * scale), int(h * scale / 0.75), [], visible=False, color=PERSON,

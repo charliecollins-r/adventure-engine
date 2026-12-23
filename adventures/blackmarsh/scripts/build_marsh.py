@@ -5,8 +5,8 @@ The marsh painting is empty (backgrounds/raw/ending_marsh_raw.webp, redrawn on D
 scripts/prompts/ending_marsh.txt; the owner's earlier ones are in git history), so the people in it are sprites the
 ending can move:
 
-  sprites/gus_king.png      Gus from behind, wading out, raising the bread king (the owner's four-frame sheet,
-                            sprites/raw/gus_king_raw.webp): arms down, hand to his chest pocket, the king half up, the king
+  sprites/gus_king.png      Gus from behind, wading out, raising the bread king (a four-frame Gemini sheet of his second drawing, Dec 22 2026,
+                            sprites/raw/gus_v2_king_raw.png): arms down, hand to his chest pocket, the king half up, the king
                             held high. Keyed off its blue, read on the sheet's own grid (about 3.56 raw px a cell) at
                             KING_STEP raw px a game pixel (one sprite pixel per game pixel, scale 2.0), cut at the water
                             (CUT, his knees) so he stands in the marsh; the frames share his hanging left arm's column.
@@ -27,16 +27,20 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 import build_props as B   # noqa: E402  (the sheets' keyer and grid reader: keyed, components, rgba, shrink, paste)
 
 UX, UY = 2.0, 720 / 270                   # 960x720 units per game pixel
-CUT = 540                                 # raw row of the waterline on the king sheet (his knees)
-KING_STEP = 5.9                           # raw px a game pixel: his size in the owner's first marsh painting
+KING_RAW = 'sprites/raw/gus_v2_king_raw.png'   # Gus's second drawing (Dec 22 2026): six figures, four used (KING_FRAMES)
+KING_FRAMES = [0, 2, 3, 4]                # arms down, the king out of his pocket, half up, held high (the sixth swaps arms)
+CUT = 468                                 # raw row of the cut above the drawn ripple (499), as far above it as on the first sheet
+KING_STEP = 4.09                          # raw px a game pixel: his height in the marsh as it was (top to ripple 79 game px)
 GUS_AT = (790, 610)                       # bottom centre (the waterline), 960x720: in the open water off the mud spit's
                                           # point, the tower beyond him (the marsh redrawn Dec 19 2026)
 DRONE_AT = (690, 160)                     # the drone hovering over him (bottom centre), 960x720
 
 def king_frames():
-    a, mask = B.keyed('sprites/raw/gus_king_raw.webp')
+    a, mask = B.keyed(KING_RAW)
+    mask &= ~((a[..., 2] > 140) & (a[..., 2] - a[..., 0] > 90) & (a[..., 2] - a[..., 1] > 60))   # its blue is a touch lighter
     fs = []
-    for sl, m in B.components(mask, 3000):                 # left to right: the four frames
+    figs = [c for c in B.components(mask, 3000) if c[0][0].stop - c[0][0].start > 200]
+    for sl, m in [figs[i] for i in KING_FRAMES]:          # left to right
         sl2 = (slice(sl[0].start, CUT), sl[1])
         fs.append(B.shrink(B.rgba(a, sl2, m[:CUT - sl[0].start]), a, 1 / KING_STEP, B.off(sl2)))
     H = max(f.shape[0] for f in fs)

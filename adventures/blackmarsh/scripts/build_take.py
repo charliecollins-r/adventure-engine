@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Gus taking things: his own frames for every pickup (the pickup audit, Dec 22 2026: fourteen things left the room
-with nothing on him taking them). One Gemini sheet (sprites/raw/gus_take_raw.png, scripts/prompts/gus_take.txt,
-$0.067, first try) read on its own pixel grid at his standing height (120 game pixels, build_gus.py TARGET), never
-resampled, the way build_caught.py reads his caught sheet:
+with nothing on him taking them). Redrawn with Gus's second drawing (Dec 22 2026, 20%
+bigger): sprites/raw/gus_v2_take_raw.png (scripts/prompts/gus_v2_take.txt, $0.067), read one cell to a game pixel on
+its own grid (gus_v2.py), never resampled, the way build_caught.py reads his caught sheet:
 
 - sprites/gus_take_up.png  two frames from behind: an arm up to the shelf, hand open; then the hand closed, lowered to
   his ear (the shelf's pawn and toilet paper, the toothpaste on the sink, the soap in the shower's dish);
@@ -26,11 +26,10 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools"))
 from advkit import sprites as S  # noqa: E402
 from advkit.pixgrid import grid_of  # noqa: E402
-from build_caught import figures, shrink, TARGET  # noqa: E402
+from gus_v2 import sheet as v2  # noqa: E402
 
 os.chdir(os.path.join(HERE, ".."))
-RAW = "sprites/raw/gus_take_raw.png"
-H = 136   # his idle frame is 124; the raised hand needs rows more (it reaches 133 up)
+RAW = "sprites/raw/gus_v2_take_raw.png"
 
 
 def place(f, w, h):
@@ -51,18 +50,16 @@ def place(f, w, h):
 
 
 def main():
-    a = np.asarray(Image.open(RAW).convert("RGB"))
-    figs = sorted(figures(a), key=lambda f: f[2][1].start)
-    assert len(figs) == 4, f"{RAW}: {len(figs)} figures, expected 4"
-    ref = figs[1]   # from behind, the arm lowered: his head is the top
-    k = TARGET / (ref[2][0].stop - ref[2][0].start)
-    grid = grid_of(a, 1 / k)
-    read = [shrink(c, k, grid, off) for c, off, _ in figs]
-    S.save_sheet([place(read[0], 80, H), place(read[1], 80, H)], "sprites/gus_take_up.png", frame_rate=2, scale=2.0,
+    read = v2(RAW)
+    assert len(read) == 4, f"{RAW}: {len(read)} figures, expected 4"
+    H = max(f.shape[0] for f in read) + 2          # the raised hand reaches above his head
+    UW = max(78, max(f.shape[1] for f in read[:2]) + 4)
+    SW = max(f.shape[1] for f in read[2:]) * 2 // 2 + 34   # room for the hand out in front, feet centred
+    S.save_sheet([place(read[0], UW, H), place(read[1], UW, H)], "sprites/gus_take_up.png", frame_rate=2, scale=2.0,
                  loop=False)
-    S.save_sheet([place(read[2], 112, H), place(read[3], 112, H)], "sprites/gus_take.png", frame_rate=2, scale=2.0,
+    S.save_sheet([place(read[2], SW, H), place(read[3], SW, H)], "sprites/gus_take.png", frame_rate=2, scale=2.0,
                  loop=False)
-    print(f"gus_take_up.png 2 x 80x{H}; gus_take.png 2 x 112x{H} (read at {1 / k:.2f} raw px a game pixel)")
+    print(f"gus_take_up.png 2 x {UW}x{H}; gus_take.png 2 x {SW}x{H} (one cell a game pixel)")
 
 
 if __name__ == "__main__":
