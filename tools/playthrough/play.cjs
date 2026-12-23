@@ -46,6 +46,12 @@
 //   {"do": "rhythm", "within": 5000}                                           play the open rhythm widget right: waits for
 //                                                                              it, shows it, then solves it through the engine
 //                                                                              (finishRhythm(true), its on_solve; logged as such)
+// A keypad step may carry "walk_away": {"exit": "stern_to_funnel", "until": "I'm coming up", "every": 1500}: from the
+// solve, the way out is clicked through the player's click path every `every` ms until the line with `until` has been
+// said and the staged moment is over (walkAwayVerdict); a click that takes her out before then is a route error. The
+// last held click plays once the moment is over, so the route's next step through the same way out is skipped.
+// --film numbers are the log's step numbers (log.md, shots/NNN.png): 1-based over the route's steps, "note" steps
+// counted, "start" and "answers" steps not; they are not route.json's 0-based indices.
 // Optional on any step: "wait" (ms at least, default 300; after it the route waits until the game is at rest: common.idle),
 // "maxWait" (ms, default 45000: the cap on that rest), "shot": false.
 const fs = require('fs');
@@ -72,6 +78,25 @@ function leftMidMoment(before, after) {
   if (before.locked) return { error: `left ${before.view} for ${after.view} while a staged moment (a lock_input sequence) was still playing there` };
   if (before.chain) return { warning: `left ${before.view} for ${after.view} while the last action still had beats or delays to play` };
   return null;
+}
+
+/** A route step's `walk_away` (the Marguerite's round 16: after W-H-O an exit click walked her to the funnel and the
+ *  rest of the climax played there): `samples` are what the game showed every 50 ms while an impatient player clicked
+ *  the way out ({view, locked: engine.isLockedMoment(), lines: the lines on screen}), `room` where the moment plays,
+ *  `until` words of its last line. The click must be held from the first sample until that line has been said and
+ *  the moment is over: a sample in another room before then is the error. Returns {error} or {ok, clicks, heardAt}. */
+function walkAwayVerdict(samples, room, until) {
+  let heard = -1;
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
+    if (heard < 0 && (s.lines || []).some((l) => l.includes(until))) heard = i;
+    const over = heard >= 0 && !s.locked;
+    if (s.view !== room && !over) {
+      return { error: `walked off to ${s.view} at sample ${i + 1} of ${samples.length}, ${heard < 0 ? `before "${until}" was said` : 'while the moment still played'}` };
+    }
+    if (over) return { ok: true, clicks: i + 1, heardAt: heard + 1 };
+  }
+  return heard < 0 ? { error: `"${until}" was never said in ${samples.length} samples` } : { error: 'the moment never ended' };
 }
 
 /** Which of a dialogue's choices a route's `choose` step names: an exact label first (case and spacing aside), then
@@ -153,6 +178,7 @@ async function earlyClick(page, out, spec) {
   }
   if (!at) return { fails: [`the opening never had a pause between locked lines where a real click reaches \`${obj}\` (${pt ? pt.blocked || 'not shown' : 'no staged moment?'})`], log: [] };
   const seat = at.set, home = [at.x, at.y];
+  const STANDING = new Set(['idle', 'standup', 'stand', '-']);
   // a Look or Talk answered where he sits: the answer's first line, read from the first interaction that holds now
   const answer = (verb === 'look' || verb === 'talk') ? await page.evaluate(([o, v]) => {
     const e = window.__engine;
@@ -205,7 +231,9 @@ async function earlyClick(page, out, spec) {
     if (s.locked && away && !moved) fails.push(`the hero moved to (${s.x}, ${s.y}) while the opening was still playing: the click was not held`);
     if (away) moved = true;
     if (s.view !== startView && targets.includes(s.view)) moved = true;
-    if (moved && s.set === seat) fails.push(`the opening's pose \`${seat}\` came back at (${s.x}, ${s.y}) after the hero had moved`);
+    // a pose the opening put him in (Follow the Water's seated `sit`), never his own standing set: a hero who opens
+    // standing (the Marguerite's `idle`) is back in it at rest wherever he walked
+    if (moved && s.set === seat && !STANDING.has(seat)) fails.push(`the opening's pose \`${seat}\` came back at (${s.x}, ${s.y}) after the hero had moved`);
     if (said(s)) { if (s.locked) answeredEarly = true; else answered = true; }
     if (answer?.inRange && answered && !s.locked && restFor > 10) break;
     restFor = s.rest && !s.locked ? restFor + 1 : 0;
@@ -360,6 +388,9 @@ async function main(argv) {
   // prefix is answered with that choice before the next step (a route that answers on purpose without a step each)
   let answers = {};
   const ACTS = new Set(['interact', 'combine', 'examine', 'back']);
+  // a walk_away step's last held click plays once the moment is over and takes her out: the route's next step through
+  // that same way out is then already taken
+  let walkAway = null;
   for (let step of route) {
     n += 1;
     const sid = String(n).padStart(3, '0');
@@ -394,6 +425,11 @@ async function main(argv) {
       }
     }
     if (step.do === 'note') { log.push('', `## ${step.text}`, ''); continue; }
+    if (walkAway && step.do === 'interact') {
+      const wa = walkAway; walkAway = null;
+      const at = await page.evaluate(() => window.__engine.getCurrentView().id);
+      if (step.obj === wa.exit && at !== wa.room) { log.push(`**${sid}. ${step.verb} ${step.obj}**: already taken (the walk-away's held click played once the moment was over; in \`${at}\`)`, ''); continue; }
+    }
     if (step.do === 'reach') { // a route that proves a part of the game ends here (README → route.json)
       const at = await page.evaluate(() => window.__engine.currentViewId);
       if (step.view && at !== step.view) { failures += 1; log.push(`> ROUTE ERROR: the route is in ${at}, not ${step.view}`, ''); }
@@ -472,6 +508,40 @@ async function main(argv) {
         await page.waitForTimeout(350);
       }
       if (step.shotBefore !== false && !err) await shot(`${sid}a-keypad.png`);
+      let walkNote = null;
+      if (step.walk_away && !err && !direct) {
+        // an impatient player: the way out clicked every `every` ms from the solve until the moment's last line
+        const wa = step.walk_away;
+        const room = await page.evaluate(() => window.__engine.getCurrentView().id);
+        // what the game shows, read every 100 ms (a skipped line is up for less than a click's 1.5 s); the way out
+        // clicked every `every` ms
+        const samples = [];
+        let clicks = 0, lastClick = 0;
+        for (let t0 = Date.now(); Date.now() - t0 < (wa.max ?? 120000);) {
+          const now = Date.now();
+          const doClick = now - lastClick >= (wa.every ?? 1500);
+          if (doClick) { lastClick = now; clicks += 1; }
+          samples.push(await page.evaluate(([exit, click]) => {
+            const e = window.__engine;
+            if (click && e.getVisibleObjects().some((o) => o.id === exit)) { window.__playerClick(exit, 'move'); window.__bump && window.__bump(); }
+            return { view: e.getCurrentView().id, locked: !!e.isLockedMoment(), lines: e.getMessages() };
+          }, [wa.exit, doClick]));
+          const v = walkAwayVerdict(samples, room, wa.until);
+          if (v.ok || (v.error && !/never/.test(v.error))) break;
+          await page.waitForTimeout(100);
+        }
+        const v = walkAwayVerdict(samples, room, wa.until);
+        walkNote = v.ok ? `*(walk-away: the way out \`${wa.exit}\` clicked ${clicks} times, every ${((wa.every ?? 1500) / 1000).toFixed(1)} s, from the solve to "${wa.until}": every click held in ${room})*`
+          : `> ROUTE ERROR: walk-away: ${v.error}`;
+        if (!v.ok) {
+          failures += 1;
+          // what the game showed (each change), so the gap can be found: the room, whether the moment held, the line
+          walkNote += '\n' + samples.filter((x, k) => k === 0 || JSON.stringify(x) !== JSON.stringify(samples[k - 1]))
+            .map((x) => `>   ${x.view}${x.locked ? ' (held)' : ''} | ${(x.lines[0] || '').slice(0, 70)}`).join('\n');
+        }
+        console.log(`walk-away: ${v.ok ? `OK (${clicks} clicks held)` : v.error}`);
+        walkAway = { exit: wa.exit, room };
+      }
       await page.waitForTimeout(step.wait ?? 1500);
       // a solve can start a staged moment (the Marguerite's climax): wait for it like any step, collecting its lines
       const kHeard = [];
@@ -481,6 +551,7 @@ async function main(argv) {
       st.messages = [...new Set([...kHeard, ...st.messages])];
       const fb = await page.evaluate(() => { const el = document.querySelector('[data-keypad-look]'); return el ? el.innerText.replace(/\s+/g, ' ').trim() : null; });
       log.push(`**${sid}. presses the keypad: ${pressed.join(', ')}** (in \`${st.view}\`)`);
+      if (walkNote) log.push(walkNote);
       if (err) { failures += 1; log.push(`> ROUTE ERROR: ${err}`); }
       log.push(fb ? `> *Keypad still open, it reads:* ${fb}` : '> *Keypad closed.*');
       for (const m of fresh(st.messages)) log.push(`> ${m}`);
@@ -653,7 +724,7 @@ async function main(argv) {
   return { failures: failures + reloads, pageErrors: errors.length, reloads, won: reached || !!(end.over && end.over.result === 'win') };
 }
 
-module.exports = { main, pickChoice, routeStart, leftMidMoment };
+module.exports = { main, pickChoice, routeStart, leftMidMoment, walkAwayVerdict };
 if (require.main === module) {
   main(process.argv.slice(2)).then((r) => { process.exitCode = r.failures || !r.won ? 1 : 0; })
     .catch((e) => { console.error(e); process.exit(1); });

@@ -492,7 +492,12 @@
       "-",
       "-",
       "."
-    ]
+    ],
+    "walk_away": {
+      "exit": "stern_to_funnel",
+      "until": "I'm coming up",
+      "every": 1500
+    }
   },
   {
     "do": "note",

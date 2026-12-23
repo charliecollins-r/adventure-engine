@@ -971,10 +971,28 @@ def in_boat(fig):
     m = hull[..., 3] > 0
     under[m] = hull[m]
     cell = out[:pad + BOAT_WL + 1].copy()
+    sunset_lit(cell)
     xs = np.nonzero(cell[-1, :, 3] > 0)[0]
-    for xx in xs[::2]:
-        cell[-1, xx, :3] = (150, 120, 150)        # the sunset sea lapping along the waterline
+    for i, xx in enumerate(xs):                   # the waterline: the sunset sea lapping along it, a gold glint in it
+        cell[-1, xx, :3] = (250, 178, 112) if i % 6 == 0 else (196, 118, 118) if i % 2 == 0 else (150, 96, 128)
     return cell
+
+
+def sunset_lit(cell):
+    """Round 16 (the panel: the launch and Sully read flat black against the gold sky): the low sun is behind them,
+    up and to the left (the painting's sun), so every edge facing it gets a one-pixel warm rim, the cells just inside
+    it a warmer shade, and the near-black hull and coat lifted a little toward the sky's plum, never to a new hue."""
+    a = cell[..., 3] > 0
+    rgb = cell[..., :3].astype(float)
+    lum = rgb.mean(2, keepdims=True) / 255.0
+    rgb = rgb + (1 - lum) ** 2 * np.array([46.0, 22.0, 30.0])           # lift the blacks toward plum
+    left = np.zeros_like(a); left[:, 1:] = a[:, 1:] & ~a[:, :-1]; left[:, 0] = a[:, 0]
+    up = np.zeros_like(a); up[1:] = a[1:] & ~a[:-1]; up[0] = a[0]
+    rim = left | up
+    inner = np.zeros_like(a); inner[:, 1:] = rim[:, :-1] & a[:, 1:] & ~rim[:, 1:]
+    rgb[rim] = rgb[rim] * 0.35 + np.array([255.0, 168.0, 96.0]) * 0.65
+    rgb[inner] = rgb[inner] * 0.75 + np.array([214.0, 110.0, 70.0]) * 0.25
+    cell[..., :3] = np.where(a[..., None], np.clip(rgb, 0, 255), cell[..., :3]).astype(np.uint8)
 
 
 boats_s = [in_boat(f) for f in sb]

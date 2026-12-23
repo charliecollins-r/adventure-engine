@@ -8,7 +8,8 @@ the cut never clicks, a fade-out (`fade`, default 0.08 s), an optional extra fil
 that came back brighter than the helmet lets through), then mastered to its `lufs`. A `loop` (a room bed, the leak):
 its last two seconds crossfaded into its first (advkit.audio.make_loop), so `<audio loop>` wraps without a seam. Since
 Dec 22 2026 a bed may name a second take (`also`, a take with no `out` of its own) laid after it into one bed over
-40 s (advkit.audio.joined), and `steady` holds a groan that comes round once a loop to the bed's level
+40 s (advkit.audio.joined), a bed with one take may be re-cut from it (`regrain`, advkit.audio.regrained, round
+17: the launch's sea), and `steady` holds a groan that comes round once a loop to the bed's level
 (advkit.audio.steady); every loop's wrap is read back from the finished file (advkit.audio.wrap_report) and a click
 or a hole stops the build.
 
@@ -65,12 +66,21 @@ def make(s):
         x = read(src)
         if s.get('also') and os.path.exists(os.path.join(RAW, f"{s['also']}.mp3")):
             x = audio.joined([x, read(os.path.join(RAW, f"{s['also']}.mp3"))], SR)
+        if s.get('regrain'):
+            # round 16 (the panel: the launch's sea came round every 20 s): the take re-cut from its own material,
+            # pieces of about 0.8 s drawn from anywhere in it, never one holding a gull's call (advkit.audio.regrained,
+            # as Follow the Water's beds), laid after it, so the bed comes round after about 40 s with no new take
+            take = x
+            x = audio.joined([x, audio.regrained(take, SR, grain=0.8, crossfade=0.15, jitter=0.4,
+                                                 seed=sum(map(ord, s['name'])) % 997,
+                                                 avoid=audio.calls(take, SR))], SR)
         if s.get('steady'):
             x = audio.steady(x, SR)
         cross = min(2.0, len(x) / SR / 4)
         loop = audio.make_loop(x, SR, len(x) - int(cross * SR), cross)
         # a bed's own `channels` and `bitrate` (Dec 22 2026: the hull and the reef, heard through the helmet and
-        # nearly all under 200 Hz, are mono 64 kbps; the launch's sea 96: the longer beds put the package over budget)
+        # nearly all under 200 Hz, are mono 64 kbps; the launch's sea 96, then 64 once round 16 doubled it to 40 s:
+        # the longer beds put the package over budget)
         got = write_master(loop, dst, s['lufs'], s.get('channels', 2), s.get('bitrate', '128k'))
         rep = audio.wrap_report(dst)
         if not audio.wraps_cleanly(rep):

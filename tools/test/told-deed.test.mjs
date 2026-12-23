@@ -79,3 +79,12 @@ test('round 15: an animation on a sprite under SMALL units (a lid, a latch) does
   assert.equal(toldDeed.check(adv([], true, withLid(6))).length, 1);
   assert.deepEqual(toldDeed.check(adv([], true, withLid(20))), []);
 });
+
+test('round 16: easing, sliding or pulling a thing out, free or loose is a hand deed', () => {
+  for (const line of ['I ease the loose page out of the log.', 'I slide the key free.', 'I pull the pin loose.', 'I work the bolt out of its socket.']) {
+    assert.equal(toldDeed.check(adv([tap, say(line)])).length, 1, line);
+  }
+  for (const line of ['I ease back.', 'I slide out of the hatch.', 'I pull out.']) {
+    assert.deepEqual(toldDeed.check(adv([tap, say(line)])), [], line);
+  }
+});

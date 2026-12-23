@@ -1592,6 +1592,7 @@ wireless_objs = [
              [VIEW('bridge', at=(330, 640))], "Forward, the bridge."),   # round 11: on open boards, clear of the wheel
 ]
 
+LOG_TAKEN = [ADD('log_page'), SF('log_taken'), SCORE('log_page', 1, bonus=True), *KEEP_NOTE, *SFX('paper')]
 # ── the bridge: the telegraph, the log, the Master's door ───────────────────────────────────────────────────────
 bridge_objs = [
     obj('telegraph', 'Engine telegraph', 'The engine-order telegraph.', 430, 190, 100, 290, [
@@ -1601,7 +1602,9 @@ bridge_objs = [
     ], walk_to=(420, 620, 'right'), look_range=False),
     obj('log', 'Log book', 'The bridge log, on the chart table.', 540, 270, 120, 70, [
         I('look', CLOSE('closeup_log')),
-        I('hand', [ADD('log_page'), SF('log_taken'), SCORE('log_page', 1, bonus=True), *KEEP_NOTE, *SFX('paper'),
+        # round 16 (the panel: "I ease the loose page out" over a still figure): her glove goes to the page and it
+        # comes away as it closes, like the purser's ledger (two spots: afloat over the table, booted at its foot)
+        I('hand', [IF([BOOTED], [GRAB('grab_high', LOG_TAKEN)], [GRAB('grab_float', LOG_TAKEN)]),
                    SAY("I ease the loose page out of the log. The ink is a different ink. The inquiry never "
                        "looked.")], [NF('log_taken')]),
         I('hand', SAY("The rest of the log says what the inquiry said.")),
@@ -1756,7 +1759,8 @@ CLIMB_DOWN = [TRAVERSE([LEDGE_STEP, LADDER_HEAD], 0.5, 'rope', facing='right',
 # faceplate (`ida_faceplate`). Each step lasts to the next mark in the voiced line (audio/voice/marks.json), and the
 # deed rides the step it is said on. The kneel stands 26 units right of her spot so its glove is over the tin.
 TIN_KNEEL_AT, TIN_STAND_AT, AIR_AT = (564, 326), (538, 326), (780, 326)
-TIN_POSES = ['tin_knife', 'tin_knife2', 'tin_open', 'tin_hold', 'tin_pouch', 'tin_fold', 'tin_tied']   # ida_tin's frames
+TIN_POSES = ['tin_knife', 'tin_knife2', 'tin_open', 'tin_raised', 'tin_pouch', 'tin_fold', 'tin_tied',
+             'tin_hold']   # ida_tin's frames
 CUT_CLIP, FOLD_CLIP, AIR_CLIP = 'ida_afd8eaa3', 'ida_e4a822f1', 'ida_f90140e8'
 
 
@@ -1767,6 +1771,7 @@ def _span(clip, a, b=None, start=0.0):
 
 
 _lid = MARK(CUT_CLIP, 'lift the lid')
+TIN_CUT_LEN = 12.4    # the cut line's take (audio/voice/ida_afd8eaa3.mp3, 12.67 s) to its last word
 TIN_CUT = play_pose(steps=[
     pose_step('pose_tin_knife', round(_lid / 3, 2), sound='audio/cut.mp3'),
     pose_step('pose_tin_knife2', round(_lid / 3, 2)),
@@ -1774,8 +1779,11 @@ TIN_CUT = play_pose(steps=[
     # "and lift the lid": the tin opens on her hands
     pose_step('pose_tin_open', _span(CUT_CLIP, 'lift the lid', 'A wax cylinder'),
               effects=[SS(TIN, 'open'), SF('tin_open'), SHOW('tin_lid'), SCORE('tin', 3)]),
-    # "A wax cylinder in a cotton sleeve, and a note": up in her glove, held until "He spoke it here"
+    # "A wax cylinder in a cotton sleeve, and a note": up in her glove, read at her knee
     pose_step('pose_tin_hold', _span(CUT_CLIP, 'A wax cylinder', 'He spoke it here')),
+    # round 16 (the panel: it stayed at her knee while she said he spoke it here): "He spoke it here. In the dark,
+    # with the water rising.": held up to her faceplate to the line's end
+    pose_step('pose_tin_raised', round(TIN_CUT_LEN - MARK(CUT_CLIP, 'He spoke it here'), 2)),
     pose_step('pose_tin_open', 0.8),          # back into the tin, where she'll wrap it
 ])
 TIN_FOLD = play_pose(steps=[
@@ -1982,7 +1990,9 @@ FINALE = SEQ(
     # round 15 (the critic): his cap coming off read as nothing at full frame: the camera pushes in on the launch as
     # the line starts, so the cap comes off big, and eases back out for Odile
     BEAT(SAY("The Corbetts' launch has drifted close. Sully takes off his cap.", lock=True),
-         {'type': 'camera_zoom', 'focus': [FS.BOAT_AT[0], FS.BOAT_AT[1] - 60], 'zoom': 1.7, 'seconds': 2.2},
+         # round 16 (the panel: at 1.7 on the launch the frame's corner cut Ida's head in half): 1.5 and further
+         # left, a medium shot with Ida whole to the waist in its corner, Teo at the Edison and the launch with Sully
+         {'type': 'camera_zoom', 'focus': list(FS.CAP_FOCUS), 'zoom': FS.CAP_ZOOM, 'seconds': 2.2},
          wait=FS.BOAT_SECONDS - 1.0),
     BEAT(HIDE('sully_boat'), SHOW('sully_boat_cap'), at_voice=3.4),     # "takes off his cap"
     BEAT(SULLY("He pulled me out of the stokehold. I was fourteen. I never knew what he went back for.", lock=True),
@@ -2281,7 +2291,8 @@ OUT_LIGHT = lights(BEAM(0.4, 0.1, 0.3), BEAM(0.7, 0.15, 0.2), variants=DUSK)
 
 
 def dusk_rays(x, y):
-    # the funnel and the promenade were painted under a warm, low light and read as dusk with DUSK alone; the reef,
+    # the promenade was painted under a warm, low light and reads as dusk with DUSK alone (the funnel too, until round
+    # 17 found its open-water edge still noon cyan beside the stern: it has these now); the reef,
     # the bow and the stern were painted at noon with full cyan sun rays, so at dusk they stayed cool and bright while
     # the climax played (the human-eyes review, Dec 21 2026). The same shade, a dark violet over the painted rays at
     # (x, y), and a stronger low gold from the surface
@@ -2332,7 +2343,10 @@ views = [
           # the hammer's blow: rust and silt shaken off the funnel's flank
           {'kind': 'drift', 'region': {'x': 230, 'y': 300, 'width': 340, 'height': 200}, 'count': 40, 'angle': 95,
            'spread': 30, 'speed': 40, 'sway': 6, 'period': [1, 2], 'size': [2, 4], 'opacity': 0.9,   # flakes (round 12)
-           'color': [196, 120, 70], 'when': [F('bell_rust')]}], OUT_LIGHT, hose_from=HOSE_FROM["funnel"]),
+           'color': [196, 120, 70], 'when': [F('bell_rust')]}],
+         # round 16 (the panel: at dusk the funnel read noon cyan between the warm stern and bow): the open sea at its
+         # left edge and the cyan under the hull get the reef's dusk shade and the low gold
+         dusk_rays(0.08, 0.5), hose_from=HOSE_FROM["funnel"]),
     view('stern', 'The Stern', stern_objs, (290, 640, 'right'),
          [bubbles({'x': 560, 'y': 80, 'width': 300, 'height': 380}, 6),
           motes([[100, 0], [400, 0], [380, 420], [140, 420]], 10),
@@ -2440,7 +2454,9 @@ LIFE = {
     'promenade': [('fish', 110, 210, False), ('angelfish', 450, 330, True), ('jelly', 120, 120, False)],
     'funnel': [('jacks', 420, 120, False), ('parrotfish', 760, 520, True), ('fish', 300, 170, False)],
     'stern': [('turtle', 880, 150, True), ('barracuda', 190, 270, False)],
-    'staircase': [('angelfish', 640, 250, True), ('fish', 300, 420, False)],
+    # round 16 (the panel: the angelfish read dark on the dark rail by the stair): it swims across the porthole's
+    # bright glass, its dark body and yellow fins a silhouette there
+    'staircase': [('angelfish', 345, 345, True), ('fish', 300, 420, False)],
     'ballroom': [('jacks', 470, 150, False), ('fish', 340, 330, False)],
     'cabin14': [('fish', 600, 260, True)],
     'dining': [('angelfish', 450, 210, False)],
@@ -3012,13 +3028,23 @@ DEV_SKIP = [
                  SCORE('sealed', 3), PHASE_TO('dusk'), VIEW('boiler', at=(300, 640))]},
 ]
 PHOTO = [ADD('photograph'), SF('has_photo')]
+# round 16 (the panel: POMME started without the lard and SLACK WATER without the Morse card the route holds there): a
+# code starts where the winning route is when its code is shown. The milestones (dev_skip) stay route-neutral for the
+# proof; what the route also has by then rides on the password's own effects (route-check notes any difference).
+ON_ROUTE = [SF('porthole_known'), SF('floated_once'), SF('tips_said')]
+# POMME: the code is shown between the basket's two trips; its start gives the lamp the second brings too, clipped on
+# and scored, so a player starting from it has what the route has as it goes up the ventilator
+KEY_EXTRA = [*ON_ROUTE, ADD('lard'), SF('lard_taken'), SF('need_lamp'), SF('read_1888'),
+             ADD('lamp'), EQUIP('lamp'), SF('lamp_on'), SCORE('lamp', 1)]
+SEALED_EXTRA = [*ON_ROUTE, ADD('morse_card'), SF('card_taken'), SHOW('card_gone'), SF('breathed'), SF('climbed_once'),
+                SF('saw_hatch')]
 PASSWORDS = [
     {'id': 'inside', 'title': "Inside the Marguerite, through the porthole", 'code': 'PORTHOLE',
      'from_dev_skip': 0, 'effects': PHOTO, 'reveal_when': [F('inside_said')]},
     {'id': 'key', 'title': "Pomme's secret: the engine store key", 'code': 'POMME',
-     'from_dev_skip': 1, 'effects': PHOTO, 'reveal_when': [F('key_said')]},
+     'from_dev_skip': 1, 'effects': PHOTO + KEY_EXTRA, 'reveal_when': [F('key_said')]},
     {'id': 'sealed', 'title': "The cylinder, sealed dry, at dusk", 'code': 'SLACK WATER',
-     'from_dev_skip': 2, 'effects': PHOTO, 'reveal_when': [F('sealed_said')]},
+     'from_dev_skip': 2, 'effects': PHOTO + SEALED_EXTRA, 'reveal_when': [F('sealed_said')]},
 ]
 
 PHASES = [
@@ -3210,7 +3236,7 @@ adventure = {
                               'brass_button_obj_kneel': 'a kneel, cropped to the figure',
                               'boiler_hatch_kneel': 'a kneel, cropped to the figure',
                               **{f'pose_{n}': 'a kneel at the tin (build_payoff.py), cropped to the figure'
-                                 for n in ('tin_knife', 'tin_knife2', 'tin_open', 'tin_hold', 'tin_pouch',
+                                 for n in ('tin_knife', 'tin_knife2', 'tin_open', 'tin_hold', 'tin_raised', 'tin_pouch',
                                            'tin_fold', 'tin_tied')}},
                  },
         'generated_by': 'scripts/build_adventure.py',
@@ -3381,7 +3407,12 @@ TWO_SPOTS = {
     'ledger': ((474, 560, 'left'), (468, 606, 'left')),
     # the crab on the wheel's hub (round 15, the polish lead: afloat she lay on the deck below it, her glove a body
     # length under him): afloat up level with the hub, glove at his claws; booted, below the wheel, reaching up
-    'tenant_crab': ((272, 450, 'right'), (320, 610, 'up')),
+    # Round 16 (the panel: afloat at the hub her body lay across the wheel's rim, drawn through it): afloat she hangs
+    # just left of the wheel, her glove at its rim a spoke's length from him, her body clear of it over the doorway
+    'tenant_crab': ((208, 450, 'right'), (320, 610, 'up')),
+    # the log's loose page (round 16): afloat her glove at the page over the table; booted at the table's foot, her
+    # glove up at its edge where the page hangs out
+    'log': ((554, 523, 'right'), (540, 538, 'right')),
 }
 FLOAT_SPOTS |= set(TWO_SPOTS)
 

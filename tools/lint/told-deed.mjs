@@ -21,9 +21,12 @@
 // still figure, excused by the tin's lid swapping) the verbs take in running a blade round, folding, cracking and
 // untying, and a play_animation counts only on a sprite drawn at least SMALL units tall or wide: a few pixels of a lid
 // or a latch moving can't show a pair of hands at work.
+// Since the Marguerite's round 16 (the panel: "I ease the loose page out of the log" with the paper's sound over a
+// still figure) easing, sliding, drawing, pulling, working or teasing a thing out, free or loose is a hand deed too
+// ("I pull back", "I slide out of the hatch" have no thing between and stay out).
 import { deep, list } from './util.mjs';
 
-const DEED = /\bI(?:'ll| will| just)? (?:(tap|taps|rap|knock|bang|hammer|strike|swing|pry|prise|prize|lever|wind|crank|lift|heave|yank|wrench|saw|scrape|scrub|tie|ties|untie|unties|knot|push|pack|wedge|throw|fold|folds|crack|cracks)\b|run (?:[\w']+ ){0,4}(?:round|around)\b)/i;
+const DEED = /\bI(?:'ll| will| just)? (?:(tap|taps|rap|knock|bang|hammer|strike|swing|pry|prise|prize|lever|wind|crank|lift|heave|yank|wrench|saw|scrape|scrub|tie|ties|untie|unties|knot|push|pack|wedge|throw|fold|folds|crack|cracks)\b|run (?:[\w']+ ){0,4}(?:round|around)\b|(?:ease|slide|draw|pull|work|tease) (?:[\w']+ ){1,4}(?:out|free|loose)\b)/i;
 const SHOWN = new Set(['play_pose', 'traverse', 'start_hiding']);
 export const SMALL = 30;
 

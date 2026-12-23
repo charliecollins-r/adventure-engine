@@ -60,4 +60,66 @@ describe('isLockedMoment: a staged moment still playing', () => {
     expect(e.getFlags().flew).toBe('true');
     expect(e.isLockedMoment()).toBe(false);
   });
+
+  it('a pose begun in a locked beat holds the moment until its `then` has run, and a locked sequence there holds on', () => {
+    // the Marguerite's climax: W-H-O said, then her answer struck on the plates (a play_pose), and only in its
+    // `then` the rest of the scene; a click in the pose once walked her off to the funnel
+    const a = adventure();
+    a.character = { sprite_sets: { strike: { columns: 1, frame_rate: 6 } } } as unknown as Adventure['character'];
+    (a.objects as unknown[]).push(obj('plates', [{ verb: 'hand', when: [], then: [{ type: 'sequence', beats: [
+      { effects: [{ type: 'message', text: 'Who.', lock_input: true }] },
+      { wait: 0.5, effects: [{ type: 'play_pose', steps: [{ sprite_set: 'strike', seconds: 3 }], then: [{ type: 'sequence', beats: [
+        { wait: 2.5, effects: [{ type: 'message', text: 'A long time.', lock_input: true }] },
+        { wait: 1, effects: [flag('up')] },
+      ] }] }] },
+    ] }] }]));
+    (a.views[0].objects as string[]).push('plates');
+    const e = new AdventureEngine(a);
+    vi.advanceTimersByTime(1000); e.voiceEnded('audio/voice/a.mp3'); vi.advanceTimersByTime(400);
+    e.voiceEnded('audio/voice/b.mp3'); vi.advanceTimersByTime(500);
+    expect(e.isLockedMoment()).toBe(false);
+    e.interact('plates', 'hand');
+    for (let t = 0; t < 7; t += 0.25) {
+      expect(e.isLockedMoment()).toBe(true);       // every quarter second from the first line to the last beat
+      vi.advanceTimersByTime(250);
+    }
+    expect(e.getFlags().up).toBe('true');
+    expect(e.isLockedMoment()).toBe(false);
+  });
+
+  it('a pose begun outside a staged moment holds nothing', () => {
+    const a = adventure();
+    a.character = { sprite_sets: { strike: { columns: 1, frame_rate: 6 } } } as unknown as Adventure['character'];
+    (a.objects as unknown[]).push(obj('plates', [{ verb: 'hand', when: [], then: [
+      { type: 'play_pose', steps: [{ sprite_set: 'strike', seconds: 3 }], then: [flag('up')] }] }]));
+    (a.views[0].objects as string[]).push('plates');
+    const e = new AdventureEngine(a);
+    vi.advanceTimersByTime(1000); e.voiceEnded('audio/voice/a.mp3'); vi.advanceTimersByTime(400);
+    e.voiceEnded('audio/voice/b.mp3'); vi.advanceTimersByTime(500);
+    e.interact('plates', 'hand');
+    expect(e.isLockedMoment()).toBe(false);
+    vi.advanceTimersByTime(3000);
+    expect(e.getFlags().up).toBe('true');
+  });
+
+  it('a locked line still waiting its turn behind the line being said holds the moment until it is said', () => {
+    // the climax's last beat ran while Teo's line was still being said: "I'm coming up" waited its turn in the queue,
+    // and a click in that wait walked her off (and hushed the line)
+    const a = adventure();
+    (a.objects as unknown[]).push(obj('plates', [{ verb: 'hand', when: [], then: [{ type: 'sequence', beats: [
+      { effects: [{ type: 'message', text: 'Ida? The Corbetts are hauling their charge. What did you say to them, love? Tell me.', lock_input: true }] },
+      { wait: 0.2, effects: [{ type: 'message', text: "His name. I'm coming up.", lock_input: true }] },
+    ] }] }]));
+    (a.views[0].objects as string[]).push('plates');
+    const e = new AdventureEngine(a);
+    vi.advanceTimersByTime(1000); e.voiceEnded('audio/voice/a.mp3'); vi.advanceTimersByTime(400);
+    e.voiceEnded('audio/voice/b.mp3'); vi.advanceTimersByTime(500);
+    e.interact('plates', 'hand');
+    vi.advanceTimersByTime(300);                 // the last beat has run: its line waits behind Teo's
+    expect(e.getMessages().join(' ')).not.toContain('His name');
+    expect(e.isLockedMoment()).toBe(true);
+    vi.advanceTimersByTime(15000);
+    expect(e.getMessages().join(' ')).toContain('His name');
+    expect(e.isLockedMoment()).toBe(false);
+  });
 });

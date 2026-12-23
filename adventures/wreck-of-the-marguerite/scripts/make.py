@@ -393,6 +393,9 @@ TOUR = [
     dict(name='bridge-door-plate', at=('after', 'to_bridge', 'move'), steps=[I('master_door', 'look')],
          wait=1500),
     dict(name='bridge-log', at=('after', 'to_bridge', 'move'), steps=[I('log', 'look')], wait=1500),
+    # round 16: her glove goes to the log's loose page and it comes away as it closes (afloat over the chart table)
+    dict(name='pose-log-page', kind='pose', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('log', 'hand')],
+         wait=1100, expect={'sprite_set': 'grab_float'}),
     # below: the hold, the engine room, the boiler room (the lamp on her helmet)
     dict(name='hold', at=('after', 'hatch', 'move'), wait=1500),
     dict(name='pose-hold-kneel', at=('after', 'hatch', 'move'), steps=[I('motor_car', 'hand')], wait=4000,
@@ -421,6 +424,10 @@ TOUR = [
     dict(name='boiler-puffer', at=('after', 'ledge_down', 'move'), steps=[I('tenant_puffer', 'hand')],
          wait=2500),
     dict(name='boiler-tin', at=('after', 'grating', 'use_item', 'crowbar'), wait=2500, expect={'visible': ['tin_obj']}),
+    # round 16: the tin cut filmed (the lamp on her breastplate on every frame; the cylinder up to her faceplate on
+    # "He spoke it here")
+    dict(name='boiler-tin-cut-film', at=('after', 'grating', 'use_item', 'crowbar'),
+         steps=[I('tin_obj', 'use_item', 'knife')], film={'every': 1.0, 'max': 16}, wait=500),
     # the game over (no death in this game: she is hauled up): Sully Corbett finds her on the decks a second time
     # (the first time is a warning)
     dict(name='caught-hauled-up', kind='death', at=('after', 'motor_car', 'hand'), go='stern',
@@ -458,8 +465,13 @@ TOUR = [
          steps=[I('charge', 'hand'), I('charge', 'hand')], wait_for='game_over', wait=1500,
          expect={'game_over': 'lose', 'reason': 'firing wire'}),
     # the win: up the shot line with the cylinder, into the gold
+    # round 16 (the panel: the funnel stayed noon cyan at dusk): the funnel in the dusk light, like the stern
+    dict(name='funnel-dusk', at=('before', 'Up the shot line'), go='funnel', wait=1500),
     dict(name='win-sunset', at=('before', 'Up the shot line'), go='descent', steps=[I('shot_line', 'move')],
          until_end_card=150, expect={'game_over': 'win'}),   # ten unvoiced lines: over 90 s before the card
+    # round 16 (the panel: the cap push-in cut Ida's head at 1.7): the finale filmed beat by beat to the card
+    dict(name='win-finale-film', at=('before', 'Up the shot line'), go='descent', steps=[I('shot_line', 'move')],
+         film={'every': 2.0, 'max': 150}, wait=500, expect={'game_over': 'win'}),
 ]
 
 

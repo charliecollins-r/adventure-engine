@@ -67,6 +67,22 @@ def glove(a, x, y):
     px(a, x - 1, y, GLOVE_D)
 
 
+# Round 16 (the panel: the breastplate lamp vanished on every payoff frame): these are pose objects shown in her place,
+# and a pose object draws no wearable, so the worn lamp is drawn into each frame here. She always wears it where they
+# play: the boiler room is reached only down the hold, and the hold only with the lamp on.
+LAMP = load('lamp_on.png')
+LAMP_PIVOT = (3, 3)            # the lamp wearable's pivot (build_adventure.py)
+
+
+def lamp(a, at):
+    """The worn lamp, its pivot on `at` (frame pixels), drawn over the figure."""
+    x0, y0 = at[0] - LAMP_PIVOT[0], at[1] - LAMP_PIVOT[1]
+    for y in range(LAMP.shape[0]):
+        for x in range(LAMP.shape[1]):
+            if LAMP[y, x, 3]:
+                px(a, x0 + x, y0 + y, tuple(int(v) for v in LAMP[y, x, :3]))
+
+
 KNEEL = load('ida_kneel.png')
 H, W = KNEEL.shape[:2]
 HAND = (53 + PAD, 49)          # the reaching glove on the widened canvas
@@ -75,6 +91,7 @@ HAND = (53 + PAD, 49)          # the reaching glove on the widened canvas
 def kneel():
     a = np.zeros((H, W + 2 * PAD, 4), np.uint8)
     a[:, PAD:PAD + W] = KNEEL
+    lamp(a, KNEEL_CHEST)
     return a
 
 
@@ -115,16 +132,29 @@ def pouch(a, x0, y0, w, h, tied=False):
         px(a, mid - 1, y0 - 1, CORD)
 
 
+def held_up(a):
+    """Frame 3 (round 16, the panel: the cylinder was held at her knee while the line said she looked at it): the
+    reaching glove taken off past the knee, the forearm bent up from the wrist's cuff to helmet height, and the wax
+    cylinder up in her glove in front of the faceplate."""
+    a[44:55, 63:] = 0                         # the reaching glove (nothing of the knee is that far forward)
+    upright(a, (60, 42), (65, 24), width=4)
+    cylinder(a, 67, 11)
+    rect(a, 65, 18, 70, 22, GLOVE, OUT)      # the glove round the sleeve's foot
+    px(a, 66, 21, GLOVE_D); px(a, 67, 21, GLOVE_D); px(a, 68, 21, GLOVE_D)
+    px(a, 69, 19, GLOVE); px(a, 66, 19, GLOVE)
+
+
 def tin_frames():
     hx, hy = HAND
     f = []
     a = kneel(); knife(a, (hx + 4, hy + 10)); f.append(a)            # 0 the blade down to the near rim
     a = kneel(); knife(a, (hx + 1, hy + 11)); f.append(a)            # 1 round the far side
     a = kneel(); glove(a, hx, hy + 1); f.append(a)                   # 2 hands over the open tin
-    a = kneel(); cylinder(a, hx - 1, hy - 7); glove(a, hx, hy); f.append(a)                 # 3 up in her glove
+    a = kneel(); held_up(a); f.append(a)                              # 3 raised to her faceplate ("He spoke it here")
     a = kneel(); pouch(a, hx - 6, hy - 1, 10, 4); glove(a, hx - 6, hy); glove(a, hx + 3, hy); f.append(a)   # 4 open flat
     a = kneel(); pouch(a, hx - 3, hy - 2, 7, 4); glove(a, hx - 3, hy); glove(a, hx + 3, hy); f.append(a)    # 5 folded
     a = kneel(); pouch(a, hx - 3, hy - 3, 7, 5, tied=True); glove(a, hx + 3, hy); f.append(a)                # 6 tied
+    a = kneel(); cylinder(a, hx - 1, hy - 7); glove(a, hx, hy); f.append(a)   # 7 up in her glove, read at her knee
     return f
 
 
@@ -140,19 +170,24 @@ def band(a, p0, p1, depth=4):
             px(a, x, top + k, c)
 
 
+CHEST = (28, 35)               # the front standing frame's chest point (sprites/ida.json chest idle[0][0])
+KNEEL_CHEST = (44 + PAD, 30)   # the kneel's breastplate, side-on, read off the frame at 6x
+
+
 def press_frame():
-    """Her front standing frame with the forearms bent up across her to her chest, the tied pouch held there between
-    her gloves, just under the breastplate."""
+    """Her front standing frame with the forearms bent up across her, the tied pouch held there between her gloves
+    under the lamp on her breastplate (round 16: held just below it, so the lamp shows)."""
     a = load('ida_idle.png')[:95, :58].copy()
     a[44:64, :16] = 0          # the hanging forearms and gloves (a gap to the torso there: nothing else is cut)
     a[43:64, 42:] = 0
     for y in range(41, 45):    # close the sleeves at the elbow
         px(a, 7, y, OUT); px(a, 50, y, OUT)
     px(a, 8, 45, OUT); px(a, 49, 45, OUT)
-    band(a, (9, 40), (23, 34))
-    band(a, (48, 40), (35, 34))
-    pouch(a, 24, 32, 11, 7, tied=True)
-    for gx, gy in ((24, 36), (34, 36)):
+    lamp(a, CHEST)
+    band(a, (9, 42), (23, 38))
+    band(a, (48, 42), (35, 38))
+    pouch(a, 24, 40, 11, 7, tied=True)
+    for gx, gy in ((24, 43), (34, 43)):
         rect(a, gx - 2, gy - 1, gx + 1, gy + 2, GLOVE, OUT)
         px(a, gx - 1, gy + 1, GLOVE_D); px(a, gx, gy + 1, GLOVE_D)
     return a
@@ -160,30 +195,57 @@ def press_frame():
 
 def upright(a, p0, p1, width=4):
     """A forearm raised steeply: a span `width` pixels wide on every row from p0 (the elbow) up to p1 (the wrist),
-    outlined left and right, lit on its left."""
+    outlined left and right, lit down its left edge and shaded round to the teal of the suit's shadow on its right,
+    with a crease every few rows (round 16, the panel: it read as a flat pale plank)."""
     (x0, y0), (x1, y1) = p0, p1
     n = max(abs(y1 - y0), 1)
+    ramp = [SUIT_L, SUIT, SUIT, SUIT_D, SUIT_T, SUIT_T]
     for i in range(n + 1):
         y = y0 - i if y1 < y0 else y0 + i
         left = round(x0 + (x1 - x0) * i / n)
+        crease = i % 6 == 3 and 1 < i < n - 2
         for k in range(width + 2):
-            c = OUT if k in (0, width + 1) else (SUIT_L if k == 1 else SUIT if k < width - 1 else SUIT_D if k < width else SUIT_T)
-            if i >= n - 1 and 0 < k <= width:
+            if k in (0, width + 1):
+                c = OUT
+            elif i >= n - 1:
                 c = CUFF if k < width else CUFF_D        # the brass cuff at the wrist
+            else:
+                c = ramp[min(k - 1, len(ramp) - 1)]
+                if crease and k > 1:
+                    c = SUIT_D if c == SUIT else SUIT_T
             px(a, left + k, y, c)
+
+
+def glove_up(a, x, y):
+    """A glove raised to the faceplate, palm toward the glass: four fingers up (their tips at y), a thumb out to the
+    left, the knuckles lit and the palm shaded, 6 wide and 7 tall from (x, y)."""
+    rows = ["O.O.O.",
+            "GOgOgO",
+            "GgGgGO",
+            "OGGGGO",
+            "OgGGgO",
+            "OggggO",
+            ".OOOO."]
+    pal = {'O': OUT, 'G': GLOVE, 'g': GLOVE_D}
+    for dy, row in enumerate(rows):
+        for dx, ch in enumerate(row):
+            if ch != '.':
+                px(a, x + dx, y + dy, pal[ch])
+    for dx in range(1, 5, 2):                 # the finger tips, lit
+        px(a, x + dx, y, GLOVE)
+    px(a, x - 1, y + 3, OUT); px(a, x - 1, y + 4, GLOVE); px(a, x - 2, y + 4, OUT); px(a, x - 1, y + 5, OUT)   # thumb
 
 
 def faceplate_frame():
     """Her front standing frame with her right glove up at the faceplate's rim: cracking the glass open in the
-    boiler room's trapped air (and closing it again)."""
+    boiler room's trapped air (and closing it again). The lamp stays on her breastplate."""
     a = load('ida_idle.png')[:95, :58].copy()
     a[43:64, 42:] = 0
     for y in range(40, 44):
         px(a, 50, y, OUT)
-    upright(a, (42, 43), (36, 21), width=5)
-    rect(a, 35, 15, 40, 20, GLOVE, OUT)
-    px(a, 36, 19, GLOVE_D); px(a, 37, 19, GLOVE_D); px(a, 38, 19, GLOVE_D)
-    px(a, 39, 16, OUT)          # a finger's line on the glass's rim
+    lamp(a, CHEST)
+    upright(a, (42, 43), (36, 22), width=5)
+    glove_up(a, 35, 15)
     return a
 
 
@@ -216,7 +278,7 @@ def main():
     sprites.save_sheet([faceplate_frame()], os.path.join(SCN, 'sprites', 'ida_faceplate.png'), scale=2.0,
                        anchors={'hose': [[[ix, iy]]]})
     sprites.save_sheet(odile_untie(), os.path.join(SCN, 'sprites', 'odile_untie.png'), scale=2.0)
-    print('wrote sprites/ida_tin.png (7 frames), ida_press.png, ida_faceplate.png and odile_untie.png')
+    print('wrote sprites/ida_tin.png (8 frames), ida_press.png, ida_faceplate.png and odile_untie.png')
 
 
 if __name__ == '__main__':

@@ -233,8 +233,9 @@
    "seconds": 22,
    "lufs": -30,
    "loop": true,
+   "regrain": true,
    "prompt": "A small wooden salvage launch at anchor on a calm open sea on a bright morning: gentle waves lapping against the wooden hull, the boat creaking softly, a light sea breeze, a few seagulls far off, steady and even from start to finish with no gusts, swells or sudden sounds, no music, no voices, no people, no engine",
-   "bitrate": "96k"
+   "bitrate": "64k"
   },
   {
    "name": "intro_night",
