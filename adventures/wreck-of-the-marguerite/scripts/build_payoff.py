@@ -134,10 +134,17 @@ def pouch(a, x0, y0, w, h, tied=False):
 
 def held_up(a):
     """Frame 3 (round 16, the panel: the cylinder was held at her knee while the line said she looked at it): the
-    reaching glove taken off past the knee, the forearm bent up from the wrist's cuff to helmet height, and the wax
-    cylinder up in her glove in front of the faceplate."""
+    wax cylinder up in her glove in front of the faceplate. Round 17 (the panel: the raised arm was a stiff strip from
+    the waist): the near forearm is taken off from the elbow, and the arm bends there, the forearm angled up and
+    forward to a wrist bent back toward the glass."""
+    a[33:45, 45 + PAD:] = 0                   # the near forearm, from the elbow on (nothing of the body is that far out)
+    a[42:45, 45 + PAD:] = 0
     a[44:55, 63:] = 0                         # the reaching glove (nothing of the knee is that far forward)
-    upright(a, (60, 42), (65, 24), width=4)
+    for y in range(33, 42):                   # the sleeve closed where the forearm left it
+        if a[y, 44 + PAD, 3]:
+            px(a, 45 + PAD, y, OUT)
+    upright(a, (54, 39), (63, 25), width=4)   # the forearm, from the bend at her elbow up and forward
+    upright(a, (63, 26), (65, 22), width=4)   # the wrist bent back, its brass cuff
     cylinder(a, 67, 11)
     rect(a, 65, 18, 70, 22, GLOVE, OUT)      # the glove round the sleeve's foot
     px(a, 66, 21, GLOVE_D); px(a, 67, 21, GLOVE_D); px(a, 68, 21, GLOVE_D)

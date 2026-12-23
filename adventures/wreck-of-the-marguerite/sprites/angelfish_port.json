@@ -1,0 +1,9 @@
+{
+  "file": "sprites/angelfish_port.png",
+  "frame_width": 33,
+  "frame_height": 18,
+  "columns": 30,
+  "rows": 1,
+  "frame_rate": 4,
+  "scale": 2.0
+}

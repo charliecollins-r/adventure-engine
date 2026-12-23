@@ -67,7 +67,9 @@ def sea_band(pic):
     b = FS.SEA_BAND
     top, bot, x0, x1 = b['top'], b['bottom'], b['x0'], b['x1']
     xs = np.arange(x0, x1)
-    wave = np.round(np.sin(xs * 0.55) * 0.75).astype(int)          # -1, 0 or 1
+    # -1, 0 or 1; round 17 (the panel: the hull's foot read as cut out): two swells out of step, so the edge rolls
+    # unevenly along the hull instead of on a regular beat
+    wave = np.clip(np.round(np.sin(xs * 0.55) * 0.6 + np.sin(xs * 0.19 + 1.3) * 0.7), -1, 1).astype(int)
     rows = np.arange(top, bot)[:, None]
     px = pic[top:bot, x0:x1].astype(int)
     sea = px[..., 2] > 0.6 * px[..., 0]

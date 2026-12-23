@@ -972,10 +972,55 @@ def in_boat(fig):
     under[m] = hull[m]
     cell = out[:pad + BOAT_WL + 1].copy()
     sunset_lit(cell)
-    xs = np.nonzero(cell[-1, :, 3] > 0)[0]
-    for i, xx in enumerate(xs):                   # the waterline: the sunset sea lapping along it, a gold glint in it
-        cell[-1, xx, :3] = (250, 178, 112) if i % 6 == 0 else (196, 118, 118) if i % 2 == 0 else (150, 96, 128)
+    bow_warmth(cell, pad + hull_top)
+    waterline(cell)
     return cell
+
+
+def waterline(cell):
+    """The sea lapping along the hull's last two rows. Round 17 (the panel: a gold dot every six pixels read as a
+    dotted stitch): broken runs of sea colour of uneven length along the bottom row, a few climbing a row onto the hull
+    where the swell slaps it, and only now and then a short gold glint, more of them toward the sun (the left)."""
+    rng = np.random.default_rng(1922)
+    h, w = cell.shape[:2]
+    xs = np.nonzero(cell[-1, :, 3] > 0)[0]
+    x, n = int(xs.min()), int(xs.max()) + 1
+    while x < n:
+        run = int(rng.integers(2, 7))
+        kind = rng.random()
+        sun = 1 - (x - xs.min()) / max(1, n - xs.min())          # 1 at the bow (toward the sun), 0 at the stern
+        for xx in range(x, min(n, x + run)):
+            if not cell[-1, xx, 3]:
+                continue
+            if kind < 0.12 + 0.18 * sun and run <= 3:
+                cell[-1, xx, :3] = (250, 178, 112)              # a short glint
+            elif kind < 0.62:
+                cell[-1, xx, :3] = (150, 96, 128)               # the sea's plum
+            else:
+                cell[-1, xx, :3] = (196, 118, 118)              # its lit rose
+            if kind > 0.86 and h > 1 and cell[-2, xx, 3]:      # a slap up onto the hull's foot
+                cell[-2, xx, :3] = (150, 96, 128)
+        x += run + int(rng.integers(0, 3))
+
+
+def bow_warmth(cell, hull_row):
+    """Round 17 (the panel: the hull at sunset read as a flat cut-out): the low sun is up and to the left, on her bow,
+    so the hull warms toward it: a glow on its left third that fades out toward the stern, strongest just under the
+    gunwale, never past the hull's own shading."""
+    a = cell[..., 3] > 0
+    h, w = a.shape
+    cols = np.nonzero(a[hull_row:].any(0))[0]
+    if not len(cols):
+        return
+    x0, x1 = cols.min(), cols.max()
+    xs = np.arange(w)
+    fx = np.clip(1 - (xs - x0) / max(1, (x1 - x0) * 0.4), 0, 1)[None, :]
+    ys = np.arange(h)
+    fy = np.clip(1 - (ys - hull_row) / max(1, (h - hull_row) * 1.2), 0, 1)[:, None] * (ys >= hull_row)[:, None]
+    k = (0.34 * fx * fy)[..., None]
+    rgb = cell[..., :3].astype(float)
+    rgb = rgb * (1 - k) + np.array([226.0, 132.0, 88.0]) * k
+    cell[..., :3] = np.where(a[..., None], np.clip(rgb, 0, 255), cell[..., :3]).astype(np.uint8)
 
 
 def sunset_lit(cell):

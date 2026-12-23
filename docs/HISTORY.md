@@ -8,6 +8,23 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: the Marguerite, round 17's fixes
+
+An independent panel of six scored round 17 at 9.34 on the five reviewers (Critic 9.4, Player 9.3, Designer 9.4, Director 9.3, Builder 9.3; 9.32 with the polish lead's 9.2; the goal: a 9.5 average). Its fixes, no new pictures (0 Gemini) and one new take (35 ElevenLabs credits):
+
+- **A locked moment holds every click, not only exits** (the engine, every game). Mid-climax a click on the empty water answered "Teo's rule…" and a click on Ida her own catch-all: only clicks that would walk her were held. `momentHoldsClick` (`client/src/heldClick.ts`, + test) is asked on every click path in `AdventurePlayer.tsx`: open floor, water and the hero only skip the line on screen; an item picked from the strip only goes in hand (no description, no combine); an item's examine, a hint and the ☰ actions skip and return; the double-click quick exit counts the moment as locked. `AdventureEngine.isLockedMoment()` also counts a `lock_input` line still being said (`lockedTexts`), so the moment holds to the end of its last line (`AdventureEngine.lockedmoment.test.ts`, two new tests). Single player only, as before.
+- **`walk_away` clicks like an impatient player** (`tools/playthrough/play.cjs`): in turn the exit, an empty spot on the floor or water (`__playerEmptyClick`, a new test hook) and the hero (`also`, default `['empty', 'self']`), and `walkAwayVerdict` fails on any line said before the moment is over that isn't one of the moment's own `lock_input` lines (`tools/test/play-walk-away.test.mjs`: fails on 176ea20's behaviour). The Marguerite's climax: 17 clicks held, no answer.
+- **The log page** is reached for and held about 0.8 s before it comes away (`GRAB` afloat: one step, the deed `at_frame` 3); the tour stop waits 1.4 s.
+- **The crab**: Talk is said from the Hand spot, facing it (`TALK_AT_SPOT`, a `set_character` facing right afloat: the talk walk ended facing up, which her right-only prone set drew as her travel direction), so she no longer lies across the pedestal; the Hand spot moved so her glove reaches it.
+- **The launch at sunset**: an uneven waterline of plum, rose and short gold glints, more toward the bow, and a warm cast on the bow's sun side (`waterline()`, `bow_warmth()` in `build_sprites.py`); the sea band listed after the launch (a view she doesn't walk in draws its sprites in list order: the band was drawn under the hull), its top edge rolling on two swells out of step (`build_win.py`); the win card rebuilt.
+- **The cylinder held up** (`build_payoff.py` `held_up`): the near forearm redrawn from the elbow, shaded, angled up to the glove (it read as a stiff strip); `TIN_CUT` ends raised and `TIN_FOLD` starts on `tin_raised`, so the pose no longer drops back to the open tin before the oilskin.
+- **The finale**: the sunset's subtitles at the top (they covered her boots); the cap push-in's focus 44 units left and 16 lower (`CAP_FOCUS` (596, 396) in `finale_spots.py`), Odile and Ida's boots whole.
+- **The win card**: "Saint Ilse. Home, if a salvage launch has a home." read as the island's Look pasted on; Ida's line is now one sentence, "And Teo turns us for Saint Ilse, which is home, if a salvage launch has a home." (batch v12, 1 take in her voice, 35 credits); the island keeps the old take.
+- **Polish**: the funnel's open-water corner violet with a little gold at dusk (`dusk_rays` `extra`); the stair hall's angelfish on its own 14-pixel swim inside the porthole's glass (`angelfish_port`, `build_sea_life.py`).
+- **The package budget** 32.0 MB (was 31.5, measured 31.5: voices already mono 48 kbps and music 128 kbps; measured + 0.5).
+
+---
+
 ## Dec 23 2026: Follow the Water, round 25's fixes
 
 An independent panel scored round 25 at 9.40 (the goal: a 9.5 average). Its fixes, no new pictures and no new takes (0 Gemini, 0 ElevenLabs credits):

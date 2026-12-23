@@ -20,5 +20,8 @@ SEA_BAND = {'top': 115, 'bottom': 121, 'x0': 336, 'x1': 480}
 FOCUS = (576, 424)
 ZOOM = 1.25
 # the push-in as Sully takes off his cap (round 16): the frame's left edge clear of Ida's head (at 1.7 it cut it in half)
-CAP_FOCUS = (640, 380)
+# Round 17 (the panel: Odile was half off the frame's left edge): 44 units left, so at 1.5 the frame's left edge is at
+# 276 and Odile (360, about 34 game pixels wide) is whole; Sully at the launch's stern stays inside its right edge; and
+# 16 lower, so Ida's boots (about y 626) clear the frame's foot (it ends at 636)
+CAP_FOCUS = (596, 396)
 CAP_ZOOM = 1.5
