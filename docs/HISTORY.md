@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: the splash title centred in its box
+
+The owner saw the splash's title sitting right of centre. At 1920x1080 "Adventure Engine" was 1272 px wide (151 px type) in a title box with 1120 px inside its padding; the box's grid column grew to the title's width, so the title, both gold ornaments, the typed line and the prompt all sat on x 1036 instead of 960 (2560 the same, 113 px off). The box (`splashBox` in `client/src/components/AdventureLoader.tsx`) is now 1360 px at most, its one column `minmax(0, 1fr)`, and it is the title's size container: the title is `min(clamp(40px, min(8vw, 14vh), 160px), 11.6cqi)`, so it never outgrows the box (148 px at 1920, was 151; unchanged at 1280-1440 and in phone landscape; a hair smaller on a 390 phone, 38.8 px). Measured at 1280, 1366, 1440, 1920, 2560, 390 and 844 wide: title, ornaments and typed line on the box's centre to 0.1 px, the title inside it. `tools/playthrough/menu.cjs` checks it at 1920, 390 and 360 (centre within 2 px, never wider than the box).
+
 ## Dec 23 2026: Follow the Water, round 24's fixes
 
 Round 24's fixes (`reviews/follow-the-water/round-24.json`), no new pictures, no voices, no Gemini:

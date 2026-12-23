@@ -57,6 +57,23 @@ const active = (page) => page.evaluate(() => {
     inDoors: !!a.closest('[data-doors], [data-menu-foot]'),
   };
 });
+// the splash's title, its ornaments and the typed line sit on the title box's centre (2 px), and the title is never
+// wider than the box's inner width (it once ran past it at 1920, off to the right only, ornaments and all)
+async function splashCentred(page, label) {
+  const m = await page.evaluate(() => {
+    const box = document.querySelector('[data-splash-box]'); const cs = getComputedStyle(box); const b = box.getBoundingClientRect();
+    const x0 = b.left + parseFloat(cs.paddingLeft), x1 = b.right - parseFloat(cs.paddingRight);
+    const cx = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; };
+    const h1 = document.querySelector('[data-title-name]');
+    return { mid: (b.left + b.right) / 2, inner: x1 - x0, h1w: Math.max(h1.getBoundingClientRect().width, h1.scrollWidth),
+      parts: [['title', h1], ...[...document.querySelectorAll('[data-splash-hair]')].map((e, i) => [`ornament ${i + 1}`, e]),
+        ['typed line', document.querySelector('[data-menu-question]')]].map(([n, e]) => [n, cx(e)]) };
+  });
+  const off = m.parts.filter(([, c]) => Math.abs(c - m.mid) > 2).map(([n, c]) => `${n} at ${c.toFixed(1)}`);
+  check(off.length === 0, `${label}: the splash title, ornaments and line are centred on their box (${m.mid.toFixed(1)})`, off.join(', '));
+  check(m.h1w <= m.inner + 0.5, `${label}: the splash title fits its box (${m.h1w.toFixed(1)} of ${m.inner.toFixed(1)} px)`);
+}
+
 const pageOpen = (page) => page.evaluate(() => document.querySelector('[data-menu-page]')?.getAttribute('data-menu-page') ?? null);
 const overflow = (page) => page.evaluate(() => {
   const w = window.innerWidth;
@@ -212,6 +229,7 @@ async function desktop(browser) {
     `the reveal is in order: title box (${seq.titleAt} ms), the line typed (${seq.typedAt} ms), then the prompt fades in (${seq.goAt} ms, full by ${seq.end} ms)`, seq.bad.slice(0, 3).join('; '));
   check(seq.titleAt !== null && seq.titleAt <= 1000, 'the title is up within a second', `${seq.titleAt} ms`);
   await shot(page, '01_splash_done');
+  await splashCentred(page, '1920');
   // the cheap path (a headless browser's software renderer takes it: lowFx) shows the painting as one sharp layer
   const one = await page.evaluate(() => { const e = document.querySelector('[data-splash-art]'); const cs = getComputedStyle(e);
     return { low: !!document.querySelector('[data-splash][data-lowfx]'), img: cs.backgroundImage, filter: cs.filter, front: !!document.querySelector('[data-splash-front]') }; });
@@ -466,6 +484,7 @@ async function phone(browser, w) {
   const { ctx, page, errors } = await newPage(browser, w, 844, { isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
   await page.goto(`${base}/?framed`);
   await page.waitForSelector('[data-splash]');
+  await splashCentred(page, `${w}`);
   await page.mouse.click(w / 2, 400); await page.waitForTimeout(150);
   await page.mouse.click(w / 2, 400); await page.waitForTimeout(1100);
   check(!(await page.$('[data-splash]')), 'two taps go past the splash');
