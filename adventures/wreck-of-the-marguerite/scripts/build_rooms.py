@@ -202,6 +202,41 @@ def grade(low, room):
             out[r, x] = (240, 252, 250)                    # the silver line
             out[r + 1, x] = (196, 220, 220)
         return out
+    if room == 'funnel':
+        # round 13 (the director): the fallen funnel read as new: clean buff paint, twenty-one years under. Its buff
+        # (and only its buff: hue, saturation and value gate it, inside a box round the tube) is weathered in whole
+        # game pixels from a fixed pattern: the whole a shade darker and duller, rust runs streaking down from the
+        # top of the tube and its seams, and a few blotches, in the hull's own rust browns
+        out = low.astype(np.float32)
+        hsv = cv2.cvtColor(low, cv2.COLOR_RGB2HSV)
+        yy, xx = np.mgrid[0:low.shape[0], 0:low.shape[1]]
+        buff = ((hsv[..., 0] >= 10) & (hsv[..., 0] <= 28) & (hsv[..., 1] > 50) & (hsv[..., 2] > 110)
+                & (xx >= 95) & (xx <= 300) & (yy >= 95) & (yy <= 215))
+        rng = np.random.default_rng(1901)
+        top = np.full(low.shape[1], 10 ** 6)
+        cols = np.where(buff.any(0))[0]
+        for x in cols:
+            top[x] = np.where(buff[:, x])[0].min()
+        streak = np.zeros(low.shape[:2], np.float32)
+        for x in cols:
+            if rng.random() < 0.4:                        # a run down from the tube's top edge
+                n = int(rng.integers(6, 34))
+                streak[top[x]:top[x] + n, x] = np.linspace(1.0, 0.2, n)[:max(0, min(n, low.shape[0] - top[x]))]
+        for sx in (168, 236):                              # the seams bleed rust both sides
+            for x in range(sx - 2, sx + 3):
+                if 0 <= x < low.shape[1] and top[x] < 10 ** 6 and rng.random() < 0.8:
+                    n = int(rng.integers(20, 60))
+                    streak[top[x]:top[x] + n, x] = np.maximum(streak[top[x]:top[x] + n, x],
+                                                              np.linspace(0.9, 0.1, n)[:max(0, min(n, low.shape[0] - top[x]))])
+        blot = np.zeros(low.shape[:2], np.float32)
+        for _ in range(26):
+            cx, cy, r = rng.integers(100, 300), rng.integers(105, 210), rng.integers(2, 6)
+            blot = np.maximum(blot, (((xx - cx) ** 2 + ((yy - cy) * 1.4) ** 2) <= r * r) * rng.uniform(0.5, 0.9))
+        k = np.where(buff, np.maximum(streak, blot), 0)[..., None]
+        rust = np.array([122, 64, 36], np.float32)
+        base = np.where(buff[..., None], out * np.array([0.8, 0.74, 0.68], np.float32), out)
+        out = base * (1 - 0.7 * k) + rust * 0.7 * k
+        return np.clip(out, 0, 255).astype(np.uint8)
     if room == 'ballroom':
         # round 13 (the director): the ballroom was the brightest and most cyan interior (Lab L 43, a -17), and the house
         # read as two ships. Graded toward the others (about L 30): darker overall, the pale cyan cells a step more,
