@@ -228,7 +228,7 @@ json.dump(_d, open('sprites/nell_torch_lean_r.json', 'w'), indent=2)
 # green cane leaves, before the frame that sets the fire or the smoke going; the kneel canvas widened on both sides
 # by the same so her knees stay put
 def kneel_with(cell, thing):
-    pad = 6 if thing == 'torch' else 16
+    pad = 6 if thing in ('torch', 'bamboo') else 16
     H, W = cell.shape[:2]
     out = np.zeros((H, W + 2 * pad, 4), np.uint8)
     out[:, pad:pad + W] = cell
@@ -238,6 +238,18 @@ def kneel_with(cell, thing):
         ys, xs = np.nonzero(piece[..., 3])
         for y, x in zip(ys, xs):
             out[hy - 24 + y, hx - 3 + x] = piece[y, x]
+    elif thing == 'bamboo':                           # round 23: the green bamboo tube, dipped from her fist into the
+        # water ahead (the panel: "I fill the bamboo" with an empty hand); open end down, a pale node band near the top
+        greens = [(54, 92, 30), (84, 126, 46), (124, 160, 70), (30, 52, 18)]
+        for i in range(-5, 11):                       # down and forward from the fist, four pixels wide
+            x, y = hx - 1 + (i + 5) // 4, hy + i
+            for dx, c in ((-1, greens[3]), (0, greens[1]), (1, greens[2]), (2, greens[1]), (3, greens[3])):
+                if 0 <= y < H and 0 <= x + dx < out.shape[1]:
+                    out[y, x + dx] = (*((168, 190, 110) if i in (-2, 6) and 0 <= dx <= 2 else c), 255)
+        for dx in (0, 1, 2):                          # the dark open mouth at the bottom
+            y, x = hy + 11, hx - 1 + 16 // 4 + dx
+            if 0 <= y < H:
+                out[y, x] = (20, 30, 14, 255)
     else:                                             # green cane leaves: long blades fanned out of her fist
         greens = [(34, 56, 22), (48, 74, 28), (66, 92, 36), (24, 40, 16)]
         for k, (ang, ln) in enumerate([(-15, 15), (-35, 17), (-55, 14), (-75, 11), (-25, 12), (-2, 13), (10, 9)]):
@@ -256,6 +268,20 @@ for thing in ('torch', 'leaves'):
     save([kneel_with(kneel, thing)], f'nell_kneel_{thing}_r', 0)
     _d = json.load(open(f'sprites/nell_kneel_{thing}_r.json')); _d.pop('loop', None); _d.pop('directions', None)
     json.dump(_d, open(f'sprites/nell_kneel_{thing}_r.json', 'w'), indent=2)
+
+# the bamboo tube alone (round 23): a small sprite shown with her plain kneel at the creek (build_adventure.py HELD_PROP),
+# not a second kneel sheet, so the package keeps its budget. Its pixels are what kneel_with adds; `at` is its bottom
+# centre's offset from the kneel's bottom centre, in game pixels
+_with = kneel_with(kneel, 'bamboo')
+_plain = np.zeros_like(_with)
+_plain[:, 6:6 + kneel.shape[1]] = kneel
+_add = np.any(_with != _plain, axis=2) & (_with[..., 3] > 0)
+_ys, _xs = np.nonzero(_add)
+_tube = np.zeros((_ys.max() - _ys.min() + 1, _xs.max() - _xs.min() + 1, 4), np.uint8)
+_tube[_ys - _ys.min(), _xs - _xs.min()] = _with[_ys, _xs]
+save([_tube], 'tube_in_hand', 0)
+json.dump({'at': [float((_xs.min() + _xs.max() + 1) / 2 - _with.shape[1] / 2), int(_with.shape[0] - 1 - _ys.max())]},
+          open('sprites/tube_in_hand_at.json', 'w'))
 
 # ── the creatures ─────────────────────────────────────────────────────────────────────────────────────────────────
 # Each: (sheet written, frames, fps). `look` mostly a glance at her, `talk` a bigger answer (a hop, a turn held), and a

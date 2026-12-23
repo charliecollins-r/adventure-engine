@@ -12,7 +12,7 @@ Writes sprites/nell_descend.png     backing down the near bank, fists on the lin
                                     she backs down it
        sprites/nell_brow.png        standing, the back of a wrist to her brow
        sprites/liana_laid.png       the hand line on the ground: two turns round the ceiba, a knot, down the near bank,
-                                    across the stream to a stake at the far bank's foot (drawn here on the game grid)
+                                    across the stream and up the far bank to a stake at its lip (drawn on the game grid)
        sprites/gully.json           the line's knot (the tether's fixed end) and the sprite's anchor, in 960x720
 
 Every figure is read on its own pixel grid at Nell's size (HERO_H game pixels standing), never resampled; each frame
@@ -157,7 +157,9 @@ save(brow, 'nell_brow', 0)
 # Measured on the painting (960x720): the ceiba's trunk at the lip spans x 430-482 near y 392-404; the near lip is at
 # (505, 428); the left wall runs down to the stream at (588, 538); the stream is x 600-628 at y 546; the far bank's
 # foot at (632, 543).
-LEFT, BOTTOM, GW, GH = 420, 560, 112, 68           # the canvas: units x 420.., its foot at y 560
+# round 23 (the panel: the line stopped at the stream; nothing showed what she climbs by on the far side): the line runs
+# on across the stream and up the far bank's lit face to a stake at its lip, where the far floor starts (680, 424)
+LEFT, BOTTOM, GW, GH = 420, 560, 136, 68           # the canvas: units x 420..692, its foot at y 560
 TOP = BOTTOM - GH * 720 / 270
 
 
@@ -167,7 +169,8 @@ def gp(u, v):
 
 KNOT = (484, 402)
 RUN = [KNOT, (494, 412), (505, 428), (518, 446), (532, 466), (548, 486), (562, 504), (576, 522), (588, 538),
-       (600, 545), (614, 547), (626, 545), (632, 542)]
+       (600, 545), (614, 547), (626, 545), (632, 542), (641, 526), (649, 502), (656, 478), (661, 456), (667, 438),
+       (676, 426), (682, 424)]
 DARK, MID, LIGHT, EDGE = (58, 44, 24), (96, 76, 40), (128, 104, 58), (34, 26, 16)
 img = np.zeros((GH, GW, 4), np.uint8)
 
@@ -218,8 +221,8 @@ kx, ky = gp(*KNOT)
 for dx, dy, c in [(0, 0, MID), (1, 0, LIGHT), (0, 1, DARK), (1, 1, MID), (-1, 0, DARK), (0, -1, MID), (1, 2, EDGE),
                   (0, 2, EDGE)]:
     put(kx + dx, ky + dy, c)
-# the stake at the far bank's foot: a cut sapling peg, the line's end wrapped on it
-sx, sy = gp(633, 543)
+# the stake at the far bank's lip: a cut sapling peg, the line's end wrapped on it
+sx, sy = gp(684, 425)
 for dy in range(-5, 2):
     put(sx, sy + dy, (112, 86, 52) if dy > -5 else (168, 140, 96))
     put(sx + 1, sy + dy, (70, 52, 30))

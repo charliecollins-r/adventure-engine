@@ -1561,6 +1561,7 @@
         "creek_to_falls",
         "creek_to_crash",
         "creek_to_pool",
+        "creek_tube",
         "creek_morpho",
         "creek_frog",
         "nell",
@@ -6878,6 +6879,9 @@
                     }
                   ]
                 }
+              ],
+              "also": [
+                "creek_tube"
               ]
             },
             {
@@ -7467,6 +7471,37 @@
         "y": 555,
         "facing": "up"
       }
+    },
+    {
+      "id": "creek_tube",
+      "name": "Bamboo",
+      "description": "Bamboo.",
+      "position": {
+        "x": 532,
+        "y": 545
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/tube_in_hand.png",
+        "frame_width": 8,
+        "frame_height": 17,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "layer": "front"
     },
     {
       "id": "creek_morpho",
@@ -8170,7 +8205,14 @@
         "scale": 2.0,
         "pass_through": false
       },
-      "look_range": false
+      "look_range": false,
+      "shadow": {
+        "width": 44,
+        "height": 6,
+        "color": "rgba(18,24,14,0.7)",
+        "opacity": 0.5,
+        "offset_y": -1
+      }
     },
     {
       "id": "falls_kingfisher_dive",
@@ -14942,7 +14984,7 @@
       "name": "Hand line",
       "description": "Hand line.",
       "position": {
-        "x": 532,
+        "x": 556,
         "y": 560
       },
       "size": {
@@ -14955,7 +14997,7 @@
       },
       "sprite": {
         "file": "sprites/liana_laid.png",
-        "frame_width": 112,
+        "frame_width": 136,
         "frame_height": 68,
         "columns": 1,
         "rows": 1,
@@ -16887,7 +16929,14 @@
         "scale": 2.0,
         "pass_through": false
       },
-      "look_range": false
+      "look_range": false,
+      "shadow": {
+        "width": 44,
+        "height": 6,
+        "color": "rgba(18,24,14,0.7)",
+        "opacity": 0.5,
+        "offset_y": -1
+      }
     },
     {
       "id": "ridge_howler",

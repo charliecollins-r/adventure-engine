@@ -2011,10 +2011,13 @@ def nance():
     filled = a[..., 3] > 0
     edge = np.zeros_like(filled)
     edge[1:] |= filled[:-1]; edge[:-1] |= filled[1:]; edge[:, 1:] |= filled[:, :-1]; edge[:, :-1] |= filled[:, 1:]
-    a[edge & ~filled] = (*OUTLINE, 255)
+    # round 23 (the panel: "the nance a sticker"): the outer edge is a dark olive brown, the shade of the grass and rock
+    # it lies on gone dark, not the figures' near-black outline; build_adventure.py gives it a contact shadow
+    a[edge & ~filled] = (*NANCE_EDGE, 255)
     return a
 
 
+NANCE_EDGE = (58, 46, 22)
 save([nance()], 'food_nance')
 # Don Tito's tortillas on the shelter's table (round 17: the main route ran Energy down to one square at the gully with
 # no food in sight): a stack wrapped in a cloth, the top tortilla's pale edge showing; one cell per game pixel

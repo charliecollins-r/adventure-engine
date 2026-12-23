@@ -209,6 +209,9 @@
     "wait": 3000,
     "capture": "on_expect",
     "expect": {
+      "visible": [
+        "creek_tube"
+      ],
       "pose": "creek_water_kneel"
     }
   },

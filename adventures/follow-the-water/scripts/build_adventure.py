@@ -1904,6 +1904,12 @@ trail_objs += [
     ], walk_to=TAKE_SPOT, look_range=False, sprite=S('food_tortillas', pass_through=False)),
     prop('tortilla_toss', 'Tortilla', *TOSS_PATH[0], S('tortilla_toss', pass_through=True), visible=False, layer='front'),
 ]
+# the tube in her fist at the creek (HELD_PROP): placed from her kneel's spot by the offset build_reactions.py measured
+_TUBE_AT = json.load(open(os.path.join(SCN, 'sprites', 'tube_in_hand_at.json')))['at']
+creek_objs += [prop('creek_tube', 'Bamboo', round(470 + 2 * _TUBE_AT[0]), round(550 - _TUBE_AT[1] * 720 / 270),
+                    S('tube_in_hand', pass_through=True), visible=False, layer='front')]
+
+
 def _at(name):
     """A sheet drawn in place on the painting (its sidecar `<name>_at.json` gives the grid box): its bottom-centre."""
     j = json.load(open(os.path.join(SCN, 'sprites', f'{name}_at.json')))[name]
@@ -1932,6 +1938,8 @@ canopy_objs += [
 # nothing she could eat there but the berries): craboo, nance, is the fruit of Belize's own pine ridge, fallen in the
 # grass at the clearing's near edge across from the berries she mustn't eat, so the berries' lesson has its answer
 # in the same room
+# round 23 (the panel: the nance read as a sticker on the grass): each lies on a soft contact shadow
+NANCE_SHADOW = {'width': 44, 'height': 6, 'color': 'rgba(18,24,14,0.7)', 'opacity': 0.5, 'offset_y': -1}
 ridge_objs += [
     FOOD('ridge_nance', 'Yellow fruit', 'Small yellow fruit fallen in the grass under a pine.', (372, 588),
          "Little yellow cherries in the grass under the pines: nance, craboo. The pine ridge's own fruit. Those "
@@ -1939,6 +1947,7 @@ ridge_objs += [
          "Sour, sweet, then that cheesy smell. A handful, and the ridge stops tilting.",
          sprite='food_nance', walk_to=(420, 606, 'left'), box=(60, 30)),
 ]
+ridge_objs[-1]['shadow'] = NANCE_SHADOW
 falls_objs += [
     FOOD('nance', 'Yellow fruit', 'Small yellow fruit fallen on the rock.', (612, 462),
          "Little yellow cherries that smell like strong cheese: nance. Craboo, in Belize Town. The market women sell "
@@ -1946,6 +1955,7 @@ falls_objs += [
          "Sour, then sweet, then cheesy. I eat them by the handful and spit the stones over the falls.",
          sprite='food_nance', walk_to=(660, 492, 'left'), box=(60, 30)),
 ]
+falls_objs[-1]['shadow'] = NANCE_SHADOW
 pool_objs += [
     FOOD('jobos', 'Yellow plums', 'Yellow plums fallen on the sand under the tree.', (560, 572),
          "Yellow plums, fallen from a tree over the spring: jobos, hog plums. The pigs find them first, usually.",
@@ -3233,6 +3243,9 @@ HIT_EFFECTS = {'lianas': LIANA_FALL, 'termite_nest': NEST_CRUMBS}
 # the thing in her hand as she kneels, before the frame the deed lands on (round 18: the signal fire was full on the
 # kneel's first frame): the torch held out at the heap, an armful of green leaves (build_reactions.py `kneel_with`)
 IN_HAND = {('driftwood', 'torch'): 'kneel_torch', ('driftwood', 'green_leaves'): 'kneel_leaves'}
+# round 23 (the panel: she filled the bamboo with an empty hand): the tube in her fist, dipped in the riffle, shown for
+# the whole kneel (`also`; build_reactions.py cuts it out at her kneel's hand, `tube_in_hand_at.json`)
+HELD_PROP = {('creek_water', 'bamboo_tube'): 'creek_tube'}
 # a pose played in deeper shade than the room's open floor (round 18: the lane's head, under the ferns at the frame's
 # foot), lit down to it (the sprite-light lint)
 POSE_FILTER = {}   # round 20: the lane's chop is struck from the clearing's floor now, lit like it
@@ -3312,6 +3325,9 @@ def pose_props(adventure):
             elif kind == 'kneel':   # a beat down on her knee (the thing in her hand, if any), then the deed lands
                 first = IN_HAND.get((oid, it.get('item')), kind)
                 steps = [pose_step(f'{oid}_{first}', 0.9), pose_step(f'{oid}_{kind}', 1.1, sound=snd, effects=deeds)]
+                if (oid, it.get('item')) in HELD_PROP:
+                    it['then'] = [play_pose(steps=steps, also=[HELD_PROP[(oid, it['item'])]]), *words]
+                    continue
             else:
                 steps = [pose_step(f'{oid}_{kind}', (MIRROR_HOLD if oid == 'launch_look' else 2.6) if kind == 'mirror' else 1.6,
                                    sound=snd, effects=deeds)]
