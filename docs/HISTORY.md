@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: the Build gallery's Blackmarsh tiles re-filmed with the smaller Gus
+
+Gus was brought down from 146 to 126 game pixels (7caae3f, the owner approved the size), so every "See it in action" tile filmed in Blackmarsh still showed the old, bigger Gus. Re-filmed with `tools/make-build-clips.mjs --only`: the clips p_16 (sound masking), p_28 (camouflage), show_dialogue and start_hiding, and the stills portraits, pixel_art and passwords (stop_hiding reuses p_16's footage). Same moments and framing; one film setting changed: start_hiding's `settle` 9 → 14, since the cell's wake now ends later and at 9 s Gus was still lying down, so the click came before the prompt and its choice was missed. Every poster is readable (`--check`), index.json unchanged, the gallery 8.85 MB of its 12 MB budget.
+
 ## Dec 23 2026: Follow the Water, round 25's fixes
 
 An independent panel scored round 25 at 9.40 (the goal: a 9.5 average). Its fixes, no new pictures and no new takes (0 Gemini, 0 ElevenLabs credits):
