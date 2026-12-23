@@ -32,7 +32,9 @@ MUSIC_LUFS = -20.4          # the area themes' level (the first jungle theme rea
 
 # (raw take, loop file, BPM the take was asked for, beats in the loop)
 CUES = [('cave_v1.mp3', 'cave.mp3', 72, 36), ('finale_v1.mp3', 'finale.mp3', 80, 40),
-        ('jungle_hush_v1.mp3', 'area_jungle.mp3', 72, 36),
+        # 42 beats (about 34.9 s, round 20: the panel heard the 30 s loop come round on a long screen; the take fades
+        # out from about 36 s, and a cut at 43 beats or more lands in that fade, a hole at the wrap)
+        ('jungle_hush_v1.mp3', 'area_jungle.mp3', 72, 42),
         # the water theme, cut by hand before this script (Dec 22 2026: its file clicked at the wrap, a 0.08 step against
         # 0.035 inside, the limiter's 5 ms delay): the same 21.8 s cut, made here now so it rebuilds
         ('area_water_v1.mp3', 'area_water.mp3', 88, 32)]
@@ -61,7 +63,35 @@ def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0):
           f'{seams[0][1]:.1f} dB / 4 s {seams[0][2]:.1f} dB, step {seams[0][3]:.3f} (largest inside {body:.3f})')
 
 
+# The fig theme's loop has no raw take of its own here: the finished loop (cut by hand when the area themes went in,
+# Dec 19 2026) is kept as `source/jungle_fig_loop_v1.mp3`, and `jungle_fig.mp3` is made from it with its last 2 ms
+# blended into its first (round 20: the panel heard a tick at the wrap, a 0.064 step). Made from the kept loop every
+# time, so running this again never shortens it twice.
+WRAP_FIXES = [('jungle_fig_loop_v1.mp3', 'jungle_fig.mp3', 0.002)]
+
+
+def wrap_blend(src, dst, seconds, lufs=MUSIC_LUFS):
+    x, sr = AU._load_stereo(os.path.join(A, 'music', 'source', src))
+    n = max(1, int(seconds * sr))
+    t = np.linspace(0, np.pi / 2, n)[:, None]
+    loop = x[:-n].copy()
+    loop[:n] = x[:n] * np.sin(t) + x[-n:] * np.cos(t)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, 'loop.wav')
+        with wave.open(wav, 'wb') as w:
+            w.setnchannels(2), w.setsampwidth(2), w.setframerate(sr)
+            w.writeframes((np.clip(loop, -1, 1) * 32767).astype('<i2').tobytes())
+        got = AU.master(wav, os.path.join(A, 'music', dst), lufs, channels=2, bitrate='96k')
+    rep = AU.wrap_report(os.path.join(A, 'music', dst))
+    if not AU.wraps_cleanly(rep):
+        sys.exit(f'{dst}: the loop does not wrap cleanly (100 ms {rep[0]:.1f} dB, 4 s {rep[1]:.1f} dB, step {rep[2]:.3f})')
+    print(f'  audio/music/{dst}: {len(loop) / sr:.2f} s, {got:.1f} LUFS, wrap step {rep[2]:.3f} (largest inside {rep[3]:.3f})')
+
+
 if __name__ == '__main__':
+    for src, dst, secs in WRAP_FIXES:
+        if os.path.exists(os.path.join(A, 'music', 'source', src)):
+            wrap_blend(src, dst, secs)
     for src, dst, bpm, beats in CUES:
         if os.path.exists(os.path.join(A, 'music', 'source', src)):
             recorded_loop(src, dst, bpm, beats)

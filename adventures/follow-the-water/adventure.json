@@ -92,7 +92,7 @@
         "arrive:fig:286,562": "the floor's far-left tip, on bare dirt: the ferns above her are behind her, at the back of the path",
         "arrive:falls:756,518": "the back of the rock shelf, by the tree roots: the notch above her is the roots behind her, nothing at her boots",
         "arrive:pool:380,640": "the foot of the path in, on bare sand: the floor narrows to the path there, nothing at her boots",
-        "lane_brush": "she stands in the head of the lane with the tops drawn in front of her shins, so the low stroke lands in them",
+        "lane_brush": "she stands at the tops' back-left edge with their leaves drawn in front of her shins, so the low stroke lands in them",
         "arrive:crash:600,676": "the way up from the swath: only open once the tops are cut, so they are gone (lane_cut)"
       },
       "stand_spot_cut": true,
@@ -454,11 +454,11 @@
             "y": 0
           },
           "to": {
-            "zoom": 1.14,
+            "zoom": 1.3,
             "x": -40,
-            "y": 20
+            "y": 28
           },
-          "seconds": 9
+          "seconds": 7.15
         },
         "sprites": [
           {
@@ -516,6 +516,7 @@
             "at": [434.5, 156.8],
             "move": {
               "to": [445, 445],
+              "scale": 0.95,
               "seconds": 2.0,
               "delay": -0.5
             },
@@ -607,9 +608,76 @@
         "effects": [
           {
             "type": "shake",
-            "amount": 10,
+            "amount": 16,
             "delay": 6.95,
-            "until": 7.55
+            "until": 7.65
+          },
+          {
+            "type": "shade",
+            "color": [
+              255,
+              246,
+              220
+            ],
+            "from": 0.7,
+            "to": 0,
+            "seconds": 0.35,
+            "direction": "none",
+            "delay": 6.95
+          },
+          {
+            "type": "particles",
+            "kind": "sparks",
+            "region": {
+              "x": 431,
+              "y": 435,
+              "width": 28,
+              "height": 10
+            },
+            "count": 60,
+            "every": [99, 99],
+            "first": 0,
+            "angle": -90,
+            "spread": 75,
+            "speed": 300,
+            "gravity": 300,
+            "size": [3, 6],
+            "period": [1.3, 2.1],
+            "color": [
+              176,
+              206,
+              84
+            ],
+            "opacity": 1,
+            "layer": "front",
+            "delay": 6.95
+          },
+          {
+            "type": "particles",
+            "kind": "sparks",
+            "region": {
+              "x": 435,
+              "y": 437,
+              "width": 20,
+              "height": 8
+            },
+            "count": 24,
+            "every": [99, 99],
+            "first": 0,
+            "angle": -90,
+            "spread": 55,
+            "speed": 260,
+            "gravity": 320,
+            "size": [3, 6],
+            "period": [1.0, 1.7],
+            "color": [
+              222,
+              196,
+              140
+            ],
+            "opacity": 1,
+            "layer": "front",
+            "delay": 6.99
           },
           {
             "type": "sparks",
@@ -791,20 +859,20 @@
           {
             "file": "sprites/machete_tin.png",
             "frame_width": 47,
-            "frame_height": 37,
+            "frame_height": 15,
             "columns": 12,
             "frame_rate": 6,
             "scale": 2.0,
-            "at": [395, 662]
+            "at": [359, 627]
           },
           {
             "file": "sprites/lane_brush.png",
-            "frame_width": 92,
-            "frame_height": 44,
+            "frame_width": 84,
+            "frame_height": 53,
             "columns": 1,
             "frame_rate": 0,
             "scale": 2.0,
-            "at": [616, 686]
+            "at": [616, 700]
           }
         ],
         "hold": 2.2,
@@ -1124,8 +1192,8 @@
         "crash_hummingbird",
         "nell",
         "fire_pit_kneel",
-        "lane_brush_chop_up",
-        "lane_brush_chop_down",
+        "lane_brush_chop_low_up",
+        "lane_brush_chop_low",
         "crash_hummingbird__react_hummingbird_look",
         "crash_hummingbird__react_hummingbird_talk"
       ],
@@ -1151,11 +1219,10 @@
           [209, 563],
           [259, 563],
           [276, 568],
-          [439, 570],
-          [454, 584],
-          [454, 617],
-          [545, 617],
-          [564, 623],
+          [431, 570],
+          [446, 584],
+          [446, 617],
+          [557, 619],
           [572, 633],
           [572, 684],
           [643, 684],
@@ -1451,19 +1518,18 @@
               [209, 563],
               [259, 563],
               [276, 568],
-              [435, 569],
-              [446, 574],
-              [454, 584],
-              [454, 617],
-              [497, 617],
-              [499, 607],
-              [512, 597],
-              [561, 595],
-              [569, 585],
-              [580, 580],
-              [679, 579],
-              [683, 574],
-              [683, 552]
+              [427, 569],
+              [438, 574],
+              [446, 584],
+              [446, 617],
+              [500, 617],
+              [509, 615],
+              [522, 605],
+              [541, 603],
+              [541, 574],
+              [556, 560],
+              [683, 560],
+              [685, 548]
             ]
           }
         }
@@ -5701,7 +5767,7 @@
         }
       ],
       "walk_to": {
-        "x": 466,
+        "x": 450,
         "y": 600,
         "facing": "left"
       }
@@ -5711,8 +5777,8 @@
       "name": "Machete",
       "description": "My machete, lying across the open tin.",
       "position": {
-        "x": 395,
-        "y": 662
+        "x": 359,
+        "y": 627
       },
       "size": {
         "width": 94,
@@ -5790,14 +5856,14 @@
         }
       ],
       "walk_to": {
-        "x": 486,
-        "y": 613,
+        "x": 454,
+        "y": 617,
         "facing": "left"
       },
       "sprite": {
         "file": "sprites/machete_tin.png",
         "frame_width": 47,
-        "frame_height": 37,
+        "frame_height": 15,
         "columns": 12,
         "rows": 1,
         "frame_rate": 6,
@@ -6272,7 +6338,7 @@
       "description": "Cut tops.",
       "position": {
         "x": 616,
-        "y": 690
+        "y": 676
       },
       "size": {
         "width": 10,
@@ -6285,7 +6351,7 @@
       "sprite": {
         "file": "sprites/lane_debris.png",
         "frame_width": 96,
-        "frame_height": 18,
+        "frame_height": 22,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -6310,11 +6376,11 @@
       "description": "Broken treetops and vine lying across the lane.",
       "position": {
         "x": 616,
-        "y": 686
+        "y": 700
       },
       "size": {
-        "width": 184,
-        "height": 88
+        "width": 168,
+        "height": 141
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -6368,20 +6434,20 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "lane_brush_chop_up",
+                  "object": "lane_brush_chop_low_up",
                   "seconds": 0.3
                 },
                 {
-                  "object": "lane_brush_chop_down",
+                  "object": "lane_brush_chop_low",
                   "seconds": 0.35,
                   "sound": "audio/chop.mp3"
                 },
                 {
-                  "object": "lane_brush_chop_up",
+                  "object": "lane_brush_chop_low_up",
                   "seconds": 0.3
                 },
                 {
-                  "object": "lane_brush_chop_down",
+                  "object": "lane_brush_chop_low",
                   "seconds": 0.45,
                   "sound": "audio/chop.mp3",
                   "effects": [
@@ -6417,14 +6483,14 @@
         }
       ],
       "walk_to": {
-        "x": 578,
-        "y": 668,
+        "x": 544,
+        "y": 600,
         "facing": "right"
       },
       "sprite": {
         "file": "sprites/lane_brush.png",
-        "frame_width": 92,
-        "frame_height": 44,
+        "frame_width": 84,
+        "frame_height": 53,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -20058,7 +20124,23 @@
                       "steps": [
                         {
                           "sprite_set": "wave",
-                          "seconds": 1.8
+                          "seconds": 1.5
+                        },
+                        {
+                          "sprite_set": "wave",
+                          "seconds": 1.5
+                        },
+                        {
+                          "sprite_set": "wave",
+                          "seconds": 1.5
+                        },
+                        {
+                          "sprite_set": "wave",
+                          "seconds": 1.5
+                        },
+                        {
+                          "sprite_set": "wave",
+                          "seconds": 1.5
                         }
                       ],
                       "facing": "right",
@@ -20079,8 +20161,8 @@
                       "type": "move_object",
                       "object": "launch_wave",
                       "path": [
-                        [360, 442],
-                        [336, 458]
+                        [450, 430],
+                        [392, 420]
                       ],
                       "seconds": 3.0
                     },
@@ -27824,12 +27906,12 @@
       "initially_visible": false
     },
     {
-      "id": "lane_brush_chop_up",
+      "id": "lane_brush_chop_low_up",
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 578,
-        "y": 668
+        "x": 544,
+        "y": 600
       },
       "size": {
         "width": 10,
@@ -27840,45 +27922,43 @@
         "label": ""
       },
       "sprite": {
-        "file": "sprites/nell_chop_up_r.png",
-        "frame_width": 73,
-        "frame_height": 90,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true,
-        "filter": "brightness(0.8)"
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
-      "id": "lane_brush_chop_down",
-      "name": "Nell",
-      "description": "Nell.",
-      "position": {
-        "x": 578,
-        "y": 668
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/nell_chop_down_r.png",
+        "file": "sprites/nell_chop_low_up_r.png",
         "frame_width": 106,
         "frame_height": 84,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true,
-        "filter": "brightness(0.8)"
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "lane_brush_chop_low",
+      "name": "Nell",
+      "description": "Nell.",
+      "position": {
+        "x": 544,
+        "y": 600
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/nell_chop_low_r.png",
+        "frame_width": 106,
+        "frame_height": 84,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": false
@@ -31439,9 +31519,20 @@
                           "facing": "down"
                         },
                         {
-                          "type": "message",
-                          "text": "First things first: the machete in the survival tin.",
-                          "voice": "audio/voice/nell_machete_tin.mp3"
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "not_has_item",
+                              "item": "machete"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "message",
+                              "text": "First things first: the machete in the survival tin.",
+                              "voice": "audio/voice/nell_machete_tin.mp3"
+                            }
+                          ]
                         }
                       ]
                     }

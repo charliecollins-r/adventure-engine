@@ -228,7 +228,9 @@ platform narrator, David (`audio/voice/intro_narr_*.mp3`, every one recorded):
    people."* Dissolve (1.4 s).
 3. **The valley** from high above its south end, the fig as landmark: the Cub crosses with its engine droning, coughs
    (the sheet's stopped-propeller frame flickers in), dies; a nose-down copy dives into the trees just west of the fig;
-   the crash, a shake, egrets flushed out of the trees, and the smoke: the rooms' own particle system, round puffs
+   the crash (round 20: the camera pushes in on the dive to 1.3x and lands on the impact, the dive grows as it comes,
+   then a white flash, a hard shake and a burst of torn leaves and pale splinters thrown up out of the canopy), egrets
+   flushed out of the trees, and the smoke: the rooms' own particle system, round puffs
    that grow as they rise, born one by one after the crash. *"Two hundred miles of trees. One engine."* (the joke lands
    on the cough) *"It picked a poor place to quit."* The smoke dissolves (1.3 s) into the smoke off the cowling on the
    same spot of the frame: a match dissolve.
@@ -429,3 +431,5 @@ until the next voice batch (the credits reset on Dec 30 2026), all of them Nell'
 See `scripts/README.md` and the timeline in the build report.
 
 **Round 19's fixes (Dec 22 2026):** the finale stages in the open: after the smoke line she walks to her mark on the bar (195, 562), turns right, and the launch snakes in round the bend over 4.6 s to (400, 430), clear of her and in front of her; the mirror and the V of her fingers are played facing it, the wave too. The fallen tops sit in the lane's shadow as a broken X with ochre cut ends, and the chop leaves cut tops lying on the lane. She stands under the banana bunch, chops upward, and the bunch shows a hand gone. The torch is carried out ahead side-on (its own idle and walk sets while worn) with a clean flame, and at the cave mouth it leans into the passage before she walks in. The capuchin's tail hangs down and round the branch on every frame. Don Tito's mouth is two cells, dark with a lip colour, and Talk walks her to his boards' edge. The machete lies inside the open tin, its grip over the rim. The launch's horn is a recorded take, two honks (21 credits); the stone tumble is longer, spliced from its own take.
+
+**Round 20's fixes (Dec 23 2026):** the fallen tops at the crash room's foot are four uneven treetops lying at angles (one new Gemini sprite, `sprites/raw/fallen_tops.png`, `prompts/fallen_tops_v2.txt`), chopped from their back-left edge (544, 600) in low strokes, and two cut log sections lie at the lane's sides after; the machete lies wholly inside the tin; on "Here! Over here!" she waves until the card covers her (five waves, about 7.5 s) and the launch stops about 20 game pixels out with brown water under its hull; the opening's crash has a flash, a hard shake, a leaf and splinter burst and a push-in; a click on the machete during the walk out from under the wing is held and played as the walk ends, and "First things first: the machete" is said only if she hasn't got it; the fig theme's wrap blended over 2 ms, the jungle theme 35 s, the creek's, the river's and the falls' beds twice as long, every bed 3 dB up and the cave's, chicle's and ruin's peaks held near -12 dBFS; Don Tito's pupils.

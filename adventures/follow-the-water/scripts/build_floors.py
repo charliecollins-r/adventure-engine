@@ -53,7 +53,8 @@ FLOORS = {
                (700, 525), (740, 545), (712, 572), (690, 600), (668, 625), (668, 700), (532, 700), (548, 645),
                (430, 645), (300, 628), (150, 622)],   # round 18: down to the ferns' tops right of the tin (F below)   # (668..548): down the trodden lane to the swath (Dec 19 2026)
               [[598, 440, 95, 55],               # the fire ring of stones, top to base
-               [250, 585, 180, 100],             # the open survival tin
+               [250, 585, 172, 100],             # the open survival tin (round 20: to its painted right edge, 422, so she
+                                                 # kneels close enough to put her hand on the machete inside it)
                HELICONIA_L, F(185, 262, 580), ORANGE_R, LEAF_R,
                F(440, 548, 634), F(668, 712, 606)]),   # the ferns along the foot, either side of the lane
                # (round 18: the left ferns' tops measured at 634, so she can kneel by the tin's right side)
@@ -131,8 +132,9 @@ FLOORS = {
 # the crash room before the lane is cut open (owner, Dec 19 2026: the brush across the head of the lane, cut with the
 # machete): the same floor stopping at the foot of the clearing; its walk_area_variant holds until `lane_cut`
 FLOORS['crash_uncut'] = ([p for p in FLOORS['crash'][0] if p not in ((668, 625), (668, 700), (532, 700), (548, 645))],
-                         FLOORS['crash'][1] + [(522, 612, 64, 108),    # round 18: the fallen tops (Gemini), top to foot:
-                                               (586, 596, 130, 124)])  # the lower left end, then the crossed tops
+                         FLOORS['crash'][1] + [(566, 575, 110, 145),   # round 20: the fallen tops (Gemini), top to foot:
+                                               (676, 600, 24, 120),    # the big crowns, the stub at the right,
+                                               (532, 620, 34, 100)])   # the palm's foot (its fronds behind her shins)
 PAINTING = {'crash_uncut': 'crash'}
 
 

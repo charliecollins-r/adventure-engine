@@ -9,6 +9,7 @@ import { resolveAsset } from '../engine/assetResolver';
 import { BackBar, GameView } from './GameView';
 import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
+import { type HeldClick, heldClickTurn } from '../heldClick';
 import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
 import { CursorPanel } from './CursorPanel';
@@ -1668,8 +1669,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     walkTime: number;
     lastFrame: number;
     shown: number;
-    /** A traverse: fixed route, fixed speed, no footsteps, and clicks are ignored until it ends. */
+    /** A traverse: fixed route, fixed speed, no footsteps; a click on a thing waits until it ends (`held`). */
     locked?: boolean;
+    /** The last click on a thing made during a locked walk, played as it ends (heldClick.ts). */
+    held?: HeldClick | null;
     speed?: number;
     /** Where his feet end up (a traverse drawn by the hands ends with him standing elsewhere). */
     endAt?: Pt & { facing?: Facing };
@@ -1783,6 +1786,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         return;
       }
       setPose(null); bump();
+      if (job.held) playHeld(job.held);
       return;
     }
     if (job.gate) {
@@ -1801,6 +1805,22 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     arriveRef.current(job);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine, bump, adventure]);
+  /** A click held through a locked walk (heldClick.ts): played once the walk has ended and the input is free. */
+  const objectClickRef = useRef<(objectId: string, as?: { verb: string; item?: string }) => void>(() => {});
+  const playHeld = (held: HeldClick) => {
+    const e = engineRef.current;
+    const w = walkRef.current;
+    const turn = heldClickTurn(held, {
+      viewId: e.getCurrentView().id, gameOver: e.isGameOver(), inputLocked: inputLockedRef.current,
+      overlay: !!(e.getDialogue() || e.getActiveWidget()), coop: !!coopRef.current,
+      walking: !w ? 'none' : w.locked ? 'scripted' : 'player', ms: performance.now(),
+    });
+    if (turn === 'run') objectClickRef.current(held.objectId, { verb: held.verb, item: held.item });
+    else if (turn === 'wait') {
+      if (w?.locked) { w.held = held; return; }      // another crossing follows: it plays as that one ends
+      window.setTimeout(() => playHeld(held), 120);
+    }
+  };
   /** Where a walk leaves him: its last point, facing its finalFacing or the way the last leg went. */
   const walkEndFacing = (job: WalkJob): Pt & { facing: Facing } => {
     const end = job.path[job.path.length - 1];
@@ -2067,7 +2087,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     (objectId: string, as?: { verb: string; item?: string }) => {
       const stamp = coopStampRef.current;
       if (walkRef.current?.locked) {
-        if (!stamp) return;   // he's mid-crossing: hands full
+        if (!stamp) {
+          // he's mid-crossing, hands full: the click is held and played as the crossing ends (heldClick.ts)
+          walkRef.current.held = {
+            objectId, verb: as ? as.verb : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb,
+            item: as ? as.item : selectedItem ?? undefined, viewId: engine.getCurrentView().id, at: performance.now(),
+          };
+          return;
+        }
         finishWalk(walkRef.current);   // co-op: he is across on the screen this command came from
       }
       const itemId = as ? as.item : selectedItem ?? undefined;
@@ -2138,6 +2165,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     },
     [engine, activeVerb, selectedItem, bump, runInteraction, walkableNow, faceToward, startWalk, finishWalk, prologueActive, adventure, onCharacter, markVerbUsed, pose, skipTalk, cutTalk, playPendingSounds],
   );
+  objectClickRef.current = handleObjectClick;
 
 
   /** A double-click on a way out leaves at once (setting.quick_exit; quickExit.ts): the walk to it is skipped and its

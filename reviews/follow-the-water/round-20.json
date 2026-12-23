@@ -1,0 +1,176 @@
+{
+  "adventure": "follow-the-water",
+  "title": "Follow the Water",
+  "date": "2026-12-23",
+  "commit": "67045d6",
+  "round": 20,
+  "panel": 5,
+  "status": "red",
+  "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+  "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator, on real play (play.cjs --mouse --film) and the full tour.",
+  "average": 9.45,
+  "why": "Red at 9.45: the critic, the player, the designer and the builder are ready; the director (9.30) is not. The fallen tops at the crash room's foot still read as sticks, not treetops, and leave nothing behind once cut; on \"Here! Over here!\" Nell stands idle with her arms down and the launch ends on the gravel; the opening's crash has no punch; the machete's grip floats over the tin; the lane chop is overhead; a click on the machete during the walk out from under the wing is dropped silently; the fig theme ticks at its wrap, the jungle theme and the beds come round too soon (the creek's in 13 s) and sit low, the cave, chicle and ruin beds spike; Tito's eyes are blank.",
+  "next": [
+    "The fallen tops as three or four uneven treetops at angles (one Gemini sprite), two cut log sections left at the lane's sides after the chop (director).",
+    "The climax: she waves through her call until the card; the launch stops in the water, a band of water under its hull, clear of her (director).",
+    "The opening's crash with punch: a flash, a shake, a burst of leaves and branches, a push-in so the Cub reads larger (director, critic).",
+    "The machete inside the tin (director).",
+    "The lane chop in low strokes (director).",
+    "A click during the scripted walk out from under the wing is held and played as it ends (player).",
+    "Sound: the fig theme's wrap blended, the jungle theme and the beds longer, the beds 3 dB up, the cave, chicle and ruin beds' peaks held near -12 dBFS (director).",
+    "Tito's pupils (director)."
+  ],
+  "owner_asks": [],
+  "since": "round 19 (9.15, five reviewers); its fixes: the river climax framing (the launch in clear water, a mark facing it), the fallen tops seated with debris after the chop, the banana chop upward, the side-on torch, the capuchin's tail, Tito's mouth, the machete in the tin, the trail talk range, a fuller horn.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.45,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Critic, AI Skeptic, Streamer",
+      "verdict": "Ready. The opening's crash is the one beat a streamer would talk over: the Cub goes into the trees with no impact.",
+      "improvements": [
+        {
+          "title": "The crash with punch",
+          "summary": "The Cub slides into the canopy with a small shake and no impact.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (_plane_scene)",
+          "fix": "A flash, a stronger shake, a burst of leaves and branches at the impact, a push-in.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.5,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Casual Player, Adventure Veteran",
+      "verdict": "Ready. A click on the machete as she gets up from under the wing gets nothing at all.",
+      "improvements": [
+        {
+          "title": "A click during the walk out is dropped",
+          "summary": "Clicks while she walks out from under the wing are ignored without a word.",
+          "where": "client/src/components/AdventurePlayer.tsx",
+          "fix": "Hold the click and play it as the walk ends.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.5,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Game Designer, World Builder",
+      "verdict": "Ready. The cut lane should leave something of the tops behind.",
+      "improvements": [
+        {
+          "title": "Debris after the chop",
+          "summary": "Once cut, the tops vanish without a trace.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (lane_debris)",
+          "fix": "Two cut log sections pushed to the lane's sides.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 9.3,
+      "potential": 9.55,
+      "ready": false,
+      "lenses": "Film Director, Art and Sound Director, Polish Lead",
+      "verdict": "Not ready: the fallen tops, the climax's idle arms and beached launch, the crash, the machete's floating grip, the overhead lane chop, the music's wrap and short beds, Tito's blank eyes.",
+      "improvements": [
+        {
+          "title": "Fallen tops read as sticks",
+          "summary": "The pile reads as an X of sticks, not treetops.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (seat_tops)",
+          "fix": "Three or four uneven treetops with leaf masses at angles, one Gemini sprite.",
+          "gain": 0.06,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "The climax",
+          "summary": "Idle with arms down on her call; the launch ends on the gravel.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (WAVE, launch_wave)",
+          "fix": "Wave until the card; stop the launch about 20 game pixels out with water under its hull.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The crash",
+          "summary": "No impact.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py (_plane_scene)",
+          "fix": "Flash, shake, leaf burst, push-in.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The machete",
+          "summary": "The grip floats over the tin's rim.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (machete_in_tin)",
+          "fix": "Lay it fully inside the tin.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The lane chop",
+          "summary": "Overhead strokes under a line that says low strokes.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (low_stroke)",
+          "fix": "Low strokes.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Sound",
+          "summary": "The fig theme ticks at its wrap; the jungle theme and the beds come round soon and sit low; three beds spike.",
+          "where": "adventures/follow-the-water/scripts/make_music.py, make_recorded_sfx.py",
+          "fix": "Blend the wrap, lengthen, 3 dB up, hold the peaks near -12 dBFS.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Tito's eyes",
+          "summary": "Blank whites.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py (tito)",
+          "fix": "A dark pupil in each.",
+          "gain": 0.01,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.5,
+      "potential": 9.6,
+      "ready": true,
+      "lenses": "Builder, AI Agent",
+      "verdict": "Ready. The held click belongs in the engine for every game, with a test.",
+      "improvements": [
+        {
+          "title": "A general held click",
+          "summary": "Make the fix for the dropped click general, tested and documented.",
+          "where": "client/src/heldClick.ts",
+          "fix": "A pure helper with a test, the schema's click rules updated.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    }
+  ]
+}
