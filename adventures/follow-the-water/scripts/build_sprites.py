@@ -1702,13 +1702,16 @@ def lane_debris(w=96, h=22, seed=20):
     log(3, 11, 22, 6)                                   # down the lane's left side, rising toward the clearing
     # round 25 (the panel: the second cut log read as the first): the right one lies at a slant (about 18 degrees,
     # a pixel every three columns), thicker, and forked: a branch splitting off its top and ending in an ochre break
-    log(70, 14, 18, 3, phase=3, thick=1, pale=True)     # a thicker one along its right, slanting, bleached, shorter,
+    # round 28 (the panel: it lay half under the fern at the lane's right, so "shorter" didn't read): drawn 5 game
+    # pixels further right, which the turn end for end below puts 5 pixels (10 units) left, clear of the fern
+    RX = 75
+    log(RX, 14, 18, 3, phase=3, thick=1, pale=True)     # a thicker one along its right, slanting, bleached, shorter,
     for i in range(7):                                  # its fork: a limb off the top, climbing two for one
-        bx, by = 70 + 9 + i, 14 - 9 // 3 - 2 - (3 * i) // 2
+        bx, by = RX + 9 + i, 14 - 9 // 3 - 2 - (3 * i) // 2
         for dy, c in ((-1, ink), (0, BLEACHED[0] if i % 3 else BLEACHED[1]), (1, BLEACHED[2]), (2, ink)):
             if 0 <= by + dy < h:
                 a[by + dy, bx] = (*c, 255)
-    tip = (14 - 3 - 2 - 9, 70 + 9 + 7)
+    tip = (14 - 3 - 2 - 9, RX + 9 + 7)
     for dy, c in ((-1, ink), (0, OCHRE[1]), (1, OCHRE[0]), (2, ink)):
         if 0 <= tip[0] + dy < h:
             a[tip[0] + dy, tip[1]] = (*c, 255)

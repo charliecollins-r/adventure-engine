@@ -2560,6 +2560,33 @@ test('walk through a sprite: a detour to the stand spot before an action\'s own 
   assert.deepEqual(wt.find(room(true)), []);
 });
 
+test('walk through a sprite: an in_place walk away to a waypoint and back warns; one walk on the floor passes (round 28)', async () => {
+  const wt = await import('../lint/walk-through.mjs');
+  const kneel = { type: 'play_pose', steps: [{ sprite_set: 'kneel', seconds: 1 }] };
+  const vee = [{ type: 'traverse', path: [[480, 656]], sprite_set: 'walk', from_here: true,
+    then: [{ type: 'traverse', path: [[480, 656], [600, 598]], sprite_set: 'walk', then: [kneel] }] }];
+  const direct = [{ type: 'traverse', path: [[600, 598]], sprite_set: 'walk', from_here: true, then: [kneel] }];
+  const room = (warn, bite) => ({
+    metadata: { lint: { walk_through: true } },
+    character: { sprite_sets: { idle: { frame_width: 45, frame_height: 89, scale: 2 } } },
+    views: [{ id: 'river', objects: ['heap'], character: { x: 220, y: 540, facing: 'right', sprite_set: 'idle' },
+      walk_area: { floor: [[150, 480], [960, 480], [960, 700], [150, 700]] } }],
+    objects: [
+      { id: 'heap', position: { x: 420, y: 415 }, size: { width: 220, height: 170 }, walk_to: { x: 365, y: 555, facing: 'right' },
+        interactions: [
+          // the first try warns and leaves her kneeling at the snake; the second, from there, walks again
+          { verb: 'hand', in_place: true, when: [{ type: 'flag_not', flag: 'warned' }], then: [{ type: 'set_flag', flag: 'warned' }, ...warn] },
+          { verb: 'hand', in_place: true, then: [...bite, { type: 'game_over', reason: 'Bitten.' }] }] },
+    ],
+  });
+  // Follow the Water before round 28: from where the warning left her, down and left under the heap and back
+  const f = wt.find(room(vee, vee));
+  assert.equal(f.length, 1);
+  assert.match(f[0], /^heap \[hand\]: walks away and back from where heap \[hand\] leaves her \(600, 598\): by \(480, 656\)/);
+  // one from_here walk to the kneel: the floor's own path
+  assert.deepEqual(wt.find(room(direct, direct)), []);
+});
+
 test('showcase walk-out row: the win follows a move, and a dip to black that fades back up before the card fails it', async () => {
   const { winFinale } = await import('../lint/showcase-checklist.mjs');
   const win = { type: 'game_over', result: 'win', title: 'Home' };

@@ -4,7 +4,8 @@ Reads  sprites/raw/nell_gully.png   one Gemini sheet (prompts/nell_gully.txt): s
                                     frames backing down a bank on a line, wading on stones, two frames climbing roots,
                                     hauling over a lip on one knee, wiping her brow; all facing right
 Writes sprites/nell_descend.png     backing down the near bank, fists on the line (anchor `hands` for the tether)
-       sprites/nell_ford.png        wading the stream (two frames: the second a game pixel up, a step)
+       sprites/nell_ford.png        wading the stream (two frames: the second a game pixel up, a step), its
+                                    trailing hand `hands` (the line kept in it)
        sprites/nell_climb.png       up (or down) the far bank's roots, no line
        sprites/nell_climb_line.png  the same frames with `hands`: hauling up the near bank on the line (the way back)
        sprites/nell_haul.png        over the lip on one knee
@@ -97,14 +98,15 @@ def skin(c):
 
 
 def hands(c, pick):
-    """The fists: the skin blob furthest right ('right') or highest ('up'), its centre in cell pixels."""
+    """The fists: the skin blob furthest right ('right'), furthest left ('left') or highest ('up'), its centre in cell
+    pixels."""
     lab, n = ndimage.label(skin(c))
     best = None
     for i in range(1, n + 1):
         ys, xs = np.nonzero(lab == i)
         if len(xs) < 4:
             continue
-        key = xs.max() if pick == 'right' else -ys.min()
+        key = xs.max() if pick == 'right' else -xs.min() if pick == 'left' else -ys.min()
         if best is None or key > best[0]:
             best = (key, float(xs.mean()), float(ys.mean()))
     return best[1], best[2]
@@ -136,8 +138,12 @@ desc, o = frames([DESC_A, DESC_B])
 desc_hands = [[[round(hx + x0, 1), round(hy + y0, 1)] for (hx, hy), (x0, y0)
                in zip([hands(DESC_A, 'right'), hands(DESC_B, 'right')], o)]]
 save(desc, 'nell_descend', 3, {'hands': desc_hands})
-ford, _ = frames([FORD, FORD], lift=[0, 1])
-save(ford, 'nell_ford', 3)
+# round 28 (the panel: wading, her arms were spread with the line lying behind her, all during "Hand over hand down
+# the mud"): her trailing hand keeps the line, so the ford has `hands` too (the hand at the back, furthest left as
+# drawn facing right) and the tether runs on from the knot to it across the stream
+ford, o = frames([FORD, FORD], lift=[0, 1])
+save(ford, 'nell_ford', 3, {'hands': [[[round(hx + x0, 1), round(hy + y0, 1)] for (hx, hy), (x0, y0)
+                                       in zip([hands(FORD, 'left')] * 2, o)]]})
 climb, o = frames([CLIMB_A, CLIMB_B])
 climb_hands = [[[round(hx + x0, 1), round(hy + y0, 1)] for (hx, hy), (x0, y0)
                 in zip([hands(CLIMB_A, 'up'), hands(CLIMB_B, 'up')], o)]]

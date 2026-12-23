@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: Follow the Water, round 27's fixes
+
+An independent panel scored round 27 at 9.42 (Critic 9.4, Player 9.5, Designer 9.5, Director 9.3, Builder 9.45; the goal: a 9.5 average). Its fixes, staging, a floor, art in code and a lint; no new pictures and no new takes (0 Gemini, 0 ElevenLabs credits). No condition or effect a move reads changed (walks, a floor's shape, presentation), so the proof stands.
+
+- **The snake's walk, no V.** Every try at the snake walked `from_here` to a waypoint under the heap (`SNAKE_WAY` (480, 656)) and then on to the kneel (600, 598): right from the river's way in, but from the cane (676, 572) or where the warning left her she walked about 150 units down and left, her legs over the front logs' tips, and back. `SNAKE_ROUND` is now one `from_here` walk to `SNAKE_KNEEL`, by the floor's own shortest path, and the floor does the routing: the cut under the heap's left and middle runs down to 620 (was 596, `build_floors.py`), so from the left the path goes round below the logs' feet as the waypoint did, and from the right it goes straight in. Filmed from the cane spot, the post-warning spot, the arrival and the view's spot (both tries each side).
+- **Off the logs after the warning.** Standing up again at the kneel left her legs over the heap's right front logs; after the recoil she backs a step down and right to `RECOIL_AT` (604, 613), still facing the snake (`traverse` with `route_facing`), then stands.
+- **The line in her hand while wading.** `nell_ford` has a `hands` anchor on her trailing hand (`build_gully.py`, the skin blob furthest left as drawn), so the trail's tether runs on from the knot to it across the stream during "Hand over hand down the mud"; the lip and the bank already had theirs.
+- **The croc's glide eyes** a step bigger (`build_reactions.py` `croc_glide()`): each knob four cells by four, rising a row into the canvas's headroom, two rows of yellow with a black slit at the snout's side.
+- **The lane's bleached log** drawn 5 game pixels (10 units) left (`lane_debris()`), clear of the fern, so "shorter" reads.
+- **A V lint** (`tools/lint/walk-through.mjs`): for an `in_place` action, from every start the detour check takes (arrivals, the view's spot, stand spots, where other actions leave her), a corner of its first `from_here` walk's floor path, or that walk's end, more than 1.5 figure widths farther from where the action's walks end than the start is. It flags the old JSON (11 actions, from where the warning leaves her) and passes the fix (+ test in `tools/test/lint.test.mjs`).
+- **Not done:** the anona (a second fruit gone when eaten would need state or a `leave`, and the "not hungry" answer would send it off too; skipped), `ambient_aguada`'s re-cut (optional; left), and the 26-line item batch (waits on the owner's go).
+
 ## Dec 23 2026: Follow the Water, round 26's fixes
 
 An independent panel scored round 26 at 9.42 (Critic 9.4, Player 9.5, Designer 9.5, Director 9.3, Builder 9.4; the goal: a 9.5 average). Its fixes, staging, art in code and a lint; no new pictures and no new takes (0 Gemini, 0 ElevenLabs credits). No interaction's conditions or effects that a move reads changed (in_place, walks, poses, shows and hides only), so the proof stands.

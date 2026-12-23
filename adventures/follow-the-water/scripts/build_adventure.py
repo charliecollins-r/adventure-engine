@@ -1322,12 +1322,11 @@ SNAKE_AT = (684, 486)                       # on the pale gravel just past the h
 _SN = NELL['poses']['bitten']['snake']
 # round 25 (the panel: from the river's way in she still walked along the logs' feet, through the heap, and her
 # torso crossed the coil before she knelt on its far side): every reach at the snake is made from the near side, in
-# front of the heap's right-hand end. She walks round well in front of the heap (SNAKE_WAY, on the open gravel the
-# floor now reaches below it, build_floors.py) and kneels at SNAKE_KNEEL facing right, her hand on the heap's end
+# front of the heap's right-hand end. She walks round well in front of the heap (on the open gravel the floor reaches
+# below it, build_floors.py; round 28: the floor's own path, no waypoint) and kneels at SNAKE_KNEEL facing right, her hand on the heap's end
 # and the coil just behind it, up the gravel: her head stays left of the coil's left edge (659, or 641 reared) and
 # below its foot band is all of her that shares its height, so no frame of her crosses it from any start (the
 # arrival, the view spot and every stand spot: tools/lint/walk-through.mjs)
-SNAKE_WAY = (480, 656)
 # round 26 (the panel: "I reach for the heap and stop with my hand an inch away" played with her hand on empty gravel,
 # the heap behind her and the reared snake 130 units up and to the right): she kneels flush to the heap's foot, just
 # left of its right-hand tips (the floor comes up to the logs' painted foot there, build_floors.py), so her hand ends
@@ -1335,6 +1334,7 @@ SNAKE_WAY = (480, 656)
 # hand, then slides back home once she is clear (snake_rear, snake_slide). The bite comes the same way.
 SNAKE_KNEEL = (600, 598)
 REAR_AT = (680, 554)
+RECOIL_AT = (604, 613)   # round 28: where she stands after the warning, a step below the right front logs' foot
 # the strike: she is bitten where she kneels; the drawn coil of her `bitten` set lies at her right, so the snake
 # first pours down off the heap's end to that spot (snake_slide), then the set plays (it was staged on the coil's far
 # side, which she reached by crossing in front of it)
@@ -1351,9 +1351,13 @@ REAR_GOES = [HIDE('snake_rear'), SHOW('snake_slide'),
 
 
 def SNAKE_ROUND(then, facing='right'):
-    """From wherever she stands, round in front of the heap to the near side of the snake (round 25)."""
-    return TRAVERSE([SNAKE_WAY], None, 'walk', from_here=True,
-                    then=[TRAVERSE([SNAKE_WAY, SNAKE_KNEEL], None, 'walk', facing=facing, then=then)])
+    """From wherever she stands, round in front of the heap to the near side of the snake (round 25).
+
+    Round 28 (the panel: from the cane, or where the warning left her, she walked 150 units down and left to SNAKE_WAY
+    under the heap and back, a V, her legs over the front logs' tips): one walk on the floor's own shortest path to the
+    kneel. The floor under the heap's left and middle now stops well in front of the logs' feet (build_floors.py), so
+    from the left that path runs round below the heap as SNAKE_WAY did, and from the right it goes straight there."""
+    return TRAVERSE([SNAKE_KNEEL], None, 'walk', from_here=True, facing=facing, then=then)
 
 
 SNAKE_BITE = SEQ(BEAT(SAY("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful."),
@@ -3829,7 +3833,13 @@ def snake_warn_stage(adventure):
             rest = [e for e in then if e is not pose]
             it['in_place'] = True
             it['then'] = [SNAKE_ROUND([{'type': 'play_pose', 'steps': steps, 'facing': 'right',
-                                        'then': [{'type': 'set_character', 'sprite_set': 'idle', 'facing': 'right'},
+                                        # round 28 (the panel: standing again at the kneel, her legs were over the
+                                        # heap's right front logs): she backs a step down off them, still facing the
+                                        # snake, and stands there (RECOIL_AT)
+                                        'then': [TRAVERSE([SNAKE_KNEEL, RECOIL_AT], 0.5, 'walk', facing='right',
+                                                          route_facing='right',
+                                                          then=[{'type': 'set_character', 'sprite_set': 'idle',
+                                                                 'facing': 'right'}]),
                                                  *REAR_GOES]},
                                        *rest])]
             n += 1

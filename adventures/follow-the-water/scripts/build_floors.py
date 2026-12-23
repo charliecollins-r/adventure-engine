@@ -97,7 +97,10 @@ FLOORS = {
               # round to the snake ran along the logs' feet and read as walking through the heap)
               # round 26: the right-hand logs' painted foot is 582 from x 577 (measured on a 10-unit grid), so the cut
               # steps up there and she can kneel flush to it with her hand under the tips (SNAKE_KNEEL, (600, 598))
-              [[417, 400, 160, 196], [577, 400, 45, 182], [622, 400, 42, 150],   # the logs' feet to 596, then 582; the tips higher
+              # round 28 (the panel: the snake's walk from the right went down to a waypoint under the heap and back, a V):
+              # the cut under the heap's left and middle runs on down to 620, so the floor's own shortest path from the
+              # left passes well in front of the logs' feet, and from the right it goes straight to the kneel (SNAKE_KNEEL)
+              [[417, 400, 160, 220], [577, 400, 45, 182], [622, 400, 42, 150],   # the logs' feet to 620, then 582; the tips higher
                # the rock at the foot (round 24: the cut under the heap was the log's, 590 to 712 from 614, and left
                # no way round below the heap once its foot came down; the rock stands from 652, the log's tip from 632
                # sloping up to 620)

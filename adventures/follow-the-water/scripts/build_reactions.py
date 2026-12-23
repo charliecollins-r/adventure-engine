@@ -495,11 +495,6 @@ def croc_glide(cell, phase):
     body = cell.copy()
     # round 26 (the panel: the glide's eyes read as four yellow dashes, stripes): two clear eye knobs, each a lit
     # green dome with ONE yellow eye in it, two cells wide, a black slit at its front, so the pair reads as eyes
-    for ex in (11, 16):
-        knob_rows = [(OUTLINE_K, OUTLINE_K, OUTLINE_K), (lit, eye, eye), (knob, slit, knob)]   # the slit under it
-        for yy, row in enumerate(knob_rows):
-            for k, col in enumerate(row):
-                body[yy, ex + k] = (*col, 255)
     body = S.mirror(body)                            # the snout (drawn at the left) leads to the right
     nx, wl = pad + w, up + 3                         # just past the snout, at the water line
     # round 26 (the panel: the dashed wake didn't read as a V): two unbroken arms from the snout, opening a row every
@@ -520,6 +515,17 @@ def croc_glide(cell, phase):
     on = body[..., 3] > 0
     sub = out[up:up + h, pad:pad + w]
     sub[on] = body[on]
+    # round 28 (the panel: at 1x the knobs still didn't read as eyes): a step bigger, four cells wide and four tall,
+    # rising a row above the head into the canvas's headroom: a rounded dark top, two rows of yellow eye with a black
+    # slit at its front (the snout's side), the green dome under it
+    K, N = OUTLINE_K, None
+    knob_rows = [(N, K, K, N), (K, eye, eye, K), (K, eye, slit, K), (knob, lit, lit, knob)]
+    for ex in (10, 16):                              # the knobs' left cells as drawn (snout left), before the mirror
+        x0 = pad + w - 1 - (ex + 3)
+        for yy, row in enumerate(knob_rows):
+            for k, col in enumerate(row):
+                if col is not None:
+                    out[up - 1 + yy, x0 + k] = (*col, 255)
     return out
 
 

@@ -30,6 +30,12 @@
 // action's walk leaves her in the room), an approach that takes her more than DETOUR figure widths farther from it
 // before coming back is a detour: answer the action in place (`in_place: true`), or move the stand spot.
 //
+// And a V (round 28, the Director: the snake's walk from the cane, or from where the warning left her, went 150 units
+// down and left to a waypoint under the heap and back): for an `in_place` action, from every start (as the detour
+// check takes them), a corner of its first `from_here` walk's path on the floor, or that walk's end, more than DETOUR
+// figure widths farther from where the action's walks end than the start is. Fix it with one `from_here` walk to
+// where the deed happens, and a floor that keeps her off what is in the way.
+//
 // Opt-in: `metadata.lint.walk_through: true`, or `{ accept: { "<object id>[ <verb>]": "why" } }` (Follow the Water
 // opts in). Fix it by routing the path round the thing (in front of it, below its feet; or behind it), or stopping
 // short of it.
@@ -232,6 +238,31 @@ export function find(s) {
     }
     return worst ? `${where}: detours from ${worst.st.label} to ${o.id}'s stand spot (${w.x}, ${w.y}), ${Math.round(worst.away)} units farther from where its walk ends (${Math.round(end.x)}, ${Math.round(end.y)}), then back` : null;
   };
+  // a V (round 28, the Director: from the cane, or where the warning left her, the snake's walk went 150 units down
+  // and left to a waypoint under the heap and back): an in_place action's first walk "from here" goes by the floor's
+  // own path to its end; from each start (as the detour check takes them), a corner of that path, or its end, more than
+  // DETOUR figure widths farther from where the action's walks end than the start is, is a walk away and back
+  const vee = (o, it, room, where) => {
+    if (!it.in_place || !room) return null;
+    const walks = walksIn(it.then, room).filter((x) => x.room === room);
+    const first = walks.find((x) => x.from_here);
+    if (!first) return null;
+    const v = views.get(room);
+    const end = walks[walks.length - 1].end;
+    const fw = v ? figureAt(s, v, end).w : 90;
+    const W = v?.walk_area?.floor?.length > 2 ? walkGeometry() : null;
+    let worst = null;
+    for (const st of [...startsIn(room), ...(leftAt.get(room) || []).filter((x) => x.it !== it)]) {
+      const route = W ? W.findPath(v.walk_area, st.p, first.end) : null;
+      const pts = [...(route?.length ? route.slice(1) : []), first.end];
+      const near = Math.hypot(st.p.x - end.x, st.p.y - end.y);
+      for (const p of pts) {
+        const away = Math.hypot(p.x - end.x, p.y - end.y) - near;
+        if (away > DETOUR * fw && (!worst || away > worst.away)) worst = { away, st, p };
+      }
+    }
+    return worst ? `${where}: walks away and back from ${worst.st.label}: by (${Math.round(worst.p.x)}, ${Math.round(worst.p.y)}), ${Math.round(worst.away)} units farther from where its walk ends (${Math.round(end.x)}, ${Math.round(end.y)}) than she started` : null;
+  };
   for (const o of s.objects || []) {
     if (accept[o.id]) continue;
     const w = o.walk_to && typeof o.walk_to.x === 'number' ? { x: o.walk_to.x, y: o.walk_to.y } : null;
@@ -239,7 +270,7 @@ export function find(s) {
       if (accept[`${o.id} ${it.verb}`]) continue;
       const room = ownerView.get(o.id), where = `${o.id} [${it.verb}${it.item ? ` ${it.item}` : ''}]`;
       const starts = it.in_place ? startsIn(room) : [{ p: w, label: '' }];
-      const d = detour(o, it, room, w, where);
+      const d = detour(o, it, room, w, where) || vee(o, it, room, where);
       if (d) found.push(d);
       const before = found.length;
       for (const st of starts.length ? starts : [{ p: null, label: '' }]) {
