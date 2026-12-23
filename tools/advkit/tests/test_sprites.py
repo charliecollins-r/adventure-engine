@@ -593,6 +593,17 @@ class DrawnMouthOverlay(unittest.TestCase):
         self.assertEqual(tuple(sheet[11, 0, :3]), tuple(base[9, 3, :3]))
         self.assertEqual(tuple(sheet[11, 1, :3]), (200, 150, 110))
 
+    def test_small_mouth_with_a_lip(self):
+        base = self.sheet()
+        dark, lip = (60, 26, 28), (122, 66, 58)
+        sheet, spec = S.drawn_mouth_overlay(base, 10, 20, 3, [(4, 7)] * 3, width=2, shapes=3, colours=(dark, lip),
+                                            lip_from=2)
+        self.assertEqual((spec["frame_width"], spec["frame_height"]), (2, 2))
+        # one pixel open: a dark line; two: dark over a lip, the whole width (no corners on a two-pixel mouth)
+        self.assertEqual({tuple(p) for p in sheet[2, :, :3]}, {dark})
+        self.assertEqual({tuple(p) for p in sheet[4, :, :3]}, {dark})
+        self.assertEqual({tuple(p) for p in sheet[5, :, :3]}, {lip})
+
     def test_same_patch_folds_to_one_column_and_saves(self):
         base = self.sheet()
         base[5, 25] = base[5, 5]

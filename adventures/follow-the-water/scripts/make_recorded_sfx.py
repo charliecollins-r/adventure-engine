@@ -2,7 +2,7 @@
 audio/source/sfx/<name>.mp3 (fetch_recorded_sfx.py) is mastered to its `out` file.
 
 A one-shot: leading and trailing silence cut (under -50 dB), an optional `trim` [start, end] in seconds, a short
-fade-in so the cut never clicks, a fade-out (`fade`, default 0.08 s), then mastered to its `lufs` by advkit.audio
+fade-in so the cut never clicks, optional `pieces` (stretches of the take spliced with silences between), a fade-out (`fade`, default 0.08 s), then mastered to its `lufs` by advkit.audio
 (measure, gain, limiter, measure again; a clip under 1.2 s measured looped). A `loop` bed (asked of ElevenLabs as a
 seamless loop) has its last two seconds crossfaded into its first as well (advkit.audio.make_loop, Dec 22 2026), and
 a bed may name a second take (`also`, with no `out` of its own) laid after it into one bed over 40 s; its wrap is
@@ -34,6 +34,26 @@ def recorded_outs():
 def seconds(path):
     return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path],
                                 capture_output=True, text=True).stdout)
+
+
+def splice(src, pieces, tmp):
+    """The take re-cut as `pieces`, [[start, end, gap], ...] in seconds: each stretch faded in and out over 20 ms and
+    followed by `gap` seconds of silence (round 19: the launch's horn came back as one long honk; its first 0.4 s
+    and then the whole of it are two honks)."""
+    parts = []
+    for i, (start, end, gap) in enumerate(pieces):
+        part = os.path.join(tmp, f'p{i}.wav')
+        d = end - start
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af',
+                        f'atrim=start={start}:end={end},asetpts=PTS-STARTPTS,afade=t=in:d=0.02,'
+                        f'afade=t=out:st={max(0, d - 0.06):.3f}:d=0.06,apad=pad_dur={gap}', '-ac', '1', part],
+                       check=True)
+        parts.append(part)
+    out = os.path.join(tmp, 'spliced.wav')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *sum((['-i', p] for p in parts), []), '-filter_complex',
+                    ''.join(f'[{i}:a]' for i in range(len(parts))) + f'concat=n={len(parts)}:v=0:a=1', out],
+                   check=True)
+    return out
 
 
 def loop_bed(src, dst, lufs, also=None):
@@ -75,10 +95,15 @@ def make(s):
         with tempfile.TemporaryDirectory() as tmp:
             a, b = os.path.join(tmp, 'a.wav'), os.path.join(tmp, 'b.wav')
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-af', cut + strip, '-ac', '1', a], check=True)
+            if s.get('pieces'):
+                a = splice(a, s['pieces'], tmp)
             n = seconds(a)
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', a, '-af',
                             f'afade=t=in:d=0.005,afade=t=out:st={max(0, n - fade):.3f}:d={fade}', b], check=True)
-            got = audio.master(b, dst, s['lufs'], channels=2)
+            # `mono`: one channel at 64 kbps, for a short one-shot with nothing in its stereo (round 19's horn and
+            # tumble: the package stays inside its budget)
+            got = (audio.master(b, dst, s['lufs'], channels=1, bitrate='64k') if s.get('mono')
+                   else audio.master(b, dst, s['lufs'], channels=2))
     print(f"wrote {s['out']} {seconds(dst):.2f} s {got:.1f} LUFS (recorded: {s['name']})")
 
 

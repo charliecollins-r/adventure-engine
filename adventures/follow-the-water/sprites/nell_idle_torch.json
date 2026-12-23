@@ -1,0 +1,12 @@
+{
+  "file": "sprites/nell_idle_torch.png",
+  "frame_width": 45,
+  "frame_height": 89,
+  "columns": 2,
+  "rows": 1,
+  "frame_rate": 2,
+  "scale": 2.0,
+  "directions": [
+    "right"
+  ]
+}

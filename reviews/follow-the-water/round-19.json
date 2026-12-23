@@ -1,0 +1,196 @@
+{
+  "adventure": "follow-the-water",
+  "title": "Follow the Water",
+  "date": "2026-12-22",
+  "commit": "19cca7e",
+  "round": 19,
+  "panel": 5,
+  "status": "red",
+  "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+  "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator, on real play (play.cjs --mouse --film) and the full tour.",
+  "average": 9.15,
+  "why": "Red at 9.15: the critic and the player are ready; the designer, director and builder are not. The river climax hides Nell behind the launch and her mirror aims at the fire; the fallen tops read as a pale X sticker; the banana chop and the side-on torch are off; the capuchin's tail never touches the log; Tito's talk mouth is a black box; the machete lies across the tin.",
+  "next": [
+    "The river climax: the launch ends in clear water, she walks to a mark facing it, flashes and waves toward it; the path snakes with the river (director).",
+    "The fallen tops darker, seated and broken; debris after the chop (director).",
+    "The bananas: stand under the bunch, chop upward, a hand gone from it (director, designer).",
+    "The side-on torch held out ahead; the flame's fringe cleaned; the lean at the passage (director).",
+    "The capuchin's tail down round the branch (director).",
+    "Tito's mouth two cells with a lip colour (director).",
+    "The machete seated in the tin, her hand on the grip (director).",
+    "Trail talk range (designer).",
+    "A fuller launch horn (director).",
+    "design.md's canopy camera_drift; a lint for a move_object ending on the hero or a pose facing away (builder)."
+  ],
+  "owner_asks": [],
+  "since": "round 18 (9.27, five reviewers); its fixes: the cave torch's lean, the lane chop reaching the tops, the liana tie and driftwood kneels staged, met_tito on the name line, blocking at the bananas and the finale, soft puffs, the drink prompt, the Energy nudge, the croc's turn, the capuchin's flash.",
+  "personas": [
+    {
+      "persona": "critic",
+      "score": 9.25,
+      "potential": 9.5,
+      "ready": true,
+      "lenses": "Critic, AI Skeptic, Streamer",
+      "verdict": "Ready, but a hostile viewer clips the climax: the boat covers the hero from head to chest and her mirror flashes at the fire.",
+      "improvements": [
+        {
+          "title": "The river climax framing",
+          "summary": "The launch ends right behind Nell and covers her; the mirror aims at the fire.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "End the run in clear water; a mark facing the boat.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "player",
+      "score": 9.3,
+      "potential": 9.55,
+      "ready": true,
+      "lenses": "Casual Player, Adventure Veteran",
+      "verdict": "Ready: fair and generous; the banana chop lands in the creek far from the bunch and the bunch stays whole; 'Hello!' to Tito is called from across the fire.",
+      "improvements": [
+        {
+          "title": "The bananas",
+          "summary": "The swipe lands at knee height 250 px from the bunch; the bunch stays whole.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Stand under the bunch, chop upward, a hand gone.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Trail talk range",
+          "summary": "'Hello!' from three figure widths across the fire.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "A tighter talk_range or a stand spot by the table.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "designer",
+      "score": 9.15,
+      "potential": 9.5,
+      "ready": false,
+      "lenses": "Game Designer, World Builder",
+      "verdict": "Not ready: the climax's payoff is blocked and points away; the machete reads as lying across the tin, not in it, so the first foothold's picture contradicts its line.",
+      "improvements": [
+        {
+          "title": "The machete in the tin",
+          "summary": "It lies across the tin; her kneel misses the grip.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py",
+          "fix": "Seat it in the tin, grip over the rim, the kneel's hand on it.",
+          "gain": 0.03,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The climax",
+          "summary": "She flashes away from the boat.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Walk her to a mark facing the boat first.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "director",
+      "score": 8.8,
+      "potential": 9.5,
+      "ready": false,
+      "lenses": "Film Director, Art and Sound Director, Polish Lead",
+      "verdict": "Not ready: the launch ends at about (860,615), behind her spot, covering her through the climax; the path has one kink; the fallen tops are a pale symmetric X sticker; the side-on torch flame sits over her torso with magenta fringe; the capuchin's tail curls in the air; Tito's mouth is a 4-cell black box; the horn is a 0.57 s toot.",
+      "improvements": [
+        {
+          "title": "The launch's path and mark",
+          "summary": "It ends behind her; one kink.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Clear water away from her; several bends following the river.",
+          "gain": 0.08,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "The fallen tops",
+          "summary": "A pale symmetric X, the lightest thing in the lower right; bare ground after the chop.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py",
+          "fix": "Darker trunks seated in shadow, muted ochre ends, a broken X; debris after the chop.",
+          "gain": 0.05,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "The side-on torch",
+          "summary": "Flame over her torso, stick across her hips; magenta/violet fringe.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py",
+          "fix": "Held out ahead in the near hand; the fringe cleaned.",
+          "gain": 0.04,
+          "effort": "M",
+          "needs_owner": false
+        },
+        {
+          "title": "The capuchin's tail",
+          "summary": "Curls in the air, never touches the log.",
+          "where": "adventures/follow-the-water/scripts/build_sprites.py",
+          "fix": "Down and round the branch on every frame.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Tito's talk mouth",
+          "summary": "A heavy 4-cell black box.",
+          "where": "adventures/follow-the-water/scripts/build_reactions.py",
+          "fix": "Two cells, dark, with a lip colour.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The climax horn",
+          "summary": "0.57 s, about -24 LUFS heard.",
+          "where": "adventures/follow-the-water/scripts/recorded_sfx.json",
+          "fix": "A fuller two-honk take.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        }
+      ]
+    },
+    {
+      "persona": "builder",
+      "score": 9.25,
+      "potential": 9.5,
+      "ready": false,
+      "lenses": "Builder, AI Agent",
+      "verdict": "Not ready: design.md still promises a canopy camera_drift the game doesn't have, and no lint would have caught a move_object ending on the hero or a pose aimed away from its target.",
+      "improvements": [
+        {
+          "title": "design.md's camera_drift",
+          "summary": "It names camera_drift (the canopy); the game has none.",
+          "where": "adventures/follow-the-water/design.md",
+          "fix": "Remove it.",
+          "gain": 0.02,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "A blocking lint",
+          "summary": "A move_object ending on the hero's stand spot, a pose facing away from its target.",
+          "where": "adventures/follow-the-water/tools/lint/",
+          "fix": "An opt-in lint with tests.",
+          "gain": 0.05,
+          "effort": "M",
+          "needs_owner": false
+        }
+      ]
+    }
+  ]
+}

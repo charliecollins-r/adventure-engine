@@ -328,10 +328,28 @@ def tilt(cell, k):
     return out
 
 
+def cap_lift(cell, n, room, feet=25):
+    """lift() for the capuchin (round 19): his body `n` rows up, the tail's hook round the branch under his feet
+    (rows from `feet` down) left where it is, and the tail drawn on up from the hook to his rump."""
+    body, hook = cell.copy(), cell.copy()
+    body[feet:] = 0
+    hook[:feet] = 0
+    out = lift(body, n, room)
+    k = lift(hook, 0, room)
+    on = k[..., 3] > 0
+    out[on] = k[on]
+    if n:
+        xs = np.nonzero(cell[feet, :, 3])[0]           # the tail where it meets the branch's top, carried up to him
+        for x in xs[:1]:
+            for y in range(room + feet - 2 - n, room + feet):
+                out[y, x] = cell[feet, x]
+    return out
+
+
 bright, blaze = tilt(cap, 60), star(tilt(cap, 110), gx, gy, 2)
 REACT['react_capuchin_flash'] = ([lift(c, 0, 4) for c in [cap, bright, blaze, blaze, bright, cap]], 8)
-REACT['react_capuchin_hop'] = ([lift(cap, n, 4) for n in (0, 2, 4, 3, 1, 0, 1, 0)], 10)
-REACT['react_capuchin_laugh'] = ([lift(cap, n, 4) for n in (0, 1, 0, 1, 0, 1, 0, 1, 0)], 8)
+REACT['react_capuchin_hop'] = ([cap_lift(cap, n, 4) for n in (0, 2, 4, 3, 1, 0, 1, 0)], 10)
+REACT['react_capuchin_laugh'] = ([cap_lift(cap, n, 4) for n in (0, 1, 0, 1, 0, 1, 0, 1, 0)], 8)
 eat = frames('capuchin_eat')
 REACT['react_capuchin_munch'] = ([lift(c, 0, 4) for c in [eat[0], eat[2], eat[0], eat[2], eat[0], eat[2], eat[0]]], 6)
 REACT['react_capuchin_turn'] = ([lift(c, 0, 4) for c in [eat[0], turn(eat[0]), turn(eat[0]), turn(eat[2]),
@@ -464,6 +482,9 @@ for name, (cells, fps) in REACT.items():
 from advkit.sprites import drawn_mouth_overlay  # noqa: E402
 
 
+TITO_LIPS = ((64, 30, 32), (122, 66, 58))      # as build_sprites.py's (round 19: two cells, a lip, not a black box)
+
+
 def mouth(*a, **kw):
     """drawn_mouth_overlay, its talk_overlay spec kept beside it (sprites/<name>.json) for build_adventure.py."""
     _, spec = drawn_mouth_overlay(*a, **kw)
@@ -474,9 +495,9 @@ def mouth(*a, **kw):
 # 17, the row under it, so it read as on his chin), four pixels wide (was three); as build_sprites.py's tito_mouth
 mouth('sprites/react_tito_nod.png', 57, 61, 7, [(23, 16), (23, 16), (23, 17), (23, 16), (23, 17),
                                                               (23, 16), (28, 16)],
-                    width=4, shapes=3, out='sprites/react_tito_nod_mouth.png')
+                    width=2, shapes=3, colours=TITO_LIPS, lip_from=2, out='sprites/react_tito_nod_mouth.png')
 mouth('sprites/react_tito_look.png', 57, 61, 5, [(23, 16)] * 4 + [(28, 16)],
-                    width=4, shapes=3, out='sprites/react_tito_look_mouth.png')
+                    width=2, shapes=3, colours=TITO_LIPS, lip_from=2, out='sprites/react_tito_look_mouth.png')
 mouth('sprites/react_boatman.png', 100, 46, 6, [(55, 20 - n) for n in (0, 1, 1, 0, 1, 0)],
                     width=2, shapes=2, out='sprites/react_boatman_mouth.png')
 print(f'{len(REACT)} creature reactions; Nell: reach, hand_out, kneel, eat, flinch, clap (eye at {ex},{ey})')

@@ -25,6 +25,21 @@ Round 23's list, all drawn and mixed in code: no Gemini, no ElevenLabs, no self-
 
 An independent five-reviewer panel at e58ae4e: critic 9.30 and player 9.35 (both ready), designer 9.25, director 9.05, builder 9.20. Its finds: the winding's fists hover 10-15 game pixels above the crank's knob and the pose lasts about 1.2 s against "Ninety turns"; once the lamp is lit the turned ship shrinks to nothing within 0.8 s and leaves a pale smudge where the beam meets the sea; stage 4 sits on the gallery's horizon well left of the ledge's surf, its white water a thin dotted row; the lit lens's mask is speckled in the fixed-light state; the pour's spout ends on the brass ring outside the glass; the unlit clockwork's white dial is the brightest thing in the dark room; the gallery bed has a 17 dB, 3 s hole every loop and the beds are quiet; the matchbox steam, the crank on the line, the twine and the rail grip are hard to read; no lint measures a pose's hands against what they use. `reviews/halfmoon-ledge/round-23.json`.
 
+## Dec 22 2026: the menu title's g whole
+The splash's gold title (`[data-title-name]`, letters filled by `background-clip: text`) painted its gradient only inside a 1.02 line box with 0.08 em of padding, so the tail of the g in "Engine" was cut off (owner). The title now has a 1.15 line height and 0.24 em of padding below (a matching negative margin keeps the layout), and the menu's small brand name a 1.25 line height. `client/src/components/AdventureLoader.tsx`.
+
+## Dec 22 2026: Follow the Water, panel round 19 (independent): 9.15, and its fixes
+
+Round 19 (`reviews/follow-the-water/round-19.json`): Critic 9.25 and Player 9.30 ready, Designer 9.15, Director 8.80 and Builder 9.25 not. Fixed (presentation only; no state a move reads changed, so route-check stands for the proof):
+- The finale: after the smoke line she walks to her mark on the bar and turns right; the launch snakes in to (400, 430), clear of her; the mirror and the wave face it (`build_adventure.py` `LAUNCH_*`).
+- The fallen tops seated in the lane's shadow, ochre cut ends, a broken X; cut tops lie on the lane after the chop (`lane_debris`, `visible_when` `lane_cut`).
+- The bananas: she stands under the bunch, chops upward (`nell_chop_high_r`), and the bunch shows a hand gone (`bananas_cut`).
+- The torch carried out ahead side-on: a new engine field, `wearable.sprite_sets` (carry sets drawn while the item is worn; `engine/wearables.ts` `carrySet`, `wearables.carry.test.ts`); the flame's fringe cleaned in its own columns only; it leans into the cave passage before she walks in.
+- The capuchin's tail down and round the branch on every frame; Don Tito's mouth two cells with a lip colour (`advkit.sprites.drawn_mouth_overlay` `lip_from`); the machete inside the open tin; Tito's talk range 16 from his boards' edge.
+- Sound: the launch horn one recorded take of two honks (21 ElevenLabs credits); the stone tumble spliced longer from its own take (`make_recorded_sfx.py` `pieces`).
+- Package: Follow the Water stays inside its 32.8 MB budget after the merge with the recorded beds: the torch's carry sheets hold the side row only (a carry set is drawn only for the facings in its `directions`), the horn and the tumble are mono 64 kbps (`recorded_sfx.json` `mono`), and every package's adventure.json ships without indentation (`pack-adventure.mjs`; about 17 KB smaller zipped here). 34,388,272 bytes against 34,393,702. The tour gains `cave-torch-side` (the torch carried side-on).
+- Tools: the opt-in `move_near` lint (`tools/lint/move-near.mjs`); `exit verbs` counts a Hand that does exactly what Move does, pose and all, as the same door; design.md no longer names a `camera_drift` it doesn't use.
+
 ## Dec 22 2026: Follow the Water and the Marguerite, the last code-made sound recorded
 
 - **Why:** the owner: "you can spend 5k max in elevenlabs to do rest of music for follow the water and Marguerite as needed ... replace the chip tone for anything we can in these two especially." Then a review panel's audio faults in the Marguerite (clicks at the reef bed's, the hull's, the leak's and the ghost waltz's wraps, a once-a-loop groan in the hull, steps too quiet and one set everywhere, the ladder splash 6 dB under its neighbours, a 0.2 s boots_on) and Follow the Water's (the 22 s jungle bed repeating in the busiest rooms).

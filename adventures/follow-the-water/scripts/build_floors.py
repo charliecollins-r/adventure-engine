@@ -59,7 +59,10 @@ FLOORS = {
                # (round 18: the left ferns' tops measured at 634, so she can kneel by the tin's right side)
     # round 11 (owner: "she's able to walk over some flowers"): off the fern at the left and the orange heliconia,
     # its mossy boulder and the ferns at the right
-    'creek': ([(265, 560), (300, 540), (420, 527), (600, 527), (690, 545), (695, 575), (680, 600), (625, 608),
+    # round 19 (the panel: her swipe at the bananas landed in the creek, 250 px short): a lobe east along the bank's
+    # mud under the bunch, between the stream's edge and the ferns, to the tree's roots
+    'creek': ([(265, 560), (300, 540), (420, 527), (600, 527), (690, 545), (718, 562), (790, 564), (806, 584),
+               (796, 604), (735, 604), (680, 602), (625, 608),
                (600, 622), (560, 640), (320, 645), (270, 622)],
               [F(370, 470, 636), F(150, 310, 612), F(585, 735, 600)]),   # Dec 22 2026 redraw: the ferns either side
     # Dec 22 2026 redraw: the east end stops short of the black rock wall, and the mossy boulder replaces the heliconia

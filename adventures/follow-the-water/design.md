@@ -248,7 +248,7 @@ and the length): rewrite it from the game when the opening changes.
 meters (two, with warnings and a recovery), `object.line` (the liana hand line, drawn by the engine) + `traverse` with
 the rope pose (the gully), `view.particles` (motes in the light shafts, spray, drips, smudge smoke, the white signal
 smoke, river glitter), `lighting_variants` (the camp fire, the torch in the cave, the signal fire) and a breathing light
-in every room, `music_variants` (cave, finale), `camera_drift` (the canopy), `move_object` (the falling mirror, the
+in every room, `music_variants` (cave, finale), `move_object` (the falling mirror, the
 launch), `sprite.glow` (the two fires only: never on items or pickups), `play_pose` with steps (the deed lands on the
 blade's down stroke), `sequence` (the climax), `show_dialogue` with choices, `character.object_id` (eating and drinking:
 use the item on her), a traverse out at the end (she walks to the launch), `play_pose` with `sprite_set` steps (every
@@ -427,3 +427,5 @@ until the next voice batch (the credits reset on Dec 30 2026), all of them Nell'
 ## Status
 
 See `scripts/README.md` and the timeline in the build report.
+
+**Round 19's fixes (Dec 22 2026):** the finale stages in the open: after the smoke line she walks to her mark on the bar (195, 562), turns right, and the launch snakes in round the bend over 4.6 s to (400, 430), clear of her and in front of her; the mirror and the V of her fingers are played facing it, the wave too. The fallen tops sit in the lane's shadow as a broken X with ochre cut ends, and the chop leaves cut tops lying on the lane. She stands under the banana bunch, chops upward, and the bunch shows a hand gone. The torch is carried out ahead side-on (its own idle and walk sets while worn) with a clean flame, and at the cave mouth it leans into the passage before she walks in. The capuchin's tail hangs down and round the branch on every frame. Don Tito's mouth is two cells, dark with a lip colour, and Talk walks her to his boards' edge. The machete lies inside the open tin, its grip over the rim. The launch's horn is a recorded take, two honks (21 credits); the stone tumble is longer, spliced from its own take.

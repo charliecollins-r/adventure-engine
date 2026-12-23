@@ -93,7 +93,22 @@
       "out": "audio/stone_tumble.mp3",
       "seconds": 1.8,
       "lufs": -18,
-      "prompt": "A loose stone block breaking off an ancient stone stair and tumbling down the steps with heavy knocks and grit, outdoors, no music"
+      "prompt": "A loose stone block breaking off an ancient stone stair and tumbling down the steps with heavy knocks and grit, outdoors, no music",
+      "pieces": [
+        [
+          0.0,
+          1.28,
+          0.06
+        ],
+        [
+          0.42,
+          1.05,
+          0.0
+        ]
+      ],
+      "fade": 0.2,
+      "why": "round 19 (the Director: the stair's fall was over too soon): no new take; a second run of its own knocks spliced on after the first (`pieces`), about 2 s",
+      "mono": true
     },
     {
       "name": "egret_croak",
@@ -117,11 +132,26 @@
       "prompt": "An old small wooden river launch's single-cylinder inboard engine putt-putting as the boat approaches from a distance, getting closer, over water, no music"
     },
     {
-      "name": "horn",
+      "name": "launch_horn",
       "out": "audio/horn.mp3",
-      "seconds": 1.6,
+      "seconds": 1.9,
       "lufs": -18,
-      "prompt": "An old small riverboat's hand-squeezed bulb horn, two short honks across a river, no music"
+      "prompt": "A small wooden river launch's horn, two full honks across open river water, a short honk then a longer one, a little echo off the jungle banks, outdoors, no music",
+      "why": "round 19 (the Director: the climax's horn was a thin squeeze-bulb toot): a fuller two-honk launch horn; it replaces the round 18 take 'horn'; the take came back as one long honk, so its opening 0.38 s and then 1.05 s of it are spliced into two honks (`pieces`)",
+      "pieces": [
+        [
+          0.0,
+          0.38,
+          0.16
+        ],
+        [
+          0.0,
+          1.05,
+          0.0
+        ]
+      ],
+      "fade": 0.25,
+      "mono": true
     },
     {
       "name": "bat_squeak",
