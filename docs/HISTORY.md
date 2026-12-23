@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: Follow the Water, round 23 recorded
+
+Round 23 (an independent five-reviewer panel): 9.20, red, none ready (critic 9.2, player 9.3, designer 9.3, director 9.0, builder 9.2; `reviews/follow-the-water/round-23.json`). Found: the termite-nest chop staged facing away from the nest and swung into the roots, the liana pose's first frame facing the wrong way and no vine falling, a first-try death on the driftwood whose only setup is optional, the mirror flash a faint lift of the frame, Don Tito's tortilla told and not handed over, the crocodile warning leaving her back to us for about 4 s, the lane strip reading as dithered code with the exit label over her, the finale's shout coming after the boatman's answer with a 2.8 s idle, the win card painting another boat, 6% item coverage, about 70 s from the title click to the first free action, and a Look line still up as the next step began.
+
 ## Dec 23 2026: Follow the Water, round 22's fixes
 
 Round 22's fixes (`reviews/follow-the-water/round-22.json`):

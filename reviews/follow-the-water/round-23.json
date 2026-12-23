@@ -1,0 +1,226 @@
+{
+ "adventure": "follow-the-water",
+ "title": "Follow the Water",
+ "date": "2026-12-23",
+ "commit": "0019a52",
+ "round": 23,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator, on real play (play.cjs --mouse --film) and the full tour.",
+ "average": 9.2,
+ "why": "Red at 9.20, none ready: the termite-nest chop faces away from the nest and swings into the roots; the liana pose pops to the wrong side and cuts nothing; a first-try snake death on the driftwood with only optional setup; the mirror flash barely reads; Tito's tortilla is told; the croc warning leaves her back to us; the lane strip reads as code; the finale's shout comes after the boatman's answer; the win card shows another boat; 6% item coverage; about 70 s before the first free action.",
+ "next": [
+  "Stand under the nest facing it, a raised chop, crumbs, the nest's corner gone; a deed-facing lint.",
+  "A right-facing liana strike with the vine dropping; a first-frame facing check.",
+  "Warn then kill on the driftwood; a bigger snake; re-prove.",
+  "A glint on the mirror and light on the boatman.",
+  "Tito hands the tortilla over.",
+  "Turn her to the eyes and back.",
+  "Earth in whole pixels for the lane; the exit label off the hero with a down arrow.",
+  "Bamboo in hand, the ceiba wrap, the nance outlined, the ghost spiral gone.",
+  "Her shout before the boatman's; no idle gap.",
+  "The game's launch on the win card.",
+  "Item answers on Tito and the capuchin.",
+  "Trim the seated opening lines.",
+  "Check the fire-pit line overrun."
+ ],
+ "owner_asks": [],
+ "since": "round 22 (9.40); its fixes: the flash on her last word while she aims, Tito feeding her once, the high liana chop, the croc step, the lane strip, the props redrawn, longer beds.",
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": false,
+   "lenses": "Critic, AI Skeptic, Streamer",
+   "verdict": "Not ready: the termite-nest chop into the roots while the nest hangs above her, and a first-try snake death on the driftwood, are what a skeptic clips.",
+   "improvements": [
+    {
+     "title": "The termite-nest chop is staged wrong",
+     "summary": "The nest is high on the trunk up and to her right; she faces left and swings at waist height into the roots, then scoops from the ground (REAL step 027).",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (fig, termite nest)",
+     "fix": "Stand under the nest facing it, a raised chop, a crumb fall, the nest with its corner gone after.",
+     "gain": 0.1,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The driftwood kills on the first try",
+     "summary": "Fire, torch, tinder or leaves on the driftwood kills at once; the only setup is an optional Look and an optional answer from Tito. The snake reads as a slug.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, driftwood)",
+     "fix": "Warn first (the snake shows itself, she pulls back), kill on the second try; draw the snake twice the size, head up, tongue out.",
+     "gain": 0.08,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The win card painting is another boat",
+     "summary": "An open pole canopy, nobody aboard, a small fire: not the launch she was rescued by.",
+     "where": "adventures/follow-the-water/backgrounds (win card)",
+     "fix": "Composite the game's launch with the boatman, or one masked edit.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.3,
+   "potential": 9.6,
+   "ready": false,
+   "lenses": "Casual Player, Adventure Veteran",
+   "verdict": "Not ready: about 70 s from the title click to the first free action, and a first-try death with only optional warning.",
+   "improvements": [
+    {
+     "title": "The opening keeps the player waiting",
+     "summary": "About 38 s of intro then about 28 s of seated locked lines before the first free click.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (crash, wake)",
+     "fix": "Trim or unlock the seated lines; keep the voiced takes.",
+     "gain": 0.06,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Items answer with the catch-all",
+     "summary": "Only 6% of item and thing pairs have their own answer; Tito and the capuchin answer most items generically.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py",
+     "fix": "Specific item answers on the people and creatures, starting with Tito, the capuchin, the mirror, torch and liana.",
+     "gain": 0.06,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "A Look line runs into the next step",
+     "summary": "REAL step 008: the fire pit's Look line still shows as the next step begins.",
+     "where": "client/src/components/AdventurePlayer.tsx",
+     "fix": "Check whether the line overruns or the harness is early.",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.3,
+   "potential": 9.6,
+   "ready": false,
+   "lenses": "Game Designer, World Builder",
+   "verdict": "Not ready: the snake death breaks the warn-then-kill rule, and Tito's tortilla is told, not handed over.",
+   "improvements": [
+    {
+     "title": "Warn before the snake kills",
+     "summary": "The setup for the driftwood death is optional, so the first try should warn.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py",
+     "fix": "First try warns, second kills; re-prove.",
+     "gain": 0.08,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Stage Tito's tortilla",
+     "summary": "She stands far off and nothing is handed over.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (tito)",
+     "fix": "He holds one out, she steps over and takes it.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The finale beats are out of order",
+     "summary": "The boatman says \"Hold on, I'm coming in!\" before she shouts \"Here! Over here!\", and she idles 2.8 s between the mirror and the wave.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river finale)",
+     "fix": "Her shout first; no idle gap.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.0,
+   "potential": 9.5,
+   "ready": false,
+   "lenses": "Film Director, Art and Sound Director, Polish Lead",
+   "verdict": "Not ready: the liana pose pops to the wrong side, the mirror flash is a faint lift, the lane strip reads as code.",
+   "improvements": [
+    {
+     "title": "The liana pose pops and cuts nothing",
+     "summary": "Its first frame faces left inside a right-facing pose; no down-stroke or falling vine; the coil vanishes at idle.",
+     "where": "adventures/follow-the-water/scripts/build_reactions.py",
+     "fix": "An overhead strike, the vine dropping, frames on one facing.",
+     "gain": 0.08,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The mirror flash does not read",
+     "summary": "A faint warm lift of the whole frame.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py (river, launch)",
+     "fix": "A glint on her mirror, a spot of light on the boatman's face.",
+     "gain": 0.06,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The lane strip reads as drawn in code",
+     "summary": "A checker-dithered gradient with a straight edge and a stray green clump; the exit label draws over her and points right for a way down.",
+     "where": "adventures/follow-the-water/scripts/build_rooms.py",
+     "fix": "Earth in whole pixels with ragged edges; the label off the hero with a down arrow.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Small staging slips",
+     "summary": "No bamboo in her hand at the creek fill; the ceiba wrap and far-bank line not drawn; the nance a sticker; a grey ghost spiral behind Tito; the croc warning with her back to us for 4 s.",
+     "where": "adventures/follow-the-water/scripts",
+     "fix": "Draw each in place.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": false,
+   "lenses": "Builder, AI Agent",
+   "verdict": "Not ready: two staging bugs a lint could have caught (a deed pose facing away from its target, a pose sheet whose first frame faces the wrong way).",
+   "improvements": [
+    {
+     "title": "Lint a deed pose facing away from its target",
+     "summary": "The chop faced away from the nest; nothing caught it.",
+     "where": "tools/lint/",
+     "fix": "A lint, with tests, for chop/reach/kneel poses whose facing points away from the object's box.",
+     "gain": 0.06,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Check a pose sheet's first frame against its facing",
+     "summary": "The liana pose's first frame faced left in a right-facing pose.",
+     "where": "tools/advkit/sprites.py",
+     "fix": "A check, with tests.",
+     "gain": 0.05,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "Item coverage at 6%",
+     "summary": "Few specific item answers for a fifteen-screen game.",
+     "where": "adventures/follow-the-water/scripts/build_adventure.py",
+     "fix": "Answers on the people and creatures first.",
+     "gain": 0.04,
+     "effort": "M",
+     "needs_owner": false
+    }
+   ]
+  }
+ ]
+}
