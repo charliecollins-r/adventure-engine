@@ -4,41 +4,115 @@
  "panel": 5,
  "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
  "date": "2026-12-23",
- "commit": "5a88019",
- "round": 15,
+ "commit": "11d5111",
+ "round": 16,
  "status": "red",
- "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) playing the game with play.cjs --mouse --film and the full tour.",
- "average": 9.18,
- "why": "Red at 9.18 (round 14: 9.04): none ready at the 9.5 bar. The boiler-room payoff is told, not shown (she stands front-on for the faceplate, the knife and the fold); the player can walk away mid-climax and hear W-H-O, MARCHAND and the lift at the funnel; the finale tells Odile untying the oilskin and Sully's cap without showing them, and the dusk descent is still daylight blue; two of the secrets are on the route or a counted keepsake's only way.",
- "ceiling": "9.5 needs the boiler payoff staged beat by beat on its marks, the climax held until 'I'm coming up', the finale's two beats shown and the descent graded warm, off-route secrets, the small staging (crab, hose, angelfish, grouper, the Morse card's C), the told-deed lint widened and the proof finishing.",
+ "reviewers": "An independent panel of six (critic, player, designer, director, polish lead, builder) playing the game. The review-dashboard skill counts five reviewers (the polish lead folded into the director), so the average here is the five without the polish lead: 9.24; the six together averaged 9.21 (polish lead 9.1, kept in `not_counted`).",
+ "average": 9.24,
+ "average_six": 9.21,
+ "not_counted": [
+  {
+   "persona": "polish",
+   "score": 9.1,
+   "ready": false,
+   "note": "The panel's sixth score; the five-reviewer bar folds the polish lead into the director."
+  }
+ ],
+ "why": "Red at 9.24 on the five reviewers (9.21 with the polish lead; round 15: 9.18): none ready at the 9.5 bar. The climax can still be walked away from in two short gaps, the funnel stays noon cyan at dusk, the breastplate lamp vanishes on the payoff frames, the finale's cap push-in crops Ida's head and the launch reads flat black, two passwords start short of the route's state, and small staging (the angelfish, the crab's wheel, a told deed).",
+ "ceiling": "9.5 needs the climax held without a gap, the dusk funnel, the payoff frames finished (lamp, shaded arm, the cylinder raised), the finale framed and the launch lit by the sunset, passwords that match the route, and the small staging.",
  "next": [
-  "Agent: stage the boiler payoff (kneel, the cylinder up into her hands, the fold, held to her chest) on the voiced marks",
-  "Agent: hold the climax (lock_input) until 'I'm coming up'; play.cjs waits for rest after a keypad and flags a room left mid-moment",
-  "Agent: the finale's untie and cap beats shown, the descent graded warm; secrets off the route with a lint; the small staging; told-deed widened; tour clicks; the proof"
+  "Agent: hold the climax from STOP through 'I'm coming up' (engine) with a walk-away test",
+  "Agent: the dusk funnel, the payoff frames, the finale's push-in and the launch's rim",
+  "Agent: passwords on the route's state; the angelfish, crab, told deed, film numbering, the launch bed"
  ],
  "owner_asks": [],
+ "findings": [
+  {
+   "title": "The climax can still be walked away from",
+   "summary": "After W-H-O a 1-2 s gap with no line takes an exit click: she walks to the funnel and Sully's lines and 'I'm coming up' play where Sully isn't; a second gap between MARCHAND and 'A long time'.",
+   "where": "build_adventure.py MARCHAND play_pose then (SEQ in_view=False); the engine's isLockedMoment",
+   "fix": "Hold input from STOP through 'I'm coming up' with no gap; a walk-away test clicking an exit every 1.5 s.",
+   "gain": 0.1,
+   "effort": "M",
+   "needs_owner": false
+  },
+  {
+   "title": "The funnel at dusk reads as noon cyan",
+   "summary": "The stern and bow are warm at dusk; the funnel keeps its daylight blue.",
+   "where": "build_adventure.py funnel view lighting",
+   "fix": "The same dusk treatment as the stern.",
+   "gain": 0.04,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "The breastplate lamp vanishes on the payoff frames",
+   "summary": "ida_faceplate, ida_press and ida_tin draw no lamp, so it blinks off for the payoff.",
+   "where": "build_payoff.py",
+   "fix": "Draw the lamp on those sheets; check at 200%.",
+   "gain": 0.04,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "The payoff art",
+   "summary": "The faceplate arm is a flat pale plank; the cylinder stays low while the line says 'He spoke it here'.",
+   "where": "build_payoff.py",
+   "fix": "Shade the arm and draw a glove; raise the cylinder to helmet height on 'He spoke it here'.",
+   "gain": 0.04,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "The finale cap push-in crops Ida's head; the launch is flat black",
+   "summary": "At zoom 1.7 the frame's edge cuts Ida's head; the launch and Sully read flat black on the gold sunset.",
+   "where": "build_adventure.py FINALE; build_sprites.py in_boat",
+   "fix": "Zoom 1.5 or move the focus; a warm rim and a waterline on the launch.",
+   "gain": 0.05,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "Passwords start short of the route",
+   "summary": "POMME starts without the lamp, lard or clamp the route has there; SEALED lacks the Morse card.",
+   "where": "build_adventure.py setting.passwords",
+   "fix": "Each code's state matches the route's.",
+   "gain": 0.03,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "Smaller staging",
+   "summary": "The angelfish dark on dark; at the crab she is drawn through the wheel's rim; 'I ease the loose page out of the log' is a told deed the lint misses; play.cjs --film numbering vs route indices; the launch bed comes round every 20 s.",
+   "where": "LIFE, TWO_SPOTS, told-deed.mjs, play.cjs, the launch bed",
+   "fix": "A lighter fish, the stand spot off the rim, the lint widened and the page staged, the numbering documented, the bed longer from its own take.",
+   "gain": 0.04,
+   "effort": "S",
+   "needs_owner": false
+  }
+ ],
  "personas": [
   {
    "persona": "critic",
-   "score": 9.2,
+   "score": 9.3,
    "potential": 9.5,
    "ready": false,
-   "verdict": "The cast and the climax carry it, but the payoff in the boiler room is all words over a still figure, and the finale tells two beats it never shows.",
+   "verdict": "Recorded from the independent panel's scores and its joint findings (round 16); the findings are listed once for the round and each reviewer's below are the ones in its area.",
    "improvements": [
     {
-     "title": "The boiler payoff told, not shown",
-     "summary": "She stands front-on, arms down, for 'crack my faceplate', the knife round the wax and the fold held to her chest; only a 20 px lid swap.",
-     "where": "build_adventure.py tin_obj, air_pocket",
-     "fix": "Kneel at the tin, the cylinder up into her hands, the fold as pose steps, pressed to her chest, each on its voiced mark.",
-     "gain": 0.12,
+     "title": "The climax can still be walked away from",
+     "summary": "After W-H-O a 1-2 s gap with no line takes an exit click: she walks to the funnel and Sully's lines and 'I'm coming up' play where Sully isn't; a second gap between MARCHAND and 'A long time'.",
+     "where": "build_adventure.py MARCHAND play_pose then (SEQ in_view=False); the engine's isLockedMoment",
+     "fix": "Hold input from STOP through 'I'm coming up' with no gap; a walk-away test clicking an exit every 1.5 s.",
+     "gain": 0.1,
      "effort": "M",
      "needs_owner": false
     },
     {
-     "title": "The finale's told beats",
-     "summary": "'Odile unties the oilskin' and 'Sully takes off his cap' play on still figures.",
-     "where": "build_adventure.py FINALE",
-     "fix": "A hands-to-oilskin frame for Odile, a cap-off frame for Sully.",
+     "title": "The finale cap push-in crops Ida's head; the launch is flat black",
+     "summary": "At zoom 1.7 the frame's edge cuts Ida's head; the launch and Sully read flat black on the gold sunset.",
+     "where": "build_adventure.py FINALE; build_sprites.py in_boat",
+     "fix": "Zoom 1.5 or move the focus; a warm rim and a waterline on the launch.",
      "gain": 0.05,
      "effort": "S",
      "needs_owner": false
@@ -47,44 +121,53 @@
   },
   {
    "persona": "player",
-   "score": 9.3,
+   "score": 9.2,
    "potential": 9.5,
    "ready": false,
-   "verdict": "Fair and well clued; the climax lets her walk off and hear its lines in another room, and the Morse step is pure look-up.",
+   "verdict": "Recorded from the independent panel's scores and its joint findings (round 16); the findings are listed once for the round and each reviewer's below are the ones in its area.",
    "improvements": [
     {
-     "title": "Walk away from the climax",
-     "summary": "After the Morse solve she can leave the stern; W-H-O, MARCHAND and the lift play at the funnel.",
-     "where": "build_adventure.py MORSE_SEQ",
-     "fix": "Lock input from the solve to 'I'm coming up'.",
-     "gain": 0.1,
+     "title": "Passwords start short of the route",
+     "summary": "POMME starts without the lamp, lard or clamp the route has there; SEALED lacks the Morse card.",
+     "where": "build_adventure.py setting.passwords",
+     "fix": "Each code's state matches the route's.",
+     "gain": 0.03,
      "effort": "S",
      "needs_owner": false
     },
     {
-     "title": "The Morse step is look-up",
-     "summary": "Reading S-T-O-P off the card asks nothing.",
-     "where": "morse widget",
-     "fix": "Optional: one reasoning beat, without timing.",
-     "gain": 0.02,
-     "effort": "S",
+     "title": "The climax can still be walked away from",
+     "summary": "After W-H-O a 1-2 s gap with no line takes an exit click: she walks to the funnel and Sully's lines and 'I'm coming up' play where Sully isn't; a second gap between MARCHAND and 'A long time'.",
+     "where": "build_adventure.py MARCHAND play_pose then (SEQ in_view=False); the engine's isLockedMoment",
+     "fix": "Hold input from STOP through 'I'm coming up' with no gap; a walk-away test clicking an exit every 1.5 s.",
+     "gain": 0.1,
+     "effort": "M",
      "needs_owner": false
     }
    ]
   },
   {
    "persona": "designer",
-   "score": 9.2,
+   "score": 9.3,
    "potential": 9.5,
    "ready": false,
-   "verdict": "Rooms earn their place; the secrets give themselves away: one is on the route, one is the only way to a counted keepsake, one repeats the keepsake count.",
+   "verdict": "Recorded from the independent panel's scores and its joint findings (round 16); the findings are listed once for the round and each reviewer's below are the ones in its area.",
    "improvements": [
     {
-     "title": "Secrets off the route",
-     "summary": "'A breath from 1901' is on the route; 'Played fetch' is the only way to the pocket watch; 'A full net bag' repeats the keepsake count.",
-     "where": "build_adventure.py SECRETS",
-     "fix": "Off-route, inconsequential deeds from flags the game already sets, with a lint for a secret the route satisfies.",
-     "gain": 0.06,
+     "title": "The climax can still be walked away from",
+     "summary": "After W-H-O a 1-2 s gap with no line takes an exit click: she walks to the funnel and Sully's lines and 'I'm coming up' play where Sully isn't; a second gap between MARCHAND and 'A long time'.",
+     "where": "build_adventure.py MARCHAND play_pose then (SEQ in_view=False); the engine's isLockedMoment",
+     "fix": "Hold input from STOP through 'I'm coming up' with no gap; a walk-away test clicking an exit every 1.5 s.",
+     "gain": 0.1,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "Passwords start short of the route",
+     "summary": "POMME starts without the lamp, lard or clamp the route has there; SEALED lacks the Morse card.",
+     "where": "build_adventure.py setting.passwords",
+     "fix": "Each code's state matches the route's.",
+     "gain": 0.03,
      "effort": "S",
      "needs_owner": false
     }
@@ -92,26 +175,44 @@
   },
   {
    "persona": "director",
-   "score": 9.0,
+   "score": 9.2,
    "potential": 9.5,
    "ready": false,
-   "verdict": "One look and a strong climax; small staging slips: the crab's reaction lands off her glove, the hose leaves the helmet level and crosses the lifebuoy, the angelfish vanishes on the hull and under the item strip, the grouper push is 100 px short, the dusk descent is daylight blue, the Morse card's C lost a stroke.",
+   "verdict": "Recorded from the independent panel's scores and its joint findings (round 16); the findings are listed once for the round and each reviewer's below are the ones in its area.",
    "improvements": [
     {
-     "title": "Staging slips",
-     "summary": "Crab hit point, hose at her side, angelfish contrast and clear of the strip, the grouper push, the card's C.",
-     "where": "build_adventure.py, build_closeups.py, build_tenants.py",
-     "fix": "Fix each in code.",
-     "gain": 0.08,
+     "title": "The funnel at dusk reads as noon cyan",
+     "summary": "The stern and bow are warm at dusk; the funnel keeps its daylight blue.",
+     "where": "build_adventure.py funnel view lighting",
+     "fix": "The same dusk treatment as the stern.",
+     "gain": 0.04,
      "effort": "S",
      "needs_owner": false
     },
     {
-     "title": "The dusk descent",
-     "summary": "Still daylight blue with sun rays under the sunset.",
-     "where": "build_rooms.py descent dusk",
-     "fix": "Grade it warm.",
+     "title": "The breastplate lamp vanishes on the payoff frames",
+     "summary": "ida_faceplate, ida_press and ida_tin draw no lamp, so it blinks off for the payoff.",
+     "where": "build_payoff.py",
+     "fix": "Draw the lamp on those sheets; check at 200%.",
      "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The payoff art",
+     "summary": "The faceplate arm is a flat pale plank; the cylinder stays low while the line says 'He spoke it here'.",
+     "where": "build_payoff.py",
+     "fix": "Shade the arm and draw a glove; raise the cylinder to helmet height on 'He spoke it here'.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The finale cap push-in crops Ida's head; the launch is flat black",
+     "summary": "At zoom 1.7 the frame's edge cuts Ida's head; the launch and Sully read flat black on the gold sunset.",
+     "where": "build_adventure.py FINALE; build_sprites.py in_boat",
+     "fix": "Zoom 1.5 or move the focus; a warm rim and a waterline on the launch.",
+     "gain": 0.05,
      "effort": "S",
      "needs_owner": false
     }
@@ -122,33 +223,15 @@
    "score": 9.2,
    "potential": 9.5,
    "ready": false,
-   "verdict": "Generated and checked end to end, but the told-deed lint missed the boiler's verbs, the tour lets a Hand stop pass without a click, and the full proof can't finish.",
+   "verdict": "Recorded from the independent panel's scores and its joint findings (round 16); the findings are listed once for the round and each reviewer's below are the ones in its area.",
    "improvements": [
     {
-     "title": "told_deed misses verbs",
-     "summary": "'run … round', 'fold', 'crack', 'tie', 'untie' aren't in the verb list, and a 20 px swap excuses a deed.",
-     "where": "tools/lint/told-deed.mjs",
-     "fix": "Widen the list; a swap under about 30 px excuses nothing.",
+     "title": "Smaller staging",
+     "summary": "The angelfish dark on dark; at the crab she is drawn through the wheel's rim; 'I ease the loose page out of the log' is a told deed the lint misses; play.cjs --film numbering vs route indices; the launch bed comes round every 20 s.",
+     "where": "LIFE, TWO_SPOTS, told-deed.mjs, play.cjs, the launch bed",
+     "fix": "A lighter fish, the stand spot off the rim, the lint widened and the page staged, the numbering documented, the bed longer from its own take.",
      "gain": 0.04,
      "effort": "S",
-     "needs_owner": false
-    },
-    {
-     "title": "Tour stops without clicks",
-     "summary": "A Hand stop without clicks: true (boiler-puffer) passes without a real click.",
-     "where": "make.py TOUR, tour.cjs",
-     "fix": "clicks by default for Hand/use stops, or a lint.",
-     "gain": 0.02,
-     "effort": "S",
-     "needs_owner": false
-    },
-    {
-     "title": "The proof can't finish",
-     "summary": "Segments 2-3 grew with the optional keepsakes and bonus items.",
-     "where": "make.py proof_json",
-     "fix": "Pre-set what no win reads beyond words, bonus score and the epilogue; prove the keepsakes in a small segment.",
-     "gain": 0.05,
-     "effort": "M",
      "needs_owner": false
     }
    ]
