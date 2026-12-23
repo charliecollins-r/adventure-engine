@@ -322,6 +322,8 @@ drawn in code in whole game pixels. 79 calls in `scripts/prompts/pictures.json`,
 | 19-20 | two tries at redrawing the 320 crash room on a 480 grid (as edits of it): both came back on the 320 grid; discarded | 3.1 flash | 0.134 |
 | 21 | the crash room again, fresh from text alone, Blackmarsh's cell attached for its pixel size only: a true 480 grid | 3.1 flash | 0.067 |
 | 22-30 | the other eight rooms and the win card at 480x270, each with the new crash attached (the win card with the river) | 3.1 flash | 0.603 |
+
+Since round 23 the win card's beached boat is the game's own launch with the boatman: the painting's other boat filled from the bar and the river, the launch read from its raw sheet at that size and set where it lay (`build_sprites.py` `win_card_launch()`, no new picture).
 | 31 | the opening's valley (Dec 18 2026) | 3.1 flash | 0.067 |
 | 32-36 | the five side views (Dec 18 2026), each with the crash attached, each first try on the 2.865 grid | 3.1 flash | 0.335 |
 | | **Spent** | | **about 2.47** of the 5.00 cap (the side views: 0.34 of their 1.00 cap) |

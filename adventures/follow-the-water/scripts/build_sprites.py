@@ -1099,6 +1099,42 @@ for w in (20, 22, 24, 26, 28, 31, 34, 37, 40, 44, 48, 52, 57, 62, 68, 74, 81, 88
                          'frame_height': fh})
 json.dump(LAUNCH_SIZES, open('sprites/launch_sizes.json', 'w'), indent=1)
 save([lcc[1]], 'launch_look', frame_rate=0)
+
+
+# round 23 (the panel: "the win card's other boat"): the win card's painting had a different boat beached on the bar,
+# not the launch the boatman runs in. Its boat is filled from the bar and the river around it (advkit.edits.patch_fill,
+# whole pixels), and the game's own launch, the boatman at the wheel shading his eyes, is read from the raw sheet at the
+# old boat's size (fresh, never resampled) and set on the bar where it stood, with a row of shade under the hull.
+# Reads backgrounds/source/win_low.png (build_rooms.py's), writes backgrounds/win.webp, so a rerun gives the same.
+def win_card_launch():
+    import cv2
+    from advkit import edits as E
+    low = np.array(Image.open(os.path.join(SCN, 'backgrounds/source/win_low.png')).convert('RGB'))
+    old = np.array([(218, 182), (296, 163), (297, 139), (369, 139), (376, 160), (377, 194), (352, 213), (240, 221),
+                    (216, 206)], np.int32)                         # the old boat, traced on the game grid
+    hole = np.zeros(low.shape[:2], np.uint8)
+    cv2.fillPoly(hole, [old], 1)
+    hole = hole.astype(bool)
+    src = np.zeros_like(hole)
+    src[115:240, 140:430] = True
+    src &= ~cv2.dilate(hole.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+    out = E.patch_fill(low, hole, src, half=3, row_window=6)
+    boat = read(ln_rgb, ln[1], (ln[1][0][1].stop - ln[1][0][1].start) / 150)
+    ys, xs = np.nonzero(boat[..., 3])
+    boat = boat[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    bh, bw = boat.shape[:2]
+    x0, y0 = 300 - bw // 2, 220 - bh                               # its keel on the bar where the old boat lay
+    on = boat[..., 3] > 0
+    # the shade under the hull: one row below its foot
+    for x in range(bw):
+        col = np.nonzero(on[:, x])[0]
+        if len(col) and col[-1] >= bh - 4:
+            out[y0 + col[-1] + 1, x0 + x] = (out[y0 + col[-1] + 1, x0 + x] * 0.6).astype(np.uint8)
+    out[y0:y0 + bh, x0:x0 + bw][on] = boat[..., :3][on]
+    P.save(P.upscale(out, 4), os.path.join(SCN, 'backgrounds/win.webp'))
+
+
+win_card_launch()
 # their mouths move on their own lines (object sprite.speaker + talk_overlay): mouth points measured on the sheets at
 # 8x (the row just under the moustache; Tito's 4th column turns his head); the boatman's face is about 6 px wide
 from advkit.sprites import drawn_mouth_overlay
