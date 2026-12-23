@@ -15,6 +15,7 @@ loop is seamless and the engine moves nothing (no state: the soft-lock search an
 Writes (each with its sidecar, advkit.sprites.save_sheet):
     sprites/jacks.png        a school of five jacks crossing a 120-pixel beat and back
     sprites/angelfish.png    an angelfish on a 64-pixel beat
+    sprites/angelfish_port.png  the same angelfish on a 14-pixel beat, inside the stair hall's porthole (round 17)
     sprites/parrotfish.png   a parrotfish on an 80-pixel beat
     sprites/barracuda.png    a barracuda hanging on a 40-pixel beat, slow
     sprites/jelly.png        a moon jellyfish rising and sinking a few pixels
@@ -172,6 +173,9 @@ def swim(fish, beat, step=2, school=((0, 0),), name=None, fps=6):
 
 swim(jack, 120, 3, school=((0, 0), (9, -4), (10, 5), (19, 0), (4, 9)), name='jacks', fps=6)
 swim(angel, 64, 2, name='angelfish', fps=5)
+# round 17 (the polish lead: across the stair hall's porthole it swam out over the brass rim): a short swim that stays
+# inside the glass, about 50 game units across
+swim(angel, 14, 1, name='angelfish_port', fps=4)
 swim(parrot, 80, 2, name='parrotfish', fps=5)
 swim(barracuda, 40, 1, name='barracuda', fps=3)
 

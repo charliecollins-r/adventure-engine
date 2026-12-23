@@ -1314,6 +1314,7 @@ export class AdventureEngine {
     if (!e.text) return;
     if (timed && e.voice && !this.immediateDelays) this._lines = [];
     if (e.lock_input && this.talkChain) this.stagedChains.add(this.talkChain);
+    if (e.lock_input) this.lockedTexts.add(e.text);
     // a line with a speaker and no portrait of its own gets the speaker's (setting.speakers), and is named by it
     const own = e.portrait ? (typeof e.portrait === 'string' ? { image: e.portrait } : e.portrait) : null;
     const theirs = own ? null : this.speakerPortrait(e.speaker);
@@ -2107,6 +2108,9 @@ export class AdventureEngine {
   private lockedPoses = { epoch: -1, n: 0 };
   /** Depth of a staged moment's beat being applied (runSequence, a sequence that says a lock_input line). */
   private lockedDepth = 0;
+  /** The words of every `lock_input` line said so far: one of them on screen and still being said is part of the
+   *  moment (isLockedMoment), even once the beat that said it was the last. */
+  private lockedTexts = new Set<string>();
 
   /**
    * Is a staged moment still playing out: a sequence that says a `lock_input` line (an opening's first lines, a
@@ -2121,7 +2125,10 @@ export class AdventureEngine {
     if (this.lockedWork > 0 || (this.lockedPoses.epoch === this.epoch && this.lockedPoses.n > 0)) return true;
     // a lock_input line still waiting its turn behind the line being said (a staged moment's last beat ran, its line
     // queued behind Teo's): the moment isn't over until it has been said (the Marguerite's round 16)
-    return this.lineQueue.some((q) => q.effect.lock_input === true && !q.stale());
+    if (this.lineQueue.some((q) => q.effect.lock_input === true && !q.stale())) return true;
+    // a lock_input line still being said, the moment's last beat already run ("His name. Teo, I'm coming up.": a Look
+    // on the hull cut it; the Marguerite's round 17): the moment ends when its last locked line has been said
+    return this.isTalking() && this._lines.some((l) => this.lockedTexts.has(l));
   }
   /** setTimeout that isBusy() knows about. */
   private timer(fn: () => void, ms: number): ReturnType<typeof setTimeout> {

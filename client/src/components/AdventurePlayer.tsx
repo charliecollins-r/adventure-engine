@@ -10,7 +10,7 @@ import { resolveAsset } from '../engine/assetResolver';
 import { BackBar, GameView } from './GameView';
 import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
-import { type HeldClick, heldClickTurn, holdsForMoment } from '../heldClick';
+import { type HeldClick, heldClickTurn, holdsForMoment, momentHoldsClick } from '../heldClick';
 import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
 import { CursorPanel } from './CursorPanel';
@@ -2208,7 +2208,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       setting: adventure.setting.quick_exit, view: engine.getCurrentView().quick_exit,
       isExit: engine.isExit(objectId), hasItem: !!selectedItem, hiding: engine.isHiding() || !!exitRef.current,
       patrolNear: patrols.length > 0 && engine.conditionsHold([{ type: 'any_of', conditions: patrols.map((p) => ({ type: 'patrol_near', patrol: p.id })) }] as Condition[]),
-      locked: !!walkRef.current?.locked || inputLockedRef.current, gameOver: engine.isGameOver(), coop: !!coopRef.current,
+      locked: !!walkRef.current?.locked || inputLockedRef.current || (!coopRef.current && engine.isLockedMoment()), gameOver: engine.isGameOver(), coop: !!coopRef.current,
       verb: first, pendingHere: !!pending && pending.objectId === objectId && pending.verb === 'move' && !walkRef.current?.done,
     });
     if (!ok || engine.getDialogue() || engine.getActiveWidget()) return;
@@ -2238,11 +2238,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     });
   };
   const handleEmptyClick = useCallback((point?: { x: number; y: number }) => {
+    // A staged moment still playing (an opening's lines said sitting down, a climax): a click on the floor, the water
+    // or the hero only skips the line being said. It never walks him off mid-scene, and never answers with a line of
+    // its own between the moment's lines (the Marguerite's round 17: "Water, and the light moving in it." six times
+    // over STOP, W-H-O and MARCHAND). heldClick.ts `momentHoldsClick`.
+    if (momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current })) { skipTalk(true); return; }
     // a floor click under Look, Hand or Talk is a walk, not a use of that verb (the badge's count stays honest)
     const walks = emptyWalks(point);
     if (!selectedItem && (!walks || activeVerb === 'move' || activeVerb === 'auto')) markVerbUsed(activeVerb);
-    // a staged moment still playing (an opening's lines said sitting down): a floor click doesn't walk him off mid-scene
-    if (point && walks && !coopRef.current && engine.isLockedMoment()) { skipTalk(true); return; }
     if (point && walks) {
       cutTalk('walk');   // walking off is a new action: the rest of what was being said is dropped
       startWalk(point, null);
@@ -2381,6 +2384,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [engine, bump, playPendingSounds, playSound, adventure, cutTalk]);
   const handleItemSelect = useCallback(
     (itemId: string) => {
+      // a staged moment: an item may be taken in hand, but nothing is said or combined over its lines
+      const held = momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current });
+      if (held && selectedItem !== itemId) { setSelectedItem(itemId); return; }
       if (selectedItem && selectedItem !== itemId) {
         combineNow(selectedItem, itemId);
       } else if (selectedItem === itemId) {
@@ -2400,13 +2406,14 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
 
   const handleItemExamine = useCallback(
     (itemId: string) => {
+      if (momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current })) { skipTalk(true); return; }
       cutTalk(`examine|${itemId}`);
       engine.examineItem(itemId, 'look');
       playPendingSounds();
       takeMoves();
       bump();
     },
-    [engine, bump, playPendingSounds, cutTalk],
+    [engine, bump, playPendingSounds, cutTalk, skipTalk],
   );
 
   // A click on the subtitle skips the line being said (the next line of the chain comes), else puts it away
@@ -2521,6 +2528,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [engine, bump, playSound, adventure]);
 
   const handleHint = useCallback(() => {
+    if (momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current })) { skipTalk(true); return; }
     tutorialEvent('hint_used');
     const hint = engine.askHint();
     if (hint) {
@@ -2530,7 +2538,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       engine.showMessage('No hints available for this room.');
     }
     bump();
-  }, [engine, bump, tutorialEvent, playPendingSounds]);
+  }, [engine, bump, tutorialEvent, playPendingSounds, skipTalk]);
 
   const handleDevViewChange = useCallback(
     (viewId: string) => {
@@ -2595,6 +2603,12 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       clickPointRef.current = f ? { x: f.x, y: f.y } : null;
       lastAction.current = '';
       handleObjectClick(objectId, { verb, item });
+      return true;
+    },
+    // a click on no thing at a point (the floor, the water, or the hero himself): what an impatient player's click does
+    __playerEmptyClick: (x: number, y: number): boolean => {
+      if (walkRef.current?.locked) return false;
+      handleEmptyClick({ x, y });
       return true;
     },
     __playerCombine: (a: string, b: string) => combineNow(a, b),
@@ -2664,12 +2678,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   /** setting.actions: a HUD button (hold your breath and listen). */
   const handleAction = useCallback((id: string) => {
     if (walkRef.current?.locked) return;
+    if (momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current })) { skipTalk(true); return; }
     undoRef.current = engine.snapshot();
     engine.runAction(id);
     playPendingSounds();
     takeMoves();
     bump();
-  }, [engine, bump, playPendingSounds]);
+  }, [engine, bump, playPendingSounds, skipTalk]);
   // an action's key (setting.actions[].key): runs it only while its button is on screen, so the same rules decide
   // (its `when`, no cinematic, no end card); onActionUI goes through co-op like a click
   const actionUIRef = useRef<(id: string) => void>(() => {});

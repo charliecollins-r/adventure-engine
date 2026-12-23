@@ -84,6 +84,7 @@ describe('isLockedMoment: a staged moment still playing', () => {
       vi.advanceTimersByTime(250);
     }
     expect(e.getFlags().up).toBe('true');
+    vi.advanceTimersByTime(5000);                // "A long time." read out: since round 17 the moment holds till then
     expect(e.isLockedMoment()).toBe(false);
   });
 
@@ -120,6 +121,42 @@ describe('isLockedMoment: a staged moment still playing', () => {
     expect(e.isLockedMoment()).toBe(true);
     vi.advanceTimersByTime(15000);
     expect(e.getMessages().join(' ')).toContain('His name');
+    expect(e.isLockedMoment()).toBe(false);       // said and its reading time over (still on screen)
+  });
+
+  it('the last locked line holds the moment while it is said, voiced or read, and lets go once it ends or is skipped', () => {
+    // the Marguerite's round 17: the climax's last beat had run, "His name. Teo, I'm coming up." was still being said,
+    // and a Look on the hull cut it off
+    const a = adventure();
+    (a.objects as unknown[]).push(obj('plates', [{ verb: 'hand', when: [], then: [{ type: 'sequence', beats: [
+      { effects: [{ type: 'message', text: 'STOP.', lock_input: true }] },
+      { wait: 1, effects: [{ type: 'message', text: "His name. Teo, I'm coming up.", voice: 'audio/voice/up.mp3', lock_input: true }] },
+    ] }] }]));
+    (a.views[0].objects as string[]).push('plates');
+    const e = new AdventureEngine(a);
+    vi.advanceTimersByTime(1000); e.voiceEnded('audio/voice/a.mp3'); vi.advanceTimersByTime(400);
+    e.voiceEnded('audio/voice/b.mp3'); vi.advanceTimersByTime(500);
+    e.interact('plates', 'hand');
+    vi.advanceTimersByTime(5000);
+    expect(e.getMessages()).toEqual(["His name. Teo, I'm coming up."]);
+    expect(e.isLockedMoment()).toBe(true);        // every beat has run; the line is still being said
+    e.voiceEnded('audio/voice/up.mp3');
+    vi.advanceTimersByTime(10000);
+    expect(e.isLockedMoment()).toBe(false);
+    // skipped: a click only skips it, and the moment is over with it
+    e.interact('plates', 'hand');
+    vi.advanceTimersByTime(5000);
+    expect(e.isLockedMoment()).toBe(true);
+    e.skipLine('audio/voice/up.mp3');
+    expect(e.isLockedMoment()).toBe(false);
+  });
+
+  it('an unlocked line on screen holds nothing', () => {
+    const e = new AdventureEngine(adventure());
+    vi.advanceTimersByTime(1000); e.voiceEnded('audio/voice/a.mp3'); vi.advanceTimersByTime(400);
+    e.voiceEnded('audio/voice/b.mp3'); vi.advanceTimersByTime(500);
+    e.interact('bird', 'look');
+    expect(e.getMessages()).toEqual(['A bird.']);
     expect(e.isLockedMoment()).toBe(false);
   });
 });

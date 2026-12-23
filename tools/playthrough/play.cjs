@@ -50,6 +50,9 @@
 // solve, the way out is clicked through the player's click path every `every` ms until the line with `until` has been
 // said and the staged moment is over (walkAwayVerdict); a click that takes her out before then is a route error. The
 // last held click plays once the moment is over, so the route's next step through the same way out is skipped.
+// Since round 17 the clicks go round the way out, a point on no thing (floor or water) and the hero ("also": ["empty",
+// "self"] by default, [] for the exit alone), and any line on screen that is not one of the adventure's lock_input
+// lines before the moment is over is the error (a click answered mid-moment).
 // --film numbers are the log's step numbers (log.md, shots/NNN.png): 1-based over the route's steps, "note" steps
 // counted, "start" and "answers" steps not; they are not route.json's 0-based indices.
 // Optional on any step: "wait" (ms at least, default 300; after it the route waits until the game is at rest: common.idle),
@@ -85,12 +88,18 @@ function leftMidMoment(before, after) {
  *  the way out ({view, locked: engine.isLockedMoment(), lines: the lines on screen}), `room` where the moment plays,
  *  `until` words of its last line. The click must be held from the first sample until that line has been said and
  *  the moment is over: a sample in another room before then is the error. Returns {error} or {ok, clicks, heardAt}. */
-function walkAwayVerdict(samples, room, until) {
+function walkAwayVerdict(samples, room, until, lockedLines = null) {
   let heard = -1;
   for (let i = 0; i < samples.length; i++) {
     const s = samples[i];
     if (heard < 0 && (s.lines || []).some((l) => l.includes(until))) heard = i;
     const over = heard >= 0 && !s.locked;
+    // since round 17 the clicks land on the floor or water and on the hero too: none of them may be answered while
+    // the moment plays (a line that is not one of the moment's own lock_input lines is the click's answer)
+    if (lockedLines && !over) {
+      const stray = (s.lines || []).find((l) => !lockedLines.has(l));
+      if (stray) return { error: `answered "${stray.slice(0, 60)}" at sample ${i + 1} of ${samples.length} while the moment still played` };
+    }
     if (s.view !== room && !over) {
       return { error: `walked off to ${s.view} at sample ${i + 1} of ${samples.length}, ${heard < 0 ? `before "${until}" was said` : 'while the moment still played'}` };
     }
@@ -516,22 +525,46 @@ async function main(argv) {
         // what the game shows, read every 100 ms (a skipped line is up for less than a click's 1.5 s); the way out
         // clicked every `every` ms
         const samples = [];
+        // the clicks go round the way out, a click on no thing (open floor or water) and one on the hero (round 17:
+        // "Water, and the light moving in it." was said six times over the climax); `also: []` clicks only the exit
+        const targets = ['exit', ...(wa.also ?? ['empty', 'self'])];
+        const lockedLines = new Set();
+        (function collect(x) {
+          if (Array.isArray(x)) { x.forEach(collect); return; }
+          if (x && typeof x === 'object') { if (x.lock_input === true && typeof x.text === 'string') lockedLines.add(x.text); Object.values(x).forEach(collect); }
+        })(JSON.parse(fs.readFileSync(path.join(adventureInfo(id).dir, 'adventure.json'), 'utf8')));
         let clicks = 0, lastClick = 0;
+        const clicked = {};
         for (let t0 = Date.now(); Date.now() - t0 < (wa.max ?? 120000);) {
           const now = Date.now();
           const doClick = now - lastClick >= (wa.every ?? 1500);
-          if (doClick) { lastClick = now; clicks += 1; }
-          samples.push(await page.evaluate(([exit, click]) => {
+          const what = doClick ? targets[clicks % targets.length] : null;
+          if (doClick) { lastClick = now; clicks += 1; clicked[what] = (clicked[what] ?? 0) + 1; }
+          samples.push(await page.evaluate(([exit, what]) => {
             const e = window.__engine;
-            if (click && e.getVisibleObjects().some((o) => o.id === exit)) { window.__playerClick(exit, 'move'); window.__bump && window.__bump(); }
+            if (what === 'exit' && e.getVisibleObjects().some((o) => o.id === exit)) window.__playerClick(exit, 'move');
+            else if (what === 'self') {
+              const pl = e.getCharacterPlacement();
+              if (pl) window.__playerEmptyClick(pl.x, pl.y - 30);
+            } else if (what === 'empty') {
+              // a point on no thing and off the hero: the first on a coarse grid, top rows first (water, sky, wall)
+              const boxes = e.getVisibleObjects().map((o) => o.position && o.size ? [o.position.x, o.position.y, o.size.width, o.size.height] : null).filter(Boolean);
+              const pl = e.getCharacterPlacement();
+              for (let y = 40; y < 700; y += 40) {
+                const x = [120, 480, 840].find((px) => !boxes.some(([bx, by, bw, bh]) => px >= bx && px <= bx + bw && y >= by && y <= by + bh)
+                  && !(pl && Math.abs(px - pl.x) < 80 && y > pl.y - 220 && y < pl.y + 20));
+                if (x !== undefined) { window.__playerEmptyClick(x, y); break; }
+              }
+            }
+            if (what) window.__bump && window.__bump();
             return { view: e.getCurrentView().id, locked: !!e.isLockedMoment(), lines: e.getMessages() };
-          }, [wa.exit, doClick]));
-          const v = walkAwayVerdict(samples, room, wa.until);
+          }, [wa.exit, what]));
+          const v = walkAwayVerdict(samples, room, wa.until, lockedLines);
           if (v.ok || (v.error && !/never/.test(v.error))) break;
           await page.waitForTimeout(100);
         }
-        const v = walkAwayVerdict(samples, room, wa.until);
-        walkNote = v.ok ? `*(walk-away: the way out \`${wa.exit}\` clicked ${clicks} times, every ${((wa.every ?? 1500) / 1000).toFixed(1)} s, from the solve to "${wa.until}": every click held in ${room})*`
+        const v = walkAwayVerdict(samples, room, wa.until, lockedLines);
+        walkNote = v.ok ? `*(walk-away: ${clicks} clicks every ${((wa.every ?? 1500) / 1000).toFixed(1)} s (${Object.entries(clicked).map(([k, n]) => `${k === 'exit' ? `the way out \`${wa.exit}\`` : k === 'empty' ? 'no thing' : 'the hero'} ${n}`).join(', ')}), from the solve to "${wa.until}": every click held in ${room}, none answered)*`
           : `> ROUTE ERROR: walk-away: ${v.error}`;
         if (!v.ok) {
           failures += 1;

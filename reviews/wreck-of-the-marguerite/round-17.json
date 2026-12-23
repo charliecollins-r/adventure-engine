@@ -1,0 +1,341 @@
+{
+ "adventure": "wreck-of-the-marguerite",
+ "title": "The Wreck of the Marguerite",
+ "panel": 5,
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "date": "2026-12-23",
+ "commit": "176ea20",
+ "round": 17,
+ "status": "red",
+ "reviewers": "An independent panel of six (critic, player, designer, director, polish lead, builder) playing the game. The review-dashboard skill counts five reviewers (the polish lead folded into the director), so the average here is the five without the polish lead: 9.34; the six together averaged 9.32 (polish lead 9.2, kept in `not_counted`).",
+ "average": 9.34,
+ "average_six": 9.32,
+ "not_counted": [
+  {
+   "persona": "polish",
+   "score": 9.2,
+   "ready": false,
+   "note": "The panel's sixth score; the five-reviewer bar folds the polish lead into the director.",
+   "improvements": [
+    {
+     "title": "Two polish slips",
+     "summary": "The funnel's top-left corner stays cyan at dusk; the stair hall's angelfish swims over the porthole's brass rim.",
+     "where": "build_adventure.py dusk_rays, LIFE staircase",
+     "fix": "Darken the corner at dusk; keep the angelfish inside the glass.",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The raised cylinder arm is a stiff strip",
+     "summary": "tin_raised's arm reads as a flat strip, and the pose drops back to the open tin before the oilskin step.",
+     "where": "build_payoff.py held_up; build_adventure.py TIN_CUT, TIN_FOLD",
+     "fix": "Redraw the forearm from the elbow, shaded; keep the pose raised into the fold.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "No package headroom",
+     "summary": "The package sits exactly at its 31.5 MB budget.",
+     "where": "make.py pack",
+     "fix": "Trim it, or raise the budget with a reason.",
+     "gain": 0.01,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  }
+ ],
+ "why": "Red at 9.34 on the five reviewers (9.32 with the polish lead; round 16: 9.24): none ready at the 9.5 bar. A locked moment still answers clicks on the water and on Ida, the walk-away test only clicks the exit, the log page vanishes before the glove arrives, the crab's Talk lies across its pedestal, the launch reads as a cut-out at sunset, the raised cylinder arm is a stiff strip, the finale's framing covers boots and cuts Odile, a pasted fragment on the win card, and two polish slips.",
+ "ceiling": "9.5 needs a locked moment that holds every click (with a test that clicks like an impatient player), the reach held before the deed, the crab and the launch staged, the payoff arm drawn, the finale framed whole and the win card in one voice.",
+ "next": [
+  "Agent: hold every click during a locked moment (engine) and extend walk_away to the floor, water and hero",
+  "Agent: the log page's held reach, the crab's spots, the raised arm, the launch's waterline and sea band",
+  "Agent: the finale's subtitles and push-in, the win card's line, the funnel corner and the angelfish, pack headroom"
+ ],
+ "owner_asks": [],
+ "findings": [
+  {
+   "title": "A locked moment answers clicks on the water and on Ida",
+   "summary": "Mid-climax a click on the empty water answers \"Teo's rule…\" and a click on Ida her own catch-all: only clicks that would walk her are held.",
+   "where": "AdventurePlayer.tsx click handlers; AdventureEngine.isLockedMoment",
+   "fix": "Hold every click path during a locked moment (floor, water and the hero only skip the line), and count the last locked line while it is said.",
+   "gain": 0.08,
+   "effort": "M",
+   "needs_owner": false
+  },
+  {
+   "title": "The walk-away test clicks only the exit",
+   "summary": "play.cjs walk_away never clicks the floor, the water or the hero, so the answered clicks pass.",
+   "where": "tools/playthrough/play.cjs walkAwayVerdict",
+   "fix": "Click the exit, empty floor or water and the hero in turn; fail on any line that isn't the moment's own; a test that fails on 176ea20's behaviour.",
+   "gain": 0.03,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "The log page vanishes as she reaches",
+   "summary": "The grab's deed lands on the reach's first frame, so the page is gone before the glove arrives.",
+   "where": "build_adventure.py GRAB",
+   "fix": "Hold the reach about 0.8 s, then the deed; retime the tour stop.",
+   "gain": 0.03,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "The crab: Talk lies across the pedestal, the Hand falls short",
+   "summary": "On Talk she rests across the pedestal and rim; the Hand reach stops short of the crab.",
+   "where": "build_adventure.py TWO_SPOTS tenant_crab",
+   "fix": "Talk from the Hand spot facing the crab; move the Hand spot so the glove reaches it.",
+   "gain": 0.03,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "The launch at sunset reads as a cut-out",
+   "summary": "Its hull sits on the sea with a regular dotted waterline and no warmth on the sun side.",
+   "where": "build_sprites.py in_boat, sunset_lit; build_win.py",
+   "fix": "A sea band over the hull's foot, an irregular glint and sun-side warmth; rebuild the win card.",
+   "gain": 0.04,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "The raised cylinder arm is a stiff strip",
+   "summary": "tin_raised's arm reads as a flat strip, and the pose drops back to the open tin before the oilskin step.",
+   "where": "build_payoff.py held_up; build_adventure.py TIN_CUT, TIN_FOLD",
+   "fix": "Redraw the forearm from the elbow, shaded; keep the pose raised into the fold.",
+   "gain": 0.03,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "The finale's framing",
+   "summary": "The subtitle box covers Ida's boots, and Odile is half off the frame on the cap push-in.",
+   "where": "finale_spots.py CAP_FOCUS, CAP_ZOOM; the sunset view's subtitles",
+   "fix": "Subtitles at the top at sunset; move the push-in's focus so everyone is whole.",
+   "gain": 0.03,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "A pasted fragment on the win card",
+   "summary": "\"Saint Ilse. Home, if a salvage launch has a home.\" reads as the island's Look pasted onto the ending.",
+   "where": "build_adventure.py IDA_WIN",
+   "fix": "Fold it into a sentence of her own or cut it.",
+   "gain": 0.02,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "Two polish slips",
+   "summary": "The funnel's top-left corner stays cyan at dusk; the stair hall's angelfish swims over the porthole's brass rim.",
+   "where": "build_adventure.py dusk_rays, LIFE staircase",
+   "fix": "Darken the corner at dusk; keep the angelfish inside the glass.",
+   "gain": 0.02,
+   "effort": "S",
+   "needs_owner": false
+  },
+  {
+   "title": "No package headroom",
+   "summary": "The package sits exactly at its 31.5 MB budget.",
+   "where": "make.py pack",
+   "fix": "Trim it, or raise the budget with a reason.",
+   "gain": 0.01,
+   "effort": "S",
+   "needs_owner": false
+  }
+ ],
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.4,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Recorded from the independent panel's scores and its joint findings (round 17); the findings are listed once for the round and each reviewer's below are the ones in its area.",
+   "improvements": [
+    {
+     "title": "A locked moment answers clicks on the water and on Ida",
+     "summary": "Mid-climax a click on the empty water answers \"Teo's rule…\" and a click on Ida her own catch-all: only clicks that would walk her are held.",
+     "where": "AdventurePlayer.tsx click handlers; AdventureEngine.isLockedMoment",
+     "fix": "Hold every click path during a locked moment (floor, water and the hero only skip the line), and count the last locked line while it is said.",
+     "gain": 0.08,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "A pasted fragment on the win card",
+     "summary": "\"Saint Ilse. Home, if a salvage launch has a home.\" reads as the island's Look pasted onto the ending.",
+     "where": "build_adventure.py IDA_WIN",
+     "fix": "Fold it into a sentence of her own or cut it.",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The launch at sunset reads as a cut-out",
+     "summary": "Its hull sits on the sea with a regular dotted waterline and no warmth on the sun side.",
+     "where": "build_sprites.py in_boat, sunset_lit; build_win.py",
+     "fix": "A sea band over the hull's foot, an irregular glint and sun-side warmth; rebuild the win card.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "player",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Recorded from the independent panel's scores and its joint findings (round 17); the findings are listed once for the round and each reviewer's below are the ones in its area.",
+   "improvements": [
+    {
+     "title": "A locked moment answers clicks on the water and on Ida",
+     "summary": "Mid-climax a click on the empty water answers \"Teo's rule…\" and a click on Ida her own catch-all: only clicks that would walk her are held.",
+     "where": "AdventurePlayer.tsx click handlers; AdventureEngine.isLockedMoment",
+     "fix": "Hold every click path during a locked moment (floor, water and the hero only skip the line), and count the last locked line while it is said.",
+     "gain": 0.08,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "The crab: Talk lies across the pedestal, the Hand falls short",
+     "summary": "On Talk she rests across the pedestal and rim; the Hand reach stops short of the crab.",
+     "where": "build_adventure.py TWO_SPOTS tenant_crab",
+     "fix": "Talk from the Hand spot facing the crab; move the Hand spot so the glove reaches it.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The log page vanishes as she reaches",
+     "summary": "The grab's deed lands on the reach's first frame, so the page is gone before the glove arrives.",
+     "where": "build_adventure.py GRAB",
+     "fix": "Hold the reach about 0.8 s, then the deed; retime the tour stop.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.4,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Recorded from the independent panel's scores and its joint findings (round 17); the findings are listed once for the round and each reviewer's below are the ones in its area.",
+   "improvements": [
+    {
+     "title": "A locked moment answers clicks on the water and on Ida",
+     "summary": "Mid-climax a click on the empty water answers \"Teo's rule…\" and a click on Ida her own catch-all: only clicks that would walk her are held.",
+     "where": "AdventurePlayer.tsx click handlers; AdventureEngine.isLockedMoment",
+     "fix": "Hold every click path during a locked moment (floor, water and the hero only skip the line), and count the last locked line while it is said.",
+     "gain": 0.08,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "A pasted fragment on the win card",
+     "summary": "\"Saint Ilse. Home, if a salvage launch has a home.\" reads as the island's Look pasted onto the ending.",
+     "where": "build_adventure.py IDA_WIN",
+     "fix": "Fold it into a sentence of her own or cut it.",
+     "gain": 0.02,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The finale's framing",
+     "summary": "The subtitle box covers Ida's boots, and Odile is half off the frame on the cap push-in.",
+     "where": "finale_spots.py CAP_FOCUS, CAP_ZOOM; the sunset view's subtitles",
+     "fix": "Subtitles at the top at sunset; move the push-in's focus so everyone is whole.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Recorded from the independent panel's scores and its joint findings (round 17); the findings are listed once for the round and each reviewer's below are the ones in its area.",
+   "improvements": [
+    {
+     "title": "The launch at sunset reads as a cut-out",
+     "summary": "Its hull sits on the sea with a regular dotted waterline and no warmth on the sun side.",
+     "where": "build_sprites.py in_boat, sunset_lit; build_win.py",
+     "fix": "A sea band over the hull's foot, an irregular glint and sun-side warmth; rebuild the win card.",
+     "gain": 0.04,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The finale's framing",
+     "summary": "The subtitle box covers Ida's boots, and Odile is half off the frame on the cap push-in.",
+     "where": "finale_spots.py CAP_FOCUS, CAP_ZOOM; the sunset view's subtitles",
+     "fix": "Subtitles at the top at sunset; move the push-in's focus so everyone is whole.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The raised cylinder arm is a stiff strip",
+     "summary": "tin_raised's arm reads as a flat strip, and the pose drops back to the open tin before the oilskin step.",
+     "where": "build_payoff.py held_up; build_adventure.py TIN_CUT, TIN_FOLD",
+     "fix": "Redraw the forearm from the elbow, shaded; keep the pose raised into the fold.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "The log page vanishes as she reaches",
+     "summary": "The grab's deed lands on the reach's first frame, so the page is gone before the glove arrives.",
+     "where": "build_adventure.py GRAB",
+     "fix": "Hold the reach about 0.8 s, then the deed; retime the tour stop.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Recorded from the independent panel's scores and its joint findings (round 17); the findings are listed once for the round and each reviewer's below are the ones in its area.",
+   "improvements": [
+    {
+     "title": "The walk-away test clicks only the exit",
+     "summary": "play.cjs walk_away never clicks the floor, the water or the hero, so the answered clicks pass.",
+     "where": "tools/playthrough/play.cjs walkAwayVerdict",
+     "fix": "Click the exit, empty floor or water and the hero in turn; fail on any line that isn't the moment's own; a test that fails on 176ea20's behaviour.",
+     "gain": 0.03,
+     "effort": "S",
+     "needs_owner": false
+    },
+    {
+     "title": "A locked moment answers clicks on the water and on Ida",
+     "summary": "Mid-climax a click on the empty water answers \"Teo's rule…\" and a click on Ida her own catch-all: only clicks that would walk her are held.",
+     "where": "AdventurePlayer.tsx click handlers; AdventureEngine.isLockedMoment",
+     "fix": "Hold every click path during a locked moment (floor, water and the hero only skip the line), and count the last locked line while it is said.",
+     "gain": 0.08,
+     "effort": "M",
+     "needs_owner": false
+    },
+    {
+     "title": "No package headroom",
+     "summary": "The package sits exactly at its 31.5 MB budget.",
+     "where": "make.py pack",
+     "fix": "Trim it, or raise the budget with a reason.",
+     "gain": 0.01,
+     "effort": "S",
+     "needs_owner": false
+    }
+   ]
+  }
+ ]
+}

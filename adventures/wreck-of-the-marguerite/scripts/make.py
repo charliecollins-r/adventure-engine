@@ -353,8 +353,9 @@ TOUR = [
     # round 13: her reach played through clicks, so she walks to the stand spot where her glove meets the crate
     dict(name='pose-scorpionfish-reach', kind='pose', clicks=True, at=('after', 'motor_car', 'hand'),
          steps=[I('hold_crates', 'hand')], wait=1300, expect={'line': 'weedy lump'}),
+    # round 17: a Talk takes her to his Hand spot first (TALK_AT_SPOT), so the shot waits for her to get there
     dict(name='react-crab-talk', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'talk')],
-         wait=700, expect={'frames': {'tenant_crab': 2}}),
+         wait=900, expect={'frames': {'tenant_crab': 2}, 'line': 'Steady as she goes'}),
     dict(name='react-crab-hand', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('tenant_crab', 'hand')],
          wait=700, expect={'frames': {'tenant_crab': 0}}),
     dict(name='react-octopus-ink', clicks=True, at=('after', 'dining_to_galley', 'move'), steps=[I('tenant_octopus', 'hand')],
@@ -394,8 +395,9 @@ TOUR = [
          wait=1500),
     dict(name='bridge-log', at=('after', 'to_bridge', 'move'), steps=[I('log', 'look')], wait=1500),
     # round 16: her glove goes to the log's loose page and it comes away as it closes (afloat over the chart table)
+    # round 17: the reach held 0.8 s before the page comes away (1.2 s in): shot on the held reach, the page in hand
     dict(name='pose-log-page', kind='pose', clicks=True, at=('after', 'to_bridge', 'move'), steps=[I('log', 'hand')],
-         wait=1100, expect={'sprite_set': 'grab_float'}),
+         wait=1400, expect={'sprite_set': 'grab_float'}),
     # below: the hold, the engine room, the boiler room (the lamp on her helmet)
     dict(name='hold', at=('after', 'hatch', 'move'), wait=1500),
     dict(name='pose-hold-kneel', at=('after', 'hatch', 'move'), steps=[I('motor_car', 'hand')], wait=4000,
@@ -594,7 +596,7 @@ def pack():
     if os.path.exists(os.path.join(SCN, 'pack.json')):
         run(['node', 'tools/pack-adventure.mjs', SCN])
     else:
-        run(['node', 'tools/pack-adventure.mjs', SCN, '--compact-audio', '--budget', '31.5'])   # measured 29.2 MB + 1 (Dec 20 2026: the voices, the recorded score, then batch v5's first 82 takes, about 3.1 MB; 29.7 with all 96; it was 9 before any); 31.5 since Dec 22 2026: the package was already about 30.4 with batches v6-v7, and the recorded dusk cue (0.47 MB in place of a chiptune file) and beds of 40 s and more (the panel heard the 13-18 s ones repeat) add 0.6 after the hull and reef went mono 64 kbps; measured 31.0 + 0.5
+        run(['node', 'tools/pack-adventure.mjs', SCN, '--compact-audio', '--budget', '32.0'])   # 32.0 since round 17 (Dec 23 2026): measured 31.5 with no headroom; the voices are already mono 48 kbps and the music 128 kbps, nothing left to trim a player wouldn't hear; measured + 0.5, as before. Was: measured 29.2 MB + 1 (Dec 20 2026: the voices, the recorded score, then batch v5's first 82 takes, about 3.1 MB; 29.7 with all 96; it was 9 before any); 31.5 since Dec 22 2026: the package was already about 30.4 with batches v6-v7, and the recorded dusk cue (0.47 MB in place of a chiptune file) and beds of 40 s and more (the panel heard the 13-18 s ones repeat) add 0.6 after the hull and reef went mono 64 kbps; measured 31.0 + 0.5
 
 
 ORDER = ['art', 'audio', 'adventure', 'cover', 'check', 'prove', 'tourjson', 'play', 'tour', 'pack']

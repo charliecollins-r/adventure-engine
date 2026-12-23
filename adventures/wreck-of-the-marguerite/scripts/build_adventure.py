@@ -445,10 +445,12 @@ def grab_at(grab, sset, facing='right'):
 def GRAB(sset, deeds, facing='right'):
     """A pickup seen taken (the pickups lint): her hand goes out, and the thing comes away as it closes. Standing
     the set is one still frame, held a beat, then the deed on a second step of it; afloat the set plays the glide
-    into the reach (2.5 fps) and the deed lands on its reach frame (at_frame 1)."""
+    into the reach (2.5 fps, 0.4 s) and holds its reach frame (loop: false). Round 17 (the panel: the log page came
+    away the instant her glove arrived, too quick to see): the reach is held 0.8 s first, as the booted grab's beat,
+    and the deed lands then (at_frame 3, 1.2 s in), with a beat after it to see the thing in her glove."""
     if sset == 'grab_float':
         return {'type': 'play_pose', 'facing': facing,
-                'steps': [{'sprite_set': sset, 'seconds': 1.4, 'at_frame': 1, 'effects': deeds}]}
+                'steps': [{'sprite_set': sset, 'seconds': 1.9, 'at_frame': 3, 'effects': deeds}]}
     return {'type': 'play_pose', 'facing': facing,
             'steps': [{'sprite_set': sset, 'seconds': 0.6}, {'sprite_set': sset, 'seconds': 0.8, 'effects': deeds}]}
 
@@ -1783,11 +1785,13 @@ TIN_CUT = play_pose(steps=[
     pose_step('pose_tin_hold', _span(CUT_CLIP, 'A wax cylinder', 'He spoke it here')),
     # round 16 (the panel: it stayed at her knee while she said he spoke it here): "He spoke it here. In the dark,
     # with the water rising.": held up to her faceplate to the line's end
+    # round 17 (the panel: a last step dropped it back into the tin for a beat): the pose ends on it held up
     pose_step('pose_tin_raised', round(TIN_CUT_LEN - MARK(CUT_CLIP, 'He spoke it here'), 2)),
-    pose_step('pose_tin_open', 0.8),          # back into the tin, where she'll wrap it
 ])
 TIN_FOLD = play_pose(steps=[
-    pose_step('pose_tin_pouch', MARK(FOLD_CLIP, 'sleeve and note')),
+    # round 17: the wrap starts where the cut left it, up at her faceplate, then down into the pouch
+    pose_step('pose_tin_raised', 0.6),
+    pose_step('pose_tin_pouch', round(MARK(FOLD_CLIP, 'sleeve and note') - 0.6, 2)),
     # "sleeve and note and all": into the pouch, out of the tin
     pose_step('pose_tin_pouch', _span(FOLD_CLIP, 'sleeve and note', 'I fold the silk'), sound='audio/item_pickup.mp3',
               effects=[REM('oilskin'), SS(TIN, 'empty'), ADD('sealed_cylinder'),
@@ -1931,8 +1935,10 @@ stokehold_objs = [
 # ── the ending: the launch at sunset ────────────────────────────────────────────────────────────────────────────
 WIN_NARR_TEXT = ("And so the sea gave back the one thing worth salvaging: a good man's name. "
                  "Not a bad day's work, Ida Varga.")
-# Ida's own line first (round 6: the card had no word from her), a take she already recorded for the island
-IDA_WIN = "Saint Ilse. Home, if a salvage launch has a home."
+# Ida's own line first (round 6: the card had no word from her). Round 17 (the panel: the island's Look, "Saint Ilse.
+# Home, if a salvage launch has a home.", read as a fragment pasted onto the ending): one sentence of her own, its own
+# take (batch v12); the island keeps the old one
+IDA_WIN = "And Teo turns us for Saint Ilse, which is home, if a salvage launch has a home."
 EPILOGUE = [
     {'text': IDA_WIN, **({'voice': VOICES[IDA_WIN]} if IDA_WIN in VOICES else {})},
     {'when': [HAS('pocket_watch')], 'text': "Odile wears her father's watch on a ribbon. She never winds it: it "
@@ -2025,14 +2031,16 @@ sunset_objs = [prop('odile_sunset', 'Odile', *FS.ODILE, SUNSET('odile', speaker=
                # Anton's cylinder turning on the Edison while his voice plays (`cylinder_playing`, the FINALE's beats)
                {**prop('edison_cylinder', 'The Edison', *FS.CYLINDER, SUNSET('edison_cylinder')),
                 'visible_when': [F('cylinder_playing')]},
-               # the painting's own sea in front of the Corbetts' launch, so its hull sits IN the water (build_win.py)
-               prop('sea_band_sunset', 'The sea', *SUNSET_BAND_AT, SUNSET('sea_band_sunset', filter='none', edge_ok=['top', 'left', 'right', 'bottom'])),
                prop('sully_boat', "The Corbetts' launch", *FS.BOAT_FROM,
                     {**SUNSET('sully_boat', speaker='sully', talk_overlay=MOUTH('sully_boat', 2, 1, 2, [[102, 22]])),
                      'fade_in': 1.0}, visible=False),
                prop('sully_boat_cap', "The Corbetts' launch", *FS.BOAT_AT,
                     SUNSET('sully_boat_cap', speaker='sully', talk_overlay=MOUTH('sully_boat_cap', 2, 1, 2, [[102, 23]])),
-                    visible=False)]
+                    visible=False),
+               # the painting's own sea in front of the Corbetts' launch, so its hull sits IN the water (build_win.py).
+               # Round 17 (the panel: the hull read as a cut-out on top of the sea): listed after the launch, since a
+               # view she doesn't walk in draws its sprites in list order, so the band is drawn over the hull's foot
+               prop('sea_band_sunset', 'The sea', *SUNSET_BAND_AT, SUNSET('sea_band_sunset', filter='none', edge_ok=['top', 'left', 'right', 'bottom']))]
 
 # ── views ────────────────────────────────────────────────────────────────────────────────────────────────────────
 def area(name, inset=(24, 14)):
@@ -2290,7 +2298,7 @@ DUSK = [{'when': [PHASE('dusk')], 'lighting': {'flicker': False, 'lights': [
 OUT_LIGHT = lights(BEAM(0.4, 0.1, 0.3), BEAM(0.7, 0.15, 0.2), variants=DUSK)
 
 
-def dusk_rays(x, y):
+def dusk_rays(x, y, extra=()):
     # the promenade was painted under a warm, low light and reads as dusk with DUSK alone (the funnel too, until round
     # 17 found its open-water edge still noon cyan beside the stern: it has these now); the reef,
     # the bow and the stern were painted at noon with full cyan sun rays, so at dusk they stayed cool and bright while
@@ -2304,7 +2312,7 @@ def dusk_rays(x, y):
                                      light(x, y, 0.75, [34, 20, 58], 0.05, 0.02, 0.5),
                                      light(0.5, 0.0, 0.9, [40, 22, 60], 0.05, 0.02, 0.4),
                                      light(0.35, 0.05, 1.1, [255, 140, 60], 0.1, 0.1, 0.32),
-                                     light(0.7, 0.0, 0.6, [255, 120, 50], 0.1, 0.1, 0.28)]}}])
+                                     light(0.7, 0.0, 0.6, [255, 120, 50], 0.1, 0.1, 0.28), *extra]}}])
 
 
 def inside_dusk(*ls, at, r=0.3):
@@ -2346,7 +2354,10 @@ views = [
            'color': [196, 120, 70], 'when': [F('bell_rust')]}],
          # round 16 (the panel: at dusk the funnel read noon cyan between the warm stern and bow): the open sea at its
          # left edge and the cyan under the hull get the reef's dusk shade and the low gold
-         dusk_rays(0.08, 0.5), hose_from=HOSE_FROM["funnel"]),
+         # round 17 (the polish lead: its top-left corner, the open water off her hull, stayed noon cyan at dusk): a
+         # deeper violet and a little low gold over that corner
+         dusk_rays(0.08, 0.5, extra=(light(0.02, 0.04, 0.42, [44, 22, 60], 0.05, 0.02, 0.6),
+                                     light(0.04, 0.02, 0.3, [230, 120, 70], 0.1, 0.1, 0.18))), hose_from=HOSE_FROM["funnel"]),
     view('stern', 'The Stern', stern_objs, (290, 640, 'right'),
          [bubbles({'x': 560, 'y': 80, 'width': 300, 'height': 380}, 6),
           motes([[100, 0], [400, 0], [380, 420], [140, 420]], 10),
@@ -2456,7 +2467,9 @@ LIFE = {
     'stern': [('turtle', 880, 150, True), ('barracuda', 190, 270, False)],
     # round 16 (the panel: the angelfish read dark on the dark rail by the stair): it swims across the porthole's
     # bright glass, its dark body and yellow fins a silhouette there
-    'staircase': [('angelfish', 345, 345, True), ('fish', 300, 420, False)],
+    # round 17 (the polish lead: its swim ran out over the porthole's brass rim): its own short swim
+    # (angelfish_port, build_sea_life.py), kept inside the glass
+    'staircase': [('angelfish_port', 342, 334, True), ('fish', 300, 420, False)],
     'ballroom': [('jacks', 470, 150, False), ('fish', 340, 330, False)],
     'cabin14': [('fish', 600, 260, True)],
     'dining': [('angelfish', 450, 210, False)],
@@ -2471,7 +2484,7 @@ LIFE = {
     'stokehold': [('fish', 600, 200, True), ('jelly', 330, 160, False)],
 }
 LIFE_NAMES = {'fish': 'Fish', 'turtle': 'Turtle', 'ray': 'Ray', 'gull': 'Gull', 'jacks': 'Jacks',
-              'angelfish': 'Angelfish', 'parrotfish': 'Parrotfish', 'barracuda': 'Barracuda', 'jelly': 'Jellyfish',
+              'angelfish': 'Angelfish', 'angelfish_port': 'Angelfish', 'parrotfish': 'Parrotfish', 'barracuda': 'Barracuda', 'jelly': 'Jellyfish',
               'lobster': 'Lobster', 'octopus': 'Octopus'}
 # The reef under the launch is the first water a player stands in (owner, Dec 20 2026: "I want to be able to eye and
 # hand or whatever the sea turtle in the first water scene"): its four creatures are things, not scenery. Each shows
@@ -2690,6 +2703,9 @@ for v in views:
         # the win picture without the far launch (build_rooms.py): the Corbetts' launch comes in as a sprite
         v['background_file'] = next(f for f in ('backgrounds/sunset.webp', 'backgrounds/win.webp',
                                                 'backgrounds/launch.webp') if have(f))
+        # round 17 (the panel: the talk box sat over Ida's boots, and over Odile's lap): everyone in the finale stands
+        # on the deck's foot and the sky is empty, so its lines go up there (the launch alongside is right of the box)
+        v['subtitle_position'] = 'top'
     if v['id'].startswith('closeup_'):
         v['hints'] = []
 
@@ -3409,7 +3425,9 @@ TWO_SPOTS = {
     # length under him): afloat up level with the hub, glove at his claws; booted, below the wheel, reaching up
     # Round 16 (the panel: afloat at the hub her body lay across the wheel's rim, drawn through it): afloat she hangs
     # just left of the wheel, her glove at its rim a spoke's length from him, her body clear of it over the doorway
-    'tenant_crab': ((208, 450, 'right'), (320, 610, 'up')),
+    # Round 17 (the panel: her glove stopped at the rim, short of him): a hand's breadth further in, so the glove
+    # reaches through the spokes to his claws on the hub; her helmet at the rim, her body over the doorway
+    'tenant_crab': ((274, 492, 'right'), (320, 610, 'up')),
     # the log's loose page (round 16): afloat her glove at the page over the table; booted at the table's foot, her
     # glove up at its edge where the page hangs out
     'log': ((554, 523, 'right'), (540, 538, 'right')),
@@ -3423,6 +3441,16 @@ def two_spots(adventure):
             (ax, ay, af), (bx, by, bf) = TWO_SPOTS[o['id']]
             o['walk_to'] = {'x': ax, 'y': ay, 'facing': af}
             o['walk_to_variants'] = [{'when': [BOOTED], 'walk_to': {'x': bx, 'y': by, 'facing': bf}}]
+            if o['id'] in TALK_AT_SPOT:
+                o['talk_range'] = TALK_AT_SPOT[o['id']]
+                # the walk ends facing up at him (he is above her), a row the prone float has no art for, so she
+                # was left mirrored the way she came; afloat she faces him lying right, as on the Hand
+                for i in o['interactions']:
+                    if i['verb'] == 'talk':
+                        i['then'].insert(0, IF([AFLOAT], [SET_CHAR(facing='right')]))
+# Round 17 (the panel: a Talk to the crab from where she came in had her lie prone across the wheel's pedestal and
+# rim): a Talk takes her to his Hand spot first (a talk range smaller than the way there), as a Hand does
+TALK_AT_SPOT = {'tenant_crab': 20}
 LEDGE_SPOTS = {'air_pocket', 'grating', TIN, 'ledge_down'}     # used from the boiler room's ledge, up the ladder
 
 

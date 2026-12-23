@@ -7743,11 +7743,12 @@
       }
     ],
     "clicks": true,
-    "wait": 700,
+    "wait": 900,
     "expect": {
       "frames": {
         "tenant_crab": 2
       },
+      "line": "Steady as she goes",
       "sprite_set": "float"
     }
   },
@@ -12949,7 +12950,7 @@
       }
     ],
     "clicks": true,
-    "wait": 1100,
+    "wait": 1400,
     "expect": {
       "sprite_set": "grab_float"
     }

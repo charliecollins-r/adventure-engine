@@ -534,6 +534,30 @@ Panel round 11 (five reviewers): 9.19, red only for the Director (8.90). Its fix
 - **Small staging**: the crab reached from up beside the wheel's hub afloat; the hose along the sand on the outside
   rooms, rising at her side; the angelfish in the promenade's light shaft; the Morse card's letters whole.
 
+## Round 17 (Dec 23 2026)
+
+An independent panel of six: 9.34 (Critic 9.4, Player 9.3, Designer 9.4, Director 9.3, Builder 9.3; the polish lead
+9.2). Its fixes:
+
+- **A locked moment holds every click** (the engine, every game): mid-climax a click on the water or on Ida answered
+  with a line. Floor, water and the hero now only skip the line on screen; an item from the strip only goes in hand;
+  examine, hints, the menu's actions and the double-click exit wait; the moment lasts to the end of its last locked
+  line. The route's `walk_away` clicks the way out, the empty water and Ida in turn and fails on any answer.
+- **The log page** is reached for and held about 0.8 s before it comes away (`GRAB` float: one step, the deed
+  `at_frame` 3).
+- **The crab**: Talk is said from the Hand spot, facing it (`TALK_AT_SPOT`), so she no longer lies across the pedestal.
+- **The launch at sunset**: an uneven waterline of plum, rose and gold glints, warmer at the bow (`waterline()`,
+  `bow_warmth()` in `build_sprites.py`), and the sea band drawn over its hull's foot (listed after it; an uneven wave
+  edge in `build_win.py`); the win card rebuilt.
+- **The cylinder held up**: the raised arm drawn as a shaded forearm from the elbow, and the pose stays raised into
+  the oilskin step (no drop back to the open tin).
+- **The finale**: the subtitles at the top at sunset (they covered her boots), and the cap push-in's focus moved left
+  so Odile stays whole (`CAP_FOCUS`).
+- **The win card**: Ida's line is one sentence of her own ("And Teo turns us for Saint Ilse, which is home, if a
+  salvage launch has a home."), its own take (batch v12, 35 credits); the island keeps the old line.
+- **Polish**: the funnel's open-water corner violet at dusk; the stair hall's angelfish on a short swim inside the
+  porthole's glass (`angelfish_port`).
+
 ## Round 16 (Dec 23 2026)
 
 An independent panel of six: 9.21 (9.24 on the five reviewers the dashboard counts, without the polish lead). Its fixes:

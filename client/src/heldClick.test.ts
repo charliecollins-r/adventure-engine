@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HELD_CLICK_MS, STAGED_CLICK_MS, heldClickTurn, holdsForMoment } from './heldClick';
+import { HELD_CLICK_MS, STAGED_CLICK_MS, heldClickTurn, holdsForMoment, momentHoldsClick } from './heldClick';
 
 const held = { objectId: 'machete_tin', verb: 'hand', viewId: 'crash', at: 1000 };
 const now = { viewId: 'crash', gameOver: false, inputLocked: false, overlay: false, coop: false, walking: 'none' as const, ms: 2000 };
@@ -48,5 +48,14 @@ describe('a click held through a staged moment (an opening said sitting down)', 
     expect(holdsForMoment({ ...base, verb: 'look', movesHero: true })).toBe(true);
     expect(holdsForMoment({ ...base, locked: false })).toBe(false);
     expect(holdsForMoment({ ...base, coop: true })).toBe(false);
+  });
+});
+
+describe('a click on no thing during a staged moment (the floor, the water, the hero, a hint)', () => {
+  it('only skips the line while the moment plays, never in a shared game', () => {
+    // the Marguerite's round 17: a click on the water answered "Water, and the light moving in it." over the climax
+    expect(momentHoldsClick({ locked: true, coop: false })).toBe(true);
+    expect(momentHoldsClick({ locked: false, coop: false })).toBe(false);
+    expect(momentHoldsClick({ locked: true, coop: true })).toBe(false);
   });
 });
