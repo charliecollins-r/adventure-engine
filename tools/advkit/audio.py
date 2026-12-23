@@ -53,7 +53,7 @@ import sys
 import tempfile
 
 __all__ = ["lufs", "peak", "master", "master_array", "relevel", "TARGETS", "GAIN", "INTRO_GAIN", "SHORT_SECS", "sounds_by_role", "check",
-           "loop_point", "make_loop", "seam_steps", "seamless_loop"]
+           "loop_point", "make_loop", "seam_steps", "seamless_loop", "regrained"]
 
 # heard loudness (file LUFS + 20 log10(playback volume)) each role must land in, and the player's playback volume
 TARGETS = {"voice": (-18.0, -15.5), "radio": (-28.0, -24.0), "effect": (-29.0, -21.0), "bed": (-40.0, -28.0),
@@ -318,6 +318,23 @@ def joined(takes, sr, crossfade=2.0):
     return out
 
 
+def regrained(x, sr, grain=2.5, crossfade=0.25):
+    """A take re-cut for a longer bed: its pieces of about `grain` seconds played forward in reverse order, each join
+    blended equal-power over `crossfade` seconds. Laid after the take (`joined`), a 20 s bed comes round after about
+    40 s and its second half never repeats the first's order. Each piece plays forward, so drips, crackles, croaks and
+    bird calls keep their attack: a take played backwards (`mirror`) suits only running water and wind."""
+    import numpy as np
+    n = max(1, int(round(len(x) / (grain * sr))))
+    edges = np.linspace(0, len(x), n + 1).astype(int)
+    pieces = [x[a:b] for a, b in zip(edges[:-1], edges[1:])][::-1]
+    out = pieces[0]
+    for p in pieces[1:]:
+        k = min(int(crossfade * sr), len(out) // 2, len(p) // 2)
+        a = np.linspace(0, np.pi / 2, k)[:, None] if out.ndim > 1 else np.linspace(0, np.pi / 2, k)
+        out = np.concatenate([out[:-k], out[-k:] * np.cos(a) + p[:k] * np.sin(a), p[k:]])
+    return out
+
+
 def wrap_report(path):
     """How a finished loop file wraps, read from the file as a player's decoder reads it, played three times:
     (100 ms round the wrap dB, 4 s round it dB, sample step at the wrap, largest step inside, quietest 100 ms inside
@@ -509,6 +526,21 @@ def sounds_by_role(scn, views=None, exclude=None):
     return out
 
 
+# a room bed shorter than this comes round often enough that a player who stays hears it (Follow the Water round 21:
+# five beds of 20 s)
+SHORT_BED_SECONDS = 30
+
+
+def duration(path):
+    """A sound file's length in seconds (ffprobe)."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                       capture_output=True, text=True)
+    try:
+        return float(r.stdout.strip())
+    except ValueError:
+        return 0.0
+
+
 def check(adventure_path, log=print, views=None, exclude=None, warnings=None):
     """Measure every sound the adventure plays (in the rooms in scope: `views`/`exclude`, view id prefixes) against
     TARGETS, as heard. Returns the list of problems (empty: all in). With a `warnings` list, each piece of music is
@@ -521,6 +553,8 @@ def check(adventure_path, log=print, views=None, exclude=None, warnings=None):
         scn = json.load(f)
     bad = []
     rows = sorted(sounds_by_role(scn, views, exclude).items(), key=lambda kv: (kv[1][0], kv[0]))
+    room_beds = {v.get("ambient_audio") for v in scn.get("views", []) if isinstance(v.get("ambient_audio"), str)}
+    room_beds.add((scn.get("setting") or {}).get("ambient_audio"))
     for path, (role, vol) in rows:
         full = os.path.join(root, path)
         if not os.path.exists(full):
@@ -532,6 +566,13 @@ def check(adventure_path, log=print, views=None, exclude=None, warnings=None):
         log(f"{'  ' if ok else '!!'} {role:9} {heard:6.1f} heard ({file_l:6.1f} LUFS at {vol:g})  {path}")
         if not ok:
             bad.append(f"{path}: {role} heard at {heard:.1f}, outside {lo} to {hi} (file {file_l:.1f} LUFS, played at {vol:g})")
+        if role == "bed" and path in room_beds and warnings is not None:
+            secs = duration(full)
+            if secs < SHORT_BED_SECONDS:
+                log(f"   warning: a short room bed: it comes round every {secs:.1f} s")
+                warnings.append(f"{path}: a room bed that comes round every {secs:.1f} s (under {SHORT_BED_SECONDS} s: "
+                                f"a player who stays in the room hears the same bird or drip return). Lay a second take "
+                                f"after it (joined), or the take re-cut (regrained) or, for water and wind, backwards")
         if role == "music" and warnings is not None:
             small = small_speaker(full)
             if file_l - small > SMALL_SPEAKER_GAP:

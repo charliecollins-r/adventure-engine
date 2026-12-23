@@ -1,0 +1,63 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AdventureEngine } from './AdventureEngine';
+import type { Adventure } from './types';
+
+const obj = (id: string, interactions: unknown[]) => ({
+  id, name: id, description: '', position: { x: 0, y: 0 }, size: { width: 10, height: 10 }, visual: { color: '', label: '' },
+  initial_state: 'default', initially_visible: true, interactions,
+});
+const flag = (f: string) => ({ type: 'set_flag', flag: f, value: 'true' });
+
+/** An opening said sitting down (Follow the Water: her first lines under the wing, lock_input, then she gets up), run
+ *  from the start phase's on_enter, outside any action; and a plain sequence with no locked line. */
+function adventure(): Adventure {
+  return {
+    schema_version: '1.0', metadata: { id: 'locked-test', title: 'Locked' }, setting: { initial_view: 'crash' },
+    flags: {}, items: [],
+    phases: [{ id: 'start', name: 'Start', on_enter: [{ type: 'sequence', in_view: true, beats: [
+      { wait: 1, effects: [{ type: 'message', text: 'Still here.', voice: 'audio/voice/a.mp3', lock_input: true }] },
+      { after_voice: true, wait: 0.4, effects: [{ type: 'message', text: 'Pruitt\'s rules.', voice: 'audio/voice/b.mp3', lock_input: true }] },
+      { after_voice: true, wait: 0.5, effects: [flag('got_up')] },
+    ] }] }],
+    views: [{ id: 'crash', background_key: 'crash', objects: ['tin', 'bird'] }],
+    objects: [
+      obj('tin', [{ verb: 'hand', when: [], then: [flag('machete')] }]),
+      obj('bird', [{ verb: 'look', when: [], then: [{ type: 'sequence', beats: [
+        { effects: [{ type: 'message', text: 'A bird.' }] }, { wait: 2, effects: [flag('flew')] },
+      ] }] }]),
+    ],
+  } as unknown as Adventure;
+}
+
+describe('isLockedMoment: a staged moment still playing', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('holds from the opening\'s first beat to its last, the pauses between locked lines included', () => {
+    const e = new AdventureEngine(adventure());
+    expect(e.isLockedMoment()).toBe(true);        // waiting out the first beat's pause
+    vi.advanceTimersByTime(1000);
+    expect(e.getMessages()).toEqual(['Still here.']);
+    expect(e.isLockedMoment()).toBe(true);
+    e.voiceEnded('audio/voice/a.mp3');
+    expect(e.isLockedMoment()).toBe(true);        // the 0.4 s pause between the lines: a click here once walked her off
+    vi.advanceTimersByTime(400);
+    e.voiceEnded('audio/voice/b.mp3');
+    expect(e.isLockedMoment()).toBe(true);
+    vi.advanceTimersByTime(500);
+    expect(e.getFlags().got_up).toBe('true');
+    expect(e.isLockedMoment()).toBe(false);       // over: clicks play at once again
+  });
+
+  it('a sequence with no locked line is never a locked moment', () => {
+    const e = new AdventureEngine(adventure());
+    vi.advanceTimersByTime(1000); e.voiceEnded('audio/voice/a.mp3'); vi.advanceTimersByTime(400);
+    e.voiceEnded('audio/voice/b.mp3'); vi.advanceTimersByTime(500);
+    expect(e.isLockedMoment()).toBe(false);
+    e.interact('bird', 'look');
+    expect(e.isLockedMoment()).toBe(false);
+    vi.advanceTimersByTime(2000);
+    expect(e.getFlags().flew).toBe('true');
+    expect(e.isLockedMoment()).toBe(false);
+  });
+});

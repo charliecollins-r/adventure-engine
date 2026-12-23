@@ -874,6 +874,24 @@ test('words vs picture: the hero\'s own deed on a thing ("I close his eyes") mus
   assert.deepEqual(check(sc, { showcase: true }), []);
 });
 
+test('words vs picture: a piece that "comes away" from a thing must show where it came from', async () => {
+  const { check } = await import('../lint/words-picture.mjs');
+  const sc = clone(BASE);
+  sc.views[0].objects.push('stump', 'stump_split');
+  // Follow the Water round 21: the machete splits a stick off the stump, and the stump looks the same after
+  const split = [{ type: 'add_item', item: 'ocote' }, { type: 'set_flag', flag: 'stump_split', value: 'true' },
+    { type: 'message', text: 'Ten minutes of hacking and a split stick of heartwood comes away, heavy and sticky.' }];
+  sc.objects.push(obj('stump', [{ verb: 'use_item', item: 'machete', when: [], then: split }]), obj('stump_split', []));
+  assert.ok(has(check(sc, { showcase: true }), /stump use_item machete says "comes away"/), check(sc, { showcase: true }).join('\n'));
+  for (const t of ['A strip of bark peels away.', 'The vine is cut through.', 'The plank splits in two.']) {
+    split[2].text = t;
+    assert.ok(has(check(sc, { showcase: true }), /stump use_item machete says/), t);
+  }
+  // the notch drawn: a sprite shown on the flag the deed sets
+  sc.objects.find((o) => o.id === 'stump_split').visible_when = [{ type: 'flag_is', flag: 'stump_split' }];
+  assert.deepEqual(check(sc, { showcase: true }), []);
+});
+
 test('words vs picture: a threat that comes "nearer" must be seen to, room by room or from a clock event', async () => {
   const { check } = await import('../lint/words-picture.mjs');
   const sc = clone(BASE);

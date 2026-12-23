@@ -5,7 +5,9 @@ A one-shot: leading and trailing silence cut (under -50 dB), an optional `trim` 
 fade-in so the cut never clicks, optional `pieces` (stretches of the take spliced with silences between), a fade-out (`fade`, default 0.08 s), then mastered to its `lufs` by advkit.audio
 (measure, gain, limiter, measure again; a clip under 1.2 s measured looped). A `loop` bed (asked of ElevenLabs as a
 seamless loop) has its last two seconds crossfaded into its first as well (advkit.audio.make_loop, Dec 22 2026), and
-a bed may name a second take (`also`, with no `out` of its own) laid after it into one bed over 40 s; its wrap is
+a bed may name a second take (`also`, with no `out` of its own) laid after it into one bed over 40 s, or be
+`mirror`ed (the take, then the take backwards: water and wind) or `regrain`ed (the take, then its pieces played
+forward in reverse order, advkit.audio.regrained: drips, fire, frogs, birds), so every bed is 40 s or more; its wrap is
 read back from the finished file, played three times: a sample step at the wrap larger than any inside the bed, or the 100 ms round it
 under the bed's own quietest 100 ms and 9 dB under the 4 s round it, stops the build. make_audio.py and make_intro_audio.py skip every sound that has a take here
 (`recorded_outs`), so a recorded clip is never overwritten by a code-made stand-in.
@@ -56,7 +58,7 @@ def splice(src, pieces, tmp):
     return out
 
 
-def loop_bed(src, dst, lufs, also=None, mirror=False, peak_db=None, kbps=64):
+def loop_bed(src, dst, lufs, also=None, mirror=False, peak_db=None, kbps=48, regrain=False):
     """A room bed: the take (with a second take `also` laid after it, advkit.audio.joined, into a bed over 40 s; or,
     `mirror`, the take and then the take played backwards, for running water, which sounds the same either way: twice
     as long before it comes round, from one take), its last two seconds crossfaded into its first, mastered to `lufs`;
@@ -67,8 +69,14 @@ def loop_bed(src, dst, lufs, also=None, mirror=False, peak_db=None, kbps=64):
     x, sr = audio._load_stereo(src)
     if also and os.path.exists(os.path.join(RAW, f'{also}.mp3')):
         x = audio.joined([x, audio._load_stereo(os.path.join(RAW, f'{also}.mp3'))[0]], sr)
+    take = x
     if mirror:
         x = audio.joined([x, x[::-1].copy()], sr)
+    if regrain:
+        # round 21 (the panel: five beds came round every 20 s): the take re-cut, its pieces played forward in reverse
+        # order (advkit.audio.regrained), laid after it, so a bed of drips, crackles or frogs comes round after about
+        # 40 s with no sound played backwards
+        x = audio.joined([x, audio.regrained(take, sr)], sr)
     if peak_db is not None:
         x = audio.steady(x, sr)
     cross = min(2.0, len(x) / sr / 4)
@@ -81,6 +89,8 @@ def loop_bed(src, dst, lufs, also=None, mirror=False, peak_db=None, kbps=64):
         # 96 kbps (Dec 22 2026): nine beds of 22-48 s at 128 put the package over its budget; a bed of leaves,
         # water and insects under the music loses nothing a player hears at 96. 64 since round 20 (Dec 23 2026):
         # the beds grew longer and louder, and the package has no room; heard under the music, 3 dB up, at 64
+        # 48 since round 21 (Dec 23 2026): every bed 40 s or more (five were 20 s), inside the same budget; insects,
+        # leaves and water under the music, about 30 dB down, at 48 kbps
         got = audio.master(w, dst, lufs, channels=2, bitrate=f'{kbps}k',
                            **({'limit': 10 ** (peak_db / 20)} if peak_db is not None else {}))
     rep = audio.wrap_report(dst)
@@ -93,7 +103,7 @@ def make(s):
     src, dst = os.path.join(RAW, f"{s['name']}.mp3"), os.path.join(SCN, s['out'])
     if s.get('loop'):
         got, seam = loop_bed(src, dst, s['lufs'], s.get('also'), s.get('mirror', False), s.get('peak_db'),
-                             s.get('kbps', 64))
+                             s.get('kbps', 48), s.get('regrain', False))
         print(f"  {s['out']}: wrap 100 ms {seam[0]:.1f} dB / 4 s {seam[1]:.1f} dB, step {seam[2]:.3f} (largest inside "
               f"{seam[3]:.3f}), quietest 100 ms inside {seam[4]:.1f} dB")
     else:

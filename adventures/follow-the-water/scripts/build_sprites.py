@@ -88,6 +88,7 @@ def _engine_root():
         d = os.path.dirname(d)
     return os.path.normpath(os.path.join(HERE, "../../.."))
 sys.path.insert(0, os.path.join(_engine_root(), 'tools'))
+import math
 import numpy as np
 from PIL import Image
 from scipy import ndimage
@@ -386,8 +387,33 @@ def low_stroke(cell, k):
     return out
 
 
-for nm, k in (('chop_low_up', -0.75), ('chop_low', 0.95)):
-    (cc,), LW, LH = S.cells([low_stroke(POSE_CELLS['chop_down'], k)], anchor='feet', pad=1)
+def turn_blade(cell, deg):
+    """The cell with its blade (every column past her fist) turned `deg` degrees clockwise about the fist, each
+    pixel taken whole from the drawn blade (nearest, no new colour): round 21 (the panel: the lane's stroke ended in the
+    air over the tangle's corner), the stroke struck down into the tops, about 50 degrees below level, where the shear
+    could only stretch the blade."""
+    rgb = cell[..., :3].astype(int)
+    al = cell[..., 3] > 0
+    skin = al & (rgb[..., 0] > rgb[..., 1] + 30)
+    xf = int(np.nonzero(skin.any(0))[0].max())
+    py, px = float(np.nonzero(al[:, xf + 1])[0].mean()), xf + 0.5
+    h, w = cell.shape[:2]
+    pad = w - xf
+    out = np.zeros((h + 2 * pad, w, 4), np.uint8)
+    out[pad:pad + h, :xf + 1] = cell[:, :xf + 1]
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    for oy in range(out.shape[0]):
+        for ox in range(xf + 1, w):
+            X, Y = ox + 0.5 - px, oy - pad + 0.5 - py
+            ix, iy = int(math.floor(c * X + s * Y + px)), int(math.floor(-s * X + c * Y + py))
+            if xf + 1 <= ix < w and 0 <= iy < h and al[iy, ix]:
+                out[oy, ox] = cell[iy, ix]
+    return out
+
+
+for nm, cell in (('chop_low_up', low_stroke(POSE_CELLS['chop_down'], -0.75)),
+                 ('chop_low', turn_blade(POSE_CELLS['chop_down'], 80))):
+    (cc,), LW, LH = S.cells([cell], anchor='feet', pad=1)
     save([cc], f'nell_{nm}_r', frame_rate=0)
     POSES[nm] = {'frame_width': LW, 'frame_height': LH}
 
@@ -787,6 +813,30 @@ tito_cells = [pupils(c) for c in tito_cells]
 tc, TW, TH = S.cells(tito_cells, anchor='feet', pad=1)
 # his third frame (talking) came out touching the next man's rope coil, so his mouth is drawn on the first, under the
 # grey moustache, like Nell's
+
+
+def rope_coil(cell, cx=15.5, cy=31.0, rx=5.2, ry=7.0):
+    """round 21 (the panel: his Look says "a coil of rope over his shoulder", voiced, and none was drawn): a coil of
+    rope hung from the strap on his right shoulder at his side, an oval ring two pixels thick with the rope's lay in it
+    and a dark edge each side, drawn on his frame pixel by pixel."""
+    out = cell.copy()
+    h, w = out.shape[:2]
+    light, mid, dark, ink = (190, 158, 100), (150, 118, 70), (108, 80, 46), (52, 36, 22)
+    for y in range(h):
+        for x in range(w):
+            r = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2
+            if 0.5 <= r <= 1.0:
+                ang = math.atan2(y + 0.5 - cy, x + 0.5 - cx)
+                c = light if -2.4 < ang < -0.6 else dark if 0.6 < ang < 2.4 else mid
+                if (x + y) % 3 == 0 and c != dark:      # the lay of the rope
+                    c = mid if c == light else dark
+                out[y, x] = (*c, 255)
+            elif 1.0 < r <= 1.38 or 0.33 <= r < 0.5:
+                out[y, x] = (*ink, 255)
+    return out
+
+
+tc = [rope_coil(c) for c in tc]
 save([tc[0], tc[0], tc[0], tc[1]], 'tito', frame_rate=1)
 sl, own = portrait
 pk = (sl[0].stop - sl[0].start) / 66
@@ -916,6 +966,57 @@ drawn_mouth_overlay('sprites/tito.png', 57, 61, 4, [(28, 16), (28, 16), (28, 16)
 drawn_mouth_overlay('sprites/launch_look.png', 100, 45, 1, [(55, 19)], width=2, shapes=2,
                     out='sprites/launch_look_mouth.png')
 save([lcc[2]], 'launch_wave', frame_rate=0)
+
+
+# round 21 (the panel: the launch's run-in barely read, and its hull left no wake): the foam it throws while it runs in,
+# drawn on the game grid and run under the hull on the floor layer (build_adventure.py `launch_foam`): a bow wave
+# curling off the stem, broken white along the waterline, and two wake lines spreading astern, the dots stepping back
+# a pixel a frame. FOAM_SIDE columns either side of the 100-wide hull; the sheet's foot is FOAM_DROP rows under the
+# hull's (the bow's stem at column 2, its keel 17..87 on the hull's last row, the stern at 93).
+FOAM_SIDE, FOAM_DROP = 30, 3
+
+
+def launch_foam(frames=4):
+    w, h = 100 + 2 * FOAM_SIDE, 12
+    white, pale, dim = (232, 228, 210), (196, 186, 158), (156, 142, 110)
+    cells = []
+    foot = h - 1 - FOAM_DROP                            # the hull's last row on this sheet
+    for f in range(frames):
+        a = np.zeros((h, w, 4), np.uint8)
+
+        def put(x, y, c):
+            if 0 <= x < w and 0 <= y < h:
+                a[y, x] = (*c, 255)
+        keel = FOAM_SIDE + 17                           # where the hull's foot starts, under the bow
+        for k in range(26):                             # the bow wave: a white roll pushed ahead of the stem
+            x = keel - k
+            top = foot - 5 + abs(k - 12) // 3
+            for y in range(top, foot + 2):
+                c = white if y < foot + 1 and (x + y + f) % 4 else pale
+                put(x, y, c)
+        for k in range(6):                              # spray thrown off it, stepping forward a frame at a time
+            put(keel - 27 - k - (f % 2), foot - 2 + (k + f) % 3, pale if k < 3 else dim)
+        for x in range(keel, FOAM_SIDE + 93):           # broken white along the waterline, two rows
+            if (x + f) % 4:
+                put(x, foot + 1, white if (x + f) % 7 else pale)
+            if (x + 2 * f) % 3 == 0:
+                put(x, foot + 2, pale)
+        stern = FOAM_SIDE + 92
+        for k in range(w - stern):                      # the churn at the stern, then two wake lines spreading astern
+            c = white if k < 10 else pale if k < 20 else dim
+            if k < 6:
+                for y in range(foot - 2, foot + 2):
+                    if (k + y + f) % 3:
+                        put(stern + k, y, white)
+            elif (k + f) % 4 != 3:
+                for d in (0, 1):                        # each line two rows thick
+                    put(stern + k, foot - 2 - k // 7 + d, c)
+                    put(stern + k, foot + 1 + k // 8 + d, c)
+        cells.append(a)
+    return cells
+
+
+save(launch_foam(), 'launch_foam', frame_rate=8)
 
 # ── the Cub in flight, for the intro: propeller blurred, then stopped with smoke at the tail ─────────────────────────
 # Frame 1's piece also holds the first smoke puffs ahead of its propeller disc (they sit between the two planes on the
@@ -1185,8 +1286,38 @@ save([_ft], 'lane_brush')
 # the tops' trunks pushed to the lane's sides, each a grey-brown log three pixels thick with its bark lit along the top,
 # a dark underside and contact shadow, and a fresh ochre cut face at each end; a few torn leaves by them. Drawn in code
 # on the grid; shown when the lane is cut (build_adventure.py lane_debris)
+# round 21 (the panel: the cut tops read as two clean dowels): the leafy crowns the strokes cut off lie in two brush
+# piles at the lane's sides, each a clump cut whole from the fallen tops' own sheet (_ft: its left crown and its right
+# one), a step darker, set beside the log ends; the logs are drawn over them. BRUSH: (x0, y0, x1, y1) on _ft.
+BRUSH = ((0, 14, 34, 50), (50, 10, 84, 42))
+SIDE = 14                                               # columns added each side of the old 96 for the piles
+
+
+def brush_clump(box, dark=0.96, seed=21):
+    """The clump inside a ragged dome (a half ellipse on its foot, its rim nibbled a pixel or two), so no straight
+    crop edge shows."""
+    x0, y0, x1, y1 = box
+    c = _ft[y0:y1, x0:x1].copy()
+    c[..., :3] = (c[..., :3].astype(float) * dark).round().astype(np.uint8)
+    hh, ww = c.shape[:2]
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:hh, 0:ww]
+    r = ((xx + 0.5 - ww / 2) / (ww / 2)) ** 2 + ((yy + 0.5 - hh) / hh) ** 2
+    c[r > 1 - rng.uniform(0, 0.12, (hh, ww)), 3] = 0
+    ys = np.nonzero(c[..., 3].any(1))[0]
+    return c[ys.min():ys.max() + 1]
+
+
 def lane_debris(w=96, h=22, seed=20):
     rng = np.random.default_rng(seed)
+    clumps = [brush_clump(b) for b in BRUSH]
+    top = max(c.shape[0] for c in clumps) - 6           # the piles stand taller than the logs' strip
+    full = np.zeros((h + top, w + 2 * SIDE, 4), np.uint8)
+    for c, x in ((clumps[0], 0), (clumps[1], w + 2 * SIDE - clumps[1].shape[1])):
+        ch, cw = c.shape[:2]
+        y = h + top - ch
+        on = c[..., 3] > 0
+        full[y:y + ch, x:x + cw][on] = c[on]
     a = np.zeros((h, w, 4), np.uint8)
     leaves = [(58, 96, 34), (80, 122, 42), (104, 146, 52), (46, 76, 28)]
     lit, bark, dark, ink, shade = (150, 134, 104), (112, 98, 76), (76, 64, 50), (26, 20, 14), (34, 27, 18)
@@ -1221,7 +1352,9 @@ def lane_debris(w=96, h=22, seed=20):
         for k in range(int(rng.integers(3, 5))):
             a[y - (k % 2), x + k] = (*leaves[(c + k) % 4], 255)
         a[y + 1, x:x + 2] = (*ink, 255)
-    return a
+    on = a[..., 3] > 0                                  # the logs and leaves over the piles
+    full[top:, SIDE:SIDE + w][on] = a[on]
+    return full
 
 
 save([lane_debris()], 'lane_debris')
@@ -1250,6 +1383,49 @@ def bunch_cut():
 
 
 save([bunch_cut()], 'banana_bunch_cut')
+
+
+# round 21 (the panel: "a split stick of heartwood comes away" and the ridge's stump stayed pixel for pixel the same):
+# each amber-hearted stump once split, cut from the painting and drawn over it (build_adventure.py `stump_split`,
+# `stump_east_split`): the glowing orange heart darkened to amber pitch where the air has got at it, and the split-out
+# notch down its middle, a dark wedge with one column of fresh pale wood on its lit side. STUMP_SPLIT: (x0, y0, x1, y1)
+# in game pixels round the heart, its foot on a whole 720-unit row (y1 a multiple of 3), and the notch's top centre,
+# width and depth.
+STUMP_SPLIT = {'stump_split': ((246, 93, 292, 156), (268, 99), 7, 30),
+               'stump_east_split': ((450, 180, 480, 207), (466, 186), 5, 15)}
+
+
+def stump_split(box, notch, nw, depth):
+    a = np.array(Image.open('backgrounds/source/ridge_low.png').convert('RGB')).astype(int)
+    x0, y0, x1, y1 = box
+    c = a[y0:y1, x0:x1].copy()
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    heart = (r > 120) & (r > g + 30) & (g >= b)        # the glowing resin
+    out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    # amber pitch: each resin pixel's brightness rank kept, its colour from three ambers (no orange glow left)
+    lum = r + g + b
+    lo, hi = np.percentile(lum[heart], 10), np.percentile(lum[heart], 90)
+    t = np.clip((lum - lo) / max(1, hi - lo), 0, 1)
+    ambers = np.array([(64, 36, 14), (112, 70, 24), (158, 108, 42)])
+    k = np.minimum((t * 3).astype(int), 2)
+    out[heart, :3] = ambers[k[heart]]
+    out[heart, 3] = 255
+    nx, ny = notch
+    ny = y0 + int(np.nonzero(heart[:, nx - x0])[0].min()) + 1   # the notch starts inside the heart's top
+    for d in range(depth):                              # the wedge narrows to a point
+        half = max(0, round((nw / 2) * (1 - d / depth)))
+        y = ny + d - y0
+        for x in range(nx - half, nx + half + 1):
+            xx = x - x0
+            if not (0 <= y < out.shape[0] and 0 <= xx < out.shape[1]) or not heart[y, xx]:
+                continue
+            col = (204, 168, 110) if x == nx - half else (22, 13, 8) if x == nx + half else (44, 27, 15)
+            out[y, xx] = (*col, 255)
+    return out.astype(np.uint8)
+
+
+for _nm, (_box, _notch, _w, _d) in STUMP_SPLIT.items():
+    save([stump_split(_box, _notch, _w, _d)], _nm)
 
 
 # the swath's find: a canvas mail sack thrown out of the Cub when she hit the first trees, lying on its side with the

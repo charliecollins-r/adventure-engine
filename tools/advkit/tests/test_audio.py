@@ -185,6 +185,21 @@ class SmallSpeaker(unittest.TestCase):
             self.assertIn("mostly bass", warns[0])
             self.assertEqual(audio.check(adv, log=lambda *_: None), [])      # no list: not measured at all
 
+    def test_check_warns_on_a_short_room_bed_without_failing(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            self._piece(d, "short.mp3", 0.1, 0.1)                            # 4 s, a room's bed
+            self._piece(d, "intro.mp3", 0.1, 0.1)                            # 4 s, an intro scene's loop only
+            adv = os.path.join(d, "adventure.json")
+            with open(adv, "w") as f:
+                json.dump({"setting": {"intro_scenes": [{"loop": "intro.mp3"}]},
+                           "views": [{"id": "a", "ambient_audio": "short.mp3"}]}, f)
+            warns = []
+            audio.check(adv, log=lambda *_: None, warnings=warns)
+            self.assertEqual(len(warns), 1)
+            self.assertIn("short.mp3", warns[0])
+            self.assertIn("room bed", warns[0])
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -227,3 +242,17 @@ def test_master_keeps_a_loop_starting_on_its_first_sample(tmp_path):
     audio.master(str(src), str(dst), -20, channels=2)
     y, _ = audio._load_stereo(str(dst))
     assert int(np.argmax(np.abs(y.mean(1)) > 0.01)) < 20       # no 5 ms (220 samples) of the limiter's delay
+
+
+def test_regrained_plays_each_piece_forward_in_reverse_order():
+    import numpy as np
+    from advkit import audio
+    sr = 1000
+    x = np.arange(sr * 10, dtype=float)                    # a ramp: each sample says where it came from
+    y = audio.regrained(x, sr, grain=2.5, crossfade=0.1)
+    k = int(0.1 * sr)
+    assert len(y) == len(x) - 3 * k                        # four pieces, three joins
+    assert y[0] == 7500 and y[100] == 7600                 # the last piece first, played forward
+    assert y[-1] == 2499                                   # the first piece last
+    st = np.stack([x, x], 1)
+    assert audio.regrained(st, sr).shape[1] == 2

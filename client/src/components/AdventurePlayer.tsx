@@ -9,7 +9,7 @@ import { resolveAsset } from '../engine/assetResolver';
 import { BackBar, GameView } from './GameView';
 import { CHOICE_ACTION, clickActionKey, emptyClickWalks, isNextLineClick } from '../clickAction';
 import { quickExitAllowed } from '../quickExit';
-import { type HeldClick, heldClickTurn } from '../heldClick';
+import { type HeldClick, heldClickTurn, holdsForMoment } from '../heldClick';
 import { openingSkipStep, startOpeningSkip, type OpeningSkip } from '../openingSkip';
 import { useCursors } from '../cursors';
 import { CursorPanel } from './CursorPanel';
@@ -1807,17 +1807,22 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   }, [engine, bump, adventure]);
   /** A click held through a locked walk (heldClick.ts): played once the walk has ended and the input is free. */
   const objectClickRef = useRef<(objectId: string, as?: { verb: string; item?: string }) => void>(() => {});
+  // the click held through a staged moment (only the latest one: a newer click replaces it)
+  const stagedHeldRef = useRef<HeldClick | null>(null);
   const playHeld = (held: HeldClick) => {
+    if (held.staged && stagedHeldRef.current !== held) return;   // replaced by a newer click
     const e = engineRef.current;
     const w = walkRef.current;
     const turn = heldClickTurn(held, {
       viewId: e.getCurrentView().id, gameOver: e.isGameOver(), inputLocked: inputLockedRef.current,
       overlay: !!(e.getDialogue() || e.getActiveWidget()), coop: !!coopRef.current,
       walking: !w ? 'none' : w.locked ? 'scripted' : 'player', ms: performance.now(),
+      staged: e.isLockedMoment() || e.isStaging(),
     });
+    if (held.staged && turn !== 'wait') stagedHeldRef.current = null;
     if (turn === 'run') objectClickRef.current(held.objectId, { verb: held.verb, item: held.item });
     else if (turn === 'wait') {
-      if (w?.locked) { w.held = held; return; }      // another crossing follows: it plays as that one ends
+      if (w?.locked && !held.staged) { w.held = held; return; }      // another crossing follows: it plays as that one ends
       window.setTimeout(() => playHeld(held), 120);
     }
   };
@@ -2100,6 +2105,20 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const itemId = as ? as.item : selectedItem ?? undefined;
       const verb = itemId ? 'use_item' : as ? as.verb : activeVerb === 'auto' ? engine.smartVerb(objectId) : activeVerb;
       const cursorVerb = as ? as.verb : activeVerb;
+      // A staged moment still playing (an opening's lines said sitting down, engine.isLockedMoment()): a click that
+      // would move him is held and played once the moment is over, never run in a pause between its lines (heldClick.ts)
+      if (!stamp && !coopRef.current && engine.isLockedMoment()) {
+        const from = drawnAt() ?? undefined;
+        const movesHero = walkableNow() && !engine.actsInPlace(objectId, verb, itemId)
+          && (verb === 'look' ? !!engine.getLookApproach(objectId, from) : verb === 'talk' ? !!engine.getTalkApproach(objectId, from) : true);
+        if (holdsForMoment({ locked: true, coop: false, verb, movesHero })) {
+          const held: HeldClick = { objectId, verb: as ? as.verb : verb === 'use_item' ? activeVerb : verb, item: itemId,
+            viewId: engine.getCurrentView().id, at: performance.now(), staged: true };
+          stagedHeldRef.current = held;
+          playHeld(held);
+          return;
+        }
+      }
       const plan = clickPlanRef.current(objectId, verb, itemId);
       const { own, action } = plan;
       // A try that only gets a line keeps the item in hand, to try on the next thing (as the classic games did); a use
@@ -2213,6 +2232,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     // a floor click under Look, Hand or Talk is a walk, not a use of that verb (the badge's count stays honest)
     const walks = emptyWalks(point);
     if (!selectedItem && (!walks || activeVerb === 'move' || activeVerb === 'auto')) markVerbUsed(activeVerb);
+    // a staged moment still playing (an opening's lines said sitting down): a floor click doesn't walk him off mid-scene
+    if (point && walks && !coopRef.current && engine.isLockedMoment()) { skipTalk(true); return; }
     if (point && walks) {
       cutTalk('walk');   // walking off is a new action: the rest of what was being said is dropped
       startWalk(point, null);

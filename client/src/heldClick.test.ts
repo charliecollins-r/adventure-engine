@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { HELD_CLICK_MS, heldClickTurn } from './heldClick';
+import { HELD_CLICK_MS, STAGED_CLICK_MS, heldClickTurn, holdsForMoment } from './heldClick';
 
 const held = { objectId: 'machete_tin', verb: 'hand', viewId: 'crash', at: 1000 };
 const now = { viewId: 'crash', gameOver: false, inputLocked: false, overlay: false, coop: false, walking: 'none' as const, ms: 2000 };
@@ -23,5 +23,29 @@ describe('a click held through a scripted walk', () => {
     expect(heldClickTurn(held, { ...now, overlay: true })).toBe('drop');
     expect(heldClickTurn(held, { ...now, walking: 'player' })).toBe('drop');
     expect(heldClickTurn(held, { ...now, inputLocked: true, ms: held.at + HELD_CLICK_MS + 1 })).toBe('drop');
+  });
+});
+
+describe('a click held through a staged moment (an opening said sitting down)', () => {
+  const staged = { ...held, staged: true };
+  it('waits while the moment plays (its beats, its pose, its walk), then plays', () => {
+    expect(heldClickTurn(staged, { ...now, staged: true })).toBe('wait');
+    expect(heldClickTurn(staged, now)).toBe('run');
+  });
+  it('a walk\'s held click does not wait for staging, a staged one waits longer', () => {
+    expect(heldClickTurn(held, { ...now, staged: true })).toBe('run');
+    expect(heldClickTurn(staged, { ...now, staged: true, ms: held.at + HELD_CLICK_MS + 1 })).toBe('wait');
+    expect(heldClickTurn(staged, { ...now, staged: true, ms: held.at + STAGED_CLICK_MS + 1 })).toBe('drop');
+  });
+  it('holds a click that would move the hero, never a Look or Talk answered where he is, nor in a shared game', () => {
+    const base = { locked: true, coop: false, verb: 'hand', movesHero: true };
+    expect(holdsForMoment(base)).toBe(true);
+    expect(holdsForMoment({ ...base, verb: 'move' })).toBe(true);
+    expect(holdsForMoment({ ...base, verb: 'use_item', movesHero: false })).toBe(true);
+    expect(holdsForMoment({ ...base, verb: 'look', movesHero: false })).toBe(false);
+    expect(holdsForMoment({ ...base, verb: 'talk', movesHero: false })).toBe(false);
+    expect(holdsForMoment({ ...base, verb: 'look', movesHero: true })).toBe(true);
+    expect(holdsForMoment({ ...base, locked: false })).toBe(false);
+    expect(holdsForMoment({ ...base, coop: true })).toBe(false);
   });
 });

@@ -2,41 +2,71 @@
   "adventure": "follow-the-water",
   "title": "Follow the Water",
   "date": "2026-12-23",
-  "commit": "67045d6",
-  "round": 20,
+  "commit": "9782316",
+  "round": 21,
   "panel": 5,
   "status": "red",
   "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
   "reviewers": "An independent five-reviewer panel (critic, player, designer, director with the polish lead folded in, builder) run by the coordinator, on real play (play.cjs --mouse --film) and the full tour.",
-  "average": 9.45,
-  "why": "Red at 9.45: the critic, the player, the designer and the builder are ready; the director (9.30) is not. The fallen tops at the crash room's foot still read as sticks, not treetops, and leave nothing behind once cut; on \"Here! Over here!\" Nell stands idle with her arms down and the launch ends on the gravel; the opening's crash has no punch; the machete's grip floats over the tin; the lane chop is overhead; a click on the machete during the walk out from under the wing is dropped silently; the fig theme ticks at its wrap, the jungle theme and the beds come round too soon (the creek's in 13 s) and sit low, the cave, chicle and ruin beds spike; Tito's eyes are blank.",
+  "average": 9.36,
+  "why": "Red at 9.36: only the designer (9.5) is ready. A Hand on the machete during Nell's seated opening lines walks her to the tin, and then the opening's seated pose plays again there, on the tin's lid, for about 10 s; the lane chop swings at air above the tangle; the launch's run-in moves about 16 px with no wake; the crash push-in is spread thin over 7 s; the swath exit fades before she walks the cut lane; the cut tops read as two clean dowels; the ridge's ocote stump is unchanged after its heartwood is split out; Don Tito's Look names a rope coil nobody drew; five room beds are 20 s loops; Energy is 2 of 5 at the ridge on the main route; the falls' rainbow is half under far_river's box.",
   "next": [
-    "The fallen tops as three or four uneven treetops at angles (one Gemini sprite), two cut log sections left at the lane's sides after the chop (director).",
-    "The climax: she waves through her call until the card; the launch stops in the water, a band of water under its hull, clear of her (director).",
-    "The opening's crash with punch: a flash, a shake, a burst of leaves and branches, a push-in so the Cub reads larger (director, critic).",
-    "The machete inside the tin (director).",
-    "The lane chop in low strokes (director).",
-    "A click during the scripted walk out from under the wing is held and played as it ends (player).",
-    "Sound: the fig theme's wrap blended, the jungle theme and the beds longer, the beds 3 dB up, the cave, chicle and ruin beds' peaks held near -12 dBFS (director).",
-    "Tito's pupils (director)."
+    "A click during the opening's staged moment held until it is over (every game), with a play.cjs check (critic, player, builder).",
+    "The lane chop lands in the heap: she stands up-left of it, facing down-right (director).",
+    "The launch's run-in longer, on water, with a foam wake under the hull while it moves (director).",
+    "The crash push-in held near 1.06, then 1.06 to 1.3 over the last 1.5 s into the flash (director).",
+    "After the chop she walks down the cut lane past the logs before the fade (designer).",
+    "The cut tops: logs with a leafy brush pile at the sides (critic).",
+    "The ocote stump split: a notch, the heart darkened to pitch; a words-picture check for 'comes away' (critic, builder).",
+    "Don Tito's rope coil drawn, or the words cut (critic).",
+    "Five room beds lengthened to about 40 s; an audio check for short bed loops (director, builder).",
+    "One free food on the trail to the ridge (player).",
+    "The falls' rainbow clickable (polish)."
   ],
   "owner_asks": [],
-  "since": "round 19 (9.15, five reviewers); its fixes: the river climax framing (the launch in clear water, a mark facing it), the fallen tops seated with debris after the chop, the banana chop upward, the side-on torch, the capuchin's tail, Tito's mouth, the machete in the tin, the trail talk range, a fuller horn.",
+  "since": "round 20 (9.45, five reviewers); its fixes: the fallen tops as treetops with cut logs left after, the climax wave and the launch in the water, the crash's flash, shake and leaf burst, the machete in the tin, low lane strokes, a click held through the walk out from under the wing, longer themes and beds, Tito's pupils.",
   "personas": [
     {
       "persona": "critic",
-      "score": 9.45,
+      "score": 9.4,
       "potential": 9.6,
-      "ready": true,
+      "ready": false,
       "lenses": "Critic, AI Skeptic, Streamer",
-      "verdict": "Ready. The opening's crash is the one beat a streamer would talk over: the Cub goes into the trees with no impact.",
+      "verdict": "Not ready: the machete click in the opening replays the seated pose on the tin, the first thing an impatient player sees go wrong; the cut tops read as dowels; the stump and Tito's rope say what the picture doesn't show.",
       "improvements": [
         {
-          "title": "The crash with punch",
-          "summary": "The Cub slides into the canopy with a small shake and no impact.",
-          "where": "adventures/follow-the-water/scripts/build_adventure.py (_plane_scene)",
-          "fix": "A flash, a stronger shake, a burst of leaves and branches at the impact, a push-in.",
+          "title": "A click during the seated opening is held",
+          "summary": "During her seated first lines, a Hand on the machete makes her stand, walk, kneel and take it; then the opening's seated pose comes back at the tin, boots on its lid, for about 10 s, before she stands and walks back for \"Pruitt's rules\".",
+          "where": "client/src/components/AdventurePlayer.tsx",
+          "fix": "Hold a click made during an opening's staged pose or locked lines until the moment is over (as a scripted walk's is held), for every game; a Look answered in place still answers.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The cut tops as logs and brush",
+          "summary": "After the chop the tops are two clean dowel-like logs.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Leave a leafy brush pile at the sides as well as the logs, drawn in code.",
           "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The ocote stump split",
+          "summary": "\"A split stick of heartwood comes away\", and the stump is pixel-identical.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "A split-out notch state, the resin heart darkened from orange to amber pitch, drawn in code.",
+          "gain": 0.05,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Don Tito's rope coil",
+          "summary": "His Look names a coil of rope over his shoulder; none is drawn.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Draw a small coil on his sprites, or cut the words.",
+          "gain": 0.03,
           "effort": "S",
           "needs_owner": false
         }
@@ -44,18 +74,27 @@
     },
     {
       "persona": "player",
-      "score": 9.5,
-      "potential": 9.6,
-      "ready": true,
+      "score": 9.2,
+      "potential": 9.5,
+      "ready": false,
       "lenses": "Casual Player, Adventure Veteran",
-      "verdict": "Ready. A click on the machete as she gets up from under the wing gets nothing at all.",
+      "verdict": "Not ready: a click during the first lines sends her off and the seated pose plays again on the tin; Energy is low (2 of 5) by the ridge on the main route.",
       "improvements": [
         {
-          "title": "A click during the walk out is dropped",
-          "summary": "Clicks while she walks out from under the wing are ignored without a word.",
+          "title": "A click during the seated opening is held",
+          "summary": "During her seated first lines, a Hand on the machete makes her stand, walk, kneel and take it; then the opening's seated pose comes back at the tin, boots on its lid, for about 10 s, before she stands and walks back for \"Pruitt's rules\".",
           "where": "client/src/components/AdventurePlayer.tsx",
-          "fix": "Hold the click and play it as the walk ends.",
-          "gain": 0.03,
+          "fix": "Hold a click made during an opening's staged pose or locked lines until the moment is over (as a scripted walk's is held), for every game; a Look answered in place still answers.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "Food on the way to the ridge",
+          "summary": "Energy reads 2 of 5 at the ridge on the main route.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "One free food on the trail-to-ridge path, eaten where it lies.",
+          "gain": 0.05,
           "effort": "S",
           "needs_owner": false
         }
@@ -67,14 +106,14 @@
       "potential": 9.6,
       "ready": true,
       "lenses": "Game Designer, World Builder",
-      "verdict": "Ready. The cut lane should leave something of the tops behind.",
+      "verdict": "Ready. The swath's exit fades before the payoff: she should walk the lane she just cut.",
       "improvements": [
         {
-          "title": "Debris after the chop",
-          "summary": "Once cut, the tops vanish without a trace.",
-          "where": "adventures/follow-the-water/scripts/build_sprites.py (lane_debris)",
-          "fix": "Two cut log sections pushed to the lane's sides.",
-          "gain": 0.02,
+          "title": "Walk the cut lane",
+          "summary": "After the chop the fade comes before she walks the lane she cleared.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Walk her down the cut lane past the logs before the fade.",
+          "gain": 0.05,
           "effort": "S",
           "needs_owner": false
         }
@@ -83,71 +122,53 @@
     {
       "persona": "director",
       "score": 9.3,
-      "potential": 9.55,
+      "potential": 9.6,
       "ready": false,
       "lenses": "Film Director, Art and Sound Director, Polish Lead",
-      "verdict": "Not ready: the fallen tops, the climax's idle arms and beached launch, the crash, the machete's floating grip, the overhead lane chop, the music's wrap and short beds, Tito's blank eyes.",
+      "verdict": "Not ready: the lane chop swings at air above the tangle; the launch's run-in is about 16 px with no wake; the crash push-in is spread over 7 s; five room beds are 20 s loops; the falls' rainbow is 47% under far_river.",
       "improvements": [
         {
-          "title": "Fallen tops read as sticks",
-          "summary": "The pile reads as an X of sticks, not treetops.",
-          "where": "adventures/follow-the-water/scripts/build_sprites.py (seat_tops)",
-          "fix": "Three or four uneven treetops with leaf masses at angles, one Gemini sprite.",
+          "title": "The chop lands in the heap",
+          "summary": "She faces right and the stroke ends above the tangle's top-left corner.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Stand her up-left of the heap facing down-right.",
+          "gain": 0.08,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "The launch runs in with a wake",
+          "summary": "The launch moves about 16 px; the hull has no wake.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "A longer run on the water and a foam strip under the hull while it moves.",
           "gain": 0.06,
-          "effort": "M",
-          "needs_owner": false
-        },
-        {
-          "title": "The climax",
-          "summary": "Idle with arms down on her call; the launch ends on the gravel.",
-          "where": "adventures/follow-the-water/scripts/build_adventure.py (WAVE, launch_wave)",
-          "fix": "Wave until the card; stop the launch about 20 game pixels out with water under its hull.",
-          "gain": 0.05,
           "effort": "S",
           "needs_owner": false
         },
         {
-          "title": "The crash",
-          "summary": "No impact.",
-          "where": "adventures/follow-the-water/scripts/build_adventure.py (_plane_scene)",
-          "fix": "Flash, shake, leaf burst, push-in.",
+          "title": "The crash push-in with punch",
+          "summary": "The zoom is spread over 7 s.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "Hold near 1.06, then 1.06 to 1.3 over the last 1.5 s into the flash.",
           "gain": 0.04,
           "effort": "S",
           "needs_owner": false
         },
         {
-          "title": "The machete",
-          "summary": "The grip floats over the tin's rim.",
-          "where": "adventures/follow-the-water/scripts/build_sprites.py (machete_in_tin)",
-          "fix": "Lay it fully inside the tin.",
-          "gain": 0.02,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "The lane chop",
-          "summary": "Overhead strokes under a line that says low strokes.",
-          "where": "adventures/follow-the-water/scripts/build_sprites.py (low_stroke)",
-          "fix": "Low strokes.",
-          "gain": 0.02,
-          "effort": "S",
-          "needs_owner": false
-        },
-        {
-          "title": "Sound",
-          "summary": "The fig theme ticks at its wrap; the jungle theme and the beds come round soon and sit low; three beds spike.",
-          "where": "adventures/follow-the-water/scripts/make_music.py, make_recorded_sfx.py",
-          "fix": "Blend the wrap, lengthen, 3 dB up, hold the peaks near -12 dBFS.",
+          "title": "Longer room beds",
+          "summary": "Aguada, cave, chicle, ruin and swath are 20 s loops.",
+          "where": "adventures/follow-the-water/scripts/make_audio.py",
+          "fix": "About 40 s from the existing takes, each joined with its own reverse.",
           "gain": 0.04,
           "effort": "S",
           "needs_owner": false
         },
         {
-          "title": "Tito's eyes",
-          "summary": "Blank whites.",
-          "where": "adventures/follow-the-water/scripts/build_sprites.py (tito)",
-          "fix": "A dark pupil in each.",
-          "gain": 0.01,
+          "title": "The rainbow clickable",
+          "summary": "The falls' rainbow is 47% covered by far_river.",
+          "where": "adventures/follow-the-water/scripts/build_adventure.py",
+          "fix": "List the rainbow last or fit its box.",
+          "gain": 0.02,
           "effort": "S",
           "needs_owner": false
         }
@@ -155,18 +176,36 @@
     },
     {
       "persona": "builder",
-      "score": 9.5,
+      "score": 9.4,
       "potential": 9.6,
-      "ready": true,
+      "ready": false,
       "lenses": "Builder, AI Agent",
-      "verdict": "Ready. The held click belongs in the engine for every game, with a test.",
+      "verdict": "Not ready: the wake click is an engine gap every game shares, and two checks would have caught this round's finds: a line saying a thing comes away while nothing changes, and a room bed looped under 30 s.",
       "improvements": [
         {
-          "title": "A general held click",
-          "summary": "Make the fix for the dropped click general, tested and documented.",
-          "where": "client/src/heldClick.ts",
-          "fix": "A pure helper with a test, the schema's click rules updated.",
-          "gain": 0.02,
+          "title": "A click during the seated opening is held",
+          "summary": "During her seated first lines, a Hand on the machete makes her stand, walk, kneel and take it; then the opening's seated pose comes back at the tin, boots on its lid, for about 10 s, before she stands and walks back for \"Pruitt's rules\".",
+          "where": "client/src/components/AdventurePlayer.tsx",
+          "fix": "Hold a click made during an opening's staged pose or locked lines until the moment is over (as a scripted walk's is held), for every game; a Look answered in place still answers.",
+          "gain": 0.1,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "A words-picture check for deeds",
+          "summary": "A Hand line saying something comes away or is cut while nothing on the object changes.",
+          "where": "tools/lint/",
+          "fix": "Extend the words-picture lint, tested.",
+          "gain": 0.04,
+          "effort": "S",
+          "needs_owner": false
+        },
+        {
+          "title": "A short bed loop check",
+          "summary": "Room beds loop every 20 s.",
+          "where": "tools/advkit/audio.py",
+          "fix": "Warn on a room bed loop under about 30 s, tested.",
+          "gain": 0.03,
           "effort": "S",
           "needs_owner": false
         }

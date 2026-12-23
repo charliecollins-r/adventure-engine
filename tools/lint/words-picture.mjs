@@ -9,7 +9,7 @@
 //    fields outside interactions, hints and words). Then the player reads "the lights are out" over a lit room. A
 //    phrase the thing's other lines say too is a description, not a change; a flag only a Look sets changes nothing.
 //  - a reaction: a line in an interaction (any verb) or an event that says the thing changes as he acts ("It flinches,
-//    glows brighter, then settles"), when that action draws nothing: no visual effect (show/hide, set_state,
+//    glows brighter, then settles"; "a split stick of heartwood comes away": a piece split, cut or torn off it), when that action draws nothing: no visual effect (show/hide, set_state,
 //    set_animation, play_animation, move_object, play_pose, traverse, visual_cue, camera_zoom, set_character), no flag
 //    set that the room's pictures read, and no cut away (set_view, show_closeup, play_cutscene, game_over).
 //  - a deed: a Hand, use or Move line where the hero does something to a thing you can see ("I close his eyes", "I set
@@ -37,6 +37,11 @@ export const CHANGE_PHRASES = [
   '(?:flares|flared) up', '(?:dies|died|dying) (?:down|out|away)', 'fades (?:out|away|to black)',
   '(?:swings|swung|slides|slid|springs|sprang|sprung|falls|fell|pops|popped|flies|flew|bursts|grinds|creaks|creaked|eases|eased|hisses|hissed|snaps|snapped|clicks|clicked|irises|irised|peels|peeled|cracks|cracked|breaks|broke) (?:open|shut|closed|apart)',
   '(?:pops|popped|snaps|snapped|breaks|broke|comes|came) (?:off|free|loose)',
+  // a piece taken off the thing (Follow the Water round 21: "a split stick of heartwood comes away" from a stump that
+  // looked the same after): the thing must show where it came from. Not "comes away in my glove", which is how a page
+  // feels in the hand as it is taken (the Marguerite's ledger: reported to its owner, not counted here)
+  '(?:comes|came|splits|split|peels|peeled|tears|tore|breaks|broke) away(?! in (?:my|her|his|their) (?:hands?|gloves?|fingers))', '(?:splits|split) (?:off|open|free|in two)',
+  '(?:is|are|was|were) (?:cut|chopped|hacked|split) (?:away|off|down|through|open|out)',
   '(?:has|have|had|has just|have just) (?:opened|closed|shut|gone dark|gone out|broken|vanished|collapsed|switched off)',
   '(?:switches|switched|turns|turned|flicks|flicked|shuts|cuts) (?:it |them |the lights? )?(?:off|on)\\b(?! (?:me|him|her|us|them|my|his|its|the))',
   '(?:powers|powered|shuts|shut|cuts|cut) down', '(?:powers|powered) (?:up|on)',
