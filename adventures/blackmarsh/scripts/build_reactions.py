@@ -262,9 +262,9 @@ KROLL_SLOT_FACE = ["..................",
                    "..CCCCCCCCC.......",
                    "..CCCCCCCCCCCCC...",
                    "..BBBBBBBBBBBBBBB.",
-                   "..dsssSSSSSSSSSSd.",
-                   "..dkkkkkSSSkkkkkd.",
-                   "..dkgrLkSNSkgrLkd.",
+                   "..dsssssssssssssd.",
+                   "..dkkkkksSskkkkkd.",
+                   "..dkrrLksNskgrLkd.",
                    "..dkrLLkSNSkrLLkd.",
                    "..dskLkSSNSSkLkSd.",
                    "..dsSkSSSNNSSkShd.",
@@ -275,9 +275,14 @@ KROLL_SLOT_FACE = ["..................",
                    "...dsWWWWWWWWhhd..",
                    "....dsWWWWWWhhd...",
                    ".................."]
-KROLL_SLOT_INK = {"C": (52, 56, 70), "B": (22, 22, 28), "d": (42, 30, 30), "s": (118, 84, 66), "S": (164, 118, 90),
-                  "N": (196, 146, 108), "k": (16, 16, 18), "L": (58, 88, 98), "r": (104, 140, 146), "g": (214, 236, 232),
-                  "m": (96, 62, 36), "M": (62, 38, 22), "W": (198, 148, 108), "h": (226, 180, 128), ".": (12, 14, 26)}
+# Round 32 (the independent panel's round 31: warm, but "a flat bright icon at 3x", the brightest thing in the night
+# cell, "a pasted emoji"): graded into the night: the forehead in the brim's shadow, the skin a step down, the lenses
+# near-black with one glint (on the torch's side), the torch's warm light only on the chin and moustache, and its rim
+# on the slot's lower lip (SLOT_LIP_INK, the lip's painted light pixels below the opening).
+KROLL_SLOT_INK = {"C": (34, 38, 52), "B": (14, 14, 18), "d": (30, 22, 24), "s": (66, 50, 48), "S": (98, 72, 60),
+                  "N": (122, 90, 70), "k": (10, 10, 12), "L": (16, 20, 24), "r": (26, 32, 36), "g": (196, 214, 210),
+                  "m": (84, 54, 32), "M": (50, 30, 18), "W": (146, 102, 68), "h": (182, 130, 84), ".": (12, 14, 26)}
+SLOT_LIP_INK = (150, 108, 72)   # the torch's rim on the slot's lip, mixed half with the lip's own grey
 assert all(len(r) == 18 for r in KROLL_SLOT_FACE)
 
 
@@ -296,6 +301,14 @@ def kroll_slot():
         for x, ch in enumerate(row):
             if hole[y, x]:
                 out[y, x] = (*KROLL_SLOT_INK[ch], 255)
+    # the lip under the opening: the painting's light pixels below the hole, warmed by the torch held under it
+    below = np.zeros_like(hole)
+    for x in range(hole.shape[1]):
+        ys = np.nonzero(hole[:, x])[0]
+        below[(ys.max() + 1 if len(ys) else 0):, x] = True
+    lip = below & (region.mean(2) >= 95)
+    out[lip, :3] = np.round((region[lip] + np.array(SLOT_LIP_INK)) / 2).astype(np.uint8)
+    out[lip, 3] = 255
     S.save_sheet([out], "sprites/kroll_slot_night.png", frame_rate=0, scale=2.0)
     return out.shape, ((x0 + x1) / 2 * 2, y1 * 720 / 270)
 
@@ -560,8 +573,12 @@ def gus_reach_up():
 # Round 31 (the independent panel's round 30: in the near miss's dark grade his grey hair read near black): the crouch
 # drawn again for the dark (gus_crouch_dark.png), his hair's grey pixels (little colour, above HAIR_ROWS' foot) lifted
 # toward white, so under cell_night's shadow grade (art.py NEAR_MISS_DARK, brightness 0.5) they still read as grey hair
+# Round 32 (the independent panel's round 31: the whole head lifted read white-haired, "who is that old man?"): only
+# the grey temples and sides are lifted (the hair pixels already lighter than TEMPLE_MIN); the crown, darker, keeps
+# its own value, so the frame has the dark crown and grey sides every other frame of him has.
 HAIR_ROWS = (34, 53)   # gus_crouch.png's hair, rows
-HAIR_LIFT = 0.45       # each hair pixel's distance from white kept (0.45: a value of 90 becomes 181)
+HAIR_LIFT = 0.6        # each temple pixel's distance from white kept (0.6: a value of 110 becomes 168)
+TEMPLE_MIN = 78        # a hair pixel at or over this value is a temple's grey; under it, the crown's dark
 
 
 def gus_crouch_dark():
@@ -570,6 +587,7 @@ def gus_crouch_dark():
     grey = (rgb.max(-1) - rgb.min(-1) < 22) & (rgb.max(-1) > 45) & (a[..., 3] > 0)
     grey[:HAIR_ROWS[0]] = False
     grey[HAIR_ROWS[1]:] = False
+    grey &= rgb.max(-1) >= TEMPLE_MIN                     # the temples only: the crown stays dark
     lifted = 255 - (255 - rgb) * HAIR_LIFT
     a[..., :3] = np.where(grey[..., None], np.round(lifted), rgb).astype(np.uint8)
     S.save_sheet([a], "sprites/gus_crouch_dark.png", frame_rate=0, scale=2.0)
