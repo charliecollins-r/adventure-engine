@@ -7,11 +7,14 @@ from .showers import *  # noqa: F401,F403  (everything the parts before this one
 # The ending: Gus walks through the open gate into the arch and is gone, the passage fills with the grey dawn light
 # (the chase's lighting_variants on `escaped`), and only then do the closing lines play, out in the marsh.
 # The owner's ending painting (backgrounds/raw/ending_marsh_raw.webp → build_backgrounds.py): once it's in, the closing
-# lines play over it in the `marsh` view. The painting is empty: Gus (wading, gus_king) and the drone (marsh_drone) are
-# sprites (build_marsh.py), so the drone circles him and dips on the first line, and with the king in his pocket he
-# raises it as he says so (the sheet plays once and holds the king up). Gus himself stays hidden from the pipe onwards.
-# The win card's picture is the marsh with both pasted in (ending_marsh_card.webp).
+# lines play over it in the `marsh` view. The painting is empty: Gus and the drone (marsh_drone) are sprites
+# (build_marsh.py): he crawls out of the pipe, walks out and wades in, and stands with his back to us (gus_king) while
+# the drone circles him and dips on the first line; with the king in his pocket he raises it as he says so. The hero
+# himself stays hidden from the pipe onwards. The win card's picture is the marsh with both pasted in
+# (ending_marsh_card.webp, ending_marsh_card_king.webp).
 MARSH = have("backgrounds/ending_marsh.webp")
+sys.path.insert(0, HERE)
+import build_marsh as MARSH_ART  # noqa: E402  (the marsh figures' places and the crawl's frames, game px)
 WIN_LINE = ("I walked out of the Hole at Blackmarsh Supermax through a 1911 steam tunnel. Behind me, an old man flushed a toilet"
             " for an hour and a half, and for once in thirty-one years, Preacher won something. So did I.")
 # VOICES (exact line text -> clip) is loaded at the top: spoken choices need it
@@ -50,36 +53,55 @@ LETTER_LINE = M("Danny will have my letter by Tuesday, from Preacher's mail sack
 BROTHER_LINE = M("First thing out here, after a cheeseburger: find my brother and tell him we're even.", lock_input=True)
 SIREN_LINE = M("Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
                sfx="siren_distant", lock_input=True)   # make_audio.py: a distant two-tone wail with a long tail
-def in_turn(lines, last, mark=None):
+def in_turn(lines, last, marks=()):
     """The closing lines one after another, then `last` (the win) once the final line is said: each beat waits for
     the line before it (after_voice: its clip, or its reading time while it has none; the marsh's voices are an owner
-    ask), so nothing here is timed by hand. mark=(effects, seconds): a beat inside the first line (at_voice)."""
+    ask), so nothing here is timed by hand. marks=[(effects, seconds), ...]: beats inside the first line (at_voice)."""
     beats = [BEAT_(*([lines[0]] if isinstance(lines[0], dict) else lines[0]))]
-    if mark:
-        beats.append(BEAT_(*mark[0], at_voice=mark[1]))
+    for effects, at in marks:
+        beats.append(BEAT_(*effects, at_voice=at))
     beats += [BEAT_(m, after_voice=True, wait=0.4) for m in lines[1:]]
-    beats.append(BEAT_(*last, after_voice=True, wait=0.3))
+    # the card a second after his last word (owner, Dec 24 2026: "such a long pause after gus stops speaking at the
+    # end"; the player shows it at once now that the voice has been heard, AdventurePlayer END_AFTER_VOICE_MS)
+    beats.append(BEAT_(*last, after_voice=True, wait=CARD_AFTER_S))
     return SEQ(*beats, in_view=False)
-KING_UP = [SF("king_up")] if MARSH else []   # gus_wade shows its king frame on the flag (frame_when)
-# the king goes up on "hold it up" (the independent panel's round 24: it went up as he began the line, before it was
-# found in his pocket); the mark is measured from the take, audio/voice/marks.json, read by advkit.voice.marks()
+CARD_AFTER_S = 0.8
+# The king goes up on "hold it up" (the independent panel's round 24: it went up as he began the line, before it was
+# found in his pocket): his fist with the king comes up to his head on the word (king_up), and his arm goes straight
+# up with it a beat later (king_high), held there against the sky; gus_king shows each on its flag (frame_when). The
+# mark is measured from the take, audio/voice/marks.json, read by advkit.voice.marks()
 _KING_CLIP = os.path.splitext(os.path.basename(VOICES.get(KING_LINE["text"], "")))[0]
-KING_MARK = (KING_UP, voicekit.marks(os.path.join(HERE, "../audio/voice"))(_KING_CLIP, "hold it up")) if MARSH and _KING_CLIP else None
+_KING_AT = voicekit.marks(os.path.join(HERE, "../audio/voice"))(_KING_CLIP, "hold it up") if MARSH and _KING_CLIP else None
+KING_MARKS = [([SF("king_up")], _KING_AT), ([SF("king_high")], round(_KING_AT + 0.3, 2))] if _KING_AT is not None else []
 WIN_END = [win_card()]
 WIN_END_KING = [win_card(king=True)]   # the card's picture as the ending leaves him: the king held high (build_marsh.py)
 LINES_AFTER = [IF([HAS("white_king")],
-                  [IF([F("letter_sent")], [in_turn([[KING_LINE], LETTER_LINE, SIREN_LINE], WIN_END_KING, mark=KING_MARK)],
-                                          [in_turn([[KING_LINE], BROTHER_LINE, SIREN_LINE], WIN_END_KING, mark=KING_MARK)])],
+                  [IF([F("letter_sent")], [in_turn([[KING_LINE], LETTER_LINE, SIREN_LINE], WIN_END_KING, marks=KING_MARKS)],
+                                          [in_turn([[KING_LINE], BROTHER_LINE, SIREN_LINE], WIN_END_KING, marks=KING_MARKS)])],
                   [IF([F("letter_sent")], [in_turn([LETTER_LINE, SIREN_LINE], WIN_END)],
                                           [in_turn([BROTHER_LINE, SIREN_LINE], WIN_END)])])]
 # the drone's loop around him (bottom centre, 960x720): out left, over his head, round the right and back, dipping low
-# round 29: it ends low over him, under the tower's painted beam (build_marsh.py DRONE_DIP), and its light comes on
-DRONE_LOOP = [(560, 150), (610, 128), (715, 118), (820, 130), (865, 160), (815, 192), (715, 204), (612, 190), (680, 250), (770, 312)]
+# round 29: it ends low over him, and its light comes on; Dec 24 2026: round him where he now wades in, left of the
+# wall, its dip in front of him and clear of the king he raises (build_marsh.py DRONE_DIP), the loop as long as the line
+# that says it ("the drone circles me once and dips")
+DRONE_LOOP = [(374, 150), (424, 128), (529, 118), (634, 130), (679, 160), (629, 192), (529, 204), (426, 190), (520, 222), MARSH_ART.DRONE_DIP]
 DRONE_LIGHT = [SHOW("marsh_drone_cone")] if MARSH else []
-# the first line (voiced) as the marsh comes up and the drone circles; the rest after its voice (the marsh has no way out)
-# he wades out with his back to us (gus_king) and turns to us as he starts to speak (gus_wade: round 25)
-TURN_TO_US = [HIDE("gus_king"), SHOW("gus_wade")] if MARSH else []
-ESCAPE_LINES = [SEQ(BEAT_(*([MOVE_OBJ("marsh_drone", DRONE_LOOP, 5.5)] if MARSH else []), *TURN_TO_US, LINE_OUT),
+# Owner, Dec 24 2026: "have him crawling out of the pipe in an animation and then face away with the dialog and hold up
+# the king stuff". As the marsh comes up he edges out of the outfall pipe on his knees (gus_emerge, its frames held by
+# EMERGE_SEQ), stands, walks along the mud flat (gus_marsh_walk) and wades in to the knee (gus_wade_in), and stops with
+# his back to us looking out at the drone and the tower (gus_king) while his first line is still being said. Each leg
+# starts when the last ends (the move's own `then`); only the crawl, a sprite's own frames, is timed (EMERGE_S).
+marsh_at = lambda at: [at[0] * 2, round(at[1] * 720 / 270, 2)]   # game px (build_marsh.py) -> 960x720
+EMERGE_FPS = MARSH_ART.EMERGE_FPS
+EMERGE_SEQ = [i for i, n in enumerate(MARSH_ART.EMERGE_HOLDS) for _ in range(n)]
+EMERGE_S = round(len(EMERGE_SEQ) / EMERGE_FPS + 0.15, 2)   # the crawl's frames, and a moment on its last (he stands)
+WALK_S = 1.5                                               # the walk along the flat (about his walk_speed: 168 units)
+WADE_S = 1.6                                               # the wade in, slower in the water
+CRAWL_OUT = [DELAY(EMERGE_S, [HIDE("gus_emerge"), SHOW("gus_marsh_walk"),
+                              MOVE_OBJ("gus_marsh_walk", [marsh_at(MARSH_ART.WALK_VIA), marsh_at(MARSH_ART.SHORE)], WALK_S, hide_at_end=True, then=[
+                                  SHOW("gus_wade_in"),
+                                  MOVE_OBJ("gus_wade_in", [marsh_at(MARSH_ART.WADE_TO)], WADE_S, hide_at_end=True, then=[SHOW("gus_king")])])])] if MARSH else []
+ESCAPE_LINES = [SEQ(BEAT_(*([MOVE_OBJ("marsh_drone", DRONE_LOOP, 9.0)] if MARSH else []), *CRAWL_OUT, LINE_OUT),
                     BEAT_(*DRONE_LIGHT, *LINES_AFTER, after_voice=True, wait=0.3), in_view=False)]
 AT_GATE = (336, 592, "up")   # in the arch, behind the open leaf: where the walk out through the gate starts
 # Where he saws the padlock and walks up to the gate from: right of the open leaf's free end (the leaf reaches x 457 at

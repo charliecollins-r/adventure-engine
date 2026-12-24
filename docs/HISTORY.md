@@ -8,6 +8,15 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Blackmarsh's marsh ending: out of the pipe, back to us, the card on time
+
+The owner: "such a long pause after gus stops speaking at the end and when we show win page lol also his arm reaching up with the white king thing looks super weird lol", then "please have him facing away in the final scene i think actually. or have him crawling out of the pipe in an animation and then face away with the dialog and hold up the king stuff." All four done, no new picture or take, every frame drawn in code from his own sheets (`scripts/build_marsh.py`):
+
+- **The crawl out** (`sprites/gus_emerge.png`, 8 frames, `sprite.sequence` at 4 fps, about 4.9 s): his bent kneel from his second drawing stepped right through the outfall's mouth, cut to the mouth and darkened inside its black (a silhouette coming out of the dark), hidden where the pipe's iron stands in front of him, then the kneel upright on the bank, the slot crouch rising, and his first walk frame. Then the walk down the bank (`gus_marsh_walk.png`, 1.5 s) and the wade in with the water climbing to his knees (`gus_wade_in.png`, 1.6 s; `move_object` chained by `then`), the drone looping over him meanwhile.
+- **Back to us** for the closing lines (`gus_king.png`, 3 frames by `frame_when`): arms down; on "hold it up" (the line's 1.75 s mark) his fist at his head with the king; 0.3 s later his arm straight up, a closed fist drawn in code with the white king standing in it against the peach sky. No mouth: his back is turned (the owner's word over Ground Rule 27 for this one scene). `gus_wade.png` and `gus_wade_mouth.png` (him turned to us, round 26) are gone. The win cards show him from behind at the same spot.
+- **The card on time**: the full-screen end card waited the last line's reading time (55 ms a character, up to 9 s) counted from the game over, even when that line's voice had already been heard to its end; it measured 12.4 s of silence after the siren line. AdventurePlayer now notes the line a voice finished (`voiceDoneKey`) and shows the card `END_AFTER_VOICE_MS` (0.7 s) after it; the closing beat waits 0.8 s after the voice (`chase.py` `CARD_AFTER_S`, was 0.3). Measured in the browser: the siren line at 29.1 s, the card at 39.3 s, right as its voice ends (it was 51.5 s).
+- Tour: `win-marsh-crawl` (the crawl, `gus_emerge` shown), `win-marsh` (the king line, `gus_king` shown) and `win-marsh-film` (filmed to the card, which checks `gus_king` on its raised frame).
+
 ## Dec 24 2026: Gus walks straight to the breakfast tray
 
 The owner: "its weird that gus walks over to the tray and then walks up to the left in order to pick it up ... looks jank". The tray's `walk_to` was the door spot (`AT_DOOR`, 750, 645), and its Hand then walked him on to the reach spot (`TRAY_SPOT`, 684, 597) up and left. The tray's `walk_to` is now `TRAY_SPOT`, so the approach ends where the reach starts. Paying Dunleavy at the tray plays the slot pose drawn a step nearer the door, so `bribe()` (parts/shared.py) now walks him to that pose's own spot first (`metadata.lint.pose_fit` names why).

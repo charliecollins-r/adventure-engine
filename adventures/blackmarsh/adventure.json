@@ -13985,15 +13985,17 @@
       "background_key": "ending_marsh",
       "background_file": "backgrounds/ending_marsh.webp",
       "character": {
-        "x": 793,
-        "y": 670,
+        "x": 604,
+        "y": 660,
         "facing": "up",
         "sprite_set": "idle"
       },
       "objects": [
         "marsh_drone_cone",
+        "gus_emerge",
+        "gus_marsh_walk",
+        "gus_wade_in",
         "gus_king",
-        "gus_wade",
         "marsh_drone"
       ],
       "hints": [
@@ -61399,26 +61401,63 @@
                                   "type": "move_object",
                                   "object": "marsh_drone",
                                   "path": [
-                                    [560, 150],
-                                    [610, 128],
-                                    [715, 118],
-                                    [820, 130],
-                                    [865, 160],
-                                    [815, 192],
-                                    [715, 204],
-                                    [612, 190],
-                                    [680, 250],
-                                    [770, 312]
+                                    [374, 150],
+                                    [424, 128],
+                                    [529, 118],
+                                    [634, 130],
+                                    [679, 160],
+                                    [629, 192],
+                                    [529, 204],
+                                    [426, 190],
+                                    [520, 222],
+                                    [596, 232]
                                   ],
-                                  "seconds": 5.5
+                                  "seconds": 9.0
                                 },
                                 {
-                                  "type": "hide_object",
-                                  "object": "gus_king"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "gus_wade"
+                                  "type": "delay_then",
+                                  "seconds": 4.9,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "gus_emerge"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "gus_marsh_walk"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "gus_marsh_walk",
+                                      "path": [
+                                        [536, 530.67],
+                                        [552, 546.67]
+                                      ],
+                                      "seconds": 1.5,
+                                      "hide_at_end": true,
+                                      "then": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "gus_wade_in"
+                                        },
+                                        {
+                                          "type": "move_object",
+                                          "object": "gus_wade_in",
+                                          "path": [
+                                            [604, 602.67]
+                                          ],
+                                          "seconds": 1.6,
+                                          "hide_at_end": true,
+                                          "then": [
+                                            {
+                                              "type": "show_object",
+                                              "object": "gus_king"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 {
                                   "type": "message",
@@ -61479,6 +61518,16 @@
                                               ]
                                             },
                                             {
+                                              "at_voice": 2.05,
+                                              "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "king_high",
+                                                  "value": "true"
+                                                }
+                                              ]
+                                            },
+                                            {
                                               "wait": 0.4,
                                               "after_voice": true,
                                               "effects": [
@@ -61507,7 +61556,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.3,
+                                              "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -61622,6 +61671,16 @@
                                               ]
                                             },
                                             {
+                                              "at_voice": 2.05,
+                                              "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "king_high",
+                                                  "value": "true"
+                                                }
+                                              ]
+                                            },
+                                            {
                                               "wait": 0.4,
                                               "after_voice": true,
                                               "effects": [
@@ -61646,7 +61705,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.3,
+                                              "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -61775,7 +61834,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.3,
+                                              "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -61892,7 +61951,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.3,
+                                              "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -62045,26 +62104,63 @@
                                   "type": "move_object",
                                   "object": "marsh_drone",
                                   "path": [
-                                    [560, 150],
-                                    [610, 128],
-                                    [715, 118],
-                                    [820, 130],
-                                    [865, 160],
-                                    [815, 192],
-                                    [715, 204],
-                                    [612, 190],
-                                    [680, 250],
-                                    [770, 312]
+                                    [374, 150],
+                                    [424, 128],
+                                    [529, 118],
+                                    [634, 130],
+                                    [679, 160],
+                                    [629, 192],
+                                    [529, 204],
+                                    [426, 190],
+                                    [520, 222],
+                                    [596, 232]
                                   ],
-                                  "seconds": 5.5
+                                  "seconds": 9.0
                                 },
                                 {
-                                  "type": "hide_object",
-                                  "object": "gus_king"
-                                },
-                                {
-                                  "type": "show_object",
-                                  "object": "gus_wade"
+                                  "type": "delay_then",
+                                  "seconds": 4.9,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "gus_emerge"
+                                    },
+                                    {
+                                      "type": "show_object",
+                                      "object": "gus_marsh_walk"
+                                    },
+                                    {
+                                      "type": "move_object",
+                                      "object": "gus_marsh_walk",
+                                      "path": [
+                                        [536, 530.67],
+                                        [552, 546.67]
+                                      ],
+                                      "seconds": 1.5,
+                                      "hide_at_end": true,
+                                      "then": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "gus_wade_in"
+                                        },
+                                        {
+                                          "type": "move_object",
+                                          "object": "gus_wade_in",
+                                          "path": [
+                                            [604, 602.67]
+                                          ],
+                                          "seconds": 1.6,
+                                          "hide_at_end": true,
+                                          "then": [
+                                            {
+                                              "type": "show_object",
+                                              "object": "gus_king"
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
                                 },
                                 {
                                   "type": "message",
@@ -62125,6 +62221,16 @@
                                               ]
                                             },
                                             {
+                                              "at_voice": 2.05,
+                                              "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "king_high",
+                                                  "value": "true"
+                                                }
+                                              ]
+                                            },
+                                            {
                                               "wait": 0.4,
                                               "after_voice": true,
                                               "effects": [
@@ -62153,7 +62259,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.3,
+                                              "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -62268,6 +62374,16 @@
                                               ]
                                             },
                                             {
+                                              "at_voice": 2.05,
+                                              "effects": [
+                                                {
+                                                  "type": "set_flag",
+                                                  "flag": "king_high",
+                                                  "value": "true"
+                                                }
+                                              ]
+                                            },
+                                            {
                                               "wait": 0.4,
                                               "after_voice": true,
                                               "effects": [
@@ -62292,7 +62408,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.3,
+                                              "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -62421,7 +62537,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.3,
+                                              "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -62538,7 +62654,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 0.3,
+                                              "wait": 0.8,
                                               "after_voice": true,
                                               "effects": [
                                                 {
@@ -70900,16 +71016,16 @@
       ]
     },
     {
-      "id": "gus_king",
+      "id": "gus_emerge",
       "name": "Gus",
-      "description": "Me, knee-deep in the marsh.",
+      "description": "Me, crawling out of the pipe.",
       "position": {
-        "x": 782,
-        "y": 610
+        "x": 350.0,
+        "y": 522.67
       },
       "size": {
-        "width": 134,
-        "height": 229
+        "width": 228,
+        "height": 368
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -70919,40 +71035,49 @@
       "initially_visible": true,
       "interactions": [],
       "sprite": {
-        "file": "sprites/gus_king.png",
-        "frame_width": 67,
-        "frame_height": 86,
-        "columns": 4,
+        "file": "sprites/gus_emerge.png",
+        "frame_width": 114,
+        "frame_height": 138,
+        "columns": 8,
         "rows": 1,
-        "frame_rate": 2.5,
+        "frame_rate": 4,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
-        "frame_when": [
-          {
-            "when": [
-              {
-                "type": "flag_not",
-                "flag": "king_up",
-                "value": "true"
-              }
-            ],
-            "frame": 0
-          }
+        "sequence": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          6,
+          6,
+          7
         ]
       }
     },
     {
-      "id": "gus_wade",
+      "id": "gus_marsh_walk",
       "name": "Gus",
-      "description": "Me, knee-deep in the marsh.",
+      "description": "Me, out of the pipe.",
       "position": {
-        "x": 789,
-        "y": 610
+        "x": 392,
+        "y": 509.33
       },
       "size": {
         "width": 136,
-        "height": 293
+        "height": 344
       },
       "visual": {
         "color": "rgba(230,140,90,0.40)",
@@ -70962,15 +71087,86 @@
       "initially_visible": false,
       "interactions": [],
       "sprite": {
-        "file": "sprites/gus_wade.png",
+        "file": "sprites/gus_marsh_walk.png",
         "frame_width": 68,
-        "frame_height": 110,
-        "columns": 2,
+        "frame_height": 129,
+        "columns": 6,
+        "rows": 1,
+        "frame_rate": 6.5,
+        "scale": 2.0,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_wade_in",
+      "name": "Gus",
+      "description": "Me, wading into the marsh.",
+      "position": {
+        "x": 552,
+        "y": 546.67
+      },
+      "size": {
+        "width": 136,
+        "height": 344
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_wade_in.png",
+        "frame_width": 68,
+        "frame_height": 129,
+        "columns": 8,
+        "rows": 1,
+        "frame_rate": 5.0,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true
+      }
+    },
+    {
+      "id": "gus_king",
+      "name": "Gus",
+      "description": "Me, knee-deep in the marsh.",
+      "position": {
+        "x": 604,
+        "y": 602.67
+      },
+      "size": {
+        "width": 164,
+        "height": 333
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Gus"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/gus_king.png",
+        "frame_width": 82,
+        "frame_height": 125,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
         "frame_when": [
+          {
+            "when": [
+              {
+                "type": "flag_is",
+                "flag": "king_high",
+                "value": "true"
+              }
+            ],
+            "frame": 2
+          },
           {
             "when": [
               {
@@ -70985,18 +71181,7 @@
             "when": [],
             "frame": 0
           }
-        ],
-        "talk_overlay": {
-          "file": "sprites/gus_wade_mouth.png",
-          "frame_width": 3,
-          "frame_height": 2,
-          "shapes": 3,
-          "columns": 2,
-          "anchor": [
-            [32, 43],
-            [32, 43]
-          ]
-        }
+        ]
       }
     },
     {
@@ -71004,8 +71189,8 @@
       "name": "Drone",
       "description": "The drone.",
       "position": {
-        "x": 690,
-        "y": 160
+        "x": 520,
+        "y": 150
       },
       "size": {
         "width": 84,
@@ -71037,12 +71222,12 @@
       "name": "",
       "description": "",
       "position": {
-        "x": 778,
-        "y": 629
+        "x": 601,
+        "y": 618.7
       },
       "size": {
-        "width": 204,
-        "height": 317
+        "width": 174,
+        "height": 387
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -71053,8 +71238,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/marsh_drone_cone.png",
-        "frame_width": 102,
-        "frame_height": 119,
+        "frame_width": 87,
+        "frame_height": 145,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
