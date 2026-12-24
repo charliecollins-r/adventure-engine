@@ -185,9 +185,12 @@
   {
    "name": "intro_crash",
    "out": "audio/intro_crash.mp3",
-   "seconds": 4.0,
+   "seconds": 6.0,
    "lufs": -17,
-   "prompt": "An ocean liner's iron hull striking a reef at night: a huge deep grinding crunch of steel on rock and a long groan, no music"
+   "prompt": "A steel ocean liner's hull strikes a coral reef at night, starting at once with the impact: a deep, grinding metal impact and scrape, rivets popping, a long low hull groan, then rushing seawater pouring in, no music, no voices",
+   "fade": 0.8,
+   "note": "Dec 24 2026 (the owner: the sinking sounded weird): the first take (4 s, 44 credits) swelled for two seconds before its peak, sang a tonal 216 Hz line and stopped dead. Two new 6 s takes (132 credits): this one strikes at 0.25 s and decays into the pouring water to -72 dB; the other (a 'no drone' prompt) had no onset, a bright 1 kHz scrape and a hard cut, and was dropped. `af` takes 7 dB off the groan's held 118 Hz so it reads as iron, not a hum",
+   "af": ",equalizer=f=118:t=q:w=3:g=-7"
   },
   {
    "name": "intro_splash",

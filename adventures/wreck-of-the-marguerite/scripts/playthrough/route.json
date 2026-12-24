@@ -526,7 +526,8 @@
   {
     "do": "interact",
     "obj": "shot_line",
-    "verb": "move"
+    "verb": "move",
+    "maxWait": 120000
   },
   {
     "do": "wait",

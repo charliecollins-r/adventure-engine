@@ -31,8 +31,10 @@ The game loads with `?play=<id>&noPatrols` (a tour stop can turn patrols on) and
 `common.cjs` exports `idle(page, {maxMs, lines, still, onPoll})`: it waits until the game is at rest (`window.__engine.isBusy()`:
 no pending delay, sequence beat, traverse, cutscene or line; and `window.__uiBusy()`: no walk, no locked input, no
 cinematic) for `still` ms, instead of a fixed sleep. `lines: false` ignores lines being said; `lines: 'last'` waits for
-lines still waiting their turn but not the one being said (so a screenshot keeps it). `busyReasons(page)` says what
-keeps the game busy. `play.cjs` waits with it before and after every step, and a tour stop with `"wait_for": "idle"`;
+lines still waiting their turn but not the one being said (so a screenshot keeps it). `busyReasons(page, {lines})` says what
+keeps the game busy, only what `idle()` waits on with the same `lines` (the voice and how long it has played, a queued
+line, pending timers, a cutscene, traverse or walk-in, object runs, a locked moment, the UI); `play.cjs` logs it under
+the step that left the game busy (a step's own `maxWait` for a long locked finale). `play.cjs` waits with it before and after every step, and a tour stop with `"wait_for": "idle"`;
 The Harvest's suites use it through `lib.cjs` → `L.idle(g, maxMs)`. `overlaps(page)` lists the on-screen boxes that
 cover each other (the subtitle, the password banner, a keypad and the HUD's controls: items, hint, ☰, score, status
 line, room name); every screenshot `play.cjs` and `tour.cjs` take is read with it, and an overlap is a route or step

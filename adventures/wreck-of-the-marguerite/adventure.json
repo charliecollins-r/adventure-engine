@@ -3438,6 +3438,7 @@
         "sully_tap",
         "sully_point",
         "charge_lashings",
+        "lashings_slack",
         "stern_to_funnel",
         "moray",
         "moray_lunge",
@@ -18228,6 +18229,23 @@
       "interactions": [
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "charge_lifted",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "The Corbetts' shot line, with nothing on the end of it now. Mine waits at the reef.",
+              "voice": "audio/voice/ida_f84c0fd8.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -19756,6 +19774,41 @@
           "when": [],
           "then": [
             {
+              "type": "conditional_effect",
+              "when": [
+                {
+                  "type": "flag_not",
+                  "flag": "afloat",
+                  "value": "true"
+                }
+              ],
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 1.4
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "play_animation",
+              "object": "sully_point",
+              "frames": [
+                1,
+                1,
+                0,
+                0,
+                1,
+                1,
+                0
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "No use shouting through copper. I lift my glove, and he points up the line again.",
               "voice": "audio/voice/ida_86bb9d9e.mp3"
@@ -19767,6 +19820,20 @@
           "when": [],
           "then": [
             {
+              "type": "play_animation",
+              "object": "sully_point",
+              "frames": [
+                2,
+                2,
+                0,
+                2,
+                2,
+                2,
+                0
+              ],
+              "fps": 4
+            },
+            {
               "type": "message",
               "text": "He points up the line, firmer. Go on, girl. I'm going.",
               "voice": "audio/voice/ida_bd53dc43.mp3"
@@ -19775,18 +19842,21 @@
         }
       ],
       "walk_to": {
-        "x": 560,
+        "x": 530,
         "y": 600,
         "facing": "right"
       },
       "sprite": {
-        "file": "sprites/sully_point.png",
+        "file": "sprites/sully_point_react.png",
         "frame_width": 53,
         "frame_height": 92,
-        "columns": 1,
+        "columns": 3,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.0
+        "scale": 2.0,
+        "sequence": [
+          0
+        ]
       },
       "fallbacks": {
         "use_item": [
@@ -19797,7 +19867,7 @@
         ]
       },
       "look_range": false,
-      "talk_range": false
+      "talk_range": 60
     },
     {
       "id": "charge_lashings",
@@ -19842,11 +19912,52 @@
         }
       ],
       "walk_to": {
-        "x": 560,
+        "x": 500,
         "y": 600,
         "facing": "right"
       },
       "look_range": false,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "charge_lifted",
+          "value": "true"
+        },
+        {
+          "type": "object_hidden",
+          "object": "charge"
+        }
+      ]
+    },
+    {
+      "id": "lashings_slack",
+      "name": "Empty lashings",
+      "description": "Empty lashings.",
+      "position": {
+        "x": 700,
+        "y": 478
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/lashings_slack.png",
+        "frame_width": 26,
+        "frame_height": 17,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "layer": "floor",
       "visible_when": [
         {
           "type": "flag_is",

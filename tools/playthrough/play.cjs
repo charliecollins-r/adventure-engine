@@ -71,7 +71,7 @@ const { parseArgs, adventureInfo, defaultFile, load, idle, busyReasons, overlaps
  *  it busy if `maxMs` passes first (a looping delay), and carries on. */
 async function rest(page, log, maxMs, onPoll = null) {
   if (await idle(page, { maxMs, lines: 'last', onPoll })) return true;
-  log.push(`*(still busy after ${Math.round(maxMs / 1000)} s: ${(await busyReasons(page)).join(', ') || 'unknown'}; acting anyway)*`, '');
+  log.push(`*(still busy after ${Math.round(maxMs / 1000)} s: ${(await busyReasons(page, { lines: 'last' })).join(', ') || 'unknown'}; acting anyway)*`, '');
   return false;
 }
 
@@ -771,7 +771,10 @@ async function main(argv) {
     // Wait like a player, until the game has come to rest (no fixed sleep): delays, sequence beats and poses have run,
     // no lock_input line holds the picture and no timed line waits its turn. Every line said meanwhile is collected
     // for the log. (Capped, so a stuck lock or a looping delay is a slow step, not a hung run.)
-    await rest(page, log, step.maxWait ?? 45000, listen);
+    // its note goes under this step's heading, pushed below (round 20 of the Marguerite: written straight to the log it
+    // landed above the heading, under the step before, and read as that step's busy room)
+    const restNote = [];
+    await rest(page, restNote, step.maxWait ?? 45000, listen);
     if (filming) { filmDone = true; await filming; }
     const st = await state();
     st.heard = heard;
@@ -780,6 +783,7 @@ async function main(argv) {
       : step.do === 'back' ? 'back to the room' : step.do === 'choose' ? `choose "${step.label}"` : String(step.do);
     log.push(`**${sid}. ${what}** (in \`${st.view}\`)`);
     log.push(...mouseNotes);
+    log.push(...restNote);
     if (result.error) { failures += 1; log.push(`> ROUTE ERROR: ${result.error}`); }
     if (result.offscreen) { offscreen.push(`${sid} ${step.obj}`); log.push(`> ROUTE WARNING: ${result.offscreen}`); }
     const left = leftMidMoment(before, { view: st.view });
