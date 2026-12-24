@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: the Polish Lead runs on its own to 9.6
+
+The owner: "lets run POLISH persona on all 4 of these and get it to 9.6 on each. polish is making a huge difference for all these animations, item interactions, etc and is the secret sauce", and "since its just a single persona instead of a panel, run all 4 concurrently and do fixes similarly." Written into CLAUDE.md's User Preferences and the review-dashboard skill (The Polish Lead persona): one independent polish reviewer per game (Follow the Water, the Marguerite, Halfmoon Ledge, Blackmarsh), all at once on their own dev-server ports, each followed by its own fixer and a fresh review until 9.6, with the owner's own finds today (the tray shuffle, Ruiz's mouth, Gus's gaps, the pause before the card, the king raise, slappy steps) as the bar.
+
 ## Dec 24 2026: Gus walks straight to the breakfast tray
 
 The owner: "its weird that gus walks over to the tray and then walks up to the left in order to pick it up ... looks jank". The tray's `walk_to` was the door spot (`AT_DOOR`, 750, 645), and its Hand then walked him on to the reach spot (`TRAY_SPOT`, 684, 597) up and left. The tray's `walk_to` is now `TRAY_SPOT`, so the approach ends where the reach starts. Paying Dunleavy at the tray plays the slot pose drawn a step nearer the door, so `bribe()` (parts/shared.py) now walks him to that pose's own spot first (`metadata.lint.pose_fit` names why).
