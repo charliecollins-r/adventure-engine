@@ -8,7 +8,8 @@ seamless loop) has its last two seconds crossfaded into its first as well (advki
 a bed may name a second take (`also`, with no `out` of its own) laid after it into one bed over 40 s, or be
 `mirror`ed (the take, then the take backwards: water and wind) or `regrain`ed (the take, then its pieces played
 forward from anywhere in it at jittered lengths, never a piece holding a call, advkit.audio.regrained: drips, fire,
-frogs, birds), so every bed is 40 s or more; its wrap is
+frogs, birds; `regrain` {grain, seed} sets the pieces), with an optional `under` {take, db, seed} (another take
+regrained and laid under the whole bed), so every bed is 40 s or more; its wrap is
 read back from the finished file, played three times: a sample step at the wrap larger than any inside the bed, or the 100 ms round it
 under the bed's own quietest 100 ms and 9 dB under the 4 s round it, stops the build. make_audio.py and make_intro_audio.py skip every sound that has a take here
 (`recorded_outs`), so a recorded clip is never overwritten by a code-made stand-in.
@@ -59,7 +60,7 @@ def splice(src, pieces, tmp):
     return out
 
 
-def loop_bed(src, dst, lufs, also=None, mirror=False, peak_db=None, kbps=48, regrain=False):
+def loop_bed(src, dst, lufs, also=None, mirror=False, peak_db=None, kbps=48, regrain=False, under=None):
     """A room bed: the take (with a second take `also` laid after it, advkit.audio.joined, into a bed over 40 s; or,
     `mirror`, the take and then the take played backwards, for running water, which sounds the same either way: twice
     as long before it comes round, from one take), its last two seconds crossfaded into its first, mastered to `lufs`;
@@ -81,11 +82,25 @@ def loop_bed(src, dst, lufs, also=None, mirror=False, peak_db=None, kbps=48, reg
         # from anywhere in the take at jittered lengths, never one holding a call (advkit.audio.calls), so each call
         # is heard once a loop; audio.py --check warns on a room bed whose self-correlation is 0.5 or more
         # pieces of about 0.8 s (0.5-1.1): measured on the cave, chicle and ruin takes, 2.5 s pieces still read 0.5-0.7
-        # and 0.8 s ones 0.1-0.5; the aguada's own take reads 0.65 (its frog croaks the same croak), so its bed stays a
-        # warning until a new take
-        x = audio.joined([x, audio.regrained(take, sr, grain=0.8, crossfade=0.15, jitter=0.4,
-                                             seed=sum(map(ord, os.path.basename(src))) % 997,
+        # and 0.8 s ones 0.1-0.5; the aguada's own take reads 0.65 (its frog croaks the same croak): round 30 gives it
+        # 0.5 s pieces and the ruin's take `under` it (below), 0.43 as finished
+        # round 30 (the aguada still read 0.57): `regrain` may be {grain, seed}, shorter pieces and a seed of its own
+        rg = regrain if isinstance(regrain, dict) else {}
+        x = audio.joined([x, audio.regrained(take, sr, grain=rg.get('grain', 0.8), crossfade=0.15, jitter=0.4,
+                                             seed=rg.get('seed', sum(map(ord, os.path.basename(src))) % 997),
                                              avoid=audio.calls(take, sr))], sr)
+    if under:
+        # round 30: `under` {take, db, seed}: another room's take, regrained the same way, laid under the whole bed
+        # `db` under it (by RMS), so the one croak the aguada's take repeats has a different bed under it each time it
+        # comes round (the reservoir lies past the ruin: the ruin's insects and birds belong there); measured on the
+        # finished file, the aguada's self-correlation went from 0.57 to under 0.5
+        y = audio._load_stereo(os.path.join(RAW, f"{under['take']}.mp3"))[0]
+        y = audio.joined([y, audio.regrained(y, sr, grain=0.8, crossfade=0.15, jitter=0.4, seed=under.get('seed', 1),
+                                             avoid=audio.calls(y, sr))], sr)
+        while len(y) < len(x):
+            y = np.concatenate([y, y])
+        rms = lambda a: float(np.sqrt((a ** 2).mean()))
+        x = x + y[:len(x)] * (rms(x) / rms(y[:len(x)])) * 10 ** (under['db'] / 20)
     if peak_db is not None:
         x = audio.steady(x, sr)
     cross = min(2.0, len(x) / sr / 4)
@@ -112,7 +127,7 @@ def make(s):
     src, dst = os.path.join(RAW, f"{s['name']}.mp3"), os.path.join(SCN, s['out'])
     if s.get('loop'):
         got, seam = loop_bed(src, dst, s['lufs'], s.get('also'), s.get('mirror', False), s.get('peak_db'),
-                             s.get('kbps', 48), s.get('regrain', False))
+                             s.get('kbps', 48), s.get('regrain', False), s.get('under'))
         print(f"  {s['out']}: wrap 100 ms {seam[0]:.1f} dB / 4 s {seam[1]:.1f} dB, step {seam[2]:.3f} (largest inside "
               f"{seam[3]:.3f}), quietest 100 ms inside {seam[4]:.1f} dB")
     else:
@@ -137,5 +152,8 @@ def make(s):
 
 
 if __name__ == '__main__':
+    # names on the command line: only those (python3 scripts/make_recorded_sfx.py ambient_aguada)
+    only = set(sys.argv[1:])
     for s in recorded().values():
-        make(s)
+        if not only or s['name'] in only:
+            make(s)

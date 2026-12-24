@@ -173,7 +173,42 @@ def trousers(rgb, a):
 LEGS = dict(cloth=trousers, near=lambda rgb: rgb[..., 0] > rgb[..., 1] - 22, legs_from=0.55, boots_from=0.86)
 
 
+HAIR_OUTLINE = (24, 20, 30)
+
+
+def key_blue(rgba):
+    """Opaque pixels left in the key's own blue (R and G near 0, B up from black): a keyed edge read as figure."""
+    a = np.asarray(rgba)
+    return (a[..., 3] > 0) & (a[..., 0] < 6) & (a[..., 1] < 6) & (a[..., 2] > 45)
+
+
+def no_key_blue(cell):
+    """Round 30 (the panel: a 5-cell row of #000047, the key's blue, capped her hair on every torch walk frame, and
+    the same blue sat in the outlines of a dozen of her sheets): each key-blue pixel takes the darkest opaque
+    neighbour that isn't key blue (her own outline there), else the hair's outline. Alpha is untouched, so every
+    anchor and hand point read off the sheets is the same."""
+    c = np.array(cell, copy=True)
+    bad = key_blue(c)
+    if not bad.any():
+        return c
+    h, w = bad.shape
+    for y, x in zip(*np.nonzero(bad)):
+        best = None
+        for dy in (-1, 0, 1):
+            for dx in (-1, 0, 1):
+                yy, xx = y + dy, x + dx
+                if (dy or dx) and 0 <= yy < h and 0 <= xx < w and c[yy, xx, 3] > 0 and not bad[yy, xx]:
+                    v = int(c[yy, xx, :3].astype(int).sum())
+                    if best is None or v < best[0]:
+                        best = (v, c[yy, xx, :3].copy())
+        c[y, x, :3] = best[1] if best is not None else HAIR_OUTLINE
+    return c
+
+
 def save(cells, name, **kw):
+    if name.startswith('nell_'):
+        cells = ([[no_key_blue(c) for c in r] for r in cells] if len(cells) and isinstance(cells[0], (list, tuple))
+                 else [no_key_blue(c) for c in cells])
     return S.save_sheet(cells, f'sprites/{name}.png', scale=SCALE, **kw)
 
 

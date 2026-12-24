@@ -21102,6 +21102,25 @@
           "item": "machete",
           "when": [
             {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Not with a fer-de-lance coiled a few feet from the cane. The snake first, then the leaves.",
+              "voice": "audio/voice/nell_7c491726.mp3"
+            }
+          ],
+          "in_place": true
+        },
+        {
+          "verb": "use_item",
+          "item": "machete",
+          "when": [
+            {
               "type": "has_item",
               "item": "green_leaves"
             }
@@ -21935,8 +21954,7 @@
                   ]
                 },
                 {
-                  "wait": 1.0,
-                  "after_voice": true,
+                  "wait": 6.2,
                   "effects": [
                     {
                       "type": "visual_cue",
@@ -33269,8 +33287,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "First things first: the machete in the survival tin.",
-                      "voice": "audio/voice/nell_machete_tin.mp3"
+                      "text": "Bare hands against that. My machete's still lying in the survival tin by the Cub.",
+                      "voice": "audio/voice/nell_45b66be9.mp3"
                     }
                   ]
                 }
@@ -33392,8 +33410,8 @@
                   "then": [
                     {
                       "type": "message",
-                      "text": "First things first: the machete in the survival tin.",
-                      "voice": "audio/voice/nell_machete_tin.mp3"
+                      "text": "Bare hands against that. My machete's still lying in the survival tin by the Cub.",
+                      "voice": "audio/voice/nell_45b66be9.mp3"
                     }
                   ]
                 }
