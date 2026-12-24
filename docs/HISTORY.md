@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Follow the Water, polish round 2 fixes
+
+The Polish Lead's round 2 (9.2, bar 9.6), fixed in the generators and art scripts:
+- **The snake death at the driftwood**: the heap is painted and cut out of the floor (proved with `preview-hotspots --check --mask --walks`); no sprite draws over her there, so the "logs over her thighs" was the heap showing on both sides of her legs. What was wrong: the second try walked her from where the warning left her (right of the heap) back across its front to the near end, then across it again to the snake. The bite is now `in_place` (`BITE_KW`, `WARNED(death_kw=)`), one shortest-path walk from where she stands; the shake and its red edge land on the strike step, not the line's start.
+- **"I'm thirsty" at 19/20**: the first boil's thirst nudge now needs `meter_below` water `threshold` 12 too (words only; no line reworded, no new take).
+- **The bamboo pot**: she kneels and sets it in the coals as the line starts, stands while it boils (the line locked), then kneels and lifts it out as the boiled water, score and item land (a `sequence`; `WITH_PROP` emptied).
+- **The ceiba tie** (`build_gully.py`): two turns seated on the trunk above the root flare, bowed 13 units round it with dark ends, the knot on the trunk's right edge, the line dropping over the buttress (the tether's knot follows `gully.json`).
+- **The win card** (`build_win_card.py`, new): the finale's last shot via `room_as_played` (fire, smoke puffs drawn on the grid, the launch beached, Nell in front of its bow); `build_sprites.py`'s `win_card_launch()` removed.
+- **The Old Steps crossing**: once she is in the reeds, a far-off Nell (`far_nell`, `build_far_walk.py`: her side walk read from the raw sheet at 36%) crosses the old wall's blocks to the steps' foot, then the dip to black.
+- **Small finds**: the scabbard shorter, on the hip's edge, angled out (`build_machete.py`); the fig climb up the root column left of the termite nest; the opening's lake mist as faint round puffs along the far shore (an intro room emitter); the fallen figs moved clear of her shin at the trade spot (476, walk_to 430); the win card's bonus line set like the secrets' head (`EndScreen.tsx`, shared). Not done: the tin's painted size (a room edit), foreground roots over the climb.
+- Spend: none (no Gemini, no ElevenLabs; the owner's $1 Gemini allowance was not needed: both suggested pictures were done from existing art). No proof re-run (every change is presentation or an `in_place` flag on deaths).
+
 ## Dec 24 2026: Follow the Water, polish round 1 fixes
 
 The Polish Lead alone (9.1 at d44019d) found two room changes cut instead of played, a machete never worn, a dead pause after the falls death, a shut mouth on about a hundred lines said over poses, key spill on Nell's shirt and a few staging misses. Fixed in `scripts/build_adventure.py` and the art scripts, no new pictures or takes:
