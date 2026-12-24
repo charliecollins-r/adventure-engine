@@ -1,14 +1,11 @@
 # Adventure Engine [![CI](https://github.com/charliecollins-r/adventure-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/charliecollins-r/adventure-engine/actions/workflows/ci.yml)
 
 
+Point-and-click adventures in the spirit of the early-90s classics, **played alone or together with up to three friends**, a cursor each, online over Steam. It is also **a platform for building them**: a whole adventure is one JSON file plus its pictures and sounds, with no code. Eight adventures ship with it, all free, and every one is co-op out of the box.
+
 https://github.com/user-attachments/assets/fa6d3413-04ef-4774-97f3-4e35476da076
 
-
-
-https://github.com/user-attachments/assets/d0b8c768-4ded-42c7-9484-a328eaec4309
-
-
-Point-and-click adventures in the spirit of the early-90s classics, **played alone or together with up to three friends**, a cursor each, online over Steam. It is also **a platform for building them**: a whole adventure is one JSON file plus its pictures and sounds, with no code. Eight adventures ship with it, all free, and every one is co-op out of the box.
+<p align="center"><sub><b>The trailer</b> · 60 s · Building your own has <a href="#build-your-own">its own trailer</a>.</sub></p>
 
 **For builders:** **30 puzzle patterns**, **42 effects** and **24 conditions**, all documented, cover walking, dialogue, items and combinations, deaths with undo, timed danger, patrols, hiding, meters, cutscenes, keypads and rhythm puzzles. A validator checks every reference. A soft-lock search plays every reachable state of the game and proves it can always still be finished. Hand an AI agent the guides and a one-line theme, and it lays the foundation fast: rooms, puzzles, the JSON and a first version that can be won. Making it feel right is still people's work: playing it, judging the art and staging, and fixing what feels off, round after round. Finished adventures pack into one `.zip` and publish to the Steam Workshop behind those same checks.
 
@@ -21,23 +18,6 @@ An adventure is a folder: an `adventure.json`, the room paintings, the sprite sh
 ```
 adventure.json  +  backgrounds/  +  sprites/  +  audio/   =   an adventure
 ```
-
-## Trailers
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <!-- TRAILER_MAIN_URL: paste the GitHub-hosted video URL on its own line just below this comment (GitHub draws a player for it), then delete this comment -->
-      <img src="docs/images/readme-trailer-main.webp" width="100%" alt="The game trailer's title card: Adventure Engine, 8 adventures built in, over Nell walking through Follow the Water's burnt clearing" />
-      <br><sub><b>The adventures</b> · 60 s · eight point-and-click adventures to play alone or with up to three friends.</sub>
-    </td>
-    <td width="50%" valign="top">
-      <!-- TRAILER_BUILDER_URL: paste the GitHub-hosted video URL on its own line just below this comment (GitHub draws a player for it), then delete this comment -->
-      <img src="docs/images/readme-trailer-builder.webp" width="100%" alt="The builder trailer's title card: Build your own adventure, over the Build page" />
-      <br><sub><b>Build your own</b> · 60 s · an agent lays the foundation from your idea, it's all JSON, and your taste makes it a game.</sub>
-    </td>
-  </tr>
-</table>
 
 ## The adventures
 
@@ -238,6 +218,10 @@ The longer games show you a password at each milestone. Type it under **Code** o
 ---
 
 ## Build your own
+
+From an idea to a playable adventure, in 60 seconds: an agent asks you a few questions and lays the foundation, everything is plain JSON, and your taste makes it human.
+
+https://github.com/user-attachments/assets/d0b8c768-4ded-42c7-9484-a328eaec4309
 
 There are two ways in, and both end in the same kind of folder. Start with an agent if you can, then bring your own taste to it. The in-app **Build your own** page shows both ways, with a map of every building block, effect and condition, and **See it in action**: 126 tiles, one for each of the 30 puzzle patterns, 24 conditions and 42 effects plus 30 more features, each with a clip filmed in the games (63 of them), a still or a diagram, and the JSON behind it, read from the game's own `adventure.json`.
 

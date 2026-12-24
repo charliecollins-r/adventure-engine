@@ -56,6 +56,7 @@ test('the clone URL on the Build page and in the README is the repository packag
     'README.md': '[![CI](https://github.com/owner/adventure-engine/actions/workflows/ci.yml/badge.svg)]\ngit clone https://github.com/owner/adventure-engine.git',
   };
   assert.deepEqual(repoDrift({ pkg, texts }), ["AdventureLoader.tsx: github.com/owner/old-name, but client/package.json's repository is github.com/owner/adventure-engine"]);
+  assert.deepEqual(repoDrift({ pkg, texts: { 'README.md': 'https://github.com/user-attachments/assets/fa6d3413-04ef-4774-97f3-4e35476da076' } }), []);
   assert.match(repoDrift({ pkg: {}, texts })[0], /no "repository"/);
 });
 

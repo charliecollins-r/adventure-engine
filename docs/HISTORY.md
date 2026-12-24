@@ -8,6 +8,10 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: the trailers play in the README
+
+The owner uploaded both trailers to GitHub (`user-attachments`, hosted outside the repo, so no video weighs on a clone) and put their links at the top of the README. They now sit where each belongs: the main trailer plays right after the opening paragraph, as the first thing a visitor sees, with a line pointing to the builder trailer; the builder trailer plays at the top of "Build your own". GitHub draws a player only for a bare link on its own line, never inside HTML or on an image, so the poster table and its two posters (`docs/images/readme-trailer-*.webp`) are gone.
+
 ## Dec 24 2026: Follow the Water, the repeat cut from Nell's first line
 
 The owner, on the re-recorded `intro_1`: "and nothings broken that i can feel is repeated at the end of that clip. but sure we can try that one as long as its not weird to go into a kinda flatter sounding second line." The model had said its last phrase twice ("...and nothing's broken that I can feel" again after a 0.5 s breath), and the 9.6 s cut kept both. Measured on the raw take (`audio/voice/source/v7/nell_0b290d33.mp3`) in 20 ms loudness steps, the phrases run 5.24-7.04 s and 7.56-9.40 s; their 10 ms envelopes correlate 0.84, against 0.16 for a different phrase of the line, so they are the same words. The take entry in `scripts/voice_takes.json` now ends at 7.12 s (`end`, at the dip after the first "feel") with an 80 ms fade-out (`fx`), and `voice.py` re-installed it under the same clip name at -16 LUFS: 7.1 s for 18 words (2.5 words a second), the sentence once.
