@@ -171,6 +171,7 @@ adventure = {
         "max_score": 34,
         # the owner's talk box: a Sierra-style translucent box with a double rule, naming who speaks (message.speaker)
         "subtitle_style": "box",
+        "subtitle_avoid": True,   # the talk box moves to the top while his feet are under it (panel polish round 1: it cut him off at the shins)
         # a slow start: the music alone on black for WAKE_HOLD seconds (the owner: "let the music play for like 2-3 seconds
         # before you start anything"; the engine keeps the HUD, tips and clicks away during the hold), then the cell fades
         # up over 4 s (the owner found the quick fade abrupt) as Gus's first line starts (the opening's sequence, below)

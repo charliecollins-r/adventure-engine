@@ -104,11 +104,11 @@ def KNOCK(facing, sound, *deed, times=2, set_="take", then=()):
     return pose
 
 
-def REACH(spot, set_, *deed, times=1, sound=None):
+def REACH(spot, set_, *deed, times=1, sound=None, then=()):
     """Walk to `spot` (take_spot's), then TAKE there: a deed done at a place the thing's own walk_to doesn't stand him
-    (the bunk's walk_to is for lying down)."""
+    (the bunk's walk_to is for lying down). `then`: TAKE's (his line, after the reach)."""
     return {"type": "traverse", "from_here": True, "path": [list(spot[:2])], "sprite_set": "walk", "facing": spot[2],
-            "then": [TAKE(set_, spot[2], *deed, times=times, sound=sound)]}
+            "then": [TAKE(set_, spot[2], *deed, times=times, sound=sound, then=then)]}
 
 
 def POSE_AT(obj_id, seconds, at_frame, *deed, sound=None, then=()):
@@ -356,7 +356,7 @@ def bribe(lines, paid_with):
     """Gus at the slot, Dunleavy at the window for five seconds, then the deal."""
     # walked to the pose's own spot first (Dec 24 2026): the tray's walk_to is now its reach spot, 85 units from the
     # slot pose, so paid at the tray he jumped to the slot; from the door's spot it is a step
-    return [{"type": "traverse", "from_here": True, "path": [[765, 622]], "sprite_set": "walk", "facing": "right",
+    return [{"type": "traverse", "from_here": True, "path": [list(PAY_SPOT[:2])], "sprite_set": "walk", "facing": "right",
              "then": one_hero_pose("gus_slot", 3) + [HIDE("shoes_face"), SHOW("dunleavy_face"), DELAY(5, [HIDE("dunleavy_face")])]
                      + lines + [REM(paid_with), SF("bribed"), SCORE("bribe", 3)]}]
 
@@ -386,15 +386,22 @@ def shoes_return():
 
 # ── the line under the door ──
 def send_order():
-    return [M("I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.", sfx="slot_clank"),
-            M("Five minutes later the line comes back with an answer: a strip of paper, all numbers. Preacher's reply. It starts 1:3:7."),
-            REM("order_kite"), ADD("reply_kite"), SF("order_sent")]
+    """Crouched at the door gap for both lines; the reply is in his hands once the second is said (held_pose)."""
+    return held_pose("gus_crouch",
+                     M("I tie the order kite to the line, slide it under the door and give it a long flick toward D-13. Three tugs: got it.", sfx="slot_clank"),
+                     M("Five minutes later the line comes back with an answer: a strip of paper, all numbers. Preacher's reply. It starts 1:3:7."),
+                     now=[REM("order_kite"), SF("order_sent")], late=[ADD("reply_kite")])
 
 # ── the spork folds double on any hard edge in the cell ──
-def bend_spork(line):
+def bend_spork(line, facing="right", set_="take", spot=None):
     """The spork folded on a hard edge, said in that edge's own words (the round 12 skeptic: one sentence on every
-    object read machine-made; the bunk's line names the fold in full)."""
-    return I("use_item", [M(line), REM("spork"), ADD("bent_spork")], item="spork")
+    object read machine-made; the bunk's line names the fold in full). Shown (panel polish round 1: told, he stood
+    idle): his hands on the edge (a take set where he stands, facing it, or at `spot`), the fold on the reach's
+    closed frame with a crack, then his line."""
+    deed = (REM("spork"), ADD("bent_spork"))
+    if spot:
+        return I("use_item", [REACH(spot, set_, *deed, sound="combine", then=[M(line)])], item="spork")
+    return I("use_item", [TAKE(set_, facing, *deed, sound="combine", then=[M(line)])], item="spork")
 
 # ── into the wall: the crawl, the empty-bunk warning, then the death ──
 def enter_chase():
@@ -509,7 +516,7 @@ def torch_walks(path, seconds):
 # ═════════════════════════════════════════════════════════════════════════
 # 2. THE ROOMS
 # ═════════════════════════════════════════════════════════════════════════
-def view(id, name, floor, start, objs, hints, bg=None, facing="down", depth_scale=None, on_enter=None):
+def view(id, name, floor, start, objs, hints, bg=None, facing="down", depth_scale=None, on_enter=None, particles=None):
     walk = {"floor": floor}
     if depth_scale:
         walk["depth_scale"] = depth_scale
@@ -518,6 +525,8 @@ def view(id, name, floor, start, objs, hints, bg=None, facing="down", depth_scal
          "name": name, "background_key": bg, "background_file": f"backgrounds/{bg}.webp", "objects": objs}
     if on_enter:
         v["on_enter"] = on_enter
+    if particles:
+        v["particles"] = particles
     v["hints"] = hints
     return v
 V = {}

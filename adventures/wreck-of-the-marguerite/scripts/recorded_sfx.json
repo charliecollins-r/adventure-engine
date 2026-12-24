@@ -328,14 +328,18 @@
    "out": "audio/steps/sand_1.mp3",
    "seconds": 0.6,
    "lufs": -24,
-   "prompt": "One heavy lead-soled diving boot stepping down into soft sand on the seabed: a soft muffled crunch and a puff of sand, heard underwater through a diver's brass helmet, muffled and close, no music"
+   "prompt": "One heavy lead-soled diving boot stepping down into soft sand on the seabed: a soft muffled crunch and a puff of sand, heard underwater through a diver's brass helmet, muffled and close, no music",
+   "af": ",lowpass=f=1500",
+   "note": "polish round 1: low-passed at 1.5 kHz, heard through water and the helmet (the take was as bright as a beach)"
   },
   {
    "name": "sand_2",
    "out": "audio/steps/sand_2.mp3",
    "seconds": 0.6,
    "lufs": -24,
-   "prompt": "One heavy diving boot pressing into fine wet sand on the sea floor: a dull soft thump and a hiss of settling grains, heard underwater through a diver's brass helmet, muffled and close, no music"
+   "prompt": "One heavy diving boot pressing into fine wet sand on the sea floor: a dull soft thump and a hiss of settling grains, heard underwater through a diver's brass helmet, muffled and close, no music",
+   "af": ",lowpass=f=1500",
+   "note": "polish round 1: low-passed at 1.5 kHz, heard through water and the helmet (the take was as bright as a beach)"
   }
  ]
 }

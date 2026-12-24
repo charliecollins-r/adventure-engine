@@ -118,6 +118,9 @@ function freshEngine(adventure: Adventure, password?: Password | null): Adventur
   return e;
 }
 
+/** How long the end screen waits after the last line's voice has ended (the game ends a beat after it anyway). */
+const END_AFTER_VOICE_MS = 700;
+
 const styles: Record<string, CSSProperties> = {
   container: {
     minHeight: '100vh',
@@ -1022,6 +1025,8 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   const adventureId = adventure.metadata.id;
 
   const voiceRef = useRef<HTMLAudioElement | null>(null);
+  /** The caption (lines joined) whose own voice clip last played to its end: the end screen needs no reading time for it. */
+  const voiceDoneKey = useRef('');
   // Skipping talk (ADVENTURE_SCHEMA → Skipping talk): when the player last started something or a voice last began, so
   // a click right after (a double-click) never skips the line it has just started; and what his last action was.
   const lastSayAt = useRef(0);
@@ -1253,7 +1258,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
         const locks = isLockVoice(file);
         // a sequence beat waiting for this line (after_voice) carries on when it ends, fails or is refused
         const ended = () => { engineRef.current.voiceEnded(file); bump(); };
-        audio.onended = () => { voiceRef.current = null; if (locks) releaseLock(1200); ended(); };
+        audio.onended = () => { voiceRef.current = null; voiceDoneKey.current = audio.dataset.lineKey ?? ''; if (locks) releaseLock(1200); ended(); };
         audio.onerror = () => { if (locks) releaseLock(0); ended(); };
         // Skip intro is skipping the landing's locked lines: this one is skipped within a tick, so it makes no sound
         // (one said under a pose or a walk is heard until that ends: openingSkipStep waits for the staging)
@@ -3011,7 +3016,10 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     const voiceOn = () => { const a = voiceRef.current; return !!a && !a.paused && !a.ended; };
     if (!fullscreen || (lines.length === 0 && !(v && !v.paused))) { setEndShown(endSig); return; }
     const t0 = performance.now();
-    const readMs = Math.min(9000, Math.max(2200, lines.join(' ').length * 55));
+    // a voiced last line already heard to its end needs no reading time: the card follows its voice by about a second
+    // (Blackmarsh's marsh, owner, Dec 24 2026: "such a long pause after gus stops speaking at the end")
+    const heard = !voiceOn() && voiceDoneKey.current !== '' && voiceDoneKey.current === lines.join('\n');
+    const readMs = heard ? END_AFTER_VOICE_MS : Math.min(9000, Math.max(2200, lines.join(' ').length * 55));
     let done = false;
     const reveal = () => {
       if (done) return;
@@ -3502,14 +3510,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   useEffect(() => { setSuggestions([]); }, [engine.currentViewId]);
   // A staged moment (a climax, a finale told on screen) folds the item tray to its tab, and pins it again after if it
   // was pinned (trayFold.ts; the Marguerite's round 18: the open tray covered Sully and the launch)
-  const momentNow = engine.isLockedMoment();
+  // A view with `items_tray: "folded"` holds it folded the same way while the player is there (the Marguerite's stern)
+  const trayHeld = engine.isLockedMoment() || engine.getCurrentView()?.items_tray === 'folded';
   useEffect(() => {
-    const t = trayFoldTurn(trayFoldRef.current, { locked: momentNow, pinned: itemsPinned });
+    const t = trayFoldTurn(trayFoldRef.current, { locked: trayHeld, pinned: itemsPinned });
     trayFoldRef.current = t.next;
     if (t.act === 'fold') { clearTimeout(itemsCloseTimer.current); setItemsOpen(false); setItemsPinned(false); }
     else if (t.act === 'repin') setItemsPinned(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [momentNow]);
+  }, [trayHeld]);
   const suggestionColour = (slot: number) => PLAYER_COLOURS[slot % PLAYER_COLOURS.length];
   const suggestionName = (slot: number) => coopPlayers.find((p) => p.slot === slot)?.name ?? `Player ${slot + 1}`;
   const marked = (k: 'wkey' | 'choose') => suggestions.filter((x) => x.cmd.k === k)

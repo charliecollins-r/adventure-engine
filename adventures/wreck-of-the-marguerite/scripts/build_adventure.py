@@ -59,6 +59,15 @@ def MOUTH(name, w, h, shapes, anchor):
             'columns': 1, 'anchor': anchor}
 
 
+def POSE_TALK(sheet):
+    """Her mouth (or, with no face showing underwater, her bubbles) on a pose sheet (build_talk.py POSE_MOUTHS and
+    POSE_VOICES; polish round 1): the `talk_overlay` for a pose object or sprite set, nothing if the sheet has none."""
+    got = TALK(f'{sheet}_mouth') or TALK(f'{sheet}_voice')
+    if got:
+        got['talk_overlay'].pop('directions', None)
+    return got
+
+
 def TALK(name):
     """One of Ida's talk cues (build_talk.py): the overlay's sidecar is its whole `talk_overlay` block. Nothing until
     the overlay is built."""
@@ -308,14 +317,18 @@ character = {
         # boots off and on: she rises off the floor (and settles back) with the hose riding her helmet
         'lift': S('ida_lift'),
         # both hands up at the back of the helmet: the clamp on the hose coupling, played on her where she stands
-        'reach': S('ida_reach', directions=['down']),   # one row: every facing draws it (left mirrored)
+        'reach': {**S('ida_reach', directions=['down']), **POSE_TALK('ida_reach')},   # one row: every facing draws it (left mirrored)
         # the hammer on the hull, side-on (round 9, ida_strike.png): raised behind her helmet, half-way, the blow;
         # the climax's answer struck in Morse on the plating where she stands, facing it
-        **{f'strike_{n}': S(f'ida_strike_{n}') for n in ('up', 'mid', 'hit')},
+        **{f'strike_{n}': {**S(f'ida_strike_{n}'), **POSE_TALK(f'ida_strike_{n}')} for n in ('up', 'mid', 'hit')},
         'reach_float': S('ida_reach_float'),            # afloat: the same reach, lying prone in the water
         # taking a thing in her hand (Dec 22 2026, ida_grab.png): the near arm straight out at shoulder height
         # standing (the bench, the spanner on the store's door), forward and up past her helmet afloat (Pomme)
-        'grab_high': S('ida_grab_high'), 'grab_float': S('ida_grab_float'),
+        # polish round 1 (afloat in Cabin 14 the reach dropped a standing shadow on the boards under her): the prone
+        # reach casts the float's own shadow (its cell is the float's, padded above, so the body sits the same)
+        'grab_high': S('ida_grab_high'),
+        'grab_float': {**S('ida_grab_float'), **POSE_TALK('ida_grab_float'), **({'shadow': hero_set('ida_float')['shadow']}
+                                                  if 'shadow' in hero_set('ida_float') else {'shadow': False})},
         'settle': S('ida_settle'),
         # a one-off reaction before each death card (ida_deaths.png, Dec 19 2026): from her idle frame into the
         # moment, held on its last frame under the card; and two figures carried off (up like a cork, hauled up)
@@ -451,7 +464,9 @@ def GRAB(sset, deeds, facing='right', held=None):
     # round 18 (the panel: the log page wasn't seen in her glove): `held` names a prop drawn at her glove (layer
     # front) shown with the deed and gone as the pose ends; the reach is held a little longer to see it
     show = [SHOW(held)] if held else []
-    then = {'then': [HIDE(held)]} if held else {}
+    # polish round 1: a reach seen before in the room (the same set) replayed at twice the speed, so the page was in
+    # her glove for 0.6 s and the shot missed it: a held pickup always plays at full length
+    then = {'then': [HIDE(held)], 'replay_speed': 1} if held else {}
     if sset == 'grab_float':
         return {'type': 'play_pose', 'facing': facing,
                 'steps': [{'sprite_set': sset, 'seconds': 2.5 if held else 1.9, 'at_frame': 3, 'effects': deeds + show}],
@@ -876,6 +891,8 @@ HALL_UNCLIP = [{'type': 'conditional_effect', 'when': [NF('porthole_said')],
 INTO_SHIP = [TRAVERSE([(482, 440), PORTHOLE_IN], 1.4,
                       then=[VIEW('staircase', at=HALL_LAND, walk_in=False),
                             TRAVERSE([HALL_IN, HALL_LAND], 1.8, facing='down')])]
+NET_CORDS = (566, 168)                        # the net's cords right of the opening's middle, where her glove saws
+NET_SPOT = grab_at(NET_CORDS, 'grab_float', 'left')
 promenade_objs = [
     obj('porthole', 'Open porthole', 'An open porthole high in her side.', 436, 118, 92, 100, [
         I('look', SAY("An open porthole, high up, with its glass long gone. Wide enough for a diver, if the "
@@ -900,17 +917,27 @@ promenade_objs = [
         I('hand', SAY(NEED_FLOAT), [BOOTED]),
         I('hand', SAY("Tarred cord, tough as wire. Not by hand.")),
         U('knife', SAY(NEED_FLOAT), [BOOTED]),
-        U('knife', [SS('ghost_net', 'cut'), SHOW('net_cleared'), SHOW('net_drift'), SCORE('net', 2), *SFX('cut'),
-                    MOVE_OBJ('net_drift', [(700, 120), (1000, 60)], 5.0, hide_at_end=True, fade_out=1.5),
+        # polish round 1 (only the net drifting off showed "I saw through the cords", and it drifted behind her):
+        # afloat beside it she saws, her glove going out to the cords three times with a cut on each stroke (her
+        # grab_float set, from where its hand lands on the net, NET_SPOT), and the net lets go on the last, drifting
+        # off in front of her (net_drift on the front layer)
+        U('knife', [{'type': 'play_pose', 'facing': 'left',
+                     'steps': [{'sprite_set': 'grab_float', 'seconds': 0.9, 'sound': 'audio/cut.mp3'},
+                               {'sprite_set': 'grab_float', 'seconds': 0.8, 'sound': 'audio/cut.mp3'},
+                               {'sprite_set': 'grab_float', 'seconds': 1.0, 'at_frame': 1, 'sound': 'audio/cut.mp3',
+                                'effects': [SS('ghost_net', 'cut'), SHOW('net_cleared'), SHOW('net_drift'),
+                                            SCORE('net', 2),
+                                            MOVE_OBJ('net_drift', [(700, 120), (1000, 60)], 5.0, hide_at_end=True,
+                                                     fade_out=1.5)]}]},
                     SAY("I saw through the cords one by one. The net sags, lets go, and drifts off along the hull."
                         "")], [ST('ghost_net', 'default')]),
         U('knife', SAY("The net's gone. Nothing else here needs cutting.")),
-    ], walk_to=(560, 300, 'up'), look_range=False, visible_when=[ST('ghost_net', 'default')]),
+    ], walk_to=(*NET_SPOT, 'left'), look_range=False, visible_when=[ST('ghost_net', 'default')]),
     # the painted net (hung to the right of the opening) is always covered by the edit; the net is drawn over the
     # opening instead, until it's cut and drifts off
     PATCH('net_cleared', 'Porthole', 'net_cleared', visible=True, layer='floor'),
     PATCH('net_hung', 'Ghost net', 'net_hung', visible=True, visible_when=[ST('ghost_net', 'default')]),
-    PATCH('net_drift', 'Ghost net', 'net_drift'),
+    PATCH('net_drift', 'Ghost net', 'net_drift', layer='front'),
     obj('davit', 'Lifeboat davit', 'A bent lifeboat davit.', 625, 175, 75, 380, [
         I('look', SAY("A davit, bent over by the sinking. Its lifeboat got away. Odile and her mother were in "
                       "one of the boats that did.")),
@@ -952,16 +979,41 @@ def FUNNEL_STRIKE(at_hit, words=()):
             *words]
 
 
+def _hammer_face():
+    """The strike's blow frame: the hammer head's face (its rightmost pixel, upper half) as an offset from her feet."""
+    import numpy as np
+    from PIL import Image
+    from advkit import anchors
+    js = json.load(open(os.path.join(SCN, 'sprites', 'ida_strike_hit.json')))
+    a = np.asarray(Image.open(os.path.join(SCN, 'sprites', 'ida_strike_hit.png')).convert('RGBA'))[..., 3] > 40
+    ys, xs = np.nonzero(a[:js['frame_height'] // 2])
+    x = xs.max()
+    return anchors.grab_offset((x + 0.5, float(np.median(ys[xs == x])) + 0.5), js['frame_width'], js['frame_height'])
+
+
+# Polish round 1 (the blow landed on the water in front of the funnel's flank): she stands so the hammer head's face
+# meets the outer edge of the brass rim at the funnel's mouth, at the height of the blow (backgrounds/source/
+# funnel_low.png: the rim's outer left edge, low pixel 308, rows 140-160)
+FUNNEL_RIM = (616, 400)
+FUNNEL_SPOT = (round(FUNNEL_RIM[0] - _hammer_face()[0]), round(FUNNEL_RIM[1] - _hammer_face()[1]))
+GROUPER_MARK = lambda w: voicekit.marks(os.path.join(SCN, 'audio', 'voice'))('ida_72b599ef', w)   # marks in "And out of the funnel's mouth …"
 RING_DEEDS = [SF('funnel_rung'), SCORE('funnel', 2), PHASE_TO('noon')]
 RING_WORDS = [
         SEQ(BEAT(SAY("I swing the hammer into the funnel's side. It rings like a church bell, long and low, and "
                      "the whole reef goes still.")),
+            # polish round 1 (he slid off behind the sponges within 2 s while the line still said he looks at her):
+            # he noses out toward her and holds there through "He looks at me" (facing her), turns to the funnel on
+            # its words, and on "He drifts off" rises up and over the hull top right, above the sponges (marks.json)
             BEAT(SHOW('grouper_out'), SF('grouper_stirs'),
-                 MOVE_OBJ('grouper_out', [(760, 540), (900, 520), (1120, 430)], 5.2, facing='right',
-                          hide_at_end=True),
+                 MOVE_OBJ('grouper_out', [(686, 524)], 3.6, facing='left'),
                  DELAY(3.0, [SF('grouper_stirs', 'false')]),
                  SAY("And out of the funnel's mouth, slow as a barge, comes Bartholomew. He looks at me. He looks "
                      "at the funnel. He drifts off round the hull to find whoever rang."), after_voice=True, wait=0.6),
+            BEAT(MOVE_OBJ('grouper_out', [(698, 516)], 0.8, facing='right',
+                          then=[DELAY(round(GROUPER_MARK('He drifts off') - GROUPER_MARK('He looks at the funnel') - 0.8, 2),
+                                      [MOVE_OBJ('grouper_out', [(790, 420), (900, 300), (1130, 210)], 5.5,
+                                                facing='right', hide_at_end=True)])]),
+                 at_voice=GROUPER_MARK('He looks at the funnel')),
             in_view=False)]
 RING = FUNNEL_STRIKE(RING_DEEDS, RING_WORDS)
 funnel_objs = [
@@ -977,7 +1029,7 @@ funnel_objs = [
         # says something big lives inside, so the player goes looking; the gate stays met_grouper
         U('hammer', FUNNEL_STRIKE([], [SAY("BONNNG. Fifty feet of steel, and every foot of it hums. Somewhere deep "
                                            "inside the ship, something big turns over in the dark.")])),
-    ], walk_to=(400, 520, 'right'), look_range=False),
+    ], walk_to=(*FUNNEL_SPOT, 'right'), look_range=False),
     obj('funnel_mouth', 'Funnel mouth', 'The open end of the funnel.', 590, 255, 210, 320, [
         I('hand', [SAY("I crawl into the funnel's mouth and lie still in the dark."), {'type': 'start_hiding'}],
           [NEAR('sully')]),
@@ -1091,7 +1143,19 @@ MORSE_SEQ = [SF('charge_lifted'), SCORE('stop', 5),
                  in_view=False)]
 # the warning shown on him (owner, Dec 21 2026): he comes up off the charge jabbing a finger as the line says, only
 # while he kneels at it (in the climax his other pictures stand in)
-SULLY_SHOVE = [IF([SHOWN('sully_charge')], REACTS('sully_charge', 'sully_stern', 'shove'))]
+# Polish round 1 (the shove overlapped the two figures with her standing idle, no glove on him): booted, she reaches
+# her glove out to his shoulder (her grab_high set, from a spot where its hand lands there, SULLY_SPOT), and he comes
+# up off the charge as it arrives; afloat the reaction plays alone
+SULLY_SHOULDER = (617, 475)          # his near shoulder, kneeling at the charge (sully_stern frame 0, (15, 45))
+SULLY_SPOT = grab_at(SULLY_SHOULDER, 'grab_high')
+SULLY_SHOVE = [IF([SHOWN('sully_charge')],
+                  [IF([BOOTED],
+                      [{'type': 'play_pose', 'facing': 'right',
+                        'steps': [{'sprite_set': 'grab_high', 'seconds': 0.5},
+                                  {'sprite_set': 'grab_high', 'seconds': 0.7,
+                                   'effects': REACTS('sully_charge', 'sully_stern', 'shove')},
+                                  {'sprite_set': 'idle', 'seconds': 0.3}]}],
+                      REACTS('sully_charge', 'sully_stern', 'shove'))])]
 SULLY_TURN = [IF([SHOWN('sully_charge')], REACTS('sully_charge', 'sully_stern', 'turn'))]
 CHARGE_GRAB = HAZARD('charge_warned',
                      [*SULLY_SHOVE, SAY("I reach for the firing wire. Sully knocks my glove away hard enough to spin me round, "
@@ -1175,7 +1239,7 @@ stern_objs = [
         I('hand', CHARGE_GRAB),
         U('knife', CHARGE_CUT),
         U('hammer', SAY("Not on the gelignite! On the hull plates beside it, where he'll hear.")),
-    ], sprite=S('prop_charge', edge_ok=['left']), visible=False, walk_to=(560, 600, 'right'), look_range=False),
+    ], sprite=S('prop_charge', edge_ok=['left']), visible=False, walk_to=(*SULLY_SPOT, 'right'), look_range=False),
     # Sully at the charge answers too (Dec 21 2026): a Talk or an item turns his faceplate her way, a Hand shoves her
     # off as the charge's warning does, never a death (the charge keeps the danger)
     obj('sully_charge', 'Sully Corbett', 'Sully Corbett, kneeling at the charge.', 0, 0, 1, 1, [
@@ -1184,7 +1248,7 @@ stern_objs = [
         I('hand', [*SULLY_SHOVE, SAY(SULLY_HAND)]),
         U('hammer', [*SULLY_TURN, SAY(SULLY_HAMMER)]),
     ], sprite=S('sully_stern' if REACT.get('sully_stern') else 'sully_charge'), visible=False,
-        walk_to=(560, 600, 'right'), look_range=False, talk_range=False,
+        walk_to=(*SULLY_SPOT, 'right'), look_range=False, talk_range=False,
         fallbacks={'use_item': SULLY_ITEM}),
     prop('sully_turn', 'Sully Corbett', 640, 600, S('sully_turn', pass_through=True), visible=False),
     prop('sully_tap', 'Sully Corbett', 640, 600, tap_sprite('WHO'), visible=False),
@@ -1356,9 +1420,22 @@ SPOON_TOSS = [REM('spoon'), SF('spoon_tossed'), HIDE('grouper_roost'), SHOW('gro
                        SAY("Bartholomew goes for it, fast as a fist. His hoard spills out of the crystals, and "
                            "something gold drops turning to the floor."), after_voice=True, wait=0.4),
                   BEAT(HIDE('watch_fall'), SHOW('watch'), after_voice=True), in_view=False)]
-def GROUPER_BITE(warn, who='grouper'):
+def REACH_TO(effects, facing='right'):
+    """Her glove goes out (grab_high booted, grab_float afloat) and `effects` land as it arrives (polish round 1: "I
+    push his flank" played with her glove a body length short and her arm at her side)."""
+    return IF([BOOTED],
+              [{'type': 'play_pose', 'facing': facing,
+                'steps': [{'sprite_set': 'grab_high', 'seconds': 0.5},
+                          {'sprite_set': 'grab_high', 'seconds': 0.8, 'effects': effects},
+                          {'sprite_set': 'idle', 'seconds': 0.3}]}],
+              [{'type': 'play_pose', 'facing': facing,
+                'steps': [{'sprite_set': 'grab_float', 'seconds': 1.6, 'at_frame': 1, 'effects': effects}]}])
+
+
+def GROUPER_BITE(warn, who='grouper', push=False):
     snap = REACTS(who, 'grouper_react', 'snap', fps=6)
-    return HAZARD('grouper_warned', [*snap, SAY(warn)], "Bartholomew Keeps It",
+    return HAZARD('grouper_warned', [REACH_TO(snap), SAY(warn)] if push else [*snap, SAY(warn)],
+                  "Bartholomew Keeps It",
                   "He takes your glove, your arm and the rim of your helmet into a mouth like a coal chute, and settles "
                   "back to think it over. A grouper never lets go of a thing he's decided is his. Don't poke a fish "
                   "the size of a piano: make him curious, and let him leave on his own.",
@@ -1368,6 +1445,7 @@ def GROUPER_BITE(warn, who='grouper'):
                                                       CUE('shake', seconds=0.8)]))
 
 
+GROUPER_FLANK, GROUPER_FLANK_FLOAT = (575, 455), (565, 410)     # his belly under the gills; afloat a little higher
 ballroom_objs = [
     obj('grouper', 'Bartholomew', 'A giant grouper, filling the forward doorway.', 0, 0, 1, 1, [
         I('look', [SF('met_grouper'),
@@ -1378,7 +1456,7 @@ ballroom_objs = [
                                           "closes it again.")]),
         I('hand', [SF('met_grouper'), *SFX('grouper'),
                    *GROUPER_BITE("I push his flank. It's like pushing a sofa. He snaps, an inch from my glove, and "
-                                 "his gills flare wide as doors. That was a warning.")]),
+                                 "his gills flare wide as doors. That was a warning.", push=True)]),
         U('knife', [SF('met_grouper'), *GROUPER_BITE("He snaps at the blade, quick as a trap, and the knife "
                                                      "nearly goes with it. He's not afraid of my knife. I'm afraid "
                                                      "of his mouth.")]),
@@ -1569,15 +1647,33 @@ music_objs = [
 ]
 
 # ── the purser's office: the ledger, the safe ───────────────────────────────────────────────────────────────────
+# polish round 1 (afloat over the open safe her body lay across its shelves, and the pouch came to her untouched):
+# she takes from it from its left side, her glove in at the pouch's shelf (SAFE_REACH), standing or afloat
+SAFE_REACH = (636, 392)
+def SAFE_GRAB(deeds):
+    return IF([BOOTED], [GRAB('grab_high', deeds)], [GRAB('grab_float', deeds)])
+
+
 SAFE_OPEN = [SS('safe', 'open'), SHOW('safe_open'), SCORE('safe', 3), *SFX('safe_open')]
 PAGE_TAKEN = [ADD('ledger_page'), SF('page_taken'), *SFX('paper')]
+LEDGER_PAGE = (330, 392)                     # the ledger's right-hand page, the one torn out
+LEDGER_REACH = grab_at(LEDGER_PAGE, 'grab_float', 'left')
+TWO_SPOTS_LEDGER_FLOAT = (482, 560)          # her afloat spot (TWO_SPOTS['ledger']; on the water's edge as traced)
 purser_objs = [
     obj('ledger', 'Ledger', "The purser's ledger, open on the desk.", 200, 344, 170, 103, [
         I('look', CLOSE('closeup_ledger')),
         # round 13 (the coordinator, from the words-picture lint): the page is seen to come away: she reaches over
         # the desk's end from its right (the desk is solid, the floor stops there) and the ledger's right-hand page is
         # torn out as her glove closes (ledger_torn, build_ledger.py)
-        I('hand', [IF([BOOTED], [GRAB('grab_high', PAGE_TAKEN, 'left')], [GRAB('grab_float', PAGE_TAKEN, 'left')]),
+        # Polish round 1 (afloat her glove closed on the water a desk's width right of the book): the water she can
+        # float in stops at the desk's right end, so afloat she glides in over its corner until the reach lands on
+        # the right-hand page (LEDGER_REACH), takes it, and glides back to her spot
+        I('hand', [IF([BOOTED], [GRAB('grab_high', PAGE_TAKEN, 'left')],
+                      [{'type': 'traverse', 'path': [list(LEDGER_REACH)], 'seconds': 0.6, 'sprite_set': 'swim',
+                        'facing': 'left',
+                        'then': [{**GRAB('grab_float', PAGE_TAKEN, 'left'),
+                                  'then': [{'type': 'traverse', 'path': [list(TWO_SPOTS_LEDGER_FLOAT)],
+                                            'seconds': 0.6, 'sprite_set': 'swim', 'facing': 'left'}]}]}]),
                    SAY("The page with the purser's note on it comes away in my glove, soft as felt. I fold it "
                        "into my bag.")], [NF('page_taken')]),
         I('hand', SAY("The rest is accounts: corkage, laundry, a gentleman's missing hat.")),
@@ -1602,10 +1698,11 @@ purser_objs = [
         I('look', SAY("Sovereigns in canvas bags, a lady's diamond bracelet, a purser's oilskin pouch and an "
                       "envelope marked 'Cabin 14'."), [NF('oilskin_taken')]),
         I('look', SAY("Gold, and a bracelet. They can stay.")),
-        I('hand', [ADD('oilskin'), SF('oilskin_taken'), *SFX('item_pickup'),
+        I('hand', [SAFE_GRAB([ADD('oilskin'), SF('oilskin_taken'), *SFX('item_pickup')]),
                    SAY("The purser's oilskin pouch: tarred silk, waterproof, the sort they used for ship's papers "
                        "in the boats. Dry inside. Bone dry.")], [NF('oilskin_taken')]),
-        I('hand', [ADD('locket'), SF('locket_taken'), SCORE('locket', 1, bonus=True), *KEEP_NOTE, *SFX('item_pickup'),
+        I('hand', [SAFE_GRAB([ADD('locket'), SF('locket_taken'), SCORE('locket', 1, bonus=True), *KEEP_NOTE,
+                              *SFX('item_pickup')]),
                    SAY("The envelope for cabin 14 holds a silver locket. A photograph of a woman on one side, and "
                        "a curl of a child's hair on the other.")], [NF('locket_taken')]),
         I('hand', SAY("Gold, which can stay down here. It's paid for enough.")),
@@ -1757,19 +1854,22 @@ engine_objs = [
                         SAY("The key from Pomme's seam turns as sweet as if he'd oiled it yesterday. Maybe he did. "
                             "Inside, among his spares, a big spanner, hung where he could find it in the dark.")],
           [ST('store', 'default')]),
-        # the spanner hangs on the open door's mesh: she goes to it, booted or afloat, and takes it in her hand
+        # the spanner hangs on the open door's mesh: she goes to it, booted or afloat, and takes it in her hand.
+        # Polish round 1 (she walked to the cage's middle, then 200 units back left to the spanner): once the store
+        # is open its stand spot IS the reach spot (`walk_to_variants` below), so the click walks her there once
         I('hand', [IF([BOOTED],
-                      [{'type': 'traverse', 'path': [list(SPANNER_SPOT)], 'from_here': True, 'facing': 'right',
-                        'then': [GRAB('grab_high', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
-                                                    *SFX('item_pickup')])]}],
-                      [{'type': 'traverse', 'path': [list(SPANNER_FLOAT)], 'from_here': True, 'facing': 'right',
-                        'sprite_set': 'swim',
-                        'then': [GRAB('grab_float', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
-                                                     *SFX('item_pickup')])]}]),
+                      [GRAB('grab_high', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
+                                          *SFX('item_pickup')])],
+                      [GRAB('grab_float', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
+                                           *SFX('item_pickup')])]),
                    SAY("The spanner. Two feet of forged steel, his initials stamped on the handle.")],
           [ST('store', 'open'), NF('spanner_taken')]),
         I('hand', SAY("Spare gauge glasses and a tin of tobacco. Nothing more I need.")),
-    ], walk_to=(620, 560, 'up')),
+    ], walk_to=(620, 560, 'up'),
+        walk_to_variants=[{'when': [ST('store', 'open'), BOOTED],
+                           'walk_to': {'x': SPANNER_SPOT[0], 'y': SPANNER_SPOT[1], 'facing': 'right'}},
+                          {'when': [ST('store', 'open')],
+                           'walk_to': {'x': SPANNER_FLOAT[0], 'y': SPANNER_FLOAT[1], 'facing': 'right'}}]),
     PATCH('store_open', 'Open store', 'store_open', layer='floor'),
     prop('spanner_hung', 'Spanner', *SPANNER_AT, S('prop_spanner', pass_through=True), visible=False),   # on the door's mesh
     obj('desk', "Engineer's desk", 'The engineer\'s roll-top desk.', 205, 380, 185, 187, [
@@ -1824,8 +1924,18 @@ CLIMB_DOWN = [TRAVERSE([LEDGE_STEP, LADDER_HEAD], 0.5, 'rope', facing='right',
 # her front idle: the kneel at the tin with the knife, the lid off, the cylinder up in her glove, the pouch flat,
 # folded and tied (`ida_tin`, a prop a frame); standing with it held to her chest (`ida_press`); her glove up at the
 # faceplate (`ida_faceplate`). Each step lasts to the next mark in the voiced line (audio/voice/marks.json), and the
-# deed rides the step it is said on. The kneel stands 26 units right of her spot so its glove is over the tin.
-TIN_KNEEL_AT, TIN_STAND_AT, AIR_AT = (564, 326), (538, 326), (780, 326)
+# deed rides the step it is said on. The kneel stands 26 units right of her spot so its glove is over the tin; her
+# spot stays clear of the tin so a click reaches it (round 14), and she steps in to the kneel and back out (polish
+# round 1: the pose used to jump her 26 units right and back)
+TIN_KNEEL_AT, TIN_SPOT, AIR_AT = (564, 326), (538, 326), (780, 326)
+TIN_STAND_AT = TIN_KNEEL_AT                     # the standing press, where the kneel left her
+
+
+def TIN_STEP_IN(effects):
+    """A step in from her spot to the kneel, the payoff (`effects`), then a step back out once the pose is done."""
+    pose = next(e for e in effects if e.get('type') == 'play_pose')
+    pose['then'] = [*pose.get('then', []), TRAVERSE([TIN_SPOT], 0.4, facing='right')]
+    return [TRAVERSE([TIN_KNEEL_AT], 0.4, facing='right', then=effects)]
 TIN_POSES = ['tin_knife', 'tin_knife2', 'tin_open', 'tin_raised', 'tin_pouch', 'tin_fold', 'tin_tied',
              'tin_hold']   # ida_tin's frames
 CUT_CLIP, FOLD_CLIP, AIR_CLIP = 'ida_afd8eaa3', 'ida_e4a822f1', 'ida_f90140e8'
@@ -1912,18 +2022,18 @@ boiler_objs = [
         I('hand', SAY("Wax kept dry this long would crack in seawater. I won't carry it down "
                       "through the water bare. It needs something waterproof."), [ST(TIN, 'open')]),
         U('knife', SAY(NEED_LEDGE), [OFF_LEDGE]),
-        U('knife', [TIN_CUT,
+        U('knife', TIN_STEP_IN([TIN_CUT,
                     SAY("I run the knife round the wax and lift the lid. A wax cylinder in a cotton sleeve, and a "
-                        "note: 'For my Odile.' He spoke it here. In the dark, with the water rising.")],
+                        "note: 'For my Odile.' He spoke it here. In the dark, with the water rising.")]),
           [ST(TIN, 'default')]),
         U('oilskin', SAY(NEED_LEDGE), [OFF_LEDGE]),
-        U('oilskin', [TIN_FOLD,
+        U('oilskin', TIN_STEP_IN([TIN_FOLD,
                       SAY("Into the oilskin, sleeve and note and all. I fold the silk three times and tie it, "
-                          "and hold it against my chest.")], [ST(TIN, 'open')]),
+                          "and hold it against my chest.")]), [ST(TIN, 'open')]),
         U('oilskin', SAY("It's sealed in wax. Open it first, here in the dry."), [ST(TIN, 'default')]),
         # round 14 (play.cjs --mouse): at 570 her frame, her click box, lay over the whole tin, so a real click couldn't
     # reach it while she stood at it; at 538 her frame ends short of the tin's left edge (the `stand over` lint)
-    ], sprite=S('prop_tin', edge_ok=['left']), visible=False, walk_to=(538, 326, 'right'), look_range=False),
+    ], sprite=S('prop_tin', edge_ok=['left']), visible=False, walk_to=(*TIN_SPOT, 'right'), look_range=False),
     prop('tin_lid', 'Open tin', 0, 0, S('prop_tin_open', pass_through=True), visible=False),
     # the ladder, listed after the boilers so it takes the click; its head is the way back down from the ledge
     obj('boiler_ladder', 'Up the ladder', 'An iron ladder up out of the water to the ledge.', 452, 282, 76, 310, [
@@ -2076,8 +2186,9 @@ FINALE = SEQ(
          after_voice=True, wait=0.3),
     BEAT(ODILE("For you, Mr Corbett. And for the rest of them.", lock=True),
          {'type': 'camera_zoom', 'focus': [480, 360], 'zoom': 1, 'seconds': 1.4}, after_voice=True, wait=0.6),
-    BEAT({'type': 'camera_zoom', 'focus': [480, 360], 'zoom': 1, 'seconds': 1.6}, after_voice=True, wait=0.6),
-    BEAT(WIN_CARD, wait=2.2), in_view=False)   # 2.2 s after the zoom back (1.6 s) begins: the beat before says nothing
+    # polish round 1 (about 2.8 s of dead air: a second zoom to 1.0, a no-op, then 2.2 s more): the card comes
+    # 0.7 s after Odile's last word
+    BEAT(WIN_CARD, after_voice=True, wait=0.7), in_view=False)
 # in_view=False: the staging rides later beats (Odile's hands, the launch coming in) and must play out; nothing can
 # take her out of the room (every line locks input), and the last beat is the win card
 ENDING_UP[1]['then'].append(FINALE)   # the finale plays as she comes up the line: one chain from the climb to the card
@@ -2225,7 +2336,10 @@ def view(id, name, objs, char_at, particles=(), extra=None, walking=True, hose_f
                                         **({'via': [list(p) if isinstance(p, tuple) else p for p in HOSE_VIA[id]],
                                             # round 13: up her back side-on (round 14: 26 behind, 14 rose hidden behind her);
                                             # facing us or away, down beside her, not out between her legs
-                                            'rest': True, 'rest_behind': 26, 'rest_side': 36} if id in HOSE_VIA else {})}
+                                            # (polish round 1: at 36 the rising stretch still showed in the gap
+                                            # between her legs facing us, and met the deck at a right angle; at 60
+                                            # it comes down outside her boot and meets the deck at a slant)
+                                            'rest': True, 'rest_behind': 26, 'rest_side': 60} if id in HOSE_VIA else {})}
         v['walk_area'] = area(id)
         floor = STEP_SET('sand') if id in OUTSIDE else STEP_SET('boot') if id == 'launch' else None
         if floor and STEP_SET('iron'):          # the booted floor's own surface (the variant, when she can float)
@@ -2770,6 +2884,9 @@ TENANT_OBJS += TURTLE_OBJS
 for v in views:
     if v['id'] == 'stern':
         v['walk_area']['zones'] = [{'flag': 'moray_door', 'region': MORAY_DOOR}]
+        # polish round 1 (the open item strip sat over the moray's hole, a warned death, and the hawksbill): the
+        # tray folds to its tab here (`items_tray`, presentation only)
+        v['items_tray'] = 'folded'
 for v in views:
     if v['id'] == 'sunset':
         # the win picture without the far launch (build_rooms.py): the Corbetts' launch comes in as a sprite
@@ -3260,6 +3377,10 @@ adventure = {
                  'feature: patrol', 'mystery', 'danger'],
         'version': '1.0',
         'lint': {'locale': 'en-GB', 'secrets_off_route': True,
+                 # polish round 1: every pose she speaks from moves her mouth (or her bubbles), but these: the
+                 # reach standing (on the launch's deck in the open air, and side-on, the face behind the side
+                 # port), the pry and the tin kneels in the boiler room's dry air pocket (side-on: no face, no water)
+                 'pose_mouth': {'allow': ['grab_high', 'grating_pry', *(f'pose_{n}' for n in TIN_POSES if n != 'tin_press')]},
                  # every pickup is seen taken (Dec 22 2026): a kneel for the floor, a reach for the bench, the store's
                  # door and the top bunk, the thing coming away as the hand closes (tools/lint/pickups.mjs)
                  'pickups': True,
@@ -3450,7 +3571,7 @@ for o in adventure['objects']:
         o['interactions'] += [U(it_['id'], EVERY_ITEM[o['id']]()) for it_ in items if it_['id'] not in answered]
 FEET = {'teo': (330, 562), 'grouper': (620, 480), 'grouper_roost': (790, 330), 'sully_charge': (640, 600), 'sully_point': (640, 600),
         'watch': (660, 645), 'safe_open': ANCHOR('safe_open'), TIN: (612, 326), 'cap_badge_obj': (548, 588),
-        'brass_button_obj': (560, 604)}
+        'brass_button_obj': (640, 640)}   # polish round 1: clear of the funnel rim's stand spot (547, 604)
 for o in adventure['objects']:
     if o['id'] in FEET:
         x, y = FEET[o['id']]
@@ -3486,6 +3607,7 @@ FLOAT_SPOTS = {'morse_chart', 'hall_porthole', 'porthole', 'ghost_net', 'bunk', 
 # beside it with her glove on it (the prone sheet: her glove is the leading end, about 50 units ahead of her feet's
 # point and 110 above it); in boots, beside it on the floor and facing it, never in front of it. Object: (afloat, booted)
 TWO_SPOTS = {
+    'safe_open': ((*grab_at(SAFE_REACH, 'grab_float'), 'right'), (*grab_at(SAFE_REACH, 'grab_high'), 'right')),
     # the crock: afloat low on the doorway side, glove at its lid (above-right would lie over the octopus on the
     # range); booted, at its right, facing it (she stood on its front and hid it)
     'crock': ((370, 600, 'right'), (505, 600, 'left')),
@@ -3493,7 +3615,7 @@ TWO_SPOTS = {
     'tenant_octopus': ((495, 500, 'right'), (520, 640, 'up')),
     # the ledger (round 13): from the desk's right end (the desk is solid), afloat up level with the book so her glove
     # comes to its pages; booted on the boards at the desk's end, reaching up over its corner
-    'ledger': ((474, 560, 'left'), (468, 606, 'left')),
+    'ledger': ((*TWO_SPOTS_LEDGER_FLOAT, 'left'), (468, 606, 'left')),
     # the crab on the wheel's hub (round 15, the polish lead: afloat she lay on the deck below it, her glove a body
     # length under him): afloat up level with the hub, glove at his claws; booted, below the wheel, reaching up
     # Round 16 (the panel: afloat at the hub her body lay across the wheel's rim, drawn through it): afloat she hangs
@@ -3508,6 +3630,8 @@ TWO_SPOTS = {
     # Round 18 (the panel: afloat her helmet lay on the book): 8 left and 14 lower, her helmet under the book's
     # front edge and her glove up on the page
     'log': LOG_SPOTS,
+    # polish round 1 (her glove a body length short of him): from where her reach lands on his flank, afloat and booted
+    'grouper': ((*grab_at(GROUPER_FLANK_FLOAT, 'grab_float'), 'right'), (*grab_at(GROUPER_FLANK, 'grab_high'), 'right')),
 }
 FLOAT_SPOTS |= set(TWO_SPOTS)
 
@@ -3643,7 +3767,7 @@ def pose_props(adventure):
         o = next(x for x in adventure['objects'] if x['id'] == oid)
         pid = f'{oid}_{kind}'
         flip = o['walk_to'].get('facing') == 'left'
-        spr = S(f'ida_{kind}', pass_through=True)
+        spr = {**S(f'ida_{kind}', pass_through=True), **POSE_TALK(f'ida_{kind}')}
         if flip:
             spr['flip'] = True
         if oid == 'grating':   # up on the boiler crowns, in the dark beside the air pocket's glow
@@ -3697,9 +3821,9 @@ def payoff_props(adventure):
         view['objects'].append(pid)
     for k, name in enumerate(TIN_POSES):
         add(f'pose_{name}', TIN_KNEEL_AT, S('ida_tin', pass_through=True, frame_rate=1, sequence=[k]))
-    add('pose_tin_press', TIN_STAND_AT, S('ida_press', pass_through=True))
-    add('pose_air_crack', AIR_AT, S('ida_faceplate', pass_through=True))
-    add('pose_air_breathe', AIR_AT, S('ida_idle', pass_through=True, sequence=[0, 1]))
+    add('pose_tin_press', TIN_STAND_AT, {**S('ida_press', pass_through=True), **POSE_TALK('ida_press')})
+    add('pose_air_crack', AIR_AT, {**S('ida_faceplate', pass_through=True), **POSE_TALK('ida_faceplate')})
+    add('pose_air_breathe', AIR_AT, {**S('ida_idle', pass_through=True, sequence=[0, 1]), **POSE_TALK('ida_idle')})
 
 
 if __name__ == '__main__':

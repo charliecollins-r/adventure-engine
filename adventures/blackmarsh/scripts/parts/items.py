@@ -46,14 +46,18 @@ items = [
     inv_item("tunnel_map", "Tunnel Map", "Left, a river and a little sun. Right, a fire and NO.", "map", "Birdie's drawing, from the county records: my cell, a crawlspace, a ladder, a junction. LEFT goes to the river outfall, with an X and a little sun. RIGHT has a little fire drawn on it and the word NO, underlined twice."),
 ]
 
+# a craft is worked on screen (panel polish round 1: told, he stood idle): his hands at it, side-on, three times (his
+# take frames, as at a table), while he says what he makes; not while he lies in the bunk or kneels at the bowl
+CRAFT = IF([{"type": "not_hiding"}], [{"type": "play_pose", "facing": "right",
+                                      "steps": [{"sprite_set": "take", "seconds": 1.1} for _ in range(3)]}])
 combinations = [
-    combo("blanket_thread", "bread_pawn", "fishing_line", "I tie the thread round the pawn's neck. Thread and weight: a fishing line, Hole style.", then=[SCORE("line", 2)]),
-    combo("fishing_line", "bent_spork", "hook_line", "I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds."),
-    combo("broken_radio", "toothpaste", "cleaned_radio", "I scrub the green crust off the contacts with a dab of gritty toothpaste. They come up shining. One tab is still snapped off, though."),
-    combo("cleaned_radio", "butter_foil", "fixed_radio", "I fold the foil into a tight little strip and wedge it in where the tab snapped. Click: static, then a saxophone. I turn it off before Kroll hears."),
-    combo("wet_paper", "soap_bar", "blank_head", "I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting."),
-    combo("blank_head", "hair_clump", "dummy_head", "I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.", then=[SF("dummy_made")]),
-    combo("hacksaw_blade", "sheet_strip", "wrapped_blade", "I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself."),
+    combo("blanket_thread", "bread_pawn", "fishing_line", "I tie the thread round the pawn's neck. Thread and weight: a fishing line, Hole style.", then=[CRAFT, SCORE("line", 2)]),
+    combo("fishing_line", "bent_spork", "hook_line", "I tie the bent spork to the end of the line: a hook. It'll still slide under a door, and now it'll grab what it finds.", then=[CRAFT]),
+    combo("broken_radio", "toothpaste", "cleaned_radio", "I scrub the green crust off the contacts with a dab of gritty toothpaste. They come up shining. One tab is still snapped off, though.", then=[CRAFT]),
+    combo("cleaned_radio", "butter_foil", "fixed_radio", "I fold the foil into a tight little strip and wedge it in where the tab snapped. Click: static, then a saxophone. I turn it off before Kroll hears.", then=[CRAFT]),
+    combo("wet_paper", "soap_bar", "blank_head", "I knead the soap into the wet paper until it holds a shape, and sculpt a head. A thumb for a nose. It's pale, bald and frankly upsetting.", then=[CRAFT]),
+    combo("blank_head", "hair_clump", "dummy_head", "I press the hair onto the head while the soap's still tacky. It's me. A worse-looking me, from the door, in the dark.", then=[CRAFT, SF("dummy_made")]),
+    combo("hacksaw_blade", "sheet_strip", "wrapped_blade", "I wrap the strip tight round one end of a blade and tuck the spare in the wrap. A handle. Now I can saw without sawing myself.", then=[CRAFT]),
     # near misses: a line instead of the generic one, and nothing is used up (the result is an input, already held)
     combo("toilet_paper", "soap_bar", "toilet_paper", "Dry paper and soap just crumble. Wet, though, this would hold a shape.", consumes=False),
     combo("soap_bar", "hair_clump", "soap_bar", "Hair needs something to stick to. Something head-shaped, first.", consumes=False),

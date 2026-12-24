@@ -1219,14 +1219,18 @@
         "item": "knife"
       }
     ],
-    "wait": 2000,
+    "film": {
+      "every": 0.5,
+      "max": 5
+    },
+    "clicks": true,
+    "wait": 500,
     "expect": {
       "visible": [
         "net_cleared"
       ],
       "sprite_set": "float"
-    },
-    "clicks": true
+    }
   },
   {
     "name": "funnel",
@@ -1614,7 +1618,11 @@
         "item": "hammer"
       }
     ],
-    "wait": 2500,
+    "film": {
+      "every": 1.5,
+      "max": 28
+    },
+    "wait": 500,
     "clicks": true
   },
   {
@@ -7154,7 +7162,8 @@
         "verb": "hand"
       }
     ],
-    "wait": 3000,
+    "clicks": true,
+    "wait": 6000,
     "capture": "on_expect",
     "expect": {
       "visible": [
@@ -7163,8 +7172,7 @@
       "frames": {
         "sully_charge": 2
       }
-    },
-    "clicks": false
+    }
   },
   {
     "name": "react-sully-talk",
@@ -8812,12 +8820,12 @@
       "every": 0.25,
       "max": 3
     },
+    "clicks": true,
     "wait": 500,
     "expect": {
       "line": "gills flare",
       "sprite_set": "float"
-    },
-    "clicks": true
+    }
   },
   {
     "name": "react-grouper-roost-turn",
@@ -13059,8 +13067,12 @@
         "verb": "hand"
       }
     ],
+    "film": {
+      "every": 0.4,
+      "max": 4
+    },
     "clicks": true,
-    "wait": 1500,
+    "wait": 300,
     "expect": {
       "visible": [
         "ledger_torn"
@@ -15010,7 +15022,8 @@
       }
     ],
     "clicks": true,
-    "wait": 600,
+    "wait": 4000,
+    "capture": "on_expect",
     "expect": {
       "sprite_set": "grab_float",
       "visible": [
@@ -20075,8 +20088,8 @@
       "every": 1.0,
       "max": 16
     },
-    "wait": 500,
-    "clicks": true
+    "clicks": true,
+    "wait": 500
   },
   {
     "name": "caught-hauled-up",

@@ -267,32 +267,36 @@ V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
     H("Anything metal sets off the detector at the door. Put it back where you found it before you leave.", [KITCHEN_STEEL], nudge="That detector at the door doesn't like kitchen steel."),
 ])
 
-if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click; Gus (hiding since the pipe) is the gus_king
-    # sprite, wading off the mud spit's point (build_marsh.py GUS_AT), arms down until the king goes up (build_marsh.py prints the fields)
-    add(obj("gus_king", "Gus", "Me, knee-deep in the marsh.", 782, 610, 134, 229, [], color=PERSON,   # build_marsh.py prints it
-            sprite=sp("gus_king", 67, 86, 4, 2.5, loop=False, pass_through=True, frame_when=[{"when": [NF("king_up")], "frame": 0}])))
-    # turned to us for his closing lines (the independent panel's round 25, Ground Rule 27: all four were said with his
-    # back turned): his front idle frame, then his right arm up with the king (build_marsh.py gus_wade, drawn in code),
-    # his own mouth moving on his voice; chase.py swaps him in as the first line starts
-    # Round 32: the king raised a head higher in a closed fist; the sheet has 24 rows of headroom on top (build_marsh.py
-    # raise_king), so it is 110 rows tall and the mouth sits 24 rows lower in it
-    add(obj("gus_wade", "Gus", "Me, knee-deep in the marsh.", 789, 610, 136, 293, [], color=PERSON, visible=False,
-            sprite=sp("gus_wade", 68, 110, 2, 0, pass_through=True,
-                      frame_when=[{"when": [F("king_up")], "frame": 1}, {"when": [], "frame": 0}],
-                      talk_overlay={"file": "sprites/gus_wade_mouth.png", "frame_width": 3, "frame_height": 2, "shapes": 3,
-                                    "columns": 2, "anchor": [[32, 43], [32, 43]]})))
-    add(obj("marsh_drone", "Drone", "The drone.", 690, 160, 84, 35, [], color=PERSON,
+if MARSH:   # a picture to watch, not a room to walk: no floor, nothing to click; Gus (hiding since the pipe) is played
+    # by sprites drawn in code from his own frames (build_marsh.py prints the fields). Owner, Dec 24 2026: "have him
+    # crawling out of the pipe in an animation and then face away with the dialog and hold up the king stuff": he
+    # edges out of the pipe's mouth on his knees (gus_emerge: the dark inside the pipe swallowing what is still in it),
+    # gets up, walks along the mud flat (gus_marsh_walk) and wades in to the knee (gus_wade_in), then stands with his
+    # back to us looking out at the drone and the tower for his closing lines (gus_king), and raises the king. His back
+    # is turned, so no mouth moves (the owner's word over Ground Rule 27 for this scene: metadata.lint in setting.py).
+    add(obj("gus_emerge", "Gus", "Me, crawling out of the pipe.", *marsh_at(((MARSH_ART.EMERGE_BOX[0] + MARSH_ART.EMERGE_BOX[2]) / 2, MARSH_ART.EMERGE_BOX[3])), 228, 368, [], color=PERSON,
+            sprite=sp("gus_emerge", 114, 138, 8, EMERGE_FPS, loop=False, pass_through=True, sequence=EMERGE_SEQ)))
+    add(obj("gus_marsh_walk", "Gus", "Me, out of the pipe.", *marsh_at(MARSH_ART.WALK_FROM), 136, 344, [], color=PERSON, visible=False,
+            sprite=sp("gus_marsh_walk", 68, 129, 6, 6.5, pass_through=True)))
+    add(obj("gus_wade_in", "Gus", "Me, wading into the marsh.", *marsh_at(MARSH_ART.SHORE), 136, 344, [], color=PERSON, visible=False,
+            sprite=sp("gus_wade_in", 68, 129, 8, round(8 / WADE_S, 2), loop=False, pass_through=True)))
+    # his back to us, knee-deep: arms down, the king in his fist at his head (king_up, on "hold it up"), the king held
+    # high against the sky (king_high, a beat later); build_marsh.py king_frames
+    add(obj("gus_king", "Gus", "Me, knee-deep in the marsh.", *marsh_at(MARSH_ART.WADE_TO), 164, 333, [], color=PERSON, visible=False,
+            sprite=sp("gus_king", 82, 125, 3, 0, pass_through=True,
+                      frame_when=[{"when": [F("king_high")], "frame": 2}, {"when": [F("king_up")], "frame": 1}, {"when": [], "frame": 0}])))
+    add(obj("marsh_drone", "Drone", "The drone.", *MARSH_ART.DRONE_AT, 84, 35, [], color=PERSON,
             sprite=sp("marsh_drone", 42, 13, 2, 8, pass_through=True)))
     # its light down onto him once its loop ends low over him (build_marsh.py drone_cone: the painted tower's beam ran to
     # the drone, so the drone's light read as pointed at the tower; round 29), as painted (no grade). Round 30 (the
     # independent panel's round 29: in front of him it was a grey veil over his face, cut straight across his chest):
     # behind him (first in the view's objects: the marsh has no floor, so its sprites are drawn in list order; the floor
     # layer says the same wherever there is one), warm, down round him to the water and thinning out there
-    _cone = add(obj("marsh_drone_cone", "", "", 778, 629, 204, 317, [], visible=False,
-                    sprite=sp("marsh_drone_cone", 102, 119, pass_through=True, filter="none")))
+    _cone = add(obj("marsh_drone_cone", "", "", 601, 618.7, 174, 387, [], visible=False,   # build_marsh.py prints it
+                    sprite=sp("marsh_drone_cone", 87, 145, pass_through=True, filter="none")))
     _cone["layer"] = "floor"
     V["marsh"] = {"id": "marsh", "name": "The Marsh", "background_key": "ending_marsh", "background_file": "backgrounds/ending_marsh.webp",
-                  "character": {"x": 793, "y": 670, "facing": "up", "sprite_set": "idle"}, "objects": ["marsh_drone_cone", "gus_king", "gus_wade", "marsh_drone"],   # the light first: behind him (no floor here, so drawn in this order)
+                  "character": {"x": 604, "y": 660, "facing": "up", "sprite_set": "idle"}, "objects": ["marsh_drone_cone", "gus_emerge", "gus_marsh_walk", "gus_wade_in", "gus_king", "marsh_drone"],   # the light first: behind him (no floor here, so drawn in this order)
                   "hints": [H("You made it. Nothing left to do but stand in the water and watch the sun come up.")],
                   "enter_fade": 2.5, "ambient_text": "", "camera_drift": {"zoom": 1.03, "seconds": 24},
                   "sprite_filter": "brightness(0.72) saturate(0.8) sepia(0.25)"}   # first light: the sprites as dim and warm as the dawn

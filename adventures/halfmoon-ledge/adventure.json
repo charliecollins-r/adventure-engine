@@ -169,11 +169,11 @@
             "y": -60
           },
           "to": {
-            "zoom": 1.02,
-            "x": -6,
+            "zoom": 1.0,
+            "x": 0,
             "y": 0
           },
-          "seconds": 12
+          "seconds": 10.5
         },
         "ambient_lighting": {
           "lights": [
@@ -461,11 +461,11 @@
               },
               "move": {
                 "to": [1151, 586.667],
-                "seconds": 7.0,
-                "delay": 0.6
+                "seconds": 5.0,
+                "delay": 0.4
               },
-              "until": 6.4,
-              "fade": 1.2
+              "until": 4.6,
+              "fade": 1.0
             },
             {
               "file": "sprites/intro_sea_band_lit.png",
@@ -507,7 +507,7 @@
               "speed": 520
             }
           ],
-          "hold": 7.0,
+          "hold": 4.8,
           "tail": 0,
           "transition": "fade"
         }
@@ -575,6 +575,7 @@
         "shelf_books",
         "plate_empty",
         "kipper_in_dish",
+        "kipper_on_stove",
         "matches_wet_prop",
         "matches_prop",
         "padlock_prop",
@@ -592,6 +593,8 @@
         "kneel_tap",
         "kneel_fill",
         "kneel_box",
+        "kneel_reach",
+        "wick_box_open",
         "chair",
         "doze_asleep",
         "doze_woken",
@@ -749,6 +752,38 @@
             {
               "type": "flag_not",
               "flag": "matches_dry",
+              "value": "true"
+            }
+          ]
+        },
+        {
+          "kind": "drift",
+          "region": {
+            "x": 178,
+            "y": 393,
+            "width": 30,
+            "height": 62
+          },
+          "count": 9,
+          "angle": -90,
+          "spread": 10,
+          "speed": 16,
+          "sway": 3,
+          "period": [1.8, 2.8],
+          "size": [4, 6],
+          "grow": 1.8,
+          "shape": "puff",
+          "opacity": 0.7,
+          "color": [
+            110,
+            112,
+            140
+          ],
+          "first": 0,
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "kipper_warming",
               "value": "true"
             }
           ]
@@ -4328,15 +4363,20 @@
           ],
           "then": [
             {
+              "type": "add_score",
+              "id": "matches",
+              "points": 3
+            },
+            {
               "type": "play_pose",
               "steps": [
                 {
                   "sprite_set": "reach",
-                  "seconds": 0.45
+                  "seconds": 0.6
                 },
                 {
                   "sprite_set": "reach",
-                  "seconds": 0.55,
+                  "seconds": 5.1,
                   "effects": [
                     {
                       "type": "add_item",
@@ -4359,18 +4399,12 @@
                 }
               ],
               "facing": "left",
-              "then": [
-                {
-                  "type": "add_score",
-                  "id": "matches",
-                  "points": 3
-                },
-                {
-                  "type": "message",
-                  "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
-                  "voice": "audio/voice/amos_073.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
+              "voice": "audio/voice/amos_073.mp3"
             }
           ]
         },
@@ -4378,6 +4412,21 @@
           "verb": "hand",
           "when": [],
           "then": [
+            {
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.6
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 4.3
+                }
+              ],
+              "facing": "left",
+              "ends_with_line": true
+            },
             {
               "type": "message",
               "text": "Hot. I knew it was hot. I touched it anyway.",
@@ -4395,11 +4444,11 @@
               "steps": [
                 {
                   "sprite_set": "reach",
-                  "seconds": 0.45
+                  "seconds": 0.6
                 },
                 {
                   "sprite_set": "reach",
-                  "seconds": 0.55,
+                  "seconds": 6.0,
                   "effects": [
                     {
                       "type": "remove_item",
@@ -4417,10 +4466,11 @@
                 }
               ],
               "facing": "left",
+              "ends_with_line": true,
               "then": [
                 {
                   "type": "delay_then",
-                  "seconds": 14,
+                  "seconds": 8.4,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -4496,33 +4546,77 @@
           "when": [],
           "then": [
             {
-              "type": "transform_item",
-              "item": "kipper",
-              "into": "warm_kipper"
-            },
-            {
-              "type": "set_flag",
-              "flag": "kipper_warm",
-              "value": "true"
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/hiss.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.6
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 9.5,
+                  "effects": [
+                    {
+                      "type": "show_object",
+                      "object": "kipper_on_stove"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "kipper_warming",
+                      "value": "true"
+                    },
+                    {
+                      "type": "play_sound",
+                      "sound": "audio/hiss.mp3"
+                    }
+                  ]
+                }
+              ],
+              "facing": "left",
+              "ends_with_line": true,
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "reach",
+                      "seconds": 0.41,
+                      "sound": "audio/cat_grumble.mp3"
+                    },
+                    {
+                      "sprite_set": "reach",
+                      "seconds": 0.49,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "kipper_on_stove"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "kipper_warming",
+                          "value": "false"
+                        },
+                        {
+                          "type": "transform_item",
+                          "item": "kipper",
+                          "into": "warm_kipper"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "kipper_warm",
+                          "value": "true"
+                        }
+                      ]
+                    }
+                  ],
+                  "facing": "left"
+                }
+              ]
             },
             {
               "type": "message",
               "text": "I lay the kipper on the stove top till it spits. The smell fills the room, and from the wick box comes a long, interested rumble.",
               "voice": "audio/voice/amos_077.mp3"
-            },
-            {
-              "type": "delay_then",
-              "seconds": 1.2,
-              "effects": [
-                {
-                  "type": "play_sound",
-                  "sound": "audio/cat_grumble.mp3"
-                }
-              ]
             }
           ]
         },
@@ -4857,7 +4951,7 @@
                               "object": "kipper_in_dish"
                             }
                           ],
-                          "at_frame": 2
+                          "at_frame": 3
                         }
                       ]
                     }
@@ -4869,7 +4963,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [470, 676]
+                        [530, 680]
                       ],
                       "seconds": 1.0,
                       "sprite_set": "walk",
@@ -4897,9 +4991,10 @@
                       "type": "move_object",
                       "object": "cat_leap",
                       "path": [
-                        [580, 427],
-                        [464, 485],
-                        [344, 571]
+                        [600, 368],
+                        [480, 325],
+                        [390, 389],
+                        [334, 571]
                       ],
                       "seconds": 1.0,
                       "hide_at_end": true,
@@ -5539,22 +5634,40 @@
           ],
           "then": [
             {
-              "type": "add_item",
-              "item": "kipper"
-            },
-            {
-              "type": "set_flag",
-              "flag": "kipper_taken",
-              "value": "true"
-            },
-            {
-              "type": "show_object",
-              "object": "plate_empty"
-            },
-            {
-              "type": "message",
-              "text": "I take the kipper. Supper can wait. The ship can't.",
-              "voice": "audio/voice/amos_118.mp3"
+              "type": "play_pose",
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.45
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "add_item",
+                      "item": "kipper"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "kipper_taken",
+                      "value": "true"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "plate_empty"
+                    }
+                  ]
+                }
+              ],
+              "facing": "right",
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I take the kipper. Supper can wait. The ship can't.",
+                  "voice": "audio/voice/amos_118.mp3"
+                }
+              ]
             }
           ]
         },
@@ -5607,9 +5720,9 @@
         }
       ],
       "walk_to": {
-        "x": 546,
-        "y": 640,
-        "facing": "up"
+        "x": 500,
+        "y": 622,
+        "facing": "right"
       },
       "look_range": 150
     },
@@ -6052,8 +6165,11 @@
                       "item": "lamp_wick"
                     }
                   ],
-                  "at_frame": 2
+                  "at_frame": 3
                 }
+              ],
+              "also": [
+                "wick_box_open"
               ],
               "then": [
                 {
@@ -6167,7 +6283,7 @@
         }
       ],
       "walk_to": {
-        "x": 516,
+        "x": 561,
         "y": 636,
         "facing": "right"
       }
@@ -6292,7 +6408,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "kneel_box",
+                  "object": "kneel_reach",
                   "seconds": 2.25
                 }
               ],
@@ -6322,7 +6438,7 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "kneel_box",
+                  "object": "kneel_reach",
                   "seconds": 3.5
                 }
               ],
@@ -6667,7 +6783,7 @@
         }
       ],
       "walk_to": {
-        "x": 516,
+        "x": 561,
         "y": 636,
         "facing": "right"
       },
@@ -7414,34 +7530,49 @@
                       "type": "set_view",
                       "view": "watch_room",
                       "at": {
-                        "x": 480,
-                        "y": 652
+                        "x": 600,
+                        "y": 651
                       },
                       "walk_in": false
                     },
                     {
                       "type": "set_character",
-                      "facing": "down"
+                      "facing": "left"
                     },
                     {
-                      "type": "conditional_effect",
-                      "when": [
-                        {
-                          "type": "flag_not",
-                          "flag": "been_mid",
-                          "value": "true"
-                        }
+                      "type": "traverse",
+                      "path": [
+                        [480, 652]
                       ],
+                      "seconds": 1.2,
+                      "sprite_set": "walk",
+                      "facing": "left",
                       "then": [
                         {
-                          "type": "set_flag",
-                          "flag": "been_mid",
-                          "value": "true"
+                          "type": "set_character",
+                          "facing": "down"
                         },
                         {
-                          "type": "message",
-                          "text": "The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.",
-                          "voice": "audio/voice/amos_182.mp3"
+                          "type": "conditional_effect",
+                          "when": [
+                            {
+                              "type": "flag_not",
+                              "flag": "been_mid",
+                              "value": "true"
+                            }
+                          ],
+                          "then": [
+                            {
+                              "type": "set_flag",
+                              "flag": "been_mid",
+                              "value": "true"
+                            },
+                            {
+                              "type": "message",
+                              "text": "The watch room, halfway up. Where I stand the fog watches, and where I left the oil can at noon.",
+                              "voice": "audio/voice/amos_182.mp3"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -7661,6 +7792,35 @@
       "initially_visible": false
     },
     {
+      "id": "kipper_on_stove",
+      "name": "Kipper warming",
+      "description": "Kipper warming.",
+      "position": {
+        "x": 192,
+        "y": 459
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_kipper.png",
+        "frame_width": 12,
+        "frame_height": 11,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
       "id": "matches_wet_prop",
       "name": "Wet matches",
       "description": "Wet matches.",
@@ -7781,7 +7941,7 @@
       "name": "Commodore eating",
       "description": "Commodore eating.",
       "position": {
-        "x": 344,
+        "x": 334,
         "y": 571
       },
       "size": {
@@ -8156,10 +8316,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_dish_l_mouth.png",
           "frame_width": 2,
@@ -8198,10 +8364,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_dish_hold_l_mouth.png",
           "frame_width": 2,
@@ -8240,10 +8412,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_tap_r_mouth.png",
           "frame_width": 2,
@@ -8282,10 +8460,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_fill_r_mouth.png",
           "frame_width": 2,
@@ -8307,7 +8491,7 @@
       "name": "Amos kneeling",
       "description": "Amos kneeling.",
       "position": {
-        "x": 516,
+        "x": 561,
         "y": 636
       },
       "size": {
@@ -8324,10 +8508,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_box_r_mouth.png",
           "frame_width": 2,
@@ -8340,6 +8530,82 @@
             [51, 25]
           ]
         }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "kneel_reach",
+      "name": "Amos kneeling",
+      "description": "Amos kneeling.",
+      "position": {
+        "x": 561,
+        "y": 636
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/keeper_kneel_box_r.png",
+        "frame_width": 89,
+        "frame_height": 105,
+        "columns": 3,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "loop": false,
+        "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_kneel_box_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [56, 23],
+            [51, 25],
+            [51, 25]
+          ]
+        }
+      },
+      "initial_state": "default",
+      "initially_visible": false
+    },
+    {
+      "id": "wick_box_open",
+      "name": "The wick box, open",
+      "description": "The wick box, open.",
+      "position": {
+        "x": 634,
+        "y": 501
+      },
+      "size": {
+        "width": 10,
+        "height": 10
+      },
+      "visual": {
+        "color": "transparent",
+        "label": ""
+      },
+      "sprite": {
+        "file": "sprites/prop_box_open.png",
+        "frame_width": 50,
+        "frame_height": 32,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
       },
       "initial_state": "default",
       "initially_visible": false
@@ -8532,8 +8798,8 @@
         }
       ],
       "walk_to": {
-        "x": 292,
-        "y": 668,
+        "x": 306,
+        "y": 672,
         "facing": "left"
       },
       "look_range": 150
@@ -8607,15 +8873,20 @@
           "when": [],
           "then": [
             {
+              "type": "add_score",
+              "id": "matches",
+              "points": 3
+            },
+            {
               "type": "play_pose",
               "steps": [
                 {
                   "sprite_set": "reach",
-                  "seconds": 0.45
+                  "seconds": 0.6
                 },
                 {
                   "sprite_set": "reach",
-                  "seconds": 0.55,
+                  "seconds": 5.1,
                   "effects": [
                     {
                       "type": "add_item",
@@ -8638,18 +8909,12 @@
                 }
               ],
               "facing": "left",
-              "then": [
-                {
-                  "type": "add_score",
-                  "id": "matches",
-                  "points": 3
-                },
-                {
-                  "type": "message",
-                  "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
-                  "voice": "audio/voice/amos_073.mp3"
-                }
-              ]
+              "ends_with_line": true
+            },
+            {
+              "type": "message",
+              "text": "Dry matches. One strike's all I'll need, and I've got a dozen.",
+              "voice": "audio/voice/amos_073.mp3"
             }
           ]
         }
@@ -8835,18 +9100,32 @@
           ],
           "then": [
             {
-              "type": "set_flag",
-              "flag": "wick_trimmed",
-              "value": "true"
-            },
-            {
               "type": "add_score",
               "id": "trim",
               "points": 1
             },
             {
-              "type": "play_sound",
-              "sound": "audio/snip.mp3"
+              "type": "play_pose",
+              "facing": "left",
+              "ends_with_line": true,
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.6
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 8.1,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "wick_trimmed",
+                      "value": "true"
+                    }
+                  ],
+                  "sound": "audio/snip.mp3"
+                }
+              ]
             },
             {
               "type": "message",
@@ -8895,14 +9174,31 @@
               "item": "lamp_wick"
             },
             {
-              "type": "set_flag",
-              "flag": "wick_fitted",
-              "value": "true"
-            },
-            {
               "type": "add_score",
               "id": "fit",
               "points": 1
+            },
+            {
+              "type": "play_pose",
+              "facing": "left",
+              "ends_with_line": true,
+              "steps": [
+                {
+                  "sprite_set": "reach",
+                  "seconds": 0.6
+                },
+                {
+                  "sprite_set": "reach",
+                  "seconds": 5.8,
+                  "effects": [
+                    {
+                      "type": "set_flag",
+                      "flag": "wick_fitted",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -9131,7 +9427,7 @@
                         },
                         {
                           "sprite_set": "reach",
-                          "seconds": 4.2,
+                          "seconds": 2.4,
                           "effects": [
                             {
                               "type": "remove_item",
@@ -9186,7 +9482,7 @@
                                   "path": [
                                     [97.0, 346.3]
                                   ],
-                                  "seconds": 4.2
+                                  "seconds": 2.4
                                 }
                               ],
                               "else": [
@@ -9210,7 +9506,7 @@
                                       "path": [
                                         [99.0, 320.7]
                                       ],
-                                      "seconds": 4.2
+                                      "seconds": 2.4
                                     }
                                   ],
                                   "else": [
@@ -9224,7 +9520,7 @@
                                       "path": [
                                         [100.0, 307.3]
                                       ],
-                                      "seconds": 4.2
+                                      "seconds": 2.4
                                     }
                                   ]
                                 }
@@ -9982,14 +10278,29 @@
                       "type": "set_view",
                       "view": "watch_room",
                       "at": {
-                        "x": 480,
-                        "y": 652
+                        "x": 600,
+                        "y": 651
                       },
                       "walk_in": false
                     },
                     {
                       "type": "set_character",
                       "facing": "left"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [480, 652]
+                      ],
+                      "seconds": 1.2,
+                      "sprite_set": "walk",
+                      "facing": "left",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "facing": "down"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -10240,7 +10551,7 @@
                             },
                             {
                               "sprite_set": "reach",
-                              "seconds": 4.2,
+                              "seconds": 2.4,
                               "effects": [
                                 {
                                   "type": "set_flag",
@@ -10287,7 +10598,7 @@
                                       "path": [
                                         [97.0, 346.3]
                                       ],
-                                      "seconds": 4.2
+                                      "seconds": 2.4
                                     }
                                   ],
                                   "else": [
@@ -10311,7 +10622,7 @@
                                           "path": [
                                             [99.0, 320.7]
                                           ],
-                                          "seconds": 4.2
+                                          "seconds": 2.4
                                         }
                                       ],
                                       "else": [
@@ -10325,7 +10636,7 @@
                                           "path": [
                                             [100.0, 307.3]
                                           ],
-                                          "seconds": 4.2
+                                          "seconds": 2.4
                                         }
                                       ]
                                     }
@@ -11054,7 +11365,7 @@
                       "object": "oil_can_spot"
                     }
                   ],
-                  "at_frame": 2
+                  "at_frame": 3
                 }
               ],
               "then": [
@@ -11325,10 +11636,16 @@
         "frame_height": 105,
         "columns": 3,
         "rows": 1,
-        "frame_rate": 3,
+        "frame_rate": 6,
         "scale": 2.0,
         "loop": false,
         "pass_through": true,
+        "sequence": [
+          0,
+          1,
+          1,
+          2
+        ],
         "talk_overlay": {
           "file": "sprites/keeper_kneel_can_r_mouth.png",
           "frame_width": 2,
@@ -14082,7 +14399,7 @@
         "frame_height": 22,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 2,
+        "frame_rate": 2.38,
         "scale": 2.0,
         "pass_through": true,
         "filter": "none",
@@ -14119,7 +14436,7 @@
         "frame_height": 17,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 2,
+        "frame_rate": 2.38,
         "scale": 2.0,
         "pass_through": true,
         "filter": "none",
@@ -14156,7 +14473,7 @@
         "frame_height": 12,
         "columns": 5,
         "rows": 1,
-        "frame_rate": 2,
+        "frame_rate": 2.38,
         "scale": 2.0,
         "pass_through": true,
         "filter": "none",

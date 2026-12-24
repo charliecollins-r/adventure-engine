@@ -816,6 +816,10 @@ export interface View {
   talk_range?: number | false;
   /** `false`: no double-click exits in this view (setting.quick_exit): a corridor where the walk is the tension. */
   quick_exit?: boolean;
+  /** Full screen: `"folded"` folds the item tray to its tab while the player is in this view, and pins it open again
+   *  on the way out if it was pinned (as a staged moment does, trayFold.ts): a room whose right edge holds what must
+   *  be seen (the Marguerite's stern: the moray's hole and the hawksbill). Presentation only. */
+  items_tray?: 'folded';
   /** Seconds this view takes to fade up from black when you arrive (default 0.9); 0 cuts straight in. A short fade
    *  lets an animation that starts on arrival (a door swinging open) be seen. */
   enter_fade?: number;
