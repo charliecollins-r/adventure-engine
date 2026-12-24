@@ -3780,6 +3780,7 @@
           }
         }
       ],
+      "items_tray": "folded",
       "ambient_audio": "audio/ambient_reef.mp3"
     },
     {
@@ -13241,19 +13242,8 @@
                       ]
                     },
                     {
-                      "wait": 0.6,
+                      "wait": 0.7,
                       "after_voice": true,
-                      "effects": [
-                        {
-                          "type": "camera_zoom",
-                          "focus": [480, 360],
-                          "zoom": 1,
-                          "seconds": 1.6
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 2.2,
                       "effects": [
                         {
                           "type": "game_over",
@@ -13644,19 +13634,8 @@
                       ]
                     },
                     {
-                      "wait": 0.6,
+                      "wait": 0.7,
                       "after_voice": true,
-                      "effects": [
-                        {
-                          "type": "camera_zoom",
-                          "focus": [480, 360],
-                          "zoom": 1,
-                          "seconds": 1.6
-                        }
-                      ]
-                    },
-                    {
-                      "wait": 2.2,
                       "effects": [
                         {
                           "type": "game_over",
@@ -30826,43 +30805,33 @@
               ],
               "then": [
                 {
-                  "type": "traverse",
-                  "path": [
-                    [422, 644]
-                  ],
-                  "from_here": true,
+                  "type": "play_pose",
                   "facing": "right",
-                  "then": [
+                  "steps": [
                     {
-                      "type": "play_pose",
-                      "facing": "right",
-                      "steps": [
+                      "sprite_set": "grab_high",
+                      "seconds": 0.6
+                    },
+                    {
+                      "sprite_set": "grab_high",
+                      "seconds": 0.8,
+                      "effects": [
                         {
-                          "sprite_set": "grab_high",
-                          "seconds": 0.6
+                          "type": "add_item",
+                          "item": "spanner"
                         },
                         {
-                          "sprite_set": "grab_high",
-                          "seconds": 0.8,
-                          "effects": [
-                            {
-                              "type": "add_item",
-                              "item": "spanner"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "spanner_taken",
-                              "value": "true"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "spanner_hung"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/item_pickup.mp3"
-                            }
-                          ]
+                          "type": "set_flag",
+                          "flag": "spanner_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "spanner_hung"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/item_pickup.mp3"
                         }
                       ]
                     }
@@ -30871,41 +30840,30 @@
               ],
               "else": [
                 {
-                  "type": "traverse",
-                  "path": [
-                    [446, 685]
-                  ],
-                  "from_here": true,
+                  "type": "play_pose",
                   "facing": "right",
-                  "sprite_set": "swim",
-                  "then": [
+                  "steps": [
                     {
-                      "type": "play_pose",
-                      "facing": "right",
-                      "steps": [
+                      "sprite_set": "grab_float",
+                      "seconds": 1.9,
+                      "at_frame": 3,
+                      "effects": [
                         {
-                          "sprite_set": "grab_float",
-                          "seconds": 1.9,
-                          "at_frame": 3,
-                          "effects": [
-                            {
-                              "type": "add_item",
-                              "item": "spanner"
-                            },
-                            {
-                              "type": "set_flag",
-                              "flag": "spanner_taken",
-                              "value": "true"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "spanner_hung"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "audio/item_pickup.mp3"
-                            }
-                          ]
+                          "type": "add_item",
+                          "item": "spanner"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "spanner_taken",
+                          "value": "true"
+                        },
+                        {
+                          "type": "hide_object",
+                          "object": "spanner_hung"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/item_pickup.mp3"
                         }
                       ]
                     }
@@ -30936,7 +30894,42 @@
         "x": 620,
         "y": 652,
         "facing": "up"
-      }
+      },
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "object_state",
+              "object": "store",
+              "state": "open"
+            },
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 422,
+            "y": 644,
+            "facing": "right"
+          }
+        },
+        {
+          "when": [
+            {
+              "type": "object_state",
+              "object": "store",
+              "state": "open"
+            }
+          ],
+          "walk_to": {
+            "x": 446,
+            "y": 685,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "store_open",
@@ -45080,13 +45073,10 @@
               [28, 34]
             ],
             [
-              [25, 35],
-              [25, 34]
+              [32, 35],
+              [32, 34]
             ],
-            [
-              [28, 35],
-              [28, 34]
-            ]
+            []
           ],
           "head": [
             [
@@ -45154,10 +45144,10 @@
           ],
           "chest": [
             [
-              [27, 35],
-              [29, 35],
-              [26, 35],
-              [30, 35]
+              [35, 35],
+              [37, 35],
+              [34, 35],
+              [39, 35]
             ],
             [
               [27, 35],
@@ -45165,12 +45155,7 @@
               [31, 35],
               [27, 35]
             ],
-            [
-              [28, 35],
-              [27, 35],
-              [28, 35],
-              [27, 35]
-            ]
+            []
           ],
           "head": [
             [

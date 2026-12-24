@@ -24,6 +24,26 @@ The Polish Lead alone (8.7 at d44019d) found the staging seams a player sees eve
 
 Lesson in the First-Try Checklist (Staging and payoff). Files: `adventures/blackmarsh/scripts/parts/` (`_kit.py`, `shared.py`, `cell.py`, `yard.py`, `chase.py`, `items.py`, `art.py`, `setting.py`, `sound.py`), `build_state_sprites.py`, `build_deeds.py`, `build_back_patch.py`, `make.py`, the sheets they write, `adventure.json`, `puzzle-graph.md`; `tools/lint/walk-shuffle.mjs`, `index.mjs`, `accept.mjs`.
 
+## Dec 24 2026: Blackmarsh's marsh ending: out of the pipe, back to us, the card on time
+
+The owner: "such a long pause after gus stops speaking at the end and when we show win page lol also his arm reaching up with the white king thing looks super weird lol", then "please have him facing away in the final scene i think actually. or have him crawling out of the pipe in an animation and then face away with the dialog and hold up the king stuff." All four done, no new picture or take, every frame drawn in code from his own sheets (`scripts/build_marsh.py`):
+
+- **The crawl out** (`sprites/gus_emerge.png`, 8 frames, `sprite.sequence` at 4 fps, about 4.9 s): his bent kneel from his second drawing stepped right through the outfall's mouth, cut to the mouth and darkened inside its black (a silhouette coming out of the dark), hidden where the pipe's iron stands in front of him, then the kneel upright on the bank, the slot crouch rising, and his first walk frame. Then the walk down the bank (`gus_marsh_walk.png`, 1.5 s) and the wade in with the water climbing to his knees (`gus_wade_in.png`, 1.6 s; `move_object` chained by `then`), the drone looping over him meanwhile.
+- **Back to us** for the closing lines (`gus_king.png`, 3 frames by `frame_when`): arms down; on "hold it up" (the line's 1.75 s mark) his fist at his head with the king; 0.3 s later his arm straight up, a closed fist drawn in code with the white king standing in it against the peach sky. No mouth: his back is turned (the owner's word over Ground Rule 27 for this one scene). `gus_wade.png` and `gus_wade_mouth.png` (him turned to us, round 26) are gone. The win cards show him from behind at the same spot.
+- **The card on time**: the full-screen end card waited the last line's reading time (55 ms a character, up to 9 s) counted from the game over, even when that line's voice had already been heard to its end; it measured 12.4 s of silence after the siren line. AdventurePlayer now notes the line a voice finished (`voiceDoneKey`) and shows the card `END_AFTER_VOICE_MS` (0.7 s) after it; the closing beat waits 0.8 s after the voice (`chase.py` `CARD_AFTER_S`, was 0.3). Measured in the browser: the siren line at 29.1 s, the card at 39.3 s, right as its voice ends (it was 51.5 s).
+- Tour: `win-marsh-crawl` (the crawl, `gus_emerge` shown), `win-marsh` (the king line, `gus_king` shown) and `win-marsh-film` (filmed to the card, which checks `gus_king` on its raised frame).
+
+## Dec 24 2026: the Marguerite, polish round 1 fixes
+
+The Polish Lead's first solo round on the Marguerite (9.0, not ready) found Blackmarsh-class tells at 200%. Fixed in the generator and build scripts, no new pictures or takes:
+
+- **The engine-room spanner**: she walked to the cage's middle and then 200 units back left to the spanner. Once the store is open its stand spot is the reach spot (`walk_to_variants` by `store` state and boots; the extra `traverse` gone), so the click is one walk and the reach.
+- **The lamp on her back**: the chest points of the idle and walk sheets put the lamp on her back facing away and on her shoulder blade side-on. `build_sprites.py` `chest_rows()`: no point on the rows facing away (an empty row: the engine draws nothing there), and side-on the breastplate's front edge, three pixels in. The `wearable anchor` lint now warns on a front-worn thing (`slot`/`anchor` `chest`) with points on a row facing up and no `back` picture, or in the back half of the figure side-on, and allows an empty row (`tools/lint/wearable_anchor.py`, a test in `tools/test/lint.test.mjs`).
+- **The item strip over the stern's moray**: a view's `items_tray: "folded"` (new, presentation only) folds the tray to its tab while the player is there and pins it again on the way out, as a staged moment does (`AdventurePlayer.tsx`, `trayFold.ts`); the stern sets it.
+- **Dead air before the win card**: a second zoom to 1.0 (a no-op) and 2.2 s more left about 2.8 s after Odile's last word; the card now comes 0.7 s after it.
+
+Files: `adventures/wreck-of-the-marguerite/scripts/build_adventure.py`, `build_sprites.py`, `sprites/ida.json`, `adventure.json`, `client/src/engine/types.ts`, `client/src/components/AdventurePlayer.tsx`, `tools/schema-keys.json`, `tools/lint/wearable_anchor.py`, `wearable-anchor.mjs`, `docs/ADVENTURE_SCHEMA.md`.
+
 ## Dec 24 2026: Blackmarsh, no dark background between Gus's arms
 
 The owner: "in some frames of gus there is dark background behind him between arms/etc." Two causes, both fixed in the build scripts (no new pictures):
