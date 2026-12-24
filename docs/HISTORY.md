@@ -8,6 +8,20 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Blackmarsh, panel round 31's fixes
+
+An independent five-reviewer panel at ec6e5d6 (`reviews/blackmarsh/round-31.json`) averaged 9.45 (critic and player 9.5, designer and director 9.45, all four ready; builder 9.35 not, only for the stale proof; the polish lead's 9.3 kept apart). Its agent fixes, no ElevenLabs or Gemini spending:
+
+- **The near-miss crouch's hair**: round 30's lift took his whole head toward white, so under the night grade he read white-haired, "a different, older man". `build_reactions.py` `gus_crouch_dark` now lifts only the hair pixels at or over `TEMPLE_MIN` (78, the grey temples and sides) and keeps the crown's dark, `HAIR_LIFT` 0.6; checked at 5x beside the original under a 0.55 grade: a dark crown with grey sides, like every other frame of him.
+- **Kroll's slot face**: warm but a flat bright icon at the 3x push. `KROLL_SLOT_INK` is graded into the night: the forehead in the brim's shadow, the skin a step down, the lenses near-black with one glint (the torch's side), the torch's light only on the chin and moustache, and its rim on the slot's lower lip (`SLOT_LIP_INK`: the painting's light lip pixels under the opening, warmed).
+- **Bed Check**: Kroll's window face was a five-pixel smudge and "That's what I thought." answered nothing. After a 0.3 s beat (a `camera_zoom` in the catch's own tick was never drawn) the camera pushes in on his face at the food slot, as Count Off's does, and he says his warning's own opening, "On your feet at two a.m., Mulvaney?", cut from its take (`k3_night_feet_catch`, `scripts/voice_cues.json` `start`/`end` on `b3_18_others`; no new take), then eases back out as his torch walks the bunk (`parts/setting.py`).
+- **The first chow's hand-off**: "Cuffs through the slot, two buzzing doors…" played for about four seconds while he stood still. His walk to the door now starts on the line (`WALK_OFF` ends in `walk_out([])`); the room changes once it is said, the next beat's `walk_out` finishing the walk if he isn't at the door yet (`parts/cell.py` `forced_chow`).
+- **"Not yet."**: answered twice by the same idea (the door's line, then "Clock's running." in the hall). One answer is kept, at the door; the hall's line and the `chow_dawdled` flag are gone (`parts/chow_hall.py` `_first_meal`). The bang is seen as well as heard: the camera jolts in on the door window (`DOOR_BANG_ZOOM` 1.6) under a harder shake (8 px, 0.5 s) and eases back out as he walks.
+- **The marsh's "hold it up"**: held at his ear with a spread hand, it read as a wave. `build_marsh.py` `raise_king` lifts the forearm and hand 24 rows (the fist at his crown), stretching the forearm at its row 44, replaces the open hand with a closed fist drawn in code (`FIST`, his arm's own skin inks) with the king standing in it, and gives both `gus_wade` frames 24 rows of headroom (110 rows tall; the mouth anchor moved down to match). The king card (`ending_marsh_card_king.webp`) follows.
+- Left: the toothbrush painted on the night sink still pokes above his head when he stands in front of it (a painting edit; not done).
+
+---
+
 ## Dec 24 2026: Blackmarsh, panel round 30's fixes
 
 An independent five-reviewer panel at 5ce6821 (`reviews/blackmarsh/round-30.json`) averaged 9.41 (critic and player 9.45, designer and director 9.4, all four ready; builder 9.35 not; the polish lead's 9.25 kept apart), red against the 9.4+ goal on the builder alone. Its agent fixes, no ElevenLabs or Gemini spending:
