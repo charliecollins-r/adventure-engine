@@ -270,6 +270,9 @@ adventure["metadata"]["lint"]["accept"] = {
 # the day faces at the door window (and Kroll's at the night slot) are read at two sheet pixels a game pixel (art.py face_sp, round 21)
 adventure["metadata"]["lint"]["fine_sprites"] = {f"sprites/{f}.png": 2 for f in FINE_FACES}   # (Kroll at the night slot is on the game's grid again since round 30)
 # one spelling: American, the setting's (tools/lint/locale.mjs)
+adventure["metadata"]["lint"]["deed_before_pose"] = {
+    "toilet": "getting up from the bowl (stand_up, the goodbyes): the kneel pose is put away with the hiding, then he "
+              "steps off the bowl (polish round 2); the step is the walk after the deed, not a pose the hide runs under"}
 adventure["metadata"]["lint"]["locale"] = "en-US"
 # every pickup taken on screen, his hand on the thing as it goes (shared.py TAKE; tools/lint/pickups.mjs)
 adventure["metadata"]["lint"]["pickups"] = True

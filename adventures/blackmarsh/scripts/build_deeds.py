@@ -227,22 +227,38 @@ WHEEL_BOX = (44, 64, 64, 88)
 WHEEL_RIM = (53.7, 75.8, 5.6, 8.8)
 
 
-def valve_turn():
-    """The painted valve wheel's spokes turning (WHEEL_BOX/WHEEL_RIM), three frames, cells of the room itself."""
+def valve_turn(frames=8):
+    """The painted valve wheel turning (WHEEL_BOX/WHEEL_RIM): a full turn in `frames` frames. Polish round 2: the
+    painting's own cells rotated read as a dark smudge flickering, so the spokes are drawn: four spokes in the rim's
+    own grey, and a handle knob on the rim in its highlight that goes round, the part an eye follows."""
     room = np.asarray(Image.open("backgrounds/chase.webp").convert("RGBA"))[2::4, 2::4]   # its game pixels
     x0, y0, x1, y1 = WHEEL_BOX
     p = room[y0:y1, x0:x1].copy()
     cx, cy, rx, ry = WHEEL_RIM[0] - x0, WHEEL_RIM[1] - y0, WHEEL_RIM[2], WHEEL_RIM[3]
+    yy, xx = np.mgrid[0:p.shape[0], 0:p.shape[1]]
+    inside = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 < 0.62
+    lum = p[..., :3].astype(int).sum(2)
+    ring = (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 >= 0.62) & (((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 < 1.1)
+    order = np.argsort(lum[ring])
+    hub = tuple(int(v) for v in p[inside][np.argsort(lum[inside])[0]][:3]) + (255,)        # the darkest inside
+    spoke = tuple(int(v) for v in p[ring][order[len(order) * 3 // 4]][:3]) + (255,)        # the rim's grey
+    knob = tuple(min(255, int(v * 1.35)) for v in p[ring][order[-1]][:3]) + (255,)         # its highlight, lifted
     out = []
-    for deg in (0, 30, 60):
-        t = np.radians(deg)
+    for i in range(frames):
+        t = 2 * np.pi * i / frames
         f = np.zeros_like(p)
-        for y in range(p.shape[0]):
-            for x in range(p.shape[1]):
-                u, v = (x - cx) / rx, (y - cy) / ry
-                if u * u + v * v < 0.62:                 # inside the rim: the hub and spokes
-                    us, vs = u * np.cos(t) - v * np.sin(t), u * np.sin(t) + v * np.cos(t)
-                    f[y, x] = p[int(round(cy + vs * ry)), int(round(cx + us * rx))]
+        f[inside] = hub
+        for k in range(4):
+            a = t + k * np.pi / 2
+            for r in np.linspace(0.0, 0.78, 12):
+                x, y = int(round(cx + r * rx * np.cos(a))), int(round(cy + r * ry * np.sin(a)))
+                if 0 <= y < f.shape[0] and 0 <= x < f.shape[1]:
+                    f[y, x] = spoke
+        kx, ky = int(round(cx + 0.9 * rx * np.cos(t))), int(round(cy + 0.9 * ry * np.sin(t)))
+        for dy in (0, 1):
+            for dx in (0, 1):
+                if 0 <= ky + dy < f.shape[0] and 0 <= kx + dx < f.shape[1]:
+                    f[ky + dy, kx + dx] = knob
         out.append(f)
     S.save_sheet(out, "sprites/valve_turn.png", frame_rate=8, scale=2.0)
 

@@ -124,6 +124,32 @@
       ]
     ]
   },
+  "nell_crouch_r": {
+    "file": "sprites/nell_crouch_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        27,
+        13
+      ]
+    ]
+  },
+  "nell_reach_half_r": {
+    "file": "sprites/nell_reach_half_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        13,
+        14
+      ]
+    ]
+  },
   "nell_kneel_torch_r": {
     "file": "sprites/nell_kneel_torch_r_mouth.png",
     "frame_width": 2,

@@ -142,6 +142,186 @@
       "seconds": 4.0,
       "lufs": -23,
       "prompt": "A ship's bell rung in pairs far off across a stormy sea at night, faint through wind and waves, no music, no voices"
+    },
+    {
+      "name": "wood_step_1",
+      "out": "audio/steps/wood_step_1.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy leather work boot stepping on old pine floorboards in a small room, a soft wooden knock with a faint creak, close and dry, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "wood_step_2",
+      "out": "audio/steps/wood_step_2.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy leather work boot stepping on old pine floorboards in a small room, a soft wooden knock with a faint creak, close and dry, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "wood_step_3",
+      "out": "audio/steps/wood_step_3.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy leather work boot stepping on old pine floorboards in a small room, a soft wooden knock with a faint creak, close and dry, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "wood_step_4",
+      "out": "audio/steps/wood_step_4.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy leather work boot stepping on old pine floorboards in a small room, a soft wooden knock with a faint creak, close and dry, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "wood_step_5",
+      "out": "audio/steps/wood_step_5.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy leather work boot stepping on old pine floorboards in a small room, a soft wooden knock with a faint creak, close and dry, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "wood_step_6",
+      "out": "audio/steps/wood_step_6.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy leather work boot stepping on old pine floorboards in a small room, a soft wooden knock with a faint creak, close and dry, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_plate_step_1",
+      "out": "audio/steps/iron_plate_step_1.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a hobnailed leather boot stepping on a thick cast-iron deck plate, a firm metallic clank with a short bright ring, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_plate_step_2",
+      "out": "audio/steps/iron_plate_step_2.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a hobnailed leather boot stepping on a thick cast-iron deck plate, a firm metallic clank with a short bright ring, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_plate_step_3",
+      "out": "audio/steps/iron_plate_step_3.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a hobnailed leather boot stepping on a thick cast-iron deck plate, a firm metallic clank with a short bright ring, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_plate_step_4",
+      "out": "audio/steps/iron_plate_step_4.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a hobnailed leather boot stepping on a thick cast-iron deck plate, a firm metallic clank with a short bright ring, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_plate_step_5",
+      "out": "audio/steps/iron_plate_step_5.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a hobnailed leather boot stepping on a thick cast-iron deck plate, a firm metallic clank with a short bright ring, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_plate_step_6",
+      "out": "audio/steps/iron_plate_step_6.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a hobnailed leather boot stepping on a thick cast-iron deck plate, a firm metallic clank with a short bright ring, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_grating_step_1",
+      "out": "audio/steps/iron_grating_step_1.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy boot stepping on an open iron grating walkway outdoors, a hollow metal clang with a slight rattle of the grating, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_grating_step_2",
+      "out": "audio/steps/iron_grating_step_2.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy boot stepping on an open iron grating walkway outdoors, a hollow metal clang with a slight rattle of the grating, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_grating_step_3",
+      "out": "audio/steps/iron_grating_step_3.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy boot stepping on an open iron grating walkway outdoors, a hollow metal clang with a slight rattle of the grating, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_grating_step_4",
+      "out": "audio/steps/iron_grating_step_4.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy boot stepping on an open iron grating walkway outdoors, a hollow metal clang with a slight rattle of the grating, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_grating_step_5",
+      "out": "audio/steps/iron_grating_step_5.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy boot stepping on an open iron grating walkway outdoors, a hollow metal clang with a slight rattle of the grating, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
+    },
+    {
+      "name": "iron_grating_step_6",
+      "out": "audio/steps/iron_grating_step_6.mp3",
+      "seconds": 0.8,
+      "lufs": -24,
+      "fade": 0.05,
+      "influence": 0.6,
+      "prompt": "One single footstep: a heavy boot stepping on an open iron grating walkway outdoors, a hollow metal clang with a slight rattle of the grating, close, one step only, no music, no voices",
+      "note": "polish round 2 (Dec 24 2026, the owner's go): a recorded footstep in place of make_audio.py's code-made one; one generation per take"
     }
   ]
 }

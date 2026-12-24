@@ -39,7 +39,8 @@
       "pose_short_of_line": {
         "allow": [
           "stove",
-          "oil_can_spot"
+          "oil_can_spot",
+          "matches_spot"
         ]
       },
       "stand_spot": {
@@ -759,7 +760,7 @@
         {
           "kind": "drift",
           "region": {
-            "x": 178,
+            "x": 190,
             "y": 393,
             "width": 30,
             "height": 62
@@ -2315,7 +2316,7 @@
               }
             ]
           },
-          "sprite_filter": "brightness(1.04) saturate(1.1) sepia(0.4)"
+          "sprite_filter": "brightness(1.1) saturate(1.15) sepia(0.55)"
         },
         {
           "when": [
@@ -4371,12 +4372,12 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_low",
                   "seconds": 0.6
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 5.1,
+                  "sprite_set": "reach_low_dry",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "add_item",
@@ -4398,8 +4399,7 @@
                   ]
                 }
               ],
-              "facing": "left",
-              "ends_with_line": true
+              "facing": "left"
             },
             {
               "type": "message",
@@ -4416,16 +4416,15 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
-                  "seconds": 0.6
+                  "sprite_set": "reach_low",
+                  "seconds": 0.54
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 4.3
+                  "sprite_set": "reach_low",
+                  "seconds": 0.66
                 }
               ],
-              "facing": "left",
-              "ends_with_line": true
+              "facing": "left"
             },
             {
               "type": "message",
@@ -4443,12 +4442,12 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_low_matches",
                   "seconds": 0.6
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 6.0,
+                  "sprite_set": "reach_low",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "remove_item",
@@ -4466,11 +4465,10 @@
                 }
               ],
               "facing": "left",
-              "ends_with_line": true,
               "then": [
                 {
                   "type": "delay_then",
-                  "seconds": 8.4,
+                  "seconds": 13.6,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -4549,11 +4547,11 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_low_kipper",
                   "seconds": 0.6
                 },
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_low",
                   "seconds": 9.5,
                   "effects": [
                     {
@@ -4579,12 +4577,12 @@
                   "type": "play_pose",
                   "steps": [
                     {
-                      "sprite_set": "reach",
+                      "sprite_set": "reach_low",
                       "seconds": 0.41,
                       "sound": "audio/cat_grumble.mp3"
                     },
                     {
-                      "sprite_set": "reach",
+                      "sprite_set": "reach_low_kipper",
                       "seconds": 0.49,
                       "effects": [
                         {
@@ -4803,8 +4801,8 @@
         }
       ],
       "walk_to": {
-        "x": 276,
-        "y": 668,
+        "x": 304,
+        "y": 669,
         "facing": "left"
       }
     },
@@ -4967,6 +4965,7 @@
                       ],
                       "seconds": 1.0,
                       "sprite_set": "walk",
+                      "facing": "left",
                       "then": [
                         {
                           "type": "set_character",
@@ -5641,7 +5640,7 @@
                   "seconds": 0.45
                 },
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_kipper",
                   "seconds": 0.55,
                   "effects": [
                     {
@@ -6011,7 +6010,7 @@
                   "seconds": 0.45
                 },
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_scissors",
                   "seconds": 0.55,
                   "effects": [
                     {
@@ -7757,7 +7756,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -7796,7 +7796,7 @@
       "name": "Kipper warming",
       "description": "Kipper warming.",
       "position": {
-        "x": 192,
+        "x": 204,
         "y": 459
       },
       "size": {
@@ -8605,7 +8605,8 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "filter": "none"
       },
       "initial_state": "default",
       "initially_visible": false
@@ -8881,12 +8882,12 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_low",
                   "seconds": 0.6
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 5.1,
+                  "sprite_set": "reach_low_dry",
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "add_item",
@@ -8908,8 +8909,7 @@
                   ]
                 }
               ],
-              "facing": "left",
-              "ends_with_line": true
+              "facing": "left"
             },
             {
               "type": "message",
@@ -8920,8 +8920,8 @@
         }
       ],
       "walk_to": {
-        "x": 276,
-        "y": 668,
+        "x": 304,
+        "y": 669,
         "facing": "left"
       },
       "look_range": 150
@@ -9107,15 +9107,14 @@
             {
               "type": "play_pose",
               "facing": "left",
-              "ends_with_line": true,
               "steps": [
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_in_scissors",
                   "seconds": 0.6
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 8.1,
+                  "sprite_set": "reach_in_scissors",
+                  "seconds": 1.0,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -9181,15 +9180,14 @@
             {
               "type": "play_pose",
               "facing": "left",
-              "ends_with_line": true,
               "steps": [
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_in_wick",
                   "seconds": 0.6
                 },
                 {
-                  "sprite_set": "reach",
-                  "seconds": 5.8,
+                  "sprite_set": "reach_in",
+                  "seconds": 1.0,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -10831,7 +10829,7 @@
                   "seconds": 0.45
                 },
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_hook",
                   "seconds": 0.55,
                   "effects": [
                     {
@@ -11764,14 +11762,82 @@
           "then": [
             {
               "type": "play_pose",
+              "facing": "right",
+              "ends_with_line": true,
               "steps": [
                 {
-                  "sprite_set": "book",
-                  "seconds": 17.7
+                  "sprite_set": "book_shut",
+                  "seconds": 1.0
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 1.6
+                },
+                {
+                  "sprite_set": "book_flick",
+                  "seconds": 0.4
+                },
+                {
+                  "sprite_set": "book_open",
+                  "seconds": 0.7
                 }
-              ],
-              "facing": "right",
-              "ends_with_line": true
+              ]
             },
             {
               "type": "message",
@@ -12005,7 +12071,7 @@
                 },
                 {
                   "sprite_set": "reach",
-                  "seconds": 7.6,
+                  "seconds": 0.8,
                   "effects": [
                     {
                       "type": "set_flag",
@@ -12019,8 +12085,7 @@
                   ]
                 }
               ],
-              "facing": "right",
-              "ends_with_line": true
+              "facing": "right"
             },
             {
               "type": "message",
@@ -12264,7 +12329,7 @@
                   "seconds": 0.45
                 },
                 {
-                  "sprite_set": "reach",
+                  "sprite_set": "reach_twine",
                   "seconds": 0.55,
                   "effects": [
                     {
@@ -15005,6 +15070,248 @@
           ]
         }
       },
+      "reach_in": {
+        "file": "sprites/keeper_reach_in.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_in_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_in_scissors": {
+        "file": "sprites/keeper_reach_in_scissors.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_in_scissors_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_in_wick": {
+        "file": "sprites/keeper_reach_in_wick.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_in_wick_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_low": {
+        "file": "sprites/keeper_reach_low.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_low_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_low_kipper": {
+        "file": "sprites/keeper_reach_low_kipper.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_low_kipper_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_low_matches": {
+        "file": "sprites/keeper_reach_low_matches.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_low_matches_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_low_dry": {
+        "file": "sprites/keeper_reach_low_dry.png",
+        "frame_width": 91,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_low_dry_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [54, 22]
+          ]
+        }
+      },
+      "reach_kipper": {
+        "file": "sprites/keeper_reach_kipper.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_kipper_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "reach_scissors": {
+        "file": "sprites/keeper_reach_scissors.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_scissors_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "reach_hook": {
+        "file": "sprites/keeper_reach_hook.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_hook_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "reach_twine": {
+        "file": "sprites/keeper_reach_twine.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_reach_twine_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
       "fish": {
         "file": "sprites/keeper_fish.png",
         "frame_width": 67,
@@ -15071,6 +15378,72 @@
           "columns": 1,
           "anchor": [
             [37, 22],
+            [37, 22]
+          ]
+        }
+      },
+      "book_shut": {
+        "file": "sprites/keeper_book_shut.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_book_shut_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "book_open": {
+        "file": "sprites/keeper_book_open.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_book_open_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [37, 22]
+          ]
+        }
+      },
+      "book_flick": {
+        "file": "sprites/keeper_book_flick.png",
+        "frame_width": 67,
+        "frame_height": 117,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "directions": [
+          "right"
+        ],
+        "talk_overlay": {
+          "file": "sprites/keeper_book_flick_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
             [37, 22]
           ]
         }

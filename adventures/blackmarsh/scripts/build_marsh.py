@@ -347,6 +347,8 @@ def bottom_centre(cell_w, cell_h, at):
 
 
 if __name__ == '__main__':
+    # imported here: build_back_patch changes folder on import, and the generator imports this file's numbers
+    from build_back_patch import stencil   # the stencilled number patch on his back
     walk, fw, fh = walk_right()
     Image.fromarray(np.concatenate(walk, axis=1), 'RGBA').save('sprites/gus_marsh_walk.png')
     emerge = emerge_frames(walk[0])
@@ -359,9 +361,15 @@ if __name__ == '__main__':
     wpos = lambda at: (at[0] * UX, at[1] * UY)
     print(f'gus_marsh_walk: frame {fw}x{fh}, 6 columns, from {wpos(WALK_FROM)} via {wpos(WALK_VIA)} to {wpos(SHORE)}')
     wade = wade_in(walk)
+    # the number patch on his back stencilled as on every back-facing sheet (build_back_patch.py; polish round 2: the
+    # wade and the raised king, and so the win card, still showed the flat brown box)
+    for f in wade:
+        stencil(f, 60)
     Image.fromarray(np.concatenate(wade, axis=1), 'RGBA').save('sprites/gus_wade_in.png')
     print(f'gus_wade_in: frame {fw}x{fh}, {len(wade)} columns, from {wpos(SHORE)} to {wpos(WADE_TO)}')
     king = king_frames()
+    for f in king:
+        stencil(f, 60)
     KW, KH = king[0].shape[1], king[0].shape[0]
     Image.fromarray(np.concatenate(king, axis=1), 'RGBA').save('sprites/gus_king.png')
     print(f'gus_king: frame {KW}x{KH}, {len(king)} columns, position {wpos(WADE_TO)}, scale 2.0')

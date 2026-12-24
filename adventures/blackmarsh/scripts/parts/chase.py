@@ -242,9 +242,9 @@ add(obj("valve_wheel", "Valve Wheel", "A rusted valve wheel on the left-hand pip
     I("use_item", M("It isn't the wheel that wants cutting. It's the padlock, once something's louder than the saw."), item="wrapped_blade"),
 ], color=NAV, walk_to=CHAIN_SPOT))
 
-# the painted wheel's spokes turning (build_deeds.py valve_turn: the room's own cells, so no filter), shown while he hauls
+# the painted wheel turning (build_deeds.py valve_turn: spokes and a handle knob going round in the rim's own colours, so no filter; a full turn a second), shown while he hauls
 add(obj("valve_turn", "Valve Wheel", "The valve wheel, turning.", 108, 88 * 720 / 270, 40, 64, [], visible=False, color=NAV,
-        sprite=sp("valve_turn", 20, 24, 3, 8, pass_through=True, filter="none"), hover=False))
+        sprite=sp("valve_turn", 20, 24, 8, 8, pass_through=True, filter="none"), hover=False))
 
 # the wheel's chain (build_deeds.py): hanging from the painted wheel's rim to his hand, behind him
 add(obj("valve_chain", "Valve Chain", "A chain hanging from the valve wheel.", CHAIN_AT[0], CHAIN_AT[1], 10, 275, [], color=NAV,

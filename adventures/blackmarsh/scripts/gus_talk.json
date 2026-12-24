@@ -620,5 +620,26 @@
         56
       ]
     ]
+  },
+  "work": {
+    "file": "sprites/gus_work_mouth.png",
+    "frame_width": 3,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        32,
+        22
+      ],
+      [
+        32,
+        22
+      ],
+      [
+        32,
+        22
+      ]
+    ]
   }
 }
