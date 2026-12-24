@@ -1071,6 +1071,11 @@ def sunset_lit(cell):
 boats_s = [in_boat(f) for f in sb]
 bh = max(c.shape[0] for c in boats_s)
 boats_s = [np.concatenate([np.zeros((bh - c.shape[0],) + c.shape[1:], np.uint8), c]) for c in boats_s]
+# Round 19 (the director: a faint pale glyph, like a power sign, on the moored launch's hull under the Edison's horn):
+# the picture's stray mark, cells 8-15 across and 36-44 down on both sheets, painted out with the plain hull a few
+# cells aft on the same rows (the plank bands and the waterline run straight along, so each row keeps its own shade)
+for c in boats_s:
+    c[36:45, 8:16] = c[36:45, 18:26]
 save([boats_s[0]], 'sully_boat', frame_rate=0)
 save([boats_s[1]], 'sully_boat_cap', frame_rate=0)
 # ── talking mouths for the people who speak on screen (the owner, Dec 20 2026): drawn by code on each sheet's own

@@ -3437,6 +3437,7 @@
         "sully_turn",
         "sully_tap",
         "sully_point",
+        "charge_lashings",
         "stern_to_funnel",
         "moray",
         "moray_lunge",
@@ -13136,8 +13137,8 @@
                         },
                         {
                           "type": "camera_zoom",
-                          "focus": [604, 377],
-                          "zoom": 1.35,
+                          "focus": [576, 325],
+                          "zoom": 1.15,
                           "seconds": 2.2
                         }
                       ]
@@ -13539,8 +13540,8 @@
                         },
                         {
                           "type": "camera_zoom",
-                          "focus": [604, 377],
-                          "zoom": 1.35,
+                          "focus": [576, 325],
+                          "zoom": 1.15,
                           "seconds": 2.2
                         }
                       ]
@@ -17354,6 +17355,23 @@
         },
         {
           "verb": "look",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "charge_lifted",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Her counter, iron under the weed, and nothing lashed to it now. She's said all she needed to.",
+              "voice": "audio/voice/ida_ddc0194e.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "look",
           "when": [],
           "then": [
             {
@@ -18074,6 +18092,24 @@
             {
               "type": "open_widget",
               "widget": "morse"
+            }
+          ]
+        },
+        {
+          "verb": "use_item",
+          "item": "morse_card",
+          "when": [
+            {
+              "type": "flag_is",
+              "flag": "charge_lifted",
+              "value": "true"
+            }
+          ],
+          "then": [
+            {
+              "type": "message",
+              "text": "Said, and heard. The card can ride home in my bag.",
+              "voice": "audio/voice/ida_e8282d09.mp3"
             }
           ]
         },
@@ -19688,18 +19724,60 @@
     {
       "id": "sully_point",
       "name": "Sully Corbett",
-      "description": "Sully Corbett.",
+      "description": "Sully Corbett, pointing up the line.",
       "position": {
         "x": 640,
         "y": 600
       },
       "size": {
-        "width": 10,
-        "height": 10
+        "width": 1,
+        "height": 1
       },
       "visual": {
-        "color": "transparent",
-        "label": ""
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Sully Corbett"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Sully Corbett, pointing up the line. He's done arguing with iron.",
+              "voice": "audio/voice/ida_49814d89.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "talk",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "No use shouting through copper. I lift my glove, and he points up the line again.",
+              "voice": "audio/voice/ida_86bb9d9e.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "He points up the line, firmer. Go on, girl. I'm going.",
+              "voice": "audio/voice/ida_bd53dc43.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 560,
+        "y": 600,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/sully_point.png",
@@ -19708,11 +19786,78 @@
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
+        "scale": 2.0
+      },
+      "fallbacks": {
+        "use_item": [
+          {
+            "text": "Not down here. Whatever I have for him can wait for the sunlight.",
+            "voice": "audio/voice/ida_a574bad6.mp3"
+          }
+        ]
+      },
+      "look_range": false,
+      "talk_range": false
+    },
+    {
+      "id": "charge_lashings",
+      "name": "Empty lashings",
+      "description": "Where the charge was lashed.",
+      "position": {
+        "x": 672,
+        "y": 430
+      },
+      "size": {
+        "width": 56,
+        "height": 48
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": "Empty lashings"
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": true,
+      "interactions": [
+        {
+          "verb": "look",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Where the charge sat under her screws: two loose lashings, and nothing in them now.",
+              "voice": "audio/voice/ida_1165e69d.mp3"
+            }
+          ]
+        },
+        {
+          "verb": "hand",
+          "when": [],
+          "then": [
+            {
+              "type": "message",
+              "text": "Only rope left there. Sully carried the crate off her plates himself.",
+              "voice": "audio/voice/ida_78d5b3ab.mp3"
+            }
+          ]
+        }
+      ],
+      "walk_to": {
+        "x": 560,
+        "y": 600,
+        "facing": "right"
+      },
+      "look_range": false,
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "charge_lifted",
+          "value": "true"
+        },
+        {
+          "type": "object_hidden",
+          "object": "charge"
+        }
+      ]
     },
     {
       "id": "stern_to_funnel",
@@ -27309,8 +27454,8 @@
       },
       "sprite": {
         "file": "sprites/log_page_held.png",
-        "frame_width": 7,
-        "frame_height": 7,
+        "frame_width": 9,
+        "frame_height": 6,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -27339,8 +27484,8 @@
       },
       "sprite": {
         "file": "sprites/log_page_held.png",
-        "frame_width": 7,
-        "frame_height": 7,
+        "frame_width": 9,
+        "frame_height": 6,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -37461,7 +37606,7 @@
       "sprite": {
         "file": "sprites/tenant_crab.png",
         "frame_width": 16,
-        "frame_height": 13,
+        "frame_height": 15,
         "columns": 3,
         "rows": 1,
         "frame_rate": 4,

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { GameOverResult } from '../engine/types';
 import { resolveAsset } from '../engine/assetResolver';
 import type { SecretsTally } from '../scoreLines';
@@ -12,6 +12,14 @@ import type { SecretsTally } from '../scoreLines';
 /** Does this ending throw confetti? `celebrate` decides when set; otherwise wins do and deaths don't. */
 export function shouldCelebrate(result: Pick<GameOverResult, 'won' | 'celebrate'>): boolean {
   return result.celebrate ?? result.won;
+}
+
+/** The win card's zoom on a short screen: its natural height (CSS px at zoom 1) into the height it may take, never
+ *  above 1 and never below `min` (past that the overlay scrolls). The Marguerite's round 19: at 1280x720 the card ran
+ *  past the screen, its picture's top cut off and Play again / Main menu over its inner border. */
+export function cardFitZoom(natural: number, avail: number, min = 0.55): number {
+  if (!(natural > 0) || !(avail > 0)) return 1;
+  return Math.max(min, Math.min(1, avail / natural));
 }
 
 function prefersReducedMotion(): boolean {
@@ -146,11 +154,14 @@ const WIN_CSS = `
 const win = {
   overlay: {
     ...overlay, animation: 'ae-win-fade 0.9s ease-out both', padding: '2vh 4vw', boxSizing: 'border-box',
+    // the card is zoomed to fit (cardFitZoom); only past its floor does the overlay scroll (the card's margin: auto
+    // keeps its top reachable then, where centring would cut it off)
+    justifyContent: 'flex-start', overflowY: 'auto',
     // no dark curtain: the room stays bright under a light warm wash, a little deeper at the edges
     background: 'radial-gradient(ellipse at 50% 48%, rgba(255,232,170,0.30) 0%, rgba(255,205,120,0.16) 55%, rgba(90,45,10,0.30) 100%)',
   } as CSSProperties,
   card: {
-    position: 'relative', boxSizing: 'border-box', width: 'min(92vw, clamp(440px, 44vw, 860px))', maxHeight: '96vh', overflowY: 'auto',
+    position: 'relative', boxSizing: 'border-box', width: 'min(92vw, clamp(440px, 44vw, 860px))', margin: 'auto 0', flexShrink: 0,
     display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center',
     padding: 'clamp(16px, 2.4vh, 34px) clamp(18px, 2.6vw, 48px) clamp(18px, 2.8vh, 38px)',
     background: 'linear-gradient(180deg, #fffaf0 0%, #fbeccb 55%, #f3d99c 100%)',
@@ -238,14 +249,35 @@ function WinScreen({ result, adventureId, scoreLine, bonusLine, secrets, onResta
   const [celebrate] = useState(() => shouldCelebrate(result) && !prefersReducedMotion());
   const fit = result.imageFit ?? 'cover';
   const picMax = result.closing ? '31vh' : '44vh';
+  // a short screen (1280x720, 1366x657): the whole card is zoomed down to fit inside the overlay's padding, so its
+  // picture, words and buttons all show inside its border (cardFitZoom). Measured again on a resize and when the
+  // picture loads.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const zoomRef = useRef(1);
+  const [zoom, setZoom] = useState(1);
+  const fitCard = () => {
+    const el = cardRef.current;
+    if (!el) return;
+    // offsetHeight: the card's layout height at zoom 1, whatever zoom it wears now, and untouched by its pop-in
+    // transform (a bounding rect read mid-animation is 8% short)
+    const natural = el.offsetHeight;
+    const next = cardFitZoom(natural, window.innerHeight * 0.96);
+    if (Math.abs(next - zoomRef.current) > 0.004) { zoomRef.current = next; setZoom(next); }
+  };
+  useLayoutEffect(() => {
+    fitCard();
+    window.addEventListener('resize', fitCard);
+    return () => window.removeEventListener('resize', fitCard);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return (
     <div data-game-over="win" style={win.overlay}>
       <style>{WIN_CSS}</style>
-      <div data-win-card style={win.card} role="dialog" aria-label={result.title ?? 'You Escaped'}>
+      <div ref={cardRef} data-win-card data-card-zoom={zoom.toFixed(3)} style={{ ...win.card, ...(zoom < 1 ? { zoom } : null) }} role="dialog" aria-label={result.title ?? 'You Escaped'}>
         <div style={win.inner} />
         {result.image && (
           <div style={win.frame}>
-            <img data-end-image src={resolveAsset(adventureId, result.image)} alt=""
+            <img data-end-image src={resolveAsset(adventureId, result.image)} alt="" onLoad={fitCard}
               style={{
                 display: 'block', width: '100%', borderRadius: 6, background: '#2a1a0c',
                 // a framed illustration: 16:9 and cropped ("cover"), or the whole picture at its own shape ("contain"),

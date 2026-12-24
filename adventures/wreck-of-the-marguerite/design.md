@@ -534,6 +534,27 @@ Panel round 11 (five reviewers): 9.19, red only for the Director (8.90). Its fix
 - **Small staging**: the crab reached from up beside the wheel's hub afloat; the hose along the sand on the outside
   rooms, rising at her side; the angelfish in the promenade's light shaft; the Morse card's letters whole.
 
+## Round 19 (Dec 24 2026)
+
+- **The stern after the climax answers as it is now**: once `charge_lifted`, the hull's Look no longer says "You
+  could play it, if you had something to say", the Morse card at the hull says it has been said and heard, Sully
+  pointing up the line answers Look, Talk, Hand and any item (`sully_point` is an object now, not a pass-through
+  picture), and the spot where the charge was lashed answers (`charge_lashings`, shown by `visible_when` once the
+  charge has gone up: no new state). Eight new lines in Ida's words, recorded in her voice
+  (`STERN_AFTER`, batch v13, 248 credits).
+- **A click on a thing mid-moment only skips the line** (shared player, `thingClickIsEmpty`): real clicks on the hull
+  through the climax were held and the hull's stale Look said after "Teo, I'm coming up." Ways out are still held
+  and taken after; the opening still holds a click on a thing and answers it after its lines.
+- **The win card fits a short screen** (shared player, `cardFitZoom`): at 1280x720 its picture's top was cut off and
+  its buttons sat on its inner border.
+- **The finale's cap push-in at 1.15** (`CAP_FOCUS` (576, 325)): a two-line caption box takes the frame's first
+  quarter and covered the launch's funnel at 1.35 and still at 1.25; now the tip shows under it with Ida's boots still in frame.
+- **Small art**: the log page in her glove a cream sheet with one ruled line (it read as a die), the raised cylinder
+  wax-cream in its sleeve and held below the faceplate (it read as a mauve square over it), the crab's claws up two
+  cells higher, the funnel's band and the hull under it without their checker, the pale glyph off the moored
+  launch's hull; the opening's caption band darker under its words with an outlined narration (scene 2's gold read
+  faintly over the bright sand).
+
 ## Round 18 (Dec 23 2026)
 
 An independent panel of six: 9.38 (Critic 9.4, Player 9.4, Designer 9.4, Director 9.3, Builder 9.4, the polish lead

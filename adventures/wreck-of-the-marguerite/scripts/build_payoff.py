@@ -40,7 +40,7 @@ GLOVE, GLOVE_D = (211, 148, 131), (150, 100, 96)
 BLADE, BLADE_L = (150, 160, 168), (215, 222, 228)
 HANDLE = (70, 45, 25)
 SLEEVE, SLEEVE_D = (226, 214, 184), (170, 156, 128)
-WAX = (52, 40, 30)
+WAX, WAX_L = (232, 214, 168), (250, 240, 212)   # round 19: the cylinder's own wax, cream (it read as a mauve square)
 SILK, SILK_D, SILK_L = (120, 84, 44), (78, 52, 28), (158, 116, 64)
 CORD = (214, 196, 150)
 
@@ -111,12 +111,17 @@ def knife(a, tip):
 
 
 def cylinder(a, x, y_top):
-    """The wax cylinder in its cotton sleeve, upright, 4 wide and 7 tall, the black wax showing at the top."""
-    rect(a, x, y_top, x + 3, y_top + 6, SLEEVE, OUT)
-    px(a, x + 1, y_top + 1, WAX)
-    px(a, x + 2, y_top + 1, WAX)
-    for y in range(y_top + 2, y_top + 6):
-        px(a, x + 2, y, SLEEVE_D)
+    """The wax cylinder in its cotton sleeve, upright, 5 wide and 8 tall. Round 19 (the polish lead: in the dim boiler
+    room it read as a mauve square over her faceplate): its end is the wax's own cream with a lit glint, the cotton
+    sleeve starts a row below in a shaded edge, and the sleeve's body is shaded down its right side."""
+    rect(a, x, y_top, x + 4, y_top + 7, SLEEVE, OUT)
+    for xx in range(x + 1, x + 4):                 # the wax end, cream, a glint at its left
+        px(a, xx, y_top + 1, WAX)
+    px(a, x + 1, y_top + 1, WAX_L)
+    for xx in range(x + 1, x + 4):                 # the sleeve's rolled edge
+        px(a, xx, y_top + 2, SLEEVE_D)
+    for y in range(y_top + 3, y_top + 7):
+        px(a, x + 3, y, SLEEVE_D)
 
 
 def pouch(a, x0, y0, w, h, tied=False):
@@ -168,11 +173,13 @@ def held_up(a):
         for dx, ch in enumerate(row):
             if ch != '.':
                 px(a, 51 + dx, 35 + dy, pal[ch])
-    upright(a, (54, 36), (62, 23), width=4)    # the forearm up from the elbow to the wrist before the faceplate
-    cylinder(a, 67, 11)
-    rect(a, 63, 17, 69, 22, GLOVE, OUT)      # the glove round the sleeve's foot
-    px(a, 64, 21, GLOVE_D); px(a, 65, 21, GLOVE_D); px(a, 66, 21, GLOVE_D)
-    px(a, 68, 19, GLOVE); px(a, 65, 19, GLOVE)
+    # round 19 (the polish lead: the cylinder and glove sat over the faceplate as one mauve block): held lower and
+    # a little forward, below the glass, so the faceplate shows above it; the glove a small fist round the sleeve's foot
+    upright(a, (54, 36), (62, 27), width=4)    # the forearm up from the elbow to the wrist, under the faceplate
+    cylinder(a, 66, 17)
+    rect(a, 64, 23, 69, 27, GLOVE, OUT)      # the glove round the sleeve's foot
+    px(a, 65, 26, GLOVE_D); px(a, 66, 26, GLOVE_D); px(a, 67, 26, GLOVE_D)
+    px(a, 66, 24, GLOVE_D)
 
 
 def tin_frames():
@@ -296,22 +303,23 @@ def odile_untie():
     return out
 
 
-PAGE, PAGE_D, PAGE_INK = (226, 214, 176), (178, 164, 128), (60, 54, 70)
+PAGE, PAGE_L, PAGE_D, PAGE_EDGE, PAGE_RULE = (238, 218, 167), (246, 234, 198), (204, 182, 134), (128, 104, 70), (150, 130, 150)
 
 
 def log_page_held():
     """Round 18 (the panel: the loose page wasn't seen coming away in her glove): the log's loose page as she holds
-    it up, 7 by 6 game pixels, tilted a pixel, its old ink in two broken lines, the lower edge in shadow. Shown at her
-    glove on the grab's deed frame (layer front) and gone as the pose ends."""
-    rows = [".OOOOO.",
-            "OPPPPPO",
-            "OPiiPPO",
-            "OPPPiiO",
-            "OPiPiPO",
-            "ODDDDDO",
-            ".OOOOO."]
-    pal = {'O': OUT, 'P': PAGE, 'D': PAGE_D, 'i': PAGE_INK}
-    a = np.zeros((7, 7, 4), np.uint8)
+    it up, shown at her glove on the grab's deed frame (layer front) and gone as the pose ends. Round 19 (the polish
+    lead: with a black outline and dark ink dots, 7 by 7, it read as a die): a wider sheet, 9 by 6 game pixels, in its
+    tray icon's cream (items/log_page.png) with a lit top and a shaded foot, one faint ruled line across it, a brown
+    paper edge instead of her black outline, and a corner turned down."""
+    rows = [".EEEEEEE.",
+            "ELLLLLLDE",
+            "EPPPPPPPE",
+            "ERRRRRRPE",
+            "EPPPPPPPE",
+            ".EEEEEEE."]
+    pal = {'E': PAGE_EDGE, 'L': PAGE_L, 'P': PAGE, 'D': PAGE_D, 'R': PAGE_RULE}
+    a = np.zeros((len(rows), len(rows[0]), 4), np.uint8)
     for y, row in enumerate(rows):
         for x, ch in enumerate(row):
             if ch != '.':

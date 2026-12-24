@@ -169,16 +169,17 @@ def hull_to_ceiling(low, cols=(172, 320), keel=50, bottom=120, level=5, keep=0.3
     return low
 
 
-def dedither(low, rows):
+def dedither(low, rows, cols=None):
     """A two-colour checker dither in rows `rows` (a cell unlike its right neighbour but like the cell two along and
     the one diagonally below-right, so the pattern holds both ways) flattened to solid steps: every cell of the pattern
     takes the mean of its 2x2 block, which over a checker is one flat colour, in whole game pixels. Levels are summed
     over RGB; "unlike" is more than 14 apart."""
     a = low.astype(np.int32)
     y0, y1 = rows
+    x0, x1 = cols or (0, low.shape[1])
     hit = np.zeros(low.shape[:2], bool)
     for y in range(y0, min(y1, low.shape[0] - 1)):
-        for x in range(low.shape[1] - 2):
+        for x in range(x0, min(x1, low.shape[1] - 2)):
             p = a[y, x]
             # the picture's dither is noisy (its two colours drift), so near, not equal: a cell is "like" another
             # within 12 levels or 45% of the step between the two colours, whichever is more (the pale band's own
@@ -286,7 +287,10 @@ def grade(low, room):
         out = base * (1 - 0.7 * k) + rust * 0.7 * k
         # round 18 (the polish lead: the deck band along the top read as a checkerboard at 200%): its two-colour
         # dither, as the picture came, flattened to solid steps
-        return dedither(np.clip(out, 0, 255).astype(np.uint8), rows=(0, 30))
+        # Round 19 (the polish lead: checker patches were left lower down, in the band where it slopes down to the left
+        # edge and in the black hull under it): the same flattening over the band's left run and the hull beneath it
+        out = dedither(np.clip(out, 0, 255).astype(np.uint8), rows=(0, 30))
+        return dedither(out, rows=(30, 86), cols=(0, 132))
     if room == 'ballroom':
         # round 13 (the director): the ballroom was the brightest and most cyan interior (Lab L 43, a -17), and the house
         # read as two ships. Graded toward the others (about L 30): darker overall, the pale cyan cells a step more,

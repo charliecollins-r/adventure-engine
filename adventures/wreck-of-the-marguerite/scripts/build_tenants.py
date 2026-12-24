@@ -155,7 +155,12 @@ react('tenant_cuttlefish', [0] * 8, [0, 1, 0, 1, 0, 1])   # Talk: the stripes fl
 
 # the red crab on the wheel: claws up, then down
 st = step_for(pieces[CRAB], 17)
-crab = frames_on([read(pieces[CRAB_UP], st), read(pieces[CRAB], st)])
+crab_up = read(pieces[CRAB_UP], st)
+# round 19 (the polish lead: claws up read as barely up): the raised claws two cells higher, the arm's row under each
+# pincer drawn twice more, so the claws stand clear of the shell
+_r = int(np.where(crab_up[..., 3].any(1))[0][0]) + 3
+crab_up = np.concatenate([crab_up[:_r], crab_up[_r:_r + 1], crab_up[_r:_r + 1], crab_up[_r:]], axis=0)
+crab = frames_on([crab_up, read(pieces[CRAB], st)])
 # a third frame for a Talk: one claw up (the claws-up frame's left half on the claws-down frame's right half)
 one = crab[1].copy()
 one[:, :one.shape[1] // 2] = crab[0][:, :one.shape[1] // 2]
