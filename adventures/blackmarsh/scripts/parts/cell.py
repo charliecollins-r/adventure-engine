@@ -15,12 +15,12 @@ SAW_THE_CAGE = [I("use_item", M("Saw the cage in broad daylight, with Dunleavy r
                 for x in ("hacksaw_blade", "wrapped_blade")]
 # ── Step-down chow: Dunleavy walks him to the chow hall, three evenings in all ──
 CHOW_CALL = "\"Chow, Mulvaney. Step-down. You coming or not?\""
-SAME_DAY_SLIP_LINE = "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all."
+SAME_DAY_SLIP_LINE = "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all."
 NOT_A_QUESTION = "\"That's not a question, first night. Hands through the slot.\""
 # the first chow's one warning before Tank's question at the table (no near miss there since Dec 19 2026)
 TANK_TIP = "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\""
 CHOW_PAUSE = 1.2   # seconds of quiet in the cell before the slot bangs for the first chow (round 20; 2.5 until round 26's trim)
-CHOW_WALK = "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy."
+CHOW_WALK = "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall."   # its take cut after "the chow hall." (round 27: the first meal's locked stretch)
 # the drop never goes through the wand (round 17)
 # The stash is real (round 20 Veteran: the line hid the blades behind the bowl and they stayed in his pockets): what
 # is in the sock leaves his items, one flag each (STASHED), and comes back with him from the hall (SOCK_BACK, the
@@ -481,7 +481,8 @@ add(obj("chess_set", "Bread Chess Set", "A chess set molded out of bread.", 464,
     I("look", M("A chess set made of bread: chewed, molded and dried rock hard, the black pieces rubbed with pencil lead. Preacher's work. A lifetime of patience in thirty-two pieces."), [NF("pawn_taken"), F("met_preacher")]),
     I("look", M("A chess set made of bread: chewed, molded and dried rock hard, the black pieces rubbed with pencil lead. Somebody's work. Somebody with a lot of time."), [NF("pawn_taken")]),
     I("look", M("Thirty-one pieces now. The white side will have to manage.")),
-    I("hand", [M("I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole."), TAKE("take_up", "up", ADD("bread_pawn"), SF("pawn_taken"))], [NF("pawn_taken")]),
+    # the reach with his back to us, then the line turned to us (the independent panel's round 27: pose mouth)
+    I("hand", [TAKE("take_up", "up", ADD("bread_pawn"), SF("pawn_taken"), then=[M("I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole.")])], [NF("pawn_taken")]),
     I("hand", M("I play a move against myself. I lose.")),
     I("talk", [M("\"Pawn to king four.\"", speaker="Gus"), M("\"...knight... bishop three...\"", speaker="Preacher")]),
 ], walk_to=PAWN_SPOT))
@@ -557,7 +558,8 @@ add(obj("wall_shelf", "Upper Shelf", "A second steel shelf bolted above the bunk
 
 add(obj("toilet_paper_roll", "Toilet Paper", "A roll of gray toilet paper.", 554, 270, 24, 37, [
     I("look", M("One roll of state-issue toilet paper. Single ply, if they're being generous.")),
-    I("hand", [M("I take the roll. Toilet paper's the one thing in here they hand out without counting."), TAKE("take_up", "up", ADD("toilet_paper"), HIDE("toilet_paper_roll"), HIDE("toilet_paper_roll_art"))]),
+    I("hand", [TAKE("take_up", "up", ADD("toilet_paper"), HIDE("toilet_paper_roll"), HIDE("toilet_paper_roll_art"),
+                    then=[M("I take the roll. Toilet paper's the one thing in here they hand out without counting.")])]),
     I("talk", M("I'm not that lonely.")),
 ], color=ITEMC, walk_to=ROLL_SPOT))
 shelf_art("toilet_paper_roll", "shelf_toilet_paper", 8, 9, 562, SHELF_TOP)
@@ -585,8 +587,8 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
     I("hand", [M("Solid. Four bolts, and the old mortar crumbles under my nail. Bolts are the problem. Bolts need cutting."), SF("grille_known")], [ST("vent_grille", "bolted")]),
     I("hand", M("It shifts on two cut bolts and stops dead on the other two."), [ST("vent_grille", "half")]),
     I("hand", M("Kroll walks past every ten minutes in daylight. This waits for dark."), [ST("vent_grille", "cut"), INV("cell")]),
-    I("hand", [M("I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river."),
-               POSE_AT("gus_lift", 1.2, 1, SS("vent_grille", "open"), SHOW("grille_hole"))], [ST("vent_grille", "cut")]),
+    I("hand", [POSE_AT("gus_lift", 1.2, 1, SS("vent_grille", "open"), SHOW("grille_hole"),   # his back to us: the line after
+                       then=[M("I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.")])], [ST("vent_grille", "cut")]),
     *into_the_wall(["hand", "move"], [ST("vent_grille", "open")]),
     I("move", M("Not with Kroll strolling past. This waits for dark."), [ST("vent_grille", "cut"), INV("cell")]),
     I("move", M("It's cut. I need to lift it out first."), [ST("vent_grille", "cut")]),
@@ -616,7 +618,7 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
                          # Kroll seen (the independent panel's round 25: his face is a slit in the window): the camera
                          # pushes in on the window as his face fills it, then his torch walks across the floor onto Gus
                          # round 26: the slit read as a slit even pushed in; the slot bangs open and his face fills it
-                         STEP_(1.4, SHOW("kroll_slot"), zoom_on(DOOR_SLOT, 2.4, 0.6), CUE("red_pulse"), sound="slot_clank"),
+                         STEP_(1.4, SHOW("kroll_slot"), zoom_on(DOOR_SLOT, 2, 0.6), CUE("red_pulse"), sound="slot_clank"),
                          STEP_(1.6, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(KROLL_SAW, 1.2), sound="door_clunk", set_="caught")), [SAWING], item="wrapped_blade"),
     I("use_item", M("It's already cut."), item="wrapped_blade"),
     I("use_item", M("The spork bends against the bolts like it's apologizing."), item="bent_spork"),
@@ -783,8 +785,8 @@ add(obj("sink", "Sink", "The little steel sink on top of the toilet unit.", 604,
     I("talk", M("I gargle a hymn. Preacher gargles back."), [F("met_preacher")]),
     I("talk", M("I gargle a hymn. Somewhere next door, someone gargles back.")),
     # the roll held under the tap, twice (the panel's round 24: told over him standing idle)
-    I("use_item", [M("I soak the roll under the tap till it's a gray sludge that holds its shape. Papier-mâché, Hole edition."),
-                   TAKE("take_up", "up", REM("toilet_paper"), ADD("wet_paper"), times=2)], item="toilet_paper"),
+    I("use_item", [TAKE("take_up", "up", REM("toilet_paper"), ADD("wet_paper"), times=2,
+                        then=[M("I soak the roll under the tap till it's a gray sludge that holds its shape. Papier-mâché, Hole edition.")])], item="toilet_paper"),
     I("use_item", M("Wetting it again won't help. It needs something to bind it."), item="wet_paper"),
 ], color="rgba(160,200,220,0.35)", walk_to=PASTE_SPOT))
 
@@ -813,7 +815,7 @@ add(obj("ceiling_light", "Caged Light", "A bulb in a steel cage.", 444, 9, 76, 6
 add(obj("left_wall", "Left Wall", "The wall I share with D-13.", 0, 60, 235, 180, [
     I("look", M("The wall I share with D-13. Somebody on the other side coughs at night, like a man with all the time in the world.")),
     # his knuckles on the wall by the bunk's head (round 24: the knock was told over him standing still)
-    I("hand", [KNOCK("up", "pipe_knock", SF("knocked"), set_="take_up"), M("I knock twice. Two knocks come back. Preacher's still there. So am I.")], [F("met_preacher")]),
+    I("hand", [KNOCK("up", "pipe_knock", SF("knocked"), set_="take_up", then=[M("I knock twice. Two knocks come back. Preacher's still there. So am I.")])], [F("met_preacher")]),
     I("hand", [KNOCK("up", "pipe_knock", SF("knocked"), set_="take_up"), DELAY(2.6, [M("\"Use the phone, son. Bail your bowl.\"", speaker="Preacher")])]),
     I("talk", [M("\"Hello?\"", speaker="Gus"), M("\"...bowl...\"", speaker="Preacher")]),
 ], color=NAV, walk_to=(390, 580, "up")))   # by the bunk's head, his knuckles on the wall left of the shelf (KNOCK_UP)

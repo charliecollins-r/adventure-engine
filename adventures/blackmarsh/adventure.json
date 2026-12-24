@@ -10481,7 +10481,18 @@
         "directions": [
           "down"
         ],
-        "loop": false
+        "loop": false,
+        "talk_overlay": {
+          "file": "sprites/gus_scratch_mouth.png",
+          "frame_width": 3,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 2,
+          "anchor": [
+            [32, 22],
+            [38, 22]
+          ]
+        }
       },
       "reach": {
         "file": "sprites/gus_reach.png",
@@ -10492,7 +10503,17 @@
         "frame_rate": 0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/gus_reach_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [57, 34]
+          ]
+        }
       },
       "caught": {
         "file": "sprites/gus_caught.png",
@@ -10539,7 +10560,18 @@
         "directions": [
           "right"
         ],
-        "loop": false
+        "loop": false,
+        "talk_overlay": {
+          "file": "sprites/gus_take_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 2,
+          "anchor": [
+            [67, 49],
+            [67, 49]
+          ]
+        }
       },
       "take_up": {
         "file": "sprites/gus_take_up.png",
@@ -10556,13 +10588,14 @@
       "reach_up": {
         "file": "sprites/gus_reach_up.png",
         "frame_width": 81,
-        "frame_height": 151,
+        "frame_height": 159,
         "columns": 2,
         "rows": 1,
         "frame_rate": 3,
         "directions": [
           "up"
-        ]
+        ],
+        "loop": false
       },
       "crouch_down": {
         "file": "sprites/gus_crouch_down.png",
@@ -10574,7 +10607,18 @@
         "directions": [
           "right"
         ],
-        "loop": false
+        "loop": false,
+        "talk_overlay": {
+          "file": "sprites/gus_crouch_down_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [66, 55],
+            [66, 56]
+          ]
+        }
       },
       "saw_up": {
         "file": "sprites/gus_saw_up.png",
@@ -12729,7 +12773,7 @@
                   "type": "move_object",
                   "object": "shower_moth",
                   "path": [
-                    [104, 149.3]
+                    [156, 132]
                   ],
                   "seconds": 0,
                   "facing": "right"
@@ -13145,8 +13189,8 @@
                                           "type": "move_object",
                                           "object": "cornbread_tray",
                                           "path": [
-                                            [300, 546],
-                                            [196, 528]
+                                            [302, 546],
+                                            [200, 530]
                                           ],
                                           "seconds": 0.9,
                                           "hide_at_end": true,
@@ -17168,7 +17212,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                               "lock_input": true,
                               "voice": "audio/voice/b7_gus_slip.mp3"
                             }
@@ -17311,7 +17355,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "lock_input": true,
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
@@ -17660,7 +17704,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "lock_input": true,
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
@@ -17941,7 +17985,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                               "lock_input": true,
                               "voice": "audio/voice/b7_gus_slip.mp3"
                             }
@@ -18084,7 +18128,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "lock_input": true,
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
@@ -18433,7 +18477,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "lock_input": true,
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
@@ -18714,7 +18758,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                               "lock_input": true,
                               "voice": "audio/voice/b7_gus_slip.mp3"
                             }
@@ -18857,7 +18901,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "lock_input": true,
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
@@ -19206,7 +19250,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "lock_input": true,
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
@@ -19644,7 +19688,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
                             {
@@ -19993,7 +20037,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
                             {
@@ -20342,7 +20386,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
                             {
@@ -25982,7 +26026,7 @@
                           "effects": [
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
                             {
@@ -29999,7 +30043,7 @@
                                                 },
                                                 {
                                                   "type": "message",
-                                                  "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                                                  "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                                                   "lock_input": true,
                                                   "voice": "audio/voice/b7_gus_slip.mp3"
                                                 }
@@ -30142,7 +30186,7 @@
                                                 },
                                                 {
                                                   "type": "message",
-                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                                                   "lock_input": true,
                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                 },
@@ -30491,7 +30535,7 @@
                                                 },
                                                 {
                                                   "type": "message",
-                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                                                   "lock_input": true,
                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                 },
@@ -30813,7 +30857,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                               "lock_input": true,
                               "voice": "audio/voice/b7_gus_slip.mp3"
                             }
@@ -30956,7 +31000,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "lock_input": true,
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
@@ -31305,7 +31349,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "lock_input": true,
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
@@ -36486,7 +36530,7 @@
                                                 },
                                                 {
                                                   "type": "message",
-                                                  "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                                                  "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                                                   "lock_input": true,
                                                   "voice": "audio/voice/b7_gus_slip.mp3"
                                                 }
@@ -36629,7 +36673,7 @@
                                                 },
                                                 {
                                                   "type": "message",
-                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                                                   "lock_input": true,
                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                 },
@@ -36978,7 +37022,7 @@
                                                 },
                                                 {
                                                   "type": "message",
-                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                                                  "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                                                   "lock_input": true,
                                                   "voice": "audio/voice/c_cell_door_10.mp3"
                                                 },
@@ -37300,7 +37344,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                              "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                               "lock_input": true,
                               "voice": "audio/voice/b7_gus_slip.mp3"
                             }
@@ -37443,7 +37487,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "lock_input": true,
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
@@ -37792,7 +37836,7 @@
                             },
                             {
                               "type": "message",
-                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                              "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                               "lock_input": true,
                               "voice": "audio/voice/c_cell_door_10.mp3"
                             },
@@ -41806,11 +41850,6 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole.",
-              "voice": "audio/voice/chess_hand.mp3"
-            },
-            {
               "type": "play_pose",
               "facing": "up",
               "steps": [
@@ -41829,6 +41868,13 @@
                     }
                   ],
                   "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I pry a white pawn off the board. Hard as a pebble and about as heavy. Bread, aged in the Hole.",
+                  "voice": "audio/voice/chess_hand.mp3"
                 }
               ]
             }
@@ -43836,11 +43882,6 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I take the roll. Toilet paper's the one thing in here they hand out without counting.",
-              "voice": "audio/voice/c_toilet_paper_roll_2.mp3"
-            },
-            {
               "type": "play_pose",
               "facing": "up",
               "steps": [
@@ -43862,6 +43903,13 @@
                     }
                   ],
                   "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I take the roll. Toilet paper's the one thing in here they hand out without counting.",
+                  "voice": "audio/voice/c_toilet_paper_roll_2.mp3"
                 }
               ]
             }
@@ -44310,11 +44358,6 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.",
-              "voice": "audio/voice/c_vent_grille_9.mp3"
-            },
-            {
               "type": "play_pose",
               "steps": [
                 {
@@ -44332,6 +44375,13 @@
                     }
                   ],
                   "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I lift the cut grille out and lean it against the wall. Cold air pours out of the dark. It smells like river.",
+                  "voice": "audio/voice/c_vent_grille_9.mp3"
                 }
               ]
             }
@@ -44470,7 +44520,7 @@
                     {
                       "type": "camera_zoom",
                       "focus": [830, 330],
-                      "zoom": 2.4,
+                      "zoom": 2,
                       "seconds": 0.6
                     }
                   ]
@@ -44671,7 +44721,7 @@
                     {
                       "type": "camera_zoom",
                       "focus": [830, 330],
-                      "zoom": 2.4,
+                      "zoom": 2,
                       "seconds": 0.6
                     }
                   ]
@@ -45284,7 +45334,7 @@
                     {
                       "type": "camera_zoom",
                       "focus": [830, 330],
-                      "zoom": 2.4,
+                      "zoom": 2,
                       "seconds": 0.6
                     },
                     {
@@ -45534,7 +45584,7 @@
                     {
                       "type": "camera_zoom",
                       "focus": [830, 330],
-                      "zoom": 2.4,
+                      "zoom": 2,
                       "seconds": 0.6
                     }
                   ]
@@ -45719,7 +45769,7 @@
                     {
                       "type": "camera_zoom",
                       "focus": [830, 330],
-                      "zoom": 2.4,
+                      "zoom": 2,
                       "seconds": 0.6
                     }
                   ]
@@ -48343,11 +48393,6 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I soak the roll under the tap till it's a gray sludge that holds its shape. Papier-mâché, Hole edition.",
-              "voice": "audio/voice/c_sink_7.mp3"
-            },
-            {
               "type": "play_pose",
               "facing": "up",
               "steps": [
@@ -48369,6 +48414,13 @@
                     }
                   ],
                   "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I soak the roll under the tap till it's a gray sludge that holds its shape. Papier-mâché, Hole edition.",
+                  "voice": "audio/voice/c_sink_7.mp3"
                 }
               ]
             }
@@ -48527,7 +48579,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [482, 562]
+                [428, 600]
               ],
               "sprite_set": "walk",
               "facing": "up",
@@ -48635,7 +48687,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [482, 562]
+                [428, 600]
               ],
               "sprite_set": "walk",
               "facing": "up",
@@ -48792,12 +48844,14 @@
                   ],
                   "at_frame": 1
                 }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I knock twice. Two knocks come back. Preacher's still there. So am I.",
+                  "voice": "audio/voice/c_left_wall_1.mp3"
+                }
               ]
-            },
-            {
-              "type": "message",
-              "text": "I knock twice. Two knocks come back. Preacher's still there. So am I.",
-              "voice": "audio/voice/c_left_wall_1.mp3"
             }
           ]
         },
@@ -51783,11 +51837,11 @@
       "name": "",
       "description": "",
       "position": {
-        "x": 786,
+        "x": 787,
         "y": 581.3
       },
       "size": {
-        "width": 68,
+        "width": 76,
         "height": 68
       },
       "visual": {
@@ -51795,31 +51849,33 @@
         "label": ""
       },
       "initial_state": "default",
-      "initially_visible": false,
+      "initially_visible": true,
       "interactions": [],
       "sprite": {
         "file": "sprites/yard_ball.png",
-        "frame_width": 34,
+        "frame_width": 38,
         "frame_height": 34,
-        "columns": 12,
+        "columns": 9,
         "rows": 1,
-        "frame_rate": 6,
+        "frame_rate": 8,
         "scale": 2.0,
         "pass_through": true,
-        "filter": "none"
-      },
-      "layer": "front"
+        "filter": "none",
+        "sequence": [
+          0
+        ]
+      }
     },
     {
       "id": "yard_ball_floor",
       "name": "",
       "description": "",
       "position": {
-        "x": 786,
+        "x": 787,
         "y": 581.3
       },
       "size": {
-        "width": 68,
+        "width": 76,
         "height": 68
       },
       "visual": {
@@ -51827,11 +51883,11 @@
         "label": ""
       },
       "initial_state": "default",
-      "initially_visible": false,
+      "initially_visible": true,
       "interactions": [],
       "sprite": {
         "file": "sprites/yard_ball_floor.png",
-        "frame_width": 34,
+        "frame_width": 38,
         "frame_height": 34,
         "columns": 1,
         "rows": 1,
@@ -51879,7 +51935,7 @@
               "type": "traverse",
               "from_here": true,
               "path": [
-                [764, 635]
+                [764, 608]
               ],
               "sprite_set": "walk",
               "facing": "right",
@@ -51893,34 +51949,43 @@
                       "seconds": 1.1,
                       "effects": [
                         {
-                          "type": "show_object",
-                          "object": "yard_ball_floor"
-                        },
-                        {
-                          "type": "show_object",
-                          "object": "yard_ball"
+                          "type": "play_animation",
+                          "object": "yard_ball",
+                          "frames": [
+                            1,
+                            2,
+                            3,
+                            4
+                          ],
+                          "fps": 8
                         }
                       ],
-                      "at_frame": 0
+                      "at_frame": 1
                     },
                     {
                       "sprite_set": "crouch_down",
-                      "seconds": 1.1
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "play_animation",
+                          "object": "yard_ball",
+                          "frames": [
+                            5,
+                            6,
+                            7,
+                            8
+                          ],
+                          "fps": 8
+                        }
+                      ],
+                      "at_frame": 1
                     }
                   ],
                   "then": [
                     {
-                      "type": "hide_object",
-                      "object": "yard_ball"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "yard_ball_floor"
-                    },
-                    {
                       "type": "traverse",
                       "path": [
-                        [694, 635]
+                        [694, 608]
                       ],
                       "sprite_set": "walk",
                       "facing": "right",
@@ -51951,8 +52016,8 @@
         }
       ],
       "walk_to": {
-        "x": 730,
-        "y": 600,
+        "x": 694,
+        "y": 608,
         "facing": "right"
       }
     },
@@ -53121,11 +53186,6 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "I take the soap. Shoes stocks these by the case. One bar won't be missed, and one is all a head needs.",
-              "voice": "audio/voice/r_soap_dish_1.mp3"
-            },
-            {
               "type": "play_pose",
               "facing": "up",
               "steps": [
@@ -53148,6 +53208,13 @@
                     }
                   ],
                   "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I take the soap. Shoes stocks these by the case. One bar won't be missed, and one is all a head needs.",
+                  "voice": "audio/voice/r_soap_dish_1.mp3"
                 }
               ]
             }
@@ -53250,11 +53317,6 @@
           ],
           "then": [
             {
-              "type": "message",
-              "text": "I take the soap. Shoes stocks these by the case. One bar won't be missed, and one is all a head needs.",
-              "voice": "audio/voice/r_soap_dish_1.mp3"
-            },
-            {
               "type": "play_pose",
               "facing": "up",
               "steps": [
@@ -53277,6 +53339,13 @@
                     }
                   ],
                   "at_frame": 1
+                }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "I take the soap. Shoes stocks these by the case. One bar won't be missed, and one is all a head needs.",
+                  "voice": "audio/voice/r_soap_dish_1.mp3"
                 }
               ]
             }
@@ -55868,12 +55937,14 @@
                   ],
                   "at_frame": 1
                 }
+              ],
+              "then": [
+                {
+                  "type": "message",
+                  "text": "The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.",
+                  "voice": "audio/voice/t3_177.mp3"
+                }
               ]
-            },
-            {
-              "type": "message",
-              "text": "The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.",
-              "voice": "audio/voice/t3_177.mp3"
             }
           ]
         },
@@ -58695,8 +58766,8 @@
                                   "type": "move_object",
                                   "object": "cornbread_tray",
                                   "path": [
-                                    [300, 546],
-                                    [196, 528]
+                                    [302, 546],
+                                    [200, 530]
                                   ],
                                   "seconds": 0.9,
                                   "hide_at_end": true,
@@ -59272,8 +59343,8 @@
                                   "type": "move_object",
                                   "object": "cornbread_tray",
                                   "path": [
-                                    [300, 546],
-                                    [196, 528]
+                                    [302, 546],
+                                    [200, 530]
                                   ],
                                   "seconds": 0.9,
                                   "hide_at_end": true,
@@ -59749,12 +59820,12 @@
       "name": "",
       "description": "",
       "position": {
-        "x": 300,
+        "x": 302,
         "y": 546
       },
       "size": {
-        "width": 32,
-        "height": 16
+        "width": 60,
+        "height": 24
       },
       "visual": {
         "color": "rgba(180,160,120,0.35)",
@@ -59765,8 +59836,8 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/cornbread_tray.png",
-        "frame_width": 16,
-        "frame_height": 6,
+        "frame_width": 30,
+        "frame_height": 9,
         "columns": 1,
         "rows": 1,
         "frame_rate": 0,
@@ -61405,8 +61476,8 @@
                                   "type": "move_object",
                                   "object": "cornbread_tray",
                                   "path": [
-                                    [300, 546],
-                                    [196, 528]
+                                    [302, 546],
+                                    [200, 530]
                                   ],
                                   "seconds": 0.9,
                                   "hide_at_end": true,
@@ -61937,8 +62008,8 @@
                                   "type": "move_object",
                                   "object": "cornbread_tray",
                                   "path": [
-                                    [300, 546],
-                                    [196, 528]
+                                    [302, 546],
+                                    [200, 530]
                                   ],
                                   "seconds": 0.9,
                                   "hide_at_end": true,
@@ -64026,7 +64097,19 @@
         "frame_rate": 2,
         "scale": 2.0,
         "pass_through": true,
-        "loop": false
+        "loop": false,
+        "talk_overlay": {
+          "file": "sprites/gus_kneel_reach_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [66, 25],
+            [68, 25],
+            [66, 25]
+          ]
+        }
       }
     },
     {
@@ -72073,8 +72156,8 @@
       "name": "Moth",
       "description": "A moth at the fan.",
       "position": {
-        "x": 104,
-        "y": 149.3
+        "x": 156,
+        "y": 132
       },
       "size": {
         "width": 40,
@@ -72425,7 +72508,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+                      "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
                       "lock_input": true,
                       "voice": "audio/voice/b7_gus_slip.mp3"
                     }
@@ -72568,7 +72651,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                       "lock_input": true,
                       "voice": "audio/voice/c_cell_door_10.mp3"
                     },
@@ -72917,7 +73000,7 @@
                     },
                     {
                       "type": "message",
-                      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+                      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
                       "lock_input": true,
                       "voice": "audio/voice/c_cell_door_10.mp3"
                     },

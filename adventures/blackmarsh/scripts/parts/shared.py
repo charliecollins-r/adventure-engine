@@ -92,12 +92,16 @@ def TAKE(set_, facing, *deed, times=1, sound=None, then=()):
     return pose
 
 
-def KNOCK(facing, sound, *deed, times=2, set_="take"):
-    """His fist to a door or a wall, `times` raps, the sound on each (a take set's reach, a beat apiece)."""
+def KNOCK(facing, sound, *deed, times=2, set_="take", then=()):
+    """His fist to a door or a wall, `times` raps, the sound on each (a take set's reach, a beat apiece); `then`: his
+    line after it, turned to us (a knock from behind keeps his face away while it plays)."""
     steps = [{"sprite_set": set_, "seconds": 0.6, "sound": sound} for _ in range(times)]
     if deed:
         steps[-1].update(effects=list(deed), at_frame=1)
-    return {"type": "play_pose", "facing": facing, "steps": steps}
+    pose = {"type": "play_pose", "facing": facing, "steps": steps}
+    if then:
+        pose["then"] = list(then)
+    return pose
 
 
 def REACH(spot, set_, *deed, times=1, sound=None):
@@ -107,12 +111,16 @@ def REACH(spot, set_, *deed, times=1, sound=None):
             "then": [TAKE(set_, spot[2], *deed, times=times, sound=sound)]}
 
 
-def POSE_AT(obj_id, seconds, at_frame, *deed, sound=None):
-    """A pose object of his in its own place (the bowl, the grille: build_deeds.py), the deed on `at_frame`."""
+def POSE_AT(obj_id, seconds, at_frame, *deed, sound=None, then=()):
+    """A pose object of his in its own place (the bowl, the grille: build_deeds.py), the deed on `at_frame`; `then`:
+    what follows it (his line, turned to us, for a pose drawn with his back to us)."""
     st = {"object": obj_id, "seconds": seconds, "effects": list(deed), "at_frame": at_frame}
     if sound:
         st["sound"] = sound
-    return {"type": "play_pose", "steps": [st]}
+    pose = {"type": "play_pose", "steps": [st]}
+    if then:
+        pose["then"] = list(then)
+    return pose
 
 
 def STEP_(seconds, *effects, sound=None, obj=None, set_="idle"):
@@ -401,7 +409,7 @@ def count_off():
                    # round 25: the camera pushes in on the window as Kroll's face comes to it (a slit otherwise), then
                    # back out as his torch walks up the empty bunk
                    # round 26: his face at the food slot, not the window's 5-pixel slit (kroll_slot, build_reactions.py)
-                   STEP_(1.2, SOUND("slot_clank"), SHOW("kroll_slot"), zoom_on(DOOR_SLOT, 2.4, 0.6), sound="kroll_round"),
+                   STEP_(1.2, SOUND("slot_clank"), SHOW("kroll_slot"), zoom_on(DOOR_SLOT, 2, 0.6), sound="kroll_round"),
                    STEP_(2.6, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(TORCH_IN, 2.2)),
                    STEP_(1.8, CUE("red_pulse"), sound="siren_distant"))]
 
@@ -433,8 +441,10 @@ def lit_after(line):
     mid-line, he comes back to the lit tunnel."""
     return SEQ(BEAT_(M(line), *LIT), after_said(line, *light_up(deeds=False), gap=0.3))
 
-# where he stands under the caged ceiling light (ceiling_light, 444-520 wide): the back of the floor, straight below it
-UNDER_CAGE = (482, 562, "up")
+# where he stands under the caged ceiling light (ceiling_light, 444-520 wide): his raised hand (gus_reach_up's arm, 27
+# game px right of his middle) straight below its middle, a step forward of the wall (round 27: at (482, 562) he stood
+# against the back wall with the grille framed between his legs, the hand a hand's width right of the cage)
+UNDER_CAGE = (428, 600, "up")
 
 
 def wet_fingers_warning(spork):

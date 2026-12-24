@@ -30,7 +30,7 @@ import { Journal } from './Journal';
 import { CloseupOverlay } from './CloseupOverlay';
 import { currentMusic } from '../engine/music';
 import { PortraitFrame, portraitImages, preloadPortraits } from './PortraitFrame';
-import { PIXEL_ART_CSS, pixelStageScale } from '../pixelArt';
+import { PIXEL_ART_CSS, pixelPushZoom, pixelStageScale } from '../pixelArt';
 import { DialogueOverlay } from './DialogueOverlay';
 import { menuWaits } from '../dialogueHold';
 import { KeypadWidget, keypadKeys, keypadLength, type PadPress } from './KeypadWidget';
@@ -1508,13 +1508,18 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       return;
     }
     clearTimeout(fxCamOut.current);
+    // setting.pixel_art: a push of 2x or more lands on a whole number (2.4 → 2) and on whole picture pixels, so every
+    // game pixel is drawn the same whole size once it settles (a 2.4x push smeared the pixel art); gentler pushes
+    // (under 2x, a drift toward something) keep their size
+    const zz = adventure.setting.pixel_art && z >= 2 ? pixelPushZoom(z) : z;
     const fx = c.focus[0], fy = c.focus[1] * 0.75;   // 960x540 picture pixels
-    const tx = Math.min(0, Math.max(960 - 960 * z, 480 - fx * z)), ty = Math.min(0, Math.max(540 - 540 * z, 270 - fy * z));
+    let tx = Math.min(0, Math.max(960 - 960 * zz, 480 - fx * zz)), ty = Math.min(0, Math.max(540 - 540 * zz, 270 - fy * zz));
+    if (adventure.setting.pixel_art) { tx = Math.round(tx); ty = Math.round(ty); }
     setFxCam({ z: 1, tx: 0, ty: 0, seconds: c.seconds });
     // the push starts two frames later (so the transition runs from 1). Not cancelled by a re-render in between: the
     // zoom has been taken from the engine, so a cancelled push would never come back (it once never ran at all).
     cancelAnimationFrame(fxCamRaf.current);
-    fxCamRaf.current = requestAnimationFrame(() => { fxCamRaf.current = requestAnimationFrame(() => setFxCam({ z, tx, ty, seconds: c.seconds })); });
+    fxCamRaf.current = requestAnimationFrame(() => { fxCamRaf.current = requestAnimationFrame(() => setFxCam({ z: zz, tx, ty, seconds: c.seconds })); });
   });
   useEffect(() => () => { cancelAnimationFrame(fxCamRaf.current); clearTimeout(fxCamOut.current); }, []);
   const fxCamUp = useRef(false);

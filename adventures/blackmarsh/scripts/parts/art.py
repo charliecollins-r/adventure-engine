@@ -46,7 +46,7 @@ for who, name, face, (x, y) in (("dunleavy", "Dunleavy", "face_dunleavy", SLIT_D
 # slit even with the camera pushed in): his cap brim and mirrored lenses fill the slot's opening, lit by the night and
 # his torch (build_reactions.py kroll_slot, from his own whole-figure sheet). Shown only in Ring of Steel and Count Off.
 add(obj("kroll_slot", "Kroll", "Kroll, at the food slot.", 830, 405.3, 36, 51, [], visible=False, color=PERSON,
-        sprite=sp("kroll_slot_night", 18, 19, pass_through=True, filter="none")))
+        sprite=sp("kroll_slot_night", 18, 19, pass_through=True, filter="none")))   # graded in its pixels (build_reactions.py kroll_slot: the night filter, half and half)
 
 # Dunleavy waiting to be paid (owner, Dec 5 2026: the stamps were "a pixel thing", and the window looked like Shoes):
 # his own face at the window instead of Shoes's, exactly while he's due (PAY_DUE), his uniform through the open slot,

@@ -28,7 +28,9 @@
 // where he sits (within the thing's look or talk range, or in place) needn't move him: it passes once its answer is said
 // after the moment is over, and fails if the answer comes while the moment still plays. A click on the hero herself
 // (the view's character.object_id) is empty in a moment (heldClick.ts heroClickIsEmpty): it passes when it is skipped and
-// never answered (Follow the Water's round 29). Frames in <out-dir>/shots.
+// never answered (Follow the Water's round 29). A walk the moment plays itself (a traverse in its locked sequence:
+// Blackmarsh's Gus up off the bunk and over to the room's middle) is not the click slipping through: the held click
+// starts from where that walk ends (Blackmarsh's round 27). Frames in <out-dir>/shots.
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
 //   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional; verb use_item with an item)
 //   {"do": "choose", "label": "words from the choice"}                         a dialogue choice (exact label, else id, else
@@ -188,13 +190,29 @@ const USAGE = 'usage: node tools/playthrough/play.cjs <adventure-id> <out-dir> [
 async function earlyClick(page, out, spec) {
   const [obj, verb = 'hand'] = spec.split(':');
   const fails = [];
+  // a walk the locked moment plays itself (a traverse inside the opening's sequence: Blackmarsh's Gus up off the bunk
+  // and over to the room's middle) is the moment's own, not the held click's: every traverse the UI takes while the
+  // moment is locked is recorded with where it ends, and the hero walking it is not a click that slipped through
+  await page.evaluate(() => {
+    const e = window.__engine;
+    if (e.__walksWrapped) return;
+    e.__walksWrapped = true;
+    window.__momentWalks = [];
+    const take = e.takeTraverse.bind(e);
+    e.takeTraverse = () => {
+      const tr = take();
+      if (tr && e.isLockedMoment()) window.__momentWalks.push({ x: tr.end.x, y: tr.end.y });
+      return tr;
+    };
+  });
   const sample = () => page.evaluate(() => {
     const e = window.__engine; const p = e.getCharacterPlacement() || {};
     return { locked: e.isLockedMoment(), staging: e.isStaging(), inputLocked: !!(window.__inputLocked && window.__inputLocked()),
       wake: !!document.querySelector('[data-wake-hold], [data-skip-intro], [data-skip-prologue]'),
       heroes: document.querySelectorAll('[data-character]').length + e.getHeroPosesShown().length,
       set: p.sprite_set || '-', x: Math.round(p.x || 0), y: Math.round(p.y || 0), line: (e.getMessages()[0] || '').slice(0, 50),
-      items: e.getInventoryIds(), rest: e.isAtRest() && !(window.__uiBusy && window.__uiBusy()), view: e.getCurrentView().id };
+      items: e.getInventoryIds(), rest: e.isAtRest() && !(window.__uiBusy && window.__uiBusy()), view: e.getCurrentView().id,
+      walk: (window.__momentWalks || []).slice(-1)[0] || null };
   });
   // a pause between the opening's lines, at least one said, nothing covering the picture
   // (EARLY_ANY=1: any pause after a line, isLockedMoment() or not: shows the old behaviour when the hold is switched off)
@@ -210,7 +228,8 @@ async function earlyClick(page, out, spec) {
     await page.waitForTimeout(30);
   }
   if (!at) return { fails: [`the opening never had a pause between locked lines where a real click reaches \`${obj}\` (${pt ? pt.blocked || 'not shown' : 'no staged moment?'})`], log: [] };
-  const seat = at.set, home = [at.x, at.y];
+  const seat = at.set;
+  let home = [at.x, at.y];
   const STANDING = new Set(['idle', 'standup', 'stand', '-']);
   // a Look or Talk answered where he sits: the answer's first line, read from the first interaction that holds now
   const answer = (verb === 'look' || verb === 'talk') ? await page.evaluate(([o, v]) => {
@@ -262,7 +281,12 @@ async function earlyClick(page, out, spec) {
       log.push(`${f}: ${s.set} at (${s.x}, ${s.y})${s.locked ? ' [moment]' : ''}${s.staging ? ' [staging]' : ''} | ${s.line}`);
     }
     if (s.heroes > 1) fails.push(`the hero is drawn ${s.heroes} times (${s.set} at ${s.x},${s.y})`);
-    const away = Math.hypot(s.x - home[0], s.y - home[1]) > 4;
+    let away = Math.hypot(s.x - home[0], s.y - home[1]) > 4;
+    if (s.locked && away && !moved && s.walk) {
+      // the moment's own walk: on its way he is not away; at its end, that is where the held click starts from
+      if (Math.hypot(s.x - s.walk.x, s.y - s.walk.y) <= 4) home = [s.walk.x, s.walk.y];
+      away = false;
+    }
     if (s.locked && away && !moved) fails.push(`the hero moved to (${s.x}, ${s.y}) while the opening was still playing: the click was not held`);
     if (away) moved = true;
     if (s.view !== startView && targets.includes(s.view)) moved = true;

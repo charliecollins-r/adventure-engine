@@ -6,7 +6,9 @@
     python3 adventures/blackmarsh/scripts/make.py audio      # room beds, effects and music
     python3 adventures/blackmarsh/scripts/make.py adventure   # adventure.json from scripts/build_adventure.py
     python3 adventures/blackmarsh/scripts/make.py check      # validator, showcase bar, pixel art (warning), puzzle graph, walkthrough,
-                                                           # and the proof's status (proven or stale per segment, no search)
+                                                           # and the proof's status (proven or stale per segment, no search);
+                                                           # with a dev server up (DEV_BASE, default :5173), one impatient
+                                                           # click during the opening (play.cjs --early-click toilet, ~1 min)
     python3 adventures/blackmarsh/scripts/make.py check --strict   # validator and showcase bar with --strict (exit 1 on a warning not
                                                                  # accepted by class and count in metadata.lint.accept, a count that rose, or a
                                                                  # stale entry), then rebuild adventure.json, puzzle-graph.md and
@@ -92,11 +94,27 @@ def check():
     run([sys.executable, 'scripts/build_floors.py', '--check'], SCN)   # the floors still match the painted masks
     run(['node', 'tools/puzzle-graph.mjs', JSON, '--out', f'{REL}/puzzle-graph.md'], ROOT)
     proof_status()
+    early_click()
     log = os.environ.get('PLAY_LOG')                  # a play.cjs log.md: the walkthrough quotes each step's line
     if log:
         run([sys.executable, f'{REL}/scripts/playthrough/walkthrough.py', log], ROOT)
     else:
         print('  (walkthrough.md left as it is: set PLAY_LOG=<play log.md>, or run `make.py play`, to regenerate it)')
+
+def early_click():
+    """A click on the toilet during the opening's locked moment is held and played after it (the independent panel's
+    round 27: the check failed on the opening's own walk off the bunk, which it now tells from the click's). Needs a
+    dev server (DEV_BASE, default http://localhost:5173) and Playwright; skipped, saying so, without one."""
+    import urllib.request
+    base = os.environ.get('DEV_BASE', 'http://localhost:5173')
+    try:
+        urllib.request.urlopen(base, timeout=3)
+    except OSError:
+        print(f'  (early click skipped: no dev server at {base}; set DEV_BASE or start `npm run dev`)')
+        return
+    out = os.path.join(tempfile.gettempdir(), 'blackmarsh-early-click')
+    run(['node', 'tools/playthrough/play.cjs', 'blackmarsh', out, '--base', base, '--early-click', 'toilet'], ROOT)
+
 
 def _differs(name, committed, rebuilt, show=12):
     """A short report of how a committed file differs from its rebuild; True if it does."""

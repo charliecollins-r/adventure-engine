@@ -247,8 +247,36 @@ def tank_swing():
 # lenses and moustache, read from his own whole-figure sheet (build_props.kroll_frames, his standing frame, on the
 # sheet's own grid: 5.375 raw px a game px) and lit by the night (the corridor's blue, his torch warm from below).
 NIGHT_SLOT = (406, 133, 424, 152)       # the night door's food slot, game px of cell_night.webp (x0, y0, x1, y1)
-KROLL_FACE_ROWS = (3, 16)               # his figure's rows from the cap's brim to the moustache's foot
-KROLL_NIGHT = np.array([0.72, 0.78, 0.95])
+KROLL_FACE_ROWS = (5, 18)               # his figure's rows from above the lenses to the moustache's foot
+# Round 27 (the independent panel: warm daylight skin in the blue night, the cap cut off): the face is graded by the
+# night cell's own sprite_filter (the CSS chain Gus walks the night cell under, worked in code: brightness, saturate,
+# sepia, hue-rotate), then only the bottom rows warmed a little by his torch from below; his duty cap (the showers'
+# Kroll wears it) is drawn over the top two rows: its crown, then the brim's dark peak across his brow. Half the
+# filter, half his own colours cooled, so the skin stays skin in the dark rather than turning the room's grey.
+NIGHT_FILTER = (0.62, 0.7, 0.2, 185)    # cell_night's sprite_filter (parts/setting.py): brightness, saturate, sepia, hue
+KROLL_CAP, KROLL_BRIM = (74, 92, 88), (30, 38, 40)   # shower_kroll's cap green-grey, and the brim's shadow
+KROLL_NIGHT = np.array([0.62, 0.68, 0.9])   # the other half: his own colours in the corridor's blue
+
+
+def css_filter(rgb, brightness, saturate, sepia, hue):
+    """The CSS filter chain brightness() saturate() sepia() hue-rotate() on RGB pixels (0-255), as browsers apply it
+    (the Filter Effects spec's matrices), so a sprite drawn with filter "none" can carry a room's grade in its pixels."""
+    x = rgb.astype(float) / 255 * brightness
+    s = saturate
+    sat = np.array([[0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s],
+                    [0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s],
+                    [0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s]])
+    a = 1 - sepia
+    sep = np.array([[0.393 + 0.607 * a, 0.769 - 0.769 * a, 0.189 - 0.189 * a],
+                    [0.349 - 0.349 * a, 0.686 + 0.314 * a, 0.168 - 0.168 * a],
+                    [0.272 - 0.272 * a, 0.534 - 0.534 * a, 0.131 + 0.869 * a]])
+    c, sn = np.cos(np.radians(hue)), np.sin(np.radians(hue))
+    rot = np.array([[0.213 + c * 0.787 - sn * 0.213, 0.715 - c * 0.715 - sn * 0.715, 0.072 - c * 0.072 + sn * 0.928],
+                    [0.213 - c * 0.213 + sn * 0.143, 0.715 + c * 0.285 + sn * 0.140, 0.072 - c * 0.072 - sn * 0.283],
+                    [0.213 - c * 0.213 - sn * 0.787, 0.715 - c * 0.715 + sn * 0.715, 0.072 + c * 0.928 + sn * 0.072]])
+    for m in (sat, sep, rot):
+        x = np.clip(x @ m.T, 0, 1)
+    return x * 255
 
 
 def kroll_slot():
@@ -271,11 +299,15 @@ def kroll_slot():
     head = fig[r0:r1 + 1]
     cols = np.nonzero(head[..., 3].any(0))[0]
     head = head[:, cols.min():cols.max() + 1].copy()
-    lit = head[..., :3].astype(float) * KROLL_NIGHT
-    warm = np.linspace(0.0, 0.35, head.shape[0])[:, None, None] * np.array([60, 35, 5])   # his torch, from below
+    lit = 0.5 * css_filter(head[..., :3], *NIGHT_FILTER) + 0.5 * head[..., :3] * KROLL_NIGHT   # half the room's grade
+    warm = np.clip(np.linspace(-0.4, 1.0, head.shape[0]), 0, 1)[:, None, None] * np.array([46, 26, 4])   # his torch, from below
     head[..., :3] = np.clip(lit + warm, 0, 255).astype(np.uint8)
+    solid = head[..., 3] > 0
+    cap, brim = css_filter(np.array([KROLL_CAP]), *NIGHT_FILTER)[0], css_filter(np.array([KROLL_BRIM]), *NIGHT_FILTER)[0]
+    head[0][solid[0]] = (*cap.astype(np.uint8), 255)
+    head[1][solid[1]] = (*brim.astype(np.uint8), 255)
     hy, hx = np.nonzero(hole)
-    oy = hy.min() + max(0, (hy.max() - hy.min() + 1 - head.shape[0]) // 2)
+    oy = hy.min()                                                   # the cap at the opening's top
     ox = (hx.min() + hx.max() + 1) // 2 - head.shape[1] // 2
     face = np.zeros_like(out)
     _over(face, head[: out.shape[0] - oy], ox, oy)
@@ -286,15 +318,20 @@ def kroll_slot():
 
 
 # The cornbread's tray slid across Tank's table (the independent panel's round 26: the deal was told over a reach at
-# the dish cart): a steel tray in the table's light, a square of cornbread on it, drawn in code (game px).
-TRAY = ["..oooooooooooo..",
-        ".oWWWWWWWWWWWWo.",
-        "olllyyyyllllllmo",
-        "olllyYYyllllllmo",
-        "ommmyyyymmmmmmmo",
-        ".oooooooooooooo."]
+# the dish cart): a steel tray in the table's light, a square of cornbread on it, drawn in code (game px). Round 27:
+# a real tray, 30x9 (it was 16x6, narrower than his hand), its cornbread the size of the piece Tank is eating (a top
+# face, a darker side, a crumb), seen a little from above like the table: a rim, the tray's well, a front lip.
+TRAY = ["..oooooooooooooooooooooooooo..",
+        ".oWWWWWWWWWWWWWWWWWWWWWWWWWWo.",
+        "oWllllllcYYYYYYYYYYcllllllllmo",
+        "oWlllllcYYYYYYYYYYcyllllllllmo",
+        "oWllllcYYYYYYYYYYcyyllllllllmo",
+        "oWlllllyyyyyyyyyyyylllYlllllmo",
+        "oWlllllsssssssssssslllllllllmo",
+        "ommmmmmmmmmmmmmmmmmmmmmmmmmmmo",
+        ".oooooooooooooooooooooooooooo."]
 TRAY_INK = {"o": (44, 52, 58), "W": (214, 222, 222), "l": (176, 186, 188), "m": (128, 138, 142),
-            "y": (196, 140, 52), "Y": (236, 188, 84)}
+            "y": (178, 118, 40), "Y": (236, 188, 84), "c": (150, 98, 34), "s": (140, 148, 150)}
 
 
 def cornbread_tray():
@@ -311,8 +348,48 @@ def cornbread_tray():
 # the painting's own ball lifted off the floor in whole game pixels and dropped again, twice ("It goes 'fwump'"), on a
 # patch of the yard; what the lift uncovers takes the nearest yard pixel outside the ball on its row.
 BALL = (392.5, 202.0, 13.2)             # the painted ball's centre and radius, game px of yard.webp
-BALL_PATCH = (376, 184, 410, 218)       # the patch the frames cover (x0, y0, x1, y1)
-BALL_LIFTS = [0, 1, 3, 4, 3, 1, 0, 0, 2, 3, 2, 0]   # px off the floor, frame by frame: a dribble, then a smaller one
+BALL_PATCH = (374, 184, 412, 218)       # the patch the frames cover (x0, y0, x1, y1), wide enough for the squash
+# Round 27: it is flat ("flat as a pancake", "fwump and stays on the floor"), so it never leaves the floor: frame 0 is the
+# ball as it lies (the painting's ball squashed to a flat dome on its own floor line, drawn always over the painted
+# round one), and his two pushes squash it flatter and let it sag back, no lift (each pixel a whole pixel of the
+# painted ball, read from where the squash moves it: never averaged).
+BALL_SQUASH = [(1.16, 0.62),                         # frame 0: as it lies, flat (width, height of the round ball)
+               (1.22, 0.54), (1.28, 0.46), (1.24, 0.52), (1.18, 0.60),   # a push: fwump, and it sags back
+               (1.24, 0.52), (1.27, 0.47), (1.21, 0.56), (1.16, 0.62)]   # the second push, and it lies as it was
+
+
+def _shift_fill(img, hole, x0, y0, reach=16, half=3):
+    """The patch at (x0, y0) of `img` with `hole` filled pixel by pixel from the rim inward: each pixel takes the
+    painting's pixel at the offset (within `reach`) whose (2*half+1)^2 window agrees best with the pixels already known
+    round it. Returns the patch (h, w, 3), uint8."""
+    h, w = hole.shape
+    m = reach + half
+    big = img[y0 - m:y0 + h + m, x0 - m:x0 + w + m].astype(int).copy()
+    known = np.ones(big.shape[:2], bool)
+    known[m:m + h, m:m + w] = ~hole
+    offs = [(dy, dx) for dy in range(-reach, reach + 1) for dx in range(-reach, reach + 1) if (dy or dx)]
+    todo = {(y + m, x + m) for y, x in zip(*np.nonzero(hole))}
+    while todo:
+        ring = [(y, x) for y, x in todo if known[y - 1:y + 2, x - 1:x + 2].any()]
+        ring.sort()
+        for y, x in ring:
+            win = known[y - half:y + half + 1, x - half:x + half + 1]
+            ref = big[y - half:y + half + 1, x - half:x + half + 1]
+            best, pick = None, None
+            for dy, dx in offs:
+                sy, sx = y + dy, x + dx
+                if sy - half < 0 or sx - half < 0 or sy + half >= big.shape[0] or sx + half >= big.shape[1] or not known[sy, sx]:
+                    continue
+                sw = known[sy - half:sy + half + 1, sx - half:sx + half + 1] & win
+                if sw.sum() < 6:
+                    continue
+                err = np.abs(big[sy - half:sy + half + 1, sx - half:sx + half + 1] - ref)[sw].mean() + 0.5 * (abs(dy) + abs(dx)) ** 0.5
+                if best is None or err < best:
+                    best, pick = err, (sy, sx)
+            big[y, x] = big[pick]
+            known[y, x] = True
+            todo.discard((y, x))
+    return big[m:m + h, m:m + w].astype(np.uint8)
 
 
 def ball_bounce():
@@ -322,49 +399,63 @@ def ball_bounce():
     cx, cy, r = BALL
     yy, xx = np.mgrid[y0:y1, x0:x1]
     ball = (xx + 0.5 - cx - 0.5) ** 2 + (yy + 0.5 - cy - 0.5) ** 2 <= r * r
-    under = patch.copy()                                   # the yard with the ball taken out, row by row
-    for y in range(under.shape[0]):
-        row = ball[y]
-        if not row.any():
-            continue
-        xs = np.nonzero(row)[0]
-        left, right = xs.min() - 1, xs.max() + 1
-        for x in xs:
-            src = left if (x - left <= right - x and left >= 0) or right >= row.shape[0] else right
-            under[y, x] = patch[y, src]
-    # two sprites: the yard with the ball taken out (under him, where the ball lay) and the ball itself, frame by
-    # frame (in front of his crouch: his hands on top of it; the floor patch drawn in front would cover his knees)
+    # the yard with the round ball taken out (round 27: shown always now, so the gap must read as the painting): every
+    # pixel under the ball and a pixel past its painted edge is filled, from the rim inward, with a whole pixel of the
+    # painting copied from the offset whose 7x7 surroundings match its own known ones best (the fence's diamonds, the
+    # pole, the wall's foot and the yard each carry on from beside them; never averaged)
+    from scipy import ndimage
+    ball = ndimage.binary_dilation(ball, iterations=2)
+    under = _shift_fill(bg, ball, x0, y0)
+    # two sprites, both always shown: the yard with the round ball taken out, and the flat ball on it, frame by frame
+    # (drawn behind his crouch by depth: his hands rest on top of it, his knees in front of it)
     floor = np.zeros(patch.shape[:2] + (4,), np.uint8)
     floor[ball, :3] = under[ball]
     floor[ball, 3] = 255
     S.save_sheet([floor], "sprites/yard_ball_floor.png", frame_rate=0, scale=2.0)
+    ground = cy + 0.5 + r                                  # the ball's foot on the floor, in game px
     frames = []
-    for lift in BALL_LIFTS:
+    for sx, sy in BALL_SQUASH:
         f = np.zeros(patch.shape[:2] + (4,), np.uint8)
-        moved = np.zeros_like(ball)
-        moved[: ball.shape[0] - lift] = ball[lift:]
-        src = np.zeros_like(patch)
-        src[: patch.shape[0] - lift] = patch[lift:]
-        f[moved, :3] = src[moved]
-        f[moved, 3] = 255
+        ccy = ground - r * sy                              # the squashed ball's middle, its foot on the same floor
+        u = (xx + 0.5 - cx - 0.5) / (r * sx)
+        v = (yy + 0.5 - ccy) / (r * sy)
+        inside = u * u + v * v <= 1.0
+        srcx = np.clip(np.floor(cx + 0.5 + u * r).astype(int) - x0, 0, patch.shape[1] - 1)
+        srcy = np.clip(np.floor(cy + 0.5 + v * r).astype(int) - y0, 0, patch.shape[0] - 1)
+        f[inside, :3] = patch[srcy[inside], srcx[inside]]
+        f[inside, 3] = 255
         frames.append(f)
-    S.save_sheet(frames, "sprites/yard_ball.png", frame_rate=6, scale=2.0, loop=False)
+    S.save_sheet(frames, "sprites/yard_ball.png", frame_rate=8, scale=2.0, loop=False)
     return len(frames), ((x0 + x1) / 2 * 2, y1 * 720 / 270)
+
+
+REACH_HEADROOM = 8     # rows added over take_up's frame for the stretched arm
+REACH_STRETCH = 7      # how much longer the forearm is on his toes (round 27: the hand stopped far below the cage)
+REACH_CUT = 20         # take_up's forearm row (frame pixels) where the arm is stretched: rows above it move up
 
 
 def gus_reach_up():
     """gus_reach_up.png: his back to us, his right arm up straight with the hand open (take_up's first frame), then up
-    on his toes: everything above his sandals two pixels higher, the sandals where they were (the Lights Out warning:
-    a reach up at the cage over his head, the independent panel's round 26)."""
+    on his toes: everything above his sandals two pixels higher, the sandals where they were, and the raised arm
+    stretched (the forearm REACH_STRETCH rows longer, its own row repeated, the hand above it moved up whole), the
+    reach to the cage over his head (the Lights Out warning, the independent panel's rounds 26-27)."""
     a = np.array(Image.open("sprites/gus_take_up.png").convert("RGBA"))
     fw = json.load(open("sprites/gus_take_up.json"))["frame_width"]
-    f0 = a[:, :fw].copy()
+    f0 = np.zeros((a.shape[0] + REACH_HEADROOM, fw, 4), np.uint8)
+    f0[REACH_HEADROOM:] = a[:, :fw]
     h = f0.shape[0]
     feet = h - 8
     f1 = np.zeros_like(f0)
     f1[: feet - 2] = f0[2:feet]
     f1[feet - 2:feet] = f0[feet - 1:feet]                   # his ankles stretched a pixel each
     f1[feet:] = f0[feet:]
+    # the arm: right of his head (take_up's raised arm is drawn at x 58 and on, over his shoulders)
+    cut = REACH_HEADROOM + REACH_CUT - 2                   # the same forearm row on the toes frame
+    arm = f1[:cut + 1, 58:].copy()
+    f1[:cut + 1, 58:] = 0
+    f1[: cut + 1 - REACH_STRETCH, 58:] = arm[REACH_STRETCH:]
+    f1[cut + 1 - REACH_STRETCH: cut + 1, 58:] = arm[cut]   # the forearm's row, repeated
+    assert not f1[0].any(), "gus_reach_up: the stretched hand leaves the frame"
     S.save_sheet([f0, f1], "sprites/gus_reach_up.png", frame_rate=3, scale=2.0)
     return f0.shape
 

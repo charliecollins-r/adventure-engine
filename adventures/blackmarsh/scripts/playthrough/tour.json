@@ -427,7 +427,19 @@
     "type": "set_view",
     "view": "showers"
    }
-  ]
+  ],
+  "steps": [
+   {
+    "do": "interact",
+    "obj": "mirror_gone",
+    "verb": "look"
+   }
+  ],
+  "clicks": true,
+  "wait": 2500,
+  "expect": {
+   "line": "four screw holes"
+  }
  },
  {
   "name": "chow-hall",
@@ -1340,7 +1352,11 @@
     "label": "Done. Walk me back."
    }
   ],
-  "clicks": true
+  "clicks": true,
+  "wait": 4500,
+  "expect": {
+   "line": "two steps from the arch"
+  }
  },
  {
   "name": "death-beep-beep",
@@ -1695,7 +1711,8 @@
    "every": 0.8,
    "max": 12
   },
-  "clicks": true
+  "clicks": true,
+  "dark": true
  },
  {
   "name": "chase-padlock-sleep-tight",

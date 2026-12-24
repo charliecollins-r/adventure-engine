@@ -98,7 +98,7 @@ RUIZ_LESSON = [
 # down the table to Tank (cornbread_tray, build_reactions.py: a steel tray and its square of cornbread, drawn in code),
 # then Tank nods (reactions.py SAID) as he says so. The tray is shown and hidden in the same move (hide_at_end), so no
 # state is left (a new meal each visit; nothing in the proof).
-TRAY_FROM, TRAY_TO = (300, 546), (196, 528)    # the tray's bottom-centre under his hand, and in front of Tank
+TRAY_FROM, TRAY_TO = (302, 546), (200, 530)    # the tray's bottom-centre under his hand (frame 1's hand at x 308), and in front of Tank
 def TRAY_SLIDE():
     return [SHOW("cornbread_tray"), MOVE_OBJ("cornbread_tray", [TRAY_FROM, TRAY_TO], 0.9, hide_at_end=True, fade_out=0.4)]
 
@@ -165,8 +165,8 @@ _punch = add(obj("tank_punch", "Tank", "A very large man, punching.", TANK_PUNCH
         color=PERSON, sprite=sp("chow_tank_punch", 125, 79, pass_through=True), visible_when=[F("tank_punch")]))
 _punch["layer"] = "front"
 # the cornbread's tray, slid down Tank's table (TRAY_SLIDE): shown only while it slides
-add(obj("cornbread_tray", "", "", TRAY_FROM[0], TRAY_FROM[1], 32, 16, [], visible=False,
-        sprite=sp("cornbread_tray", 16, 6, pass_through=True)))
+add(obj("cornbread_tray", "", "", TRAY_FROM[0], TRAY_FROM[1], 60, 24, [], visible=False,
+        sprite=sp("cornbread_tray", 30, 9, pass_through=True)))
 
 def ruiz_takes_radio():
     return [M("I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."),

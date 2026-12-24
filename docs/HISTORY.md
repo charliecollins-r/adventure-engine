@@ -8,6 +8,21 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Blackmarsh, panel round 27's fixes
+
+An independent five-reviewer panel at b841f1d (`reviews/blackmarsh/round-27.json`) averaged 9.28 (critic 9.3, player 9.35, designer 9.3, director 9.25, builder 9.2; the polish lead's 9.1 kept apart), every score over 9 and none ready against the 9.4+ goal. Its fixes:
+
+- **Gus talks in every pose** (`build_gus_talk.py`): 22 lines were said over poses with no mouth art. Mouths drawn by code for the poses that face us (`take`, `reach`, `scratch`, `crouch_down` in a new `SETS` table, and the kneeling reach in `POSES`; `parts/reactions.py` gives each set its `talk_overlay`), and the lines said over a pose with his back to us (`take_up`, `saw_up`, `gus_lift`: the chess set, the toilet roll, the sink, the wall knock, the grille, the soap, the padlock warning) moved into the pose's `then`, said as he turns back (`KNOCK` and `POSE_AT` take `then=`). The validator's pose-mouth advisory lists none.
+- **The first meal's locked stretch** (about 55 s): the slip line and the walk to the hall trimmed at word gaps in their own takes (`voice_cues.json` parts with `start`/`end`, `install_voice.py`): the slip 11.0 s (was 13.8), the walk 8.0 s (was 14.5), the words cut with them. No credits. `chow_paths.py`: 13 of 13 still reach the hall.
+- **The cornbread tray** is 30x9 game pixels with its square of cornbread drawn on it, starting under his hand at the end of the table (`TRAY`, `TRAY_FROM`).
+- **The deflated ball** is pushed where it lies: nine frames of the painting's own ball squashed under his hands and springing back, no lift (`BALL_SQUASH`), played on each of his two crouches (`play_animation` at frame 1); the painted ball is taken out of the floor under it with whole pixels shifted from beside it (`_shift_fill`), and the ball is a sprite all the time, so nothing pops.
+- **Kroll at the night slot**: graded half by the night's filter and half cooled, the torch warm on his chin, his cap and brim across the top. **Shared player:** a `camera_zoom` of 2 or more in a pixel-art game is drawn at a whole number with whole-pixel offsets (`pixelPushZoom()` in `client/src/pixelArt.ts`, tested), so the push ends on square game pixels; Blackmarsh's door pushes are 2 (were 2.4), the Marguerite's 2.2 is drawn at 2, the Millpond's 1.25 is unchanged.
+- **The Lights Out reach**: he stands a step forward of the wall under the cage's middle (`UNDER_CAGE` (428, 600), was (482, 562) with the grille between his legs), and on his toes the raised forearm is seven rows longer (`gus_reach_up`, `REACH_STRETCH`); the reach plays once (`loop: false`).
+- **`play.cjs --early-click`** (shared tool): a walk the locked moment plays itself (Gus off the bunk to the room's middle) was taken for the click slipping through. Every traverse the UI takes while the moment is locked is recorded with its end, and the held click starts from there. Blackmarsh's `make.py check` runs it (`early_click()`, the toilet) when a dev server answers at `DEV_BASE` (default :5173), and says it skipped otherwise.
+- **Tour**: `death-echo-chamber` is `dark` (3.0%), `showers-after` shoots the empty mirror's Look (before and after showed the same Kroll line), `warning-beep-beep` waits for the warning itself (`expect.line`), and the moth sits at the fan's rim (the fan was 40% under it).
+
+No puzzle logic changed (the tray, ball and Kroll are pictures; the walk to the cage is a stand spot); the proof's six segments are stale on engine and tool changes as before and wait for the release run.
+
 ## Dec 24 2026: Blackmarsh, panel round 26's fixes (and Halfmoon's round 25 recorded)
 
 An independent five-reviewer panel at 3bde2b7 (`reviews/blackmarsh/round-26.json`) averaged 9.20 (critic 9.2, player 9.3, designer 9.2, director 9.1, builder 9.2; the polish lead's 9.0 kept apart), every score 9 or more for the first time, against a 9.4+ goal. Its findings and what was done:

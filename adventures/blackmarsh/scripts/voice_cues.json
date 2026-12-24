@@ -495,13 +495,14 @@
       ]
     },
     "c_cell_door_10": {
-      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy.",
+      "text": "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall.",
       "file": "audio/voice/c_cell_door_10.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "c_cell_door_10",
-          "prompt": "[low, dry] Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy."
+          "prompt": "[low, dry] Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy. (the take cut at its pause after \"the chow hall.\": the room's description left to the room, the independent panel's round 27)",
+          "end": 8.1
         }
       ]
     },
@@ -8331,13 +8332,27 @@
       ]
     },
     "b7_gus_slip": {
-      "text": "The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+      "text": "The slot bangs and a slip drops through ahead of the keys: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Somebody in this building reads the rule book after all.",
       "file": "audio/voice/b7_gus_slip.mp3",
       "parts": [
         {
           "voice": "gus",
           "take": "b7_gus_slip",
-          "prompt": "[dry] The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all."
+          "prompt": "[dry] The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all.",
+          "end": 3.45
+        },
+        {
+          "voice": "gus",
+          "take": "b7_gus_slip",
+          "prompt": "[dry] The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all. (the take cut at its pauses: \"stamped and initialed\" and \"Approved the same day.\" left out, the independent panel's round 27: the first meal's locked stretch)",
+          "start": 5.15,
+          "end": 10.0
+        },
+        {
+          "voice": "gus",
+          "take": "b7_gus_slip",
+          "prompt": "[dry] The slot bangs and a slip drops through ahead of the keys, stamped and initialed: STEP-DOWN PROGRAM, D-14, EVENING CHOW, THREE MEALS. Approved the same day. Somebody in this building reads the rule book after all. (the take cut at its pauses: \"stamped and initialed\" and \"Approved the same day.\" left out, the independent panel's round 27: the first meal's locked stretch)",
+          "start": 11.4
         }
       ]
     },

@@ -183,8 +183,9 @@ add(obj("left_gate", "Iron Gate", "A rusted gate across the left passage.", 225,
         after_said(GATE_BREATH, CUTSCENE("kroll_torch_gate", then=[M("\"Sleep tight yourself, Sergeant.\"", speaker="Gus")]), gap=0.6),
         in_view=False)]}],
       [ST("left_gate", "locked"), F("chase_cover")], item="wrapped_blade"),
-    I("use_item", [{"type": "play_pose", "facing": "up", "steps": [{**SAW_STROKE, "effects": [SF("padlock_warned")], "at_frame": 1}]},
-                   M("The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.")],
+    I("use_item", [{"type": "play_pose", "facing": "up", "steps": [{**SAW_STROKE, "effects": [SF("padlock_warned")], "at_frame": 1}],
+                    # the stroke with his back to us, then the line turned to us (round 27: pose mouth)
+                    "then": [M("The first stroke shrieks off the brick. Up the crawlspace, faint: Kroll's keys stop walking. I freeze. Too loud. Down here there's nobody to flush for me.")]}],
       [ST("left_gate", "locked"), NF("padlock_warned")], item="wrapped_blade"),
     # shown (round 21): two strokes ringing off the brick, then Kroll's keys and his torch coming down the hole after him
     I("use_item", CAUGHT(DIE("Echo Chamber", "A hacksaw in a brick tunnel is a church organ. Sergeant Kroll followed the hymn straight down your hole. Find yourself some racket first: these pipes are full of it."),

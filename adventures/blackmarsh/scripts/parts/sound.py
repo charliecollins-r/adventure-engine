@@ -53,7 +53,7 @@ _critter("chase_rat", "Rat", "A rat on the tunnel floor.", (480, 616),
          "It's off before my hand moves: left along the wall, toward the cold draft. Toward the river.",
          "\"Which way's out?\" No answer, but its nose stays pointed at the left-hand gate.",
          "chase_rat", (21, 9), 2, REST, ([(300, 650), (120, 684), (-60, 692)], 1.3, "left"), "chase", size=(48, 30))
-_critter("shower_moth", "Moth", "A moth at the fan.", (104, 149.3),
+_critter("shower_moth", "Moth", "A moth at the fan.", (156, 132),   # at the fan's right rim (round 27: 40% of the fan was under it; now under 30%)
          "A moth batting at the fan, round and round. That makes two of us in here going nowhere.",
          "I flap a hand at it. It drifts off over the stall and up into the steam.",
          "\"Go toward the light, buddy.\" It goes toward the fan instead.",
