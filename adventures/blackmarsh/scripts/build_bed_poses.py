@@ -39,6 +39,7 @@ INDEX = 'sprites/bed_poses.json'
 NEAR = (30, 12)
 HEAD_PAD = 10         # cells round his face where head_back looks for the rest of his hair and outline
 STRICT_HEAD = True    # build() fails on a head with hair or outline left off (`test` only reports it)
+HOLE_MIN = 4          # cells: a gap in him this big that the edit left as the room is the room, opened again (room_through)
 FACE_MAX = 20         # his face is at most this many cells tall (the skin it starts from can run on down his neck and arm)
 
 # gus_lie_back's eyes, on the cut (game px; his head tilted back on the pillow): per eye the box of its white and
@@ -182,6 +183,17 @@ def cut(raw, full, keep):
     lab, k = ndimage.label(m)     # what the peeling cut loose: specks go, a foot (over 3% of him) stays
     sizes = ndimage.sum(m, lab, range(1, k + 1))
     m = np.isin(lab, 1 + np.flatnonzero(sizes >= max(100, 0.03 * sizes.max())))
+    # the room seen through him: a filled hole (between an arm and his side, under a bent elbow) whose cells the edit
+    # left as they were is the bunk, the blanket or its shadow, not Gus. In the redrawn room those cells are other
+    # paint, so they showed as a dark or grey slab between his arms (the owner, Dec 24 2026): opened again, round his
+    # head excepted (an eye's white can match the wall's light).
+    m = m & ~room_through(m, (diff < 30) & ~head)
+    # and the bunk's rails and slats left sticking out of him as one-cell spurs (gus_bunk_rise's, gus_bunk_swing's):
+    # what an opening takes off the cut, where the edit left the room as it was, away from his head
+    m = m & ~(m & ~ndimage.binary_opening(m) & (diff < 30) & ~head)
+    lab, k = ndimage.label(m)     # specks the spurs leave: gone, as above
+    sizes = ndimage.sum(m, lab, range(1, k + 1))
+    m = np.isin(lab, 1 + np.flatnonzero(sizes >= max(100, 0.03 * sizes.max())))
     # the check that catches a shaved head: one more step of head_back must find nothing of his hair or outline left
     more, head = head_back(m, new, room, diff, box, green, low, steps=1)
     left = int((more & head & ~m).sum())
@@ -196,6 +208,21 @@ def cut(raw, full, keep):
     spr[..., :3] = new[t:b_, l:r_]
     spr[..., 3] = m[t:b_, l:r_] * 255
     return spr, (round((l + r_) / 2 * 2, 1), round(b_ * 720 / 270, 1))
+
+
+def room_through(m, unchanged, min_px=None):
+    """The cells of the cut `m` that are the room seen through a gap in him: pieces of `unchanged` cells (8-connected)
+    that the rest of him closes round, `min_px` (HOLE_MIN) cells or more. Unchanged cells on his outer edge are left
+    to the peeling above (his outline over a dark shadow is unchanged too)."""
+    min_px = HOLE_MIN if min_px is None else min_px
+    cand = m & unchanged
+    fig = m & ~cand
+    inside = ndimage.binary_fill_holes(fig) & cand
+    lab, k = ndimage.label(inside, structure=np.ones((3, 3), bool))
+    if not k:
+        return np.zeros(m.shape, bool)
+    sizes = ndimage.sum(inside, lab, range(1, k + 1))
+    return np.isin(lab, 1 + np.flatnonzero(sizes >= min_px))
 
 
 def head_back(m, new, room, diff, box, green, low, steps=6):

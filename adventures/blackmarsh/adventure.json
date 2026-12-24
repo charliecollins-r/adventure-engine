@@ -71856,11 +71856,11 @@
       "name": "Gus",
       "description": "Me.",
       "position": {
-        "x": 342.0,
+        "x": 352.0,
         "y": 656.0
       },
       "size": {
-        "width": 136,
+        "width": 116,
         "height": 317
       },
       "visual": {
@@ -71872,7 +71872,7 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/gus_bunk_rise.png",
-        "frame_width": 68,
+        "frame_width": 58,
         "frame_height": 119,
         "columns": 1,
         "rows": 1,

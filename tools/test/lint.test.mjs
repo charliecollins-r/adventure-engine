@@ -2150,6 +2150,28 @@ test('wearable-anchor: a worn point on the face, off the figure or of a stale sh
   assert.deepEqual(run(), []);
 });
 
+test('wearable-anchor: a chest lamp drawn on the back (facing up, or the back half side-on) warns; an empty row passes', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/wearable-anchor.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'wearable-back-'));
+  mkdirSync(join(dir, 'sprites'));
+  const c = createCanvas(20, 40); const g = c.getContext('2d');
+  g.fillStyle = '#c08040'; g.fillRect(4, 4, 12, 20); g.fillRect(4, 24, 12, 20);   // two rows: side-on (right), away
+  writeFileSync(join(dir, 'sprites', 'hero.png'), c.toBuffer('image/png'));
+  const set = { file: 'sprites/hero.png', frame_width: 20, frame_height: 20, columns: 1, rows: 2, directions: ['right', 'up'],
+    anchors: { chest: [[[13, 10]], [[10, 10]]] } };
+  const s = { character: { sprite_sets: { walk: set } },
+    items: [{ id: 'lamp', wearable: { slot: 'chest', anchor: 'chest', sprite_file: 'x.png', frame_width: 2, frame_height: 2 } }] };
+  const file = join(dir, 'adventure.json');
+  const run = () => { writeFileSync(file, JSON.stringify(s)); return check(s, { file }); };
+  assert.match(run().join('\n'), /chest point of sprite set walk \(worn by lamp\) is drawn on the back .* row 1/);
+  set.anchors.chest = [[[6, 10]], []];                 // facing away: not drawn; side-on: on her back half
+  assert.match(run().join('\n'), /sits on the back half of the figure side-on .* 0:0/);
+  set.anchors.chest = [[[13, 10]], []];                // on the front edge, nothing facing away
+  assert.deepEqual(run(), []);
+});
+
 test('wearable-anchor: a thing held in the hand drawn up the arm, over the figure, warns; out from the fist passes', async () => {
   const { createCanvas } = await import('canvas');
   const { mkdirSync } = await import('fs');

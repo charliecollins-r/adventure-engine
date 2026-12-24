@@ -73,3 +73,19 @@ class ScreenKey(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FillHolesKeepScreen(unittest.TestCase):
+    def test_screen_gap_stays_open_small_holes_fill(self):
+        fig = np.zeros((20, 20), bool)
+        fig[2:18, 2:18] = True
+        fig[5:10, 5:10] = False            # a gap showing the screen (between an arm and the body)
+        fig[13, 13] = False                # a one-pixel speck of key noise in the outline
+        fig[14:16, 5:7] = False            # an eye's white: a hole that is not the screen
+        screen = ~fig.copy()
+        screen[14:16, 5:7] = False
+        out = keying.fill_holes_keep_screen(fig, screen)
+        self.assertFalse(out[5:10, 5:10].any())
+        self.assertTrue(out[13, 13])
+        self.assertTrue(out[14:16, 5:7].all())
+        self.assertFalse(out[0, 0])        # outside stays outside

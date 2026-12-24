@@ -1757,19 +1757,22 @@ engine_objs = [
                         SAY("The key from Pomme's seam turns as sweet as if he'd oiled it yesterday. Maybe he did. "
                             "Inside, among his spares, a big spanner, hung where he could find it in the dark.")],
           [ST('store', 'default')]),
-        # the spanner hangs on the open door's mesh: she goes to it, booted or afloat, and takes it in her hand
+        # the spanner hangs on the open door's mesh: she goes to it, booted or afloat, and takes it in her hand.
+        # Polish round 1 (she walked to the cage's middle, then 200 units back left to the spanner): once the store
+        # is open its stand spot IS the reach spot (`walk_to_variants` below), so the click walks her there once
         I('hand', [IF([BOOTED],
-                      [{'type': 'traverse', 'path': [list(SPANNER_SPOT)], 'from_here': True, 'facing': 'right',
-                        'then': [GRAB('grab_high', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
-                                                    *SFX('item_pickup')])]}],
-                      [{'type': 'traverse', 'path': [list(SPANNER_FLOAT)], 'from_here': True, 'facing': 'right',
-                        'sprite_set': 'swim',
-                        'then': [GRAB('grab_float', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
-                                                     *SFX('item_pickup')])]}]),
+                      [GRAB('grab_high', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
+                                          *SFX('item_pickup')])],
+                      [GRAB('grab_float', [ADD('spanner'), SF('spanner_taken'), HIDE('spanner_hung'),
+                                           *SFX('item_pickup')])]),
                    SAY("The spanner. Two feet of forged steel, his initials stamped on the handle.")],
           [ST('store', 'open'), NF('spanner_taken')]),
         I('hand', SAY("Spare gauge glasses and a tin of tobacco. Nothing more I need.")),
-    ], walk_to=(620, 560, 'up')),
+    ], walk_to=(620, 560, 'up'),
+        walk_to_variants=[{'when': [ST('store', 'open'), BOOTED],
+                           'walk_to': {'x': SPANNER_SPOT[0], 'y': SPANNER_SPOT[1], 'facing': 'right'}},
+                          {'when': [ST('store', 'open')],
+                           'walk_to': {'x': SPANNER_FLOAT[0], 'y': SPANNER_FLOAT[1], 'facing': 'right'}}]),
     PATCH('store_open', 'Open store', 'store_open', layer='floor'),
     prop('spanner_hung', 'Spanner', *SPANNER_AT, S('prop_spanner', pass_through=True), visible=False),   # on the door's mesh
     obj('desk', "Engineer's desk", 'The engineer\'s roll-top desk.', 205, 380, 185, 187, [
@@ -2076,8 +2079,9 @@ FINALE = SEQ(
          after_voice=True, wait=0.3),
     BEAT(ODILE("For you, Mr Corbett. And for the rest of them.", lock=True),
          {'type': 'camera_zoom', 'focus': [480, 360], 'zoom': 1, 'seconds': 1.4}, after_voice=True, wait=0.6),
-    BEAT({'type': 'camera_zoom', 'focus': [480, 360], 'zoom': 1, 'seconds': 1.6}, after_voice=True, wait=0.6),
-    BEAT(WIN_CARD, wait=2.2), in_view=False)   # 2.2 s after the zoom back (1.6 s) begins: the beat before says nothing
+    # polish round 1 (about 2.8 s of dead air: a second zoom to 1.0, a no-op, then 2.2 s more): the card comes
+    # 0.7 s after Odile's last word
+    BEAT(WIN_CARD, after_voice=True, wait=0.7), in_view=False)
 # in_view=False: the staging rides later beats (Odile's hands, the launch coming in) and must play out; nothing can
 # take her out of the room (every line locks input), and the last beat is the win card
 ENDING_UP[1]['then'].append(FINALE)   # the finale plays as she comes up the line: one chain from the climb to the card
@@ -2770,6 +2774,9 @@ TENANT_OBJS += TURTLE_OBJS
 for v in views:
     if v['id'] == 'stern':
         v['walk_area']['zones'] = [{'flag': 'moray_door', 'region': MORAY_DOOR}]
+        # polish round 1 (the open item strip sat over the moray's hole, a warned death, and the hawksbill): the
+        # tray folds to its tab here (`items_tray`, presentation only)
+        v['items_tray'] = 'folded'
 for v in views:
     if v['id'] == 'sunset':
         # the win picture without the far launch (build_rooms.py): the Corbetts' launch comes in as a sprite

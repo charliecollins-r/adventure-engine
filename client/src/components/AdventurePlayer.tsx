@@ -3506,14 +3506,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
   useEffect(() => { setSuggestions([]); }, [engine.currentViewId]);
   // A staged moment (a climax, a finale told on screen) folds the item tray to its tab, and pins it again after if it
   // was pinned (trayFold.ts; the Marguerite's round 18: the open tray covered Sully and the launch)
-  const momentNow = engine.isLockedMoment();
+  // A view with `items_tray: "folded"` holds it folded the same way while the player is there (the Marguerite's stern)
+  const trayHeld = engine.isLockedMoment() || engine.getCurrentView()?.items_tray === 'folded';
   useEffect(() => {
-    const t = trayFoldTurn(trayFoldRef.current, { locked: momentNow, pinned: itemsPinned });
+    const t = trayFoldTurn(trayFoldRef.current, { locked: trayHeld, pinned: itemsPinned });
     trayFoldRef.current = t.next;
     if (t.act === 'fold') { clearTimeout(itemsCloseTimer.current); setItemsOpen(false); setItemsPinned(false); }
     else if (t.act === 'repin') setItemsPinned(true);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [momentNow]);
+  }, [trayHeld]);
   const suggestionColour = (slot: number) => PLAYER_COLOURS[slot % PLAYER_COLOURS.length];
   const suggestionName = (slot: number) => coopPlayers.find((p) => p.slot === slot)?.name ?? `Player ${slot + 1}`;
   const marked = (k: 'wkey' | 'choose') => suggestions.filter((x) => x.cmd.k === k)

@@ -17,6 +17,30 @@ The owner: "such a long pause after gus stops speaking at the end and when we sh
 - **The card on time**: the full-screen end card waited the last line's reading time (55 ms a character, up to 9 s) counted from the game over, even when that line's voice had already been heard to its end; it measured 12.4 s of silence after the siren line. AdventurePlayer now notes the line a voice finished (`voiceDoneKey`) and shows the card `END_AFTER_VOICE_MS` (0.7 s) after it; the closing beat waits 0.8 s after the voice (`chase.py` `CARD_AFTER_S`, was 0.3). Measured in the browser: the siren line at 29.1 s, the card at 39.3 s, right as its voice ends (it was 51.5 s).
 - Tour: `win-marsh-crawl` (the crawl, `gus_emerge` shown), `win-marsh` (the king line, `gus_king` shown) and `win-marsh-film` (filmed to the card, which checks `gus_king` on its raised frame).
 
+## Dec 24 2026: the Marguerite, polish round 1 fixes
+
+The Polish Lead's first solo round on the Marguerite (9.0, not ready) found Blackmarsh-class tells at 200%. Fixed in the generator and build scripts, no new pictures or takes:
+
+- **The engine-room spanner**: she walked to the cage's middle and then 200 units back left to the spanner. Once the store is open its stand spot is the reach spot (`walk_to_variants` by `store` state and boots; the extra `traverse` gone), so the click is one walk and the reach.
+- **The lamp on her back**: the chest points of the idle and walk sheets put the lamp on her back facing away and on her shoulder blade side-on. `build_sprites.py` `chest_rows()`: no point on the rows facing away (an empty row: the engine draws nothing there), and side-on the breastplate's front edge, three pixels in. The `wearable anchor` lint now warns on a front-worn thing (`slot`/`anchor` `chest`) with points on a row facing up and no `back` picture, or in the back half of the figure side-on, and allows an empty row (`tools/lint/wearable_anchor.py`, a test in `tools/test/lint.test.mjs`).
+- **The item strip over the stern's moray**: a view's `items_tray: "folded"` (new, presentation only) folds the tray to its tab while the player is there and pins it again on the way out, as a staged moment does (`AdventurePlayer.tsx`, `trayFold.ts`); the stern sets it.
+- **Dead air before the win card**: a second zoom to 1.0 (a no-op) and 2.2 s more left about 2.8 s after Odile's last word; the card now comes 0.7 s after it.
+
+Files: `adventures/wreck-of-the-marguerite/scripts/build_adventure.py`, `build_sprites.py`, `sprites/ida.json`, `adventure.json`, `client/src/engine/types.ts`, `client/src/components/AdventurePlayer.tsx`, `tools/schema-keys.json`, `tools/lint/wearable_anchor.py`, `wearable-anchor.mjs`, `docs/ADVENTURE_SCHEMA.md`.
+
+## Dec 24 2026: Blackmarsh, no dark background between Gus's arms
+
+The owner: "in some frames of gus there is dark background behind him between arms/etc." Two causes, both fixed in the build scripts (no new pictures):
+
+- `gus_v2.figures()` filled every hole in a keyed figure, so a gap that showed the blue screen (between an arm and his side when the arm comes back to the hip, between legs that touch below) became opaque, and `read()` darkened its blue to his outline colour (40, 34, 40): a dark slab behind him. It now fills holes with the new `advkit.keying.fill_holes_keep_screen` (gaps that show the key stay clear, specks of noise under 4 raw pixels still fill; tested). Cleared: `gus_idle.png` (the 31 weight-shifted frames, 143 pixels each), `gus_walk.png` (two front frames), `gus_caught.png`, `gus_scratch.png`, `gus_hook.png`, and a pixel or two on the crouches; nothing else in any sheet changed.
+- The bunk poses are cut from Gemini edits of the original cell painting, and their last hole fill kept the original bunk, blanket and shadow seen between his arms; the room was redrawn on Dec 19 2026, so those cells showed as a grey or dark slab (`gus_sit_edge`, `gus_bunk_elbow`). `build_bed_poses.py` `room_through()` opens any gap in him of 4 cells or more that the edit left as the room (round his head excepted), and one-cell spurs the edit left as the room (the bunk's rail beside `gus_bunk_rise`, now 58 wide, was 68).
+
+A lesson in the First-Try Checklist (Sprites in their space). Files: `tools/advkit/keying.py` (+ test), `adventures/blackmarsh/scripts/gus_v2.py`, `build_bed_poses.py`, the sheets above, `sprites/bed_poses.json`, `adventure.json`.
+
+## Dec 24 2026: the Polish Lead runs on its own to 9.6
+
+The owner: "lets run POLISH persona on all 4 of these and get it to 9.6 on each. polish is making a huge difference for all these animations, item interactions, etc and is the secret sauce", and "since its just a single persona instead of a panel, run all 4 concurrently and do fixes similarly." Written into CLAUDE.md's User Preferences and the review-dashboard skill (The Polish Lead persona): one independent polish reviewer per game (Follow the Water, the Marguerite, Halfmoon Ledge, Blackmarsh), all at once on their own dev-server ports, each followed by its own fixer and a fresh review until 9.6, with the owner's own finds today (the tray shuffle, Ruiz's mouth, Gus's gaps, the pause before the card, the king raise, slappy steps) as the bar.
+
 ## Dec 24 2026: Gus walks straight to the breakfast tray
 
 The owner: "its weird that gus walks over to the tray and then walks up to the left in order to pick it up ... looks jank". The tray's `walk_to` was the door spot (`AT_DOOR`, 750, 645), and its Hand then walked him on to the reach spot (`TRAY_SPOT`, 684, 597) up and left. The tray's `walk_to` is now `TRAY_SPOT`, so the approach ends where the reach starts. Paying Dunleavy at the tray plays the slot pose drawn a step nearer the door, so `bribe()` (parts/shared.py) now walks him to that pose's own spot first (`metadata.lint.pose_fit` names why).
@@ -42,6 +66,7 @@ An independent five-reviewer panel at ec6e5d6 (`reviews/blackmarsh/round-31.json
 - **"Not yet."**: answered twice by the same idea (the door's line, then "Clock's running." in the hall). One answer is kept, at the door; the hall's line and the `chow_dawdled` flag are gone (`parts/chow_hall.py` `_first_meal`). The bang is seen as well as heard: the camera jolts in on the door window (`DOOR_BANG_ZOOM` 1.6) under a harder shake (8 px, 0.5 s) and eases back out as he walks.
 - **The marsh's "hold it up"**: held at his ear with a spread hand, it read as a wave. `build_marsh.py` `raise_king` lifts the forearm and hand 24 rows (the fist at his crown), stretching the forearm at its row 44, replaces the open hand with a closed fist drawn in code (`FIST`, his arm's own skin inks) with the king standing in it, and gives both `gus_wade` frames 24 rows of headroom (110 rows tall; the mouth anchor moved down to match). The king card (`ending_marsh_card_king.webp`) follows.
 - Left: the toothbrush painted on the night sink still pokes above his head when he stands in front of it (a painting edit; not done).
+- The six-segment soft-lock proof (`make.py prove`) was started after these fixes and stopped about an hour in on the owner's call (the memory was needed for other work; no proofs until the owner asks or before release). It stays stale, 0 of 6; no segment finished, so the proof cache is unchanged.
 
 ---
 

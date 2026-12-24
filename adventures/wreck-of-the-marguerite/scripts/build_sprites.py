@@ -642,9 +642,27 @@ def helmet_middle(cell):
     return [int(round((xs[band].min() + xs[band].max()) / 2)), int(round((ys[band].min() + ys[band].max()) / 2))]
 
 
+def chest_facing(cell, facing):
+    """chest() for a row facing `facing`. Polish round 1 (the lamp sat on her back on every walk away, and side-on
+    mid-torso on her shoulder blade): facing away there is no point (the engine draws no lamp on that row: it is on
+    her front, out of sight), and side-on (drawn facing right, mirrored for left) the point is on the breastplate's
+    front edge at that height, three pixels in so the lamp's six-pixel disc sits on it."""
+    if facing == 'up':
+        return None
+    x, y = chest(cell)
+    if facing == 'right':
+        xs = np.nonzero(cell[y, :, 3] > 0)[0]
+        x = int(xs[-1]) - 3
+    return [x, y]
+
+
+def chest_rows(rows, dirs):
+    return [[] if d == 'up' else [chest_facing(c, d) for c in row] for row, d in zip(rows, dirs)]
+
+
 anchors = {
-    'idle': [[chest(c) for c in row] for row in idle],
-    'walk': [[chest(c) for c in row] for row in walk],
+    'idle': chest_rows(idle, ['down', 'right', 'up']),
+    'walk': chest_rows(walk, ['right', 'down', 'up']),
     'float': [[chest_prone(c) for c in row] for row in FLOAT],
     'swim': [[chest_prone(c) for c in row] for row in SWIM],
 }
