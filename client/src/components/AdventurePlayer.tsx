@@ -61,7 +61,7 @@ import { displayName } from '../coop/labels';
 import { CoopWaiting } from '../coop/CoopWaiting';
 import { whenSettled } from '../coop/hostMidGame';
 import { TestStartsPanel } from './TestStartsPanel';
-import { loadTestStarts, fullSnap, type TestStart } from '../testStarts';
+import { loadTestStarts, fullSnap, startHoldsItems, type TestStart } from '../testStarts';
 import { heroMouthMoves, npcMouthNames, unnamedClipMoves, startMouth, tapLevel, flapLevel, type MouthLine, type SpeakerNames } from '../talkSignal';
 import { uiSoundFile } from '../uiSound';
 
@@ -2533,6 +2533,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     quietCodes.current = new Set(loadReachedCodes(adventure.metadata.id));
     if (t.then?.length) engineRef.current.runEffects(t.then);
     setTutIndex(null);
+    if (startHoldsItems(t)) setItemTip('done');   // items already in hand: no first-item tip (testStarts.ts)
     playPendingSounds();
     setCodeToast(`Test start · ${t.label}`);
     bump();
