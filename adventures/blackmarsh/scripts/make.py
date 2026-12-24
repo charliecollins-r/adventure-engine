@@ -42,7 +42,7 @@ def run(cmd, cwd):
 
 def art():
     # order matters: state sprites read the rebuilt backgrounds; props composite onto the state sprites
-    for script in ('build_backgrounds.py', 'build_floors.py', 'build_state_sprites.py', 'build_gus.py', 'build_bed_poses.py', 'build_people.py', 'build_props.py', 'build_caught.py', 'build_take.py', 'build_deeds.py', 'build_reactions.py', 'build_mouths.py', 'build_gus_talk.py', 'build_marsh.py', 'build_sunbar.py', 'build_idle_life.py', 'build_intro.py', 'build_cover.py'):
+    for script in ('build_backgrounds.py', 'build_floors.py', 'build_state_sprites.py', 'build_gus.py', 'build_bed_poses.py', 'build_people.py', 'build_props.py', 'build_caught.py', 'build_take.py', 'build_deeds.py', 'build_back_patch.py', 'build_reactions.py', 'build_mouths.py', 'build_gus_talk.py', 'build_marsh.py', 'build_sunbar.py', 'build_idle_life.py', 'build_intro.py', 'build_cover.py'):
         run([sys.executable, f'scripts/{script}'], SCN)
 
 def audio():

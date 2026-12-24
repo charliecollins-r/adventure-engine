@@ -18,6 +18,9 @@ Each sheet is cut, in whole game pixels, from frames he already has (the saw fro
 - sprites/valve_chain.png      a chain hanging from the left-hand valve wheel to hand height (a chain-wheel operator,
   as boiler rooms have for a wheel out of reach): the painted wheel sits high on the wall, past the floor's edge, so
   no reach of his could touch it. He hauls the chain on his take frames (reach, pull back), twice.
+- sprites/valve_turn.png      the painted wheel itself turning while he hauls (panel polish round 1: "the wheel never
+  turns"): three frames of the room's own wheel, its spokes turned 0, 30 and 60 degrees inside the rim (the side-on
+  ellipse unsquashed, turned and squashed back, nearest cell, never resampled), transparent outside the rim's inside.
 
     python3 adventures/blackmarsh/scripts/build_deeds.py
 """
@@ -219,6 +222,31 @@ def valve_chain(length=103):
     S.save_sheet([c], "sprites/valve_chain.png", scale=2.0)
 
 
+# the wheel on the chase's painting, game pixels: the crop box and the side-on rim's centre and half-axes
+WHEEL_BOX = (44, 64, 64, 88)
+WHEEL_RIM = (53.7, 75.8, 5.6, 8.8)
+
+
+def valve_turn():
+    """The painted valve wheel's spokes turning (WHEEL_BOX/WHEEL_RIM), three frames, cells of the room itself."""
+    room = np.asarray(Image.open("backgrounds/chase.webp").convert("RGBA"))[2::4, 2::4]   # its game pixels
+    x0, y0, x1, y1 = WHEEL_BOX
+    p = room[y0:y1, x0:x1].copy()
+    cx, cy, rx, ry = WHEEL_RIM[0] - x0, WHEEL_RIM[1] - y0, WHEEL_RIM[2], WHEEL_RIM[3]
+    out = []
+    for deg in (0, 30, 60):
+        t = np.radians(deg)
+        f = np.zeros_like(p)
+        for y in range(p.shape[0]):
+            for x in range(p.shape[1]):
+                u, v = (x - cx) / rx, (y - cy) / ry
+                if u * u + v * v < 0.62:                 # inside the rim: the hub and spokes
+                    us, vs = u * np.cos(t) - v * np.sin(t), u * np.sin(t) + v * np.cos(t)
+                    f[y, x] = p[int(round(cy + vs * ry)), int(round(cx + us * rx))]
+        out.append(f)
+    S.save_sheet(out, "sprites/valve_turn.png", frame_rate=8, scale=2.0)
+
+
 def main():
     (push, pull, bare), anchor = grille_saw()
     S.save_sheet([push, pull, push, pull], "sprites/gus_saw.png", frame_rate=4, scale=2.0)
@@ -228,7 +256,8 @@ def main():
     crouch_down()
     saw_up()
     valve_chain()
-    print("gus_kneel_reach, gus_lift, gus_crouch_down, gus_saw_up, valve_chain")
+    valve_turn()
+    print("gus_kneel_reach, gus_lift, gus_crouch_down, gus_saw_up, valve_chain, valve_turn")
 
 
 if __name__ == "__main__":

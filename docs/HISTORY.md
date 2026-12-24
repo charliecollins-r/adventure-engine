@@ -8,6 +8,31 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Blackmarsh, the Polish Lead's round 1 fixes
+
+The Polish Lead alone (8.7 at d44019d) found the staging seams a player sees every few minutes. Fixed in the generator and the art scripts (no new pictures, no voices; no voiced line reworded):
+
+- The open grille no longer draws over Gus's legs: `build_state_sprites.py` keeps only the cells the edit changed above the grille's top too (Gemini re-tones every pixel, so the box kept whole carried the wall and floor round it), and the hole is on the floor layer.
+- Poses hold until their words are said: the kite's crouch at the door gap, sending the order, bailing the bowl and hooking the sock stand him up only after the last line (`parts/_kit.py` `held_pose()`: a `sequence` whose last beat hides the pose `after_voice`); the mirror signal plays its beats in a `sequence` the same way.
+- Preacher's talk at the bowl keeps him kneeling for the whole conversation (`start_hiding` `gus_kneel_talk` first, the dialogue returns after each answer, "That's all for now." leaves and stands him up); the toilet has a `talk_range`, so a talk from the bunk walks him over.
+- Told deeds are shown: the valve wheel turns on screen while he hauls the chain (`build_deeds.py` `valve_turn()`, three frames drawn in code) and steam drifts from it once it roars (`view.particles` on `chase_cover`); every real combination plays his hands working (`parts/items.py` `CRAFT`); the spork is bent on a take or reach pose (`shared.py` `bend_spork()`).
+- One walk to each deed: the door, its window, the slot and Dunleavy at the window take the payment from the slot's spot (`PAY_SPOT`, `walk_to_variants` while he is due), the basketball's stand spot is where he picks it up, the spork and the dummy head go straight to the bunk's side (`in_place` while he is up), the shower morning's bunk click is answered where he lies, and the toothpaste ends a step clear of the shelf so the toilet roll no longer sits on his head.
+- `setting.subtitle_avoid`: a line no longer covers his boots.
+- The left wall is knocked facing left from the bunk's head end; Preacher in the yard stands clear of the item strip (x 881 → 851); the flat brown patch on his back reads "D-14" (`build_back_patch.py`).
+- New validator check for every game: `walk then shuffle` (`tools/lint/walk-shuffle.mjs`, a test in `tools/test/lint.test.mjs`): a Hand or item use whose own one-point `from_here` walk starts more than 30 units from the object's stand spots. An advisory note unless the game opts in with `metadata.lint.walk_shuffle` (Blackmarsh does, accepting the tray's payment, which `bribe()` walks on to the slot). It notes one in the Marguerite (`store`'s Hand once the locker is open, 198 units); none elsewhere.
+- Not done: Talk to Ruiz from closer (a closer spot stands Gus on the CO), the US spellings the reviewer listed (all in voiced lines), the opening's length (accepted).
+
+Lesson in the First-Try Checklist (Staging and payoff). Files: `adventures/blackmarsh/scripts/parts/` (`_kit.py`, `shared.py`, `cell.py`, `yard.py`, `chase.py`, `items.py`, `art.py`, `setting.py`, `sound.py`), `build_state_sprites.py`, `build_deeds.py`, `build_back_patch.py`, `make.py`, the sheets they write, `adventure.json`, `puzzle-graph.md`; `tools/lint/walk-shuffle.mjs`, `index.mjs`, `accept.mjs`.
+
+## Dec 24 2026: Blackmarsh's marsh ending: out of the pipe, back to us, the card on time
+
+The owner: "such a long pause after gus stops speaking at the end and when we show win page lol also his arm reaching up with the white king thing looks super weird lol", then "please have him facing away in the final scene i think actually. or have him crawling out of the pipe in an animation and then face away with the dialog and hold up the king stuff." All four done, no new picture or take, every frame drawn in code from his own sheets (`scripts/build_marsh.py`):
+
+- **The crawl out** (`sprites/gus_emerge.png`, 8 frames, `sprite.sequence` at 4 fps, about 4.9 s): his bent kneel from his second drawing stepped right through the outfall's mouth, cut to the mouth and darkened inside its black (a silhouette coming out of the dark), hidden where the pipe's iron stands in front of him, then the kneel upright on the bank, the slot crouch rising, and his first walk frame. Then the walk down the bank (`gus_marsh_walk.png`, 1.5 s) and the wade in with the water climbing to his knees (`gus_wade_in.png`, 1.6 s; `move_object` chained by `then`), the drone looping over him meanwhile.
+- **Back to us** for the closing lines (`gus_king.png`, 3 frames by `frame_when`): arms down; on "hold it up" (the line's 1.75 s mark) his fist at his head with the king; 0.3 s later his arm straight up, a closed fist drawn in code with the white king standing in it against the peach sky. No mouth: his back is turned (the owner's word over Ground Rule 27 for this one scene). `gus_wade.png` and `gus_wade_mouth.png` (him turned to us, round 26) are gone. The win cards show him from behind at the same spot.
+- **The card on time**: the full-screen end card waited the last line's reading time (55 ms a character, up to 9 s) counted from the game over, even when that line's voice had already been heard to its end; it measured 12.4 s of silence after the siren line. AdventurePlayer now notes the line a voice finished (`voiceDoneKey`) and shows the card `END_AFTER_VOICE_MS` (0.7 s) after it; the closing beat waits 0.8 s after the voice (`chase.py` `CARD_AFTER_S`, was 0.3). Measured in the browser: the siren line at 29.1 s, the card at 39.3 s, right as its voice ends (it was 51.5 s).
+- Tour: `win-marsh-crawl` (the crawl, `gus_emerge` shown), `win-marsh` (the king line, `gus_king` shown) and `win-marsh-film` (filmed to the card, which checks `gus_king` on its raised frame).
+
 ## Dec 24 2026: the Marguerite, polish round 1 fixes
 
 The Polish Lead's first solo round on the Marguerite (9.0, not ready) found Blackmarsh-class tells at 200%. Fixed in the generator and build scripts, no new pictures or takes:
