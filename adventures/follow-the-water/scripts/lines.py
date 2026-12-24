@@ -7,7 +7,7 @@ STANDIN_DIR = 'audio/voice/standin'
 
 # the opening: under the Cub's wing, said beat by beat as the clearing fades in
 OPENING = [
-    ("intro_1", "Still here. The Cub's in the trees and I'm under her wing, and nothing's broken that I can feel."),
+    ("intro_1", "Still here. The Cub's up in the trees, I'm under her wing... and nothing's broken that I can feel."),
     ("intro_2", "Nobody knows where I came down. The mail isn't missed till Thursday."),
     ("intro_3", "Pruitt's rules, then. Water, fire, get found. And when you're lost, follow the water downhill."),
 ]

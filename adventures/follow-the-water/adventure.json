@@ -33782,8 +33782,8 @@
               "effects": [
                 {
                   "type": "message",
-                  "text": "Still here. The Cub's in the trees and I'm under her wing, and nothing's broken that I can feel.",
-                  "voice": "audio/voice/nell_ec2ed3a7.mp3",
+                  "text": "Still here. The Cub's up in the trees, I'm under her wing... and nothing's broken that I can feel.",
+                  "voice": "audio/voice/nell_0b290d33.mp3",
                   "lock_input": true
                 }
               ]

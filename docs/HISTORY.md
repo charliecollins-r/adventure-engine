@@ -8,6 +8,12 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Follow the Water, Nell's first line re-recorded
+
+The owner: "'the cubs in the tree and im under her wing' is said in a flat kind of weird way. re-record this line or change it slightly please". `intro_1` (`scripts/lines.py`), said under the Cub's wing as she lands, now reads "Still here. The Cub's up in the trees, I'm under her wing... and nothing's broken that I can feel." (was "The Cub's in the trees and I'm under her wing, and ..."): a pilot taking stock, dazed and wry. Recorded in Nell's voice ("Jessica Anne Bogart", Eleven v4 through the API) with the acting tag `[dazed, catching her breath, a little wry relief]`, two generations, 130 credits by the `character-cost` headers (batch v7). The first take was kept: wider pitch range (about 13 semitones between the 5th and 95th percentile against 10) and loudness range (2.9 LU against 1.0), its four pauses where the punctuation is; it was cut at 9.6 s, before about two seconds of stray sound the model added after the line. Installed by `tools/advkit/voice.py` as `audio/voice/nell_0b290d33.mp3` at -16 LUFS; the old clip `nell_ec2ed3a7` and its raw take removed. The opening's lines wait for each voice, so the landing re-times itself (the next line now starts at about 11 s, was 8). `voice.py --report`: 922 of 922; validator `--showcase --strict` clean, route-check wins, `intro.cjs` all passed, the landing filmed in the browser.
+
+---
+
 ## Dec 24 2026: Follow the Water, round 28's fixes
 
 An independent panel scored round 28 at 9.43 (Critic 9.4, Player 9.45, Designer 9.5, Director 9.35, Builder 9.45; the goal: a 9.5 average). Its fixes, all staging, a sprite step and lints, and on the owner's go the last voice batch; no new pictures (0 Gemini). No condition or effect a move reads changed (the same flags set by the same interactions; lines locked, poses and stand spots moved), so the proof stands.
