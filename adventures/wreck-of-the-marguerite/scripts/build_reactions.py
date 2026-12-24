@@ -5,13 +5,15 @@ shows"). Each sheet is the character's own idle frames with its reactions after 
 already made, in whole game pixels (nothing resampled); the idle loop (`sequence`) never plays a reaction, and the
 generator plays one with play_animation `frames` (listed in sprites/reactions.json), so nothing is shown or hidden.
 
-Reads (written earlier in `make.py art`): sprites/source/sully_charge.png (with moray, scorpionfish, odile_doll: build inputs only), sully_turn.png, sully_point.png (build_sprites.py),
+Reads (written earlier in `make.py art`): sprites/source/sully_charge.png and sully_point.png (with moray, scorpionfish, odile_doll: build inputs only), sully_turn.png (build_sprites.py),
 grouper.png, grouper_gape.png (build_sprites.py), moray.png, moray_lunge.png, scorpionfish.png (build_sea_life.py),
 teo.png, odile.png, odile_doll.png (build_sprites.py).
 
 Writes (each with its sidecar, advkit.sprites.save_sheet):
     sprites/sully_stern.png      Sully at the charge: kneeling (idle), his faceplate turned to her, standing and
                                  jabbing a finger (the warning shove)
+    sprites/sully_point_react.png  Sully after the climax, pointing up the line: at rest, the hand drawn back (a
+                                 re-point, on Talk) and the arm thrust straight up (a firmer jab, on Hand)
     sprites/grouper_react.png    Bartholomew: his two idle frames, the snap (jaws wide, gills flared red, a jolt
                                  forward and back) and his back turned (the sheet mirrored, for the roost's gulp)
     sprites/moray_react.png      the moray: its four breathing frames, the lunge (a harmless snap) and ducked into its
@@ -53,7 +55,7 @@ SCALE = 2.0
 REACTIONS = {}
 
 
-SOURCE = {'moray', 'scorpionfish', 'sully_charge', 'odile_doll'}   # build inputs kept in sprites/source/ (round 11)
+SOURCE = {'moray', 'scorpionfish', 'sully_charge', 'sully_point', 'odile_doll'}   # build inputs kept in sprites/source/ (round 11)
 
 
 def where(name, ext):
@@ -108,6 +110,38 @@ save('sully_stern', sully, [0], 0, {
     'turn': [1] * 10,                       # a Talk, an item: his faceplate turned her way for a few seconds, then back
     'shove': [2] * 12,                      # the warning: up off the charge, jabbing a finger (at it, then at her)
 }, anchor_from='sully_charge')
+
+# ── Sully after the climax: pointing up the line, a re-point and a firmer jab ───────────────────────────────────
+# Round 20 (the director and the designer: "he points up the line again" and "points up the line, firmer" played over
+# one still picture). The raised hand and forearm (columns 2-12, left of his helmet, which starts at column 14) moved
+# in whole pixels: down three rows with the finger still up (the hand drawn back, frame 1), then up four rows with the
+# sleeve run on under it (the arm thrust straight up the line, frame 2)
+ARM_X = slice(2, 13)
+HAND_ROWS = (10, 20)          # the hand and the cuff under it
+point = load('sully_point')
+
+
+def arm_moved(f, dy):
+    c = f.copy()
+    y0, y1 = HAND_ROWS
+    if dy > 0:                                   # drawn back: the hand lower, over the top of the sleeve
+        hand = f[y0:y1, ARM_X].copy()
+        c[y0:y0 + dy, ARM_X] = 0
+        m = hand[..., 3] > 0
+        c[y0 + dy:y1 + dy, ARM_X][m] = hand[m]
+    else:                                        # thrust up: the hand, cuff and the sleeve's top four rows lifted,
+        up = -dy                                 # the sleeve below it stays, so the forearm reads longer
+        block = f[y0:y1 + 4, ARM_X].copy()
+        c[y0 - up:y1 + 4 - up, ARM_X] = block
+        c[y1 + 4 - up:y1 + 4, ARM_X] = f[y1 + 4 - up:y1 + 4, ARM_X]
+    return c
+
+
+assert point.shape[0] > HAND_ROWS[1] and not point[:HAND_ROWS[0] - 4, ARM_X, 3].any(), 'room above the hand'
+save('sully_point_react', [point, arm_moved(point, 3), arm_moved(point, -4)], [0], 0, {
+    'again': [1, 1, 0, 0, 1, 1, 0],              # a Talk: he draws the hand back and points up the line again
+    'jab': [2, 2, 0, 2, 2, 2, 0],                # a Hand: firmer, twice, straight up the line
+}, anchor_from='sully_point')
 
 # ── Bartholomew: idle, the snap (gape, gills flared, a jolt), and his back turned ──────────────────────────────────
 gr, gmeta = frames_of('grouper')

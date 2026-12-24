@@ -19,6 +19,19 @@ The owner found the README's adventures section too long and its pictures repeat
 - **`check-docs.mjs` `readmeDrift`** reads the two tables: the adventures in manifest order with each card's play time, and a scores row for every game naming its newest round and its average in bold (`**9.47**`); tests updated.
 
 ---
+## Dec 24 2026: The Wreck of the Marguerite, round 20's fixes
+
+An independent panel scored round 20 at 9.49 (Critic 9.50, Player 9.55, Designer 9.45, Director 9.45, Builder 9.50, Polish 9.40; the goal: a 9.5 average). Its fixes are staging, art drawn in code, one voice take and, at the owner's word, a new sinking sound. No Gemini. ElevenLabs: 169 credits (the strike's two generations, 132; the shot line's Look, 37). No condition a move reads changed (a new Look gated on a flag already set, a prop shown by `visible_when`, new stand spots, reactions), so the proof stands.
+
+- **After the lift, Sully does what the lines say.** Talk: Ida lifts her glove at him (`grab_high`, standing only) while he lowers his arm and points up the line again; Hand: he thrusts it up firmer. `sully_point_react` is three frames drawn by `build_reactions.py` from his point (the arm moved down 3 cells, then up 4), played with `play_animation` `frames` (`again`, `jab` in `sprites/reactions.json`); `sully_point.png` is a build input in `sprites/source/` now.
+- **The empty lashings are drawn** (`lashings_slack`, `build_overlays.py`: two rusted eyebolts, the slack rope sagging between them, the cut end hanging to a frayed tip), shown once the charge is lifted and gone; the lashings' stand spot is (500, 600) and Sully's (530, 600) with a 60-unit talk range, so Ida no longer stands inside him.
+- **The Corbetts' shot line** has a Look for after the lift ("The Corbetts' shot line, with nothing on the end of it now. Mine waits at the reef.", batch v14, one take).
+- **The sinking sound** (the owner: "sounds weird"): the opening's `intro_crash` swelled for two seconds before its peak, held a tonal 216 Hz line and cut off. It was re-generated twice (6 s each). The take kept strikes at 0.25 s and decays through rushing water to silence; its held 118 Hz groan is taken down 7 dB in `recorded_sfx.json`'s `af`. The second take was dropped (no onset, a bright scrape, a hard cut). The code-made 50/38 Hz creaks are not under it (scene 0 plays the recorded night bed). Heard at -23.3 LUFS through the intro mixer.
+- **Art**: `ida_tin` frame 3's forearm in the suit's three tones with a dark crease and the cylinder two cells lower (`build_payoff.py`); the funnel's checker flattened in rows 30-100 and columns 0-160 down to a step of 6 levels, with lone 2x2 cells on seams (`build_rooms.py` `dedither`); Sully's navy hip strip, which read as a key fringe, recoloured to his coat's brown on every sheet (`build_sprites.py` `unnavy`).
+- **Shared**: every opening's caption band fades in before its words (`IntroCinematic.tsx`, `intro-band-in`/`intro-text-in` for a scene's first line).
+- **Tools**: `busyReasons()` reports only what `idle()` waits on, and `play.cjs` logs "still busy" under the step that left the game busy. The 45 s note sat under the step before the finale: there was no looping timer, only the finale's locked sequence of about 75 s, which now has its own `maxWait`. New tour stops: `after-sully-talk` (with a film), `after-sully-hand`, `after-lashings` and `after-corbett-line`.
+
+---
 
 ## Dec 24 2026: the trailers play in the README
 

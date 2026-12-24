@@ -534,6 +534,23 @@ Panel round 11 (five reviewers): 9.19, red only for the Director (8.90). Its fix
 - **Small staging**: the crab reached from up beside the wheel's hub afloat; the hose along the sand on the outside
   rooms, rising at her side; the angelfish in the promenade's light shaft; the Morse card's letters whole.
 
+## Round 20 (Dec 24 2026)
+
+- **After the lift, what Sully's lines say plays on him**: Talk has Ida lift her glove toward him (her `grab_high`
+  set, standing only) while he lowers his arm and points up the line again; Hand has him thrust it up firmer
+  (`sully_point_react`, three frames drawn in code from his point, `build_reactions.py`). The words are unchanged.
+- **The empty lashings are drawn**: two rusted eyebolts with the slack rope between them and the cut end hanging
+  (`lashings_slack`, `build_overlays.py`), shown once the charge has gone up (`visible_when`, no new state); she
+  works them from 60 units left of where she stood, so she no longer stands in Sully, and talks to him from there.
+- **The Corbetts' shot line says the charge has gone** (a Look gated on `charge_lifted`, one new take in her voice,
+  37 credits).
+- **The ship going down sounds like a ship**: the opening's strike is re-taken (the old take swelled two seconds
+  before its peak, sang a 216 Hz line and stopped dead): the new one strikes at once, groans and pours away, its
+  held 118 Hz groan taken down 7 dB (two generations, 132 credits; `recorded_sfx.json`).
+- **Small art**: the raised cylinder's forearm in the suit's three tones and two cells lower; the funnel band's
+  faint checker flattened (rows 30-100, columns 0-160); Sully's navy hip strip, which read as a key fringe, in his
+  coat's brown; the opening's caption band fades in before its words (shared `IntroCinematic`).
+
 ## Round 19 (Dec 24 2026)
 
 - **The stern after the climax answers as it is now**: once `charge_lifted`, the hull's Look no longer says "You

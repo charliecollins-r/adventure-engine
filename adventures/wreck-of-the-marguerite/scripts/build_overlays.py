@@ -12,8 +12,9 @@ with sheet(at=True)). Nothing outside the changed cells is drawn, so the room's 
 
 Writes sprites/net_cleared.png, net_hung.png and net_drift.png (the net itself, cut from the room, draped over the
 porthole and drifting away when cut), card_gone.png,
-store_open.png, store_empty.png, hatch_open.png, safe_open.png, and sprites/prop_spanner.png (the spanner on its
-hook, from the icon).
+store_open.png, store_empty.png, hatch_open.png, safe_open.png, sprites/prop_spanner.png (the spanner on its
+hook, from the icon) and sprites/lashings_slack.png (the stern's two slack rope ends once the charge is lifted, drawn in
+code).
 """
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -181,3 +182,40 @@ S.paste(both, h_, 0, H_ - h_.shape[0])
 S.paste(both, k_, h_.shape[1] + 1, H_ - k_.shape[0])
 S.save_sheet([both], 'sprites/prop_tools.png', scale=2.0)
 print('prop_tools:', W_, 'x', H_)
+# Round 20 (the designer and the polish lead: the stern's "two loose lashings" were bare plating once the charge went
+# up): two rusted eyebolts on her counter where the crate sat, the slack lashing sagging between them and the cut end
+# hanging from the right one to a frayed tip, drawn in code in a weathered rope's browns (a first try in pale tans
+# with a hard outline read as gold numerals at full size)
+LW, LH = 26, 17
+LASH_OUT, LASH_L, LASH_M, LASH_D = (44, 30, 24), (138, 110, 78), (102, 78, 52), (70, 52, 36)
+BOLT, BOLT_L = (58, 44, 40), (104, 82, 66)
+lash = np.zeros((LH, LW, 4), np.uint8)
+
+
+def lpx(x, y, c):
+    if 0 <= x < LW and 0 <= y < LH:
+        lash[y, x] = (*c, 255)
+
+
+def rope_at(x, y):
+    """A rope two cells deep at column x, top row y: lit on top, twisted (a darker cell every third column)."""
+    lpx(x, y - 1, LASH_OUT)
+    lpx(x, y, LASH_D if x % 3 == 0 else LASH_L)
+    lpx(x, y + 1, LASH_M if x % 3 else LASH_D)
+    lpx(x, y + 2, LASH_OUT)
+
+
+for bx in (2, 20):                                   # the eyebolts, a ring of rusted iron each
+    for dx, dy, c in ((0, 0, BOLT), (1, 0, BOLT), (-1, 1, BOLT), (2, 1, BOLT), (-1, 2, BOLT), (2, 2, BOLT),
+                      (0, 3, BOLT), (1, 3, BOLT), (0, 1, BOLT_L)):
+        lpx(bx + dx, dy, c)
+for x in range(3, 21):                                # the slack lashing sagging between them
+    t = (x - 11.5) / 8.5
+    rope_at(x, int(round(3 + 7 * (1 - t * t))))
+for k, y in enumerate(range(4, 15)):                  # the cut end hanging from the right bolt, drifting a little
+    x = 21 + (1 if y > 9 else 0)
+    lpx(x - 1, y, LASH_OUT); lpx(x, y, LASH_L if k % 3 else LASH_D); lpx(x + 1, y, LASH_M); lpx(x + 2, y, LASH_OUT)
+for x, y in ((21, 15), (23, 15), (22, 16)):           # its frayed tip
+    lpx(x, y, LASH_M)
+S.save_sheet([lash], 'sprites/lashings_slack.png', scale=2.0)
+print('lashings_slack:', lash.shape[1], 'x', lash.shape[0])
