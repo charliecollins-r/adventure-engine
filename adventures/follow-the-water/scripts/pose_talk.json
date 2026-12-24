@@ -1,0 +1,509 @@
+{
+  "nell_sicken": {
+    "file": "sprites/nell_sicken_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 7,
+    "anchor": [
+      [
+        29,
+        15
+      ],
+      [
+        29,
+        15
+      ],
+      [
+        29,
+        15
+      ],
+      [
+        29,
+        15
+      ],
+      [
+        29,
+        45
+      ],
+      [
+        29,
+        45
+      ],
+      [
+        29,
+        45
+      ]
+    ]
+  },
+  "nell_poisoned": {
+    "file": "sprites/nell_poisoned_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 10,
+    "anchor": [
+      [
+        29,
+        18
+      ],
+      [
+        29,
+        18
+      ],
+      [
+        29,
+        18
+      ],
+      [
+        29,
+        18
+      ],
+      [
+        29,
+        18
+      ],
+      [
+        29,
+        18
+      ],
+      [
+        29,
+        18
+      ],
+      [
+        29,
+        48
+      ],
+      [
+        29,
+        48
+      ],
+      [
+        29,
+        48
+      ]
+    ]
+  },
+  "nell_eat": {
+    "file": "sprites/nell_eat_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        33,
+        15
+      ]
+    ]
+  },
+  "nell_kneel": {
+    "file": "sprites/nell_kneel_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        44,
+        15
+      ]
+    ]
+  },
+  "nell_kneel_r": {
+    "file": "sprites/nell_kneel_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        44,
+        15
+      ]
+    ]
+  },
+  "nell_kneel_torch_r": {
+    "file": "sprites/nell_kneel_torch_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        50,
+        15
+      ]
+    ]
+  },
+  "nell_chop_low_up_r": {
+    "file": "sprites/nell_chop_low_up_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        60,
+        17
+      ]
+    ]
+  },
+  "nell_chop_low_r": {
+    "file": "sprites/nell_chop_low_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        47,
+        17
+      ]
+    ]
+  },
+  "nell_chop_up_r": {
+    "file": "sprites/nell_chop_up_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        42,
+        21
+      ]
+    ]
+  },
+  "nell_chop_up_l": {
+    "file": "sprites/nell_chop_up_l_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        28,
+        21
+      ]
+    ]
+  },
+  "nell_chop_down_r": {
+    "file": "sprites/nell_chop_down_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        60,
+        17
+      ]
+    ]
+  },
+  "nell_chop_down_l": {
+    "file": "sprites/nell_chop_down_l_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        43,
+        17
+      ]
+    ]
+  },
+  "nell_chop_high_r": {
+    "file": "sprites/nell_chop_high_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        32,
+        40
+      ]
+    ]
+  },
+  "nell_hand_out": {
+    "file": "sprites/nell_hand_out_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        36,
+        18
+      ]
+    ]
+  },
+  "nell_reach": {
+    "file": "sprites/nell_reach_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        23,
+        22
+      ]
+    ]
+  },
+  "nell_reach_high_l": {
+    "file": "sprites/nell_reach_high_l_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        19,
+        22
+      ]
+    ]
+  },
+  "nell_offer_l": {
+    "file": "sprites/nell_offer_l_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        19,
+        29
+      ]
+    ]
+  },
+  "nell_coil_r": {
+    "file": "sprites/nell_coil_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        15,
+        11
+      ]
+    ]
+  },
+  "nell_slip": {
+    "file": "sprites/nell_slip_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 3,
+    "anchor": [
+      [
+        26,
+        19
+      ],
+      [
+        26,
+        19
+      ],
+      [
+        30,
+        36
+      ]
+    ]
+  },
+  "nell_wave": {
+    "file": "sprites/nell_wave_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        26,
+        22
+      ],
+      [
+        26,
+        22
+      ],
+      [
+        26,
+        22
+      ],
+      [
+        26,
+        22
+      ],
+      [
+        26,
+        22
+      ],
+      [
+        26,
+        22
+      ],
+      [
+        26,
+        22
+      ],
+      [
+        26,
+        22
+      ],
+      [
+        26,
+        22
+      ]
+    ]
+  },
+  "nell_torch_r": {
+    "file": "sprites/nell_torch_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        36,
+        18
+      ]
+    ]
+  },
+  "nell_torch_lean_r": {
+    "file": "sprites/nell_torch_lean_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        72,
+        18
+      ],
+      [
+        72,
+        18
+      ],
+      [
+        72,
+        18
+      ]
+    ]
+  },
+  "nell_dead_air": {
+    "file": "sprites/nell_dead_air_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 8,
+    "anchor": [
+      [
+        52,
+        19
+      ],
+      [
+        52,
+        19
+      ],
+      [
+        52,
+        19
+      ],
+      [
+        52,
+        19
+      ],
+      [
+        59,
+        20
+      ],
+      [
+        59,
+        20
+      ],
+      [
+        59,
+        20
+      ],
+      [
+        59,
+        20
+      ]
+    ]
+  },
+  "nell_recoil": {
+    "file": "sprites/nell_recoil_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        22,
+        12
+      ],
+      [
+        19,
+        12
+      ]
+    ]
+  },
+  "nell_mirror_r": {
+    "file": "sprites/nell_mirror_r_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        33,
+        15
+      ]
+    ]
+  },
+  "nell_ford": {
+    "file": "sprites/nell_ford_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 1,
+    "anchor": [
+      [
+        40,
+        19
+      ],
+      [
+        40,
+        18
+      ]
+    ]
+  },
+  "nell_clap": {
+    "file": "sprites/nell_clap_mouth.png",
+    "frame_width": 2,
+    "frame_height": 2,
+    "shapes": 3,
+    "columns": 4,
+    "anchor": [
+      [
+        36,
+        20
+      ],
+      [
+        36,
+        20
+      ],
+      [
+        36,
+        20
+      ],
+      [
+        36,
+        20
+      ]
+    ]
+  }
+}

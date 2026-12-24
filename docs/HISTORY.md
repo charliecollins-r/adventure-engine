@@ -8,6 +8,25 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Follow the Water, polish round 1 fixes
+
+The Polish Lead alone (9.1 at d44019d) found two room changes cut instead of played, a machete never worn, a dead pause after the falls death, a shut mouth on about a hundred lines said over poses, key spill on Nell's shirt and a few staging misses. Fixed in `scripts/build_adventure.py` and the art scripts, no new pictures or takes:
+
+- The falls lip: her line is said first; she steps out onto the moss (a walk to the lip, `DEATH(lead=, at_voice=)`), slips on "goes first" and is gone as the line ends, then the card (was the slip ahead of its line and an empty room for about 5 s). The warning's own slip no longer replays before the death (`DEED_SETS`).
+- The fig climb is played: up the inside of the root lattice on her climb set (`FIG_UP`, a `traverse` with `hide_at_end` then the fade into the canopy) and down it on Back (`fig_climb_down`, an event on arriving in the fig room with `up_fig`). The player draws an event's walk on Back at once: `AdventurePlayer.handleNavigateBack` takes the engine's moves after `navigateBack` (she stood about 1.5 s at the treetop spot before).
+- The Old Steps crossing is played both ways: through the reeds and up the hill's steps (`CROSS`, `HILL_UP`), and back down and along the wall (`HILL_DOWN`); the lured clicks on the wall and the steps answer `in_place` (no walk to one spot and a shuffle to another). `OFF_FLOOR_ARRIVALS` lets the hill's foot arrival stand off the floor for the walk that brings her on.
+- The snake: the rap's kneel moved to `DRIFT_SPOT` (382, 594) so the blade lands across the near logs, and the snake slides off up across the gravel into the river with a splash.
+- The capuchin's dropped mirror glints as it lands and every two seconds after (`sprite.sequence`).
+- Her mouth on every pose she speaks from (Ground Rule 27): `scripts/build_pose_talk.py` draws a `talk_overlay` on 28 pose sheets with `advkit.sprites.drawn_mouth_overlay`, `pose_mouths()` puts it on each set and pose prop; the drink and the gully's haul hide her face (`metadata.lint.pose_mouth.allow`).
+- The machete in its scabbard on her left hip once she has it: `scripts/build_machete.py`, a wearable (`slot` `hip`) on `hip` points measured on every idle, walk, talk and torch-carry frame; empty side-on (the far hip); a pose set has no hip point, so the blade shows only in her hand there.
+- Key spill and key holes: every `nell_*` sheet is saved through `no_spill()` (teal cells among the khaki shirt take the shirt's shade) and `no_key_holes()` (a closed patch of exactly the outline colour is a gap between arm and body: its inside cleared).
+- The termite nest: the crumbs land under the kneel's hands and stay there until she stands with them (`PICKED_UP`, the pose's `then`); the fallen figs moved off that spot to (440, 522).
+- Tour stops `fig-climbing` and `fig-climbing-down` film the climb; `fig-nest-cut` expects the crumbs.
+
+Not done here: the dotted outline along her arms (a redraw of the hero sheets), in-between frames for the kneel and reach (new pictures), and the bamboo chop (she stands on the creek's ford stones at the clump's foot; a bank spot would swing at air across the water).
+
+Files: `adventures/follow-the-water/scripts/build_adventure.py`, `build_sprites.py`, `build_pose_talk.py`, `build_machete.py`, `make.py`, `scripts/README.md`, `scripts/playthrough/tour.json`, `pose_talk.json`, `machete_worn.json`, the sheets in `sprites/`, `adventure.json`; `client/src/components/AdventurePlayer.tsx`; the First-Try Checklist.
+
 ## Dec 24 2026: Blackmarsh, no dark background between Gus's arms
 
 The owner: "in some frames of gus there is dark background behind him between arms/etc." Two causes, both fixed in the build scripts (no new pictures):

@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""The machete in its scabbard on her left hip once she has buckled it on (polish round 1: "I pick up the machete,
+scabbard and all, and buckle it on" showed nothing on any of her sets, and the blade came from nowhere in each chop).
+Drawn by code in whole game pixels (no new pictures): a leather scabbard with the machete's own brown grip standing
+out of it, worn as a wearable (`slot: "hip"`, `anchor: "hip"`) on her idle, walk and talk sets and the torch carry
+sets; a pose set (a chop, a kneel) has no hip point, so the blade in her hand there is the only machete on screen.
+
+sprites/machete_worn.png        facing us: down the front of her left thigh (our right), the grip above the belt
+sprites/machete_worn_back.png   from behind: the same on our left
+sprites/machete_worn_side.png   side-on: empty (her left hip is the far one, hidden behind her)
+scripts/machete_worn.json       the pictures' pivots and each set's `hip` point per row and column, measured here on
+                                every frame (the belt's foot over the trousers' near edge), read by build_adventure.py
+Run from the adventure folder after build_sprites.py (make.py art does).
+"""
+import json
+
+import numpy as np
+from PIL import Image
+
+INK, GRIP, GRIP_LIT = (24, 20, 30), (78, 40, 22), (126, 70, 38)
+LEATHER, LEATHER_LIT, MOUTH = (74, 46, 28), (118, 78, 44), (44, 28, 18)
+
+
+def scabbard(length=20, grip=6):
+    """Facing us: 4 px wide, the grip `grip` rows over a mouth row, then the sheath `length` rows to a point."""
+    h = grip + 1 + length
+    a = np.zeros((h, 4, 4), np.uint8)
+
+    def px(y, x, c):
+        a[y, x, :3], a[y, x, 3] = c, 255
+    px(0, 1, INK); px(0, 2, INK)
+    for y in range(1, grip):
+        px(y, 1, GRIP_LIT); px(y, 2, GRIP)
+    for x in range(4):
+        px(grip, x, MOUTH)
+    for y in range(grip + 1, h):
+        k = y - grip - 1
+        if k < length - 3:
+            px(y, 0, INK); px(y, 1, LEATHER_LIT); px(y, 2, LEATHER); px(y, 3, INK)
+        elif k < length - 1:
+            px(y, 1, LEATHER_LIT); px(y, 0, INK); px(y, 2, INK)
+        else:
+            px(y, 1, INK)
+    return a, [2.0, grip + 0.5]
+
+
+def trousers(f):
+    rgb = f[..., :3].astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    return (f[..., 3] > 0) & (g >= r) & (g > b) & (g > 40) & (g < 120)
+
+
+def hip(f, way):
+    """Her left hip on one frame: the first row under the belt with trousers across it, at the trousers' edge on her
+    left (our right facing us, our left from behind, the back edge side-on)."""
+    H = f.shape[0]
+    a = f[..., 3] > 0
+    if way == 'right':
+        # side-on (the empty picture): the belt's row on the trousers' back edge, for the lint and the point's sake
+        top = int(np.nonzero(a.any(1))[0][0])
+        y = SIDE_BELT + top - SIDE_TOP
+        xs = np.nonzero(trousers(f)[y + 2:y + 6].any(0))[0]
+        return [float(xs.min()) + 0.5, float(y)]
+    tr = trousers(f)
+    full = tr[int(H * 0.45):int(H * 0.7)].sum(1).max()
+    for y in range(int(H * 0.38), int(H * 0.6)):
+        xs = np.nonzero(tr[y])[0]
+        # the trousers' first full row: over half their widest row (the shirt's few teal-green cells don't count)
+        if len(xs) >= 0.55 * full:
+            if way == 'down':
+                return [float(xs.max()) - 1.5, float(y)]
+            if way == 'up':
+                return [float(xs.min()) + 0.5, float(y)]
+            return [float(xs.min()) + 0.5, float(y)]
+    raise AssertionError('no belt found')
+
+
+def points(name, fw, fh, directions):
+    im = np.asarray(Image.open(f'sprites/{name}.png').convert('RGBA'))
+    cols = im.shape[1] // fw
+    return [[hip(im[r * fh:(r + 1) * fh, c * fw:(c + 1) * fw], d) for c in range(cols)] for r, d in enumerate(directions)]
+
+
+_side = np.asarray(Image.open('sprites/nell_idle.png').convert('RGBA'))[89:178, 0:45]
+SIDE_TOP, SIDE_BELT = int(np.nonzero((_side[..., 3] > 0).any(1))[0][0]), 36
+front, front_p = scabbard()
+# side-on her left hip is the far one, behind her near arm and thigh (a slung scabbard drawn over the arm read as a
+# stick across her): an empty picture, so the engine draws nothing there
+side, side_p = np.zeros((1, 1, 4), np.uint8), [0.5, 0.5]
+back = front[:, ::-1].copy()
+back_p = [front.shape[1] - front_p[0], front_p[1]]
+Image.fromarray(front).save('sprites/machete_worn.png')
+Image.fromarray(back).save('sprites/machete_worn_back.png')
+Image.fromarray(side).save('sprites/machete_worn_side.png')
+SETS = {'idle': ('nell_idle', ['down', 'right', 'up']), 'walk': ('nell_walk', ['right', 'down', 'up']),
+        'talk': ('nell_talk', ['down']), 'idle_torch': ('nell_idle_torch', ['right']),
+        'walk_torch': ('nell_walk_torch', ['right'])}
+out = {'wearable': {'slot': 'hip', 'sprite_file': 'sprites/machete_worn.png', 'frame_width': front.shape[1],
+                    'frame_height': front.shape[0], 'anchor': 'hip', 'pivot': front_p,
+                    'side': {'sprite_file': 'sprites/machete_worn_side.png', 'frame_width': side.shape[1],
+                             'frame_height': side.shape[0], 'pivot': side_p},
+                    'back': {'sprite_file': 'sprites/machete_worn_back.png', 'frame_width': back.shape[1],
+                             'frame_height': back.shape[0], 'pivot': back_p},
+                    'auto_equip': True},
+       'hip': {k: points(n, 45, 89, d) for k, (n, d) in SETS.items()}}
+with open('scripts/machete_worn.json', 'w') as f:
+    json.dump(out, f, indent=1)
+    f.write('\n')
+print('machete_worn: front', front.shape[:2], 'side', side.shape[:2])

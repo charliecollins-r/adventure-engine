@@ -2,7 +2,8 @@
   "schema_version": "1.0",
   "flags": {
     "croc_edge": "false",
-    "croc_lured": "false"
+    "croc_lured": "false",
+    "up_fig": "false"
   },
   "metadata": {
     "id": "follow-the-water",
@@ -122,6 +123,15 @@
       },
       "deed_facing": {
         "driftwood": "she faces the snake, left of the heap"
+      },
+      "traverse_floor": [
+        "waterfall"
+      ],
+      "pose_mouth": {
+        "allow": [
+          "water_vine_drink",
+          "haul"
+        ]
       },
       "walk_through": {
         "accept": {
@@ -4411,6 +4421,27 @@
           ]
         }
       ],
+      "wearable": {
+        "slot": "hip",
+        "sprite_file": "sprites/machete_worn.png",
+        "frame_width": 4,
+        "frame_height": 27,
+        "anchor": "hip",
+        "pivot": [2.0, 6.5],
+        "side": {
+          "sprite_file": "sprites/machete_worn_side.png",
+          "frame_width": 1,
+          "frame_height": 1,
+          "pivot": [0.5, 0.5]
+        },
+        "back": {
+          "sprite_file": "sprites/machete_worn_back.png",
+          "frame_width": 4,
+          "frame_height": 27,
+          "pivot": [2.0, 6.5]
+        },
+        "auto_equip": true
+      },
       "fallback": [
         {
           "text": "Not everything needs chopping.",
@@ -7850,20 +7881,6 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "slip",
-                  "seconds": 0.6
-                },
-                {
-                  "sprite_set": "kneel",
-                  "seconds": 0.8
-                }
-              ],
-              "facing": "left"
-            },
-            {
               "type": "sequence",
               "beats": [
                 {
@@ -7874,6 +7891,20 @@
                       "lock_input": true,
                       "voice": "audio/voice/nell_7aabbbf1.mp3"
                     },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [476, 500]
+                      ],
+                      "seconds": 2.2,
+                      "sprite_set": "walk",
+                      "facing": "left"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 3.6,
+                  "effects": [
                     {
                       "type": "visual_cue",
                       "cue": "shake",
@@ -8566,13 +8597,47 @@
               "amount": -1
             },
             {
-              "type": "set_view",
-              "view": "canopy"
-            },
-            {
               "type": "message",
               "text": "Up the inside of the lattice, root over root. My arms will remember this tomorrow.",
               "voice": "audio/voice/nell_1c2ecbe4.mp3"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [520, 512],
+                [506, 452],
+                [514, 384],
+                [500, 316],
+                [508, 262]
+              ],
+              "seconds": 2.6,
+              "sprite_set": "climb",
+              "route_facing": "right",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "canopy"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "up_fig",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -8603,13 +8668,47 @@
               "amount": -1
             },
             {
-              "type": "set_view",
-              "view": "canopy"
-            },
-            {
               "type": "message",
               "text": "Up the inside of the lattice, root over root. My arms will remember this tomorrow.",
               "voice": "audio/voice/nell_1c2ecbe4.mp3"
+            },
+            {
+              "type": "traverse",
+              "path": [
+                [520, 512],
+                [506, 452],
+                [514, 384],
+                [500, 316],
+                [508, 262]
+              ],
+              "seconds": 2.6,
+              "sprite_set": "climb",
+              "route_facing": "right",
+              "hide_at_end": true,
+              "then": [
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "canopy"
+                    },
+                    {
+                      "type": "set_flag",
+                      "flag": "up_fig",
+                      "value": "true"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -8730,12 +8829,10 @@
                       "object": "nest_crumbs",
                       "path": [
                         [592, 250],
-                        [588, 400],
-                        [584, 524]
+                        [586, 400],
+                        [572, 528]
                       ],
-                      "seconds": 0.8,
-                      "hide_at_end": true,
-                      "fade_out": 0.3
+                      "seconds": 0.8
                     }
                   ]
                 },
@@ -8748,6 +8845,12 @@
                       "item": "tinder"
                     }
                   ]
+                }
+              ],
+              "then": [
+                {
+                  "type": "hide_object",
+                  "object": "nest_crumbs"
                 }
               ]
             },
@@ -9833,7 +9936,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_offer_l_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [19, 29]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -9862,7 +9975,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_reach_high_l_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [19, 22]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -9957,24 +10080,18 @@
         "frame_rate": 6,
         "scale": 2.0,
         "sequence": [
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
-          0,
           1,
           2,
           2,
-          1
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
         ]
       },
       "look_range": false
@@ -10201,8 +10318,8 @@
       "name": "Fallen figs",
       "description": "Small purple figs dropped among the roots.",
       "position": {
-        "x": 580,
-        "y": 514
+        "x": 440,
+        "y": 522
       },
       "size": {
         "width": 70,
@@ -10259,7 +10376,7 @@
                   "seconds": 1.4
                 }
               ],
-              "facing": "left"
+              "facing": "right"
             },
             {
               "type": "meter_set",
@@ -10280,9 +10397,9 @@
         }
       ],
       "walk_to": {
-        "x": 630,
-        "y": 545,
-        "facing": "left"
+        "x": 392,
+        "y": 548,
+        "facing": "right"
       },
       "sprite": {
         "file": "sprites/food_figs.png",
@@ -19001,13 +19118,20 @@
                       "type": "move_object",
                       "object": "snake_slide",
                       "path": [
-                        [706, 470],
-                        [734, 448]
+                        [684, 486],
+                        [646, 452],
+                        [604, 424]
                       ],
                       "seconds": 2.4,
-                      "facing": "right",
+                      "facing": "left",
                       "hide_at_end": true,
-                      "fade_out": 0.4
+                      "fade_out": 0.5,
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/splash.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -19079,8 +19203,8 @@
         }
       ],
       "walk_to": {
-        "x": 365,
-        "y": 555,
+        "x": 382,
+        "y": 594,
         "facing": "right"
       },
       "sprite": {
@@ -20470,13 +20594,20 @@
                       "type": "move_object",
                       "object": "snake_slide",
                       "path": [
-                        [706, 470],
-                        [734, 448]
+                        [684, 486],
+                        [646, 452],
+                        [604, 424]
                       ],
                       "seconds": 2.4,
-                      "facing": "right",
+                      "facing": "left",
                       "hide_at_end": true,
-                      "fade_out": 0.4
+                      "fade_out": 0.5,
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "audio/splash.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -21010,8 +21141,8 @@
         }
       ],
       "walk_to": {
-        "x": 365,
-        "y": 555,
+        "x": 382,
+        "y": 594,
         "facing": "right"
       },
       "look_range": false
@@ -28021,29 +28152,55 @@
                   "voice": "audio/voice/nell_85e8e01b.mp3"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "fade_to_black",
-                  "seconds": 0.45,
-                  "hold": 0.5,
-                  "fade_back": 0.7
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 0.55,
-                  "effects": [
+                  "type": "traverse",
+                  "path": [
+                    [742, 560],
+                    [812, 536]
+                  ],
+                  "seconds": 1.3,
+                  "sprite_set": "walk",
+                  "facing": "right",
+                  "hide_at_end": true,
+                  "then": [
                     {
-                      "type": "set_view",
-                      "view": "aguada_hill",
-                      "at": {
-                        "x": 320,
-                        "y": 600
-                      }
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.45,
+                      "hold": 0.5,
+                      "fade_back": 0.7
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.55,
+                      "effects": [
+                        {
+                          "type": "set_view",
+                          "view": "aguada_hill",
+                          "at": {
+                            "x": 150,
+                            "y": 606
+                          },
+                          "walk_in": false
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [212, 590],
+                            [268, 578],
+                            [320, 600]
+                          ],
+                          "seconds": 1.9,
+                          "sprite_set": "walk",
+                          "facing": "right"
+                        }
+                      ]
                     }
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -28068,29 +28225,55 @@
                   "voice": "audio/voice/nell_85e8e01b.mp3"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "fade_to_black",
-                  "seconds": 0.45,
-                  "hold": 0.5,
-                  "fade_back": 0.7
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 0.55,
-                  "effects": [
+                  "type": "traverse",
+                  "path": [
+                    [742, 560],
+                    [812, 536]
+                  ],
+                  "seconds": 1.3,
+                  "sprite_set": "walk",
+                  "facing": "right",
+                  "hide_at_end": true,
+                  "then": [
                     {
-                      "type": "set_view",
-                      "view": "aguada_hill",
-                      "at": {
-                        "x": 320,
-                        "y": 600
-                      }
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.45,
+                      "hold": 0.5,
+                      "fade_back": 0.7
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.55,
+                      "effects": [
+                        {
+                          "type": "set_view",
+                          "view": "aguada_hill",
+                          "at": {
+                            "x": 150,
+                            "y": 606
+                          },
+                          "walk_in": false
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [212, 590],
+                            [268, 578],
+                            [320, 600]
+                          ],
+                          "seconds": 1.9,
+                          "sprite_set": "walk",
+                          "facing": "right"
+                        }
+                      ]
                     }
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "move",
@@ -28340,29 +28523,55 @@
                   "voice": "audio/voice/nell_85e8e01b.mp3"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "fade_to_black",
-                  "seconds": 0.45,
-                  "hold": 0.5,
-                  "fade_back": 0.7
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 0.55,
-                  "effects": [
+                  "type": "traverse",
+                  "path": [
+                    [742, 560],
+                    [812, 536]
+                  ],
+                  "seconds": 1.3,
+                  "sprite_set": "walk",
+                  "facing": "right",
+                  "hide_at_end": true,
+                  "then": [
                     {
-                      "type": "set_view",
-                      "view": "aguada_hill",
-                      "at": {
-                        "x": 320,
-                        "y": 600
-                      }
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.45,
+                      "hold": 0.5,
+                      "fade_back": 0.7
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.55,
+                      "effects": [
+                        {
+                          "type": "set_view",
+                          "view": "aguada_hill",
+                          "at": {
+                            "x": 150,
+                            "y": 606
+                          },
+                          "walk_in": false
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [212, 590],
+                            [268, 578],
+                            [320, 600]
+                          ],
+                          "seconds": 1.9,
+                          "sprite_set": "walk",
+                          "facing": "right"
+                        }
+                      ]
                     }
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -28387,29 +28596,55 @@
                   "voice": "audio/voice/nell_85e8e01b.mp3"
                 },
                 {
-                  "type": "visual_cue",
-                  "cue": "fade_to_black",
-                  "seconds": 0.45,
-                  "hold": 0.5,
-                  "fade_back": 0.7
-                },
-                {
-                  "type": "delay_then",
-                  "seconds": 0.55,
-                  "effects": [
+                  "type": "traverse",
+                  "path": [
+                    [742, 560],
+                    [812, 536]
+                  ],
+                  "seconds": 1.3,
+                  "sprite_set": "walk",
+                  "facing": "right",
+                  "hide_at_end": true,
+                  "then": [
                     {
-                      "type": "set_view",
-                      "view": "aguada_hill",
-                      "at": {
-                        "x": 320,
-                        "y": 600
-                      }
+                      "type": "visual_cue",
+                      "cue": "fade_to_black",
+                      "seconds": 0.45,
+                      "hold": 0.5,
+                      "fade_back": 0.7
+                    },
+                    {
+                      "type": "delay_then",
+                      "seconds": 0.55,
+                      "effects": [
+                        {
+                          "type": "set_view",
+                          "view": "aguada_hill",
+                          "at": {
+                            "x": 150,
+                            "y": 606
+                          },
+                          "walk_in": false
+                        },
+                        {
+                          "type": "traverse",
+                          "path": [
+                            [212, 590],
+                            [268, 578],
+                            [320, 600]
+                          ],
+                          "seconds": 1.9,
+                          "sprite_set": "walk",
+                          "facing": "right"
+                        }
+                      ]
                     }
                   ]
                 }
               ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "move",
@@ -28938,28 +29173,42 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Back down and along the wall while it's still nosing round the far end.",
-              "voice": "audio/voice/nell_04d6e0b9.mp3"
-            },
-            {
-              "type": "visual_cue",
-              "cue": "fade_to_black",
-              "seconds": 0.45,
-              "hold": 0.5,
-              "fade_back": 0.7
-            },
-            {
-              "type": "delay_then",
-              "seconds": 0.55,
-              "effects": [
+              "type": "traverse",
+              "path": [
+                [268, 578],
+                [212, 590],
+                [150, 606]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "left",
+              "hide_at_end": true,
+              "then": [
                 {
-                  "type": "set_view",
-                  "view": "aguada",
-                  "at": {
-                    "x": 540,
-                    "y": 600
-                  }
+                  "type": "message",
+                  "text": "Back down and along the wall while it's still nosing round the far end.",
+                  "voice": "audio/voice/nell_04d6e0b9.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "aguada",
+                      "at": {
+                        "x": 680,
+                        "y": 588
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -28970,28 +29219,42 @@
           "when": [],
           "then": [
             {
-              "type": "message",
-              "text": "Back down and along the wall while it's still nosing round the far end.",
-              "voice": "audio/voice/nell_04d6e0b9.mp3"
-            },
-            {
-              "type": "visual_cue",
-              "cue": "fade_to_black",
-              "seconds": 0.45,
-              "hold": 0.5,
-              "fade_back": 0.7
-            },
-            {
-              "type": "delay_then",
-              "seconds": 0.55,
-              "effects": [
+              "type": "traverse",
+              "path": [
+                [268, 578],
+                [212, 590],
+                [150, 606]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "left",
+              "hide_at_end": true,
+              "then": [
                 {
-                  "type": "set_view",
-                  "view": "aguada",
-                  "at": {
-                    "x": 540,
-                    "y": 600
-                  }
+                  "type": "message",
+                  "text": "Back down and along the wall while it's still nosing round the far end.",
+                  "voice": "audio/voice/nell_04d6e0b9.mp3"
+                },
+                {
+                  "type": "visual_cue",
+                  "cue": "fade_to_black",
+                  "seconds": 0.45,
+                  "hold": 0.5,
+                  "fade_back": 0.7
+                },
+                {
+                  "type": "delay_then",
+                  "seconds": 0.55,
+                  "effects": [
+                    {
+                      "type": "set_view",
+                      "view": "aguada",
+                      "at": {
+                        "x": 680,
+                        "y": 588
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -29397,7 +29660,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [44, 15]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29426,7 +29699,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [44, 15]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29455,7 +29738,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_up_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [42, 21]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29484,7 +29777,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_down_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [60, 17]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29513,7 +29816,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_up_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [42, 21]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29542,7 +29855,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_high_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [32, 40]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29571,7 +29894,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_up_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [42, 21]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29600,7 +29933,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_high_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [32, 40]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29629,7 +29972,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [44, 15]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29658,7 +30011,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_coil_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [15, 11]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29687,7 +30050,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_up_l_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [28, 21]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29717,7 +30090,17 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "flip": true
+        "flip": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_high_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [32, 40]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29747,7 +30130,17 @@
         "frame_rate": 0,
         "scale": 2.0,
         "pass_through": true,
-        "flip": true
+        "flip": true,
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [44, 15]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29776,7 +30169,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_up_l_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [28, 21]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29805,7 +30208,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_down_l_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [43, 17]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29863,7 +30276,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_up_l_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [28, 21]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29892,7 +30315,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_down_l_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [43, 17]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29921,7 +30354,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_up_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [42, 21]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29950,7 +30393,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_down_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [60, 17]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -29979,7 +30432,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_low_up_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [60, 17]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -30008,7 +30471,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_chop_low_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [47, 17]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -30018,8 +30491,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 365,
-        "y": 555
+        "x": 382,
+        "y": 594
       },
       "size": {
         "width": 10,
@@ -30037,7 +30510,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [44, 15]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -30047,8 +30530,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 365,
-        "y": 555
+        "x": 382,
+        "y": 594
       },
       "size": {
         "width": 10,
@@ -30076,8 +30559,8 @@
       "name": "Nell",
       "description": "Nell.",
       "position": {
-        "x": 365,
-        "y": 555
+        "x": 382,
+        "y": 594
       },
       "size": {
         "width": 10,
@@ -30095,7 +30578,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_torch_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [50, 15]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -30124,7 +30617,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_mirror_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [33, 15]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -30153,7 +30656,17 @@
         "rows": 1,
         "frame_rate": 0,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_torch_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [36, 18]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -30182,7 +30695,19 @@
         "rows": 1,
         "frame_rate": 8,
         "scale": 2.0,
-        "pass_through": true
+        "pass_through": true,
+        "talk_overlay": {
+          "file": "sprites/nell_torch_lean_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [72, 18],
+            [72, 18],
+            [72, 18]
+          ]
+        }
       },
       "initial_state": "default",
       "initially_visible": false
@@ -32313,6 +32838,20 @@
               [34.5, 50.5],
               [34.5, 50.5]
             ]
+          ],
+          "hip": [
+            [
+              [27.5, 41.0],
+              [27.5, 40.0]
+            ],
+            [
+              [23.5, 36.0],
+              [23.5, 35.0]
+            ],
+            [
+              [15.5, 40.0],
+              [15.5, 39.0]
+            ]
           ]
         }
       },
@@ -32350,6 +32889,26 @@
               [34.4, 53.5],
               [34.2, 50.8]
             ]
+          ],
+          "hip": [
+            [
+              [19.5, 37.0],
+              [22.5, 36.0],
+              [19.5, 37.0],
+              [20.5, 36.0]
+            ],
+            [
+              [26.5, 43.0],
+              [26.5, 42.0],
+              [26.5, 43.0],
+              [26.5, 42.0]
+            ],
+            [
+              [16.5, 43.0],
+              [16.5, 42.0],
+              [16.5, 43.0],
+              [16.5, 42.0]
+            ]
           ]
         }
       },
@@ -32371,6 +32930,13 @@
               [9.5, 51.5],
               [9.5, 51.5]
             ]
+          ],
+          "hip": [
+            [
+              [27.5, 41.0],
+              [27.5, 41.0],
+              [27.5, 41.0]
+            ]
           ]
         }
       },
@@ -32391,6 +32957,12 @@
             [
               [32.5, 38.5],
               [32.5, 38.5]
+            ]
+          ],
+          "hip": [
+            [
+              [18.5, 36.0],
+              [18.5, 35.0]
             ]
           ]
         }
@@ -32414,6 +32986,14 @@
               [32.5, 38.5],
               [31.5, 39.5],
               [32.5, 38.5]
+            ]
+          ],
+          "hip": [
+            [
+              [16.5, 37.0],
+              [18.5, 36.0],
+              [17.5, 37.0],
+              [18.5, 36.0]
             ]
           ]
         }
@@ -32455,6 +33035,17 @@
               [15.2, 29.7],
               [15.2, 28.7]
             ]
+          ]
+        },
+        "talk_overlay": {
+          "file": "sprites/nell_ford_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [40, 19],
+            [40, 18]
           ]
         }
       },
@@ -32570,7 +33161,26 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_poisoned_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 10,
+          "anchor": [
+            [29, 18],
+            [29, 18],
+            [29, 18],
+            [29, 18],
+            [29, 18],
+            [29, 18],
+            [29, 18],
+            [29, 48],
+            [29, 48],
+            [29, 48]
+          ]
+        }
       },
       "sicken": {
         "file": "sprites/nell_sicken.png",
@@ -32583,7 +33193,23 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_sicken_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 7,
+          "anchor": [
+            [29, 15],
+            [29, 15],
+            [29, 15],
+            [29, 15],
+            [29, 45],
+            [29, 45],
+            [29, 45]
+          ]
+        }
       },
       "slip": {
         "file": "sprites/nell_slip.png",
@@ -32596,7 +33222,19 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_slip_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 3,
+          "anchor": [
+            [26, 19],
+            [26, 19],
+            [30, 36]
+          ]
+        }
       },
       "tumbling": {
         "file": "sprites/nell_tumbling.png",
@@ -32687,7 +33325,24 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_dead_air_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 8,
+          "anchor": [
+            [52, 19],
+            [52, 19],
+            [52, 19],
+            [52, 19],
+            [59, 20],
+            [59, 20],
+            [59, 20],
+            [59, 20]
+          ]
+        }
       },
       "dry_out": {
         "file": "sprites/nell_dry_out.png",
@@ -32760,7 +33415,25 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_wave_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [26, 22],
+            [26, 22],
+            [26, 22],
+            [26, 22],
+            [26, 22],
+            [26, 22],
+            [26, 22],
+            [26, 22],
+            [26, 22]
+          ]
+        }
       },
       "reach": {
         "file": "sprites/nell_reach.png",
@@ -32773,7 +33446,17 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_reach_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [23, 22]
+          ]
+        }
       },
       "hand_out": {
         "file": "sprites/nell_hand_out.png",
@@ -32786,7 +33469,17 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_hand_out_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [36, 18]
+          ]
+        }
       },
       "kneel": {
         "file": "sprites/nell_kneel.png",
@@ -32799,7 +33492,17 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_kneel_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [44, 15]
+          ]
+        }
       },
       "eat": {
         "file": "sprites/nell_eat.png",
@@ -32812,7 +33515,17 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_eat_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [33, 15]
+          ]
+        }
       },
       "flinch": {
         "file": "sprites/nell_flinch.png",
@@ -32838,7 +33551,20 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_clap_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 4,
+          "anchor": [
+            [36, 20],
+            [36, 20],
+            [36, 20],
+            [36, 20]
+          ]
+        }
       },
       "recoil": {
         "file": "sprites/nell_recoil.png",
@@ -32851,7 +33577,18 @@
         "loop": false,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_recoil_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [22, 12],
+            [19, 12]
+          ]
+        }
       },
       "chop_up": {
         "file": "sprites/nell_chop_up_r.png",
@@ -32863,7 +33600,17 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_chop_up_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [42, 21]
+          ]
+        }
       },
       "chop_down": {
         "file": "sprites/nell_chop_down_r.png",
@@ -32875,7 +33622,17 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_chop_down_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [60, 17]
+          ]
+        }
       },
       "mirror": {
         "file": "sprites/nell_mirror_r.png",
@@ -32887,7 +33644,17 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_mirror_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [33, 15]
+          ]
+        }
       },
       "torch": {
         "file": "sprites/nell_torch_r.png",
@@ -32899,7 +33666,17 @@
         "scale": 2.0,
         "directions": [
           "right"
-        ]
+        ],
+        "talk_overlay": {
+          "file": "sprites/nell_torch_r_mouth.png",
+          "frame_width": 2,
+          "frame_height": 2,
+          "shapes": 3,
+          "columns": 1,
+          "anchor": [
+            [36, 18]
+          ]
+        }
       }
     },
     "frame_width": 45,
@@ -33174,6 +33951,57 @@
     }
   ],
   "events": [
+    {
+      "id": "fig_climb_down",
+      "one_shot": false,
+      "trigger": {
+        "type": "all_of",
+        "conditions": [
+          {
+            "type": "view_is",
+            "view": "fig"
+          },
+          {
+            "type": "flag_is",
+            "flag": "up_fig",
+            "value": "true"
+          }
+        ]
+      },
+      "effects": [
+        {
+          "type": "set_flag",
+          "flag": "up_fig",
+          "value": "false"
+        },
+        {
+          "type": "set_character",
+          "x": 508,
+          "y": 262,
+          "facing": "right"
+        },
+        {
+          "type": "traverse",
+          "path": [
+            [508, 262],
+            [500, 316],
+            [514, 384],
+            [506, 452],
+            [520, 512]
+          ],
+          "seconds": 2.4,
+          "sprite_set": "climb",
+          "route_facing": "right",
+          "then": [
+            {
+              "type": "set_character",
+              "sprite_set": "idle",
+              "facing": "down"
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "through_the_cave",
       "trigger": {
