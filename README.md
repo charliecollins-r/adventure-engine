@@ -3,7 +3,7 @@
 
 Point-and-click adventures in the spirit of the early-90s classics, **played alone or together with up to three friends**, a cursor each, online over Steam. It is also **a platform for building them**: a whole adventure is one JSON file plus its pictures and sounds, with no code. Eight adventures ship with it, all free, and every one is co-op out of the box.
 
-https://github.com/user-attachments/assets/fa6d3413-04ef-4774-97f3-4e35476da076
+https://github.com/user-attachments/assets/afe459a4-bd37-4435-bc9d-a544a3cd1e5c
 
 <p align="center"><sub><b>The trailer</b> · 60 s · Building your own has <a href="#build-your-own">its own trailer</a>.</sub></p>
 
@@ -221,7 +221,7 @@ The longer games show you a password at each milestone. Type it under **Code** o
 
 From an idea to a playable adventure, in 60 seconds: an agent asks you a few questions and lays the foundation, everything is plain JSON, and your taste makes it human.
 
-https://github.com/user-attachments/assets/d0b8c768-4ded-42c7-9484-a328eaec4309
+https://github.com/user-attachments/assets/31281681-eaee-4479-8179-4a8507fdbb14
 
 There are two ways in, and both end in the same kind of folder. Start with an agent if you can, then bring your own taste to it. The in-app **Build your own** page shows both ways, with a map of every building block, effect and condition, and **See it in action**: 126 tiles, one for each of the 30 puzzle patterns, 24 conditions and 42 effects plus 30 more features, each with a clip filmed in the games (63 of them), a still or a diagram, and the JSON behind it, read from the game's own `adventure.json`.
 
