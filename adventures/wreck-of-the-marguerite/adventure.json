@@ -2315,7 +2315,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36
+          "rest_side": 60
         }
       },
       "walk_area": {
@@ -2679,7 +2679,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36
+          "rest_side": 60
         }
       },
       "walk_area": {
@@ -3036,7 +3036,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36
+          "rest_side": 60
         }
       },
       "walk_area": {
@@ -3468,7 +3468,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36
+          "rest_side": 60
         }
       },
       "walk_area": {
@@ -7791,7 +7791,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36
+          "rest_side": 60
         }
       },
       "walk_area": {
@@ -8209,7 +8209,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36
+          "rest_side": 60
         }
       },
       "walk_area": {
@@ -8599,7 +8599,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36
+          "rest_side": 60
         }
       },
       "walk_area": {
@@ -9062,7 +9062,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36
+          "rest_side": 60
         }
       },
       "walk_area": {
@@ -16158,37 +16158,57 @@
           ],
           "then": [
             {
-              "type": "set_state",
-              "object": "ghost_net",
-              "state": "cut"
-            },
-            {
-              "type": "show_object",
-              "object": "net_cleared"
-            },
-            {
-              "type": "show_object",
-              "object": "net_drift"
-            },
-            {
-              "type": "add_score",
-              "id": "net",
-              "points": 2
-            },
-            {
-              "type": "play_sound",
-              "sound": "audio/cut.mp3"
-            },
-            {
-              "type": "move_object",
-              "object": "net_drift",
-              "path": [
-                [700, 120],
-                [1000, 60]
-              ],
-              "seconds": 5.0,
-              "hide_at_end": true,
-              "fade_out": 1.5
+              "type": "play_pose",
+              "facing": "left",
+              "steps": [
+                {
+                  "sprite_set": "grab_float",
+                  "seconds": 0.9,
+                  "sound": "audio/cut.mp3"
+                },
+                {
+                  "sprite_set": "grab_float",
+                  "seconds": 0.8,
+                  "sound": "audio/cut.mp3"
+                },
+                {
+                  "sprite_set": "grab_float",
+                  "seconds": 1.0,
+                  "at_frame": 1,
+                  "sound": "audio/cut.mp3",
+                  "effects": [
+                    {
+                      "type": "set_state",
+                      "object": "ghost_net",
+                      "state": "cut"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "net_cleared"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "net_drift"
+                    },
+                    {
+                      "type": "add_score",
+                      "id": "net",
+                      "points": 2
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "net_drift",
+                      "path": [
+                        [700, 120],
+                        [1000, 60]
+                      ],
+                      "seconds": 5.0,
+                      "hide_at_end": true,
+                      "fade_out": 1.5
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "message",
@@ -16211,9 +16231,9 @@
         }
       ],
       "walk_to": {
-        "x": 560,
-        "y": 300,
-        "facing": "up"
+        "x": 612,
+        "y": 391,
+        "facing": "left"
       },
       "look_range": false,
       "visible_when": [
@@ -16338,7 +16358,8 @@
         ]
       },
       "initial_state": "default",
-      "initially_visible": false
+      "initially_visible": false,
+      "layer": "front"
     },
     {
       "id": "davit",
@@ -16923,13 +16944,10 @@
                       "type": "move_object",
                       "object": "grouper_out",
                       "path": [
-                        [760, 540],
-                        [900, 520],
-                        [1120, 430]
+                        [686, 524]
                       ],
-                      "seconds": 5.2,
-                      "facing": "right",
-                      "hide_at_end": true
+                      "seconds": 3.6,
+                      "facing": "left"
                     },
                     {
                       "type": "delay_then",
@@ -16946,6 +16964,40 @@
                       "type": "message",
                       "text": "And out of the funnel's mouth, slow as a barge, comes Bartholomew. He looks at me. He looks at the funnel. He drifts off round the hull to find whoever rang.",
                       "voice": "audio/voice/ida_72b599ef.mp3"
+                    }
+                  ]
+                },
+                {
+                  "at_voice": 6.71,
+                  "effects": [
+                    {
+                      "type": "move_object",
+                      "object": "grouper_out",
+                      "path": [
+                        [698, 516]
+                      ],
+                      "seconds": 0.8,
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "delay_then",
+                          "seconds": 0.78,
+                          "effects": [
+                            {
+                              "type": "move_object",
+                              "object": "grouper_out",
+                              "path": [
+                                [790, 420],
+                                [900, 300],
+                                [1130, 210]
+                              ],
+                              "seconds": 5.5,
+                              "facing": "right",
+                              "hide_at_end": true
+                            }
+                          ]
+                        }
+                      ]
                     }
                   ]
                 }
@@ -17023,7 +17075,7 @@
         }
       ],
       "walk_to": {
-        "x": 400,
+        "x": 547,
         "y": 604,
         "facing": "right"
       },
@@ -18319,23 +18371,76 @@
                   ],
                   "then": [
                     {
-                      "type": "play_animation",
-                      "object": "sully_charge",
-                      "frames": [
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "afloat",
+                          "value": "true"
+                        }
                       ],
-                      "fps": 4
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "facing": "right",
+                          "steps": [
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.5
+                            },
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.7,
+                              "effects": [
+                                {
+                                  "type": "play_animation",
+                                  "object": "sully_charge",
+                                  "frames": [
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2
+                                  ],
+                                  "fps": 4
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "idle",
+                              "seconds": 0.3
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "play_animation",
+                          "object": "sully_charge",
+                          "frames": [
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2
+                          ],
+                          "fps": 4
+                        }
+                      ]
                     }
                   ]
                 },
@@ -18478,23 +18583,76 @@
                   ],
                   "then": [
                     {
-                      "type": "play_animation",
-                      "object": "sully_charge",
-                      "frames": [
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2,
-                        2
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_not",
+                          "flag": "afloat",
+                          "value": "true"
+                        }
                       ],
-                      "fps": 4
+                      "then": [
+                        {
+                          "type": "play_pose",
+                          "facing": "right",
+                          "steps": [
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.5
+                            },
+                            {
+                              "sprite_set": "grab_high",
+                              "seconds": 0.7,
+                              "effects": [
+                                {
+                                  "type": "play_animation",
+                                  "object": "sully_charge",
+                                  "frames": [
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2,
+                                    2
+                                  ],
+                                  "fps": 4
+                                }
+                              ]
+                            },
+                            {
+                              "sprite_set": "idle",
+                              "seconds": 0.3
+                            }
+                          ]
+                        }
+                      ],
+                      "else": [
+                        {
+                          "type": "play_animation",
+                          "object": "sully_charge",
+                          "frames": [
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2,
+                            2
+                          ],
+                          "fps": 4
+                        }
+                      ]
                     }
                   ]
                 },
@@ -18621,8 +18779,8 @@
         }
       ],
       "walk_to": {
-        "x": 560,
-        "y": 600,
+        "x": 547,
+        "y": 647,
         "facing": "right"
       },
       "sprite": {
@@ -18722,23 +18880,76 @@
               ],
               "then": [
                 {
-                  "type": "play_animation",
-                  "object": "sully_charge",
-                  "frames": [
-                    2,
-                    2,
-                    2,
-                    2,
-                    2,
-                    2,
-                    2,
-                    2,
-                    2,
-                    2,
-                    2,
-                    2
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
                   ],
-                  "fps": 4
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "facing": "right",
+                      "steps": [
+                        {
+                          "sprite_set": "grab_high",
+                          "seconds": 0.5
+                        },
+                        {
+                          "sprite_set": "grab_high",
+                          "seconds": 0.7,
+                          "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "sully_charge",
+                              "frames": [
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2,
+                                2
+                              ],
+                              "fps": 4
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "idle",
+                          "seconds": 0.3
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_animation",
+                      "object": "sully_charge",
+                      "frames": [
+                        2,
+                        2,
+                        2,
+                        2,
+                        2,
+                        2,
+                        2,
+                        2,
+                        2,
+                        2,
+                        2,
+                        2
+                      ],
+                      "fps": 4
+                    }
+                  ]
                 }
               ]
             },
@@ -19591,8 +19802,8 @@
         }
       ],
       "walk_to": {
-        "x": 560,
-        "y": 600,
+        "x": 547,
+        "y": 647,
         "facing": "right"
       },
       "sprite": {
@@ -21848,18 +22059,79 @@
                   "value": "true"
                 },
                 {
-                  "type": "play_animation",
-                  "object": "grouper",
-                  "frames": [
-                    2,
-                    3,
-                    3,
-                    2,
-                    4,
-                    4,
-                    0
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "flag_not",
+                      "flag": "afloat",
+                      "value": "true"
+                    }
                   ],
-                  "fps": 6
+                  "then": [
+                    {
+                      "type": "play_pose",
+                      "facing": "right",
+                      "steps": [
+                        {
+                          "sprite_set": "grab_high",
+                          "seconds": 0.5
+                        },
+                        {
+                          "sprite_set": "grab_high",
+                          "seconds": 0.8,
+                          "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "grouper",
+                              "frames": [
+                                2,
+                                3,
+                                3,
+                                2,
+                                4,
+                                4,
+                                0
+                              ],
+                              "fps": 6
+                            }
+                          ]
+                        },
+                        {
+                          "sprite_set": "idle",
+                          "seconds": 0.3
+                        }
+                      ]
+                    }
+                  ],
+                  "else": [
+                    {
+                      "type": "play_pose",
+                      "facing": "right",
+                      "steps": [
+                        {
+                          "sprite_set": "grab_float",
+                          "seconds": 1.6,
+                          "at_frame": 1,
+                          "effects": [
+                            {
+                              "type": "play_animation",
+                              "object": "grouper",
+                              "frames": [
+                                2,
+                                3,
+                                3,
+                                2,
+                                4,
+                                4,
+                                0
+                              ],
+                              "fps": 6
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "type": "message",
@@ -22130,8 +22402,8 @@
         }
       ],
       "walk_to": {
-        "x": 530,
-        "y": 620,
+        "x": 519,
+        "y": 633,
         "facing": "right"
       },
       "sprite": {
@@ -22144,7 +22416,23 @@
         "scale": 2.0,
         "sequence": [0, 1]
       },
-      "look_range": false
+      "look_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "afloat",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 505,
+            "y": 627,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "grouper_roost",
@@ -25614,26 +25902,48 @@
               ],
               "else": [
                 {
-                  "type": "play_pose",
+                  "type": "traverse",
+                  "path": [
+                    [376, 615]
+                  ],
+                  "seconds": 0.6,
+                  "sprite_set": "swim",
                   "facing": "left",
-                  "steps": [
+                  "then": [
                     {
-                      "sprite_set": "grab_float",
-                      "seconds": 1.9,
-                      "at_frame": 3,
-                      "effects": [
+                      "type": "play_pose",
+                      "facing": "left",
+                      "steps": [
                         {
-                          "type": "add_item",
-                          "item": "ledger_page"
-                        },
+                          "sprite_set": "grab_float",
+                          "seconds": 1.9,
+                          "at_frame": 3,
+                          "effects": [
+                            {
+                              "type": "add_item",
+                              "item": "ledger_page"
+                            },
+                            {
+                              "type": "set_flag",
+                              "flag": "page_taken",
+                              "value": "true"
+                            },
+                            {
+                              "type": "play_sound",
+                              "sound": "audio/paper.mp3"
+                            }
+                          ]
+                        }
+                      ],
+                      "then": [
                         {
-                          "type": "set_flag",
-                          "flag": "page_taken",
-                          "value": "true"
-                        },
-                        {
-                          "type": "play_sound",
-                          "sound": "audio/paper.mp3"
+                          "type": "traverse",
+                          "path": [
+                            [482, 560]
+                          ],
+                          "seconds": 0.6,
+                          "sprite_set": "swim",
+                          "facing": "left"
                         }
                       ]
                     }
@@ -28651,7 +28961,8 @@
                       "type": "hide_object",
                       "object": "log_page_held_boot"
                     }
-                  ]
+                  ],
+                  "replay_speed": 1
                 }
               ],
               "else": [
@@ -29605,7 +29916,8 @@
                       "type": "hide_object",
                       "object": "log_page_held_float"
                     }
-                  ]
+                  ],
+                  "replay_speed": 1
                 }
               ]
             }
@@ -31914,61 +32226,81 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [564, 326]
+              ],
+              "seconds": 0.4,
+              "facing": "right",
+              "then": [
                 {
-                  "object": "pose_tin_knife",
-                  "seconds": 0.7,
-                  "sound": "audio/cut.mp3"
-                },
-                {
-                  "object": "pose_tin_knife2",
-                  "seconds": 0.7
-                },
-                {
-                  "object": "pose_tin_knife",
-                  "seconds": 0.7,
-                  "sound": "audio/cut.mp3"
-                },
-                {
-                  "object": "pose_tin_open",
-                  "seconds": 1.2,
-                  "effects": [
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "type": "set_state",
-                      "object": "tin_obj",
-                      "state": "open"
+                      "object": "pose_tin_knife",
+                      "seconds": 0.7,
+                      "sound": "audio/cut.mp3"
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "tin_open",
-                      "value": "true"
+                      "object": "pose_tin_knife2",
+                      "seconds": 0.7
                     },
                     {
-                      "type": "show_object",
-                      "object": "tin_lid"
+                      "object": "pose_tin_knife",
+                      "seconds": 0.7,
+                      "sound": "audio/cut.mp3"
                     },
                     {
-                      "type": "add_score",
-                      "id": "tin",
-                      "points": 3
+                      "object": "pose_tin_open",
+                      "seconds": 1.2,
+                      "effects": [
+                        {
+                          "type": "set_state",
+                          "object": "tin_obj",
+                          "state": "open"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "tin_open",
+                          "value": "true"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "tin_lid"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "tin",
+                          "points": 3
+                        }
+                      ]
+                    },
+                    {
+                      "object": "pose_tin_hold",
+                      "seconds": 5.3
+                    },
+                    {
+                      "object": "pose_tin_raised",
+                      "seconds": 3.8
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [538, 326]
+                      ],
+                      "seconds": 0.4,
+                      "facing": "right"
                     }
                   ]
                 },
                 {
-                  "object": "pose_tin_hold",
-                  "seconds": 5.3
-                },
-                {
-                  "object": "pose_tin_raised",
-                  "seconds": 3.8
+                  "type": "message",
+                  "text": "I run the knife round the wax and lift the lid. A wax cylinder in a cotton sleeve, and a note: 'For my Odile.' He spoke it here. In the dark, with the water rising.",
+                  "voice": "audio/voice/ida_afd8eaa3.mp3"
                 }
               ]
-            },
-            {
-              "type": "message",
-              "text": "I run the knife round the wax and lift the lid. A wax cylinder in a cotton sleeve, and a note: 'For my Odile.' He spoke it here. In the dark, with the water rising.",
-              "voice": "audio/voice/ida_afd8eaa3.mp3"
             }
           ]
         },
@@ -32002,70 +32334,88 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
+              "type": "traverse",
+              "path": [
+                [564, 326]
+              ],
+              "seconds": 0.4,
+              "facing": "right",
+              "then": [
                 {
-                  "object": "pose_tin_raised",
-                  "seconds": 0.6
-                },
-                {
-                  "object": "pose_tin_pouch",
-                  "seconds": 0.7
-                },
-                {
-                  "object": "pose_tin_pouch",
-                  "seconds": 2.2,
-                  "sound": "audio/item_pickup.mp3",
-                  "effects": [
+                  "type": "play_pose",
+                  "steps": [
                     {
-                      "type": "remove_item",
-                      "item": "oilskin"
+                      "object": "pose_tin_raised",
+                      "seconds": 0.6
                     },
                     {
-                      "type": "set_state",
-                      "object": "tin_obj",
-                      "state": "empty"
+                      "object": "pose_tin_pouch",
+                      "seconds": 0.7
                     },
                     {
-                      "type": "add_item",
-                      "item": "sealed_cylinder"
+                      "object": "pose_tin_pouch",
+                      "seconds": 2.2,
+                      "sound": "audio/item_pickup.mp3",
+                      "effects": [
+                        {
+                          "type": "remove_item",
+                          "item": "oilskin"
+                        },
+                        {
+                          "type": "set_state",
+                          "object": "tin_obj",
+                          "state": "empty"
+                        },
+                        {
+                          "type": "add_item",
+                          "item": "sealed_cylinder"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "cylinder_sealed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "sealed",
+                          "points": 3
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "cylinder_sealed",
-                      "value": "true"
+                      "object": "pose_tin_fold",
+                      "seconds": 1.7
                     },
                     {
-                      "type": "add_score",
-                      "id": "sealed",
-                      "points": 3
+                      "object": "pose_tin_tied",
+                      "seconds": 1.1
+                    },
+                    {
+                      "object": "pose_tin_press",
+                      "seconds": 2.2
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "advance_phase",
+                      "phase": "dusk"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [538, 326]
+                      ],
+                      "seconds": 0.4,
+                      "facing": "right"
                     }
                   ]
                 },
                 {
-                  "object": "pose_tin_fold",
-                  "seconds": 1.7
-                },
-                {
-                  "object": "pose_tin_tied",
-                  "seconds": 1.1
-                },
-                {
-                  "object": "pose_tin_press",
-                  "seconds": 2.2
-                }
-              ],
-              "then": [
-                {
-                  "type": "advance_phase",
-                  "phase": "dusk"
+                  "type": "message",
+                  "text": "Into the oilskin, sleeve and note and all. I fold the silk three times and tie it, and hold it against my chest.",
+                  "voice": "audio/voice/ida_e4a822f1.mp3"
                 }
               ]
-            },
-            {
-              "type": "message",
-              "text": "Into the oilskin, sleeve and note and all. I fold the silk three times and tie it, and hold it against my chest.",
-              "voice": "audio/voice/ida_e4a822f1.mp3"
             }
           ]
         },
@@ -42833,8 +43183,8 @@
       "name": "Brass button",
       "description": "A brass button in the sand.",
       "position": {
-        "x": 560,
-        "y": 604
+        "x": 640,
+        "y": 640
       },
       "size": {
         "width": 1,
@@ -43806,8 +44156,8 @@
         }
       ],
       "walk_to": {
-        "x": 508,
-        "y": 656,
+        "x": 588,
+        "y": 672,
         "facing": "right"
       },
       "sprite": {
@@ -43861,7 +44211,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.5882, 0.1236]
         }
       },
@@ -43908,7 +44258,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.4561, 0.0889]
         }
       },
@@ -43955,7 +44305,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -44002,7 +44352,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.6786, 0.3125]
         }
       },
@@ -44052,7 +44402,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -44120,7 +44470,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.6667, 0.1163]
         }
       },
@@ -44208,7 +44558,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -44220,8 +44570,8 @@
       "name": "Ida",
       "description": "Ida.",
       "position": {
-        "x": 508,
-        "y": 656
+        "x": 588,
+        "y": 672
       },
       "size": {
         "width": 10,
@@ -44255,7 +44605,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.8103, 0.1268]
         }
       },
@@ -44326,7 +44676,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -44397,7 +44747,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -44468,7 +44818,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -44539,7 +44889,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -44610,7 +44960,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -44681,7 +45031,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -44752,7 +45102,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -44823,7 +45173,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.7195, 0.1268]
         }
       },
@@ -44835,7 +45185,7 @@
       "name": "Ida",
       "description": "Ida.",
       "position": {
-        "x": 538,
+        "x": 564,
         "y": 326
       },
       "size": {
@@ -44891,7 +45241,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.5172, 0.1158]
         }
       },
@@ -44959,7 +45309,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.5172, 0.1158]
         }
       },
@@ -45028,7 +45378,7 @@
           ],
           "rest": true,
           "rest_behind": 26,
-          "rest_side": 36,
+          "rest_side": 60,
           "attach": [0.5172, 0.1158]
         }
       },
@@ -45591,6 +45941,14 @@
               [102, 65]
             ]
           ]
+        },
+        "shadow": {
+          "width": 132,
+          "height": 12,
+          "offset_x": -52,
+          "offset_y": -62,
+          "color": "rgba(10,30,50,0.6)",
+          "opacity": 0.62
         }
       },
       "settle": {
