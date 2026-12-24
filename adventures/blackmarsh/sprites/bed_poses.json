@@ -51,10 +51,10 @@
   },
   "gus_bunk_rise": {
     "file": "sprites/gus_bunk_rise.png",
-    "frame_width": 68,
+    "frame_width": 58,
     "frame_height": 119,
     "anchor": [
-      342.0,
+      352.0,
       656.0
     ],
     "columns": 1

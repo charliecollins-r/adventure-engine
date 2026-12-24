@@ -8,6 +8,15 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: Blackmarsh, no dark background between Gus's arms
+
+The owner: "in some frames of gus there is dark background behind him between arms/etc." Two causes, both fixed in the build scripts (no new pictures):
+
+- `gus_v2.figures()` filled every hole in a keyed figure, so a gap that showed the blue screen (between an arm and his side when the arm comes back to the hip, between legs that touch below) became opaque, and `read()` darkened its blue to his outline colour (40, 34, 40): a dark slab behind him. It now fills holes with the new `advkit.keying.fill_holes_keep_screen` (gaps that show the key stay clear, specks of noise under 4 raw pixels still fill; tested). Cleared: `gus_idle.png` (the 31 weight-shifted frames, 143 pixels each), `gus_walk.png` (two front frames), `gus_caught.png`, `gus_scratch.png`, `gus_hook.png`, and a pixel or two on the crouches; nothing else in any sheet changed.
+- The bunk poses are cut from Gemini edits of the original cell painting, and their last hole fill kept the original bunk, blanket and shadow seen between his arms; the room was redrawn on Dec 19 2026, so those cells showed as a grey or dark slab (`gus_sit_edge`, `gus_bunk_elbow`). `build_bed_poses.py` `room_through()` opens any gap in him of 4 cells or more that the edit left as the room (round his head excepted), and one-cell spurs the edit left as the room (the bunk's rail beside `gus_bunk_rise`, now 58 wide, was 68).
+
+A lesson in the First-Try Checklist (Sprites in their space). Files: `tools/advkit/keying.py` (+ test), `adventures/blackmarsh/scripts/gus_v2.py`, `build_bed_poses.py`, the sheets above, `sprites/bed_poses.json`, `adventure.json`.
+
 ## Dec 24 2026: Blackmarsh's whole score recorded, and softer steps in the cell
 
 The owner loved the cell's recorded theme ("go ahead and use your best judgement to music the rest of it ... 3-4 scores"). Four more ElevenLabs Music takes, 40 s each in the theme's band and key, fetched one at a time and judged before the next (about 2,400 credits estimated, `scripts/music_takes.json`, `audio/source/music/credits.log`): the cell at night (hushed, 72 BPM, a 28-beat loop), the yard and the showers sharing one piece (a dobro blues, 84 BPM, 40 beats; the showers' chiptune cue is gone), the chow hall (a boogie shuffle with low sax honks, 92 BPM, 48 beats) and the pipe chase (a bass ostinato and a muted tom, 100 BPM, 56 beats). The chase came back mostly bass (15 dB under on a small speaker), so `recorded_loop()` takes an `eq` and lifts its tune before the cut (`advkit.audio.eq`, low shelf 250 Hz -14 dB, bell 1.2 kHz +8 dB), 9 dB now. Only the win jingle is chiptune; the five replaced song files are deleted, and the card's credits, `audio/CREDITS.md` and design.md say so.

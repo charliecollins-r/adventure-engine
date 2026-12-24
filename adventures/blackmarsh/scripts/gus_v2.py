@@ -28,6 +28,7 @@ from scipy import ndimage
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'tools'))
 from advkit.pixgrid import grid_of, sample  # noqa: E402
+from advkit.keying import fill_holes_keep_screen  # noqa: E402
 
 RAW = 'sprites/raw'
 DRAWN = 146           # his standing height as drawn: the idle sheet's front figure, one cell a game pixel
@@ -44,7 +45,9 @@ def _blue(rgb):
 
 def figures(path, min_area=MIN_AREA):
     """The sheet's figures left to right, each (rgba crop, (y, x) offset): keyed off the blue, holes filled (an eye's
-    white is never keyed), cell lines and small scraps dropped."""
+    white is never keyed) but not the holes that show the blue (between an arm and his side, between legs that touch
+    below: filled, read() darkened their blue to his outline colour, a dark slab behind him; Dec 24 2026), cell lines
+    and small scraps dropped."""
     a = np.asarray(Image.open(path).convert('RGB'))
     blue = _blue(a)
     lab, _ = ndimage.label(~blue)
@@ -56,7 +59,7 @@ def figures(path, min_area=MIN_AREA):
         h, w = m.shape
         if w < 40 or h < 40:          # a cell's dividing line
             continue
-        m = ndimage.binary_fill_holes(m) | (m & ~blue[sl])
+        m = fill_holes_keep_screen(m, blue[sl])
         rgba = np.zeros(m.shape + (4,), np.uint8)
         rgba[..., :3] = a[sl]
         rgba[..., 3] = m * 255

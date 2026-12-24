@@ -15,6 +15,7 @@ where it leads).
     rgb, alpha = keying.screen_key(raw_rgb)                          # the default blue screen, soft edge, +12 despill
     sheet = keying.rgba(rgb, alpha)                                  # uint8 RGBA
     sheet = keying.drop_specks(sheet, min_px=60)                     # islands of keyed noise gone
+    mask = keying.fill_holes_keep_screen(figure, screen)             # holes filled, the gaps that show the screen kept open
 
 advkit.sprites.key_blue is the hard mask for pixel art (no soft edge, no despill); use this for painterly sheets
 (The Harvest's walk, rope, drone, vent creatures, intro poses). After keying: the cleaning, splitting and aligning
@@ -24,7 +25,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage
 
-__all__ = ["screen_key", "rgba", "key_file", "drop_specks"]
+__all__ = ["screen_key", "rgba", "key_file", "drop_specks", "fill_holes_keep_screen"]
 
 
 def screen_key(rgb, screen="blue", soft=(150, 70), hard=None, despill=12, despill_where="all", despill_lead=None):
@@ -77,4 +78,26 @@ def drop_specks(img, min_px=60, solid=40):
         for i, sz in enumerate(sizes, 1):
             if sz < min_px:
                 out[lab == i, 3] = 0
+    return out
+
+
+def fill_holes_keep_screen(figure, screen, min_px=4):
+    """A figure mask with its holes filled (an eye's white or a highlight that came out near the key stays part of
+    him) except the holes that show the screen: the gap between an arm and the body, between legs that touch below,
+    inside a bent arm. A plain `binary_fill_holes` makes those gaps opaque, and the screen's colour inside them is then
+    darkened to the outline colour as fringe: a dark slab of background behind him (Blackmarsh's Gus, Dec 24 2026).
+
+    figure, screen: (h, w) bool arrays (the figure's pixels; where the raw is the key colour). A hole region (8-way
+    connected) keeps its screen pixels clear when it has `min_px` or more of them; smaller specks (noise in a dark
+    outline) are filled. Returns a new bool mask."""
+    figure = np.asarray(figure, bool)
+    screen = np.asarray(screen, bool)
+    holes = ndimage.binary_fill_holes(figure) & ~figure
+    out = figure | holes
+    lab, n = ndimage.label(holes & screen, structure=np.ones((3, 3), bool))
+    if n:
+        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        big = np.zeros(n + 1, bool)
+        big[1:] = sizes >= min_px
+        out &= ~big[lab]
     return out
