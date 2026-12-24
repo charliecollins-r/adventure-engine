@@ -393,7 +393,12 @@ export interface PlayerAction {
 /** A counter shown on the HUD (breath, a lung-sac, a countdown). See ADVENTURE_SCHEMA → Meters. */
 /** A testing shortcut: a button that runs `effects` (e.g. hands over a section's items and moves you there). Remove before release. */
 /** A testing shortcut (setting.dev_skip). `menu: true` also shows it in the ☰ menu without ?dev (a temporary testing aid; packages never carry dev_skip). */
-export interface DevSkip { label: string; effects: Effect[]; menu?: boolean }
+export interface DevSkip {
+  label: string; effects: Effect[]; menu?: boolean;
+  /** The rooms a player has been in by this milestone: seeded as visited, so a shut way out names a room he has seen
+   *  (exit_hints) after a start here as after playing there. See ADVENTURE_SCHEMA → Passwords. */
+  seen_views?: string[];
+}
 
 /** A password (setting.passwords): a code that starts a fresh game in a later state. See ADVENTURE_SCHEMA → Passwords. */
 export interface Password {
@@ -412,6 +417,10 @@ export interface Password {
   /** When these all hold (checked after every move), the game shows him the code once ("Password: …, write it down"),
    *  pins it in the journal and adds it to the ☰ menu's Codes. Absent: never shown (a code only the builder hands out). */
   reveal_when?: Condition[];
+  /** The rooms a player has been in by this code's milestone (advkit.adventure.password_from_route(seen=True) reads them
+   *  from the route): seeded as visited, so the exit hints name the rooms he has seen, as after playing there. A code
+   *  started from a dev_skip takes that entry's `seen_views` too. */
+  seen_views?: string[];
 }
 
 export interface Meter {

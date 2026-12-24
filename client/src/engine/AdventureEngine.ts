@@ -1,6 +1,6 @@
 import { depthScaleAt, facingFromDelta, findPath, floorPointAbove, lookDistance, lookStop, nearestFloorPoint, pathLength, pointAlong } from './walkable';
 import { lineRoute } from './lines';
-import { passwordEffects, passwordList } from './passwords';
+import { passwordEffects, passwordList, passwordSeenViews } from './passwords';
 import { inRegion } from './sizes';
 import { enterPath, leavePath, leaveWith, runFade, runFlip, runSeconds, runSprite, sendsOff } from './comings';
 import type {
@@ -3286,6 +3286,7 @@ export class AdventureEngine {
   startFromPassword(p: Password): string[] {
     this.gameBegun = true;   // the opening (the first phase's on_enter) is not played: he is past it
     const messages = this.runEffects(passwordEffects(this.adventure, p));
+    this.seedSeenViews(passwordSeenViews(this.adventure, p));
     const list = passwordList(this.adventure);
     const at = list.findIndex((q) => q.id === p.id);
     for (const [i, q] of list.entries()) {
@@ -3294,6 +3295,20 @@ export class AdventureEngine {
     this.passwordsRevealed.add(p.id);
     this.passwordReveals = [];
     return messages;
+  }
+
+  /**
+   * Rooms a player has been in by a milestone (a password's or dev_skip's `seen_views`), counted as visited: put at
+   * the bottom of the view history (never on top, where a close-up's Back reads), each once, so the exit hints after a
+   * code start name the rooms a player who got there has seen (the independent panel's Blackmarsh round 26: after a
+   * code every shut door read as somewhere new).
+   */
+  seedSeenViews(ids: string[] | undefined): void {
+    const known = new Set(this.adventure.views.map((v) => v.id));
+    const add = [...new Set(ids ?? [])].filter((id) => known.has(id) && !this.viewHistory.includes(id) && id !== this._currentViewId);
+    if (!add.length) return;
+    this.viewHistory.unshift(...add);
+    this.posHistory.unshift(...add.map(() => null));
   }
 
   /** Run a list of effects outside any interaction (setting.dev_skip, tools). Returns the messages they produced. */

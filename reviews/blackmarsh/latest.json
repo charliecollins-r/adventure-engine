@@ -1,285 +1,318 @@
 {
-  "adventure": "blackmarsh",
-  "title": "Blackmarsh Supermax",
-  "date": "2026-12-23",
-  "commit": "9cbbc08",
-  "round": 25,
-  "panel": 5,
-  "status": "red",
-  "bar": "green = all five reviewers ready and every score 9 or more; the goal is a 9.4+ average",
-  "reviewers": "An independent five-reviewer panel (not the building agent) at 9cbbc08 (critic, player, designer, director, builder), with a Polish Lead's frame-by-frame pass recorded beside it but not counted; on its own material: the route played in the browser, real-mouse films of the deaths and the ending, the tour and the script.",
-  "average": 8.93,
-  "why": "Red at 8.93 against a 9.4+ target: two of five at 9 or more (Player 9.1, Designer 9.0). Found: the day-one exit hint names the pipe chase (shared player), the cornbread deal told, narration with his back turned (the toothpaste, the shower mirror, all four marsh lines), Kroll missing from two of his deaths and no blow before Food Fight, small told warnings, tips and hover names over staged moments, the intro's 'On the bus' over the door window, the abel secret on the route, beds that come round, stale test starts, ten silent route lines and a chiptune theme.",
-  "ceiling": {
-    "without_owner": 9.4,
-    "with_owner": 9.5,
-    "note": "Round 26 does the staging, the shared player fixes, the beds and test starts, voice batch 1 and the recorded theme and dawn cue (the owner's go on the credits)."
+ "adventure": "blackmarsh",
+ "title": "Blackmarsh Supermax",
+ "date": "2026-12-24",
+ "commit": "3bde2b7",
+ "round": 26,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the goal is a 9.4+ average",
+ "reviewers": "An independent five-reviewer panel (not the building agent) at 3bde2b7 (critic, player, designer, director, builder), with a Polish Lead's frame-by-frame pass recorded beside it but not counted; on its own material: the route played in the browser with the real mouse, real-mouse films of the deaths, the tour and the script.",
+ "average": 9.2,
+ "why": "Red at 9.20 (round 25: 8.93) against a 9.4+ target: every score 9 or more for the first time. Found: Tank's blow a pasted block thrown from a table away, Kroll a slit of a face in two deaths, the cornbread reach on the cart, the Lights Out warning and the dribble half staged, a long locked walk into the first meal, the Abel secret's payoff the route's line, two beds that come round, two death cards that repeat a word, hover names in scripted walks and exit hints after a code start (shared), and tour hygiene.",
+ "ceiling": {
+  "without_owner": 9.45,
+  "with_owner": 9.55,
+  "note": "Round 27 does the staging, the trim, the shared player fixes, the beds and the two cards; the five room pieces wait for the owner's go."
+ },
+ "personas": [
+  {
+   "persona": "critic",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel. Every score now 9 or more; what a skeptic still catches is a pasted fist, a slit of a face and a secret that pays off with the route's own line. (Readiness not recorded in the panel's summary: all five scored 9 or more, under the 9.4+ goal.)",
+   "improvements": [
+    {
+     "title": "Tank's swing is a pasted block",
+     "summary": "The fist before Food Fight is a pasted block of skin with no hand or upper arm, thrown from a table-width away.",
+     "where": "scripts/build_reactions.py tank_swing, parts/chow_hall.py",
+     "fix": "Redraw the arm and fist from his own standing frame; make the blow land on Gus.",
+     "gain": 0.08,
+     "effort": "M",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Kroll reads as a slit",
+     "summary": "face_kroll_night is 5 px wide, so the 2.2x push-in in Ring of Steel and Count Off shows a vertical slit.",
+     "where": "parts/cell.py, parts/shared.py count_off",
+     "fix": "Show his face at the food slot (or his body in the open door); keep the torch walk-on.",
+     "gain": 0.08,
+     "effort": "M",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The Abel secret's payoff is the route's 'Go on.'",
+     "summary": "\"Thank you, Abel.\" gets the same 'Go on.' as the route.",
+     "where": "parts/cell.py goodbye",
+     "fix": "His own moved answer, written and recorded.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Two death cards repeat a word",
+     "summary": "Extended Stay says 'thought' three times; Food Fight 'cornbread' and 'Tank' three times each (accepted end-card warnings).",
+     "where": "parts/cell.py, parts/chow_hall.py, scripts/narrator_takes.json",
+     "fix": "Reword and re-record with David; drop the accept.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    }
+   ]
   },
-  "personas": [
+  {
+   "persona": "player",
+   "score": 9.3,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel. A long locked walk into the first meal, and the code start's exit hints. (Readiness not recorded in the panel's summary: all five scored 9 or more, under the 9.4+ goal.)",
+   "improvements": [
     {
-      "persona": "critic",
-      "score": 8.9,
-      "potential": 9.4,
-      "ready": false,
-      "verdict": "Nearly there: a skeptic now catches only the told beats, Kroll's missing face in two deaths, the chiptune theme against recorded voices, and a spoiler on day one.",
-      "improvements": [
-        {
-          "title": "Day one names the pipe chase",
-          "summary": "Hovering the bolted floor grille on day one shows '→ The Pipe Chase': the exit hint names a room the player can't reach or know of yet.",
-          "where": "client/src/engine/AdventureEngine.ts exitHint()",
-          "fix": "Name a room only while the Move would take him there now (or once he has been there).",
-          "gain": 0.1,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "The cornbread deal told, not shown",
-          "summary": "At step 92 'I slide it over. Tank nods once.' plays over Gus standing where he sat down: no walk to the table, no slide, and Tank's nod comes with no tray moving.",
-          "where": "adventures/blackmarsh/scripts/parts/chow_hall.py tank_talk()",
-          "fix": "Walk him to Tank's table, play his reach set as the slide, then the line while Tank nods (play_animation frames).",
-          "gain": 0.1,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "No recorded score",
-          "summary": "The cell's theme and the dawn cue are chiptune stand-ins in a game whose voices and effects are recorded.",
-          "where": "scripts/make_audio.py, audio/",
-          "fix": "Record a cell theme and a dawn cue (ElevenLabs Music, the owner's go for up to 1,400 credits), cut as a seamless loop and a cue.",
-          "gain": 0.15,
-          "effort": "medium",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "Kroll missing from his deaths",
-          "summary": "Ring of Steel and Count Off show Kroll only as a 5-pixel slit in the door window, so the catch reads as nobody; Food Fight cuts from Tank standing to the card with no blow.",
-          "where": "adventures/blackmarsh/scripts/parts/cell.py, shared.py count_off(), chow_hall.py",
-          "fix": "Push the camera in on the window as his face comes, walk his torch onto Gus; Tank's fist cocked, a flash and a shake before Food Fight's card.",
-          "gain": 0.15,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        }
-      ]
+     "title": "A long locked stretch to the first meal",
+     "summary": "About 65 s locked from the showers' 'Done' to Tank's question, then about 42 s of cornbread.",
+     "where": "parts/cell.py forced_chow, parts/chow_hall.py FIRST_MEAL",
+     "fix": "The sax under the walk, the redundant stools line cut; keep every voiced story line.",
+     "gain": 0.08,
+     "effort": "M",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
     },
     {
-      "persona": "player",
-      "score": 9.1,
-      "potential": 9.4,
-      "ready": true,
-      "verdict": "Fair and readable; the day-one exit hint spoils the pipe chase and a secret comes free on the route.",
-      "improvements": [
-        {
-          "title": "Day one names the pipe chase",
-          "summary": "Hovering the bolted floor grille on day one shows '→ The Pipe Chase': the exit hint names a room the player can't reach or know of yet.",
-          "where": "client/src/engine/AdventureEngine.ts exitHint()",
-          "fix": "Name a room only while the Move would take him there now (or once he has been there).",
-          "gain": 0.1,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "A secret found on the winning route",
-          "summary": "The abel secret ('Thanked him by name') is set by 'Thank you, Preacher.', the route's own goodbye, so every player finds it.",
-          "where": "adventures/blackmarsh/scripts/parts/cell.py goodbye_choices()",
-          "fix": "Make it its own off-route choice ('Thank you, Abel.', the name he gave at the first knock).",
-          "gain": 0.05,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "The cornbread deal told, not shown",
-          "summary": "At step 92 'I slide it over. Tank nods once.' plays over Gus standing where he sat down: no walk to the table, no slide, and Tank's nod comes with no tray moving.",
-          "where": "adventures/blackmarsh/scripts/parts/chow_hall.py tank_talk()",
-          "fix": "Walk him to Tank's table, play his reach set as the slide, then the line while Tank nods (play_animation frames).",
-          "gain": 0.1,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        }
-      ]
+     "title": "The Lights Out warning reaches from anywhere",
+     "summary": "His hand goes up wherever he stands, not under the ceiling cage.",
+     "where": "parts/shared.py wet_fingers_warning",
+     "fix": "Walk him under the cage; a reach-up pose from his own frames.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
     },
     {
-      "persona": "designer",
-      "score": 9.0,
-      "potential": 9.4,
-      "ready": true,
-      "verdict": "The structure holds; the abel secret on the route and the cornbread deal told are the open items.",
-      "improvements": [
-        {
-          "title": "A secret found on the winning route",
-          "summary": "The abel secret ('Thanked him by name') is set by 'Thank you, Preacher.', the route's own goodbye, so every player finds it.",
-          "where": "adventures/blackmarsh/scripts/parts/cell.py goodbye_choices()",
-          "fix": "Make it its own off-route choice ('Thank you, Abel.', the name he gave at the first knock).",
-          "gain": 0.05,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "The cornbread deal told, not shown",
-          "summary": "At step 92 'I slide it over. Tank nods once.' plays over Gus standing where he sat down: no walk to the table, no slide, and Tank's nod comes with no tray moving.",
-          "where": "adventures/blackmarsh/scripts/parts/chow_hall.py tank_talk()",
-          "fix": "Walk him to Tank's table, play his reach set as the slide, then the line while Tank nods (play_animation frames).",
-          "gain": 0.1,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "Small told beats",
-          "summary": "The Lights Out warning ('I reach up toward the cage'), the Steam Bath warning ('Two steps in … I back out') and the basketball's dribble are lines over Gus standing still.",
-          "where": "adventures/blackmarsh/scripts/parts/shared.py wet_fingers_warning, chase.py right_passage, yard.py basketball",
-          "fix": "A reach, two steps in and back out, a crouch over the ball: each pose first, the line after.",
-          "gain": 0.08,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        }
-      ]
+     "title": "The dribble",
+     "summary": "He ends in front of the ball and the ball never moves.",
+     "where": "parts/yard.py basketball",
+     "fix": "End him beside it; bounce the ball in code-drawn frames.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
     },
     {
-      "persona": "director",
-      "score": 8.9,
-      "potential": 9.4,
-      "ready": false,
-      "verdict": "The marsh ending's four lines with his back to us, deaths without their people, the intro caption on the wrong shot, the beds that come round and the chiptune theme.",
-      "improvements": [
-        {
-          "title": "Narration with his back turned (Ground Rule 27)",
-          "summary": "The toothpaste pickup and the shower mirror's unscrewing say their lines over a pose with his back to us, and in the marsh ending all four closing lines are said by gus_king from behind.",
-          "where": "adventures/blackmarsh/scripts/parts/cell.py, showers.py, chase.py; scripts/build_marsh.py",
-          "fix": "End the pose before the line (pose `then`), and turn him to camera in the marsh: a front wading figure with a mouth, the king raised on the words.",
-          "gain": 0.15,
-          "effort": "medium",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "Kroll missing from his deaths",
-          "summary": "Ring of Steel and Count Off show Kroll only as a 5-pixel slit in the door window, so the catch reads as nobody; Food Fight cuts from Tank standing to the card with no blow.",
-          "where": "adventures/blackmarsh/scripts/parts/cell.py, shared.py count_off(), chow_hall.py",
-          "fix": "Push the camera in on the window as his face comes, walk his torch onto Gus; Tank's fist cocked, a flash and a shake before Food Fight's card.",
-          "gain": 0.15,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "Intro caption over the wrong shot",
-          "summary": "'On the bus, Gus Mulvaney…' is said over the door window, a shot after the bus.",
-          "where": "adventures/blackmarsh/scripts/parts/intro.py",
-          "fix": "Say it in the bus scene; keep the opening near 30 s.",
-          "gain": 0.05,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "Room beds come round; the credits name the old narrator",
-          "summary": "audio.py --check: all six beds' calls come back (self-correlation 0.97-1.0: a 10 s take laid end to end, the same coughs and drips); audio/CREDITS.md still names Robert as the death-card narrator.",
-          "where": "scripts/make_audio.py beds(), audio/CREDITS.md",
-          "fix": "Re-cut the recorded layers with regrained(avoid=calls), each event once a loop; name David.",
-          "gain": 0.08,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "No recorded score",
-          "summary": "The cell's theme and the dawn cue are chiptune stand-ins in a game whose voices and effects are recorded.",
-          "where": "scripts/make_audio.py, audio/",
-          "fix": "Record a cell theme and a dawn cue (ElevenLabs Music, the owner's go for up to 1,400 credits), cut as a seamless loop and a cue.",
-          "gain": 0.15,
-          "effort": "medium",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        }
-      ]
-    },
-    {
-      "persona": "builder",
-      "score": 8.8,
-      "potential": 9.3,
-      "ready": false,
-      "verdict": "Shared player code still lets tips and names over staged moments, the test starts are stale, and ten route lines are silent.",
-      "improvements": [
-        {
-          "title": "Tips and names over staged moments (shared player)",
-          "summary": "The first-item tip came up during a locked moment and over a death, and hover names showed during poses and locked lines.",
-          "where": "client/src/components/AdventurePlayer.tsx, GameView.tsx",
-          "fix": "Hold the tip, the hover name, the exit hint and the password banner while a pose, a locked line or a death card plays.",
-          "gain": 0.08,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "Test starts: stale secrets, a banner over the chase",
-          "summary": "The win test start's card says 'Secrets: 0 of 3' with called_abel set (the snapshots carry no secrets), and a code banner can come up during the chase and over deaths.",
-          "where": "adventures/blackmarsh/test-starts.json, client/src/codeBanner.ts",
-          "fix": "Regenerate the test starts; keep the banner off staged moments.",
-          "gain": 0.03,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "Silent lines on the route and a payoff line (batch 1)",
-          "summary": "10 of 219 route lines are silent (Gus at steps 72, 90, 92 and 136, Tank's three Ruiz lines, Dunleavy's slot line), and the sock's payoff line.",
-          "where": "scripts/voice_cues.json, audio/voice/",
-          "fix": "Record them in the cast voices (Gus Jerry B., Tank Coby, Dunleavy Rory), one take a line, under 700 credits.",
-          "gain": 0.15,
-          "effort": "small",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        },
-        {
-          "title": "Narration with his back turned (Ground Rule 27)",
-          "summary": "The toothpaste pickup and the shower mirror's unscrewing say their lines over a pose with his back to us, and in the marsh ending all four closing lines are said by gus_king from behind.",
-          "where": "adventures/blackmarsh/scripts/parts/cell.py, showers.py, chase.py; scripts/build_marsh.py",
-          "fix": "End the pose before the line (pose `then`), and turn him to camera in the marsh: a front wading figure with a mouth, the king raised on the words.",
-          "gain": 0.15,
-          "effort": "medium",
-          "who": "agent",
-          "status": "todo",
-          "needs_owner": false
-        }
-      ]
+     "title": "Exit hints after a code start",
+     "summary": "After a code start every shut door reads as somewhere new: the view history is empty.",
+     "where": "client/src/engine AdventureEngine.startFromPassword",
+     "fix": "Seed the milestone's rooms as visited (shared change, tested).",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
     }
-  ],
-  "not_counted": [
+   ]
+  },
+  {
+   "persona": "designer",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel. The deal and the secret are set up and pay off; the first meal's locked minute and a bed that repeats are what is left. (Readiness not recorded in the panel's summary: all five scored 9 or more, under the 9.4+ goal.)",
+   "improvements": [
     {
-      "persona": "polish",
-      "score": 8.9,
-      "verdict": "Recorded beside the panel, not counted in the average: the same staging finds at 200%, the marsh figure's back and the slit of a face at the window."
+     "title": "A long locked stretch to the first meal",
+     "summary": "About 65 s locked from the showers' 'Done' to Tank's question, then about 42 s of cornbread.",
+     "where": "parts/cell.py forced_chow, parts/chow_hall.py FIRST_MEAL",
+     "fix": "The sax under the walk, the redundant stools line cut; keep every voiced story line.",
+     "gain": 0.08,
+     "effort": "M",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The Abel secret's payoff is the route's 'Go on.'",
+     "summary": "\"Thank you, Abel.\" gets the same 'Go on.' as the route.",
+     "where": "parts/cell.py goodbye",
+     "fix": "His own moved answer, written and recorded.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The cornbread reach lands on the cart",
+     "summary": "The reach lands on the dish cart behind Tank's table; no tray moves and Tank doesn't nod.",
+     "where": "parts/chow_hall.py tank_talk",
+     "fix": "Walk him to the end of Tank's table, slide a tray, Tank nods (play_animation).",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The marsh and yard beds come round",
+     "summary": "audio.py --check still hears the marsh and yard beds repeat.",
+     "where": "scripts/make_audio.py beds",
+     "fix": "Re-cut with grained wind and one call each.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
     }
-  ],
-  "next": [
-    "Agent (round 26): the exit hint only for a way out the player can take or knows, the cornbread walked and slid, his lines after the pose or turned to camera (the toothpaste, the shower mirror, the marsh ending), Kroll seen in Ring of Steel and Count Off and Tank's blow before Food Fight, the warnings and the dribble staged, no tip, name or banner over a staged moment, 'On the bus' in the bus scene, the abel secret off the route, the beds re-cut, test starts regenerated, voice batch 1 (the ten route lines, the sock line), a recorded theme and dawn cue"
-  ],
-  "owner_asks": []
+   ]
+  },
+  {
+   "persona": "director",
+   "score": 9.1,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel. The lowest score: Tank's blow and Kroll's slit, the cornbread reach on the wrong table, the warning and the dribble half staged. (Readiness not recorded in the panel's summary: all five scored 9 or more, under the 9.4+ goal.)",
+   "improvements": [
+    {
+     "title": "Tank's swing is a pasted block",
+     "summary": "The fist before Food Fight is a pasted block of skin with no hand or upper arm, thrown from a table-width away.",
+     "where": "scripts/build_reactions.py tank_swing, parts/chow_hall.py",
+     "fix": "Redraw the arm and fist from his own standing frame; make the blow land on Gus.",
+     "gain": 0.08,
+     "effort": "M",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Kroll reads as a slit",
+     "summary": "face_kroll_night is 5 px wide, so the 2.2x push-in in Ring of Steel and Count Off shows a vertical slit.",
+     "where": "parts/cell.py, parts/shared.py count_off",
+     "fix": "Show his face at the food slot (or his body in the open door); keep the torch walk-on.",
+     "gain": 0.08,
+     "effort": "M",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The cornbread reach lands on the cart",
+     "summary": "The reach lands on the dish cart behind Tank's table; no tray moves and Tank doesn't nod.",
+     "where": "parts/chow_hall.py tank_talk",
+     "fix": "Walk him to the end of Tank's table, slide a tray, Tank nods (play_animation).",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The Lights Out warning reaches from anywhere",
+     "summary": "His hand goes up wherever he stands, not under the ceiling cage.",
+     "where": "parts/shared.py wet_fingers_warning",
+     "fix": "Walk him under the cage; a reach-up pose from his own frames.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The dribble",
+     "summary": "He ends in front of the ball and the ball never moves.",
+     "where": "parts/yard.py basketball",
+     "fix": "End him beside it; bounce the ball in code-drawn frames.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "The marsh and yard beds come round",
+     "summary": "audio.py --check still hears the marsh and yard beds repeat.",
+     "where": "scripts/make_audio.py beds",
+     "fix": "Re-cut with grained wind and one call each.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    }
+   ]
+  },
+  {
+   "persona": "builder",
+   "score": 9.2,
+   "potential": 9.5,
+   "ready": false,
+   "verdict": "Independent panel. Two shared player fixes (hover names in scripted walks, exit hints after a code) and tour hygiene. (Readiness not recorded in the panel's summary: all five scored 9 or more, under the 9.4+ goal.)",
+   "improvements": [
+    {
+     "title": "Hover names during scripted walks",
+     "summary": "A hover name rides beside the cursor while a traverse walks him (to the ball, to a pose).",
+     "where": "client/src/staged.ts, GameView, AdventurePlayer",
+     "fix": "A scripted walk counts as a staged moment (shared player change, tested).",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Exit hints after a code start",
+     "summary": "After a code start every shut door reads as somewhere new: the view history is empty.",
+     "where": "client/src/engine AdventureEngine.startFromPassword",
+     "fix": "Seed the milestone's rooms as visited (shared change, tested).",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Tools and tour",
+     "summary": "death-lights-out needs dark: true; warning-steam-bath shoots before its line; Hand and item stops lack clicks: true; the sprite-not-lit accept names a stale sheet; a one-pixel nub on Tank's crown; route step 90's maxWait.",
+     "where": "scripts/playthrough/tour.json, parts/sound.py, build_props.py crown()",
+     "fix": "Fix each.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    },
+    {
+     "title": "Two death cards repeat a word",
+     "summary": "Extended Stay says 'thought' three times; Food Fight 'cornbread' and 'Tank' three times each (accepted end-card warnings).",
+     "where": "parts/cell.py, parts/chow_hall.py, scripts/narrator_takes.json",
+     "fix": "Reword and re-record with David; drop the accept.",
+     "gain": 0.05,
+     "effort": "S",
+     "who": "agent",
+     "status": "todo",
+     "needs_owner": false
+    }
+   ]
+  }
+ ],
+ "not_counted": [
+  {
+   "persona": "polish",
+   "score": 9.0,
+   "verdict": "Recorded beside the panel, not counted in the average: the fist block, the slit, Tank's crown nub and the stale tour stops at 200%."
+  }
+ ],
+ "next": [
+  "Agent (round 27): (1) Tank's swing is a pasted block; (2) Kroll reads as a slit; (3) The cornbread reach lands on the cart; (4) The Lights Out warning reaches from anywhere; (5) The dribble; (6) A long locked stretch to the first meal; (7) The Abel secret's payoff is the route's 'Go on.'; (8) The marsh and yard beds come round; (9) Two death cards repeat a word; (10) Hover names during scripted walks; (11) Exit hints after a code start; (12) Tools and tour"
+ ],
+ "owner_asks": []
 }

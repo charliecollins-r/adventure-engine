@@ -147,18 +147,33 @@ add(obj("dandelion", "Dandelion", "A dandelion in a crack.", 255, 480, 62, 85, [
 ], color="rgba(240,220,60,0.45)"))
 
 BALL_SPOT = take_spot("crouch_down", (789, 560), "right")   # the hands on the flat ball
+BALL_BACK = (BALL_SPOT[0] - 70, BALL_SPOT[1], "right")      # a step back to its left: beside the ball, not in front
+# the ball's bounce, over the painted ball (build_reactions.py ball_bounce: 12 frames at 6 fps, played twice by the pose)
+_ball = add(obj("yard_ball", "", "", 786, 581.3, 68, 68, [], visible=False,
+        sprite=sp("yard_ball", 34, 34, 12, 6, pass_through=True, filter="none")))
+_ball["layer"] = "front"   # in front of his crouch: the ball bouncing under his hands, not hidden behind his knees
+# the yard where the painted ball lay, shown with it (under him: it takes the painting's own ball out of the frame)
+add(obj("yard_ball_floor", "", "", 786, 581.3, 68, 68, [], visible=False,
+        sprite=sp("yard_ball_floor", 34, 34, pass_through=True, filter="none")))
 add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, [
     I("look", M("A basketball, flat as a pancake. There's no hoop. There's never been a hoop. Somebody's idea of a joke, or of rehabilitation.")),
     # shown (the independent panel's round 25: told over him standing still): his hands down on the ball, twice
     # (the crouch over it, from where take_spot puts the hands on it), then the line turned to us
+    # Round 26: the ball never moved and he stood up in front of it: it bounces now (yard_ball, the painting's own ball
+    # lifted and dropped in whole pixels, build_reactions.py; shown only while the pose plays), and he steps back
+    # beside it (BALL_BACK, left of it) before the line
     I("hand", {"type": "traverse", "from_here": True, "path": [list(BALL_SPOT[:2])], "sprite_set": "walk", "facing": "right",
-               "then": [TAKE("crouch_down", "right", times=2, then=[M("I dribble it. It goes \"fwump\" and stays on the floor.")])]}),
+               "then": [{"type": "play_pose", "facing": "right",
+                         "steps": [{"sprite_set": "crouch_down", "seconds": 1.1, "effects": [SHOW("yard_ball_floor"), SHOW("yard_ball")], "at_frame": 0},
+                                   {"sprite_set": "crouch_down", "seconds": 1.1}],
+                         "then": [HIDE("yard_ball"), HIDE("yard_ball_floor"), {"type": "traverse", "path": [list(BALL_BACK[:2])], "sprite_set": "walk", "facing": "right",
+                                  "then": [M("I dribble it. It goes \"fwump\" and stays on the floor.")]}]}]}),
     I("talk", M("\"Nice dribble,\" I tell it. It does not dribble.")),
 ], color="rgba(220,120,60,0.40)", walk_to=(730, 600, "right")))   # left of it: Preacher sits right of the ball
 
 V["yard"] = view("yard", "Yard Cage", None, AT_PINES[:2],
     ["dunleavy_smoke", "camera_head", "cage_roof", "yard_gate", "treeline", "yard_camera", "preacher_yard", "yard_drain",
-     "dandelion", "basketball", "sock_on_roof", "hook_thread", "gus_mirror", "gus_hook", "drone_flyin", "yard_drone"],
+     "dandelion", "basketball", "yard_ball_floor", "yard_ball", "sock_on_roof", "hook_thread", "gus_mirror", "gus_hook", "drone_flyin", "yard_drone"],
     on_enter=[IF([F("bribed"), F("order_sent"), NF("sock_got")], [SOUND("padlock_snap"), DELAY(0.6, [SOUND("lighter")]), DELAY(1.6, [M("\"Twenty minutes. I smoke slow.\"", speaker="Dunleavy")])],
                  [M("Dunleavy locks the gate behind me and leans on the fence outside, watching.")]),
               # the first visit, about 20 s in: Birdie's drone crosses far over the treeline (foreshadowing the drop)

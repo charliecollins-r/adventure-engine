@@ -93,9 +93,30 @@ RUIZ_LESSON = [
     M("\"And a page Ruiz tears out and marks paid? That guard owes whoever brought it. Remember that, new man.\"", speaker="Tank"),
     M("A guard on somebody's books is a guard with a price. Worth knowing, in a place where guards hold every key."),
 ]
+# The deal shown (the independent panel's round 26: the reach landed on the dish cart behind, and no tray moved): he
+# stands at the end of Tank's table (AT_TABLE: his hand on its top, side-on), and with his hand on it the tray slides
+# down the table to Tank (cornbread_tray, build_reactions.py: a steel tray and its square of cornbread, drawn in code),
+# then Tank nods (reactions.py SAID) as he says so. The tray is shown and hidden in the same move (hide_at_end), so no
+# state is left (a new meal each visit; nothing in the proof).
+TRAY_FROM, TRAY_TO = (300, 546), (196, 528)    # the tray's bottom-centre under his hand, and in front of Tank
+def TRAY_SLIDE():
+    return [SHOW("cornbread_tray"), MOVE_OBJ("cornbread_tray", [TRAY_FROM, TRAY_TO], 0.9, hide_at_end=True, fade_out=0.4)]
+
 def SLID():
     return [M("I slide it over. Tank nods once. In here that's a friendship. I'll take it."),
             M("\"Your neighbor. The old man. Took care of me my first year. You get him something nice.\"", speaker="Tank")]
+
+# Food Fight's card (round 26: "cornbread" and "Tank" were each said three times; reworded and re-recorded by David)
+FOOD_FIGHT = "You told Tank to get his own cornbread. He did, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread."
+# The swing and punch frames (build_reactions.py tank_swing) are 125 game px wide, his body at x `lean` in them
+# (1 cocked, 5 punching) where it is at 0 in his 67-wide standing frame: placed so his body stands where it stood, the
+# cocked frame's anchor is TANK_STAND_X + (125 - 67) - 2 * lean. He comes TANK_STEP along the table (still behind it:
+# the table runs to x 328) so the punch's fist (its frame's column 108) reaches Gus's chest at AT_TABLE.
+TANK_STAND_X, TANK_EDGE_Y = 127, 509.3
+TANK_SWING_X = TANK_STAND_X + (125 - 67) - 2 * 1
+TANK_STEP = 84
+TANK_AT_GUS = (TANK_SWING_X + TANK_STEP, TANK_EDGE_Y)
+TANK_PUNCH_X = TANK_STAND_X + (125 - 67) - 2 * 5 + TANK_STEP
 
 def tank_talk():
     return DLG("\"That your cornbread?\"", [
@@ -103,14 +124,16 @@ def tank_talk():
         # first meal's answer goes on to Ruiz (chow_left "2" holds only during the first visit)
         # shown, not told (the independent panel's round 25): he steps up to Tank's table and slides the tray over with
         # his own hand-out frame (the reach set, side-on), then says it turned to us while Tank nods (reactions.py SAID)
-        CH("\"It's your cornbread, Tank.\"", [TRAVERSE([AT_TANK[:2]], from_here=True, facing="left", then=[
-            {"type": "play_pose", "facing": "left", "steps": [{"sprite_set": "reach", "seconds": 1.0, "sound": "tray_clank"}], "then": [
+        CH("\"It's your cornbread, Tank.\"", [TRAVERSE([AT_TABLE[:2]], from_here=True, facing="left", then=[
+            {"type": "play_pose", "facing": "left", "steps": [{"sprite_set": "take", "seconds": 1.2, "sound": "tray_clank", "effects": TRAY_SLIDE(), "at_frame": 1}], "then": [
                 # one talk per branch (chain_all: a branch inside a talk holds one voiced line, and the Ruiz lesson is
                 # voiced since batch 7): the first meal's goes on to Ruiz
                 IF([F("chow_left", "2")], SLID() + copy.deepcopy(RUIZ_LESSON), SLID())]}])]),
         # no near miss (the owner, Dec 19 2026: "we don't have to be so forgiving"): Dunleavy warned him on the walk
         # over (TANK_TIP, cell.py), so the wrong answer kills; Tank gets up (tank_stand, below) and the card follows
-        CH("\"Get your own.\"", [TRAVERSE([AT_TANK[:2]], from_here=True, facing="left", then=[SF("tank_standing"), CAUGHT(DIE("Food Fight", "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread."), STEP_(0.8, SF("tank_swing"), sound="tray_clank"), STEP_(1.6, CUE("flash"), CUE("shake"), set_="collapse"), facing="left")])]),
+        # the blow lands (the independent panel's round 26: a fist thrown from a table-width away): Tank up (0.6 s),
+        # his fist cocked, along the table to the end where Gus stands (TANK_COMES), then the punch as Gus buckles
+        CH("\"Get your own.\"", [TRAVERSE([AT_TABLE[:2]], from_here=True, facing="left", then=[SF("tank_standing"), CAUGHT(DIE("Food Fight", FOOD_FIGHT), STEP_(0.6), STEP_(0.5, SF("tank_swing"), sound="tray_clank"), STEP_(0.5, MOVE_OBJ("tank_swing", [TANK_AT_GUS], 0.45)), STEP_(1.6, SF("tank_punch"), CUE("flash"), CUE("shake"), set_="collapse"), facing="left")])]),
         CH("\"Look! A guard!\"", [M("Tank doesn't look. Tank laughs, a sound like a truck starting, and takes the cornbread anyway. Fair.")]),
         # asking before paying: the cornbread is the price of the answer
         CH("\"Who's the man in the corner?\"", [IF([F("chow_left", "2")],
@@ -135,8 +158,15 @@ add(obj("tank_stand", "Tank", "A very large man, standing.", 127, 509.3, 138, 20
 # the blow before Food Fight's card (the independent panel's round 25: the card came with no blow shown): Tank's fist
 # cocked by his head, leaning two pixels toward Gus (build_reactions.py tank_swing, drawn from his standing frame),
 # then a flash and a shake as Gus goes down; a flag set only on the way to the card, read only by these two pictures
-add(obj("tank_swing", "Tank", "A very large man, swinging.", 133, 509.3, 146, 206, [],
-        color=PERSON, sprite=sp("chow_tank_swing", 73, 79, pass_through=True), visible_when=[F("tank_swing")]))
+add(obj("tank_swing", "Tank", "A very large man, swinging.", TANK_SWING_X, TANK_EDGE_Y, 250, 206, [],
+        color=PERSON, sprite=sp("chow_tank_swing", 125, 79, pass_through=True), visible_when=[F("tank_swing"), NF("tank_punch")]))
+# the punch, at the table's end (in front of Gus's figure, so the fist lands on him and not behind him)
+_punch = add(obj("tank_punch", "Tank", "A very large man, punching.", TANK_PUNCH_X, TANK_EDGE_Y, 250, 206, [],
+        color=PERSON, sprite=sp("chow_tank_punch", 125, 79, pass_through=True), visible_when=[F("tank_punch")]))
+_punch["layer"] = "front"
+# the cornbread's tray, slid down Tank's table (TRAY_SLIDE): shown only while it slides
+add(obj("cornbread_tray", "", "", TRAY_FROM[0], TRAY_FROM[1], 32, 16, [], visible=False,
+        sprite=sp("cornbread_tray", 16, 6, pass_through=True)))
 
 def ruiz_takes_radio():
     return [M("I hand him Shoes's little radio. Sorry, Shoes. I'll owe you a saxophone. Ruiz clicks it on and closes his eyes for a whole bar."),
@@ -193,25 +223,23 @@ add(obj("chow_clock", "Clock", "A big wall clock behind a cage.", 441, 111, 77, 
     I("talk", M("\"Slow down.\" It doesn't. Typical.")),
 ]))
 
-# The first meal: the one table where nobody stares is across from Tank; Gus walks over from the door as he says so,
-# and Tank opens with the cornbread question only once the line is read (after_said: its reading time while it has no
-# take), so the menu never stacks on the line (round 20). He arrives after the walk's voiced line has finished
-# (forced_chow waits for it), so nothing is talking. The words say what the picture shows: a hall of empty stools, and
-# no tray in his hands (round 20: "exactly one free in the whole room", "tray in hand").
-TANK_SEAT = (382, 650, "left")   # the floor's left edge, side-on to Tank, clear of his legs (the tank_legs stand spot)
-SEAT_LINE = "Plenty of empty stools. Only one where nobody's watching the new guy: across from the biggest man I've ever seen eat."
+# The first meal: the one table where nobody stares is across from Tank (Dunleavy's tip on the walk over named him);
+# Gus walks in from the door and on to the end of Tank's table, and Tank opens with the cornbread question. Round 26
+# (the independent panel: about 65 s locked from the showers' "Done" to Tank's question): the stools line that said
+# so again is cut (the walk shows it), and the walk to the table is the walk-in's own continuation, held as one locked
+# moment (SEQ locked: no click lands mid-walk), so the question comes about 3 s after the door.
 # The walk to Tank waits for his walk in from the door to end (WALK_IN_S: a traverse taken during the walk-in is dropped
-# by the player's walk-in, so he stood in the aisle while the game had him at the table), then the menu once the line
-# is read (its take, or its reading time from the line's own start: SEAT_READ).
+# by the player's walk-in, so he stood in the aisle while the game had him at the table), then the menu once he is
+# there (TO_TABLE_S, his walk from the door's arrival spot to the table's end).
 WALK_IN_S = 2.0
-SEAT_READ = round((voicekit.say_seconds(SEAT_LINE, VOICES, os.path.join(HERE, "..")) if SEAT_LINE in VOICES else voicekit.reading_seconds(SEAT_LINE)) - WALK_IN_S + 0.5, 2)
+TO_TABLE_S = 2.4
 FIRST_MEAL = [IF([F("chow_left", "2")], [SEQ(
-    BEAT_(M(SEAT_LINE, lock_input=True)),
-    BEAT_({"type": "traverse", "from_here": True, "path": [list(TANK_SEAT[:2])], "sprite_set": "walk", "facing": TANK_SEAT[2]}, wait=WALK_IN_S),
-    BEAT_(tank_talk(), wait=max(SEAT_READ, 2.6)))])]   # at least his walk to the table (about 2.2 s)
+    BEAT_([]),
+    BEAT_({"type": "traverse", "from_here": True, "path": [list(AT_TABLE[:2])], "sprite_set": "walk", "facing": AT_TABLE[2]}, wait=WALK_IN_S),
+    BEAT_(tank_talk(), wait=TO_TABLE_S), locked=True)])]
 
 V["chow_hall"] = view("chow_hall", "Chow Hall", None, (540, 640),
-    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "tank_swing", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",
+    ["chow_shoes", "chow_guard", "serving_line", "kitchen_door", "dish_cart", "left_table", "spoon_on_table", "tank", "tank_stand", "tank_swing", "tank_punch", "cornbread_tray", "ruiz", "tank_legs", "tank_stand_legs", "ruiz_legs",
      "chow_clock", "metal_detector"], on_enter=FIRST_MEAL,
     hints=[
     H("Twenty minutes with other people. Talk to them: Shoes on the line, Ruiz in the corner, and be nice to Tank."),

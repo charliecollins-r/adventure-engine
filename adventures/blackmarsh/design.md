@@ -273,3 +273,15 @@ Ring of Steel and Count Off (the camera pushes in on the window, his torch walks
 before Food Fight's card; the Lights Out warning reaches, the Steam Bath warning steps in and backs out, the ball is
 dribbled. "On the bus" is said over the bus. The abel secret is its own goodbye, "Thank you, Abel." (the name he gave at
 the first knock), off the route. Ten route lines, the sock's payoff and the new goodbye are voiced (batch 7).
+
+## Round 27 (Dec 24 2026): the independent panel's round 26
+
+The blows land and the faces read: Tank comes along his table with his fist cocked and the punch meets Gus's head
+(`chow_tank_swing`, `chow_tank_punch`: his own arm and fist from his standing frame); at night Kroll's face fills the food
+slot, cap, mirrored lenses and moustache (`kroll_slot_night`), not the window's sliver. The cornbread is answered from
+the end of Tank's table with a tray sliding down it to Tank, who nods. The Lights Out warning is a reach up on his toes
+under the cage; the ball bounces under his hands and he steps back beside it. The first meal's walk is one locked
+moment straight to Tank's question (the stools line is cut, the radio's sax plays under Dunleavy's walk on that
+evening). "Thank you, Abel." gets Preacher's own moved answer. Food Fight and Extended Stay say no word three times
+(re-recorded by David). The marsh and yard beds no longer come round. After a code, the exit hints know the rooms the
+code's milestone has seen (`seen_views`).

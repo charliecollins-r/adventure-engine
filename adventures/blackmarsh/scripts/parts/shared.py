@@ -234,6 +234,7 @@ SHAKEDOWN_WHISPER = "Then a whisper, passed cell to cell down the tier: \"Shaked
 # proof folds); the night before the shakedown the whisper comes knocking down the pipes, the camera on the door.
 KROLL_PAUSE = "Keys, then boots, and they stop at my door. A long look through the glass at a man lying very still. Then the keys walk on."
 DOOR_GLASS = (832, 290)   # the door window (the faces at SLIT_NIGHT), for a push in
+DOOR_SLOT = (830, 330)    # the night door's food slot (kroll_slot, 365-405) with the window above it, for a push in
 CENTRE = (480, 360)
 LIGHTS_OUT = [
     *DAY.to("night"), SF("went_out", "true"), HIDE("tray"), HIDE("shoes_face"), *MORNING_OVER, SF("ate_chow", "false"),
@@ -399,8 +400,9 @@ def count_off():
                    STEP_(2.2),
                    # round 25: the camera pushes in on the window as Kroll's face comes to it (a slit otherwise), then
                    # back out as his torch walks up the empty bunk
-                   STEP_(1.2, SHOW("kroll_face"), zoom_on(DOOR_GLASS, 2.2, 0.6), sound="kroll_round"),
-                   STEP_(2.6, zoom_on(CENTRE, 1, 0.6), *torch_walks(TORCH_IN, 2.2)),
+                   # round 26: his face at the food slot, not the window's 5-pixel slit (kroll_slot, build_reactions.py)
+                   STEP_(1.2, SOUND("slot_clank"), SHOW("kroll_slot"), zoom_on(DOOR_SLOT, 2.4, 0.6), sound="kroll_round"),
+                   STEP_(2.6, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(TORCH_IN, 2.2)),
                    STEP_(1.8, CUE("red_pulse"), sound="siren_distant"))]
 
 def crawl_warning(verb, when):
@@ -431,10 +433,18 @@ def lit_after(line):
     mid-line, he comes back to the lit tunnel."""
     return SEQ(BEAT_(M(line), *LIT), after_said(line, *light_up(deeds=False), gap=0.3))
 
+# where he stands under the caged ceiling light (ceiling_light, 444-520 wide): the back of the floor, straight below it
+UNDER_CAGE = (482, 562, "up")
+
+
 def wet_fingers_warning(spork):
-    # shown (the independent panel's round 25): his hand up toward the cage first, then the line turned to us
-    return I("use_item", [TAKE("take_up", "up", SF("light_warned"),
-                               then=[M("I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that.")])],
+    # shown (the independent panel's round 25): his hand up toward the cage first, then the line turned to us. Round
+    # 26: he reached from wherever he stood; now he walks under the cage and goes up on his toes, the hand up at it
+    # (gus_reach_up, build_reactions.py), then the line
+    return I("use_item", [{"type": "traverse", "from_here": True, "path": [list(UNDER_CAGE[:2])], "sprite_set": "walk",
+                           "facing": "up", "then": [
+                               {"type": "play_pose", "facing": "up", "steps": [{"sprite_set": "reach_up", "seconds": 1.6, "effects": [SF("light_warned")], "at_frame": 1}],
+                                "then": [M("I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that.")]}]}],
              [NF("light_warned")], item=spork)
 
 

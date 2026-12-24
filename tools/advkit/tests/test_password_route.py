@@ -39,6 +39,18 @@ class PasswordFromRoute(unittest.TestCase):
         self.assertEqual(eff[-1], {"type": "set_view", "view": "room"})
         self.assertEqual(p["reveal_when"], [F("opened")])
 
+    def test_seen_views_from_route(self):
+        a = scn()
+        a["views"].append({"id": "hall", "name": "Hall", "background_key": "hall", "objects": ["back"]})
+        a["views"][0]["objects"].append("door")
+        o = a["objects"][0]
+        a["objects"] += [dict(o, id="door", interactions=[I("move", [{"type": "set_view", "view": "hall"}])]),
+                         dict(o, id="back", interactions=[I("move", [{"type": "set_view", "view": "room"}])])]
+        route = [{"do": "interact", "obj": "door", "verb": "move"}, {"do": "interact", "obj": "back", "verb": "move"}]
+        p = password_from_route(a, route, "back", "Back", "BACKED", seen=True)
+        self.assertEqual(p["seen_views"], ["hall"])          # the room it ends in is not listed
+        self.assertNotIn("seen_views", password_from_route(a, route, "back", "Back", "BACKED"))
+
     def test_route_a_player_cannot_take_fails(self):
         with self.assertRaises(AssertionError):
             password_from_route(scn(), [{"do": "interact", "obj": "nothing", "verb": "hand"}], "x", "X", "XXXX")

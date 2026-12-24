@@ -36,6 +36,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
 sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "tools"))
+sys.path.insert(0, HERE)
 from advkit import sprites as S  # noqa: E402
 
 os.chdir(ROOT)
@@ -133,37 +134,239 @@ def tank():
         d[hole] = fr[0][hole]
     return fr + [d1, d2], {"pad": 0, "base_columns": 13, "added": [{"from": 0, "dx": 0, "dy": 1}, {"from": 0, "dx": 0, "dy": 2}]}
 
-SWING_ARM = (55, 50, 67, 79)      # Tank standing: his right forearm and fist (x0, y0, x1, y1 on chow_tank_stand.png)
-SWING_LIFT, SWING_OUT, SWING_LEAN, PAD_R = 27, 3, 2, 6
+# Tank's blow before Food Fight's card, in two frames from his standing frame (no new picture): the independent panel's
+# round 26 found the round-25 swing a pasted block of forearm with no hand or upper arm, thrown from a table-width
+# away. Now his right arm is his own: the hanging sleeve turned out from the shoulder as the upper arm, his forearm
+# (its own pixels, the standing bust's rows 44 down) bent up from the elbow with a fist by his head (cocked), then
+# straight out at shoulder height with the fist leading (the punch); the fists are drawn in his forearm's own three
+# skin tones. The generator walks him (the cocked frame) along the table to Gus before the punch lands.
+SWING_EXT = 58                    # px of frame added on his right for the arm
+SWING_FOREARM = 24                # forearm px kept (elbow to wrist)
+
+
+def _tank_arm():
+    """His standing frame split into body and right forearm, plus the sleeve and forearm turned to point right and
+    his skin's three tones (dark, mid, light)."""
+    a = np.array(Image.open("sprites/chow_tank_stand.png").convert("RGBA"))
+    h, w = a.shape[:2]
+    body, arm = a.copy(), np.zeros_like(a)
+    for y in range(44, h):
+        gap = [x for x in range(50, w) if a[y, x, 3] == 0]      # the gap between his side and his hanging arm
+        e = gap[0] if gap and y >= 52 else 55
+        arm[y, e:] = a[y, e:]
+        body[y, e:] = 0
+        if body[y, e - 1, 3]:
+            body[y, e - 1, :3] = OUTLINE
+    fore = arm[44:h, 50:w]
+    cols = np.nonzero(fore[..., 3].any(0))[0]
+    fore = fore[:, cols.min():cols.max() + 1]
+    sleeve = a[26:47, 52:w].copy()
+    sleeve[..., 3] = np.where(sleeve[..., 3] > 0, 255, 0)
+    skin = fore[fore[..., 3] > 0][:, :3].astype(int)
+    lum = skin @ np.array([0.3, 0.59, 0.11])
+    order = np.argsort(lum)
+    tones = [tuple(int(c) for c in skin[order[int(len(order) * q)]]) for q in (0.15, 0.5, 0.85)]
+    return a, body, fore, np.rot90(sleeve, 1)[::-1], np.rot90(fore, 1)[::-1], tones
+
+
+def _fist(wd, ht, tones, side):
+    """A closed fist in `tones`: knuckles lit toward the blow (side: pointing right) or up (from the front), the
+    fingers' creases across it, outlined."""
+    f = np.zeros((ht, wd, 4), np.uint8)
+    yy, xx = np.mgrid[0:ht, 0:wd]
+    m = ((xx - (wd - 1) / 2) / (wd / 2)) ** 4 + ((yy - (ht - 1) / 2) / (ht / 2)) ** 4 <= 1.0
+    dark, mid, light = ((*t, 255) for t in tones)
+    f[m] = mid
+    if side:
+        f[m & (xx > wd * 0.62)] = light
+        f[m & (yy > ht * 0.78)] = dark
+        for y in (int(ht * 0.32), int(ht * 0.52), int(ht * 0.72)):
+            f[y, int(wd * 0.35):wd - 2] = dark
+        f[2:int(ht * 0.6), int(wd * 0.22)] = dark            # the thumb's edge over the fingers
+    else:
+        f[m & (yy < ht * 0.4)] = light
+        f[m & (xx > wd * 0.78)] = dark
+        for x in (int(wd * 0.32), int(wd * 0.52), int(wd * 0.72)):
+            f[1:int(ht * 0.45), x] = dark
+    edge = np.zeros_like(m)
+    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        edge |= m & ~np.roll(np.roll(m, dy, 0), dx, 1)
+    f[edge] = (*OUTLINE, 255)
+    return f
+
+
+def _over(dst, src, x, y):
+    """`src` drawn over `dst` with its top-left at (x, y), clipped to `dst`."""
+    sy0, sx0 = max(0, -y), max(0, -x)
+    sy1, sx1 = min(src.shape[0], dst.shape[0] - y), min(src.shape[1], dst.shape[1] - x)
+    if sy1 <= sy0 or sx1 <= sx0:
+        return
+    part = src[sy0:sy1, sx0:sx1]
+    m = part[..., 3] > 0
+    dst[y + sy0:y + sy1, x + sx0:x + sx1][m] = part[m]
 
 
 def tank_swing():
-    """Tank's cocked fist (above): the standing bust leaned SWING_LEAN px to his right, the forearm turned up from the
-    elbow (flipped, lifted SWING_LIFT) and moved SWING_OUT out, on a frame PAD_R px wider (same height, same bottom-left, so it stands where he stands)."""
-    a = np.array(Image.open("sprites/chow_tank_stand.png").convert("RGBA"))
+    """chow_tank_swing.png (the fist cocked by his head, his upper arm out from the shoulder, leaning back a pixel) and
+    chow_tank_punch.png (the arm straight out at shoulder height, leaning in four): both on a frame SWING_EXT wider on
+    his right, his body at the same place in it as in his standing frame plus the lean (so the generator can place
+    them by his standing anchor)."""
+    a, body, fore, sleeve_h, fore_h, tones = _tank_arm()
     h, w = a.shape[:2]
-    out = np.zeros((h, w + PAD_R, 4), np.uint8)
-    x0, y0, x1, y1 = SWING_ARM
-    arm = a[y0:y1, x0:x1][::-1].copy()     # turned up: the elbow stays at the sleeve, the fist goes up past it
-    body = a.copy()
-    body[y0:y1, x0:x1] = 0
-    out[:, SWING_LEAN:SWING_LEAN + w] = body
-    # the fist's top was the table edge's cut: rounded off (its corners cleared) and closed with his outline
-    cols = np.nonzero(arm[0, :, 3])[0]
-    if len(cols):
-        arm[0, cols[:2]] = 0
-        arm[0, cols[-2:]] = 0
-        arm[1, [cols[0], cols[-1]]] = 0
-        top = np.nonzero(arm[0, :, 3])[0]
-        arm[0, top, :3] = OUTLINE
-        for x in (cols[0], cols[-1]):
-            arm[1, x] = (*OUTLINE, 255) if arm[2, x, 3] else arm[1, x]
-    m = arm[..., 3] > 0
-    ty, tx = y0 - SWING_LIFT, x0 + SWING_LEAN + SWING_OUT
-    region = out[ty:ty + arm.shape[0], tx:tx + arm.shape[1]]
-    region[m] = arm[m]
-    S.save_sheet([out], "sprites/chow_tank_swing.png", frame_rate=0, scale=2.0)
-    return out.shape
+    out = {}
+    for kind, lean in (("swing", 1), ("punch", 5)):
+        f = np.zeros((h, w + SWING_EXT, 4), np.uint8)
+        b = body.copy()
+        if kind == "punch":                       # the hanging sleeve goes up with the arm: his side closed with outline
+            b[26:47, 55:w] = 0
+            for y in range(26, 47):
+                xs = np.nonzero(b[y, :, 3])[0]
+                if len(xs):
+                    b[y, xs.max(), :3] = OUTLINE
+            _over(f, b, lean, 0)
+            sy = 27
+            _over(f, sleeve_h, lean + 50, sy)
+            fx = lean + 50 + sleeve_h.shape[1] - 2
+            fa = fore_h[:, :SWING_FOREARM]
+            _over(f, fa, fx, sy + (sleeve_h.shape[0] - fa.shape[0]) // 2)
+            _over(f, _fist(12, 12, tones, True), fx + fa.shape[1] - 2, sy + (sleeve_h.shape[0] - 12) // 2)
+        else:
+            _over(f, b, lean, 0)
+            sy = 24
+            _over(f, sleeve_h, lean + 50, sy)
+            ex = lean + 50 + sleeve_h.shape[1] - fore.shape[1] + 1
+            _over(f, fore[:SWING_FOREARM][::-1], ex, sy + sleeve_h.shape[0] - SWING_FOREARM + 2)
+            _over(f, _fist(12, 11, tones, False), ex, sy + sleeve_h.shape[0] - SWING_FOREARM - 9)
+        S.save_sheet([f], f"sprites/chow_tank_{kind}.png", frame_rate=0, scale=2.0)
+        out[kind] = f.shape
+    return out
+
+
+# Kroll seen at night (the independent panel's round 26: the night face is a 5-pixel sliver in the door window, so the
+# push-in showed a vertical slit): he bends to the food slot and his face fills its opening, cap brim, mirrored
+# lenses and moustache, read from his own whole-figure sheet (build_props.kroll_frames, his standing frame, on the
+# sheet's own grid: 5.375 raw px a game px) and lit by the night (the corridor's blue, his torch warm from below).
+NIGHT_SLOT = (406, 133, 424, 152)       # the night door's food slot, game px of cell_night.webp (x0, y0, x1, y1)
+KROLL_FACE_ROWS = (3, 16)               # his figure's rows from the cap's brim to the moustache's foot
+KROLL_NIGHT = np.array([0.72, 0.78, 0.95])
+
+
+def kroll_slot():
+    import build_props as bp
+    sys.argv = sys.argv[:1]
+    ka, frames = bp.kroll_frames()
+    img, at = frames[0]
+    fig = bp.shrink(img, ka, 1 / 5.375, at)
+    bg = np.asarray(Image.open("backgrounds/cell_night.webp").convert("RGB"))[2::4, 2::4].astype(int)
+    x0, y0, x1, y1 = NIGHT_SLOT
+    region = bg[y0:y1, x0:x1]
+    # the slot's opening: the light panel inside its dark frame (the painting's flat hatch, flood-filled from its middle)
+    from scipy import ndimage
+    light = region.sum(2) >= 190
+    lab, _ = ndimage.label(light)
+    hole = lab == lab[(y1 - y0) // 2, (x1 - x0) // 2]
+    out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    out[hole] = (16, 18, 30, 255)                                    # the dark corridor behind the open slot
+    r0, r1 = KROLL_FACE_ROWS
+    head = fig[r0:r1 + 1]
+    cols = np.nonzero(head[..., 3].any(0))[0]
+    head = head[:, cols.min():cols.max() + 1].copy()
+    lit = head[..., :3].astype(float) * KROLL_NIGHT
+    warm = np.linspace(0.0, 0.35, head.shape[0])[:, None, None] * np.array([60, 35, 5])   # his torch, from below
+    head[..., :3] = np.clip(lit + warm, 0, 255).astype(np.uint8)
+    hy, hx = np.nonzero(hole)
+    oy = hy.min() + max(0, (hy.max() - hy.min() + 1 - head.shape[0]) // 2)
+    ox = (hx.min() + hx.max() + 1) // 2 - head.shape[1] // 2
+    face = np.zeros_like(out)
+    _over(face, head[: out.shape[0] - oy], ox, oy)
+    keep = hole & (face[..., 3] > 0)
+    out[keep] = face[keep]
+    S.save_sheet([out], "sprites/kroll_slot_night.png", frame_rate=0, scale=2.0)
+    return out.shape, ((x0 + x1) / 2 * 2, y1 * 720 / 270)
+
+
+# The cornbread's tray slid across Tank's table (the independent panel's round 26: the deal was told over a reach at
+# the dish cart): a steel tray in the table's light, a square of cornbread on it, drawn in code (game px).
+TRAY = ["..oooooooooooo..",
+        ".oWWWWWWWWWWWWo.",
+        "olllyyyyllllllmo",
+        "olllyYYyllllllmo",
+        "ommmyyyymmmmmmmo",
+        ".oooooooooooooo."]
+TRAY_INK = {"o": (44, 52, 58), "W": (214, 222, 222), "l": (176, 186, 188), "m": (128, 138, 142),
+            "y": (196, 140, 52), "Y": (236, 188, 84)}
+
+
+def cornbread_tray():
+    f = np.zeros((len(TRAY), len(TRAY[0]), 4), np.uint8)
+    for y, row in enumerate(TRAY):
+        for x, ch in enumerate(row):
+            if ch in TRAY_INK:
+                f[y, x] = (*TRAY_INK[ch], 255)
+    S.save_sheet([f], "sprites/cornbread_tray.png", frame_rate=0, scale=2.0)
+    return f.shape
+
+
+# The flat basketball, dribbled (the independent panel's round 26: the crouch over it played and the ball never moved):
+# the painting's own ball lifted off the floor in whole game pixels and dropped again, twice ("It goes 'fwump'"), on a
+# patch of the yard; what the lift uncovers takes the nearest yard pixel outside the ball on its row.
+BALL = (392.5, 202.0, 13.2)             # the painted ball's centre and radius, game px of yard.webp
+BALL_PATCH = (376, 184, 410, 218)       # the patch the frames cover (x0, y0, x1, y1)
+BALL_LIFTS = [0, 1, 3, 4, 3, 1, 0, 0, 2, 3, 2, 0]   # px off the floor, frame by frame: a dribble, then a smaller one
+
+
+def ball_bounce():
+    bg = np.asarray(Image.open("backgrounds/yard.webp").convert("RGB"))[2::4, 2::4].astype(np.uint8)
+    x0, y0, x1, y1 = BALL_PATCH
+    patch = bg[y0:y1, x0:x1]
+    cx, cy, r = BALL
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    ball = (xx + 0.5 - cx - 0.5) ** 2 + (yy + 0.5 - cy - 0.5) ** 2 <= r * r
+    under = patch.copy()                                   # the yard with the ball taken out, row by row
+    for y in range(under.shape[0]):
+        row = ball[y]
+        if not row.any():
+            continue
+        xs = np.nonzero(row)[0]
+        left, right = xs.min() - 1, xs.max() + 1
+        for x in xs:
+            src = left if (x - left <= right - x and left >= 0) or right >= row.shape[0] else right
+            under[y, x] = patch[y, src]
+    # two sprites: the yard with the ball taken out (under him, where the ball lay) and the ball itself, frame by
+    # frame (in front of his crouch: his hands on top of it; the floor patch drawn in front would cover his knees)
+    floor = np.zeros(patch.shape[:2] + (4,), np.uint8)
+    floor[ball, :3] = under[ball]
+    floor[ball, 3] = 255
+    S.save_sheet([floor], "sprites/yard_ball_floor.png", frame_rate=0, scale=2.0)
+    frames = []
+    for lift in BALL_LIFTS:
+        f = np.zeros(patch.shape[:2] + (4,), np.uint8)
+        moved = np.zeros_like(ball)
+        moved[: ball.shape[0] - lift] = ball[lift:]
+        src = np.zeros_like(patch)
+        src[: patch.shape[0] - lift] = patch[lift:]
+        f[moved, :3] = src[moved]
+        f[moved, 3] = 255
+        frames.append(f)
+    S.save_sheet(frames, "sprites/yard_ball.png", frame_rate=6, scale=2.0, loop=False)
+    return len(frames), ((x0 + x1) / 2 * 2, y1 * 720 / 270)
+
+
+def gus_reach_up():
+    """gus_reach_up.png: his back to us, his right arm up straight with the hand open (take_up's first frame), then up
+    on his toes: everything above his sandals two pixels higher, the sandals where they were (the Lights Out warning:
+    a reach up at the cage over his head, the independent panel's round 26)."""
+    a = np.array(Image.open("sprites/gus_take_up.png").convert("RGBA"))
+    fw = json.load(open("sprites/gus_take_up.json"))["frame_width"]
+    f0 = a[:, :fw].copy()
+    h = f0.shape[0]
+    feet = h - 8
+    f1 = np.zeros_like(f0)
+    f1[: feet - 2] = f0[2:feet]
+    f1[feet - 2:feet] = f0[feet - 1:feet]                   # his ankles stretched a pixel each
+    f1[feet:] = f0[feet:]
+    S.save_sheet([f0, f1], "sprites/gus_reach_up.png", frame_rate=3, scale=2.0)
+    return f0.shape
 
 
 def gus_sets():
@@ -210,7 +413,11 @@ def main():
                       "columns": len(out), **info}
         print(name, "->", meta[name]["file"], len(out), "frames")
     gus_sets()
-    print('chow_tank_swing', tank_swing())
+    print('chow_tank_swing / chow_tank_punch', tank_swing())
+    print('kroll_slot_night', kroll_slot())
+    print('cornbread_tray', cornbread_tray())
+    print('yard_ball', ball_bounce())
+    print('gus_reach_up', gus_reach_up())
     json.dump(meta, open(os.path.join(HERE, "reactions.json"), "w"), indent=2)
     print("scripts/reactions.json")
 

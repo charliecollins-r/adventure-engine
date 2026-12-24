@@ -19,7 +19,7 @@ SAME_DAY_SLIP_LINE = "The slot bangs and a slip drops through ahead of the keys,
 NOT_A_QUESTION = "\"That's not a question, first night. Hands through the slot.\""
 # the first chow's one warning before Tank's question at the table (no near miss there since Dec 19 2026)
 TANK_TIP = "\"Free advice, first night. Big fella at the left table, Tank? Whatever he wants off your tray, he gets. Last new fish who argued eats through a straw.\""
-CHOW_PAUSE = 2.5   # seconds of quiet in the cell before the slot bangs for the first chow (round 20)
+CHOW_PAUSE = 1.2   # seconds of quiet in the cell before the slot bangs for the first chow (round 20; 2.5 until round 26's trim)
 CHOW_WALK = "Cuffs through the slot, the long walk past the other cells, a sally port, two buzzing doors, and then: the chow hall. Step-down shift: a few steel tables, a handful of men, and every one of them clocking the new guy."
 # the drop never goes through the wand (round 17)
 # The stash is real (round 20 Veteran: the line hid the blades behind the bowl and they stayed in his pockets): what
@@ -59,7 +59,7 @@ def forced_chow():
             *lead,
             BEAT_(M(NOT_A_QUESTION, lock_input=True, speaker="Dunleavy"), after_voice=True, wait=0.2),
             after_said(NOT_A_QUESTION, M(TANK_TIP, lock_input=True, speaker="Dunleavy"), gap=0.3),
-            after_said(TANK_TIP, HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"), gap=0.3),
+            after_said(TANK_TIP, HIDE("dunleavy_face"), copy.deepcopy(SOCK_AWAY), M(CHOW_WALK, lock_input=True, sfx="slot_clank"), IF([F("radio_returned"), NF("radio_heard")], [SOUND("radio_sax")]), gap=0.3),
             BEAT_(SOUND("door_clunk"), *walk_out([ARRIVE("chow_hall", IN_CHOW, **DOOR)]), after_voice=True, wait=0.3),
             in_view=False)]
     # approved the same day (SAME_DAY_SLIP): the slip comes through the slot with him
@@ -112,7 +112,7 @@ add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospi
             SF("kroll_jab_warned")], [NF("kroll_jab_warned")]),
         # shown (round 21): Kroll's face back at the glass, the door bangs open, the cuffs, then the card
         CH("Tell him what you really think of him. All of it.", [CAUGHT(DIE("Extended Stay",
-            "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts."),
+            "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some opinions keep better unsaid."),
             # his torch through the glass finds Gus before the door (the independent panel's round 24: no one was
             # seen before the cuffs)
             STEP_(1.4, SHOW("kroll_face"), *torch_walks(KROLL_GLARE, 1.0), sound="kroll_round"),
@@ -615,8 +615,9 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
                          STEP_(1.2, obj="gus_saw", sound="saw_rasp"),
                          # Kroll seen (the independent panel's round 25: his face is a slit in the window): the camera
                          # pushes in on the window as his face fills it, then his torch walks across the floor onto Gus
-                         STEP_(1.4, SHOW("kroll_face"), zoom_on(DOOR_GLASS, 2.2, 0.6), CUE("red_pulse"), sound="slot_clank"),
-                         STEP_(1.6, zoom_on(CENTRE, 1, 0.6), *torch_walks(KROLL_SAW, 1.2), sound="door_clunk", set_="caught")), [SAWING], item="wrapped_blade"),
+                         # round 26: the slit read as a slit even pushed in; the slot bangs open and his face fills it
+                         STEP_(1.4, SHOW("kroll_slot"), zoom_on(DOOR_SLOT, 2.4, 0.6), CUE("red_pulse"), sound="slot_clank"),
+                         STEP_(1.6, zoom_on(CENTRE, 1, 0.6), HIDE("kroll_slot"), *torch_walks(KROLL_SAW, 1.2), sound="door_clunk", set_="caught")), [SAWING], item="wrapped_blade"),
     I("use_item", M("It's already cut."), item="wrapped_blade"),
     I("use_item", M("The spork bends against the bolts like it's apologizing."), item="bent_spork"),
     I("use_item", M("The mortar's already soft. Preacher saw to that. It's the bolts that need cutting."), item="steel_spoon"),
@@ -661,8 +662,9 @@ def goodbye_choices():
              (M("\"Tell the river I said hello.\"", sfx="flush"), 0.5, None)),
         # the secret (setting.secrets abel): remembering the name he gave at the first knock; no answer but a long
         # silence on the other end of the pipe, then his two lines
+        # round 26 (the independent panel: the secret's payoff was the route's own "Go on."): his own answer, moved
         said("\"Thank you, Abel.\"", [SF("called_abel")],
-             (M("\"Go on.\""), 2 * GOODBYE_HOLD, None),
+             (M('"...Abel. Thirty-one years, and you\'re the first one to say it back. Don\'t you go making an old man cry into his plumbing. Go on, son."'), 2 * GOODBYE_HOLD, None),
              (M("\"Tell the river I said hello.\"", sfx="flush"), 0.5, None)),
     ]
 
@@ -912,9 +914,12 @@ V["cell"] = view("cell", "Cell D-14", None, START,
 # a middle day's surprise (the panel's round 21): once Shoes has his radio back, the next time Gus comes into the cell a
 # saxophone drifts down the tier (radio_heard, a first-time flag the proof folds)
 RADIO_LINE = "Down the tier, faint and tinny, a saxophone. Shoes's radio, working the shift with him. I did that."
-V["cell"]["on_enter"] = [IF([F("radio_returned"), NF("radio_heard")], [SF("radio_heard"), DELAY(2.0, [M(RADIO_LINE, sfx="radio_sax")])])]
+# Round 26 (the independent panel: about 65 s locked from the showers' "Done" to Tank's question): on the first chow's
+# evening the line waits for his next walk in (it would come between the door and Dunleavy's slip), and the saxophone
+# itself plays faint under Dunleavy's walk past the other cells (forced_chow)
+V["cell"]["on_enter"] = [IF([F("radio_returned"), NF("radio_heard"), *NO_CHOW_DUE], [SF("radio_heard"), DELAY(2.0, [M(RADIO_LINE, sfx="radio_sax")])])]
 V["cell_night"] = view("cell_night", "Cell D-14, Night", None, START,
-    ["door_gap_light", "cell_dust"] + CELL_OBJS + SHELF_ART + PICKUP_ART + ["dummy_in_bunk", "grille_hole", "torch_spot"], hints=[
+    ["door_gap_light", "cell_dust"] + CELL_OBJS + SHELF_ART + PICKUP_ART + ["dummy_in_bunk", "grille_hole", "torch_spot", "kroll_slot"], hints=[
     H("Night. Kroll walks the tier. When you hear his keys, be in your bunk, or leave someone there.", nudge="Night. The toilet's your phone, and the bunk sleeps you to morning."),
     H("Tuck the dummy head into the bunk.", [HAS("dummy_head")], "Your stand-in belongs where Kroll's light will look."),
     H("Before cutting, ask Preacher through the toilet to cover the noise.", [HAS("wrapped_blade"), NF("cover"), SAWING],

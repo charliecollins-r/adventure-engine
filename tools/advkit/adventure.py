@@ -1097,14 +1097,15 @@ def check_score(adventure):
         raise AssertionError(f"max_bonus {said_extra} != the bonus points on offer, {extra}")
     return total
 
-def password_from_route(adventure, route, id, title, code, reveal_when=None, repo=None):
+def password_from_route(adventure, route, id, title, code, reveal_when=None, repo=None, seen=False):
     """A setting.passwords entry whose state is the one a player reaches by playing `route` (route.json steps:
     tools/playthrough/README.md) from the start, replayed through the real engine (route-check.mjs --state): flags,
     object states, shown and hidden things, animations, the points by id (so none is earned twice), items, and a
     set_view last. Never a hand-typed list: a puzzle change (a new flag, a renamed state) changes the code's state with
     it, and a route a player can no longer take fails the build. With `reveal_when`, the build also fails unless it
-    holds where the route ends (the code is shown where it starts). `adventure` is the dict being built (its own
-    passwords are not read)."""
+    holds where the route ends (the code is shown where it starts). `seen=True` adds `seen_views`: the rooms the route
+    has been in, so the exit hints after the code name the rooms a player who got there has seen. `adventure` is the
+    dict being built (its own passwords are not read)."""
     import subprocess
     import tempfile
     repo = repo or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -1117,10 +1118,15 @@ def password_from_route(adventure, route, id, title, code, reveal_when=None, rep
         cmd = ["node", os.path.join(repo, "tools", "playthrough", "route-check.mjs"), sp, rp, "--state"]
         if reveal_when:
             cmd += ["--reveal", json.dumps(reveal_when)]
+        if seen:
+            cmd += ["--seen-views"]
         r = subprocess.run(cmd, capture_output=True, text=True, cwd=repo)
     if r.returncode != 0:
         raise AssertionError(f"password {id}: {(r.stderr or r.stdout).strip()}")
-    p = {"id": id, "title": title, "code": code, "effects": json.loads(r.stdout)}
+    out = json.loads(r.stdout)
+    p = {"id": id, "title": title, "code": code, "effects": out["effects"] if seen else out}
+    if seen and out["seen_views"]:
+        p["seen_views"] = out["seen_views"]
     if reveal_when:
         p["reveal_when"] = list(reveal_when)
     return p

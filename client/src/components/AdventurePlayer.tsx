@@ -2922,7 +2922,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const e = engineRef.current;
       const uiBusy = (window as unknown as { __uiBusy?: () => boolean }).__uiBusy?.() ?? false;
       const talking = talkingNow() || e.isTalking();
-      calm = e.isAtRest() && !stagedMoment(e) && !talking && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
+      calm = e.isAtRest() && !stagedMoment(e, !!walkRef.current?.locked) && !talking && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
       if (!talking) quiet += 250;
       if (calm >= 8 || (quiet > 30000 && !stagedMoment(e))) setItemTip('shown');
     }, 250);
@@ -3824,6 +3824,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
                 stopWalk();
                 undoRef.current = engine.snapshot();
                 engine.runEffects(skip.effects);
+                engine.seedSeenViews(skip.seen_views);
                 setTutIndex(null);
                 playPendingSounds();
                 bump();
@@ -3955,6 +3956,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           hideItemLabel={fullscreen}   // under ☰ (screen px); under the Skip intro button while it shows (it sits in the picture, 44-72 px)
           showRoomName={false}
           reveal={revealOn && (revealHeld || !!revealFlash) && !cinematicUp && !engine.isGameOver()}
+          scriptedWalk={!!walkRef.current?.locked}
         />
         </div>
         </div>
@@ -4013,7 +4015,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
-        {itemTip === 'shown' && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine) && !activeWidget && (
+        {itemTip === 'shown' && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine, !!walkRef.current?.locked) && !activeWidget && (
           <div data-item-tip aria-hidden style={styles.itemTip}>
             {typeof adventure.setting.item_tip === 'string' ? adventure.setting.item_tip
               : typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.text

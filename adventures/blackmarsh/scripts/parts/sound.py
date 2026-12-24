@@ -263,10 +263,9 @@ adventure["metadata"]["lint"]["pose_fit"] = {
 # Validator warnings known and accepted, by class and count, each with its reason (tools/lint/accept.mjs): `make.py
 # check --strict` fails on any other class, on a count that rose, and on an entry no warning matches any more
 adventure["metadata"]["lint"]["accept"] = {
-    "sprite-not-lit-like-its-room": {"count": 6, "why": "Gus lying on the bunk (gus_lie_back, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"},
+    "sprite-not-lit-like-its-room": {"count": 6, "why": "Gus lying on the bunk, up on his elbow and swinging off it (gus_lie_back, gus_bunk_elbow, gus_bunk_swing) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"},
     "locale": {"count": 5, "why": "voiced lines that say 'aluminium', 'jewellery' and 'maths' the British way: respelling them would not match the take (owner's voice batch 6)"},
     "exits-answer-different-verbs": {"count": 2, "why": "two ways out take you through on Move only on purpose (exit-verbs.mjs counts a Hand that matches the Move since Dec 22 2026): a Hand on the hole back into the cell is Gus's voiced 'Not yet.' (going back is a choice, never a slip of the hand), and Kroll at the shower bars answers Hand as he answers Talk, with the voiced 'Done, Mulvaney?' prompt, the way out among its choices"},
-    "end-card": {"count": 3, "why": "two voiced death cards say a word three times (tools/lint/end-cards.mjs, Dec 20 2026): 'Extended Stay' repeats 'thought' as its refrain and 'Food Fight' names the cornbread and Tank three times each; rewording them loses the narrator's takes, so they wait for the next voice batch"},
 }
 # the day faces at the door window are read at two sheet pixels a game pixel (art.py face_sp, round 21)
 adventure["metadata"]["lint"]["fine_sprites"] = {f"sprites/{f}.png": 2 for f in FINE_FACES}
@@ -294,7 +293,7 @@ adventure["metadata"]["lint"]["reactions"] = {
     "yard_camera": "the same foil line; the camera's own whir plays camera_servo",
     "shower_fan": "the fan hums all the time: its blades turn on screen and its hum is in the showers' room bed",
     "shower_mirror": "the mirror is painted on the wall by its last screw: its wobble is heard (mirror_rattle), not drawn",
-    "tank_stand": "Tank stands only in the 1.2 s before the Food Fight card; the radio line is his seated answer, copied",
+    "tank_stand": "Tank stands only in the seconds before the Food Fight card; the radio line is his seated answer, copied",
     "tank_stand_legs": "the same standing Tank's legs",
 }
 adventure["metadata"]["lint"]["stand_spot"] = {

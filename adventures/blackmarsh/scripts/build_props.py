@@ -473,7 +473,11 @@ def crown(c, rows=2):
     out = np.zeros((c.shape[0] + rows, c.shape[1], 4), np.uint8)
     out[rows:] = c
     out[1, x0 + 1] = out[1, x1 - 1] = ink
-    out[1, x0 + 2:x1 - 1] = c[0, x0 + 2:x1 - 1]
+    # the scalp's fill from the first row of real skin under the cut (round 26 Polish: the cut row's own dull, greyed
+    # rim pixels, copied up, read as a one-pixel nub on his crown), on the closing row and on the cut row itself
+    skin = c[1, x0 + 2:x1 - 1].copy()
+    out[1, x0 + 2:x1 - 1] = skin
+    out[rows, x0 + 2:x1 - 1] = skin
     out[0, x0 + 3:x1 - 2] = ink
     return out
 

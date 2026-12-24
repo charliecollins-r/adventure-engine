@@ -46,6 +46,8 @@ def _until(route, step):
 
 def build(adventure):
     route = json.load(open(ROUTE, encoding="utf-8"))
-    return [password_from_route(adventure, _until(route, step), pid, title, code, reveal_when=reveal)
+    # seen=True: the rooms the route has been in by each code (the independent panel's round 26: after a code start
+    # every shut way out read as somewhere new)
+    return [password_from_route(adventure, _until(route, step), pid, title, code, reveal_when=reveal, seen=True)
             for pid, title, code, step, reveal in CODES]
 

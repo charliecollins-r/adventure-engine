@@ -52,6 +52,27 @@ describe('exitHint', () => {
   });
 });
 
+describe('exitHint after a code start (seen_views)', () => {
+  it('names a shut way out\'s room once the milestone seeds it as visited, as after playing there', () => {
+    const e = make();
+    e.startFromPassword({ id: 'p', title: 'Later', code: 'LATER', effects: [], seen_views: ['yard', 'nowhere'] });
+    expect(e.exitHint('door')).toBe('Exercise Yard');   // locked, but the yard is a room he has been in by now
+    expect(e.getViewStack()[0]).toBe('yard');            // at the bottom of the history, never where Back reads
+  });
+  it('a dev_skip\'s seen_views count too, for a code started from it', () => {
+    const e = make();
+    const a = e.getAdventure() as unknown as { setting: { dev_skip: unknown[] } };
+    a.setting.dev_skip = [{ label: 'Skip', effects: [], seen_views: ['yard'] }];
+    e.startFromPassword({ id: 'p', title: 'Later', code: 'LATER', from_dev_skip: 0 });
+    expect(e.exitHint('door')).toBe('Exercise Yard');
+  });
+  it('without seen_views a code start knows only its own room', () => {
+    const e = make();
+    e.startFromPassword({ id: 'p', title: 'Later', code: 'LATER', effects: [] });
+    expect(e.exitHint('door')).toBeNull();
+  });
+});
+
 describe('delay_then chain', () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });

@@ -106,9 +106,10 @@ def beds():
                          *drips(scattered(4, 2.2, 7, 12), 0.75, 1.4, (0.15, 0.3)),
                          sfx.at(sfx.slam(), 29, L, gain=0.4, far=True)]),
              'audio/ambient_cell.mp3', lufs=-30, loop=True)
-    # the yard: wind, and the chain-link rattling in a gust: two different parts of the fence take, once each
-    sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(sfx.load(FENCE, 0.4, 2.0), 11.5, L, gain=0.9),
-                         sfx.at(sfx.load(FENCE, 2.0, 3.5, pitch=0.9), 31.0, L, gain=0.55)]),
+    # the yard: wind, and the chain-link rattling in one gust a loop. Round 26 (the independent panel, audio.py
+    # --check 0.75): the wind's own swells (sfx.wind's two sines) came back as calls, and the fence take's two parts
+    # are one rattle heard twice; the wind is re-cut (grained: no swell kept) and the fence rattles once (0.24 measured)
+    sfx.save(sfx.bed(L, [grained(sfx.wind(2 * L), L, seed=2), sfx.at(sfx.load(FENCE, 0.4, 2.0), 11.5, L, gain=0.45)]),
              'audio/ambient_yard.mp3', lufs=-30, loop=True)
     # the showers: the extractor fan, a shower dripping, water somewhere in the pipes
     sfx.save(sfx.bed(L, [sfx.fan(L), sfx.running_water(L) * 0.4, *[sfx.at(sfx.drip(rng.uniform(1.05, 1.35)), t, L, gain=rng.uniform(0.22, 0.4)) for t in scattered(14, 1.2, 1.5, 5.5)]]),
@@ -122,9 +123,11 @@ def beds():
     # the chow hall: a recorded hall of men murmuring over trays (round 24), re-cut, the tubes' hum under it
     sfx.save(sfx.bed(L, [grained(take('bed_chow'), L, seed=5) * 2.0, sfx.hum(L, 120) * 0.3]),
              'audio/ambient_chow.mp3', lufs=-30, loop=True)
-    # the marsh at dawn (the ending): a soft wind over the reeds, water lapping, the drone passing high up once
-    sfx.save(sfx.bed(L, [sfx.wind(L, 120, 900) * 0.7, sfx.running_water(L) * 0.25,
-                         sfx.at(sfx.distant(sfx.buzz(5.0)), 8, L, gain=0.35)]),
+    # the marsh at dawn (the ending): a soft wind over the reeds, water lapping, the drone passing high up once.
+    # Round 26 (audio.py --check 0.66): five seconds of a steady drone matched itself 3 s on; it passes in 3 s now,
+    # its pitch falling a quarter as it goes over (Doppler), and the wind is re-cut like the yard's (0.11 measured)
+    sfx.save(sfx.bed(L, [grained(sfx.wind(2 * L, 120, 900), L, seed=4) * 0.7, sfx.running_water(L) * 0.25,
+                         sfx.at(sfx.distant(sfx.buzz(3.0, fall=0.25)), 8, L, gain=0.35)]),
              'audio/ambient_marsh.mp3', lufs=-30, loop=True)
 
 def kroll_round():

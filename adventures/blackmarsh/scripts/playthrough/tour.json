@@ -225,7 +225,8 @@
    ],
    "line": "Keys. Boots."
   },
-  "capture": "on_expect"
+  "capture": "on_expect",
+  "clicks": true
  },
  {
   "name": "yard-unbribed",
@@ -473,7 +474,8 @@
     "obj": "left_table",
     "verb": "hand"
    }
-  ]
+  ],
+  "clicks": true
  },
  {
   "name": "chase-dark",
@@ -1018,7 +1020,8 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true
  },
  {
   "name": "warning-ring-of-steel",
@@ -1060,7 +1063,8 @@
    "line": "rings like a dinner bell"
   },
   "capture": "on_expect",
-  "wait": 4000
+  "wait": 4000,
+  "clicks": true
  },
  {
   "name": "death-ring-of-steel",
@@ -1112,7 +1116,8 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true
  },
  {
   "name": "warning-lights-out",
@@ -1137,7 +1142,8 @@
    "line": "my wet fingers tingle"
   },
   "capture": "on_expect",
-  "wait": 4000
+  "wait": 4000,
+  "clicks": true
  },
  {
   "name": "death-lights-out",
@@ -1172,7 +1178,9 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true,
+  "dark": true
  },
  {
   "name": "warning-lights-camera-lockdown",
@@ -1228,7 +1236,8 @@
    "line": "scratch my ear"
   },
   "capture": "on_expect",
-  "wait": 4000
+  "wait": 4000,
+  "clicks": true
  },
  {
   "name": "death-lights-camera-lockdown",
@@ -1294,7 +1303,8 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true
  },
  {
   "name": "warning-beep-beep",
@@ -1329,7 +1339,8 @@
     "do": "choose",
     "label": "Done. Walk me back."
    }
-  ]
+  ],
+  "clicks": true
  },
  {
   "name": "death-beep-beep",
@@ -1379,7 +1390,8 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true
  },
  {
   "name": "death-food-fight",
@@ -1461,8 +1473,7 @@
   "expect": {
    "line": "the heat slaps my face"
   },
-  "capture": "on_expect",
-  "wait": 4000
+  "wait": 7000
  },
  {
   "name": "death-steam-bath",
@@ -1569,7 +1580,8 @@
   "capture": "on_expect",
   "expect": {
    "line": "A quarter turn"
-  }
+  },
+  "clicks": true
  },
  {
   "name": "warning-echo-chamber",
@@ -1620,7 +1632,8 @@
   "capture": "on_expect",
   "expect": {
    "line": "shrieks off the brick"
-  }
+  },
+  "clicks": true
  },
  {
   "name": "death-echo-chamber",
@@ -1681,7 +1694,8 @@
   "film": {
    "every": 0.8,
    "max": 12
-  }
+  },
+  "clicks": true
  },
  {
   "name": "chase-padlock-sleep-tight",
@@ -1740,7 +1754,8 @@
    "visible": [
     "gate_open"
    ]
-  }
+  },
+  "clicks": true
  },
  {
   "name": "chase-gate-opens-at-saw-spot",
@@ -1792,14 +1807,14 @@
     "item": "wrapped_blade"
    }
   ],
-  "clicks": true,
-  "wait": 2500,
+  "wait": 8000,
   "expect": {
    "line": "The lock swings open on its hasp",
    "visible": [
     "gate_open"
    ]
-  }
+  },
+  "clicks": true
  },
  {
   "name": "chase-torch-cut",
@@ -2224,7 +2239,8 @@
   "expect": {
    "game_over": "lose",
    "reason": "Shakedown"
-  }
+  },
+  "clicks": true
  },
  {
   "name": "kite-decode",
@@ -2254,7 +2270,8 @@
     "verb": "use_item",
     "item": "kite"
    }
-  ]
+  ],
+  "clicks": true
  },
  {
   "name": "reply-pick-the-book",
@@ -2280,7 +2297,8 @@
     "item": "reply_kite"
    }
   ],
-  "wait": 1500
+  "wait": 1500,
+  "clicks": true
  },
  {
   "name": "night-kroll-flashlight",
@@ -2427,7 +2445,8 @@
     "item": "wrapped_blade"
    }
   ],
-  "wait": 9500
+  "wait": 9500,
+  "clicks": true
  },
  {
   "name": "r4-goodbye-preacher",
@@ -2552,7 +2571,8 @@
     "verb": "hand"
    }
   ],
-  "wait": 1500
+  "wait": 1500,
+  "clicks": true
  },
  {
   "name": "bunk-night-lie-still",
@@ -2589,7 +2609,8 @@
     "label": "keep my ears open"
    }
   ],
-  "wait": 2500
+  "wait": 2500,
+  "clicks": true
  },
  {
   "name": "pipe-goodbye-live",
@@ -2877,7 +2898,8 @@
      9
     ]
    }
-  }
+  },
+  "clicks": true
  },
  {
   "name": "react-tank-catch-all",
@@ -2919,7 +2941,8 @@
      4
     ]
    }
-  }
+  },
+  "clicks": true
  },
  {
   "name": "react-ruiz-talk",
@@ -2991,7 +3014,8 @@
      4
     ]
    }
-  }
+  },
+  "clicks": true
  },
  {
   "name": "react-preacher-hand",
@@ -3028,7 +3052,8 @@
      8
     ]
    }
-  }
+  },
+  "clicks": true
  },
  {
   "name": "react-crow-talk",

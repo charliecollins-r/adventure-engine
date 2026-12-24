@@ -39,7 +39,9 @@
 //              the route may end anywhere; prints, as JSON, the effects that build the state it ends in from a fresh
 //              game (flags, object states, shown and hidden things, animations, the points by id, items, a set_view
 //              last), the shape of setting.passwords[].effects. With --reveal, exits 1 unless those conditions hold
-//              there (the password's reveal_when: the code is shown where it starts).
+//              there (the password's reveal_when: the code is shown where it starts). With --seen-views it prints
+//              {"effects": [...], "seen_views": [...]} instead: the rooms the route has been in before it ends there (a
+//              password's seen_views, so the exit hints after the code name the rooms a player has seen).
 //   --states <out.json>   the engine's state (snapshot(), as a saved game holds it) where the route first enters each
 //              room, before its last step a player takes (no dialogue or widget open) and at its win (with the game_over
 //              effects that ended it): tools/test-starts.mjs builds the ☰ menu's testing list from it.
@@ -385,7 +387,11 @@ if (stateMode) {
   if (g) { console.error(`route-check --state: the route ends the game (${g.won ? 'won' : 'lost'}): a password needs a state to start in`); process.exit(1); }
   if (e.getDialogue()) { console.error(`route-check --state: the route ends with a dialogue open ("${e.getDialogue().prompt}")`); process.exit(1); }
   if (revealWhen && !e.conditionsHold(revealWhen)) { console.error(`route-check --state: reveal_when ${JSON.stringify(revealWhen)} does not hold where the route ends (in ${view()}): the code would never be shown there`); process.exit(1); }
-  console.log(JSON.stringify(stateEffects()));
+  if (args.includes('--seen-views')) {
+    const here = e.getCurrentView().id;
+    const seen = [...new Set(e.getViewStack())].filter((id) => id !== here);
+    console.log(JSON.stringify({ effects: stateEffects(), seen_views: seen }));
+  } else console.log(JSON.stringify(stateEffects()));
   process.exit(0);
 }
 for (const m of new Set(pwNotes)) console.log(`route-check: note: ${m}`);

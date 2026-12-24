@@ -47,7 +47,7 @@
       },
       {
         "n": "657",
-        "label": "of 830 different lines voiced (1,692 of 1,931 counting repeats)"
+        "label": "of 830 different lines voiced (1,691 of 1,930 counting repeats)"
       },
       {
         "n": "11",
@@ -79,7 +79,7 @@
       "accept": {
         "sprite-not-lit-like-its-room": {
           "count": 6,
-          "why": "Gus lying on the bunk (gus_lie_back, gus_bunk_elbow) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"
+          "why": "Gus lying on the bunk, up on his elbow and swinging off it (gus_lie_back, gus_bunk_elbow, gus_bunk_swing) is mostly his orange jumpsuit, read as warm in the cell redrawn cooler on Dec 19 2026 (he walks the same cell in the same suit unflagged); the seated legs under the chow tables (Tank sitting and standing, Ruiz) are the same orange jumpsuit as the busts above the table edge, dimmed for the table's shadow and matched to the busts' saturation (UNDER_TABLE, round 21); the redrawn hall's floor is cool teal, and tinting the legs blue would part them from their own bodies (Dec 19 2026). Shoes in the slot is in its shade since round 21"
         },
         "locale": {
           "count": 5,
@@ -88,10 +88,6 @@
         "exits-answer-different-verbs": {
           "count": 2,
           "why": "two ways out take you through on Move only on purpose (exit-verbs.mjs counts a Hand that matches the Move since Dec 22 2026): a Hand on the hole back into the cell is Gus's voiced 'Not yet.' (going back is a choice, never a slip of the hand), and Kroll at the shower bars answers Hand as he answers Talk, with the voiced 'Done, Mulvaney?' prompt, the way out among its choices"
-        },
-        "end-card": {
-          "count": 3,
-          "why": "two voiced death cards say a word three times (tools/lint/end-cards.mjs, Dec 20 2026): 'Extended Stay' repeats 'thought' as its refrain and 'Food Fight' names the cornbread and Tank three times each; rewording them loses the narrator's takes, so they wait for the next voice batch"
         }
       },
       "fine_sprites": {
@@ -124,7 +120,7 @@
         "yard_camera": "the same foil line; the camera's own whir plays camera_servo",
         "shower_fan": "the fan hums all the time: its blades turn on screen and its hum is in the showers' room bed",
         "shower_mirror": "the mirror is painted on the wall by its last screw: its wobble is heard (mirror_rattle), not drawn",
-        "tank_stand": "Tank stands only in the 1.2 s before the Food Fight card; the radio line is his seated answer, copied",
+        "tank_stand": "Tank stands only in the seconds before the Food Fight card; the radio line is his seated answer, copied",
         "tank_stand_legs": "the same standing Tank's legs"
       },
       "stand_spot": {
@@ -1320,6 +1316,10 @@
             "view": "cell"
           }
         ],
+        "seen_views": [
+          "yard",
+          "cell_night"
+        ],
         "reveal_when": [
           {
             "type": "flag_is",
@@ -1650,6 +1650,12 @@
             "view": "cell_night"
           }
         ],
+        "seen_views": [
+          "cell",
+          "yard",
+          "showers",
+          "chow_hall"
+        ],
         "reveal_when": [
           {
             "type": "flag_is",
@@ -1977,6 +1983,12 @@
             "type": "set_view",
             "view": "cell"
           }
+        ],
+        "seen_views": [
+          "yard",
+          "cell_night",
+          "showers",
+          "chow_hall"
         ],
         "reveal_when": [
           {
@@ -10541,6 +10553,17 @@
         ],
         "loop": false
       },
+      "reach_up": {
+        "file": "sprites/gus_reach_up.png",
+        "frame_width": 81,
+        "frame_height": 151,
+        "columns": 2,
+        "rows": 1,
+        "frame_rate": 3,
+        "directions": [
+          "up"
+        ]
+      },
       "crouch_down": {
         "file": "sprites/gus_crouch_down.png",
         "frame_width": 91,
@@ -11583,6 +11606,26 @@
               "type": "flag_not",
               "flag": "radio_heard",
               "value": "true"
+            },
+            {
+              "type": "any_of",
+              "conditions": [
+                {
+                  "type": "flag_not",
+                  "flag": "chow_privilege",
+                  "value": "true"
+                },
+                {
+                  "type": "flag_not",
+                  "flag": "chow_left",
+                  "value": "3"
+                },
+                {
+                  "type": "flag_is",
+                  "flag": "ate_chow",
+                  "value": "true"
+                }
+              ]
             }
           ],
           "then": [
@@ -11828,7 +11871,8 @@
         "blanket_thread_art",
         "dummy_in_bunk",
         "grille_hole",
-        "torch_spot"
+        "torch_spot",
+        "kroll_slot"
       ],
       "hints": [
         {
@@ -12238,6 +12282,8 @@
         "yard_drain",
         "dandelion",
         "basketball",
+        "yard_ball_floor",
+        "yard_ball",
         "sock_on_roof",
         "hook_thread",
         "gus_mirror",
@@ -13019,6 +13065,8 @@
         "tank",
         "tank_stand",
         "tank_swing",
+        "tank_punch",
+        "cornbread_tray",
         "ruiz",
         "tank_legs",
         "tank_stand_legs",
@@ -13041,14 +13089,7 @@
               "type": "sequence",
               "beats": [
                 {
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "Plenty of empty stools. Only one where nobody's watching the new guy: across from the biggest man I've ever seen eat.",
-                      "lock_input": true,
-                      "voice": "audio/voice/b7_gus_stools.mp3"
-                    }
-                  ]
+                  "effects": []
                 },
                 {
                   "wait": 2.0,
@@ -13057,7 +13098,7 @@
                       "type": "traverse",
                       "from_here": true,
                       "path": [
-                        [382, 650]
+                        [384, 705]
                       ],
                       "sprite_set": "walk",
                       "facing": "left"
@@ -13065,7 +13106,7 @@
                   ]
                 },
                 {
-                  "wait": 6.08,
+                  "wait": 2.4,
                   "effects": [
                     {
                       "type": "show_dialogue",
@@ -13082,7 +13123,7 @@
                             {
                               "type": "traverse",
                               "path": [
-                                [380, 556]
+                                [384, 705]
                               ],
                               "from_here": true,
                               "facing": "left",
@@ -13092,9 +13133,27 @@
                                   "facing": "left",
                                   "steps": [
                                     {
-                                      "sprite_set": "reach",
-                                      "seconds": 1.0,
-                                      "sound": "tray_clank"
+                                      "sprite_set": "take",
+                                      "seconds": 1.2,
+                                      "sound": "tray_clank",
+                                      "effects": [
+                                        {
+                                          "type": "show_object",
+                                          "object": "cornbread_tray"
+                                        },
+                                        {
+                                          "type": "move_object",
+                                          "object": "cornbread_tray",
+                                          "path": [
+                                            [300, 546],
+                                            [196, 528]
+                                          ],
+                                          "seconds": 0.9,
+                                          "hide_at_end": true,
+                                          "fade_out": 0.4
+                                        }
+                                      ],
+                                      "at_frame": 1
                                     }
                                   ],
                                   "then": [
@@ -13230,7 +13289,7 @@
                             {
                               "type": "traverse",
                               "path": [
-                                [380, 556]
+                                [384, 705]
                               ],
                               "from_here": true,
                               "facing": "left",
@@ -13245,7 +13304,11 @@
                                   "steps": [
                                     {
                                       "sprite_set": "idle",
-                                      "seconds": 0.8,
+                                      "seconds": 0.6
+                                    },
+                                    {
+                                      "sprite_set": "idle",
+                                      "seconds": 0.5,
                                       "sound": "tray_clank",
                                       "effects": [
                                         {
@@ -13256,9 +13319,28 @@
                                       ]
                                     },
                                     {
+                                      "sprite_set": "idle",
+                                      "seconds": 0.5,
+                                      "effects": [
+                                        {
+                                          "type": "move_object",
+                                          "object": "tank_swing",
+                                          "path": [
+                                            [267, 509.3]
+                                          ],
+                                          "seconds": 0.45
+                                        }
+                                      ]
+                                    },
+                                    {
                                       "sprite_set": "collapse",
                                       "seconds": 1.6,
                                       "effects": [
+                                        {
+                                          "type": "set_flag",
+                                          "flag": "tank_punch",
+                                          "value": "true"
+                                        },
                                         {
                                           "type": "visual_cue",
                                           "cue": "flash"
@@ -13275,7 +13357,7 @@
                                       "type": "game_over",
                                       "result": "lose",
                                       "title": "Food Fight",
-                                      "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                                      "reason": "You told Tank to get his own cornbread. He did, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
                                       "voice": "audio/voice/death_food_fight.mp3"
                                     }
                                   ],
@@ -13356,6 +13438,7 @@
                   ]
                 }
               ],
+              "lock_input": true,
               "in_view": true
             }
           ]
@@ -17069,7 +17152,7 @@
                           ]
                         },
                         {
-                          "wait": 2.5,
+                          "wait": 1.2,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -17235,6 +17318,27 @@
                             {
                               "type": "play_sound",
                               "sound": "slot_clank"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "radio_heard",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "radio_sax"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -17404,7 +17508,7 @@
                           ]
                         },
                         {
-                          "wait": 2.5,
+                          "wait": 1.2,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -17563,6 +17667,27 @@
                             {
                               "type": "play_sound",
                               "sound": "slot_clank"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "radio_heard",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "radio_sax"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -17800,7 +17925,7 @@
                           ]
                         },
                         {
-                          "wait": 2.5,
+                          "wait": 1.2,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -17966,6 +18091,27 @@
                             {
                               "type": "play_sound",
                               "sound": "slot_clank"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "radio_heard",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "radio_sax"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -18135,7 +18281,7 @@
                           ]
                         },
                         {
-                          "wait": 2.5,
+                          "wait": 1.2,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -18294,6 +18440,27 @@
                             {
                               "type": "play_sound",
                               "sound": "slot_clank"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "radio_heard",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "radio_sax"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -18531,7 +18698,7 @@
                           ]
                         },
                         {
-                          "wait": 2.5,
+                          "wait": 1.2,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -18697,6 +18864,27 @@
                             {
                               "type": "play_sound",
                               "sound": "slot_clank"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "radio_heard",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "radio_sax"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -18866,7 +19054,7 @@
                           ]
                         },
                         {
-                          "wait": 2.5,
+                          "wait": 1.2,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -19025,6 +19213,27 @@
                             {
                               "type": "play_sound",
                               "sound": "slot_clank"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "radio_heard",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "radio_sax"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -20353,7 +20562,7 @@
                           "type": "game_over",
                           "result": "lose",
                           "title": "Extended Stay",
-                          "reason": "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some thoughts are better left as thoughts.",
+                          "reason": "You told Sergeant Kroll exactly what you thought of him, in detail, with gestures. Your sixty days became a hundred and twenty, and the escape plan grew a beard. Some opinions keep better unsaid.",
                           "voice": "audio/voice/death_extended_stay.mp3"
                         }
                       ],
@@ -29774,7 +29983,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 2.5,
+                                              "wait": 1.2,
                                               "effects": [
                                                 {
                                                   "type": "hide_object",
@@ -29940,6 +30149,27 @@
                                                 {
                                                   "type": "play_sound",
                                                   "sound": "slot_clank"
+                                                },
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "radio_returned",
+                                                      "value": "true"
+                                                    },
+                                                    {
+                                                      "type": "flag_not",
+                                                      "flag": "radio_heard",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "play_sound",
+                                                      "sound": "radio_sax"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             },
@@ -30109,7 +30339,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 2.5,
+                                              "wait": 1.2,
                                               "effects": [
                                                 {
                                                   "type": "hide_object",
@@ -30268,6 +30498,27 @@
                                                 {
                                                   "type": "play_sound",
                                                   "sound": "slot_clank"
+                                                },
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "radio_returned",
+                                                      "value": "true"
+                                                    },
+                                                    {
+                                                      "type": "flag_not",
+                                                      "flag": "radio_heard",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "play_sound",
+                                                      "sound": "radio_sax"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             },
@@ -30546,7 +30797,7 @@
                           ]
                         },
                         {
-                          "wait": 2.5,
+                          "wait": 1.2,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -30712,6 +30963,27 @@
                             {
                               "type": "play_sound",
                               "sound": "slot_clank"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "radio_heard",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "radio_sax"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -30881,7 +31153,7 @@
                           ]
                         },
                         {
-                          "wait": 2.5,
+                          "wait": 1.2,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -31040,6 +31312,27 @@
                             {
                               "type": "play_sound",
                               "sound": "slot_clank"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "radio_heard",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "radio_sax"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -36177,7 +36470,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 2.5,
+                                              "wait": 1.2,
                                               "effects": [
                                                 {
                                                   "type": "hide_object",
@@ -36343,6 +36636,27 @@
                                                 {
                                                   "type": "play_sound",
                                                   "sound": "slot_clank"
+                                                },
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "radio_returned",
+                                                      "value": "true"
+                                                    },
+                                                    {
+                                                      "type": "flag_not",
+                                                      "flag": "radio_heard",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "play_sound",
+                                                      "sound": "radio_sax"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             },
@@ -36512,7 +36826,7 @@
                                               ]
                                             },
                                             {
-                                              "wait": 2.5,
+                                              "wait": 1.2,
                                               "effects": [
                                                 {
                                                   "type": "hide_object",
@@ -36671,6 +36985,27 @@
                                                 {
                                                   "type": "play_sound",
                                                   "sound": "slot_clank"
+                                                },
+                                                {
+                                                  "type": "conditional_effect",
+                                                  "when": [
+                                                    {
+                                                      "type": "flag_is",
+                                                      "flag": "radio_returned",
+                                                      "value": "true"
+                                                    },
+                                                    {
+                                                      "type": "flag_not",
+                                                      "flag": "radio_heard",
+                                                      "value": "true"
+                                                    }
+                                                  ],
+                                                  "then": [
+                                                    {
+                                                      "type": "play_sound",
+                                                      "sound": "radio_sax"
+                                                    }
+                                                  ]
                                                 }
                                               ]
                                             },
@@ -36949,7 +37284,7 @@
                           ]
                         },
                         {
-                          "wait": 2.5,
+                          "wait": 1.2,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -37115,6 +37450,27 @@
                             {
                               "type": "play_sound",
                               "sound": "slot_clank"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "radio_heard",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "radio_sax"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -37284,7 +37640,7 @@
                           ]
                         },
                         {
-                          "wait": 2.5,
+                          "wait": 1.2,
                           "effects": [
                             {
                               "type": "hide_object",
@@ -37443,6 +37799,27 @@
                             {
                               "type": "play_sound",
                               "sound": "slot_clank"
+                            },
+                            {
+                              "type": "conditional_effect",
+                              "when": [
+                                {
+                                  "type": "flag_is",
+                                  "flag": "radio_returned",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "flag_not",
+                                  "flag": "radio_heard",
+                                  "value": "true"
+                                }
+                              ],
+                              "then": [
+                                {
+                                  "type": "play_sound",
+                                  "sound": "radio_sax"
+                                }
+                              ]
                             }
                           ]
                         },
@@ -44083,13 +44460,17 @@
                   "sound": "kroll_round",
                   "effects": [
                     {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
                       "type": "show_object",
-                      "object": "kroll_face"
+                      "object": "kroll_slot"
                     },
                     {
                       "type": "camera_zoom",
-                      "focus": [832, 290],
-                      "zoom": 2.2,
+                      "focus": [830, 330],
+                      "zoom": 2.4,
                       "seconds": 0.6
                     }
                   ]
@@ -44103,6 +44484,10 @@
                       "focus": [480, 360],
                       "zoom": 1,
                       "seconds": 0.6
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_slot"
                     },
                     {
                       "type": "move_object",
@@ -44276,13 +44661,17 @@
                   "sound": "kroll_round",
                   "effects": [
                     {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
                       "type": "show_object",
-                      "object": "kroll_face"
+                      "object": "kroll_slot"
                     },
                     {
                       "type": "camera_zoom",
-                      "focus": [832, 290],
-                      "zoom": 2.2,
+                      "focus": [830, 330],
+                      "zoom": 2.4,
                       "seconds": 0.6
                     }
                   ]
@@ -44296,6 +44685,10 @@
                       "focus": [480, 360],
                       "zoom": 1,
                       "seconds": 0.6
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_slot"
                     },
                     {
                       "type": "move_object",
@@ -44886,12 +45279,12 @@
                   "effects": [
                     {
                       "type": "show_object",
-                      "object": "kroll_face"
+                      "object": "kroll_slot"
                     },
                     {
                       "type": "camera_zoom",
-                      "focus": [832, 290],
-                      "zoom": 2.2,
+                      "focus": [830, 330],
+                      "zoom": 2.4,
                       "seconds": 0.6
                     },
                     {
@@ -44910,6 +45303,10 @@
                       "focus": [480, 360],
                       "zoom": 1,
                       "seconds": 0.6
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_slot"
                     },
                     {
                       "type": "move_object",
@@ -45127,13 +45524,17 @@
                   "sound": "kroll_round",
                   "effects": [
                     {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
                       "type": "show_object",
-                      "object": "kroll_face"
+                      "object": "kroll_slot"
                     },
                     {
                       "type": "camera_zoom",
-                      "focus": [832, 290],
-                      "zoom": 2.2,
+                      "focus": [830, 330],
+                      "zoom": 2.4,
                       "seconds": 0.6
                     }
                   ]
@@ -45147,6 +45548,10 @@
                       "focus": [480, 360],
                       "zoom": 1,
                       "seconds": 0.6
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_slot"
                     },
                     {
                       "type": "move_object",
@@ -45304,13 +45709,17 @@
                   "sound": "kroll_round",
                   "effects": [
                     {
+                      "type": "play_sound",
+                      "sound": "slot_clank"
+                    },
+                    {
                       "type": "show_object",
-                      "object": "kroll_face"
+                      "object": "kroll_slot"
                     },
                     {
                       "type": "camera_zoom",
-                      "focus": [832, 290],
-                      "zoom": 2.2,
+                      "focus": [830, 330],
+                      "zoom": 2.4,
                       "seconds": 0.6
                     }
                   ]
@@ -45324,6 +45733,10 @@
                       "focus": [480, 360],
                       "zoom": 1,
                       "seconds": 0.6
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "kroll_slot"
                     },
                     {
                       "type": "move_object",
@@ -46023,8 +46436,8 @@
                                                           "effects": [
                                                             {
                                                               "type": "message",
-                                                              "text": "\"Go on.\"",
-                                                              "voice": "audio/voice/c_toilet_14b.mp3",
+                                                              "text": "\"...Abel. Thirty-one years, and you're the first one to say it back. Don't you go making an old man cry into his plumbing. Go on, son.\"",
+                                                              "voice": "audio/voice/b8_preacher_abel.mp3",
                                                               "speaker": "Preacher"
                                                             }
                                                           ]
@@ -46297,8 +46710,8 @@
                                           "effects": [
                                             {
                                               "type": "message",
-                                              "text": "\"Go on.\"",
-                                              "voice": "audio/voice/c_toilet_14b.mp3",
+                                              "text": "\"...Abel. Thirty-one years, and you're the first one to say it back. Don't you go making an old man cry into his plumbing. Go on, son.\"",
+                                              "voice": "audio/voice/b8_preacher_abel.mp3",
                                               "speaker": "Preacher"
                                             }
                                           ]
@@ -48111,27 +48524,38 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "facing": "up",
-              "steps": [
-                {
-                  "sprite_set": "take_up",
-                  "seconds": 1.1,
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "light_warned",
-                      "value": "true"
-                    }
-                  ],
-                  "at_frame": 1
-                }
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [482, 562]
               ],
+              "sprite_set": "walk",
+              "facing": "up",
               "then": [
                 {
-                  "type": "message",
-                  "text": "I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that.",
-                  "voice": "audio/voice/c_ceiling_light_4.mp3"
+                  "type": "play_pose",
+                  "facing": "up",
+                  "steps": [
+                    {
+                      "sprite_set": "reach_up",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "light_warned",
+                          "value": "true"
+                        }
+                      ],
+                      "at_frame": 1
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that.",
+                      "voice": "audio/voice/c_ceiling_light_4.mp3"
+                    }
+                  ]
                 }
               ]
             }
@@ -48208,27 +48632,38 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "facing": "up",
-              "steps": [
-                {
-                  "sprite_set": "take_up",
-                  "seconds": 1.1,
-                  "effects": [
-                    {
-                      "type": "set_flag",
-                      "flag": "light_warned",
-                      "value": "true"
-                    }
-                  ],
-                  "at_frame": 1
-                }
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [482, 562]
               ],
+              "sprite_set": "walk",
+              "facing": "up",
               "then": [
                 {
-                  "type": "message",
-                  "text": "I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that.",
-                  "voice": "audio/voice/c_ceiling_light_4.mp3"
+                  "type": "play_pose",
+                  "facing": "up",
+                  "steps": [
+                    {
+                      "sprite_set": "reach_up",
+                      "seconds": 1.6,
+                      "effects": [
+                        {
+                          "type": "set_flag",
+                          "flag": "light_warned",
+                          "value": "true"
+                        }
+                      ],
+                      "at_frame": 1
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that.",
+                      "voice": "audio/voice/c_ceiling_light_4.mp3"
+                    }
+                  ]
                 }
               ]
             }
@@ -51344,6 +51779,69 @@
       "look_range": 140
     },
     {
+      "id": "yard_ball",
+      "name": "",
+      "description": "",
+      "position": {
+        "x": 786,
+        "y": 581.3
+      },
+      "size": {
+        "width": 68,
+        "height": 68
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": ""
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/yard_ball.png",
+        "frame_width": 34,
+        "frame_height": 34,
+        "columns": 12,
+        "rows": 1,
+        "frame_rate": 6,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      },
+      "layer": "front"
+    },
+    {
+      "id": "yard_ball_floor",
+      "name": "",
+      "description": "",
+      "position": {
+        "x": 786,
+        "y": 581.3
+      },
+      "size": {
+        "width": 68,
+        "height": 68
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": ""
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/yard_ball_floor.png",
+        "frame_width": 34,
+        "frame_height": 34,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
+      }
+    },
+    {
       "id": "basketball",
       "name": "Basketball",
       "description": "A deflated basketball.",
@@ -51392,7 +51890,18 @@
                   "steps": [
                     {
                       "sprite_set": "crouch_down",
-                      "seconds": 1.1
+                      "seconds": 1.1,
+                      "effects": [
+                        {
+                          "type": "show_object",
+                          "object": "yard_ball_floor"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "yard_ball"
+                        }
+                      ],
+                      "at_frame": 0
                     },
                     {
                       "sprite_set": "crouch_down",
@@ -51401,9 +51910,27 @@
                   ],
                   "then": [
                     {
-                      "type": "message",
-                      "text": "I dribble it. It goes \"fwump\" and stays on the floor.",
-                      "voice": "audio/voice/y3_063.mp3"
+                      "type": "hide_object",
+                      "object": "yard_ball"
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "yard_ball_floor"
+                    },
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [694, 635]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "then": [
+                        {
+                          "type": "message",
+                          "text": "I dribble it. It goes \"fwump\" and stays on the floor.",
+                          "voice": "audio/voice/y3_063.mp3"
+                        }
+                      ]
                     }
                   ]
                 }
@@ -58146,7 +58673,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [380, 556]
+                        [384, 705]
                       ],
                       "from_here": true,
                       "facing": "left",
@@ -58156,9 +58683,27 @@
                           "facing": "left",
                           "steps": [
                             {
-                              "sprite_set": "reach",
-                              "seconds": 1.0,
-                              "sound": "tray_clank"
+                              "sprite_set": "take",
+                              "seconds": 1.2,
+                              "sound": "tray_clank",
+                              "effects": [
+                                {
+                                  "type": "show_object",
+                                  "object": "cornbread_tray"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "cornbread_tray",
+                                  "path": [
+                                    [300, 546],
+                                    [196, 528]
+                                  ],
+                                  "seconds": 0.9,
+                                  "hide_at_end": true,
+                                  "fade_out": 0.4
+                                }
+                              ],
+                              "at_frame": 1
                             }
                           ],
                           "then": [
@@ -58318,7 +58863,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [380, 556]
+                        [384, 705]
                       ],
                       "from_here": true,
                       "facing": "left",
@@ -58333,7 +58878,11 @@
                           "steps": [
                             {
                               "sprite_set": "idle",
-                              "seconds": 0.8,
+                              "seconds": 0.6
+                            },
+                            {
+                              "sprite_set": "idle",
+                              "seconds": 0.5,
                               "sound": "tray_clank",
                               "effects": [
                                 {
@@ -58344,9 +58893,28 @@
                               ]
                             },
                             {
+                              "sprite_set": "idle",
+                              "seconds": 0.5,
+                              "effects": [
+                                {
+                                  "type": "move_object",
+                                  "object": "tank_swing",
+                                  "path": [
+                                    [267, 509.3]
+                                  ],
+                                  "seconds": 0.45
+                                }
+                              ]
+                            },
+                            {
                               "sprite_set": "collapse",
                               "seconds": 1.6,
                               "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "tank_punch",
+                                  "value": "true"
+                                },
                                 {
                                   "type": "visual_cue",
                                   "cue": "flash"
@@ -58363,7 +58931,7 @@
                               "type": "game_over",
                               "result": "lose",
                               "title": "Food Fight",
-                              "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                              "reason": "You told Tank to get his own cornbread. He did, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
                               "voice": "audio/voice/death_food_fight.mp3"
                             }
                           ],
@@ -58682,7 +59250,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [380, 556]
+                        [384, 705]
                       ],
                       "from_here": true,
                       "facing": "left",
@@ -58692,9 +59260,27 @@
                           "facing": "left",
                           "steps": [
                             {
-                              "sprite_set": "reach",
-                              "seconds": 1.0,
-                              "sound": "tray_clank"
+                              "sprite_set": "take",
+                              "seconds": 1.2,
+                              "sound": "tray_clank",
+                              "effects": [
+                                {
+                                  "type": "show_object",
+                                  "object": "cornbread_tray"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "cornbread_tray",
+                                  "path": [
+                                    [300, 546],
+                                    [196, 528]
+                                  ],
+                                  "seconds": 0.9,
+                                  "hide_at_end": true,
+                                  "fade_out": 0.4
+                                }
+                              ],
+                              "at_frame": 1
                             }
                           ],
                           "then": [
@@ -58854,7 +59440,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [380, 556]
+                        [384, 705]
                       ],
                       "from_here": true,
                       "facing": "left",
@@ -58869,7 +59455,11 @@
                           "steps": [
                             {
                               "sprite_set": "idle",
-                              "seconds": 0.8,
+                              "seconds": 0.6
+                            },
+                            {
+                              "sprite_set": "idle",
+                              "seconds": 0.5,
                               "sound": "tray_clank",
                               "effects": [
                                 {
@@ -58880,9 +59470,28 @@
                               ]
                             },
                             {
+                              "sprite_set": "idle",
+                              "seconds": 0.5,
+                              "effects": [
+                                {
+                                  "type": "move_object",
+                                  "object": "tank_swing",
+                                  "path": [
+                                    [267, 509.3]
+                                  ],
+                                  "seconds": 0.45
+                                }
+                              ]
+                            },
+                            {
                               "sprite_set": "collapse",
                               "seconds": 1.6,
                               "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "tank_punch",
+                                  "value": "true"
+                                },
                                 {
                                   "type": "visual_cue",
                                   "cue": "flash"
@@ -58899,7 +59508,7 @@
                               "type": "game_over",
                               "result": "lose",
                               "title": "Food Fight",
-                              "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                              "reason": "You told Tank to get his own cornbread. He did, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
                               "voice": "audio/voice/death_food_fight.mp3"
                             }
                           ],
@@ -59060,11 +59669,11 @@
       "name": "Tank",
       "description": "A very large man, swinging.",
       "position": {
-        "x": 133,
+        "x": 183,
         "y": 509.3
       },
       "size": {
-        "width": 146,
+        "width": 250,
         "height": 206
       },
       "visual": {
@@ -59076,7 +59685,7 @@
       "interactions": [],
       "sprite": {
         "file": "sprites/chow_tank_swing.png",
-        "frame_width": 73,
+        "frame_width": 125,
         "frame_height": 79,
         "columns": 1,
         "rows": 1,
@@ -59089,8 +59698,81 @@
           "type": "flag_is",
           "flag": "tank_swing",
           "value": "true"
+        },
+        {
+          "type": "flag_not",
+          "flag": "tank_punch",
+          "value": "true"
         }
       ]
+    },
+    {
+      "id": "tank_punch",
+      "name": "Tank",
+      "description": "A very large man, punching.",
+      "position": {
+        "x": 259,
+        "y": 509.3
+      },
+      "size": {
+        "width": 250,
+        "height": 206
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Tank"
+      },
+      "initial_state": "default",
+      "initially_visible": true,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/chow_tank_punch.png",
+        "frame_width": 125,
+        "frame_height": 79,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      },
+      "visible_when": [
+        {
+          "type": "flag_is",
+          "flag": "tank_punch",
+          "value": "true"
+        }
+      ],
+      "layer": "front"
+    },
+    {
+      "id": "cornbread_tray",
+      "name": "",
+      "description": "",
+      "position": {
+        "x": 300,
+        "y": 546
+      },
+      "size": {
+        "width": 32,
+        "height": 16
+      },
+      "visual": {
+        "color": "rgba(180,160,120,0.35)",
+        "label": ""
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/cornbread_tray.png",
+        "frame_width": 16,
+        "frame_height": 6,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true
+      }
     },
     {
       "id": "ruiz",
@@ -60701,7 +61383,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [380, 556]
+                        [384, 705]
                       ],
                       "from_here": true,
                       "facing": "left",
@@ -60711,9 +61393,27 @@
                           "facing": "left",
                           "steps": [
                             {
-                              "sprite_set": "reach",
-                              "seconds": 1.0,
-                              "sound": "tray_clank"
+                              "sprite_set": "take",
+                              "seconds": 1.2,
+                              "sound": "tray_clank",
+                              "effects": [
+                                {
+                                  "type": "show_object",
+                                  "object": "cornbread_tray"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "cornbread_tray",
+                                  "path": [
+                                    [300, 546],
+                                    [196, 528]
+                                  ],
+                                  "seconds": 0.9,
+                                  "hide_at_end": true,
+                                  "fade_out": 0.4
+                                }
+                              ],
+                              "at_frame": 1
                             }
                           ],
                           "then": [
@@ -60873,7 +61573,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [380, 556]
+                        [384, 705]
                       ],
                       "from_here": true,
                       "facing": "left",
@@ -60888,7 +61588,11 @@
                           "steps": [
                             {
                               "sprite_set": "idle",
-                              "seconds": 0.8,
+                              "seconds": 0.6
+                            },
+                            {
+                              "sprite_set": "idle",
+                              "seconds": 0.5,
                               "sound": "tray_clank",
                               "effects": [
                                 {
@@ -60899,9 +61603,28 @@
                               ]
                             },
                             {
+                              "sprite_set": "idle",
+                              "seconds": 0.5,
+                              "effects": [
+                                {
+                                  "type": "move_object",
+                                  "object": "tank_swing",
+                                  "path": [
+                                    [267, 509.3]
+                                  ],
+                                  "seconds": 0.45
+                                }
+                              ]
+                            },
+                            {
                               "sprite_set": "collapse",
                               "seconds": 1.6,
                               "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "tank_punch",
+                                  "value": "true"
+                                },
                                 {
                                   "type": "visual_cue",
                                   "cue": "flash"
@@ -60918,7 +61641,7 @@
                               "type": "game_over",
                               "result": "lose",
                               "title": "Food Fight",
-                              "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                              "reason": "You told Tank to get his own cornbread. He did, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
                               "voice": "audio/voice/death_food_fight.mp3"
                             }
                           ],
@@ -61192,7 +61915,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [380, 556]
+                        [384, 705]
                       ],
                       "from_here": true,
                       "facing": "left",
@@ -61202,9 +61925,27 @@
                           "facing": "left",
                           "steps": [
                             {
-                              "sprite_set": "reach",
-                              "seconds": 1.0,
-                              "sound": "tray_clank"
+                              "sprite_set": "take",
+                              "seconds": 1.2,
+                              "sound": "tray_clank",
+                              "effects": [
+                                {
+                                  "type": "show_object",
+                                  "object": "cornbread_tray"
+                                },
+                                {
+                                  "type": "move_object",
+                                  "object": "cornbread_tray",
+                                  "path": [
+                                    [300, 546],
+                                    [196, 528]
+                                  ],
+                                  "seconds": 0.9,
+                                  "hide_at_end": true,
+                                  "fade_out": 0.4
+                                }
+                              ],
+                              "at_frame": 1
                             }
                           ],
                           "then": [
@@ -61364,7 +62105,7 @@
                     {
                       "type": "traverse",
                       "path": [
-                        [380, 556]
+                        [384, 705]
                       ],
                       "from_here": true,
                       "facing": "left",
@@ -61379,7 +62120,11 @@
                           "steps": [
                             {
                               "sprite_set": "idle",
-                              "seconds": 0.8,
+                              "seconds": 0.6
+                            },
+                            {
+                              "sprite_set": "idle",
+                              "seconds": 0.5,
                               "sound": "tray_clank",
                               "effects": [
                                 {
@@ -61390,9 +62135,28 @@
                               ]
                             },
                             {
+                              "sprite_set": "idle",
+                              "seconds": 0.5,
+                              "effects": [
+                                {
+                                  "type": "move_object",
+                                  "object": "tank_swing",
+                                  "path": [
+                                    [267, 509.3]
+                                  ],
+                                  "seconds": 0.45
+                                }
+                              ]
+                            },
+                            {
                               "sprite_set": "collapse",
                               "seconds": 1.6,
                               "effects": [
+                                {
+                                  "type": "set_flag",
+                                  "flag": "tank_punch",
+                                  "value": "true"
+                                },
                                 {
                                   "type": "visual_cue",
                                   "cue": "flash"
@@ -61409,7 +62173,7 @@
                               "type": "game_over",
                               "result": "lose",
                               "title": "Food Fight",
-                              "reason": "You told Tank to get his own cornbread. Tank got his own cornbread, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
+                              "reason": "You told Tank to get his own cornbread. He did, and then he got yours, and then you woke up in the infirmary with thirty more days in the Hole. Everybody gives Tank their cornbread.",
                               "voice": "audio/voice/death_food_fight.mp3"
                             }
                           ],
@@ -63876,6 +64640,37 @@
         "hand": [
           "I keep my hands where Kroll can see them. It's the only thing he likes about me."
         ]
+      }
+    },
+    {
+      "id": "kroll_slot",
+      "name": "Kroll",
+      "description": "Kroll, at the food slot.",
+      "position": {
+        "x": 830,
+        "y": 405.3
+      },
+      "size": {
+        "width": 36,
+        "height": 51
+      },
+      "visual": {
+        "color": "rgba(230,140,90,0.40)",
+        "label": "Kroll"
+      },
+      "initial_state": "default",
+      "initially_visible": false,
+      "interactions": [],
+      "sprite": {
+        "file": "sprites/kroll_slot_night.png",
+        "frame_width": 18,
+        "frame_height": 19,
+        "columns": 1,
+        "rows": 1,
+        "frame_rate": 0,
+        "scale": 2.0,
+        "pass_through": true,
+        "filter": "none"
       }
     },
     {
@@ -71614,7 +72409,7 @@
                   ]
                 },
                 {
-                  "wait": 2.5,
+                  "wait": 1.2,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -71780,6 +72575,27 @@
                     {
                       "type": "play_sound",
                       "sound": "slot_clank"
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "radio_returned",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "radio_heard",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "radio_sax"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -71949,7 +72765,7 @@
                   ]
                 },
                 {
-                  "wait": 2.5,
+                  "wait": 1.2,
                   "effects": [
                     {
                       "type": "hide_object",
@@ -72108,6 +72924,27 @@
                     {
                       "type": "play_sound",
                       "sound": "slot_clank"
+                    },
+                    {
+                      "type": "conditional_effect",
+                      "when": [
+                        {
+                          "type": "flag_is",
+                          "flag": "radio_returned",
+                          "value": "true"
+                        },
+                        {
+                          "type": "flag_not",
+                          "flag": "radio_heard",
+                          "value": "true"
+                        }
+                      ],
+                      "then": [
+                        {
+                          "type": "play_sound",
+                          "sound": "radio_sax"
+                        }
+                      ]
                     }
                   ]
                 },
