@@ -29,7 +29,7 @@ Every change should move toward this: schema-driven features (rule 8), documenta
 ```
 /
 ├── CLAUDE.md                     ← YOU ARE HERE: the project bible for AI agents
-├── README.md                     ← Public-facing overview (KEEP IN SYNC): the pitch, Trailers (two posters, each with a `<!-- TRAILER_MAIN_URL -->`/`<!-- TRAILER_BUILDER_URL -->` comment where the GitHub-hosted video's URL goes; no video in the repo), the adventures (five in-game shots), Play together, Steam, Run it, Playing, Build your own, the engine, tools, roadmap, attribution
+├── README.md                     ← Public-facing overview (KEEP IN SYNC): the pitch, the main trailer (a GitHub-hosted video, `user-attachments`, played inline right after the opening paragraph; the builder trailer plays at the top of "Build your own"; no video in the repo), the adventures (five in-game shots), Play together, Steam, Run it, Playing, Build your own, the engine, tools, roadmap, attribution
 ├── ADVENTURE_BUILDER.md          ← The builder's guide (KEEP IN SYNC)
 ├── TECHNICAL_DEEP_DIVE.md        ← Engine internals, deep reference (KEEP IN SYNC)
 ├── CONTRIBUTING.md               ← How to run the checks, branches and PRs, the commit format

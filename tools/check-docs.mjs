@@ -22,7 +22,8 @@
  * CLAUDE.md's "N rows ...; M work" lines match.
  *
  * And the repository (repoDrift): every github.com/<owner>/<repo> in the Build page (REPO, the agent prompt's clone
- * line), README.md and CONTRIBUTING.md is the one client/package.json's "repository" names.
+ * line), README.md and CONTRIBUTING.md is the one client/package.json's "repository" names (GitHub-hosted uploads,
+ * github.com/user-attachments/..., such as the README's trailers, are not a repository).
  *
  * And the README's facts (readmeDrift): its adventure blurbs come in adventures/manifest.json's order, each quotes its
  * card's `metadata.play_time` as written (plain hyphen), and every panel average it gives beside a game's name in "How
@@ -175,7 +176,8 @@ export function repoDrift({ pkg, texts } = {}) {
   const out = [];
   for (const [f, src] of Object.entries(texts)) {
     for (const m of src.matchAll(/github\.com\/([\w-]+\/[\w.-]+?)(?:\.git)?(?=[/\s)'"`#]|$)/gm)) {
-      if (m[1] !== want) out.push(`${f}: github.com/${m[1]}, but client/package.json's repository is github.com/${want}`);
+      // GitHub-hosted uploads (the README's trailers) live under github.com/user-attachments, not a repository
+      if (m[1] !== want && !m[1].startsWith('user-attachments/')) out.push(`${f}: github.com/${m[1]}, but client/package.json's repository is github.com/${want}`);
     }
   }
   return [...new Set(out)];
