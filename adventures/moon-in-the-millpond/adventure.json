@@ -9508,7 +9508,8 @@
                 {
                   "type": "message",
                   "text": "Goodnight, little dreamer. Leave the window open. I'll look in.",
-                  "speaker": "Moon"
+                  "speaker": "Moon",
+                  "lock_input": true
                 }
               ]
             },
@@ -9522,7 +9523,8 @@
                 },
                 {
                   "type": "message",
-                  "text": "She's up. Over the mill, where she belongs."
+                  "text": "She's up. Over the mill, where she belongs.",
+                  "lock_input": true
                 }
               ]
             },

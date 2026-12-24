@@ -263,10 +263,10 @@ def DEATH(line, title, reason, cue='red_pulse', gone=None, fall=False, sets=None
         if go:
             pose = TRAVERSE(go, None, 'walk', from_here=True,
                             **({'facing': facing} if facing else {}), then=[pose])
-        return SEQ(BEAT(SAY(line), CUE(cue, seconds=1.2), pose), in_view=False)
+        return SEQ(BEAT(SAY(line, lock=True), CUE(cue, seconds=1.2), pose), in_view=False)
     if fall:
-        return SEQ(BEAT(SAY(line), CUE(cue, seconds=1.2), FALL(wait, then=card)), in_view=False)
-    return SEQ(BEAT(SAY(line), *off, CUE(cue, seconds=1.2)),
+        return SEQ(BEAT(SAY(line, lock=True), CUE(cue, seconds=1.2), FALL(wait, then=card)), in_view=False)
+    return SEQ(BEAT(SAY(line, lock=True), *off, CUE(cue, seconds=1.2)),
                BEAT(*card, wait=wait), in_view=False)
 
 
@@ -1212,13 +1212,13 @@ LAUNCH_IN = [SHOW('launch'), *SFX('engine'),
              MOVE_OBJ('launch', LAUNCH_PATH, 4.6, facing='right', size=(0.21, 1.0),
                       then=[HIDE('launch'), SHOW('launch_look'), SF('launch_here')])]
 SMOKE = [REM('green_leaves'), SF('smoke'), SCORE('smoke', 1), *SFX('smoke_hiss'),
-         SEQ(BEAT(SAY(SMOKE_LINE, 'smoke')),
+         SEQ(BEAT(SAY(SMOKE_LINE, 'smoke', lock=True)),
              BEAT(IF([{'type': 'view_is', 'view': 'river'}],
                      [TRAVERSE([LAUNCH_MARK[:2]], 1.6, 'walk', from_here=True,
                                then=[{'type': 'set_character', 'sprite_set': 'idle', 'facing': 'right'}])]),
                   after_voice=True, wait=0.4),
              BEAT(*LAUNCH_IN, wait=2.1),
-             BEAT(SAY(LAUNCH_LINE, 'launch'), wait=4.0), in_view=False)]
+             BEAT(SAY(LAUNCH_LINE, 'launch', lock=True), wait=4.0), in_view=False)]
 def EP(text, **kw):
     """A win-card epilogue part in her voice: its take by exact text (voices.json) once recorded."""
     return {**kw, 'text': text, **({'voice': VOICES[text]} if text in VOICES else {})}
@@ -1289,7 +1289,10 @@ FACE_AT = (round(LAUNCH_AT[0] + _FX * 2), round(LAUNCH_AT[1] - (_FY - 4) * 720 /
 FLASH_GLINTS = [SHOW('mirror_glint'), MOVE_OBJ('mirror_glint', [GLINT_AT], 1.0, hide_at_end=True, fade_out=0.3),
                 SHOW('flash_spot'), MOVE_OBJ('flash_spot', [FACE_AT], 1.6, hide_at_end=True, fade_out=0.5)]
 FLASH = [SF('flashed'), SCORE('flash', 2),
-         SEQ(BEAT(SAY(FLASH_LINE, 'flash')),
+         # round 29 (the panel: a Look on her at "Here! Over here!" was answered with her own Look, the boatman's
+         # line never came and the card came early): the finale is a locked moment, every line `lock_input`, so a
+         # click on her or the floor only skips the line being said, and a click on a thing waits for the card
+         SEQ(BEAT(SAY(FLASH_LINE, 'flash', lock=True)),
              # round 25 (the panel: an uneaten anona sat on the launch's hull once it had run in to the bar): the
              # fruit goes under the flash's white, the game's last deed (nothing reads it after: the win follows)
              BEAT(CUE('flash', seconds=FLASH_CUE, color=[255, 250, 220]), *SFX('horn'), HIDE('launch_look'),
@@ -1297,8 +1300,8 @@ FLASH = [SF('flashed'), SCORE('flash', 2),
              # round 23 (the panel: his "Hold on, I'm coming in!" came before her "Here! Over here!", and she stood
              # idle 2.8 s between the aim and the wave): the aim ends as the flash fades and she waves and shouts at
              # once; he answers her, and the launch runs in on his line
-             BEAT(WAVE, SAY(HAIL_LINE, 'hail'), wait=HAIL_AFTER),
-             BEAT(SAY(BOATMAN_LINE, 'boatman', speaker='boatman'),
+             BEAT(WAVE, SAY(HAIL_LINE, 'hail', lock=True), wait=HAIL_AFTER),
+             BEAT(SAY(BOATMAN_LINE, 'boatman', lock=True, speaker='boatman'),
                   MOVE_OBJ('launch_wave', LAUNCH_WAVE_PATH, LAUNCH_RUN), SHOW('launch_foam'),
                   MOVE_OBJ('launch_foam', [(x, y + FOAM_DY) for x, y in LAUNCH_WAVE_PATH], LAUNCH_RUN,
                            hide_at_end=True, fade_out=0.6),
@@ -1360,7 +1363,8 @@ def SNAKE_ROUND(then, facing='right'):
     return TRAVERSE([SNAKE_KNEEL], None, 'walk', from_here=True, facing=facing, then=then)
 
 
-SNAKE_BITE = SEQ(BEAT(SAY("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful."),
+SNAKE_BITE = SEQ(BEAT(SAY("I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
+                          lock=True),
                       CUE('shake', seconds=1.2),
                       SNAKE_ROUND([{'type': 'play_pose', 'facing': 'right',
                                     'steps': [{'sprite_set': 'kneel', 'seconds': 0.8, 'effects': SNAKE_STRIKES},
@@ -1448,7 +1452,10 @@ river_objs = [
         U('machete', SAY("The smoke's going up. I don't need more."), [F('smoke')]),
         U('machete', [ADD('green_leaves'), *SFX('chop'),
                       SAY("I cut an armful of the green leaves. They're heavy with sap.")]),
-    ], walk_to=(676, 560, 'right'), look_range=False),
+    ], walk_to=(676, 560, 'right'), look_range=False,
+        # round 29 (the panel: at the cane's spot her body covered the live coil until the snake was rapped): while
+        # it lies there she cuts from where the warning leaves her, the coil clear of her right shoulder
+        walk_to_variants=[{'when': [SNAKE_HERE], 'walk_to': {'x': RECOIL_AT[0], 'y': RECOIL_AT[1], 'facing': 'right'}}]),
     obj('river_water', 'The river', 'A wide, brown, slow river.', 170, 300, 600, 115, [   # ends at the driftwood's top
         I('look', SAY("The launch, idling out there, the boatman standing, looking at my smoke."),
           [F('launch_here'), NF('flashed')]),
@@ -1678,7 +1685,7 @@ STAIR_WARN = [TRAVERSE(STAIR_UP, 1.1, 'walk', from_here=True, facing='up', then=
             "way a cat comes down a tree. The whole stair is sitting on roots and rot.")]}],
      # she backs down facing the stair, then turns to us at its foot for the rest of the line (round 17: her back)
      'then': [IF([NF('stair_fell')], [TRAVERSE([STAIR_FOOT], 1.8, 'walk', route_facing='up', facing='down')])]}])]
-STAIR_DEATH = SEQ(BEAT(SF('stair_fell'), SAY("I'm four steps up when the block under me tips, and the next ten come down with me."),
+STAIR_DEATH = SEQ(BEAT(SF('stair_fell'), SAY("I'm four steps up when the block under me tips, and the next ten come down with me.", lock=True),
                        TRAVERSE(STAIR_UP, 0.9, 'walk', from_here=True, facing='up', then=[
                            *TUMBLE(), CUE('shake', seconds=1.2),
                            {'type': 'play_pose', 'steps': [{'sprite_set': 'slip', 'seconds': 0.6}], 'then': [
@@ -1766,6 +1773,7 @@ def CROC_DEATH(facing):
 # back onto the clay (`croc_warned`; the zone's flag cleared at once so the strike below doesn't fire in the same
 # pass); the second time she comes to rest there, it takes her.
 CROC_BACK = {'west': (440, 600), 'east': (620, 586)}
+CROC_LOOK = 5.2                                     # round 29: "... turn my way." ends about 5.0 s into its take
 # round 25: the swimming croc of the warning (build_reactions.py croc_glide), CROC_GLIDE_DOWN rows of wake below it
 CROC_GLIDE_REST = (CROC_REST[0], CROC_REST[1] + round(5 * 720 / 270))
 CROC_GLIDE = (34, 14)                                # round 25: how far it swims in at her (x toward her, y toward the bank)
@@ -1780,7 +1788,18 @@ CROC_EVENTS = [
        # stays where she came to rest, so no zone is crossed again: the walk back's end clears the flag)
        # round 23 (the panel: her back to us for about 4 s under the caption): she turns side-on to the knobs (the
        # croc lies right of the west half of the bank and left of the east), and back to us once she is off the grass
+       # round 29 (the panel: "the two knobs turn my way" was said to the camera): she stands side-on to the water
+       # through the line's first sentence (a pose of her own idle at that facing, which a line never turns: about
+       # 5 s, CROC_LOOK), then backs off as "Back onto the clay" comes
        'effects': [SF('croc_warned'), SF('croc_edge', 'false'), {'type': 'set_character', 'facing': facing},
+                   {'type': 'play_pose', 'facing': facing, 'steps': [{'sprite_set': 'idle', 'seconds': CROC_LOOK}],
+                    'then': [TRAVERSE([CROC_BACK[side]], from_here=True,
+                                      then=[{'type': 'set_character', 'facing': 'down'},
+                                            # not once she has it: a click on the tin made on the walk out is
+                                            # played as it ends (round 20: it was dropped), and can land before
+                                            # this line
+                                            {'type': 'conditional_effect', 'when': [NHAS('machete')],
+                                             'then': [SAY("First things first: the machete in the survival tin.")]}])]},
                    SAY("The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the "
                        "clay. Two body lengths, Pruitt said."),
                    # round 25 (the panel: the glide was five game pixels out and back): the croc swims in at her,
@@ -1790,13 +1809,7 @@ CROC_EVENTS = [
                                             CROC_GLIDE_REST[1] + CROC_GLIDE[1])], 1.3,
                             facing='left' if side == 'west' else 'right',
                             then=[MOVE_OBJ('croc_glide', [CROC_GLIDE_REST], 1.6, hide_at_end=True, then=[SHOW('croc')])]),
-                   {'type': 'play_pose', 'steps': [{'sprite_set': 'idle', 'seconds': 2.4}],
-                    'then': [TRAVERSE([CROC_BACK[side]], from_here=True,
-                                                              then=[{'type': 'set_character', 'facing': 'down'},
-                                 # not once she has it: a click on the tin made on the walk out is played as it
-                                 # ends (round 20: it was dropped), and can land before this line
-                                 {'type': 'conditional_effect', 'when': [NHAS('machete')],
-                                  'then': [SAY("First things first: the machete in the survival tin.")]}])]}]}
+]}
       for side, facing in (('west', 'right'), ('east', 'left'))],
     # back at the ruin, the croc goes back to its spot (the next visit needs another stone), and where she stood on
     # the bank while it was away is forgotten
@@ -3303,7 +3316,6 @@ POSED = {
     'water_vine': ('chop', (288, 564, 'left')),
     'stump': ('chop', (640, 525, 'left')),
     'stump_east': ('chop', (768, 616, 'right')),
-    'cane': ('chop', (676, 560, 'right')),
     'lane_brush': ('chop', LANE_SPOT),
     'driftwood': ('kneel', (365, 555, 'right')),
     'launch_look': ('mirror', LAUNCH_MARK),
@@ -3576,7 +3588,9 @@ REACT_MOUTH = {n: json.load(open(os.path.join(SCN, 'sprites', f'{n}_mouth.json')
 
 # Nell's own deeds that were told standing (first-person action lines): (object, verb[, item]) -> her steps
 # a deed staged only on the interaction that sets this flag (the thing's other answers to the same item are words)
-DEED_SETS = {('driftwood', 'use_item', 'machete'): 'snake_gone'}
+DEED_SETS = {('driftwood', 'use_item', 'machete'): 'snake_gone',
+             # round 29: the cut that gives the leaves (an add_item), not "I've an armful already"
+             ('cane', 'use_item', 'machete'): 'green_leaves'}
 NELL_DEEDS = {
     # things picked up off the ground: down on one knee, her hand on it, and it leaves the ground as her hand closes
     # (a still sheet's deed lands on its second half: react_pass); never a standing arm held out at it
@@ -3589,7 +3603,14 @@ NELL_DEEDS = {
     ('gully', 'move'): [('sit', 1.2), ('haul', 1.0)],
     ('gully', 'hand'): [('sit', 1.2), ('haul', 1.0)],
     ('driftwood', 'hand'): [('kneel', 1.4)],
+    # round 29 (the panel: a first Hand on the snake walked her 310 units off to the heap's far stand spot to say "I
+    # don't"): the same staged rear as the heap's first reach (snake_warn_stage: answered in place, round to the
+    # near side, kneel, the coil rears, she recoils), so both ways of meeting it teach the same picture
+    ('snake', 'hand'): [('kneel', 1.4)],
     ('snake', 'use_item', 'machete'): [('chop_up', 0.3), ('chop_down', 0.35), ('chop_up', 0.3), ('chop_down', 0.35)],   # the rap on the logs
+    # round 29: the cane's two strokes on her own sets, where she stands (its stand spot moves while the snake lies
+    # there, walk_to_variants; a posed prop stood only at the one spot, so she jumped to it for the strokes)
+    ('cane', 'use_item', 'machete'): [('chop_up', 0.3), ('chop_down', 0.35), ('chop_up', 0.3), ('chop_down', 0.45)],
     # round 17: the same rap from the heap's side (it knelt there, a bare hand on the logs under "the flat of the blade")
     ('driftwood', 'use_item', 'machete'): [('chop_up', 0.3), ('chop_down', 0.35), ('chop_up', 0.3), ('chop_down', 0.35)],
     ('river_water', 'move'): [('ford', 1.6)],
@@ -3747,8 +3768,12 @@ def react_pass(adventure):
             then = it['then'] if isinstance(it['then'], list) else [it['then']]
             if any(e.get('type') in ('play_pose', 'traverse', 'game_over') for e in then):
                 continue          # already staged (a pose, a walk, a death)
+            if 'Yellow Chin' in json.dumps(then):
+                continue          # round 29: the bite walks her round to the snake and kneels there (SNAKE_BITE),
+                                  # never a kneel first where she stood
             need = DEED_SETS.get(key)
-            if need and not any(e.get('type') == 'set_flag' and e.get('flag') == need for e in then):
+            if need and not any((e.get('type') == 'set_flag' and e.get('flag') == need)
+                                or (e.get('type') == 'add_item' and e.get('item') == need) for e in then):
                 continue          # only the interaction that does the deed (not "It needs a flame, not a blade")
             st = _nell_steps(steps)
             if SNAKE_REARS in then:   # round 23: her first reach at the heap shows her the snake, and she flinches back

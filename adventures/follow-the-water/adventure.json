@@ -2907,8 +2907,6 @@
         "river_egret2_run",
         "river_frog",
         "nell",
-        "cane_chop_up",
-        "cane_chop_down",
         "driftwood_kneel",
         "driftwood_kneel_leaves",
         "driftwood_kneel_torch",
@@ -4983,6 +4981,7 @@
                     {
                       "type": "message",
                       "text": "I drink it anyway, cold and sweet, all of it. It tastes of nothing at all.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_b06701ae.mp3"
                     },
                     {
@@ -6051,7 +6050,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A slot of sky that narrow? Nobody's flying over it to see a flash."
+              "text": "A slot of sky that narrow? Nobody's flying over it to see a flash.",
+              "voice": "audio/voice/nell_642a96d3.mp3"
             }
           ]
         },
@@ -6062,7 +6062,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Fifty feet up. No vine of mine reaches that far."
+              "text": "Fifty feet up. No vine of mine reaches that far.",
+              "voice": "audio/voice/nell_7596107d.mp3"
             }
           ]
         }
@@ -6856,6 +6857,7 @@
                     {
                       "type": "message",
                       "text": "I drink it anyway, cold and sweet, all of it. It tastes of nothing at all.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_b06701ae.mp3"
                     },
                     {
@@ -6971,7 +6973,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Under the canopy the creek never sees the sun. No flash here."
+              "text": "Under the canopy the creek never sees the sun. No flash here.",
+              "voice": "audio/voice/nell_61d5322e.mp3"
             }
           ]
         },
@@ -6982,7 +6985,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The creek's shallow. It's the gully that needs a line."
+              "text": "The creek's shallow. It's the gully that needs a line.",
+              "voice": "audio/voice/nell_9e501d3b.mp3"
             }
           ]
         }
@@ -7867,6 +7871,7 @@
                     {
                       "type": "message",
                       "text": "I edge out again for a better look. This time the moss goes first, and I go after it.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_7aabbbf1.mp3"
                     },
                     {
@@ -7957,7 +7962,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Spray and a flame don't mix. I'd lose the torch over the lip."
+              "text": "Spray and a flame don't mix. I'd lose the torch over the lip.",
+              "voice": "audio/voice/nell_cca4e02c.mp3"
             }
           ]
         },
@@ -7968,7 +7974,8 @@
           "then": [
             {
               "type": "message",
-              "text": "There's sun on the lip, but nobody down there to see it. The river's where the boats are."
+              "text": "There's sun on the lip, but nobody down there to see it. The river's where the boats are.",
+              "voice": "audio/voice/nell_13640d3d.mp3"
             }
           ]
         }
@@ -9514,7 +9521,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He wants food, not a cup."
+              "text": "He wants food, not a cup.",
+              "voice": "audio/voice/nell_0ef57459.mp3"
             }
           ]
         },
@@ -9525,7 +9533,8 @@
           "then": [
             {
               "type": "message",
-              "text": "He wants food, not a drink. And not my drink, either."
+              "text": "He wants food, not a drink. And not my drink, either.",
+              "voice": "audio/voice/nell_d85b5a47.mp3"
             }
           ]
         },
@@ -9536,7 +9545,8 @@
           "then": [
             {
               "type": "message",
-              "text": "My boiled water, for a thief? Not a drop."
+              "text": "My boiled water, for a thief? Not a drop.",
+              "voice": "audio/voice/nell_af11286c.mp3"
             }
           ]
         },
@@ -9547,7 +9557,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Fat pine's no trade for a monkey. It doesn't even taste good."
+              "text": "Fat pine's no trade for a monkey. It doesn't even taste good.",
+              "voice": "audio/voice/nell_c64c0ae9.mp3"
             }
           ]
         },
@@ -9558,7 +9569,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Fire under a monkey in a tree is how I lose the tree, and the mirror with it."
+              "text": "Fire under a monkey in a tree is how I lose the tree, and the mirror with it.",
+              "voice": "audio/voice/nell_f5126a66.mp3"
             }
           ]
         },
@@ -9569,7 +9581,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Leaves? He's sitting in a whole tree of them."
+              "text": "Leaves? He's sitting in a whole tree of them.",
+              "voice": "audio/voice/nell_b34a2b6e.mp3"
             }
           ]
         },
@@ -9580,7 +9593,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Airmail for a monkey. He'd post it in the creek."
+              "text": "Airmail for a monkey. He'd post it in the creek.",
+              "voice": "audio/voice/nell_a3d0f875.mp3"
             }
           ]
         }
@@ -12206,7 +12220,8 @@
             {
               "type": "message",
               "text": "Comején. Good. Keep it in your shirt, where the rain can't find it.",
-              "speaker": "tito"
+              "speaker": "tito",
+              "voice": "audio/voice/tito_ee12eef6.mp3"
             }
           ]
         },
@@ -12218,7 +12233,8 @@
             {
               "type": "message",
               "text": "Green bamboo. Fill it at the creek and stand it in the coals.",
-              "speaker": "tito"
+              "speaker": "tito",
+              "voice": "audio/voice/tito_b9f544fb.mp3"
             }
           ]
         },
@@ -12230,7 +12246,8 @@
             {
               "type": "message",
               "text": "Boiled? Then drink, señora. Boiled water does not make you sick.",
-              "speaker": "tito"
+              "speaker": "tito",
+              "voice": "audio/voice/tito_c7d728cb.mp3"
             }
           ]
         },
@@ -12242,7 +12259,8 @@
             {
               "type": "message",
               "text": "Green leaves on a good fire make white smoke. The boats look for white smoke.",
-              "speaker": "tito"
+              "speaker": "tito",
+              "voice": "audio/voice/tito_de62f012.mp3"
             }
           ]
         },
@@ -12254,7 +12272,8 @@
             {
               "type": "message",
               "text": "The mail? Keep it dry. Somebody on the coast is waiting for a letter.",
-              "speaker": "tito"
+              "speaker": "tito",
+              "voice": "audio/voice/tito_61965b6d.mp3"
             }
           ]
         }
@@ -13650,7 +13669,8 @@
             {
               "type": "message",
               "text": "Comején. Good. Keep it in your shirt, where the rain can't find it.",
-              "speaker": "tito"
+              "speaker": "tito",
+              "voice": "audio/voice/tito_ee12eef6.mp3"
             }
           ]
         },
@@ -13662,7 +13682,8 @@
             {
               "type": "message",
               "text": "Green bamboo. Fill it at the creek and stand it in the coals.",
-              "speaker": "tito"
+              "speaker": "tito",
+              "voice": "audio/voice/tito_b9f544fb.mp3"
             }
           ]
         },
@@ -13674,7 +13695,8 @@
             {
               "type": "message",
               "text": "Boiled? Then drink, señora. Boiled water does not make you sick.",
-              "speaker": "tito"
+              "speaker": "tito",
+              "voice": "audio/voice/tito_c7d728cb.mp3"
             }
           ]
         },
@@ -13686,7 +13708,8 @@
             {
               "type": "message",
               "text": "Green leaves on a good fire make white smoke. The boats look for white smoke.",
-              "speaker": "tito"
+              "speaker": "tito",
+              "voice": "audio/voice/tito_de62f012.mp3"
             }
           ]
         },
@@ -13698,7 +13721,8 @@
             {
               "type": "message",
               "text": "The mail? Keep it dry. Somebody on the coast is waiting for a letter.",
-              "speaker": "tito"
+              "speaker": "tito",
+              "voice": "audio/voice/tito_61965b6d.mp3"
             }
           ]
         }
@@ -14048,7 +14072,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Burn the one tree that can hold my line? No."
+              "text": "Burn the one tree that can hold my line? No.",
+              "voice": "audio/voice/nell_07902d24.mp3"
             }
           ]
         }
@@ -14168,6 +14193,7 @@
                     {
                       "type": "message",
                       "text": "I sit on the lip and let go. The mud takes me down like a slide, and the stream at the bottom is deeper than it looked.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_33a6a895.mp3"
                     },
                     {
@@ -14302,6 +14328,7 @@
                     {
                       "type": "message",
                       "text": "I sit on the lip and let go. The mud takes me down like a slide, and the stream at the bottom is deeper than it looked.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_33a6a895.mp3"
                     },
                     {
@@ -16163,6 +16190,7 @@
                     {
                       "type": "message",
                       "text": "I eat a handful. Sweet, then bitter. Then my tongue goes numb.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_2b6174fa.mp3"
                     },
                     {
@@ -17982,6 +18010,7 @@
                     {
                       "type": "message",
                       "text": "I squeeze in further, past where I turned back. The flame shrinks to a blue bead, my head swims, and the walls lean in to meet me.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_73c1261f.mp3"
                     },
                     {
@@ -18726,16 +18755,118 @@
           ],
           "then": [
             {
-              "type": "set_flag",
-              "flag": "snake_warned",
-              "value": "true"
-            },
-            {
-              "type": "message",
-              "text": "I don't. I get as far as thinking about it, and my hand decides for me.",
-              "voice": "audio/voice/nell_cfa5dfa2.mp3"
+              "type": "traverse",
+              "path": [
+                [600, 598]
+              ],
+              "sprite_set": "walk",
+              "from_here": true,
+              "facing": "right",
+              "then": [
+                {
+                  "type": "play_pose",
+                  "steps": [
+                    {
+                      "sprite_set": "kneel",
+                      "seconds": 0.9,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "snake"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "snake_slide"
+                        },
+                        {
+                          "type": "move_object",
+                          "object": "snake_slide",
+                          "path": [
+                            [684, 486],
+                            [680, 554]
+                          ],
+                          "seconds": 0.6,
+                          "facing": "left",
+                          "hide_at_end": true,
+                          "then": [
+                            {
+                              "type": "show_object",
+                              "object": "snake_rear"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "sprite_set": "kneel",
+                      "seconds": 1.2
+                    },
+                    {
+                      "sprite_set": "recoil",
+                      "seconds": 1.15
+                    }
+                  ],
+                  "facing": "right",
+                  "then": [
+                    {
+                      "type": "traverse",
+                      "path": [
+                        [600, 598],
+                        [604, 613]
+                      ],
+                      "seconds": 0.5,
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "route_facing": "right",
+                      "then": [
+                        {
+                          "type": "set_character",
+                          "sprite_set": "idle",
+                          "facing": "right"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "hide_object",
+                      "object": "snake_rear"
+                    },
+                    {
+                      "type": "show_object",
+                      "object": "snake_slide"
+                    },
+                    {
+                      "type": "move_object",
+                      "object": "snake_slide",
+                      "path": [
+                        [680, 554],
+                        [684, 486]
+                      ],
+                      "seconds": 1.1,
+                      "facing": "right",
+                      "hide_at_end": true,
+                      "then": [
+                        {
+                          "type": "show_object",
+                          "object": "snake"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "set_flag",
+                  "flag": "snake_warned",
+                  "value": "true"
+                },
+                {
+                  "type": "message",
+                  "text": "I don't. I get as far as thinking about it, and my hand decides for me.",
+                  "voice": "audio/voice/nell_cfa5dfa2.mp3"
+                }
+              ]
             }
-          ]
+          ],
+          "in_place": true
         },
         {
           "verb": "hand",
@@ -18755,6 +18886,7 @@
                     {
                       "type": "message",
                       "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
@@ -19298,16 +19430,6 @@
           ],
           "then": [
             {
-              "type": "play_pose",
-              "steps": [
-                {
-                  "sprite_set": "kneel",
-                  "seconds": 1.4
-                }
-              ],
-              "facing": "right"
-            },
-            {
               "type": "sequence",
               "beats": [
                 {
@@ -19315,6 +19437,7 @@
                     {
                       "type": "message",
                       "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
@@ -19938,6 +20061,7 @@
                     {
                       "type": "message",
                       "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
@@ -20033,6 +20157,7 @@
                     {
                       "type": "message",
                       "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
@@ -20128,6 +20253,7 @@
                     {
                       "type": "message",
                       "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
@@ -20223,6 +20349,7 @@
                     {
                       "type": "message",
                       "text": "I reach past it, slow and careful, on the far side. It isn't slow, and it isn't careful.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_c84a3173.mp3"
                     },
                     {
@@ -20694,7 +20821,8 @@
                     {
                       "type": "message",
                       "text": "Green leaves on a hot fire. White smoke, straight up. Somebody look this way.",
-                      "voice": "audio/voice/nell_ea761a85.mp3"
+                      "voice": "audio/voice/nell_ea761a85.mp3",
+                      "lock_input": true
                     }
                   ]
                 },
@@ -20780,7 +20908,8 @@
                     {
                       "type": "message",
                       "text": "An engine. A launch, coming round the bend. He's slowing. He's looking at the smoke, not at me.",
-                      "voice": "audio/voice/nell_7b3a3432.mp3"
+                      "voice": "audio/voice/nell_7b3a3432.mp3",
+                      "lock_input": true
                     }
                   ]
                 }
@@ -21012,20 +21141,20 @@
               "type": "play_pose",
               "steps": [
                 {
-                  "object": "cane_chop_up",
+                  "sprite_set": "chop_up",
                   "seconds": 0.3
                 },
                 {
-                  "object": "cane_chop_down",
+                  "sprite_set": "chop_down",
                   "seconds": 0.35,
                   "sound": "audio/chop.mp3"
                 },
                 {
-                  "object": "cane_chop_up",
+                  "sprite_set": "chop_up",
                   "seconds": 0.3
                 },
                 {
-                  "object": "cane_chop_down",
+                  "sprite_set": "chop_down",
                   "seconds": 0.45,
                   "sound": "audio/chop.mp3",
                   "effects": [
@@ -21035,7 +21164,8 @@
                     }
                   ]
                 }
-              ]
+              ],
+              "facing": "right"
             },
             {
               "type": "message",
@@ -21050,7 +21180,23 @@
         "y": 572,
         "facing": "right"
       },
-      "look_range": false
+      "look_range": false,
+      "walk_to_variants": [
+        {
+          "when": [
+            {
+              "type": "flag_not",
+              "flag": "snake_gone",
+              "value": "true"
+            }
+          ],
+          "walk_to": {
+            "x": 604,
+            "y": 613,
+            "facing": "right"
+          }
+        }
+      ]
     },
     {
       "id": "river_water",
@@ -21162,6 +21308,7 @@
                     {
                       "type": "message",
                       "text": "I wade in to my knees to wave. The gravel slides out from under me, and the river is a lot faster than it looks from the bar.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_405c8cbe.mp3"
                     },
                     {
@@ -21263,6 +21410,7 @@
                     {
                       "type": "message",
                       "text": "I wade in to my knees to wave. The gravel slides out from under me, and the river is a lot faster than it looks from the bar.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_405c8cbe.mp3"
                     },
                     {
@@ -21630,7 +21778,8 @@
                     {
                       "type": "message",
                       "text": "Arm out, two fingers in a V, the launch between them. Tilt the mirror till the spot of light sits on him.",
-                      "voice": "audio/voice/nell_5f693825.mp3"
+                      "voice": "audio/voice/nell_5f693825.mp3",
+                      "lock_input": true
                     }
                   ]
                 },
@@ -21735,7 +21884,8 @@
                     {
                       "type": "message",
                       "text": "Here! Over here!",
-                      "voice": "audio/voice/nell_9ad83cab.mp3"
+                      "voice": "audio/voice/nell_9ad83cab.mp3",
+                      "lock_input": true
                     }
                   ]
                 },
@@ -21747,7 +21897,8 @@
                       "type": "message",
                       "text": "¡Ey! ¡La señora del humo! Hold on, I'm coming in!",
                       "speaker": "boatman",
-                      "voice": "audio/voice/boatman_10c3b05c.mp3"
+                      "voice": "audio/voice/boatman_10c3b05c.mp3",
+                      "lock_input": true
                     },
                     {
                       "type": "move_object",
@@ -21930,7 +22081,8 @@
           "then": [
             {
               "type": "message",
-              "text": "A line to a moving boat from the bank? He's coming in. I just have to show him where."
+              "text": "A line to a moving boat from the bank? He's coming in. I just have to show him where.",
+              "voice": "audio/voice/nell_6a752cd5.mp3"
             }
           ]
         },
@@ -21941,7 +22093,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Two weeks of letters. He gets them when I'm aboard, not a sack at his head."
+              "text": "Two weeks of letters. He gets them when I'm aboard, not a sack at his head.",
+              "voice": "audio/voice/nell_5e3e9662.mp3"
             }
           ]
         },
@@ -21952,7 +22105,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Waving a blade at the one man who's come to fetch me. Better not."
+              "text": "Waving a blade at the one man who's come to fetch me. Better not.",
+              "voice": "audio/voice/nell_4b9ec2ce.mp3"
             }
           ]
         },
@@ -21963,7 +22117,8 @@
           "then": [
             {
               "type": "message",
-              "text": "The smoke's done its work. Now it's the mirror's turn."
+              "text": "The smoke's done its work. Now it's the mirror's turn.",
+              "voice": "audio/voice/nell_a45c8053.mp3"
             }
           ]
         }
@@ -24458,6 +24613,7 @@
                         {
                           "type": "message",
                           "text": "I crack one between my back teeth to see. Bitter. By the time the shakes start, I know exactly what it was.",
+                          "lock_input": true,
                           "voice": "audio/voice/nell_2ea1ec13.mp3"
                         },
                         {
@@ -24499,6 +24655,7 @@
                         {
                           "type": "message",
                           "text": "I crack one between my back teeth to see. Bitter. By the time the shakes start, I know exactly what it was.",
+                          "lock_input": true,
                           "voice": "audio/voice/nell_2ea1ec13.mp3"
                         },
                         {
@@ -25930,6 +26087,7 @@
                     {
                       "type": "message",
                       "text": "I'm four steps up when the block under me tips, and the next ten come down with me.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_dfe65b58.mp3"
                     },
                     {
@@ -26142,6 +26300,7 @@
                     {
                       "type": "message",
                       "text": "I'm four steps up when the block under me tips, and the next ten come down with me.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_dfe65b58.mp3"
                     },
                     {
@@ -26853,6 +27012,7 @@
                     {
                       "type": "message",
                       "text": "I eat one after all. Mild, nutty, nothing wrong with it. Nothing wrong until the next morning.",
+                      "lock_input": true,
                       "voice": "audio/voice/nell_a0bc860e.mp3"
                     },
                     {
@@ -27743,7 +27903,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Fire at a crocodile in its own water. It would only sink and wait."
+              "text": "Fire at a crocodile in its own water. It would only sink and wait.",
+              "voice": "audio/voice/nell_e5f4d497.mp3"
             }
           ]
         },
@@ -27754,7 +27915,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Lasso a crocodile. That is a sentence I won't finish."
+              "text": "Lasso a crocodile. That is a sentence I won't finish.",
+              "voice": "audio/voice/nell_3a05e220.mp3"
             }
           ]
         },
@@ -27765,7 +27927,8 @@
           "then": [
             {
               "type": "message",
-              "text": "Flash it in the eyes. It doesn't blink. Nothing in that water blinks."
+              "text": "Flash it in the eyes. It doesn't blink. Nothing in that water blinks.",
+              "voice": "audio/voice/nell_843362a3.mp3"
             }
           ]
         }
@@ -29752,64 +29915,6 @@
       "position": {
         "x": 768,
         "y": 616
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/nell_chop_down_r.png",
-        "frame_width": 106,
-        "frame_height": 84,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
-      "id": "cane_chop_up",
-      "name": "Nell",
-      "description": "Nell.",
-      "position": {
-        "x": 676,
-        "y": 572
-      },
-      "size": {
-        "width": 10,
-        "height": 10
-      },
-      "visual": {
-        "color": "transparent",
-        "label": ""
-      },
-      "sprite": {
-        "file": "sprites/nell_chop_up_r.png",
-        "frame_width": 73,
-        "frame_height": 90,
-        "columns": 1,
-        "rows": 1,
-        "frame_rate": 0,
-        "scale": 2.0,
-        "pass_through": true
-      },
-      "initial_state": "default",
-      "initially_visible": false
-    },
-    {
-      "id": "cane_chop_down",
-      "name": "Nell",
-      "description": "Nell.",
-      "position": {
-        "x": 676,
-        "y": 572
       },
       "size": {
         "width": 10,
@@ -32896,6 +33001,7 @@
                             {
                               "type": "message",
                               "text": "My knees go again, and this time the ground comes up and stays.",
+                              "lock_input": true,
                               "voice": "audio/voice/nell_a1a5c479.mp3"
                             },
                             {
@@ -33132,6 +33238,47 @@
           "facing": "right"
         },
         {
+          "type": "play_pose",
+          "facing": "right",
+          "steps": [
+            {
+              "sprite_set": "idle",
+              "seconds": 5.2
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [440, 600]
+              ],
+              "from_here": true,
+              "then": [
+                {
+                  "type": "set_character",
+                  "facing": "down"
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "not_has_item",
+                      "item": "machete"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "First things first: the machete in the survival tin.",
+                      "voice": "audio/voice/nell_machete_tin.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
           "type": "message",
           "text": "The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said.",
           "voice": "audio/voice/nell_dead34e3.mp3"
@@ -33165,46 +33312,6 @@
                 {
                   "type": "show_object",
                   "object": "croc"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "play_pose",
-          "steps": [
-            {
-              "sprite_set": "idle",
-              "seconds": 2.4
-            }
-          ],
-          "then": [
-            {
-              "type": "traverse",
-              "path": [
-                [440, 600]
-              ],
-              "from_here": true,
-              "then": [
-                {
-                  "type": "set_character",
-                  "facing": "down"
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "not_has_item",
-                      "item": "machete"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "First things first: the machete in the survival tin.",
-                      "voice": "audio/voice/nell_machete_tin.mp3"
-                    }
-                  ]
                 }
               ]
             }
@@ -33254,6 +33361,47 @@
           "facing": "left"
         },
         {
+          "type": "play_pose",
+          "facing": "left",
+          "steps": [
+            {
+              "sprite_set": "idle",
+              "seconds": 5.2
+            }
+          ],
+          "then": [
+            {
+              "type": "traverse",
+              "path": [
+                [620, 586]
+              ],
+              "from_here": true,
+              "then": [
+                {
+                  "type": "set_character",
+                  "facing": "down"
+                },
+                {
+                  "type": "conditional_effect",
+                  "when": [
+                    {
+                      "type": "not_has_item",
+                      "item": "machete"
+                    }
+                  ],
+                  "then": [
+                    {
+                      "type": "message",
+                      "text": "First things first: the machete in the survival tin.",
+                      "voice": "audio/voice/nell_machete_tin.mp3"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
           "type": "message",
           "text": "The grass gives under my boot, and out on the water the two knobs turn my way. Back onto the clay. Two body lengths, Pruitt said.",
           "voice": "audio/voice/nell_dead34e3.mp3"
@@ -33287,46 +33435,6 @@
                 {
                   "type": "show_object",
                   "object": "croc"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "play_pose",
-          "steps": [
-            {
-              "sprite_set": "idle",
-              "seconds": 2.4
-            }
-          ],
-          "then": [
-            {
-              "type": "traverse",
-              "path": [
-                [620, 586]
-              ],
-              "from_here": true,
-              "then": [
-                {
-                  "type": "set_character",
-                  "facing": "down"
-                },
-                {
-                  "type": "conditional_effect",
-                  "when": [
-                    {
-                      "type": "not_has_item",
-                      "item": "machete"
-                    }
-                  ],
-                  "then": [
-                    {
-                      "type": "message",
-                      "text": "First things first: the machete in the survival tin.",
-                      "voice": "audio/voice/nell_machete_tin.mp3"
-                    }
-                  ]
                 }
               ]
             }

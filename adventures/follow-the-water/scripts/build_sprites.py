@@ -841,10 +841,20 @@ def mid_x(f, y):
 CARRY_CUT = 55                                    # the idle's carry torso down to here, the walk's legs below
 
 
+def shift(a, dy, dx):
+    """`a` moved dy rows down and dx columns right, emptied where it came from. Round 29 (the panel: a dark bar
+    floated over her head on every torch walk): np.roll wrapped the idle's boot soles round to the top of the frames
+    that bob down (frames 0 and 2), a 13-pixel line above her hair."""
+    o = np.zeros_like(a)
+    h, w = a.shape[:2]
+    o[max(dy, 0):h + min(dy, 0), max(dx, 0):w + min(dx, 0)] = a[max(-dy, 0):h - max(dy, 0), max(-dx, 0):w - max(dx, 0)]
+    return o
+
+
 def carry_frame(f, upper, fist, ref):
     dy = first_row(f) - first_row(ref)
     dx = int(round(mid_x(f, 30) - mid_x(ref, 30)))
-    up = np.roll(np.roll(upper, dy, 0), dx, 1)
+    up = shift(upper, dy, dx)
     o = clear_near_hand(f.copy(), (CARRY_CUT + dy, f.shape[0]), 27 + dx)
     o[:CARRY_CUT + dy] = up[:CARRY_CUT + dy]
     return o, [round(fist[0] + dx, 1), round(fist[1] + dy, 1)]

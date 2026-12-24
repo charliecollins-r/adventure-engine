@@ -251,6 +251,9 @@ export function checklist(s, { dir = '.', prefix = '', scoped = !!prefix, routeV
   if (winOut) outOfScope(WALK_ROW, 'no winning game_over in the views in scope');
   else if (finale.fadeBack.length) row(false, WALK_ROW, `the picture fades back up from black before the win card (${finale.fadeBack.join('; ')}): it reads as the same shot again; drop the fade_to_black's fade_back (or make its hold outlast the wait) so the card comes in the black, or end on the shot itself`);
   else row(walkOk, WALK_ROW, 'show the ending move before the win card: walk him out (traverse with hide_at_end and the win in its then), or bring what comes for her in with move_object, in the action that wins');
+  const LOCK_ROW = "The win's closing sequence is a locked moment (its lines lock_input: a click skips a line and waits, never answers over it)";
+  if (winOut) outOfScope(LOCK_ROW, 'no winning game_over in the views in scope');
+  else row(!finale.unlocked.length, LOCK_ROW, `${finale.unlocked.length} closing sequence(s) say lines with none lock_input, so a click mid-finale is answered with its own line over the ending and can cut its lines short: ${list(finale.unlocked, 3)}; mark the finale's lines lock_input (ADVENTURE_SCHEMA → Skipping talk)`);
 
   // Small details make him walk closer to look: a small thing (SMALL units or less on both sides) that answers Look in
   // a walking view needs a range in effect (its own, its view's or setting.look_range), or look_range: false on
@@ -405,5 +408,17 @@ export function winFinale(lists) {
       }
     }
   }
-  return { moves, fadeBack: [...new Set(fadeBack)] };
+  // round 29 (Follow the Water, the Player: a Look on her at "Here! Over here!" was answered with her own Look, the
+  // boatman's line never came and the card came early): a closing sequence that says lines before the win is a locked
+  // moment only if one of its lines is `lock_input` (engine isLockedMoment), so clicks skip lines and wait for it.
+  // `unlocked` names each winning sequence with lines and none locked.
+  const unlocked = [];
+  for (const es of lists) {
+    for (const e of deep(es)) {
+      if (!Array.isArray(e.beats) || !deep([e]).some(isWin)) continue;
+      const said = deep([e]).filter((x) => x.type === 'message' && x.text);
+      if (said.length && !said.some((x) => x.lock_input === true)) unlocked.push(`"${String(said[0].text).slice(0, 40)}…" (${said.length} line(s))`);
+    }
+  }
+  return { moves, fadeBack: [...new Set(fadeBack)], unlocked: [...new Set(unlocked)] };
 }

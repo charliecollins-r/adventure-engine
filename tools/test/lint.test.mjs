@@ -2601,7 +2601,13 @@ test('showcase walk-out row: the win follows a move, and a dip to black that fad
   assert.match(r.fadeBack[0], /timed by the clock/);
   // after the line, and the card inside the black: fine
   r = winFinale([seq({ effects: [said, ride] }, { after_voice: true, wait: 1, effects: [fade({ fade_back: 0.8 })] }, { wait: 1.4, effects: [win] })]);
-  assert.deepEqual(r, { moves: true, fadeBack: [] });
+  assert.deepEqual({ moves: r.moves, fadeBack: r.fadeBack }, { moves: true, fadeBack: [] });
+  // round 29: its line isn't lock_input, so the closing isn't a locked moment (a click on her is answered over it)
+  assert.deepEqual(r.unlocked, ['"Hold on!…" (1 line(s))']);
+  r = winFinale([seq({ effects: [{ ...said, lock_input: true }, ride] }, { after_voice: true, wait: 1, effects: [fade({ fade_back: 0.8 })] }, { wait: 1.4, effects: [win] })]);
+  assert.deepEqual(r.unlocked, []);
+  // a win with no closing sequence has no moment to lock
+  assert.deepEqual(winFinale([[said, win]]).unlocked, []);
   // the card waits past the black: fails
   r = winFinale([seq({ effects: [ride] }, { after_voice: true, effects: [fade({ fade_back: 0.8 })] }, { wait: 5, effects: [win] })]);
   assert.match(r.fadeBack[0], /card's beat waits 5 s/);
@@ -2612,4 +2618,58 @@ test('showcase walk-out row: the win follows a move, and a dip to black that fad
   assert.equal(winFinale([[said, win]]).moves, false);
   assert.equal(winFinale([[{ type: 'traverse', path: [[1, 1]] }, win]]).moves, false);
   assert.equal(winFinale([[{ ...ride, hide_at_end: true }, win]]).moves, false);
+});
+
+test('stray-row: a band in a frame\'s top rows cut off from the figure warns; joined to it, or accepted, passes', async () => {
+  const { createCanvas } = await import('canvas');
+  const { mkdirSync } = await import('fs');
+  const { check } = await import('../lint/stray-row.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'stray-row-'));
+  mkdirSync(join(dir, 'sprites'));
+  const draw = (bar) => {
+    const c = createCanvas(40, 40); const g = c.getContext('2d');
+    g.fillStyle = '#c08040'; g.fillRect(6, 3, 8, 34); g.fillRect(26, 3, 8, 34);   // two frames, a figure each
+    if (bar) { g.fillStyle = '#18141e'; g.fillRect(...bar); }
+    writeFileSync(join(dir, 'sprites', 'walk.png'), c.toBuffer('image/png'));
+  };
+  const s = { character: { sprite_sets: { walk: { file: 'sprites/walk.png', frame_width: 20, frame_height: 40, columns: 2, rows: 1 } } } };
+  const file = join(dir, 'adventure.json');
+  writeFileSync(file, JSON.stringify(s));
+  draw(null);
+  assert.deepEqual(check(s, { file }), []);
+  draw([24, 0, 13, 1]);                              // frame 1: a boot sole wrapped round to its top row (Follow the Water's round 28)
+  assert.match(check(s, { file }).join('\n'), /stray row above the head: sprite set walk .* 0:1 \(rows 0-0, 13 px\)/);
+  draw([27, 0, 2, 3]);                               // joined to the figure (a torch held up): no gap, no warning
+  assert.deepEqual(check(s, { file }), []);
+  draw([24, 0, 13, 1]);
+  s.metadata = { lint: { stray_row: { walk: 'a halo, on purpose' } } };
+  writeFileSync(file, JSON.stringify(s));
+  assert.deepEqual(check(s, { file }), []);
+});
+
+test('walk through a sprite: a deadly thing\'s warning or death at a far stand spot warns; in place passes (round 29)', async () => {
+  const wt = await import('../lint/walk-through.mjs');
+  const warnLine = { type: 'message', text: "I don't." };
+  const stagedWarn = [{ type: 'traverse', path: [[600, 598]], sprite_set: 'walk', from_here: true,
+    then: [{ type: 'set_flag', flag: 'warned' }, warnLine] }];
+  const room = (warn, inPlace, walkTo = { x: 365, y: 555, facing: 'right' }) => ({
+    metadata: { lint: { walk_through: true } },
+    character: { sprite_sets: { idle: { frame_width: 45, frame_height: 89, scale: 2 } } },
+    views: [{ id: 'river', objects: ['snake'], character: { x: 220, y: 540, facing: 'right', sprite_set: 'idle' },
+      walk_area: { floor: [[150, 480], [960, 480], [960, 700], [150, 700]] } }],
+    objects: [
+      { id: 'snake', position: { x: 684, y: 486 }, size: { width: 70, height: 30 }, walk_to: walkTo,
+        interactions: [
+          { verb: 'look', then: [{ type: 'message', text: 'A snake.' }] },
+          { verb: 'hand', ...(inPlace ? { in_place: true } : {}), when: [{ type: 'flag_not', flag: 'warned' }], then: warn },
+          { verb: 'hand', in_place: true, when: [{ type: 'flag_is', flag: 'warned' }], then: stagedWarn.map((t) => ({ ...t, then: [{ type: 'game_over', result: 'lose', reason: 'Bitten.' }] })) }] },
+    ],
+  });
+  // Follow the Water before round 29: the first Hand walked her to the heap's far stand spot to say "I don't"
+  const f = wt.find(room([{ type: 'set_flag', flag: 'warned' }, warnLine], false));
+  assert.equal(f.length, 1);
+  assert.match(f[0], /^snake \[hand\]: its warning walks her to snake's stand spot \(365, 555\), \d+ units \([\d.]+ figure widths\) from it/);
+  // staged where the snake is, in place (snake_warn_stage), or a stand spot beside it: no finding
+  assert.deepEqual(wt.find(room(stagedWarn, true)), []);
+  assert.deepEqual(wt.find(room([{ type: 'set_flag', flag: 'warned' }, warnLine], false, { x: 640, y: 540, facing: 'right' })), []);
 });

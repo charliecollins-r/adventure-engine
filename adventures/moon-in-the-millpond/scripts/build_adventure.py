@@ -362,8 +362,9 @@ WIN_CARD = WIN('The Moon Fell in the Millpond', WIN_LINE, image='backgrounds/end
                          NARR(*WIN_NARR, narrator=True)],
                **({'voice': V('win', WIN_LINE)} if V('win', WIN_LINE) else {}),
                **({'sound': 'audio/win.mp3'} if have('audio/win.mp3') else {}))
-GOODNIGHT = MOON("Goodnight, little dreamer. Leave the window open. I'll look in.")
-RISEN = SAY("She's up. Over the mill, where she belongs.")
+# the ending is a locked moment (Follow the Water's round 29 checklist row): a click skips a line and waits
+GOODNIGHT = MOON("Goodnight, little dreamer. Leave the window open. I'll look in.", lock=True)
+RISEN = SAY("She's up. Over the mill, where she belongs.", lock=True)
 CLIMAX = SEQ(
     BEAT(SF('moon_rising'), SCORE('moon_up', 4), HIDE('moon'), SHOW('moon_rise'), *SFX('rise'),
          CUE('flash', seconds=0.8, color=[220, 230, 255]),

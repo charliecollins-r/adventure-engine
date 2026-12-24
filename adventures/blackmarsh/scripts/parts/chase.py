@@ -42,12 +42,14 @@ def win_card(king=False):
           {"image": "backgrounds/ending_marsh_card.webp"} if have("backgrounds/ending_marsh_card.webp") else
           {"image": "backgrounds/ending_marsh.webp"} if have("backgrounds/ending_marsh.webp") else {}))}
 
-LINE_OUT = M("I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.")
-KING_LINE = M("I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.")
-LETTER_LINE = M("Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.")
-BROTHER_LINE = M("First thing out here, after a cheeseburger: find my brother and tell him we're even.")
+# the marsh is a locked moment (Follow the Water's round 29 checklist row): every closing line is lock_input, so a
+# click skips a line and waits, never answering with its own line over the ending
+LINE_OUT = M("I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.", lock_input=True)
+KING_LINE = M("I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.", lock_input=True)
+LETTER_LINE = M("Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.", lock_input=True)
+BROTHER_LINE = M("First thing out here, after a cheeseburger: find my brother and tell him we're even.", lock_input=True)
 SIREN_LINE = M("Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
-               sfx="siren_distant")   # make_audio.py: a distant two-tone wail with a long tail
+               sfx="siren_distant", lock_input=True)   # make_audio.py: a distant two-tone wail with a long tail
 def in_turn(lines, last, mark=None):
     """The closing lines one after another, then `last` (the win) once the final line is said: each beat waits for
     the line before it (after_voice: its clip, or its reading time while it has none; the marsh's voices are an owner

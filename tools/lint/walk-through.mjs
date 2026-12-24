@@ -36,6 +36,13 @@
 // figure widths farther from where the action's walks end than the start is. Fix it with one `from_here` walk to
 // where the deed happens, and a floor that keeps her off what is in the way.
 //
+// And a far stand spot for a danger (round 29, the Director and the Player: a first Hand on the snake walked her about
+// 310 units off to the heap's far stand spot to say "I don't", the danger nowhere near her): an action that is not
+// `in_place` and opens with no walk of its own, on a deadly thing (one with an action that ends in a death card),
+// that is itself the death or its warning (it sets a flag a deadly action of the same thing reads), walks her to the
+// thing's stand spot; one FAR figure widths or more from the thing's box is reported. Stage it where the danger is
+// (`in_place` with a walk "from here" to it, as the deadly try does), or move the stand spot.
+//
 // Opt-in: `metadata.lint.walk_through: true`, or `{ accept: { "<object id>[ <verb>]": "why" } }` (Follow the Water
 // opts in). Fix it by routing the path round the thing (in front of it, below its feet; or behind it), or stopping
 // short of it.
@@ -57,7 +64,8 @@ function overlap(a, b) {
   const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
   return w > 0 && h > 0 ? w * h : 0;
 }
-export const DETOUR = 1.5;   // figure widths an approach may take her away from where the deed happens before coming back
+export const DETOUR = 1.5;
+export const FAR = 2;       // figure widths from a deadly thing's box to its stand spot, for its death or warning   // figure widths an approach may take her away from where the deed happens before coming back
 export const ACROSS = 0.5;   // share of a small sprite's box her figure may cover as she walks past it
 
 /** The first sampled point (after the run she starts in) where her figure covers most of a small sprite near her
@@ -263,6 +271,30 @@ export function find(s) {
     }
     return worst ? `${where}: walks away and back from ${worst.st.label}: by (${Math.round(worst.p.x)}, ${Math.round(worst.p.y)}), ${Math.round(worst.away)} units farther from where its walk ends (${Math.round(end.x)}, ${Math.round(end.y)}) than she started` : null;
   };
+  // a far stand spot for a danger (round 29: the snake's first Hand walked her 310 units off to say "I don't")
+  // a death card: a game_over that isn't the win (the finale's flash ends in one)
+  const dies = (effects) => [...JSON.stringify(effects || []).matchAll(/\{"type":"game_over"(,"result":"([a-z]+)")?/g)].some((m) => m[2] !== 'win');
+  const flagsSet = (effects, out = new Set()) => {
+    for (const m of JSON.stringify(effects || []).matchAll(/"type":"set_flag","flag":"([^"]+)"/g)) out.add(m[1]);
+    return out;
+  };
+  const reads = (when) => new Set([...JSON.stringify(when || []).matchAll(/"flag":"([^"]+)"/g)].map((m) => m[1]));
+  const farDanger = (o, it, room, w, where) => {
+    if (it.in_place || !w || !room || has(it.then, 'set_view') || it.verb === 'look') return null;
+    const deadly = (o.interactions || []).filter((x) => dies(x.then));
+    if (!deadly.length) return null;
+    const own = dies(it.then);
+    const warns = !own && [...flagsSet(it.then)].some((f) => deadly.some((x) => x !== it && reads(x.when).has(f)));
+    if (!own && !warns) return null;
+    const first = firstMove(it.then);
+    if (first && first.type === 'traverse' && first.from_here) return null;   // its own walk: the detour check's
+    const v = views.get(room);
+    if (!v?.walk_area?.floor || !o.position) return null;
+    const b = objectBox(o);
+    const dx = Math.max(b.x - w.x, 0, w.x - (b.x + b.w)), dy = Math.max(b.y - w.y, 0, w.y - (b.y + b.h));
+    const far = Math.hypot(dx, dy), fw = figureAt(s, v, w).w;
+    return fw > 0 && far >= FAR * fw ? `${where}: its ${own ? 'death' : 'warning'} walks her to ${o.id}'s stand spot (${w.x}, ${w.y}), ${Math.round(far)} units (${(far / fw).toFixed(1)} figure widths) from it: meet the danger where it is (in_place, a walk from here to it) or move the stand spot` : null;
+  };
   for (const o of s.objects || []) {
     if (accept[o.id]) continue;
     const w = o.walk_to && typeof o.walk_to.x === 'number' ? { x: o.walk_to.x, y: o.walk_to.y } : null;
@@ -270,7 +302,7 @@ export function find(s) {
       if (accept[`${o.id} ${it.verb}`]) continue;
       const room = ownerView.get(o.id), where = `${o.id} [${it.verb}${it.item ? ` ${it.item}` : ''}]`;
       const starts = it.in_place ? startsIn(room) : [{ p: w, label: '' }];
-      const d = detour(o, it, room, w, where) || vee(o, it, room, where);
+      const d = detour(o, it, room, w, where) || vee(o, it, room, where) || farDanger(o, it, room, w, where);
       if (d) found.push(d);
       const before = found.length;
       for (const st of starts.length ? starts : [{ p: null, label: '' }]) {

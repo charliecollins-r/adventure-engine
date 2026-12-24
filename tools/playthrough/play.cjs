@@ -26,7 +26,9 @@
 // if the opening's own pose comes back after he has moved (Follow the Water's round 21: the seated pose replayed at the
 // tin), or if the held click never plays (he never reaches the object's stand spot). A Look or Talk the hero answers
 // where he sits (within the thing's look or talk range, or in place) needn't move him: it passes once its answer is said
-// after the moment is over, and fails if the answer comes while the moment still plays. Frames in <out-dir>/shots.
+// after the moment is over, and fails if the answer comes while the moment still plays. A click on the hero herself
+// (the view's character.object_id) is empty in a moment (heldClick.ts heroClickIsEmpty): it passes when it is skipped and
+// never answered (Follow the Water's round 29). Frames in <out-dir>/shots.
 // The route format is documented in tools/playthrough/README.md; in short, a JSON list of steps:
 //   {"do": "interact", "obj": "toilet", "verb": "hand", "item": "styrofoam_cup"}   (item optional; verb use_item with an item)
 //   {"do": "choose", "label": "words from the choice"}                         a dialogue choice (exact label, else id, else
@@ -220,7 +222,9 @@ async function earlyClick(page, out, spec) {
       return null;
     };
     const inRange = !e.getLookApproach(o, e.getCharacterPlacement() || undefined, v);
-    return { text: it ? first(it.then) || (typeof it.response === 'string' ? it.response : null) : null, inRange };
+    // a click on the hero's own object in a moment is an empty click (heldClick.ts heroClickIsEmpty): never answered
+    const hero = (e.getCurrentView().character || {}).object_id === o;
+    return { text: it ? first(it.then) || (typeof it.response === 'string' ? it.response : null) : null, inRange, hero };
   }, [obj, verb]) : null;
   // the rooms the click can lead to (a way out: a set_view among the effects of its verb's or Move's interactions that
   // hold now): once the room has changed to one of them the click has played, wherever the stand spot of the old room
@@ -262,6 +266,7 @@ async function earlyClick(page, out, spec) {
     if (moved && s.set === seat && !STANDING.has(seat)) fails.push(`the opening's pose \`${seat}\` came back at (${s.x}, ${s.y}) after the hero had moved`);
     if (said(s)) { if (s.locked) answeredEarly = true; else answered = true; }
     if (answer?.inRange && answered && !s.locked && restFor > 10) break;
+    if (answer?.hero && !s.locked && restFor > 20) break;   // the hero's own: wait a little past the moment for nothing
     restFor = s.rest && !s.locked ? restFor + 1 : 0;
     if (restFor > 10 && moved) break;
     await page.waitForTimeout(50);
@@ -271,6 +276,12 @@ async function earlyClick(page, out, spec) {
   log.push(`at rest: ${end.set} at (${end.x}, ${end.y}); items: ${end.items.join(', ') || 'none'}; the stand spot: ${stand ? `(${stand.x}, ${stand.y})` : 'none'}`);
   if (answer?.text) log.push(`the ${verb} answer: "${answer.text.slice(0, 60)}"${answer.inRange ? ' (answered where he is)' : ''}; said ${answeredEarly ? 'DURING' : answered ? 'after' : 'never in'} the moment`);
   if (answeredEarly) fails.push(`the ${verb} on \`${obj}\` was answered while the opening was still playing: the click was not held`);
+  // the hero clicked in a moment (heroClickIsEmpty): it only skips the line, is never held, never answered after
+  if (answer?.hero) {
+    if (answered) fails.push(`the ${verb} on the hero (\`${obj}\`) was answered after the moment: a click on the hero in a moment is empty (heroClickIsEmpty), never held`);
+    if (!answered) log.push(`a click on the hero in the moment: skipped the line, never answered (heroClickIsEmpty)`);
+    return { fails: [...new Set(fails)], log };
+  }
   if (answer?.inRange) {
     if (!answered && !answeredEarly) fails.push(`the held ${verb} on \`${obj}\` was never answered`);
     return { fails: [...new Set(fails)], log };

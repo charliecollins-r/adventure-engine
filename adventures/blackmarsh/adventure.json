@@ -53503,6 +53503,7 @@
                                 {
                                   "type": "message",
                                   "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.",
+                                  "lock_input": true,
                                   "voice": "audio/voice/r_left_gate_1.mp3"
                                 }
                               ]
@@ -53538,6 +53539,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_170.mp3"
                                                 }
                                               ]
@@ -53563,6 +53565,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_171.mp3"
                                                 }
                                               ]
@@ -53574,6 +53577,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_172.mp3"
                                                 },
                                                 {
@@ -53682,6 +53686,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_170.mp3"
                                                 }
                                               ]
@@ -53707,6 +53712,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_173.mp3"
                                                 }
                                               ]
@@ -53718,6 +53724,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_172.mp3"
                                                 }
                                               ]
@@ -53834,6 +53841,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_171.mp3"
                                                 }
                                               ]
@@ -53845,6 +53853,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_172.mp3"
                                                 }
                                               ]
@@ -53949,6 +53958,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_173.mp3"
                                                 }
                                               ]
@@ -53960,6 +53970,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_172.mp3"
                                                 }
                                               ]
@@ -54134,6 +54145,7 @@
                                 {
                                   "type": "message",
                                   "text": "I crawl out of the outfall pipe into the reeds and the cold. The sky over the marsh is going gray. A buzz overhead: the drone circles me once and dips.",
+                                  "lock_input": true,
                                   "voice": "audio/voice/r_left_gate_1.mp3"
                                 }
                               ]
@@ -54169,6 +54181,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_170.mp3"
                                                 }
                                               ]
@@ -54194,6 +54207,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_171.mp3"
                                                 }
                                               ]
@@ -54205,6 +54219,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_172.mp3"
                                                 },
                                                 {
@@ -54313,6 +54328,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "I find the bread king in my pocket and hold it up so the drone's camera can see it. Tell him, kid. The white side won.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_170.mp3"
                                                 }
                                               ]
@@ -54338,6 +54354,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_173.mp3"
                                                 }
                                               ]
@@ -54349,6 +54366,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_172.mp3"
                                                 }
                                               ]
@@ -54465,6 +54483,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Danny will have my letter by Tuesday, from Preacher's mail sack. After a cheeseburger, I'll be right behind it.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_171.mp3"
                                                 }
                                               ]
@@ -54476,6 +54495,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_172.mp3"
                                                 }
                                               ]
@@ -54580,6 +54600,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "First thing out here, after a cheeseburger: find my brother and tell him we're even.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_173.mp3"
                                                 }
                                               ]
@@ -54591,6 +54612,7 @@
                                                 {
                                                   "type": "message",
                                                   "text": "Behind me, faint across the water, the six o'clock count siren starts to wail. One short. Kroll searched my cell. He never thought to search the wall.",
+                                                  "lock_input": true,
                                                   "voice": "audio/voice/t3_172.mp3"
                                                 }
                                               ]

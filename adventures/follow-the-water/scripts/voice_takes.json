@@ -1,5 +1,5 @@
 {
- "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Nell 'Jessica Anne Bogart' (lxYfHSkYm1EzQzGhdbfc, no tag), Don Tito 'Paul Urbina' (r2goToszgNLUzvFARGqy, tag [warm, patient]), the boatman 'Pedro' (Dn7kHvEWEQXbRGLGqWJV, tag [shouting across the water]); 482 lines (every line, hint, nudge and her ten conversation choices said aloud), 17,632 credits. The narrator 'David' (ppLqTilh7rH7fbUVlXsf): the opening, every death card and the win close, 18 lines, about 1,030 credits. Takes are whole lines (no cuts); clip names are the speaker plus a hash of the text. The December casting (Heather, Luis, Ernesto) is retired. Dec 20 2026 (the owner: the game fully voiced): the last 114 silent lines in Nell's voice (no tag), every creature line, the finale's 'Here! Over here!', the eleven combination misses and the 23 name-free catch-alls; one generation each, never retried, 3,547 credits by the character-cost headers; raw takes in audio/voice/source/v4/. Dec 22 2026 (round 17): the tortillas' Look, one generation, 47 credits. Batch v5 (Dec 23 2026, round 22): the ridge nance's Look and eat lines in Nell's voice, two takes, 98 credits.",
+ "_note": "Dec 19 2026, Eleven v4 through the API, one generation per line, never retried. Cast by the owner on the casting page: Nell 'Jessica Anne Bogart' (lxYfHSkYm1EzQzGhdbfc, no tag), Don Tito 'Paul Urbina' (r2goToszgNLUzvFARGqy, tag [warm, patient]), the boatman 'Pedro' (Dn7kHvEWEQXbRGLGqWJV, tag [shouting across the water]); 482 lines (every line, hint, nudge and her ten conversation choices said aloud), 17,632 credits. The narrator 'David' (ppLqTilh7rH7fbUVlXsf): the opening, every death card and the win close, 18 lines, about 1,030 credits. Takes are whole lines (no cuts); clip names are the speaker plus a hash of the text. The December casting (Heather, Luis, Ernesto) is retired. Dec 20 2026 (the owner: the game fully voiced): the last 114 silent lines in Nell's voice (no tag), every creature line, the finale's 'Here! Over here!', the eleven combination misses and the 23 name-free catch-alls; one generation each, never retried, 3,547 credits by the character-cost headers; raw takes in audio/voice/source/v4/. Dec 22 2026 (round 17): the tortillas' Look, one generation, 47 credits. Batch v5 (Dec 23 2026, round 22): the ridge nance's Look and eat lines in Nell's voice, two takes, 98 credits. Batch v6 (Dec 24 2026, round 29, the owner's go): the 26 item answers written since (21 in Nell's voice, no tag; 5 in Don Tito's, [warm, patient]), one generation each, never retried, 729 credits by the character-cost headers.",
  "target_lufs": -16,
  "takes": [
   {
@@ -3186,6 +3186,136 @@
    "take": "audio/voice/source/v5/nell_91cca173.mp3",
    "clip": "nell_91cca173",
    "text": "Sour, sweet, then that cheesy smell. A handful, and the ridge stops tilting."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_642a96d3.mp3",
+   "clip": "nell_642a96d3",
+   "text": "A slot of sky that narrow? Nobody's flying over it to see a flash."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_7596107d.mp3",
+   "clip": "nell_7596107d",
+   "text": "Fifty feet up. No vine of mine reaches that far."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_61d5322e.mp3",
+   "clip": "nell_61d5322e",
+   "text": "Under the canopy the creek never sees the sun. No flash here."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_9e501d3b.mp3",
+   "clip": "nell_9e501d3b",
+   "text": "The creek's shallow. It's the gully that needs a line."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_cca4e02c.mp3",
+   "clip": "nell_cca4e02c",
+   "text": "Spray and a flame don't mix. I'd lose the torch over the lip."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_13640d3d.mp3",
+   "clip": "nell_13640d3d",
+   "text": "There's sun on the lip, but nobody down there to see it. The river's where the boats are."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_0ef57459.mp3",
+   "clip": "nell_0ef57459",
+   "text": "He wants food, not a cup."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_d85b5a47.mp3",
+   "clip": "nell_d85b5a47",
+   "text": "He wants food, not a drink. And not my drink, either."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_af11286c.mp3",
+   "clip": "nell_af11286c",
+   "text": "My boiled water, for a thief? Not a drop."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_c64c0ae9.mp3",
+   "clip": "nell_c64c0ae9",
+   "text": "Fat pine's no trade for a monkey. It doesn't even taste good."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_f5126a66.mp3",
+   "clip": "nell_f5126a66",
+   "text": "Fire under a monkey in a tree is how I lose the tree, and the mirror with it."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_b34a2b6e.mp3",
+   "clip": "nell_b34a2b6e",
+   "text": "Leaves? He's sitting in a whole tree of them."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_a3d0f875.mp3",
+   "clip": "nell_a3d0f875",
+   "text": "Airmail for a monkey. He'd post it in the creek."
+  },
+  {
+   "take": "audio/voice/source/v6/tito_ee12eef6.mp3",
+   "clip": "tito_ee12eef6",
+   "text": "Comején. Good. Keep it in your shirt, where the rain can't find it."
+  },
+  {
+   "take": "audio/voice/source/v6/tito_b9f544fb.mp3",
+   "clip": "tito_b9f544fb",
+   "text": "Green bamboo. Fill it at the creek and stand it in the coals."
+  },
+  {
+   "take": "audio/voice/source/v6/tito_c7d728cb.mp3",
+   "clip": "tito_c7d728cb",
+   "text": "Boiled? Then drink, señora. Boiled water does not make you sick."
+  },
+  {
+   "take": "audio/voice/source/v6/tito_de62f012.mp3",
+   "clip": "tito_de62f012",
+   "text": "Green leaves on a good fire make white smoke. The boats look for white smoke."
+  },
+  {
+   "take": "audio/voice/source/v6/tito_61965b6d.mp3",
+   "clip": "tito_61965b6d",
+   "text": "The mail? Keep it dry. Somebody on the coast is waiting for a letter."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_07902d24.mp3",
+   "clip": "nell_07902d24",
+   "text": "Burn the one tree that can hold my line? No."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_6a752cd5.mp3",
+   "clip": "nell_6a752cd5",
+   "text": "A line to a moving boat from the bank? He's coming in. I just have to show him where."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_5e3e9662.mp3",
+   "clip": "nell_5e3e9662",
+   "text": "Two weeks of letters. He gets them when I'm aboard, not a sack at his head."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_4b9ec2ce.mp3",
+   "clip": "nell_4b9ec2ce",
+   "text": "Waving a blade at the one man who's come to fetch me. Better not."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_a45c8053.mp3",
+   "clip": "nell_a45c8053",
+   "text": "The smoke's done its work. Now it's the mirror's turn."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_e5f4d497.mp3",
+   "clip": "nell_e5f4d497",
+   "text": "Fire at a crocodile in its own water. It would only sink and wait."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_3a05e220.mp3",
+   "clip": "nell_3a05e220",
+   "text": "Lasso a crocodile. That is a sentence I won't finish."
+  },
+  {
+   "take": "audio/voice/source/v6/nell_843362a3.mp3",
+   "clip": "nell_843362a3",
+   "text": "Flash it in the eyes. It doesn't blink. Nothing in that water blinks."
   }
  ]
 }
