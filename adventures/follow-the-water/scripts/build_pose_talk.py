@@ -32,6 +32,8 @@ MOUTHS = {
     'nell_eat': (73, [(34, 15)]),
     'nell_kneel': (64, [(45, 15)]),
     'nell_kneel_r': (64, [(45, 15)]),
+    'nell_crouch_r': (35, [(28, 13)]),                # the in-betweens (Dec 24 2026): the half crouch
+    'nell_reach_half_r': (29, [(14, 14)]),            # ... and the arm half up
     'nell_kneel_torch_r': (76, [(51, 15)]),          # the kneel's own head, six pixels right (an exact match)
     'nell_chop_low_up_r': (106, [(61, 17)]),
     'nell_chop_low_r': (80, [(48, 17)]),

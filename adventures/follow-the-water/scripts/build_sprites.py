@@ -33,6 +33,8 @@ pictures.
                                      (prompts/nell_slip.txt): the falls lip, the gully slide and the ruin stair
     sprites/raw/nell_flounder.png    floundering waist-deep, arms up (prompts/nell_flounder.txt): sunk in code into the
                                      river and the mud
+    sprites/raw/nell_inbetween.png   her side stand, a half crouch, an arm half raised (prompts/nell_inbetween.txt):
+                                     the in-betweens into and out of the kneel and the reach
     sprites/raw/snake_strike.png     the barba amarilla coiled, striking, drawing back, rearing, sliding off
                                      (prompts/snake_strike.txt)
     sprites/raw/vulture.png          a black vulture gliding and perching (prompts/vulture.txt): the second dry-out
@@ -45,6 +47,8 @@ Writes (each sheet with its sidecar JSON, advkit.sprites.save_sheet, which build
     sprites/nell_walk.png   4 columns (stride, pass, stride, pass) x 3 rows (right, down, up): steps on 0 and 2
     sprites/nell_talk.png   3 mouths (closed, half, open) on the front idle frame, drawn on the grid
     sprites/nell_<pose>_r.png (+ _l for the chops)   one-frame poses (play_pose)
+    sprites/nell_crouch_r.png, nell_reach_half_r.png   the in-betweens: a half crouch and an arm half up, played
+                               before and after every kneel and reach (sprites/raw/nell_inbetween.png)
     sprites/nell_shadow.png   her shadow, a soft oval for the intro's last scene
     sprites/nell_<death>.png   one set per death, each played where she stands before its card (play_pose sprite_set
                                steps, loop false): poisoned, sicken, slip, tumbling, slide, landed, swept, mired,
@@ -443,6 +447,34 @@ for name, piece in zip(POSE_NAMES, ps):
         POSES['chop_high'] = {'frame_width': CW, 'frame_height': CH}
     POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
+
+# Dec 24 2026 (the owner: her kneel and reach popped straight from standing): the in-betweens, one Gemini sheet
+# (`sprites/raw/nell_inbetween.png`, prompts/nell_inbetween.txt): her side stand (the sheet's scale: read at her
+# standing height, as the poses are), a half crouch (feet flat, knees bent, hands at her knees: on the way down to the
+# kneel and back up) and the near arm half raised (on the way up to the reach). Each is read on the sheet's own grid,
+# anchored at the feet like the poses; build_adventure.py `ease_poses` plays them as the first and last step of every
+# kneel and reach.
+ib_rgb, ib = figures('sprites/raw/nell_inbetween.png')
+assert len(ib) == 3, len(ib)
+k_ib = h(ib[0]) / HERO_H
+
+
+def warm_hair(cell):
+    """The blue screen's spill in her dark hair (this sheet's browns came back plum, (32, 16, 29) where her other
+    sheets have (46, 26, 27)): a dark warm pixel (red over green, not the outline) has its blue held 9 under its red,
+    the hair's brown in every other sheet. The outline and every lighter colour stay."""
+    c = np.array(cell, copy=True)
+    rgb = c[..., :3].astype(int)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    m = (c[..., 3] > 0) & (r + g + b < 200) & (r > g) & (b > r - 9) & ~np.all(rgb == OUTLINE, axis=-1)
+    c[m, 2] = np.clip(r[m] - 9, 0, 255).astype(np.uint8)
+    return c
+
+
+for name, piece in (('crouch', ib[1]), ('reach_half', ib[2])):
+    (cr,), PW, PH = S.cells([warm_hair(read(ib_rgb, piece, k_ib))], anchor='feet', pad=1)
+    save([cr], f'nell_{name}_r', frame_rate=0)
+    POSES[name] = {'frame_width': PW, 'frame_height': PH}
 
 # round 22 (the panel: at the fig she swung level at air while her line says "I cut one as high as I can reach and
 # pull ... comes down in loops. I coil it over my shoulder"): the cut is the high stroke (chop_high), then the sheet's
