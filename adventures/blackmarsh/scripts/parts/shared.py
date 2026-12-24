@@ -354,8 +354,11 @@ def kroll_at_window():
 
 def bribe(lines, paid_with):
     """Gus at the slot, Dunleavy at the window for five seconds, then the deal."""
-    return (one_hero_pose("gus_slot", 3) + [HIDE("shoes_face"), SHOW("dunleavy_face"), DELAY(5, [HIDE("dunleavy_face")])]
-            + lines + [REM(paid_with), SF("bribed"), SCORE("bribe", 3)])
+    # walked to the pose's own spot first (Dec 24 2026): the tray's walk_to is now its reach spot, 85 units from the
+    # slot pose, so paid at the tray he jumped to the slot; from the door's spot it is a step
+    return [{"type": "traverse", "from_here": True, "path": [[765, 622]], "sprite_set": "walk", "facing": "right",
+             "then": one_hero_pose("gus_slot", 3) + [HIDE("shoes_face"), SHOW("dunleavy_face"), DELAY(5, [HIDE("dunleavy_face")])]
+                     + lines + [REM(paid_with), SF("bribed"), SCORE("bribe", 3)]}]
 
 SMOKE_SLOW = "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\""   # Dunleavy, once he's paid
 SHOES_MAGIC = "\"Listen to THAT. Mulvaney, you're a magician.\""

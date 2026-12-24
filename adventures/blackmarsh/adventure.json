@@ -74,7 +74,8 @@
         "gus_kneel_reach": "kneeling at the bowl, reaching behind it (the mirror's stash): shorter by design",
         "gus_lift": "kneeling at the grille, lifting it out: shorter by design",
         "gus_hook": "his arm raised with the line above his head: the frame is tall, the figure his own height (Gus's second drawing)",
-        "gus_mirror": "his arm raised with the mirror above his head: the frame is tall, the figure his own height (Gus's second drawing)"
+        "gus_mirror": "his arm raised with the mirror above his head: the frame is tall, the figure his own height (Gus's second drawing)",
+        "gus_slot": "paid at the tray, bribe() walks him to the slot pose's own spot (765, 622) before it plays (Dec 24 2026)"
       },
       "accept": {
         "sprite-not-lit-like-its-room": {
@@ -23729,87 +23730,98 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "stamp_book"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "stamp_book"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "voice": "audio/voice/c_cell_door_19.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -23830,99 +23842,110 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "ruiz_marker"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "ruiz_marker"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Courtesy of D-14.\"",
+                          "voice": "audio/voice/c_cell_door_21b.mp3"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Ruiz... cleared it?\"",
-                      "voice": "audio/voice/c_cell_door_21.mp3",
-                      "speaker": "Dunleavy"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Courtesy of D-14.\"",
-                      "voice": "audio/voice/c_cell_door_21b.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -24242,87 +24265,98 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "stamp_book"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "stamp_book"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "voice": "audio/voice/c_cell_door_19.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -24381,99 +24415,110 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "ruiz_marker"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "ruiz_marker"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Courtesy of D-14.\"",
+                          "voice": "audio/voice/c_cell_door_21b.mp3"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Ruiz... cleared it?\"",
-                      "voice": "audio/voice/c_cell_door_21.mp3",
-                      "speaker": "Dunleavy"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Courtesy of D-14.\"",
-                      "voice": "audio/voice/c_cell_door_21b.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -24812,98 +24857,103 @@
                   "label": "Twenty stamps. A down payment.",
                   "then": [
                     {
-                      "type": "sequence",
-                      "beats": [
+                      "type": "message",
+                      "text": "\"Twenty stamps. A down payment.\"",
+                      "voice": "audio/voice/ch_dunleavy_stamps.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [765, 622]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "then": [
                         {
-                          "effects": [
+                          "type": "sequence",
+                          "beats": [
                             {
-                              "type": "remove_item",
-                              "item": "stamp_book"
+                              "effects": [
+                                {
+                                  "type": "start_hiding",
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "shoes_face"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "dunleavy_face"
+                                },
+                                {
+                                  "type": "delay_then",
+                                  "seconds": 5,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "dunleavy_face"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "remove_item",
+                                  "item": "stamp_book"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "bribed",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "add_score",
+                                  "id": "bribe",
+                                  "points": 3
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                                  "voice": "audio/voice/c_cell_door_19.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "slot_clank"
+                                }
+                              ]
                             },
                             {
-                              "type": "set_flag",
-                              "flag": "bribed",
-                              "value": "true"
+                              "wait": 0.5,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                                  "voice": "audio/voice/c_cell_door_20.mp3",
+                                  "speaker": "Dunleavy"
+                                }
+                              ]
                             },
                             {
-                              "type": "add_score",
-                              "id": "bribe",
-                              "points": 3
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Twenty stamps. A down payment.\"",
-                              "voice": "audio/voice/ch_dunleavy_stamps.mp3"
-                            },
-                            {
-                              "type": "start_hiding",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "shoes_face"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "dunleavy_face"
-                            },
-                            {
-                              "type": "delay_then",
-                              "seconds": 5,
+                              "after_voice": true,
                               "effects": [
                                 {
                                   "type": "hide_object",
-                                  "object": "dunleavy_face"
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "stop_hiding"
                                 }
                               ]
                             }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                              "voice": "audio/voice/c_cell_door_19.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "slot_clank"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                              "voice": "audio/voice/c_cell_door_20.mp3",
-                              "speaker": "Dunleavy"
-                            }
-                          ]
-                        },
-                        {
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            }
-                          ]
+                          ],
+                          "in_view": false
                         }
-                      ],
-                      "in_view": false
+                      ]
                     }
                   ],
                   "when": [
@@ -24922,110 +24972,115 @@
                   "label": "Ruiz says your debt's clear.",
                   "then": [
                     {
-                      "type": "sequence",
-                      "beats": [
+                      "type": "message",
+                      "text": "\"Ruiz says your debt's clear.\"",
+                      "voice": "audio/voice/ch_dun_ruiz_says_your_debt_s_cl.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [765, 622]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "then": [
                         {
-                          "effects": [
+                          "type": "sequence",
+                          "beats": [
                             {
-                              "type": "remove_item",
-                              "item": "ruiz_marker"
+                              "effects": [
+                                {
+                                  "type": "start_hiding",
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "shoes_face"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "dunleavy_face"
+                                },
+                                {
+                                  "type": "delay_then",
+                                  "seconds": 5,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "dunleavy_face"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "remove_item",
+                                  "item": "ruiz_marker"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "bribed",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "add_score",
+                                  "id": "bribe",
+                                  "points": 3
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"Ruiz... cleared it?\"",
+                                  "voice": "audio/voice/c_cell_door_21.mp3",
+                                  "speaker": "Dunleavy"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "slot_clank"
+                                }
+                              ]
                             },
                             {
-                              "type": "set_flag",
-                              "flag": "bribed",
-                              "value": "true"
+                              "wait": 0.5,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Courtesy of D-14.\"",
+                                  "voice": "audio/voice/c_cell_door_21b.mp3"
+                                }
+                              ]
                             },
                             {
-                              "type": "add_score",
-                              "id": "bribe",
-                              "points": 3
+                              "wait": 0.5,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                                  "voice": "audio/voice/c_cell_door_20.mp3",
+                                  "speaker": "Dunleavy"
+                                }
+                              ]
                             },
                             {
-                              "type": "message",
-                              "text": "\"Ruiz says your debt's clear.\"",
-                              "voice": "audio/voice/ch_dun_ruiz_says_your_debt_s_cl.mp3"
-                            },
-                            {
-                              "type": "start_hiding",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "shoes_face"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "dunleavy_face"
-                            },
-                            {
-                              "type": "delay_then",
-                              "seconds": 5,
+                              "after_voice": true,
                               "effects": [
                                 {
                                   "type": "hide_object",
-                                  "object": "dunleavy_face"
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "stop_hiding"
                                 }
                               ]
                             }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Ruiz... cleared it?\"",
-                              "voice": "audio/voice/c_cell_door_21.mp3",
-                              "speaker": "Dunleavy"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "slot_clank"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Courtesy of D-14.\"",
-                              "voice": "audio/voice/c_cell_door_21b.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                              "voice": "audio/voice/c_cell_door_20.mp3",
-                              "speaker": "Dunleavy"
-                            }
-                          ]
-                        },
-                        {
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            }
-                          ]
+                          ],
+                          "in_view": false
                         }
-                      ],
-                      "in_view": false
+                      ]
                     }
                   ],
                   "when": [
@@ -26042,87 +26097,98 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "stamp_book"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "stamp_book"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "voice": "audio/voice/c_cell_door_19.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -26181,99 +26247,110 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "ruiz_marker"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "ruiz_marker"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Courtesy of D-14.\"",
+                          "voice": "audio/voice/c_cell_door_21b.mp3"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Ruiz... cleared it?\"",
-                      "voice": "audio/voice/c_cell_door_21.mp3",
-                      "speaker": "Dunleavy"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Courtesy of D-14.\"",
-                      "voice": "audio/voice/c_cell_door_21b.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -27647,87 +27724,98 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "stamp_book"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "stamp_book"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "voice": "audio/voice/c_cell_door_19.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -27786,99 +27874,110 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "ruiz_marker"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "ruiz_marker"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Courtesy of D-14.\"",
+                          "voice": "audio/voice/c_cell_door_21b.mp3"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Ruiz... cleared it?\"",
-                      "voice": "audio/voice/c_cell_door_21.mp3",
-                      "speaker": "Dunleavy"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Courtesy of D-14.\"",
-                      "voice": "audio/voice/c_cell_door_21b.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -29339,87 +29438,98 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "stamp_book"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "stamp_book"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "voice": "audio/voice/c_cell_door_19.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -29478,99 +29588,110 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "ruiz_marker"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "ruiz_marker"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Courtesy of D-14.\"",
+                          "voice": "audio/voice/c_cell_door_21b.mp3"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Ruiz... cleared it?\"",
-                      "voice": "audio/voice/c_cell_door_21.mp3",
-                      "speaker": "Dunleavy"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Courtesy of D-14.\"",
-                      "voice": "audio/voice/c_cell_door_21b.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -29936,8 +30057,8 @@
         }
       ],
       "walk_to": {
-        "x": 750,
-        "y": 645,
+        "x": 684,
+        "y": 597,
         "facing": "right"
       },
       "look_range": 190
@@ -68107,10 +68228,10 @@
           "shapes": 3,
           "columns": 4,
           "anchor": [
-            [38, 34],
-            [38, 32],
-            [28, 27],
-            [38, 34]
+            [40, 33],
+            [40, 31],
+            [34, 29],
+            [40, 33]
           ]
         },
         "edge_ok": [
@@ -71902,87 +72023,98 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "stamp_book"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "stamp_book"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "voice": "audio/voice/c_cell_door_19.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -72041,99 +72173,110 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "ruiz_marker"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "ruiz_marker"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Courtesy of D-14.\"",
+                          "voice": "audio/voice/c_cell_door_21b.mp3"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Ruiz... cleared it?\"",
-                      "voice": "audio/voice/c_cell_door_21.mp3",
-                      "speaker": "Dunleavy"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Courtesy of D-14.\"",
-                      "voice": "audio/voice/c_cell_door_21b.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -72149,98 +72292,103 @@
                   "label": "Twenty stamps. A down payment.",
                   "then": [
                     {
-                      "type": "sequence",
-                      "beats": [
+                      "type": "message",
+                      "text": "\"Twenty stamps. A down payment.\"",
+                      "voice": "audio/voice/ch_dunleavy_stamps.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [765, 622]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "then": [
                         {
-                          "effects": [
+                          "type": "sequence",
+                          "beats": [
                             {
-                              "type": "remove_item",
-                              "item": "stamp_book"
+                              "effects": [
+                                {
+                                  "type": "start_hiding",
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "shoes_face"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "dunleavy_face"
+                                },
+                                {
+                                  "type": "delay_then",
+                                  "seconds": 5,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "dunleavy_face"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "remove_item",
+                                  "item": "stamp_book"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "bribed",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "add_score",
+                                  "id": "bribe",
+                                  "points": 3
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                                  "voice": "audio/voice/c_cell_door_19.mp3"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "slot_clank"
+                                }
+                              ]
                             },
                             {
-                              "type": "set_flag",
-                              "flag": "bribed",
-                              "value": "true"
+                              "wait": 0.5,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                                  "voice": "audio/voice/c_cell_door_20.mp3",
+                                  "speaker": "Dunleavy"
+                                }
+                              ]
                             },
                             {
-                              "type": "add_score",
-                              "id": "bribe",
-                              "points": 3
-                            },
-                            {
-                              "type": "message",
-                              "text": "\"Twenty stamps. A down payment.\"",
-                              "voice": "audio/voice/ch_dunleavy_stamps.mp3"
-                            },
-                            {
-                              "type": "start_hiding",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "shoes_face"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "dunleavy_face"
-                            },
-                            {
-                              "type": "delay_then",
-                              "seconds": 5,
+                              "after_voice": true,
                               "effects": [
                                 {
                                   "type": "hide_object",
-                                  "object": "dunleavy_face"
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "stop_hiding"
                                 }
                               ]
                             }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                              "voice": "audio/voice/c_cell_door_19.mp3"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "slot_clank"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                              "voice": "audio/voice/c_cell_door_20.mp3",
-                              "speaker": "Dunleavy"
-                            }
-                          ]
-                        },
-                        {
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            }
-                          ]
+                          ],
+                          "in_view": false
                         }
-                      ],
-                      "in_view": false
+                      ]
                     }
                   ],
                   "when": [
@@ -72259,110 +72407,115 @@
                   "label": "Ruiz says your debt's clear.",
                   "then": [
                     {
-                      "type": "sequence",
-                      "beats": [
+                      "type": "message",
+                      "text": "\"Ruiz says your debt's clear.\"",
+                      "voice": "audio/voice/ch_dun_ruiz_says_your_debt_s_cl.mp3"
+                    },
+                    {
+                      "type": "traverse",
+                      "from_here": true,
+                      "path": [
+                        [765, 622]
+                      ],
+                      "sprite_set": "walk",
+                      "facing": "right",
+                      "then": [
                         {
-                          "effects": [
+                          "type": "sequence",
+                          "beats": [
                             {
-                              "type": "remove_item",
-                              "item": "ruiz_marker"
+                              "effects": [
+                                {
+                                  "type": "start_hiding",
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "hide_object",
+                                  "object": "shoes_face"
+                                },
+                                {
+                                  "type": "show_object",
+                                  "object": "dunleavy_face"
+                                },
+                                {
+                                  "type": "delay_then",
+                                  "seconds": 5,
+                                  "effects": [
+                                    {
+                                      "type": "hide_object",
+                                      "object": "dunleavy_face"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "remove_item",
+                                  "item": "ruiz_marker"
+                                },
+                                {
+                                  "type": "set_flag",
+                                  "flag": "bribed",
+                                  "value": "true"
+                                },
+                                {
+                                  "type": "add_score",
+                                  "id": "bribe",
+                                  "points": 3
+                                },
+                                {
+                                  "type": "message",
+                                  "text": "\"Ruiz... cleared it?\"",
+                                  "voice": "audio/voice/c_cell_door_21.mp3",
+                                  "speaker": "Dunleavy"
+                                },
+                                {
+                                  "type": "play_sound",
+                                  "sound": "slot_clank"
+                                }
+                              ]
                             },
                             {
-                              "type": "set_flag",
-                              "flag": "bribed",
-                              "value": "true"
+                              "wait": 0.5,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Courtesy of D-14.\"",
+                                  "voice": "audio/voice/c_cell_door_21b.mp3"
+                                }
+                              ]
                             },
                             {
-                              "type": "add_score",
-                              "id": "bribe",
-                              "points": 3
+                              "wait": 0.5,
+                              "after_voice": true,
+                              "effects": [
+                                {
+                                  "type": "message",
+                                  "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                                  "voice": "audio/voice/c_cell_door_20.mp3",
+                                  "speaker": "Dunleavy"
+                                }
+                              ]
                             },
                             {
-                              "type": "message",
-                              "text": "\"Ruiz says your debt's clear.\"",
-                              "voice": "audio/voice/ch_dun_ruiz_says_your_debt_s_cl.mp3"
-                            },
-                            {
-                              "type": "start_hiding",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "hide_object",
-                              "object": "shoes_face"
-                            },
-                            {
-                              "type": "show_object",
-                              "object": "dunleavy_face"
-                            },
-                            {
-                              "type": "delay_then",
-                              "seconds": 5,
+                              "after_voice": true,
                               "effects": [
                                 {
                                   "type": "hide_object",
-                                  "object": "dunleavy_face"
+                                  "object": "gus_slot"
+                                },
+                                {
+                                  "type": "stop_hiding"
                                 }
                               ]
                             }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Ruiz... cleared it?\"",
-                              "voice": "audio/voice/c_cell_door_21.mp3",
-                              "speaker": "Dunleavy"
-                            },
-                            {
-                              "type": "play_sound",
-                              "sound": "slot_clank"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Courtesy of D-14.\"",
-                              "voice": "audio/voice/c_cell_door_21b.mp3"
-                            }
-                          ]
-                        },
-                        {
-                          "wait": 0.5,
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "message",
-                              "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                              "voice": "audio/voice/c_cell_door_20.mp3",
-                              "speaker": "Dunleavy"
-                            }
-                          ]
-                        },
-                        {
-                          "after_voice": true,
-                          "effects": [
-                            {
-                              "type": "hide_object",
-                              "object": "gus_slot"
-                            },
-                            {
-                              "type": "stop_hiding"
-                            }
-                          ]
+                          ],
+                          "in_view": false
                         }
-                      ],
-                      "in_view": false
+                      ]
                     }
                   ],
                   "when": [
@@ -73381,87 +73534,98 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "stamp_book"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
+                          "voice": "audio/voice/c_cell_door_19.mp3"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "stamp_book"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
-                    },
-                    {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Twenty stamps, a down payment. A friend outside wires Ruiz the other two-eighty by Friday.\"",
-                      "voice": "audio/voice/c_cell_door_19.mp3"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         },
@@ -73520,99 +73684,110 @@
           ],
           "then": [
             {
-              "type": "sequence",
-              "beats": [
+              "type": "traverse",
+              "from_here": true,
+              "path": [
+                [765, 622]
+              ],
+              "sprite_set": "walk",
+              "facing": "right",
+              "then": [
                 {
-                  "effects": [
+                  "type": "sequence",
+                  "beats": [
                     {
-                      "type": "start_hiding",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "hide_object",
-                      "object": "shoes_face"
-                    },
-                    {
-                      "type": "show_object",
-                      "object": "dunleavy_face"
-                    },
-                    {
-                      "type": "delay_then",
-                      "seconds": 5,
                       "effects": [
                         {
+                          "type": "start_hiding",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "show_object",
+                          "object": "gus_slot"
+                        },
+                        {
                           "type": "hide_object",
+                          "object": "shoes_face"
+                        },
+                        {
+                          "type": "show_object",
                           "object": "dunleavy_face"
+                        },
+                        {
+                          "type": "delay_then",
+                          "seconds": 5,
+                          "effects": [
+                            {
+                              "type": "hide_object",
+                              "object": "dunleavy_face"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "remove_item",
+                          "item": "ruiz_marker"
+                        },
+                        {
+                          "type": "set_flag",
+                          "flag": "bribed",
+                          "value": "true"
+                        },
+                        {
+                          "type": "add_score",
+                          "id": "bribe",
+                          "points": 3
+                        },
+                        {
+                          "type": "message",
+                          "text": "\"Ruiz... cleared it?\"",
+                          "voice": "audio/voice/c_cell_door_21.mp3",
+                          "speaker": "Dunleavy"
+                        },
+                        {
+                          "type": "play_sound",
+                          "sound": "slot_clank"
                         }
                       ]
                     },
                     {
-                      "type": "remove_item",
-                      "item": "ruiz_marker"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Courtesy of D-14.\"",
+                          "voice": "audio/voice/c_cell_door_21b.mp3"
+                        }
+                      ]
                     },
                     {
-                      "type": "set_flag",
-                      "flag": "bribed",
-                      "value": "true"
+                      "wait": 0.5,
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "message",
+                          "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
+                          "voice": "audio/voice/c_cell_door_20.mp3",
+                          "speaker": "Dunleavy"
+                        }
+                      ]
                     },
                     {
-                      "type": "add_score",
-                      "id": "bribe",
-                      "points": 3
-                    },
-                    {
-                      "type": "message",
-                      "text": "\"Ruiz... cleared it?\"",
-                      "voice": "audio/voice/c_cell_door_21.mp3",
-                      "speaker": "Dunleavy"
-                    },
-                    {
-                      "type": "play_sound",
-                      "sound": "slot_clank"
+                      "after_voice": true,
+                      "effects": [
+                        {
+                          "type": "hide_object",
+                          "object": "gus_slot"
+                        },
+                        {
+                          "type": "stop_hiding"
+                        }
+                      ]
                     }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Courtesy of D-14.\"",
-                      "voice": "audio/voice/c_cell_door_21b.mp3"
-                    }
-                  ]
-                },
-                {
-                  "wait": 0.5,
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "message",
-                      "text": "\"Yard's in ten minutes. I take a smoke. Twenty minutes. I smoke slow.\"",
-                      "voice": "audio/voice/c_cell_door_20.mp3",
-                      "speaker": "Dunleavy"
-                    }
-                  ]
-                },
-                {
-                  "after_voice": true,
-                  "effects": [
-                    {
-                      "type": "hide_object",
-                      "object": "gus_slot"
-                    },
-                    {
-                      "type": "stop_hiding"
-                    }
-                  ]
+                  ],
+                  "in_view": false
                 }
-              ],
-              "in_view": false
+              ]
             }
           ]
         }

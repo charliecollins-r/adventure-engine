@@ -100,6 +100,15 @@ The detailed checklists the six run as lenses:
 
 ### The Polish Lead persona
 
+**Run on its own to 9.6 (owner, Dec 24 2026: "polish is ... the secret sauce for making this really work").** For each
+showcase the Polish Lead also runs alone: one independent review-only agent per game, all four games at once (each on
+its own dev-server port, `--base http://localhost:<port>`), writing a polish JSON (score, ready at 9.6, improvements
+with the screenshot, object or frame and fix); then a fixer per game on those findings; then a fresh polish reviewer.
+Repeat until 9.6. The owner's own finds from playing are the bar for what it must catch: the hero walking to a door
+spot and then shuffling to the thing he takes (walk_to must be the reach spot), a talking mouth drawn off the lips,
+dark background left between an arm and the body, a long dead pause after the last line before the win card, a raised
+arm that reads wrong, footsteps too loud or slappy for the floor.
+
 The owner (Dec 17 2026): "make sure that they're seriously considering every little aspect of making sure the sprites
 are lined up perfectly on the background. We have lots of life on every screen... humans are going to be really
 critical of this... as soon as we say made by an AI agent, they're going to be automatically skeptical... make it just

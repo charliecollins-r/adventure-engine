@@ -17,6 +17,18 @@ The owner: "in some frames of gus there is dark background behind him between ar
 
 A lesson in the First-Try Checklist (Sprites in their space). Files: `tools/advkit/keying.py` (+ test), `adventures/blackmarsh/scripts/gus_v2.py`, `build_bed_poses.py`, the sheets above, `sprites/bed_poses.json`, `adventure.json`.
 
+## Dec 24 2026: the Polish Lead runs on its own to 9.6
+
+The owner: "lets run POLISH persona on all 4 of these and get it to 9.6 on each. polish is making a huge difference for all these animations, item interactions, etc and is the secret sauce", and "since its just a single persona instead of a panel, run all 4 concurrently and do fixes similarly." Written into CLAUDE.md's User Preferences and the review-dashboard skill (The Polish Lead persona): one independent polish reviewer per game (Follow the Water, the Marguerite, Halfmoon Ledge, Blackmarsh), all at once on their own dev-server ports, each followed by its own fixer and a fresh review until 9.6, with the owner's own finds today (the tray shuffle, Ruiz's mouth, Gus's gaps, the pause before the card, the king raise, slappy steps) as the bar.
+
+## Dec 24 2026: Gus walks straight to the breakfast tray
+
+The owner: "its weird that gus walks over to the tray and then walks up to the left in order to pick it up ... looks jank". The tray's `walk_to` was the door spot (`AT_DOOR`, 750, 645), and its Hand then walked him on to the reach spot (`TRAY_SPOT`, 684, 597) up and left. The tray's `walk_to` is now `TRAY_SPOT`, so the approach ends where the reach starts. Paying Dunleavy at the tray plays the slot pose drawn a step nearer the door, so `bribe()` (parts/shared.py) now walks him to that pose's own spot first (`metadata.lint.pose_fit` names why).
+
+## Dec 24 2026: Ruiz's mouth on his mouth
+
+The owner: "ruiz mouth is not aligned properly when he talks". His drawn mouth (`build_mouths.py` `MOUTHS['chow_ruiz_r']`) sat on his left cheek on the frame where he looks up at Gus, about six game pixels left of the lips under his moustache, and a pixel or two low on the writing frames. Re-measured at 20x: (41, 33), (41, 31), (35, 29), (41, 33), and `sprites/chow_ruiz_r_mouth.png` and `scripts/mouths.json` rebuilt.
+
 ## Dec 24 2026: Blackmarsh's whole score recorded, and softer steps in the cell
 
 The owner loved the cell's recorded theme ("go ahead and use your best judgement to music the rest of it ... 3-4 scores"). Four more ElevenLabs Music takes, 40 s each in the theme's band and key, fetched one at a time and judged before the next (about 2,400 credits estimated, `scripts/music_takes.json`, `audio/source/music/credits.log`): the cell at night (hushed, 72 BPM, a 28-beat loop), the yard and the showers sharing one piece (a dobro blues, 84 BPM, 40 beats; the showers' chiptune cue is gone), the chow hall (a boogie shuffle with low sax honks, 92 BPM, 48 beats) and the pipe chase (a bass ostinato and a muted tom, 100 BPM, 56 beats). The chase came back mostly bass (15 dB under on a small speaker), so `recorded_loop()` takes an `eq` and lifts its tune before the cut (`advkit.audio.eq`, low shelf 250 Hz -14 dB, bell 1.2 kHz +8 dB), 9 dB now. Only the win jingle is chiptune; the five replaced song files are deleted, and the card's credits, `audio/CREDITS.md` and design.md say so.
@@ -34,6 +46,7 @@ An independent five-reviewer panel at ec6e5d6 (`reviews/blackmarsh/round-31.json
 - **"Not yet."**: answered twice by the same idea (the door's line, then "Clock's running." in the hall). One answer is kept, at the door; the hall's line and the `chow_dawdled` flag are gone (`parts/chow_hall.py` `_first_meal`). The bang is seen as well as heard: the camera jolts in on the door window (`DOOR_BANG_ZOOM` 1.6) under a harder shake (8 px, 0.5 s) and eases back out as he walks.
 - **The marsh's "hold it up"**: held at his ear with a spread hand, it read as a wave. `build_marsh.py` `raise_king` lifts the forearm and hand 24 rows (the fist at his crown), stretching the forearm at its row 44, replaces the open hand with a closed fist drawn in code (`FIST`, his arm's own skin inks) with the king standing in it, and gives both `gus_wade` frames 24 rows of headroom (110 rows tall; the mouth anchor moved down to match). The king card (`ending_marsh_card_king.webp`) follows.
 - Left: the toothbrush painted on the night sink still pokes above his head when he stands in front of it (a painting edit; not done).
+- The six-segment soft-lock proof (`make.py prove`) was started after these fixes and stopped about an hour in on the owner's call (the memory was needed for other work; no proofs until the owner asks or before release). It stays stale, 0 of 6; no segment finished, so the proof cache is unchanged.
 
 ---
 

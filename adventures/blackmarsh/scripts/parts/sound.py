@@ -367,3 +367,6 @@ _untag_hero(adventure)
 # The passwords last, from the finished game (its own passwords aren't read): each the route's state where its code is
 # shown, replayed in the engine (scripts/passwords.py, advkit.adventure.password_from_route).
 adventure["setting"]["passwords"] = __import__("passwords").build(adventure)
+# the slot pose played from the tray: bribe() walks him to the pose's own spot first (a traverse the lint doesn't follow)
+adventure["metadata"]["lint"].setdefault("pose_fit", {})["gus_slot"] = (
+    "paid at the tray, bribe() walks him to the slot pose's own spot (765, 622) before it plays (Dec 24 2026)")

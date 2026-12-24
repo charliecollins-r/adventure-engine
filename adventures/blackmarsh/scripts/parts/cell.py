@@ -248,7 +248,9 @@ add(obj("tray", "Breakfast Tray", "A gray plastic tray on the open slot.", 730, 
     I("hand", [SEQ(BEAT_([M("Oatmeal again. I eat it. The tray goes back through the slot.", sfx="slot_clank"), REACH(TRAY_SPOT, "take", SS("tray", "eaten"), HIDE("tray"))]),
                    BEAT_(FACE_US, wait=1.0))]),
     I("talk", M("\"Thank you, oatmeal.\" Manners cost nothing in here. Nothing does.")),
-], state="full", color=ITEMC, walk_to=AT_DOOR))
+# walk_to is the reach spot itself (Dec 24 2026, the owner: he walked to the door spot, then up and left to reach it,
+# "looks jank"): the approach ends where the reach starts, so REACH's own walk is nothing
+], state="full", color=ITEMC, walk_to=TRAY_SPOT))
 # Shoes himself through the open slot (build_props.py shoes_in_slot): his shirt tail, belt and trousers fill the opening
 # while his face is at the window, while the slot is open with breakfast in it (visible_with, visible_when).
 add(obj("shoes_body", "Shoes", "Shoes's belt buckle, through the food slot.", 832, 466.7, 36, 70, [
