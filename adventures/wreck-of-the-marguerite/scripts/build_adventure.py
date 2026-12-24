@@ -1647,6 +1647,13 @@ music_objs = [
 ]
 
 # ── the purser's office: the ledger, the safe ───────────────────────────────────────────────────────────────────
+# polish round 1 (afloat over the open safe her body lay across its shelves, and the pouch came to her untouched):
+# she takes from it from its left side, her glove in at the pouch's shelf (SAFE_REACH), standing or afloat
+SAFE_REACH = (636, 392)
+def SAFE_GRAB(deeds):
+    return IF([BOOTED], [GRAB('grab_high', deeds)], [GRAB('grab_float', deeds)])
+
+
 SAFE_OPEN = [SS('safe', 'open'), SHOW('safe_open'), SCORE('safe', 3), *SFX('safe_open')]
 PAGE_TAKEN = [ADD('ledger_page'), SF('page_taken'), *SFX('paper')]
 LEDGER_PAGE = (330, 392)                     # the ledger's right-hand page, the one torn out
@@ -1691,10 +1698,11 @@ purser_objs = [
         I('look', SAY("Sovereigns in canvas bags, a lady's diamond bracelet, a purser's oilskin pouch and an "
                       "envelope marked 'Cabin 14'."), [NF('oilskin_taken')]),
         I('look', SAY("Gold, and a bracelet. They can stay.")),
-        I('hand', [ADD('oilskin'), SF('oilskin_taken'), *SFX('item_pickup'),
+        I('hand', [SAFE_GRAB([ADD('oilskin'), SF('oilskin_taken'), *SFX('item_pickup')]),
                    SAY("The purser's oilskin pouch: tarred silk, waterproof, the sort they used for ship's papers "
                        "in the boats. Dry inside. Bone dry.")], [NF('oilskin_taken')]),
-        I('hand', [ADD('locket'), SF('locket_taken'), SCORE('locket', 1, bonus=True), *KEEP_NOTE, *SFX('item_pickup'),
+        I('hand', [SAFE_GRAB([ADD('locket'), SF('locket_taken'), SCORE('locket', 1, bonus=True), *KEEP_NOTE,
+                              *SFX('item_pickup')]),
                    SAY("The envelope for cabin 14 holds a silver locket. A photograph of a woman on one side, and "
                        "a curl of a child's hair on the other.")], [NF('locket_taken')]),
         I('hand', SAY("Gold, which can stay down here. It's paid for enough.")),
@@ -3599,6 +3607,7 @@ FLOAT_SPOTS = {'morse_chart', 'hall_porthole', 'porthole', 'ghost_net', 'bunk', 
 # beside it with her glove on it (the prone sheet: her glove is the leading end, about 50 units ahead of her feet's
 # point and 110 above it); in boots, beside it on the floor and facing it, never in front of it. Object: (afloat, booted)
 TWO_SPOTS = {
+    'safe_open': ((*grab_at(SAFE_REACH, 'grab_float'), 'right'), (*grab_at(SAFE_REACH, 'grab_high'), 'right')),
     # the crock: afloat low on the doorway side, glove at its lid (above-right would lie over the octopus on the
     # range); booted, at its right, facing it (she stood on its front and hid it)
     'crock': ((370, 600, 'right'), (505, 600, 'left')),
