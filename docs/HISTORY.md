@@ -8,6 +8,18 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 24 2026: the README's adventures, short like a Steam page, with every game's scores
+
+The owner found the README's adventures section too long and its pictures repeated ("briefly highlight the different adventures like you do in steam (5 screenshots) … how agentically we iterated and scored (include latest rounds for all and latest scores and over time)"). An eight-panel version of the README's first picture was started and dropped on the same word; `readme-hero.webp` is unchanged.
+
+- **"## The adventures"** is now one opening line, the five in-game shots as they were, a table of the eight in the Play page's order (each card's own `metadata.tagline`, its `metadata.play_time` and its style), and one paragraph on the range (meters, floating and swimming, a day loop, size play, a rhythm song, a player-made adventure; narrated openings, warned deaths with Undo, secrets, voices, co-op). The eight long blurbs and their cover pictures are gone.
+- **"### How they were made: built by agents, judged by a panel"** says what an agent did (the foundation), how the panel works (reviewer personas playing the real game, scoring out of 10; a separate agent fixing; a fresh panel; people playing, judging and steering between rounds), and gives a scores table: every game's newest round, its panel average and its averages over time (every fifth round). "How this was made" no longer repeats it and links to it.
+- **The panel chart** (`tools/make-readme-panel.py`) draws all eight games in two rows of four, from a round's recorded `average` when it has one (the Marguerite's polish lead is kept apart), a round saved with its average alone drawn without a band, and larger text; still an SVG (20 KB) so it follows GitHub's light or dark theme.
+- **Review rounds recorded** from this log, where each score is written down: Follow the Water rounds 25 (9.40; its average only, no per-reviewer scores were saved), 26 (9.42), 27 (9.42 as recorded; its five scores average 9.43), 28 (9.43) and 29 (9.47, Dec 23, commit 810e24c: critic, player and designer ready); the Marguerite rounds 18 (9.38), 19 (9.44) and 20 (9.49, Dec 23, commit 161cc15: critic, player and builder ready; polish lead 9.30, 9.30 and 9.40, kept apart as `not_counted`). Their findings are in the entries below, not copied into the files; `latest.json` is round 29 and round 20.
+- **`check-docs.mjs` `readmeDrift`** reads the two tables: the adventures in manifest order with each card's play time, and a scores row for every game naming its newest round and its average in bold (`**9.47**`); tests updated.
+
+---
+
 ## Dec 24 2026: the trailers play in the README
 
 The owner uploaded both trailers to GitHub (`user-attachments`, hosted outside the repo, so no video weighs on a clone) and put their links at the top of the README. They now sit where each belongs: the main trailer plays right after the opening paragraph, as the first thing a visitor sees, with a line pointing to the builder trailer; the builder trailer plays at the top of "Build your own". GitHub draws a player only for a bare link on its own line, never inside HTML or on an image, so the poster table and its two posters (`docs/images/readme-trailer-*.webp`) are gone.

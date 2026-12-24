@@ -1,0 +1,17 @@
+{
+ "adventure": "follow-the-water",
+ "title": "Follow the Water",
+ "date": "2026-12-23",
+ "commit": "c5345bc",
+ "round": 25,
+ "panel": 5,
+ "status": "red",
+ "bar": "green = all five reviewers ready and every score 9 or more; the loop goal is a 9.5 average",
+ "reviewers": "An independent five-reviewer panel run by the coordinator, on real play. Only its average was kept (docs/HISTORY.md); no per-reviewer scores, so none are recorded here.",
+ "average": 9.4,
+ "why": "Red at 9.40 against the 9.5 push. docs/HISTORY.md (\"Follow the Water, round 25's fixes\") records the average and the fixes; the per-reviewer scores were not saved.",
+ "next": [],
+ "owner_asks": [],
+ "since": "round 24 (9.28).",
+ "personas": []
+}
