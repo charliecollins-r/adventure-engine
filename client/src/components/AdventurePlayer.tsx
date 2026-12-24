@@ -2549,11 +2549,15 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
     // Leaving a view the way you came sounds like entering it did (a silent close-up stays silent).
     const leaving = engine.getCurrentView().enter_sound;
     engine.navigateBack();
+    // stepping back runs the events, and one may stage him (a climb back down the tree he went up): draw it now,
+    // not on the next change, or he stands at the old spot until something else happens
+    takeMoves();
+    playPendingSounds();
     const s = leaving !== undefined ? leaving : adventure.setting.sounds?.room_transition;
     if (s) playSound(adventure.setting.sounds?.[s] ?? s);
     prevViewRef.current = engine.currentViewId;
     bump();
-  }, [engine, bump, playSound, adventure]);
+  }, [engine, bump, playSound, playPendingSounds, adventure]);
 
   const handleHint = useCallback(() => {
     if (momentHoldsClick({ locked: engine.isLockedMoment(), coop: !!coopRef.current })) { skipTalk(true); return; }
