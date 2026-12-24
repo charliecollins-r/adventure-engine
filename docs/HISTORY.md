@@ -8,6 +8,23 @@ An appendix at the end keeps the sections of CLAUDE.md that the cleanup replaced
 
 ---
 
+## Dec 23 2026: Blackmarsh, panel round 25's fixes (round 26)
+
+The independent five-reviewer panel's round 25 at 9cbbc08 (`reviews/blackmarsh/round-25.json`): red, 8.93 (Critic 8.9, Player 9.1, Designer 9.0, Director 8.9, Builder 8.8; the polish lead 8.9, not counted). Its fixes:
+
+- **Exit hints (shared player):** a way out names its room only while its Move would take him there now, or once he has been there (`exitHint()` reads `viewHistory`): day one's bolted grille no longer says "→ The Pipe Chase". No exit hint, hover name, first-item tip or code banner while a pose, a locked line or a death card plays (`client/src/staged.ts` `stagedMoment`, used by `GameView.tsx`, `AdventurePlayer.tsx` and `codeBanner.ts`; tests).
+- **Shown, not told:** the cornbread deal walks him to Tank's table and plays his reach as the slide before "I slide it over"; the toothpaste, the shower mirror and the Lights Out warning say their lines after the pose (`TAKE(..., then=)`), the Steam Bath warning walks two steps into the steam and backs out, the basketball is a crouch over the ball, twice.
+- **Deaths with their people:** Ring of Steel and Count Off push the camera in on the door window as Kroll's face comes and walk his torch onto Gus or the bunk; Food Fight shows Tank's fist cocked (`chow_tank_swing.png`, `build_reactions.py` `tank_swing()`, from his standing frame), a flash and a shake before the card.
+- **The marsh (Ground Rule 27):** he wades out with his back to us, then turns to us for the four closing lines (`gus_wade.png` in `build_marsh.py`: his front idle frame and his caught frame's raised arm with the king in it, with his idle mouth), the king up on "hold it up"; the win cards show him turned to us.
+- **The opening:** "On the bus, Gus Mulvaney…" is said over the bus, the door shot holds 1.2 s with no line (30.8 s).
+- **The abel secret off the route:** "Thank you, Preacher." no longer finds it; it is its own goodbye, "Thank you, Abel." (route-check: 0 of 3 secrets on the route). No move reads `called_abel`.
+- **Sound:** the room beds re-cut so no call comes round in a loop (each event once a loop, the recorded layers re-grained with `avoid=calls`: self-correlation cell 0.99 → 0, chow 1.00 → 0, the night 0.98 → 0.10, the chase 0.98 → 0; the yard and the marsh stay flagged on the synthesized wind itself); `audio/CREDITS.md` names David for the death cards.
+- **Voices (batch 7, 653 credits):** twelve takes in the cast voices (Gus "Jerry B.", Tank "Coby", Dunleavy "Rory"): the ten silent route lines, the sock's payoff and the new "Thank you, Abel."
+- **Music (about 1,350 credits, the owner's go):** a recorded theme for the cell by day (and `setting.music`) and a dawn cue for the marsh (ElevenLabs Music, `scripts/music_takes.json`, `audio/source/music/`), cut by `make_audio.py` `recorded()` into a 40 s seamless loop and a 37 s cue; night, the yard, showers, chow and the chase stay chiptune.
+- **Test starts** regenerated (the snapshots carry `secrets`).
+
+Proof: no condition a move reads changed in kind, but `steam_warned`, `light_warned` and the bell/sock deeds now land inside a pose, walk or sequence (the search applies them at once), so the cached fingerprints are stale; the six-segment proof was not re-run (its full run waits for 9.5, the owner's rule).
+
 ## Dec 24 2026: Follow the Water, panel round 29's fixes (round 30)
 
 The independent panel's round 29 averaged 9.47 (Critic 9.5, Player 9.5, Designer 9.5, Director 9.4, Builder 9.45) and named seven things; each is fixed in the generators.

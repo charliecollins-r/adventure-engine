@@ -146,9 +146,13 @@ add(obj("dandelion", "Dandelion", "A dandelion in a crack.", 255, 480, 62, 85, [
     I("talk", M("\"Keep going, kid.\"", speaker="Gus")),
 ], color="rgba(240,220,60,0.45)"))
 
+BALL_SPOT = take_spot("crouch_down", (789, 560), "right")   # the hands on the flat ball
 add(obj("basketball", "Basketball", "A deflated basketball.", 760, 500, 58, 76, [
     I("look", M("A basketball, flat as a pancake. There's no hoop. There's never been a hoop. Somebody's idea of a joke, or of rehabilitation.")),
-    I("hand", M("I dribble it. It goes \"fwump\" and stays on the floor.")),
+    # shown (the independent panel's round 25: told over him standing still): his hands down on the ball, twice
+    # (the crouch over it, from where take_spot puts the hands on it), then the line turned to us
+    I("hand", {"type": "traverse", "from_here": True, "path": [list(BALL_SPOT[:2])], "sprite_set": "walk", "facing": "right",
+               "then": [TAKE("crouch_down", "right", times=2, then=[M("I dribble it. It goes \"fwump\" and stays on the floor.")])]}),
     I("talk", M("\"Nice dribble,\" I tell it. It does not dribble.")),
 ], color="rgba(220,120,60,0.40)", walk_to=(730, 600, "right")))   # left of it: Preacher sits right of the ball
 

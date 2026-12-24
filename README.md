@@ -55,7 +55,7 @@ An AI agent built each adventure's foundation from the guides: the story, rooms,
 | Follow the Water | [29](reviews/follow-the-water/round-29.json), Dec 23 | **9.47** | 1: 7.63 → 5: 8.48 → 10: 8.89 → 15: 9.41 → 20: 9.45 → 25: 9.40 → 29: 9.47 |
 | The Wreck of the Marguerite | [20](reviews/wreck-of-the-marguerite/round-20.json), Dec 23 | **9.49** | 1: 7.79 → 5: 8.35 → 10: 9.06 → 15: 9.18 → 20: 9.49 |
 | The Light at Halfmoon Ledge | [23](reviews/halfmoon-ledge/round-23.json), Dec 22 | **9.23** | 1: 7.76 → 5: 8.67 → 10: 8.60 → 15: 9.28 → 20: 9.28 → 23: 9.23 |
-| Blackmarsh Supermax | [24](reviews/blackmarsh/round-24.json), Dec 22 | **8.72** | 1: 6.70 → 5: 7.62 → 10: 7.78 → 15: 8.40 → 20: 8.22 → 24: 8.72 |
+| Blackmarsh Supermax | [25](reviews/blackmarsh/round-25.json), Dec 23 | **8.93** | 1: 6.70 → 5: 7.62 → 10: 7.78 → 15: 8.40 → 20: 8.22 → 25: 8.93 |
 | Tilly and the Attic Door | [22](reviews/tilly-and-the-attic-door/round-22.json), Dec 17 | **8.91** | 1: 6.54 → 5: 8.32 → 10: 7.68 → 15: 8.60 → 20: 8.62 → 22: 8.91 |
 | As Big as It Looks | [7](reviews/as-big-as-it-looks/round-7.json), Dec 17 | **8.63** | 1: 7.91 → 5: 8.15 → 7: 8.63 |
 | The Moon Fell in the Millpond | [8](reviews/moon-in-the-millpond/round-8.json), Dec 17 | **8.68** | 1: 7.44 → 5: 8.53 → 8: 8.68 |
@@ -64,7 +64,7 @@ An AI agent built each adventure's foundation from the guides: the story, rooms,
 Rounds before Dec 20 2026 had a larger panel (seven to twelve personas), so the older numbers are on their own bar; Tilly, As Big as It Looks, the Millpond and Wren were last scored by it. Every round's scores and findings are saved in [`reviews/`](reviews/), and [`tools/make-readme-panel.py`](tools/make-readme-panel.py) draws this chart from them.
 
 <p align="center">
-  <img src="docs/images/readme-panel.svg" width="860" alt="The review panel round by round for all eight adventures, each average score rising toward the bar of 9 (now 9.47, 9.49, 9.23, 8.72, 8.91, 8.63, 8.68 and 7.32), with the spread from the lowest reviewer to the highest; and the six reviewers: critic, player, designer, director, polish lead, builder" />
+  <img src="docs/images/readme-panel.svg" width="860" alt="The review panel round by round for all eight adventures, each average score rising toward the bar of 9 (now 9.47, 9.49, 9.23, 8.93, 8.91, 8.63, 8.68 and 7.32), with the spread from the lowest reviewer to the highest; and the six reviewers: critic, player, designer, director, polish lead, builder" />
 </p>
 
 Each adventure folder holds its design doc and the scripts that generate its `adventure.json`; `scripts/make.py` rebuilds, checks and proves it, and `scripts/playthrough/route.json` is its winning route, replayed in CI.
@@ -409,7 +409,7 @@ Voices and several sound effects were generated with **[ElevenLabs](https://elev
 - **The Moon Fell in the Millpond**: Tamsin in "Emmaline - young British girl", the Moon in "Imogen - Warm & Professional British Storyteller", Sir Gideon in "Daniel - Steady Broadcaster" and the narrator in "David", on a paid plan.
 - **As Big as It Looks**, **Tilly and the Attic Door** and **Wren and the Frozen Flame**: the narrator "David" reads their openings (and As Big as It Looks' death cards and the last word of its win), on a paid plan. One narrator reads every game's opening.
 - **Every death card** plays one shared sting, made with ElevenLabs sound generation on a paid plan (`tools/sounds/death_sting.mp3`).
-- **Blackmarsh Supermax** (`blackmarsh`): Gus in "Jerry B.", Preacher in "Brother Wayne Hudson", and from the ElevenLabs library Dunleavy in "Rory", Kroll in "Admiral Action", Shoes in "Nate", Ruiz in "Virgo - Calm", Tank in "Coby", the CO in "Jim Coppertree" and the narrator (the opening, the death cards and the win's last word) in "David", recorded on a paid plan.
+- **Blackmarsh Supermax** (`blackmarsh`): Gus in "Jerry B.", Preacher in "Brother Wayne Hudson", and from the ElevenLabs library Dunleavy in "Rory", Kroll in "Admiral Action", Shoes in "Nate", Ruiz in "Virgo - Calm", Tank in "Coby", the CO in "Jim Coppertree" and the narrator (the opening, the death cards and the win's last word) in "David", recorded on a paid plan. Its theme in the cell and its dawn cue in the marsh were made with ElevenLabs Music (Dec 23 2026), on a paid plan; `adventures/blackmarsh/audio/CREDITS.md` lists every file.
 
 ### Audio
 

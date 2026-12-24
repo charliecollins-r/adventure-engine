@@ -12,6 +12,9 @@ resampled), only what no sheet has (and Ruiz's look up, from one picture):
   Gus over his glasses (the one Gemini sheet here, `sprites/raw/ruiz_look_raw.png`, read on its own grid), and his pen
   hand moved a pixel (a writing loop, so he isn't a statue);
 - `sprites/chow_tank_r.png`: Tank's sheet with his head dipped one and two pixels (a nod), after his own 13 frames;
+- `sprites/chow_tank_swing.png`: Tank standing with his right forearm (his own pixels, the standing bust's rows 50 down,
+  columns 55 on) turned up from the elbow into a cocked fist by his head and his body leaning two pixels toward Gus: the blow before
+  Food Fight's card (the independent panel's round 25: the card came with no blow shown), drawn on a frame PAD_R wider;
 - `sprites/gus_scratch.png`: Gus's own chin scratch (the idle sheet's front frames 10-11) as a sprite set, for a beat of
   hesitation ("I am not touching Tank");
 - `sprites/gus_reach.png`: Gus side-on with a hand out (the food-slot pose's frame, the slot's latch taken out of his
@@ -130,6 +133,38 @@ def tank():
         d[hole] = fr[0][hole]
     return fr + [d1, d2], {"pad": 0, "base_columns": 13, "added": [{"from": 0, "dx": 0, "dy": 1}, {"from": 0, "dx": 0, "dy": 2}]}
 
+SWING_ARM = (55, 50, 67, 79)      # Tank standing: his right forearm and fist (x0, y0, x1, y1 on chow_tank_stand.png)
+SWING_LIFT, SWING_OUT, SWING_LEAN, PAD_R = 27, 3, 2, 6
+
+
+def tank_swing():
+    """Tank's cocked fist (above): the standing bust leaned SWING_LEAN px to his right, the forearm turned up from the
+    elbow (flipped, lifted SWING_LIFT) and moved SWING_OUT out, on a frame PAD_R px wider (same height, same bottom-left, so it stands where he stands)."""
+    a = np.array(Image.open("sprites/chow_tank_stand.png").convert("RGBA"))
+    h, w = a.shape[:2]
+    out = np.zeros((h, w + PAD_R, 4), np.uint8)
+    x0, y0, x1, y1 = SWING_ARM
+    arm = a[y0:y1, x0:x1][::-1].copy()     # turned up: the elbow stays at the sleeve, the fist goes up past it
+    body = a.copy()
+    body[y0:y1, x0:x1] = 0
+    out[:, SWING_LEAN:SWING_LEAN + w] = body
+    # the fist's top was the table edge's cut: rounded off (its corners cleared) and closed with his outline
+    cols = np.nonzero(arm[0, :, 3])[0]
+    if len(cols):
+        arm[0, cols[:2]] = 0
+        arm[0, cols[-2:]] = 0
+        arm[1, [cols[0], cols[-1]]] = 0
+        top = np.nonzero(arm[0, :, 3])[0]
+        arm[0, top, :3] = OUTLINE
+        for x in (cols[0], cols[-1]):
+            arm[1, x] = (*OUTLINE, 255) if arm[2, x, 3] else arm[1, x]
+    m = arm[..., 3] > 0
+    ty, tx = y0 - SWING_LIFT, x0 + SWING_LEAN + SWING_OUT
+    region = out[ty:ty + arm.shape[0], tx:tx + arm.shape[1]]
+    region[m] = arm[m]
+    S.save_sheet([out], "sprites/chow_tank_swing.png", frame_rate=0, scale=2.0)
+    return out.shape
+
 
 def gus_sets():
     idle = np.array(Image.open("sprites/gus_idle.png").convert("RGBA"))
@@ -175,6 +210,7 @@ def main():
                       "columns": len(out), **info}
         print(name, "->", meta[name]["file"], len(out), "frames")
     gus_sets()
+    print('chow_tank_swing', tank_swing())
     json.dump(meta, open(os.path.join(HERE, "reactions.json"), "w"), indent=2)
     print("scripts/reactions.json")
 
