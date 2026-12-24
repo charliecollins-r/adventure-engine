@@ -85,10 +85,11 @@ add(obj("shower_mirror", "Loose Mirror", "A small steel mirror hanging by one sc
                      M("Once Preacher's told me what he has in mind, it'll still be hanging here next shower day.")],
         [NF("reply_read")], item=x) for x in ("bent_spork", "hook_line")],
     # a quarter turn, another, and it drops into his open hand: two reaches up to it, the deed as his hand closes
-    *[I("use_item", [M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
-                     M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes."),
-                     TAKE("take_up", "up", ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2),
-                          times=2, sound="mirror_rattle")], item=x)
+    # the two turns first, then his lines about it turned to us (the independent panel's round 25: said back turned)
+    *[I("use_item", [TAKE("take_up", "up", ADD("steel_mirror"), HIDE("shower_mirror"), SHOW("mirror_gone"), SF("mirror_taken"), SCORE("mirror", 2),
+                          times=2, sound="mirror_rattle",
+                          then=[M(f"{opening} fits the screw slot. A quarter turn, a squeak, another, and the mirror drops into my hand."),
+                                M("Polished steel, the size of a paperback, and it throws the light like a signal lamp. Into the jumpsuit it goes.")])], item=x)
       for x, opening in (("bent_spork", "The folded spork handle"), ("hook_line", "The spork on the end of my line"))],
 ], color=ITEMC, walk_to=MIRROR_SPOT))
 

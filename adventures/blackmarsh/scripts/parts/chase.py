@@ -60,7 +60,7 @@ def in_turn(lines, last, mark=None):
     beats += [BEAT_(m, after_voice=True, wait=0.4) for m in lines[1:]]
     beats.append(BEAT_(*last, after_voice=True, wait=0.3))
     return SEQ(*beats, in_view=False)
-KING_UP = [SF("king_up"), PLAY_ANIM("gus_king")] if MARSH else []
+KING_UP = [SF("king_up")] if MARSH else []   # gus_wade shows its king frame on the flag (frame_when)
 # the king goes up on "hold it up" (the independent panel's round 24: it went up as he began the line, before it was
 # found in his pocket); the mark is measured from the take, audio/voice/marks.json, read by advkit.voice.marks()
 _KING_CLIP = os.path.splitext(os.path.basename(VOICES.get(KING_LINE["text"], "")))[0]
@@ -75,7 +75,9 @@ LINES_AFTER = [IF([HAS("white_king")],
 # the drone's loop around him (bottom centre, 960x720): out left, over his head, round the right and back, dipping low
 DRONE_LOOP = [(560, 150), (610, 128), (715, 118), (820, 130), (865, 160), (815, 192), (715, 204), (612, 190), (650, 214), (700, 226)]
 # the first line (voiced) as the marsh comes up and the drone circles; the rest after its voice (the marsh has no way out)
-ESCAPE_LINES = [SEQ(BEAT_(*([MOVE_OBJ("marsh_drone", DRONE_LOOP, 5.5)] if MARSH else []), LINE_OUT),
+# he wades out with his back to us (gus_king) and turns to us as he starts to speak (gus_wade: round 25)
+TURN_TO_US = [HIDE("gus_king"), SHOW("gus_wade")] if MARSH else []
+ESCAPE_LINES = [SEQ(BEAT_(*([MOVE_OBJ("marsh_drone", DRONE_LOOP, 5.5)] if MARSH else []), *TURN_TO_US, LINE_OUT),
                     BEAT_(*LINES_AFTER, after_voice=True, wait=0.3), in_view=False)]
 AT_GATE = (336, 592, "up")   # in the arch, behind the open leaf: where the walk out through the gate starts
 # Where he saws the padlock and walks up to the gate from: right of the open leaf's free end (the leaf reaches x 457 at
@@ -237,7 +239,14 @@ add(obj("right_passage", "Right Passage", "A hot, hissing tunnel lit orange.", 5
     I("look", M("Heat, hiss and an orange glow. On Birdie's map: a little fire, and NO, underlined twice."), [HAS("tunnel_map")]),
     I("look", M("Heat. Hiss. An orange glow and a pressure gauge with its needle well into the red. Birdie's map has a little fire drawn here, and an X through it.")),
     I("hand", M("The pipe at the entrance is hot enough to fry an egg. Two eggs.")),
-    I("move", [M("Two steps in and the heat slaps my face. A valve somewhere ahead coughs like it's clearing its throat. I back out. NO, underlined twice."), SF("steam_warned")], [NF("steam_warned")]),
+    # shown (the independent panel's round 25: told over him standing still): two steps in toward the glow, the
+    # valve's cough, and he backs out facing it (route_facing), then says it turned to us
+    I("move", [SF("steam_warned"),
+               {"type": "traverse", "from_here": True, "path": [[647, 607]], "sprite_set": "walk", "facing": "up", "then": [
+                   SOUND("steam_hiss"),
+                   {"type": "traverse", "path": [[647, 607], [640, 690]], "seconds": 1.6, "sprite_set": "walk", "route_facing": "up", "facing": "down", "then": [
+                       M("Two steps in and the heat slaps my face. A valve somewhere ahead coughs like it's clearing its throat. I back out. NO, underlined twice.")]}]}],
+      [NF("steam_warned")]),
     # shown (round 21): the hiss, the valve's roar and the shake, a white flash of steam, then the card
     I("move", CAUGHT(DIE("Steam Bath", "You took the right-hand tunnel toward the glow. The asylum's boiler house was never shut off, and a 1911 steam valve chose that moment to remember its job. Read the map: left, toward the river."),
                      STEP_(0.9, sound="steam_hiss"),

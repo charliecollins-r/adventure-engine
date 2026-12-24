@@ -795,7 +795,10 @@ export class AdventureEngine {
   /**
    * setting.exit_hints: the name of the room a Move on this object would take the player to right now (the first Move
    * interaction whose `when` holds, and a `set_view` among its effects, including inside delay_then,
-   * conditional_effect and a show_dialogue's choices), or null when it isn't a way out at the moment.
+   * conditional_effect and a show_dialogue's choices), or null when it isn't a way out at the moment. A way out that
+   * is shut for now (boots on, a locked hour) names its room only if the player has been there (`viewHistory`): a
+   * known door keeps its name, and a way out not yet open never names a room still to come (Blackmarsh's bolted grille
+   * said "→ The Pipe Chase" on day one: the independent panel's round 25).
    */
   exitHint(objectId: string): string | null {
     const obj = this.objectIndex.get(objectId);
@@ -822,13 +825,15 @@ export class AdventureEngine {
       }
       return null;
     };
-    // The Move that runs now names the room; a way out that is shut for now (boots on, a locked hour) still names the
-    // room its later Moves lead to, so every exit can be found by hovering.
+    // The Move that runs now names the room; a way out that is shut for now names the room its later Moves lead to
+    // only when the player has already been there, so the hint never gives away a room the game hasn't opened yet.
     const now = moves.find((i) => this.evaluateConditions(i.when));
     let viewId = now ? dest(now.then) : null;
+    const seen = (id: string | null) => !!id && this.viewHistory.includes(id);
     for (const m of moves) {
       if (viewId) break;
-      viewId = dest(m.then);
+      const d = dest(m.then);
+      if (seen(d)) viewId = d;
     }
     if (!viewId || viewId === this._currentViewId) return null;
     const view = this.adventure.views.find((v) => v.id === viewId);

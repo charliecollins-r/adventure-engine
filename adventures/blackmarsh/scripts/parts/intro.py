@@ -53,6 +53,7 @@ PUSH = 1.6                           # the camera's zoom on the causeway's end a
 # the tower's lamp stays in the frame with it
 PUSH_X = round(min(BUS_TO - 480, 480 * (1 - 1 / PUSH)), 1)
 PUSH_Y = round(ROAD_Y - 360 - 20, 1)  # a little above the road: the wall and the tower over the bus
+DOOR_HOLD = 1.2                      # the shut door's beat, between the bus's last line and the cell (keeps the opening near 30 s)
 GAP = 0.1                            # silence between two takes (the player adds 0.3 s after each clip)
 
 
@@ -104,8 +105,9 @@ def scenes(landing_sprites=(), landing_lights=()):
         ],
         "camera": {"from": {"zoom": 1.0, "x": 0, "y": 0}, "to": {"zoom": PUSH, "x": PUSH_X, "y": PUSH_Y},
                    "seconds": round(BUS_STOP + 2.5, 1)},
-        # the place as the bus comes on and reaches the wall
-        "lines": [{**NL[0], "pause": 0.2}, {**NL[1], "pause": GAP}],
+        # the place as the bus comes on and reaches the wall, then who is on it (the independent panel's round 25: "On
+        # the bus" was said over the door window, a shot later), over the held push on the bus at the gate
+        "lines": [{**NL[0], "pause": 0.2}, {**NL[1], "pause": GAP}, {**NL[2], "pause": GAP}],
         "hold": round(BUS_STOP + 1.4, 1), "tail": 0.1, "transition": "cut",   # a hard cut on the slam
     }
     door = {
@@ -122,8 +124,8 @@ def scenes(landing_sprites=(), landing_lights=()):
             {"x": 0.507, "y": 0.155, "radius": 0.07, "color": [255, 214, 140], "alpha": 0.35, "pulse_speed": 0.9,
              "pulse_amount": 0.3},
         ]},
-        # who was on the bus, as the guard's steps go off down the tier
-        "lines": [{**NL[2], "pause": 0.1}],
+        # no line: the slam and the guard's steps going off down the tier, a beat on the shut door (round 25)
+        "hold": DOOR_HOLD,
         "fade_in": 0.05, "tail": 0.1,
         # the door's wired window dissolves into the cell it opens off
         "transition": "dissolve", "transition_seconds": 1.0,

@@ -184,7 +184,7 @@ up" (a mark in the take, `audio/voice/marks.json`).
 
 Sound (round 24): every effect but the chimes and the radio's sax, Gus's footsteps on concrete, tile and brick, and the
 cell's and chow hall's room sound are ElevenLabs sound generations, one take each (906 credits, the owner's go;
-`audio/CREDITS.md`). The music is still chiptune.
+`audio/CREDITS.md`). The music: the cell's theme (by day, and the game's theme) and the marsh's dawn cue are recorded (ElevenLabs Music, Dec 23 2026: a minor-key blues on harmonica and tenor sax at 72 BPM, cut to a 40 s loop; the dawn's sax over organ and strings turning to A major); night, yard, showers, chow and the chase are still chiptune.
 
 Looking: 22 small details carry a `look_range` (the `LOOK_RANGE` table in `scripts/parts/setting.py`, 100-220 units, no
 default), so a Look on the Bible's verse, the shelf's things, the door's glass and slot, the soap or the valve's stencil
@@ -223,7 +223,7 @@ fades up over 4 s as Gus's first line starts. He gets off the bunk, walks toward
 screen (owner, Dec 21 2026, reversing the Dec 8 call that kept his mouth still): he turns to the camera for every line of
 his (`talk_facing: "camera"`) and a mouth drawn by code opens with his voice, his asides to us included
 (`lip_sync: "always"`; `scripts/build_gus_talk.py`), standing, walking, lying on the bunk, sitting on its edge, kneeling
-at the pipe and bent at the slot. Only the marsh's king, raised with his back to us, stays still.
+at the pipe and bent at the slot. In the marsh he wades out with his back to us, then turns to us for his four closing lines (round 26: `gus_wade`, his own front frame with a mouth, the king raised in his hand on "hold it up").
 
 Dialogue is only what people say (owner, Dec 2026): every line Dunleavy, Kroll, Shoes, Preacher, Ruiz, Tank or the CO
 speaks holds only their words, with `speaker` set and their portrait (Kroll, Dunleavy, Shoes, Preacher). What the
@@ -264,3 +264,12 @@ start there, so it stays; `pack-adventure.mjs` leaves the buttons out of the pac
 
 The art and sound runbook, with every Gemini prompt that made these pictures, is kept as a doc for the owner:
 https://claude.ai/artifact/43tV129GLFTVWupb7QnzpN (history; this package doesn't need it).
+
+## Round 26 (Dec 23 2026): the independent panel's round 25
+
+Shown, not told: Gus walks to Tank's table and slides the tray over (his reach set) before "I slide it over"; his lines
+come after the pose, turned to us (the toothpaste, the shower mirror), and he turns to us in the marsh; Kroll is seen in
+Ring of Steel and Count Off (the camera pushes in on the window, his torch walks onto Gus or the bunk), Tank swings
+before Food Fight's card; the Lights Out warning reaches, the Steam Bath warning steps in and backs out, the ball is
+dribbled. "On the bus" is said over the bus. The abel secret is its own goodbye, "Thank you, Abel." (the name he gave at
+the first knock), off the route. Ten route lines, the sock's payoff and the new goodbye are voiced (batch 7).

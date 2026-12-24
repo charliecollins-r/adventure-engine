@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, useLayoutEffect, type CSSProperties } from 'react';
+import { stagedMoment } from '../staged';
 import { cueShows, fadeStops, holdsBlack } from '../fadeCue';
 import { capLines, bandTopFraction, bandAvoids, wrappedLineCount, cornerCovers, portraitPlace, stickySide, type FigureBox } from '../subtitleBand';
 import { stopAllAudio, trackAudioContext, openGate, closeGate } from '../audioBus';
@@ -1341,13 +1342,13 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const uiBusy = (window as unknown as { __uiBusy?: () => boolean }).__uiBusy?.() ?? false;
       const rest = e.isAtRest() && !talkingNow() && !uiBusy && !e.getCloseupImage() && !codeScreenOpen && !journalOpen && !hudMenuOpen;
       calm = rest ? calm + 1 : 0;
-      if (calm >= 4 || Date.now() - since > 30000) setRevealReady(true);
+      if (calm >= 4 || (Date.now() - since > 30000 && !stagedMoment(e))) setRevealReady(true);
     }, 250);
     return () => window.clearInterval(t);
   }, [revealing, revealReady, talkingNow, codeScreenOpen, journalOpen, hudMenuOpen]);
   const closeBanner = useCallback(() => { setRevealReady(false); setRevealQueue((q) => q.slice(1)); }, []);
   const bannerUp = !!revealing && revealReady && codeBannerMayShow({
-    dialogue: !!engine.getDialogue(), widget: !!engine.getActiveWidget(), closeup: !!engine.getCloseupImage(), gameOver: engine.isGameOver() });
+    dialogue: !!engine.getDialogue(), widget: !!engine.getActiveWidget(), closeup: !!engine.getCloseupImage(), gameOver: engine.isGameOver(), staged: stagedMoment(engine) });
   // Once up, the banner goes at the first of: the player's next action (any click or key but one on the banner), a
   // new line that isn't the moment that earned it, something opening over the picture, or about 6 s (codeBanner.ts)
   useEffect(() => {
@@ -1358,7 +1359,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       if (done) return;
       const e = engineRef.current;
       const why = codeBannerClose(watch, { now: Date.now(), lines: e.getMessages(), acted,
-        dialogue: !!e.getDialogue(), widget: !!e.getActiveWidget(), closeup: !!e.getCloseupImage(), gameOver: e.isGameOver() });
+        dialogue: !!e.getDialogue(), widget: !!e.getActiveWidget(), closeup: !!e.getCloseupImage(), gameOver: e.isGameOver(), staged: stagedMoment(e) });
       if (why) { done = true; closeBanner(); }
     };
     const onInput = (ev: Event) => {
@@ -2921,9 +2922,9 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
       const e = engineRef.current;
       const uiBusy = (window as unknown as { __uiBusy?: () => boolean }).__uiBusy?.() ?? false;
       const talking = talkingNow() || e.isTalking();
-      calm = e.isAtRest() && !talking && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
+      calm = e.isAtRest() && !stagedMoment(e) && !talking && !uiBusy && !e.getCloseupImage() ? calm + 1 : 0;
       if (!talking) quiet += 250;
-      if (calm >= 8 || quiet > 30000) setItemTip('shown');
+      if (calm >= 8 || (quiet > 30000 && !stagedMoment(e))) setItemTip('shown');
     }, 250);
     return () => window.clearInterval(t);
   }, [itemTip, itemTipOn, inventory.length, itemTipBlocked, talkingNow]);
@@ -4012,7 +4013,7 @@ export function AdventurePlayer({ adventure, onExit, startPassword, startSave, c
           <TutorialCoach steps={tutorialSteps} index={tutIndex} onNext={advanceTutorial} onSkip={finishTutorial} number={tipRoute.indexOf(tutIndex) + 1} total={tipRoute.length} />
         )}
 
-        {itemTip === 'shown' && !inputLocked && !cinematicUp && !wakeBlack && !engine.isGameOver() && !activeWidget && (
+        {itemTip === 'shown' && !inputLocked && !cinematicUp && !wakeBlack && !stagedMoment(engine) && !activeWidget && (
           <div data-item-tip aria-hidden style={styles.itemTip}>
             {typeof adventure.setting.item_tip === 'string' ? adventure.setting.item_tip
               : typeof adventure.setting.item_tip === 'object' && adventure.setting.item_tip ? adventure.setting.item_tip.text

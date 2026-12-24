@@ -13,22 +13,23 @@ are never written to; credits are in audio/CREDITS.md and metadata.credits.
 Loudness: room beds -30 LUFS (quiet under everything), effects -18, the death and win stings -16, music as set in each
 song file (-21 to -26; heard at setting.music_volume 0.35, about -30 to -35), the win jingle -16 (an effect).
 
-The music, one song file per cue (every audio/songs/*.json → audio/<name>.mp3):
-    music_cell      the cell by day (the theme: Am Am F E | Am Dm E Am on harmonica), 48 s loop
+The music, one song file per cue (every audio/songs/*.json → audio/<name>.mp3), two of them recorded since Dec 24 2026:
+    music_cell      the cell by day: RECORDED (ElevenLabs Music, recorded() below), a 40 s loop of a minor blues
     music_night     the cell at night, the theme at half speed, 48 s loop
     music_yard      the yard, C major, a little hope: the tune, the harmonica answering it, an F G Em Am bridge, 63 s loop
     music_showers   the showers: sparse pad and a bell echoing off the tiles, 70 bpm, 62 s loop
     music_chow      the chow hall: walking bass, clattery hi-hat, the theme on harmonica in the middle, 104 bpm, 60 s loop
     music_escape    the pipe chase: the theme fast, a counter-riff, a brass B section, 132 bpm, 58 s loop
-    music_dawn      the marsh at first light (the ending): the theme slowed and resolved to A major, 44 s, played once
-                    to a held chord (loop false; the player still loops a view's music, so it starts again from its
-                    quiet opening if the card stays up)
+    music_dawn      the marsh at first light (the ending): RECORDED (recorded() below), the sax over organ and strings
+                    turning to A major, 37 s to a held chord (a view's music loops, so it starts again from its quiet
+                    opening if the card stays up)
     win_jingle      the win sound (setting.sounds.win): the six-second fanfare alone, over the dawn cue (no applause)
 """
 import glob, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', '..', 'tools'))
 import sfx, chiptune, json
 import numpy as np
+from advkit import audio
 
 COUGH = 'audio/source/sfx/cough.mp3'          # ElevenLabs sound generation (recorded_sources.json); three coughs
 FENCE = 'audio/source/sfx/fence_rattle.mp3'   # ElevenLabs sound generation; the gust's peak 0.7-1.2 s in
@@ -64,9 +65,26 @@ def steps_from(name, count=4, gap=0.35, length=0.34):
     best = sorted(sorted(on, key=lambda i: -db[i:i + 10].max())[:count])
     return [x[max(0, i * hop - int(0.015 * sfx.SR)):i * hop + int(length * sfx.SR)] for i in best]
 
+def grained(x, secs, seed=0, xf=1.5):
+    """A recorded take re-cut into a bed layer `secs` long (the independent panel's round 25: a 10 s take laid end to
+    end came round four times a loop, the same tray clank every 10 s): pieces of about 0.8 s drawn from anywhere in it,
+    never one holding a call (advkit.audio.regrained with avoid=calls(take), as Follow the Water's beds), joined, and
+    the tail blended onto the head so it wraps."""
+    n, f = int(secs * sfx.SR), int(xf * sfx.SR)
+    avoid = audio.calls(x, sfx.SR)
+    parts, k, total = [], 0, 0
+    while total < n + f:
+        p = audio.regrained(x, sfx.SR, grain=0.8, crossfade=0.15, jitter=0.4, seed=seed + k, avoid=avoid)
+        parts.append(p); total += len(p); k += 1
+    out = audio.joined(parts, sfx.SR, crossfade=0.15)[:n + f].copy()
+    out[:f] = out[:f] * np.linspace(0, 1, f) + out[n:n + f] * np.linspace(1, 0, f)
+    return out[:n]
+
 def beds():
-    # lights out: faint room tone, and a man coughing a few cells down the tier, twice per loop
-    # (round 17: every bed's events fall at seeded random times, with pitch and gain varied, none far above the bed)
+    # Round 25 (the independent panel, and audio.py --check: every bed's calls came back, self-correlation 0.97-1.0):
+    # each event a bed holds is heard once a loop, each one its own (the three coughs of the take, drips each at its
+    # own pitch, one slam, one gust of each part of the fence take), and the recorded layers are re-cut (grained)
+    # instead of laid end to end; events at seeded random times, off the loop's seam
     rng = np.random.default_rng(16)
     def scattered(n, start, lo, hi):
         t, out = start, []
@@ -74,35 +92,39 @@ def beds():
             out.append(t)
             t += rng.uniform(lo, hi)
         return [x for x in out if x < L - 1.5]
+    def drips(times, lo, hi, gain, far=False):
+        pitches = np.linspace(lo, hi, len(times)); rng.shuffle(pitches)
+        return [sfx.at(sfx.drip(p), t, L, gain=rng.uniform(*gain), far=far) for t, p in zip(times, pitches)]
+    # lights out: faint room tone, and a man coughing a few cells down the tier: two of the take's coughs, once each
+    coughs = steps_from('cough', count=3, gap=0.25, length=0.45)
     sfx.save(sfx.bed(L, [sfx.hum(L, 60, 0) * 0.15, sfx.noise(L, None, 300, 'brown') * 0.05,
-                         *[sfx.at(sfx.load(COUGH, pitch=rng.uniform(0.85, 1.05)), t, L, gain=rng.uniform(0.25, 0.45), far=True)
-                           for t in scattered(4, 5.5, 7, 15)]]),
+                         *[sfx.at(c, t, L, gain=rng.uniform(0.3, 0.45), far=True) for c, t in zip(coughs[::2], (9.0, 31.5))]]),
              'audio/ambient_cell_night.mp3', lufs=-30, loop=True)
-    # cell by day: the fluorescent tube's hum, a drip, distant doors slamming down the block
-    # the drips 3 to 12 s apart (round 16: a fixed grid reads as a machine)
-    # the cell block's recorded room tone under it (round 24: the hum alone read as a synth)
-    sfx.save(sfx.bed(L, [looped(take('bed_cellblock'), L) * 2.0, sfx.hum(L, 120) * 0.5, *[sfx.at(sfx.drip(rng.uniform(0.92, 1.12)), t, L, gain=rng.uniform(0.15, 0.3)) for t in scattered(8, 2.2, 3, 12)],
-                         sfx.at(sfx.slam(), 14, L, gain=0.45, far=True), sfx.at(sfx.slam(), 36.5, L, gain=0.3, far=True)]),
+    # cell by day: the cell block's recorded room tone (round 24: the hum alone read as a synth), the tube's hum, four
+    # drips each at its own pitch, one door slamming far down the block
+    sfx.save(sfx.bed(L, [grained(take('bed_cellblock'), L, seed=3) * 2.0, sfx.hum(L, 120) * 0.5,
+                         *drips(scattered(4, 2.2, 7, 12), 0.75, 1.4, (0.15, 0.3)),
+                         sfx.at(sfx.slam(), 29, L, gain=0.4, far=True)]),
              'audio/ambient_cell.mp3', lufs=-30, loop=True)
-    # the yard: wind, and the chain-link rattling in a gust (the fence take from its swell), three times per loop
-    rattle = sfx.load(FENCE, 0.4, 3.4)
-    sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(rattle, 11.5, L, gain=0.9), sfx.at(sfx.load(FENCE, 0.4, 3.4, pitch=0.92), 26.8, L, gain=0.6),
-                         sfx.at(sfx.load(FENCE, 0.5, 2.0, pitch=1.06), 35.3, L, gain=0.35)]),   # off the loop's seam, three gusts unevenly spaced
+    # the yard: wind, and the chain-link rattling in a gust: two different parts of the fence take, once each
+    sfx.save(sfx.bed(L, [sfx.wind(L), sfx.at(sfx.load(FENCE, 0.4, 2.0), 11.5, L, gain=0.9),
+                         sfx.at(sfx.load(FENCE, 2.0, 3.5, pitch=0.9), 31.0, L, gain=0.55)]),
              'audio/ambient_yard.mp3', lufs=-30, loop=True)
     # the showers: the extractor fan, a shower dripping, water somewhere in the pipes
     sfx.save(sfx.bed(L, [sfx.fan(L), sfx.running_water(L) * 0.4, *[sfx.at(sfx.drip(rng.uniform(1.05, 1.35)), t, L, gain=rng.uniform(0.22, 0.4)) for t in scattered(14, 1.2, 1.5, 5.5)]]),
              'audio/ambient_showers.mp3', lufs=-30, loop=True)
-    # the pipe chase: steam hissing, a boiler throbbing deep in the walls, the brick dripping
-    sfx.save(sfx.bed(L, [sfx.hiss(L), sfx.throb(L), *[sfx.at(sfx.drip(rng.uniform(0.7, 0.9)), t, L, gain=rng.uniform(0.3, 0.45), far=True) for t in scattered(6, 3.1, 4, 9)],
-                         # Preacher flushing up the crawlspace for cover, faint, the gaps growing (he's tiring), then a long quiet
-                         *[sfx.at(sfx.distant(sfx.flush()), t, L, gain=g, far=True) for t, g in ((2.0, 0.5), (11.5, 0.42), (25.0, 0.33))]]),
+    # the pipe chase: steam hissing and a boiler throbbing deep in the walls (round 25: its far drips, under the
+    # hiss, read as the same call coming back; the chase_drip sprite still shows the brick dripping)
+    sfx.save(sfx.bed(L, [sfx.hiss(L), sfx.throb(L),
+                         # Preacher flushing up the crawlspace for cover, faint: once a loop, then a long quiet
+                         sfx.at(sfx.distant(sfx.flush(2.2)), 6.0, L, gain=0.3, far=True)]),
              'audio/ambient_chase.mp3', lufs=-30, loop=True)
-    # the chow hall: a recorded hall of men murmuring over trays (round 24), the tubes' hum under it
-    sfx.save(sfx.bed(L, [looped(take('bed_chow'), L) * 2.0, sfx.hum(L, 120) * 0.3]),
+    # the chow hall: a recorded hall of men murmuring over trays (round 24), re-cut, the tubes' hum under it
+    sfx.save(sfx.bed(L, [grained(take('bed_chow'), L, seed=5) * 2.0, sfx.hum(L, 120) * 0.3]),
              'audio/ambient_chow.mp3', lufs=-30, loop=True)
-    # the marsh at dawn (the ending): a soft wind over the reeds, water lapping, the drone passing high up now and then
+    # the marsh at dawn (the ending): a soft wind over the reeds, water lapping, the drone passing high up once
     sfx.save(sfx.bed(L, [sfx.wind(L, 120, 900) * 0.7, sfx.running_water(L) * 0.25,
-                         sfx.at(sfx.distant(sfx.buzz(5.0)), 8, L, gain=0.35), sfx.at(sfx.distant(sfx.buzz(4.0, f=150)), 30, L, gain=0.25)]),
+                         sfx.at(sfx.distant(sfx.buzz(5.0)), 8, L, gain=0.35)]),
              'audio/ambient_marsh.mp3', lufs=-30, loop=True)
 
 def kroll_round():
@@ -226,10 +248,70 @@ def foley():
 
 def music():
     """Every song file in audio/songs/ to audio/<name>.mp3, mastered to the song's own `loudness` (chiptune.write
-    measures, applies the gain and limits peaks, so it lands exactly)."""
+    measures, applies the gain and limits peaks, so it lands exactly); then the recorded score over its stand-ins."""
     for path in sorted(glob.glob('audio/songs/*.json')):
         name = os.path.basename(path)[:-5]
         chiptune.write(json.load(open(path)), f'audio/{name}.mp3')
+    recorded()
+
+MUSIC_LUFS = -22.0      # where the chiptune cues sat (heard at setting.music_volume 0.35, about -31)
+
+def recorded_loop(src, dst, bpm, beats, lufs=MUSIC_LUFS, crossfade=1.0):
+    """audio/source/music/`src` (an ElevenLabs Music take, scripts/music_takes.json) cut to a seamless loop of
+    `beats` beats at `bpm` and mastered to `lufs` into audio/`dst` (Halfmoon's and the Marguerite's recorded_loop()):
+    exits on a click or a hole at the wrap, or a tune that is mostly bass (read through a 200 Hz high-pass)."""
+    import wave, tempfile
+    from advkit import audio as AU
+    x, sr = AU._load_stereo(f'audio/source/music/{src}')
+    cut = AU.loop_point(x, sr, bpm, beats)
+    loop = AU.make_loop(x, sr, cut, crossfade)
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, 'loop.wav')
+        with wave.open(wav, 'wb') as w:
+            w.setnchannels(2), w.setsampwidth(2), w.setframerate(sr)
+            w.writeframes((np.clip(loop, -1, 1) * 32767).astype('<i2').tobytes())
+        got = AU.master(wav, f'audio/{dst}', lufs, channels=2, bitrate='96k')
+    seams = AU.seam_steps(loop, sr)
+    body = np.abs(np.diff(loop.mean(1))).max()
+    for at, near, wide, step in seams:
+        if step > body or near < wide - 9:
+            sys.exit(f'{dst}: the loop does not wrap cleanly at {at:.2f} s (100 ms {near:.1f} dB, 4 s {wide:.1f} dB, '
+                     f'step {step:.3f} against {body:.3f} inside the piece)')
+    small = AU.small_speaker(f'audio/{dst}')
+    if got - small > AU.SMALL_SPEAKER_GAP:
+        sys.exit(f'{dst}: mostly bass: {small:.1f} LUFS through a 200 Hz high-pass against {got:.1f} whole')
+    print(f'  audio/{dst}: {len(loop) / sr:.2f} s loop, {got:.1f} LUFS ({small:.1f} on a small speaker), wrap 100 ms '
+          f'{seams[0][1]:.1f} dB / 4 s {seams[0][2]:.1f} dB, step {seams[0][3]:.3f} (largest inside {body:.3f})')
+
+def recorded_cue(src, dst, end, fade=3.0, lufs=MUSIC_LUFS):
+    """A take played once to its held last chord: cut at `end` seconds (its tail faded over `fade`) and mastered."""
+    import wave, tempfile
+    from advkit import audio as AU
+    x, sr = AU._load_stereo(f'audio/source/music/{src}')
+    x = x[:int(end * sr)].copy()
+    n = int(fade * sr)
+    x[-n:] *= np.linspace(1, 0, n)[:, None] ** 2
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, 'cue.wav')
+        with wave.open(wav, 'wb') as w:
+            w.setnchannels(2), w.setsampwidth(2), w.setframerate(sr)
+            w.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes())
+        got = AU.master(wav, f'audio/{dst}', lufs, channels=2, bitrate='96k')
+    small = AU.small_speaker(f'audio/{dst}')
+    if got - small > AU.SMALL_SPEAKER_GAP:
+        sys.exit(f'{dst}: mostly bass: {small:.1f} LUFS through a 200 Hz high-pass against {got:.1f} whole')
+    print(f'  audio/{dst}: {end:.1f} s cue, {got:.1f} LUFS ({small:.1f} on a small speaker)')
+
+def recorded():
+    """The recorded score (Dec 24 2026, the owner's go): two ElevenLabs Music takes in audio/source/music/
+    (scripts/music_takes.json, fetched once each by tools/advkit/musicgen.py; credits.log). The cell's theme by day,
+    a minor blues at 72 BPM (bass, brushes, piano, harmonica and a tenor sax), cut to 48 beats (twelve bars, 40 s)
+    from its first downbeat, the take fading out after 44 s; it is also setting.music, so it plays wherever a room has
+    no music of its own. The dawn cue for the marsh ending: the sax over organ and strings turning to A major, played
+    to its held chord (the take's own fade starts about 32 s in; cut at 37 s). The night, yard, showers, chow hall
+    and pipe chase keep their chiptune cues (audio/songs/), each written on the same theme."""
+    recorded_loop('cell_theme.mp3', 'music_cell.mp3', 72, 48)
+    recorded_cue('dawn.mp3', 'music_dawn.mp3', 37.0)
 
 def intro():
     """The opening cinematic (parts/intro.py): rain on the marsh, the prison bus's diesel coming along the causeway and

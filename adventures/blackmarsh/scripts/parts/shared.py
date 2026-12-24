@@ -74,17 +74,22 @@ def take_spot(set_, grab, facing):
 FLOOR_FOOT = 714
 
 
-def TAKE(set_, facing, *deed, times=1, sound=None):
+def TAKE(set_, facing, *deed, times=1, sound=None, then=()):
     """The reach: his hand out to it, open (frame 0), then closed on it (frame 1, half a second in), where `deed` (the
     item, the thing hidden, its flag) lands; he is drawn standing where take_spot() put him. `times` > 1 repeats the
-    reach first (a screw turned twice, a chain hauled), the deed on the last; `sound` plays as the last one shows."""
+    reach first (a screw turned twice, a chain hauled), the deed on the last; `sound` plays as the last one shows.
+    `then`: what follows the pose (his line about it: said after the reach, turned to us, never with his back to us
+    while his hand is up at a shelf or a wall: the independent panel's round 25, Ground Rule 27)."""
     last = {"sprite_set": set_, "seconds": 1.1, "effects": list(deed), "at_frame": 1}
     if sound:
         last["sound"] = sound
     if not deed:
         del last["effects"], last["at_frame"]
-    return {"type": "play_pose", "facing": facing,
+    pose = {"type": "play_pose", "facing": facing,
             "steps": [{"sprite_set": set_, "seconds": 1.1} for _ in range(times - 1)] + [last]}
+    if then:
+        pose["then"] = list(then)
+    return pose
 
 
 def KNOCK(facing, sound, *deed, times=2, set_="take"):
@@ -392,7 +397,10 @@ def count_off():
     return [{"type": "start_hiding", "object": "gus_crawl"}, SHOW("gus_crawl"),
             CAUGHT(COUNT_OFF,
                    STEP_(2.2),
-                   STEP_(3.0, SHOW("kroll_face"), *torch_walks(TORCH_IN, 2.6), sound="kroll_round"),
+                   # round 25: the camera pushes in on the window as Kroll's face comes to it (a slit otherwise), then
+                   # back out as his torch walks up the empty bunk
+                   STEP_(1.2, SHOW("kroll_face"), zoom_on(DOOR_GLASS, 2.2, 0.6), sound="kroll_round"),
+                   STEP_(2.6, zoom_on(CENTRE, 1, 0.6), *torch_walks(TORCH_IN, 2.2)),
                    STEP_(1.8, CUE("red_pulse"), sound="siren_distant"))]
 
 def crawl_warning(verb, when):
@@ -424,7 +432,9 @@ def lit_after(line):
     return SEQ(BEAT_(M(line), *LIT), after_said(line, *light_up(deeds=False), gap=0.3))
 
 def wet_fingers_warning(spork):
-    return I("use_item", [M("I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that."), SF("light_warned")],
+    # shown (the independent panel's round 25): his hand up toward the cage first, then the line turned to us
+    return I("use_item", [TAKE("take_up", "up", SF("light_warned"),
+                               then=[M("I reach up toward the cage and my wet fingers tingle before I even touch it. Every hair on my arm stands up. ...No. Not that.")])],
              [NF("light_warned")], item=spork)
 
 

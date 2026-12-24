@@ -78,6 +78,8 @@ STEP_DOWN_PITCH = [F("chow_privilege", "false"), F("kite_read")]
 RUIZ_NEWS = [F("knows_debt"), F("chow_left", "3"), NF("bribed")]
 # Extended Stay: Kroll's torch from the window onto him at the door
 KROLL_GLARE = [(840, 360), (720, 560), (650, 610)]
+# Ring of Steel: the torch from the window across the floor onto him at the grille (round 25)
+KROLL_SAW = [(840, 360), (700, 600), (520, 650)]
 add(obj("cell_door", "Cell Door", "Riveted steel, painted the green of old hospitals.", 788, 70, 95, 592, [
     bend_spork("I wedge the handle in the door frame and lean till it gives. Plastic folded on itself: now it'll turn a screw."),
     # the door says when it opens (the way out of the cell must never be a guess)
@@ -562,7 +564,9 @@ shelf_art("toilet_paper_roll", "shelf_toilet_paper", 8, 9, 562, SHELF_TOP)
 
 add(obj("toothpaste_tube", "Toothpaste", "A squeezed tube of toothpaste.", 605, 294, 30, 36, [
     I("look", M("A flattened tube of prison toothpaste. Gritty. Used for teeth, sticking posters up and, in an emergency, everything else.")),
-    I("hand", [M("I take the toothpaste. Gritty stuff. Mildly abrasive, my old boss would've said. He cleaned battery terminals with it."), TAKE("take_up", "up", ADD("toothpaste"), HIDE("toothpaste_tube"), HIDE("toothpaste_tube_art"))]),
+    # the reach first, then the line turned to us (the independent panel's round 25: said with his back turned)
+    I("hand", [TAKE("take_up", "up", ADD("toothpaste"), HIDE("toothpaste_tube"), HIDE("toothpaste_tube_art"),
+                    then=[M("I take the toothpaste. Gritty stuff. Mildly abrasive, my old boss would've said. He cleaned battery terminals with it.")])]),
     I("talk", M("\"Minty.\" Barely.")),
 ], color=ITEMC, walk_to=PASTE_SPOT))
 shelf_art("toothpaste_tube", "shelf_toothpaste", 9, 6, 621, 331)
@@ -609,8 +613,10 @@ add(obj("vent_grille", "Floor Grille", "A rusted iron grille at the foot of the 
     # shown (round 21): the one stroke (his saw pose), then the slot bangs and Kroll's face fills the window, the door
     I("use_item", CAUGHT(DIE("Ring of Steel", "One stroke of a hacksaw on a steel bolt at 1 a.m. rings down the tier like a dropped tray. Sergeant Kroll was at your door before the second. Get somebody to make a racket first: a man who can flush on command, for instance."),
                          STEP_(1.2, obj="gus_saw", sound="saw_rasp"),
-                         STEP_(1.4, SHOW("kroll_face"), CUE("red_pulse"), sound="slot_clank"),
-                         STEP_(1.6, sound="door_clunk", set_="caught")), [SAWING], item="wrapped_blade"),
+                         # Kroll seen (the independent panel's round 25: his face is a slit in the window): the camera
+                         # pushes in on the window as his face fills it, then his torch walks across the floor onto Gus
+                         STEP_(1.4, SHOW("kroll_face"), zoom_on(DOOR_GLASS, 2.2, 0.6), CUE("red_pulse"), sound="slot_clank"),
+                         STEP_(1.6, zoom_on(CENTRE, 1, 0.6), *torch_walks(KROLL_SAW, 1.2), sound="door_clunk", set_="caught")), [SAWING], item="wrapped_blade"),
     I("use_item", M("It's already cut."), item="wrapped_blade"),
     I("use_item", M("The spork bends against the bolts like it's apologizing."), item="bent_spork"),
     I("use_item", M("The mortar's already soft. Preacher saw to that. It's the bolts that need cutting."), item="steel_spoon"),
@@ -647,9 +653,16 @@ def goodbye_choices():
         said("\"Come with me.\"", [],
              (M("\"Son, I'm too old to crawl and too wide for your hole. Somebody's got to work this handle.\""), 1.3, "cough_pipe"),
              (M("\"...Go on. Tell the river I said hello.\"", sfx="flush"), 0.5, None)),
-        said("\"Thank you, Preacher.\"", [SF("called_abel")],
+        # the route's answer: he corrects Gus, and gives his name again (no secret: the independent panel's round 25
+        # found the abel secret on the winning route)
+        said("\"Thank you, Preacher.\"", [],
              (M("\"Abel. Name's Abel. Thirty-one years, and nobody's called me it.\""), GOODBYE_HOLD, None),
              (M("\"Go on.\""), 1.2, None),
+             (M("\"Tell the river I said hello.\"", sfx="flush"), 0.5, None)),
+        # the secret (setting.secrets abel): remembering the name he gave at the first knock; no answer but a long
+        # silence on the other end of the pipe, then his two lines
+        said("\"Thank you, Abel.\"", [SF("called_abel")],
+             (M("\"Go on.\""), 2 * GOODBYE_HOLD, None),
              (M("\"Tell the river I said hello.\"", sfx="flush"), 0.5, None)),
     ]
 

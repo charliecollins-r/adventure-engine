@@ -35,11 +35,16 @@ const make = () => new AdventureEngine({
 } as unknown as Adventure);
 
 describe('exitHint', () => {
-  it('names the room a way out leads to, even while it is shut for now', () => {
+  it('names the room a way out leads to; shut for now, only a room the player has been in', () => {
     const e = make();
-    expect(e.exitHint('door')).toBe('Exercise Yard');   // locked: the Move that holds only says so; a later one leads out
+    expect(e.exitHint('door')).toBeNull();   // locked, the yard never seen: no spoiler (Blackmarsh's grille, round 25)
     e.interact('door', 'hand');
-    expect(e.exitHint('door')).toBe('Exercise Yard');
+    expect(e.exitHint('door')).toBe('Exercise Yard');   // open: the Move that holds leads out
+    (e as unknown as { flags: Record<string, string> }).flags.open = 'false';
+    expect(e.exitHint('door')).toBeNull();
+    e.interact('gate', 'move');                         // into the yard and back: now it is a room he knows
+    e.interact('back', 'move');
+    expect(e.exitHint('door')).toBe('Exercise Yard');   // shut for now (boots on, a locked hour), but a known room
     expect(e.exitHint('wall')).toBeNull();
     expect(e.exitHint('late_door')).toBe('chow');
     expect(e.exitHint('hatch')).toBe('Exercise Yard');   // through a dialogue choice
